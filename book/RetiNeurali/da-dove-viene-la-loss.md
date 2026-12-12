@@ -6,118 +6,127 @@ descrizione: "Da dove nascono le funzioni di perdita più usate: la rete dichiar
 ---
 # Da dove viene la loss
 
-Perché l'errore di una rete si misura spesso al quadrato, e non con la
-differenza secca? I minimi quadrati hanno una seconda lettura, oltre a quella
-geometrica di {doc}`Ortogonalità e proiezioni
-</Matematica/ortogonalita-proiezioni>`, dove sono un'ombra proiettata su un
-sottospazio. Gauss arrivò ai quadrati in un verso che
-oggi si percorre al contrario. Nel *Theoria motus* del 1809 si chiese quale
-legge degli errori rendesse la media aritmetica il valore più probabile di una
-serie di misure: la risposta fu la curva a campana, e da lì la somma dei
-quadrati scendeva come conseguenza. Oggi si parte dall'altro capo. Si sceglie
-la campana, e i quadrati arrivano.
+Perché l'errore di una rete si misura spesso elevando al quadrato la differenza
+fra previsione e risposta, e non con la semplice differenza? I minimi quadrati
+hanno una seconda lettura, oltre a quella geometrica di {doc}`Ortogonalità e
+proiezioni </Matematica/ortogonalita-proiezioni>`, dove la soluzione è un'ombra
+proiettata su un sottospazio. Gauss arrivò ai quadrati percorrendo una strada
+che oggi si segue nel verso contrario. Nel *Theoria motus* del 1809 si chiese
+quale legge degli errori rendesse la media aritmetica il valore più probabile
+di una serie di misure: la risposta fu la curva a campana, e la somma dei
+quadrati ne discendeva come conseguenza. Oggi si parte dall'altro capo: si
+sceglie la campana, e da essa si ricavano i quadrati.
 
 Il cambio di verso ha una conseguenza pratica. La strada che scende dalla
-distribuzione alla loss si può percorrere con qualunque distribuzione, non solo
-con la campana; diventa quindi una procedura: dato un problema nuovo, la sua
-loss si ottiene invece di cercarla a occhio fra quelle già viste. Per questo
-servono la verosimiglianza, la log-verosimiglianza negativa e il passaggio che
-le collega alla rete: la rete emette i parametri di una distribuzione
-sull'uscita, al posto del valore.
+distribuzione alla loss si può percorrere con qualunque distribuzione, non
+soltanto con la campana, e diventa quindi una procedura: con essa la loss di un
+problema nuovo si ricava, invece di cercarla a occhio fra quelle già viste. La
+procedura richiede la verosimiglianza, la log-verosimiglianza negativa e il
+passaggio che le collega alla rete: la rete restituisce i parametri di una
+distribuzione sull'uscita, al posto di un valore singolo.
 
 ## La rete dichiara una distribuzione
 
-Finora la rete ha risposto con un numero: questa casa vale $210.000$ euro,
-questa foto è un gatto. Ora cambia l'oggetto della risposta: la rete
-riceve $\mathbf{x}$ e restituisce i
-parametri $\boldsymbol{\lambda}$ di una distribuzione di probabilità
-$p(y \mid \boldsymbol{\lambda})$ sulle risposte possibili, cioè i numeri che la
-fissano (per una campana, dove sta il centro e quanto è larga). La sbarra si
-legge «dato», e $\boldsymbol{\lambda}$ è in grassetto perché di solito ha più di
-una componente. L'insieme delle risposte su cui la distribuzione è definita è il
-suo **dominio**.
+Finora la rete ha dato come risposta un valore singolo: questa casa vale
+$210.000$ euro, questa foto ritrae un gatto. Ora risponde in un altro modo:
+riceve l'ingresso $\mathbf{x}$ e restituisce i parametri
+$\boldsymbol{\lambda}$ di una distribuzione di probabilità
+$p(y \mid \boldsymbol{\lambda})$ sulle risposte possibili. I parametri sono i
+numeri che fissano la distribuzione: per una campana, la posizione del centro e
+la larghezza. La sbarra verticale si legge «dato», e $\boldsymbol{\lambda}$ è
+in grassetto perché di solito ha più di una componente. L'insieme delle
+risposte su cui la distribuzione è definita si chiama **dominio** della
+distribuzione.
 
-Il valore singolo non sparisce: si recupera quando serve, prendendo il punto
-in cui la distribuzione dichiarata è più alta. In più [si guadagna tutto
-il resto della dichiarazione, cioè quanto la rete crede a ciascuna delle altre
-risposte]{.pt-matita}.
+Il valore singolo non va perso: quando serve, lo si recupera prendendo il punto
+in cui la distribuzione dichiarata è più alta. In più [si ottiene tutto il
+resto della dichiarazione, cioè quanto la rete ritiene probabile ciascuna delle
+altre risposte]{.pt-matita}.
 
 ## La ricetta in quattro mosse
 
-Le mosse sono quattro, e ciascuna ha il suo nome.
+La procedura si svolge in quattro mosse, ciascuna con il suo nome.
 
-- **la famiglia**: si prende una distribuzione definita sul dominio delle
-  risposte, una gaussiana se la risposta è un numero reale qualunque, una
-  Bernoulli se è un sì o un no, una categorica se è uno fra $K$ nomi;
-- **la consegna alla rete**: i parametri di quella distribuzione diventano
+- **la famiglia**: si sceglie una famiglia di distribuzioni definita sul
+  dominio delle risposte (la gaussiana se la risposta è un numero reale
+  qualunque, la Bernoulli se è un sì o un no, la categorica se è una fra $K$
+  classi);
+- **la consegna alla rete**: i parametri della distribuzione scelta diventano
   l'uscita della rete, $\boldsymbol{\lambda} = f_\theta(\mathbf{x})$;
 - **la verosimiglianza**: si cercano i pesi $\theta$ che rendono massima la
   probabilità congiunta delle risposte osservate nei dati di addestramento,
-  cioè la probabilità che escano tutte insieme;
-- **il segno e il logaritmo**: per convenienza numerica si passa alla
-  log-verosimiglianza cambiata di segno, e quella somma è la loss
-  $\mathcal{L}(\theta)$ da minimizzare.
+  cioè la probabilità di osservarle tutte insieme;
+- **il segno e il logaritmo**: per ragioni numeriche si passa alla
+  log-verosimiglianza cambiata di segno, e la somma di logaritmi che ne risulta
+  è la loss $\mathcal{L}(\theta)$ da minimizzare.
 
-La presentazione in questa forma di procedura è di Prince
-{cite}`prince2023understanding`.
+Questa presentazione, che fa della loss il risultato di una procedura, è di
+Prince {cite}`prince2023understanding`.
 
 `````{tab} Elementare
 
-C'è un gioco che si fa con dieci gettoni, per cento turni. A ogni turno viene
-fuori qualcosa (il numero di panini venduti oggi, se domani piove, quale delle
-cinque squadre vince), e tu, prima di sapere com'è andata, non dici la risposta:
-distribuisci i gettoni sulle risposte possibili. Poi si scopre la verità, e
-vinci la parte dei dieci gettoni che avevi messo su quella risposta: tre gettoni su
-dieci valgono 0,3, dieci su dieci valgono 1.
+C'è un gioco che si fa con dieci gettoni e dura cento turni. A ogni turno
+bisogna prevedere un esito (il numero di panini venduti oggi, se domani
+pioverà, quale delle cinque squadre vincerà) e tu, prima di sapere com'è
+andata, non scegli una risposta sola: distribuisci i gettoni sulle risposte
+possibili. Poi si scopre la risposta giusta, e vinci la frazione dei dieci
+gettoni che avevi messo su di essa: tre gettoni su dieci valgono 0,3, dieci su
+dieci valgono 1.
 
-Le regole sono quattro, una per mossa della ricetta. La prima, la famiglia, è
-disegnare il tavolo. Per un sì o un no bastano due caselle, per cinque squadre
-ne servono cinque; per un numero qualunque le caselle non ci sono, c'è un
-righello lungo, e i dieci gettoni vanno sbriciolati in sabbia e sparsi. Su un
-punto solo, allora, di sabbia non ce n'è: si guarda quanto è alto lo strato lì,
-cioè quanti gettoni per centimetro. Lo strato può superare di molto il dieci:
-ad esempio, dieci gettoni schiacciati in un millimetro fanno cento gettoni per
-centimetro.
+Il gioco ha quattro regole, una per ciascuna mossa della procedura. La prima,
+la famiglia, consiste nel disegnare il tavolo. Per un sì o un no bastano due
+caselle, per cinque squadre ne servono cinque. Per un numero qualunque le
+caselle non ci sono: c'è un lungo righello, e i dieci gettoni vanno sbriciolati
+in sabbia e sparsi lungo di esso. Un singolo punto, che non ha larghezza, non
+raccoglie nemmeno un granello: quello che conta è quanto è alto lo strato in
+quel punto, cioè quanti gettoni ci sono per centimetro. Questa altezza può
+superare di molto il dieci: ad esempio, dieci gettoni concentrati in un
+millimetro fanno cento gettoni per centimetro.
 
-La seconda regola, la consegna alla rete: i gettoni non li distribuisci tu a
-mano, li distribuisce la rete, dopo aver guardato l'indizio del turno. Cambia
-l'indizio, e cambia il modo in cui i gettoni finiscono sul tavolo.
+La seconda regola, la consegna alla rete, dice che non sei tu a distribuire i
+gettoni: li distribuisce la rete, dopo aver guardato l'indizio del turno, cioè
+il suo ingresso. Se cambia l'indizio, cambia anche il modo in cui i gettoni
+finiscono sul tavolo.
 
-La terza è il punteggio. I cento turni si vincono tutti insieme, come cento
-scommesse che devono riuscire tutte, e il punteggio è il prodotto delle cento
-vincite, cioè la probabilità, secondo i gettoni della rete, di tutte le risposte
-uscite. È la **verosimiglianza**, lo stesso conto che nella {doc}`sezione su
-probabilità e statistica </Matematica/probabilita-statistica>` dava la
-probabilità di sette teste su dieci lanci di una moneta.
+La terza regola fissa il punteggio. I cento turni contano come cento scommesse
+che devono riuscire tutte insieme, e il punteggio è il prodotto delle cento
+vincite: la probabilità che la rete, con i suoi gettoni, assegna a tutte le
+risposte uscite prese insieme. Questo prodotto è la
+**verosimiglianza**, lo stesso calcolo che nella {doc}`sezione su probabilità e
+statistica </Matematica/probabilita-statistica>` dava la probabilità di sette
+teste su dieci lanci di una moneta.
 
-Si noti che basta un turno con
-zero gettoni sulla risposta uscita, e il prodotto fa zero: partita persa. Le
-vincite si moltiplicano, come le probabilità di eventi che non si influenzano,
-solo grazie a due regole della casa. La prima: il tavolo è lo stesso a ogni
-turno (cambiano l'indizio e dove finiscono i gettoni, non il tavolo né il modo
-in cui la rete li distribuisce). La seconda: ogni turno si conta per sé, senza
-che com'è andata ieri cambi il punteggio di oggi.
+Basta quindi un solo turno con zero gettoni sulla risposta uscita perché il
+prodotto valga zero, e la partita è persa. Le vincite, poi, si possono
+moltiplicare fra loro, come le probabilità di eventi che non si influenzano a
+vicenda, solo perché il gioco rispetta due condizioni. La prima è che il tavolo
+è lo stesso a ogni turno: cambiano l'indizio e la posizione dei gettoni, non il
+tavolo né il modo in cui la rete li distribuisce. La seconda è che ogni turno
+conta per sé, e l'esito di ieri non cambia il punteggio di oggi.
 
-La quarta, il segno e il logaritmo, è una comodità di calcolo. Cento vincite
-minori di uno, moltiplicate fra loro, danno una cifra minuscola: cento volte
-0,5 fa un numero con trenta zeri dopo la virgola, e diecimila volte 0,5 (la
-taglia di un insieme di dati modesto) ne fa più di tremila, troppi anche per il
-calcolatore, che a quel punto lo confonde con lo zero.
+La quarta regola, il segno e il logaritmo, serve a semplificare il calcolo.
+Cento vincite minori di uno, moltiplicate fra loro, danno un numero minuscolo:
+il prodotto di cento fattori uguali a 0,5 ha trenta zeri dopo la virgola, e
+quello di diecimila fattori uguali a 0,5 (la dimensione di un insieme di dati
+modesto) ne ha più di tremila. Sono troppi anche per il computer, che a quel
+punto confonde il risultato con lo zero.
 
-Per questo si passa ai logaritmi. Il logaritmo in base dieci conta gli zeri: ad
-esempio 1000 dà 3, 100 dà 2, e 1000 per 100, cioè 100 000, dà 5, cioè 3 più 2.
-[Il prodotto è diventato una somma, e chi vinceva prima vince ancora, perché il
-logaritmo tiene i numeri nello stesso ordine]{.pt-matita}.
+Per questo si passa ai logaritmi. Il logaritmo in base dieci conta gli zeri: il
+logaritmo di 1000 è 3, quello di 100 è 2, e quello del prodotto 1000 per 100,
+che è 100 000, vale 5, cioè 3 più 2. [Il prodotto è diventato una somma, e chi
+vinceva prima vince ancora, perché il logaritmo conserva l'ordine dei
+numeri]{.pt-matita}.
 
-Sotto l'uno il logaritmo diventa negativo: 1 dà zero, 0,1
-dà meno uno, 0,01 meno due. Col segno cambiato, ogni turno diventa una multa:
-zero se avevi messo tutti i gettoni sulla risposta uscita, un gradino se ce
-n'era un decimo, due gradini se un centesimo. Il totale delle multe, che la
-rete deve far scendere, è la log-verosimiglianza negativa, che nel codice si
-chiama con la sigla inglese NLL.
+Sotto l'uno il logaritmo diventa negativo: quello di 1 è zero, quello di 0,1 è
+meno uno, quello di 0,01 è meno due. Cambiando il segno, ogni turno diventa una
+multa: zero se avevi messo tutti i gettoni sulla risposta uscita, un gradino se
+su di essa c'era un decimo dei gettoni, due gradini se ce n'era un centesimo.
+La somma delle multe, che la rete deve rendere il più piccola possibile, è la
+**log-verosimiglianza negativa**, che nel codice si indica con la sigla inglese
+NLL (*negative log-likelihood*).
 
-Il gioco ha un vincolo, uno solo, senza il quale non starebbe in piedi: i
-gettoni sono dieci e non uno di più, e per metterne di più su una risposta
+Il gioco ha infine un vincolo, uno solo, senza il quale non funzionerebbe: i
+gettoni sono dieci e non uno di più, quindi per metterne di più su una risposta
 bisogna toglierli a un'altra. Altrimenti basterebbe coprire di gettoni tutto il
 tavolo per vincere sempre.
 
@@ -126,27 +135,28 @@ tavolo per vincere sempre.
 `````{tab} Superiore
 
 Sia $\mathcal{D}=\{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^{m}$ l'insieme di
-addestramento. Si sceglie una famiglia $p(y \mid \boldsymbol{\lambda})$
-definita sul dominio di $y$, si pone
-$\boldsymbol{\lambda}^{(i)} = f_\theta(\mathbf{x}^{(i)})$ e si scrive la
-verosimiglianza dei parametri della rete:
+addestramento. Scelta una famiglia $p(y \mid \boldsymbol{\lambda})$ definita
+sul dominio di $y$ e posto
+$\boldsymbol{\lambda}^{(i)} = f_\theta(\mathbf{x}^{(i)})$, la verosimiglianza
+dei parametri della rete è
 
 $$
 p(\mathcal{D} \mid \theta) = \prod_{i=1}^{m}
 p\big(y^{(i)} \mid f_\theta(\mathbf{x}^{(i)})\big) .
 $$
 
-Il prodotto poggia su due ipotesi non scontate. La prima: la famiglia è la
-stessa per ogni esempio, e a cambiare da un esempio all'altro sono solo i
-parametri. La seconda: le risposte sono **condizionatamente indipendenti** dati
-gli ingressi, cioè sapere com'è andato l'esempio $j$ non dice niente in più
-sull'esempio $i$ una volta noto $\mathbf{x}^{(i)}$. Su dati raccolti in serie
-(misure consecutive dello stesso sensore, parole della stessa frase) la seconda
-è quasi sempre falsa, e a risentirne è la stima dell'incertezza, non tanto il
-centro.
+Scrivere la verosimiglianza come prodotto richiede due ipotesi, nessuna delle
+quali è scontata. La prima è che la famiglia sia la stessa per ogni esempio, e
+che da un esempio all'altro cambino soltanto i parametri. La seconda è che le
+risposte siano **condizionatamente indipendenti** dati gli ingressi: noto
+$\mathbf{x}^{(i)}$, conoscere la risposta dell'esempio $j$ non aggiunge
+informazione su quella dell'esempio $i$. Su dati raccolti in serie, come le
+misure consecutive dello stesso sensore o le parole della stessa frase, la
+seconda ipotesi è quasi sempre falsa; ne risente soprattutto la stima
+dell'incertezza, e meno quella del centro.
 
-[Il logaritmo è strettamente crescente, quindi non sposta il punto di massimo,
-e il segno meno scambia il massimo con un minimo]{.pt-matita}:
+[Poiché il logaritmo è strettamente crescente, non sposta il punto di massimo,
+e il segno meno trasforma il massimo in un minimo]{.pt-matita}:
 
 $$
 \mathcal{L}(\theta) = -\sum_{i=1}^{m}
@@ -156,128 +166,138 @@ $$
 = \arg\min_{\theta} \mathcal{L}(\theta) .
 $$
 
-Quella somma è la **log-verosimiglianza negativa**, cioè la loss. Divisa per $m$
-diventa la media vista nella {doc}`sezione sull'apprendimento supervisionato
-</MachineLearning/apprendimento-supervisionato>`: il minimo è lo stesso, e la
-media è la forma che si usa per addestrare, perché non fa dipendere il passo dal
-numero degli esempi. Il vantaggio numerico è che si sommano logaritmi invece di
-moltiplicare $m$ numeri minori di uno, che in virgola mobile finirebbero a zero;
-il vantaggio concettuale è che ogni esempio contribuisce con un addendo,
-il costo $\ell$ di una singola predizione.
+Questa somma è la **log-verosimiglianza negativa** (*negative log-likelihood*),
+cioè la loss. Divisa per $m$, diventa la media vista nella {doc}`sezione
+sull'apprendimento supervisionato
+</MachineLearning/apprendimento-supervisionato>`. Il punto di minimo non
+cambia, e per addestrare si usa la media perché rende il passo indipendente dal
+numero degli esempi. Il passaggio al logaritmo ha poi un vantaggio numerico e
+uno concettuale. Sul piano numerico, si sommano logaritmi invece di
+moltiplicare $m$ numeri minori di uno, il cui prodotto in virgola mobile
+finirebbe a zero. Sul piano concettuale, ogni esempio contribuisce con un
+proprio addendo, il costo $\ell$ di una singola predizione.
 
-Il vincolo che rende il problema non banale è la **normalizzazione**: per ogni
-$\boldsymbol{\lambda}$ vale $\sum_y p(y \mid \boldsymbol{\lambda}) = 1$, o
+A rendere il problema non banale è un vincolo, la **normalizzazione**: per ogni
+$\boldsymbol{\lambda}$ vale $\sum_y p(y \mid \boldsymbol{\lambda}) = 1$, oppure
 $\int p(y \mid \boldsymbol{\lambda})\,\mathrm{d}y = 1$ nel caso continuo.
-Alzare la probabilità di una risposta obbliga ad abbassarla altrove, e senza
-questo vincolo il criterio si potrebbe soddisfare dichiarando tutto
-probabilissimo.
+Alzare la probabilità di una risposta obbliga ad abbassarla altrove. Senza
+questo vincolo il criterio si potrebbe soddisfare dichiarando probabilissima
+ogni risposta.
 
-Nel caso continuo $p$ è una densità, non una probabilità, e può superare $1$.
-Ne segue che $-\log p$ può essere negativa, e che il suo valore assoluto
-dipende dall'unità di misura scelta per $y$ (cambiare metri in centimetri
-sposta la loss di una costante additiva). A essere confrontabili sono le
-differenze fra due modelli sugli stessi dati, non il valore preso isolatamente.
+Nel caso continuo $p$ è una densità e non una probabilità, e può superare $1$.
+Ne segue che $-\log p$ può essere negativa, e che il suo valore dipende
+dall'unità di misura scelta per $y$: passare dai metri ai centimetri sposta la
+loss di una costante additiva. Per questo sono confrontabili le differenze fra
+due modelli valutati sugli stessi dati, non il valore della loss preso
+isolatamente.
 
 `````
 
 ## Il pagamento: le loss che già si usano escono da qui
 
-La ricetta si giudica dai risultati sui casi noti, dove restituisce
-le due loss che la
-{doc}`backpropagation </RetiNeurali/backpropagation>` userà: l'errore
-quadratico per la regressione, la cross-entropia per la classificazione.
-[La stessa procedura le produce entrambe, cambiando una riga sola]{.pt-matita}.
+Una procedura si giudica dai risultati che dà sui casi noti. Qui i casi noti
+sono le due loss che la {doc}`backpropagation </RetiNeurali/backpropagation>`
+userà: l'errore quadratico per la regressione e la cross-entropia per la
+classificazione. [La stessa procedura le produce entrambe, e per passare
+dall'una all'altra basta cambiare una riga sola, quella della
+famiglia]{.pt-matita}.
 
 ### Un numero reale: la gaussiana dà l'errore quadratico
 
 `````{tab} Elementare
 
-Il tavolo è il righello, e sul righello la sabbia si sparge con uno stampo
-fisso, sempre della stessa larghezza: la campana. Alla rete resta da decidere
-soltanto dove mettere il centro. Se la risposta fosse una probabilità,
-chiusa fra 0 e 1, la rete dovrebbe restare dentro quei limiti; qui il centro
-può cadere in qualunque punto del righello, e qualunque numero le esca va bene
-così com'è.
+Qui il tavolo è il righello, e sul righello la sabbia si sparge con uno stampo
+fisso, che ha sempre la stessa larghezza: la campana. Alla rete resta da
+decidere soltanto dove mettere il centro. Se la risposta fosse una probabilità,
+compresa fra 0 e 1, il centro scelto dalla rete dovrebbe restare dentro quei
+limiti; sul righello, al contrario, il centro può cadere in qualunque punto, e
+qualunque numero la rete produca va bene così com'è.
 
-Adesso guarda che multa esce. Lo stampo è più spesso al centro e si assottiglia
-allontanandosi, in un modo particolare: a un passo dal centro lo spessore si è
-diviso una volta per un numero fisso, che dipende da quanto è largo lo stampo,
-a due passi è stato diviso quattro volte di fila per quello stesso numero, a
-tre passi nove volte. Le volte sono la distanza al quadrato. Il logaritmo, col
-segno cambiato, conta quante volte lo spessore è stato diviso dal centro in
-giù, come il logaritmo di 1000 conta le tre volte del 10: quella parte della
-multa è la distanza al quadrato, in una scala che dipende solo dalla larghezza
-dello stampo.
+Adesso guarda quale multa ne risulta. Lo strato di sabbia è più spesso al
+centro e si assottiglia man mano che ci si allontana, secondo una regola
+precisa. A un passo dal centro lo spessore è stato diviso una volta per un
+numero fisso, che dipende dalla larghezza dello stampo; a due passi è stato
+diviso quattro volte di fila per lo stesso numero, a tre passi nove volte. Il
+numero delle divisioni coincide con la distanza al quadrato. Il logaritmo
+cambiato di segno conta quante volte lo spessore è stato diviso, scendendo dal
+centro, così come il logaritmo di 1000 conta i tre fattori 10 di cui è fatto.
+Questa parte della multa è quindi la distanza al quadrato, misurata in una
+scala che dipende soltanto dalla larghezza dello stampo.
 
-Ecco il pagamento. La multa ha anche un pezzo fisso, che si paga pure centrando
-in pieno: al centro lo strato non è infinitamente alto, e il suo logaritmo col
-segno cambiato non è zero. Più la campana è larga, più il centro è basso e più
-quel pezzo pesa; ma siccome lo stampo non cambia mai larghezza, quel pezzo e la
-scala sono gli stessi a ogni turno e per ogni rete.
+La multa contiene anche una parte fissa, che si paga perfino quando si centra
+in pieno: al centro lo strato non è infinitamente alto, e il suo logaritmo
+cambiato di segno non è zero. Più la campana è larga, più il centro è basso e
+più questa parte pesa. Lo stampo però non cambia mai larghezza, quindi la parte
+fissa e la scala sono le stesse a ogni turno e per ogni rete.
 
-Quindi confrontare due reti guardando le loro multe totali equivale a
-confrontarle guardando la somma delle distanze al quadrato. In altri termini,
-[chi minimizza l'errore quadratico sta giocando questo gioco con la campana,
-che lo sappia o no]{.pt-matita}. Il quadrato viene di lì, dalla forma dello
-stampo, e punire di più gli sbagli grossi ne è la conseguenza.
+Di conseguenza, confrontare due reti in base alle loro multe totali equivale a
+confrontarle in base alla somma delle distanze al quadrato. In altri termini,
+[chi minimizza l'errore quadratico sta giocando a questo gioco con la campana,
+che lo sappia o no]{.pt-matita}. Il quadrato nasce dalla forma dello stampo, e
+la punizione più severa degli errori grandi ne discende.
 
-Dove va messo, allora, il centro? Se in tre giornate con lo stesso indizio
-(poniamo tre lunedì di sole) i panini venduti sono stati $10$, $10$ e $40$, le
-distanze al quadrato dal centro, sommate sui tre turni, fanno $10^2 + 10^2 +
-20^2 = 600$ con il centro a $20$, la media, e $0 + 0 + 30^2 = 900$ con il
-centro a $10$. Spostandolo un po’ attorno alla media va peggio in tutti e due i
-versi (a $15$ e a $25$ si paga $675$), e nessun punto fa meglio della media.
-Nessuna rete toglie la multa che resta anche lì, i $600$ del centro migliore:
-davanti allo stesso indizio una rete deve dare lo stesso centro, e le tre
-giornate sono diverse fra loro.
+Dove conviene mettere, allora, il centro? Supponiamo che in tre giornate con lo
+stesso indizio (ad esempio tre lunedì di sole) i panini venduti siano stati
+$10$, $10$ e $40$. Con il centro a $20$, che è la media, le distanze al
+quadrato sommate sui tre turni fanno $10^2 + 10^2 + 20^2 = 600$; con il centro
+a $10$ fanno $0 + 0 + 30^2 = 900$. Spostando il centro di poco attorno alla
+media il risultato peggiora in tutti e due i versi (a $15$ e a $25$ si paga
+$675$), e nessun punto fa meglio della media. Nessuna rete può eliminare la
+multa che resta anche lì, cioè i $600$ del centro migliore: davanti allo stesso
+indizio una rete deve dare lo stesso centro, mentre le tre giornate sono
+diverse fra loro.
 
-Con un'altra multa vince un altro centro. Se la multa è la distanza senza
-quadrato (anche lei viene da uno stampo, più appuntito della campana), il
-centro a $10$ dà $0 + 0 + 30 = 30$ di multa e quello a $20$ dà $10 + 10 + 20 =
-40$, e vince il valore di mezzo delle tre risposte ordinate, la mediana. Se la
-multa è tutto o niente, un premio solo quando si indovina il numero giusto (lo
-stampo è una puntina, tutti i gettoni su un numero solo), il centro a $10$
-indovina due giornate su tre e quello a $20$ nessuna: vince il valore più
-frequente, la moda, e ha senso perché i panini si contano e lo stesso numero
-può ripetersi. (Qui mediana e moda cadono per caso sullo stesso $10$.) Si noti
-che il centro migliore per l'errore quadratico, $20$ panini, non si è visto in
-nessuna delle tre giornate. La media può non somigliare a nessuna delle
-giornate da cui viene, e per i panini non è un male. Lo diventa quando la
-risposta è un disegno: chi prova a disegnare come andrà a finire una scena che
-può finire in molti modi disegna la media di tutti, una foto sfocata, come
-racconta la {doc}`sezione sul predire nello spazio delle idee
-</WorldModels/jepa>`.
+Con una multa diversa, il centro migliore è un altro. Se la multa è la distanza
+senza quadrato (anch'essa viene da uno stampo, più appuntito della campana), il
+centro a $10$ dà una multa di $0 + 0 + 30 = 30$ e quello a $20$ una multa di
+$10 + 10 + 20 = 40$: vince il valore che sta in mezzo alle tre risposte messe
+in ordine, cioè la mediana. Se la multa è del tipo tutto o niente, con un
+premio solo quando si indovina il numero esatto (lo stampo è una puntina, con
+tutti i gettoni su un numero solo), il centro a $10$ indovina due giornate su
+tre e quello a $20$ nessuna. Vince allora il valore più frequente, la moda, che
+qui ha senso perché i panini si contano e lo stesso numero può ripetersi. (In
+questo esempio mediana e moda cadono per caso sullo stesso $10$.)
 
-Si vede subito anche che cosa renderebbe il quadrato la scelta sbagliata. Ad
-esempio, se ogni tanto capita un turno stravagante, un numero lontanissimo da
-tutti gli altri, quel turno basta a tirare il centro verso di sé, perché la
-multa cresce col quadrato e una distanza doppia ne pesa quattro (il $40$ delle
-tre giornate ha fatto così, tirando il centro da $10$ a $20$). Se i panini
-venduti sono sempre o pochissimi o moltissimi, e quasi mai una via di mezzo, un
-mucchietto solo, per quanto ben centrato, mette il grosso dei gettoni nella
-zona dove non succede mai niente. La campana è simmetrica e ha una sola gobba:
-dove i dati ne hanno due, questo tavolo è mal disegnato, e nessun modo di
-centrarla rimedia.
+Si noti che il centro migliore per l'errore quadratico, $20$ panini, non si è
+visto in nessuna delle tre giornate: la media può non somigliare a nessuno dei
+casi da cui è calcolata. Per i panini questo non è un problema, mentre lo
+diventa quando la risposta è un disegno. Chi prova a disegnare come finirà una
+scena che può finire in molti modi disegna la media di tutti i finali, cioè una
+foto sfocata, come racconta la {doc}`sezione sul predire nello spazio delle
+idee </WorldModels/jepa>`.
+
+Si vede subito anche in quali casi il quadrato è la scelta sbagliata. Se ogni
+tanto capita un turno anomalo, con un numero lontanissimo da tutti gli altri,
+quel turno basta da solo ad attirare il centro verso di sé, perché la multa
+cresce col quadrato e una distanza doppia pesa quattro volte tanto. Il $40$
+delle tre giornate ha fatto proprio questo, e ha spostato il centro da $10$ a
+$20$.
+
+Un altro caso riguarda la forma della campana. Se i panini venduti sono sempre
+o pochissimi o moltissimi, e quasi mai una via di mezzo, un mucchio solo, per
+quanto ben centrato, mette la maggior parte dei gettoni nella zona in cui non
+succede mai niente. La campana è simmetrica e ha una sola gobba: dove i dati ne
+hanno due, il tavolo è disegnato male, e nessuna scelta del centro può
+rimediare.
 
 `````
 
 `````{tab} Superiore
 
 Per $y \in \mathbb{R}$ la famiglia naturale è la gaussiana
-$\mathcal{N}(\mu, \sigma^2)$ della
-{doc}`sezione su probabilità e statistica </Matematica/probabilita-statistica>`,
-con densità
+$\mathcal{N}(\mu, \sigma^2)$, introdotta nella {doc}`sezione su probabilità e
+statistica </Matematica/probabilita-statistica>`, con densità
 
 $$
 p(y \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}}\,
 \exp\!\left(-\frac{(y-\mu)^2}{2\sigma^2}\right) .
 $$
 
-La rete predice il solo centro, $\mu^{(i)} = f_\theta(\mathbf{x}^{(i)})$, e
-$\sigma^2$ resta una costante non appresa. Il dominio del parametro $\mu$ è
-tutta la retta reale, quindi sull'uscita non serve nessuna funzione di
-schiacciamento: ecco perché in regressione l'ultimo strato è lineare. Passando
-al logaritmo cambiato di segno,
+La rete predice soltanto il centro, $\mu^{(i)} = f_\theta(\mathbf{x}^{(i)})$,
+mentre $\sigma^2$ resta una costante non appresa. Il dominio del parametro
+$\mu$ è l'intera retta reale, e sull'uscita non serve alcuna funzione di
+schiacciamento: per questo, in regressione, l'ultimo strato è lineare. Passando
+al logaritmo cambiato di segno si ottiene
 
 $$
 \mathcal{L}(\theta) = \sum_{i=1}^{m}
@@ -286,36 +306,39 @@ $$
 $$
 
 Il primo addendo non dipende da $\theta$ e il denominatore $2\sigma^2$ è una
-costante positiva: nessuno dei due sposta il punto di minimo. Resta $\sum_i
-(y^{(i)} - \hat y^{(i)})^2$, la somma dei quadrati dei residui. In altri
-termini, [i minimi quadrati sono la log-verosimiglianza negativa di una
-gaussiana a varianza fissa]{.pt-matita}, e gaussianità, indipendenza
-condizionata e varianza costante sono le ipotesi sotto cui la somma dei
-quadrati è la stima di massima verosimiglianza.
+costante positiva: nessuno dei due sposta il punto di minimo. Resta da
+minimizzare $\sum_i (y^{(i)} - \hat y^{(i)})^2$, la somma dei quadrati dei
+residui. In altri termini, [i minimi quadrati sono la log-verosimiglianza
+negativa di una gaussiana a varianza fissa]{.pt-matita}. Gaussianità,
+indipendenza condizionata e varianza costante sono dunque le ipotesi sotto cui
+la somma dei quadrati fornisce la stima di massima verosimiglianza.
 
 
-Tuttavia, per giustificarla ne servono meno. Per qualunque distribuzione con
-varianza finita, il minimo dell'errore quadratico atteso è la media
-condizionata $\mathbb{E}[y \mid \mathbf{x}]$, e su un modello lineare basta che
-i residui abbiano media nulla, varianza costante e siano incorrelati (il
-teorema di Gauss-Markov). La gaussianità serve a fare della somma dei quadrati
-la migliore fra tutte le stime non distorte, lineari o no, e a dare agli
-intervalli la loro forma esatta, non a centrare la media.
+Tuttavia, per giustificare la somma dei quadrati ne servono meno. Con qualunque
+distribuzione a varianza finita, il minimo dell'errore quadratico atteso è la
+media condizionata $\mathbb{E}[y \mid \mathbf{x}]$. Su un modello lineare,
+inoltre, basta che gli errori, cioè gli scarti delle risposte dalla relazione
+lineare vera, abbiano media nulla e varianza costante e siano incorrelati
+perché la somma dei quadrati dia la migliore fra le stime lineari non distorte
+(è il teorema di Gauss-Markov). La gaussianità serve ad altro: a
+fare della somma dei quadrati la migliore fra tutte le stime non distorte,
+lineari o no, e a dare agli intervalli la loro forma esatta. Non serve a
+centrare la media.
 
-Che il minimo sia la media condizionata è il punto di partenza della teoria
-statistica della decisione {cite}`hastie2009elements`, e si dimostra in una
-riga. Fissato $\mathbf{x}$, per ogni previsione costante $c$,
+Il fatto che il minimo sia la media condizionata è il punto di partenza della
+teoria statistica della decisione {cite}`hastie2009elements`, e si dimostra in
+una riga. Fissato $\mathbf{x}$, per ogni previsione costante $c$ vale
 
 $$
 \mathbb{E}\big[(y-c)^2 \mid \mathbf{x}\big]
 = \mathrm{Var}(y \mid \mathbf{x}) + \big(\mathbb{E}[y \mid \mathbf{x}] - c\big)^2 ,
 $$
 
-perché nello sviluppo del quadrato attorno a $\mathbb{E}[y \mid \mathbf{x}]$ il
+perché, sviluppando il quadrato attorno a $\mathbb{E}[y \mid \mathbf{x}]$, il
 doppio prodotto ha media condizionata nulla. Il primo addendo non dipende da
-$c$, il secondo si annulla solo per $c = \mathbb{E}[y \mid \mathbf{x}]$. Il
-rischio di una funzione $f$ è la media su $\mathbf{x}$ di questi rischi
-condizionati. Mediando la stessa identità si ottiene
+$c$, mentre il secondo si annulla solo per $c = \mathbb{E}[y \mid \mathbf{x}]$.
+Il rischio di una funzione $f$ è la media su $\mathbf{x}$ di questi rischi
+condizionati, e mediando la stessa identità si ottiene
 
 $$
 \mathbb{E}\big[(y - f(\mathbf{x}))^2\big]
@@ -324,110 +347,120 @@ $$
 \qquad f^*(\mathbf{x}) = \mathbb{E}[y \mid \mathbf{x}] .
 $$
 
-Fra tutte le funzioni vince $f^*$, e l'errore che resta è la varianza
-condizionata, che con quegli ingressi nessun modello toglie. Una rete di
-capacità finita, che in generale non contiene $f^*$, ha come minimo del
-rischio la funzione della sua famiglia più vicina a $f^*$ in media quadratica.
-Per un'uscita vettoriale il calcolo vale componente per componente.
+Fra tutte le funzioni il rischio è minimo per $f^*$, e l'errore che resta è la
+varianza condizionata, che nessun modello può eliminare con quegli ingressi.
+Una rete di capacità finita, che in generale non contiene $f^*$, raggiunge il
+minimo del rischio nella funzione della sua famiglia più vicina a $f^*$ in
+media quadratica. Per un'uscita vettoriale il calcolo vale componente per
+componente.
 
-In generale, cambiando la
-perdita cambia il funzionale che si stima. L'errore assoluto porta a una mediana
-condizionata, che esiste sempre e può non essere unica; perché il rischio da
-minimizzare sia finito serve $\mathbb{E}[|y|\mid\mathbf{x}]<\infty$. Quando $y$
-prende valori in un insieme discreto (le classi della Bernoulli e della
-categorica, o un conteggio), la perdita 0-1 porta alla moda, cioè alla classe
-più probabile (il classificatore di Bayes). Per una $y$ continua la perdita 0-1
-esatta non seleziona niente, perché ogni valore singolo ha probabilità nulla. La
-log-verosimiglianza negativa che la ricetta dà per le famiglie discrete, invece,
-non sceglie un valore. Se $q$ è la distribuzione che il modello dichiara per un
-certo $\mathbf{x}$ e $P_{\mathbf{x}}$ quella vera di $y$ dato $\mathbf{x}$, si ha
+In generale, se cambia la perdita cambia anche il funzionale che si stima.
+L'errore assoluto porta a una mediana condizionata, che esiste sempre ma può
+non essere unica; perché il rischio da minimizzare sia finito occorre che
+$\mathbb{E}[|y|\mid\mathbf{x}]<\infty$. Quando $y$ assume valori in un insieme
+discreto (le classi della Bernoulli e della categorica, oppure un conteggio),
+la perdita 0-1 porta alla moda, cioè alla classe più probabile, che definisce
+il classificatore di Bayes. Per una $y$ continua la perdita 0-1 esatta non
+seleziona alcun valore, perché ogni valore singolo ha probabilità nulla.
+
+La log-verosimiglianza negativa che la procedura fornisce per le famiglie
+discrete, a differenza di queste perdite, non sceglie un valore. Se $q$ è la
+distribuzione che il modello dichiara per un certo $\mathbf{x}$ e
+$P_{\mathbf{x}}$ quella vera di $y$ dato $\mathbf{x}$, si ha
 
 $$
 \mathbb{E}_{y \sim P_{\mathbf{x}}}\big[-\log q(y)\big]
 = H(P_{\mathbf{x}}) + D_{KL}(P_{\mathbf{x}}\,\|\,q) ,
 $$
 
-che è minima solo per $q = P_{\mathbf{x}}$: stima la distribuzione intera ed è
-una {doc}`regola di punteggio propria </MachineLearning/metriche>`.
+che è minima solo per $q = P_{\mathbf{x}}$. La log-verosimiglianza negativa
+stima quindi la distribuzione intera, ed è una {doc}`regola di punteggio
+propria </MachineLearning/metriche>`.
 
-La media
-condizionata ha una conseguenza che torna nei {doc}`limiti del VAE
-</ModelliLatenti/il-salto-probabilistico>` e nella {doc}`predizione video
-</WorldModels/jepa>`: quando per lo stesso $\mathbf{x}$ il futuro può andare in
-modi molto diversi, il predittore ottimo in senso quadratico ne restituisce la
-media, che può non somigliare a nessuno di loro.
+Che il predittore ottimo sia la media condizionata ha una conseguenza, che
+ritorna nei {doc}`limiti del VAE </ModelliLatenti/il-salto-probabilistico>` e
+nella {doc}`predizione video </WorldModels/jepa>`. Quando, per lo stesso
+$\mathbf{x}$, il futuro può evolvere in modi molto diversi, il predittore
+ottimo in senso quadratico ne restituisce la media, che può non somigliare a
+nessuno di essi.
 
-I punti di rottura si leggono dalle ipotesi, una per una. Se la
+I casi in cui il metodo fallisce si ricavano dalle ipotesi, una per una. Se la
 distribuzione condizionata vera ha code più pesanti di una gaussiana, un
-singolo valore anomalo entra nella somma col suo quadrato e sposta la stima:
-la cura è cambiare famiglia, e la Laplace (che dà l'errore assoluto e stima la
-mediana invece della media) è la scelta usuale. Se è multimodale nessuna
-scelta di $\mu$ rimedia, e la cura è ammettere più gobbe, cioè una
-{doc}`mistura di gaussiane </MachineLearning/riduzione-clustering>` come
-famiglia di uscita. Se la varianza cambia con l'ingresso, il rimedio è la
-regressione eteroschedastica, che la ricetta produce cambiando una mossa sola,
-la seconda.
+singolo valore anomalo entra nella somma con il suo quadrato e sposta la stima.
+Il rimedio è cambiare famiglia: la scelta usuale è la distribuzione di Laplace,
+che dà l'errore assoluto e stima la mediana invece della media. Se la
+distribuzione condizionata è multimodale, nessuna scelta di $\mu$ risolve il
+problema, e occorre una famiglia di uscita con più modi, come una
+{doc}`mistura di gaussiane </MachineLearning/riduzione-clustering>`. Se infine
+la varianza
+cambia con l'ingresso, il rimedio è la regressione eteroschedastica, che la
+procedura produce modificando una sola mossa, la seconda, cioè la consegna alla
+rete.
 
 `````
 
 ### Una risposta fra tante: Bernoulli e categorica danno la cross-entropia
 
-Quando le risposte possibili si contano, il dominio su cui va definita la
-distribuzione è un insieme finito, e le famiglie definite su di esso sono la
-Bernoulli con due esiti e la categorica con $K$. Cambia la famiglia, il resto
-della procedura no.
+Quando le risposte possibili formano un elenco finito, quell'elenco è il
+dominio della distribuzione, e le famiglie definite su di esso sono la
+Bernoulli, con due esiti, e la categorica, con $K$ esiti. Rispetto alla
+regressione cambia la famiglia, mentre il resto della procedura resta lo
+stesso.
 
 `````{tab} Elementare
 
-Il tavolo adesso ha delle caselle, e i gettoni ci vanno dentro. Due
-caselle se la domanda è «piove sì o no», cinque se è «quale squadra vince».
+Adesso il tavolo ha delle caselle, e i gettoni vanno messi dentro di esse: due
+se la domanda è «piove sì o no», cinque se è «quale squadra vince».
 
-Qui compare un problema pratico che la campana non aveva. La rete, dentro,
-produce punteggi grezzi, numeri che possono valere qualunque cosa, anche $-4$
-o $37$. I gettoni però sono dieci e devono stare tutti sul tavolo: nessuna
-casella può riceverne un numero negativo, e la somma deve fare dieci esatti.
-Serve quindi un passaggio che prenda i punteggi grezzi e li trasformi in una
-distribuzione legittima. Con due caselle è la sigmoide, con molte è la
-softmax, e sono quelle che la sezione sulle funzioni di attivazione mette
-in fondo a un classificatore. Adesso si vede perché stanno lì e perché sono
-quelle: [sono il modo di rendere valida una distribuzione di gettoni]{.pt-matita}.
+Qui si presenta un problema pratico che con la campana non c'era. All'interno,
+la rete produce punteggi grezzi, cioè numeri che possono assumere qualunque
+valore, anche $-4$ o $37$. I gettoni però sono dieci e devono stare tutti sul
+tavolo: nessuna casella può riceverne un numero negativo, e la somma deve fare
+esattamente dieci. Serve quindi un passaggio che prenda i punteggi grezzi e li
+trasformi in una distribuzione valida. Con due caselle questo passaggio è la
+sigmoide, con molte è la softmax: sono le funzioni che la {doc}`sezione sulle
+funzioni di attivazione </RetiNeurali/funzioni-attivazione>` mette in fondo a
+un classificatore. Ora si vede perché stanno lì e perché sono quelle: [sono il
+modo di rendere valida una distribuzione di gettoni]{.pt-matita}.
 
-La
-conversione si fa una volta sola: chi la rifà ridistribuisce gettoni già
-distribuiti, e il tavolo che ne esce non è più quello voluto.
+Questo passaggio si fa una volta sola: chi lo ripete applica la stessa
+trasformazione a gettoni già distribuiti, e il tavolo che ne risulta non è più
+quello voluto.
 
-La multa è immediata. Alla fine del turno esce una casella, e la multa dipende
-solo da quanti gettoni c'erano lì dentro: nessuna se ne avevi messi dieci,
-altissima se ne avevi messi quasi zero. Il nome tecnico è **cross-entropia**. La
-rete paga la sicurezza sbagliata molto più cara dell'incertezza.
+Il calcolo della multa, qui, è immediato. Alla fine del turno esce una casella,
+e la multa dipende solo da quanti gettoni c'erano dentro: è nulla se ne avevi
+messi dieci, altissima se ne avevi messi quasi zero. Il suo nome tecnico è
+**cross-entropia** (*cross-entropy*), e con essa la rete paga una sicurezza
+sbagliata molto più cara dell'incertezza.
 
-Ad esempio, dichiarare
-novantanove su cento e prendere l'altra lascia un centesimo sulla risposta
-giusta, cioè due gradini di multa. Un cinquanta e cinquanta vale poco meno di
-un terzo di gradino, quasi sette volte meno, ma lo si paga sempre, anche quando
-si indovina. Dichiarare cento su cento e sbagliare dà una multa senza limite: è
-il turno a zero gettoni che fa perdere la partita.
+Ad esempio, se la rete dichiara novantanove su cento per una casella ed esce
+l'altra, sulla risposta giusta resta un centesimo dei gettoni, cioè due gradini
+di multa. Dichiarare cinquanta e cinquanta costa poco meno di un terzo di
+gradino, quasi sette volte meno, ma lo si paga sempre, anche quando si
+indovina. Dichiarare cento su cento e sbagliare, infine, dà una multa senza
+limite: è il turno a zero gettoni che fa perdere la partita.
 
-Il vincolo dei dieci gettoni impedisce la furbizia ovvia. Se si potessero
-riempire tutte le caselle, la strategia migliore sarebbe metterne tanti
-dappertutto e non sbagliare mai. Non si può: ogni gettone in più su una casella è
-tolto a un'altra, quindi dichiarare significa esporsi, sempre.
+Il vincolo dei dieci gettoni impedisce la furbizia più ovvia. Se si potessero
+riempire tutte le caselle, la strategia migliore sarebbe mettere molti gettoni
+dappertutto e non sbagliare mai. In realtà ogni gettone in più su una casella è
+tolto a un'altra, quindi dichiarare significa sempre esporsi.
 
 `````
 
 `````{tab} Superiore
 
-Per $y \in \{0,1\}$ la famiglia è la Bernoulli, che ha un solo parametro,
-la probabilità della classe $1$. Quel parametro è la predizione stessa,
-$\hat y \in [0,1]$, e
+Per $y \in \{0,1\}$ la famiglia è la Bernoulli, che ha un solo parametro, la
+probabilità della classe $1$. Questo parametro coincide con la predizione,
+$\hat y \in [0,1]$, e si ha
 
 $$
 p(y \mid \hat y) = \hat y^{\,y}\,(1-\hat y)^{1-y} .
 $$
 
-Il dominio del parametro è $[0,1]$ e l'uscita grezza della rete vive su tutto
-$\mathbb{R}$: la si schiaccia con la sigmoide, $\hat y = \sigma(z)$ con
-$z = f_\theta(\mathbf{x})$. La log-verosimiglianza negativa è
+Il dominio del parametro è $[0,1]$, mentre l'uscita grezza della rete assume
+valori su tutto $\mathbb{R}$: per questo la si fa passare per la sigmoide,
+$\hat y = \sigma(z)$ con $z = f_\theta(\mathbf{x})$. La log-verosimiglianza
+negativa è
 
 $$
 \mathcal{L}(\theta) = -\sum_{i=1}^{m}
@@ -435,46 +468,46 @@ $$
 + \big(1-y^{(i)}\big) \log\big(1-\hat y^{(i)}\big)\Big] ,
 $$
 
-cioè la **cross-entropia binaria**. Per $y \in \{1,\dots,K\}$ la famiglia è la
-**categorica**, i parametri sono $K$ probabilità che sommano a $1$, il
-simplesso è il loro dominio, e la softmax vi porta i $K$ logit; la loss
-diventa $\mathcal{L}(\theta) = -\sum_i \log \hat y^{(i)}_{c_i}$, con $c_i$ la
-classe vera dell'esempio $i$.
+cioè la **cross-entropia binaria** (*binary cross-entropy*). Per
+$y \in \{1,\dots,K\}$ la famiglia è la **categorica**: i parametri sono $K$
+probabilità che sommano a $1$, il loro dominio è il simplesso, e la softmax vi
+porta i $K$ logit. La loss diventa
+$\mathcal{L}(\theta) = -\sum_i \log \hat y^{(i)}_{c_i}$, dove $c_i$ è la classe
+vera dell'esempio $i$.
 
-In generale, dietro i tre casi c'è una regolarità sola: il dominio del
-parametro detta la funzione sull'ultimo strato. La retta reale della media
-gaussiana non chiede niente, l'intervallo $[0,1]$ della Bernoulli chiede la
-sigmoide, il simplesso della categorica chiede la softmax. La tabella di
-{doc}`Funzioni di attivazione </RetiNeurali/funzioni-attivazione>` diceva che è
-il problema a dettare la funzione sull'uscita; qui si vede attraverso che cosa
-lo fa.
+In generale, i tre casi seguono una sola regola: il dominio del parametro
+determina la funzione sull'ultimo strato. La retta reale, dominio della media
+gaussiana, non richiede alcuna funzione; l'intervallo $[0,1]$ della Bernoulli
+richiede la sigmoide; il simplesso della categorica richiede la softmax. La
+tabella di {doc}`Funzioni di attivazione </RetiNeurali/funzioni-attivazione>`
+affermava che è il problema a determinare la funzione sull'uscita; qui si vede
+il tramite, cioè il dominio del parametro.
 
-Ne segue anche il motivo per cui `nn.CrossEntropyLoss` di PyTorch vuole i logit
-e non le probabilità: la softmax e il logaritmo si compongono in
-$\log\hat y_c = z_c - \log\sum_k e^{z_k}$, che si calcola in modo stabile con
-il *log-sum-exp*, mentre applicare prima la softmax e poi il logaritmo perde
-cifre dove la loss è grande, cioè dove $\hat y_c$ è così piccola da
-sparire in virgola mobile.
+Ne segue anche il motivo per cui `nn.CrossEntropyLoss` di PyTorch richiede i
+logit e non le probabilità. Componendo la softmax con il logaritmo si ottiene
+$\log\hat y_c = z_c - \log\sum_k e^{z_k}$, un'espressione che si calcola in
+modo stabile con il *log-sum-exp*. Applicare prima la softmax e poi il
+logaritmo, invece, fa perdere cifre dove la loss è grande, cioè dove $\hat y_c$
+è così piccola da annullarsi in virgola mobile.
 
-C'è infine un legame con la
-{doc}`teoria dell'informazione </Matematica/teoria-informazione>`. Sulla
-distribuzione empirica dei dati la cross-entropia fra bersaglio e modello
-coincide con la log-verosimiglianza negativa media: minimizzare la
-cross-entropia, avvicinare il modello ai dati nel senso della divergenza KL e
-massimizzare la verosimiglianza sono tre nomi della stessa operazione, e la
-ricetta ne ha appena percorso il terzo.
+Resta infine il legame con la {doc}`teoria dell'informazione
+</Matematica/teoria-informazione>`. Sulla distribuzione empirica dei dati, la
+cross-entropia fra bersaglio e modello coincide con la log-verosimiglianza
+negativa media. Minimizzare la cross-entropia, avvicinare il modello ai dati
+nel senso della divergenza KL e massimizzare la verosimiglianza sono tre
+descrizioni della stessa operazione, e la procedura è partita dalla terza.
 
 `````
 
 ### Le risposte di altra forma: il dominio è un catalogo
 
 Errore quadratico e cross-entropia sono due voci di un elenco più lungo, e la
-ricetta le produce tutte. [Da una voce all'altra cambia soltanto l'insieme in
-cui la risposta ha il permesso di cadere]{.pt-matita}. Una durata non è mai
-negativa, una proporzione sta fra zero e uno, una direzione torna su sé stessa
-dopo un giro, un conteggio salta di uno in uno. Ognuna di queste forme ha
-almeno una distribuzione definita su di essa, e sceglierla è l'unico passo
-necessario; il resto della procedura non cambia di una riga.
+procedura le produce tutte. [Da una voce all'altra cambia soltanto l'insieme in
+cui la risposta può cadere]{.pt-matita}. Una durata non è mai negativa, una
+proporzione è compresa fra zero e uno, una direzione ritorna su sé stessa dopo
+un giro completo, un conteggio procede di uno in uno. Su ciascuno di questi
+domini è definita almeno una distribuzione, e sceglierla è l'unico passo
+necessario: il resto della procedura non cambia di una riga.
 
 ```{figure} ../figures/il-dominio-sceglie-la-distribuzione.svg
 :name: fig-dominio-distribuzione
@@ -486,81 +519,85 @@ intera e quella delle caselle. Le altre si ricavano con la stessa procedura,
 cambiando la sola riga in cui si sceglie la famiglia.
 ```
 
-Il catalogo di {numref}`fig-dominio-distribuzione`, dominio per dominio, è di
-Prince {cite}`prince2023understanding`, ma indica solo quali
-distribuzioni *possono* stare su quel dominio, senza scegliere. Ad esempio, sulla
-retta intera sono definite anche la distribuzione di Laplace, una campana appuntita
-che dà l'errore assoluto invece del quadrato, e una mistura di
-gaussiane; la scelta fra le tre dipende dai dati a disposizione.
+Il catalogo della {numref}`fig-dominio-distribuzione`, ordinato dominio per
+dominio, è di Prince {cite}`prince2023understanding`. Indica però soltanto
+quali distribuzioni *possono* stare su ciascun dominio, senza scegliere fra di
+esse. Sulla retta intera, ad esempio, oltre alla gaussiana sono definite anche
+la distribuzione di Laplace, una campana appuntita che dà l'errore assoluto
+invece del quadrato, e la mistura di gaussiane; la scelta fra le tre dipende
+dai dati a disposizione.
 
 I {doc}`modelli lineari generalizzati
-</MachineLearning/apprendimento-supervisionato>` fanno la stessa operazione,
-senza reti: scelgono una distribuzione, e un punteggio lineare ne fornisce il
-parametro passando per una funzione di legame, la funzione che collega il
+</MachineLearning/apprendimento-supervisionato>` compiono la stessa operazione
+senza reti. Scelgono una distribuzione, e un punteggio lineare ne fornisce il
+parametro attraverso una funzione di legame, cioè la funzione che collega il
 parametro al punteggio (per la Poisson il punteggio è il logaritmo della
-media). Qui il punteggio lineare diventa una rete, e la funzione dell'ultimo
-strato agisce come il legame percorso a ritroso, dal punteggio grezzo al
-parametro. Lineare, logistica e Poisson sono varianti della stessa macchina: il
-resto della ricetta non cambia.
+media). Quando al posto del punteggio lineare c'è una rete, la funzione
+dell'ultimo strato agisce come l'inversa della funzione di legame: porta dal
+punteggio grezzo al parametro. Le regressioni lineare, logistica e di Poisson
+sono varianti dello stesso schema.
 
 ## Quando l'incertezza cambia da punto a punto
 
-Fin qui la larghezza della gaussiana è rimasta una costante, un'ipotesi
-forte che ha un nome: **omoschedasticità**, cioè incertezza uguale dappertutto.
-La ricetta però non obbliga a fissarla. Se i parametri della distribuzione sono
-l'uscita della rete, e la varianza è un parametro, allora anche la varianza può
-essere un'uscita della rete: è la **regressione eteroschedastica**, vecchia
-quanto la statistica, che Nix e Weigend affidano a una rete nel 1994
+Fin qui la larghezza della gaussiana è rimasta costante. È un'ipotesi forte,
+che prende il nome di **omoschedasticità** (*homoscedasticity*): l'incertezza è
+la stessa in ogni punto. La procedura, però, non obbliga a fissare la
+larghezza. Se i parametri della distribuzione sono l'uscita della rete, e la
+varianza è uno di questi parametri, anche la varianza può essere un'uscita
+della rete. Si ottiene così la **regressione eteroschedastica**, un'idea
+vecchia quanto la statistica, che Nix e Weigend affidarono a una rete nel 1994
 {cite}`nix1994estimating`.
 
 `````{tab} Elementare
 
-Torniamo al righello, e cambiamo una regola sola: adesso lo stampo non ha più
-una larghezza fissa. A ogni turno la rete dichiara due cose invece di una, dove
-sta il centro e quanto largo spargere.
+Torniamo al righello e cambiamo una sola regola: adesso lo stampo non ha più
+una larghezza fissa. A ogni turno la rete dichiara due cose invece di una, cioè
+dove sta il centro e su quanta larghezza spargere la sabbia.
 
-Sembra un regalo, ma è soprattutto una domanda in più a cui rispondere,
-perché sbagliare la larghezza si paga in tutti e due i versi. Sparso stretto, i
-gettoni stanno tutti in un dito di righello: se la verità cade lì la vincita è
-enorme, se cade appena fuori il mucchio è già finito e la multa è pesantissima.
-Sparso largo, il mucchio copre mezzo tavolo e la verità ci cade dentro di
-sicuro, ma è così basso che anche il centro pieno frutta pochissimo. I dieci
-gettoni sono sempre dieci: allargare assottiglia.
+Sembra un vantaggio, ma è soprattutto una domanda in più a cui rispondere,
+perché sbagliare la larghezza costa in tutti e due i versi. Se la sabbia è
+sparsa stretta, i gettoni stanno tutti in un dito di righello: se la risposta
+giusta cade lì la vincita è enorme, ma se cade appena fuori il mucchio è già
+finito e la multa è pesantissima. Se la sabbia è sparsa larga, il mucchio copre
+mezzo tavolo e la risposta giusta ci cade dentro di sicuro, ma lo strato è così
+basso che anche un centro pieno frutta pochissimo. I dieci gettoni restano
+dieci, e allargare il mucchio vuol dire assottigliarlo.
 
-[Al giocatore conviene dunque dichiarare quanto è sicuro, né più né
-meno]{.pt-matita}. Nei turni facili stringe e incassa; in quelli difficili
-allarga e si protegge, accettando il mucchio basso. Lo conferma il calcolo: la
-larghezza che frutta di più è lo sbaglio tipico del giocatore, ottenuto facendo
-la media degli sbagli al quadrato e poi la radice.
+[Alla rete conviene dunque dichiarare quanto è sicura, né più né
+meno]{.pt-matita}. Nei turni facili stringe il mucchio e incassa molto; in
+quelli difficili lo allarga e si protegge, accettando uno strato basso. Il
+calcolo lo conferma: la larghezza che rende di più è l'errore tipico della
+rete, che si ottiene facendo la media degli errori al quadrato e prendendone la
+radice.
 
-Questo gioco però ha un punto debole, e chi lo usa lo incontra. Un giocatore
-pigro può accorgersi che dichiararsi incerto costa poco e permette di smettere
-di mirare: sui turni difficili allarga il mucchio, la multa diventa
-sopportabile comunque, e lì non si sforza più di trovare il centro giusto. Il
-rimedio è il modo di allenarsi, non una regola in più: le due manopole non si
-girano mai insieme, e si aggiusta il centro a larghezza ferma, poi la larghezza
-a centro fermo.
+Questo gioco ha però un punto debole. Una rete pigra può accorgersi che
+dichiararsi incerta costa poco e le permette di smettere di mirare: sui turni
+difficili allarga il mucchio, la multa diventa comunque sopportabile, e lì non
+si sforza più di trovare il centro giusto. Il rimedio sta nel modo di
+allenarsi, e non richiede regole in più. Centro e larghezza non si correggono
+mai insieme: si aggiusta il centro tenendo ferma la larghezza, poi la larghezza
+tenendo fermo il centro.
 
-Il gioco ha anche un limite. La larghezza dichiarata dice
-quanto ballano i risultati nei turni che il giocatore ha già visto, e non dice
-niente su quanto lui sia in alto mare davanti a un turno di un genere mai
-capitato prima. In quel caso dichiara comunque una larghezza, con la stessa faccia
-sicura di sempre, e non c'è nel gioco niente che lo smentisca.
+Il gioco ha anche un limite. La larghezza dichiarata dice quanto variano i
+risultati nei turni che la rete ha già visto, ma non dice niente su quanto poco
+ne sappia davanti a un turno di un genere mai capitato prima. In quel caso la
+rete dichiara comunque una larghezza, con la stessa sicurezza di sempre, e nel
+gioco non c'è niente che la smentisca.
 
 `````
 
 `````{tab} Superiore
 
-La rete $f_\theta$ ha due uscite, $f_1$ e $f_2$. La prima è il centro, $\mu =
-f_1(\mathbf{x})$. La seconda deve dare una larghezza. Poiché una larghezza è
-positiva per definizione, mentre l'uscita di uno strato lineare può non
-esserlo, la si fa passare per una funzione che la rende positiva; la scelta
-comune è leggerla come il logaritmo dello scarto tipico, $\sigma =
-\exp\big(f_2(\mathbf{x})\big)$, che copre tutti gli ordini di grandezza senza
-chiedere alla rete uscite grandi. (Questa $\sigma$ è la larghezza della
-gaussiana, e non ha niente a che vedere con la $\sigma(\cdot)$ della
-classificazione binaria, che è la sigmoide: la prima è un numero, la seconda
-una funzione.) La loss diventa
+La rete $f_\theta$ ha due uscite, $f_1$ e $f_2$. La prima è il centro,
+$\mu = f_1(\mathbf{x})$; la seconda deve fornire una larghezza. Poiché una
+larghezza è positiva per definizione, mentre l'uscita di uno strato lineare può
+non esserlo, la si fa passare per una funzione a valori positivi. La scelta
+comune è interpretarla come il logaritmo dello scarto tipico,
+$\sigma = \exp\big(f_2(\mathbf{x})\big)$, che copre tutti gli ordini di
+grandezza senza richiedere alla rete uscite grandi. (Questa $\sigma$ è la
+larghezza della gaussiana, e non ha niente a che vedere con la $\sigma(\cdot)$
+della classificazione binaria, che è la sigmoide: la prima è un numero, la
+seconda una funzione.) La loss diventa
 
 $$
 \mathcal{L}(\theta) = \sum_{i=1}^{m}
@@ -569,50 +606,52 @@ $$
 + \frac{m}{2}\log 2\pi ,
 $$
 
-e i due addendi si leggono uno contro l'altro. Il secondo è l'errore
-quadratico pesato: un punto su cui la rete si è dichiarata incerta pesa
-meno, e con la varianza fissa non era possibile. Il primo è la
-penalità per dichiararsi incerti, e senza di esso il minimo sarebbe
-$\sigma_i \to \infty$ per ogni $i$, cioè la resa incondizionata.
+e i due addendi vanno letti insieme, perché agiscono in senso opposto. Il
+secondo è l'errore quadratico pesato: un punto su cui la rete si è dichiarata
+incerta pesa meno, cosa che con la varianza fissa non era possibile. Il primo è
+la penalità per essersi dichiarati incerti; senza di esso il minimo si avrebbe
+per $\sigma_i \to \infty$ per ogni $i$, cioè rinunciando del tutto a prevedere.
 
-Che la penalità sia tarata bene si vede fissando $\mu$ e annullando la derivata
-rispetto a $\sigma$: si ottiene $\hat\sigma^2 = (y-\mu)^2$ sul singolo punto e,
-su un gruppo di punti che condividono la stessa larghezza, la media dei
-quadrati dei residui. [La larghezza ottima è lo scarto quadratico medio, cioè la
-loss chiede di dichiarare l'incertezza che si ha]{.pt-matita}.
+Che la penalità sia tarata correttamente si verifica fissando $\mu$ e
+annullando la derivata rispetto a $\sigma$. Si ottiene
+$\hat\sigma^2 = (y-\mu)^2$ sul singolo punto e, su un gruppo di punti che
+condividono la stessa larghezza, la media dei quadrati dei residui. [La
+larghezza ottima è quindi lo scarto quadratico medio, cioè la loss chiede di
+dichiarare l'incertezza che effettivamente si ha]{.pt-matita}.
 
-Il singolo punto pone
-però un problema. Se la rete riesce a far coincidere $\mu_i$ con $y^{(i)}$, il
-residuo è nullo, l'ottimo è $\sigma_i \to 0$ e la loss scende senza limite,
-perché $\log\sigma_i \to -\infty$: una densità può crescere a piacere, e con
+Il caso del singolo punto pone però un problema. Se la rete riesce a far
+coincidere $\mu_i$ con $y^{(i)}$, il residuo è nullo, l'ottimo è
+$\sigma_i \to 0$ e la loss decresce senza limite, perché
+$\log\sigma_i \to -\infty$. Una densità, infatti, può crescere a piacere, e con
 una sola osservazione e la media incognita la stima di massima verosimiglianza
-della varianza non esiste {cite}`detlefsen2019reliable`. In pratica si impone
-un limite inferiore a $\sigma$, o si stima la larghezza su punti che non hanno
-contribuito a fissare il centro.
+della varianza non esiste {cite}`detlefsen2019reliable`. In pratica si impone a
+$\sigma$ un limite inferiore, oppure si stima la larghezza su punti che non
+hanno contribuito a fissare il centro.
 
-Restano due punti di rottura. Il primo: il gradiente rispetto a $\mu_i$
-porta un fattore $1/\sigma_i^2$, quindi la rete può abbassare la loss
-gonfiando $\sigma$ dove il centro è difficile, e da lì in poi su quei punti
-smette di correggere il centro; l'addestramento congiunto di media e varianza
-è instabile per questa ragione, e il rimedio è non aggiornarle mai insieme,
-ottimizzando l'una a parametri dell'altra fermi
-{cite}`detlefsen2019reliable`. Il secondo: la varianza predetta descrive il
-rumore dei dati, non l'ignoranza del modello. Su una zona dell'ingresso senza
-nemmeno un esempio di addestramento la rete dichiarerà una larghezza qualsiasi,
-con la stessa certezza che mostra altrove.
+Restano due limiti. Il primo riguarda il gradiente rispetto a
+$\mu_i$, che contiene un fattore $1/\sigma_i^2$: la rete può quindi abbassare
+la loss gonfiando $\sigma$ dove il centro è difficile da stimare, e da quel
+momento, su quei punti, smette di correggere il centro. Per questa ragione
+l'addestramento congiunto di media e varianza è instabile, e il rimedio è non
+aggiornarle mai insieme, ottimizzando l'una mentre i parametri dell'altra
+restano fermi {cite}`detlefsen2019reliable`. Il secondo è che la varianza
+predetta descrive il rumore dei dati, non l'ignoranza del modello. In una zona
+dello spazio degli ingressi in cui non cade nemmeno un esempio di
+addestramento, la rete dichiarerà una larghezza qualsiasi, con la stessa
+certezza che mostra altrove.
 
 `````
 
 ## In pratica, con NumPy
 
-Un singolo blocco di codice verifica tre affermazioni, dove NLL è la sigla
-inglese della log-verosimiglianza negativa e SSE quella della somma dei
-quadrati dei residui. La prima è che a varianza fissa la log-verosimiglianza
-negativa sia l'errore quadratico più una costante; la seconda, che la larghezza
-scelta dalla verosimiglianza sia lo scarto quadratico medio, con un costo che
-sale allargando e stringendo; la terza, che due modelli con lo stesso centro,
-quindi con lo stesso errore quadratico, si distinguano appena si guarda
-l'incertezza dichiarata.
+Un solo programma in NumPy verifica tre affermazioni. Nel codice, NLL è la
+sigla inglese della log-verosimiglianza negativa e SSE quella della somma dei
+quadrati dei residui. La prima affermazione è che, a varianza fissa, la
+log-verosimiglianza negativa è l'errore quadratico più una costante. La seconda
+è che la larghezza scelta dalla verosimiglianza è lo scarto quadratico medio, e
+che il costo cresce sia allargandola sia stringendola. La terza è che due
+modelli con lo stesso centro, e quindi con lo stesso errore quadratico, si
+distinguono non appena si considera l'incertezza dichiarata.
 
 ```python
 import numpy as np
@@ -677,50 +716,50 @@ una larghezza sola:  sigma = 0.420          NLL = 110.2
 una per meta':       sigma = 0.115 e 0.552  NLL = 26.8
 ```
 
-La differenza fra le prime due righe è $183{,}788$, cioè il valore stampato
-alla terza riga: la costante vale $\frac{m}{2}\log 2\pi$ (nel codice il numero
-$m$ di esempi si chiama `n`) e non dipende dai residui, quindi minimizzare la
+La differenza fra le prime due righe stampate è $183{,}788$, cioè il valore
+della terza riga. Questa costante vale $\frac{m}{2}\log 2\pi$ (nel codice il
+numero $m$ di esempi si chiama `n`) e non dipende dai residui: minimizzare la
 log-verosimiglianza negativa a larghezza fissa e minimizzare la somma dei
-quadrati portano nello stesso punto.
+quadrati portano quindi allo stesso punto.
 
-Il secondo gruppo
-mostra che sbagliare la larghezza ha un costo in entrambi i versi: dimezzarla
-porta la loss da $110{,}2$ a $271{,}6$, decuplicarla a $471{,}7$, e il minimo
-cade su $0{,}420$, che è appunto lo scarto quadratico medio.
+Il secondo gruppo di righe mostra che sbagliare la larghezza ha un costo in
+entrambi i versi: dimezzandola la loss passa da $110{,}2$ a $271{,}6$,
+decuplicandola sale a $471{,}7$. Il minimo cade su $0{,}420$, che è appunto lo
+scarto quadratico medio.
 
-Il terzo è il
-confronto che conta: l'errore quadratico medio vale $0{,}1763$ per tutti e due
-i modelli, perché il centro è lo stesso, e non ha modo di preferirne uno; la
-loss costruita con la ricetta scende invece da $110{,}2$ a $26{,}8$, e le due
-larghezze che sceglie, $0{,}115$ e $0{,}552$, sono vicine a quelle con cui i
-dati sono stati generati, $0{,}1$ e $0{,}6$.
+Nel terzo gruppo l'errore quadratico medio vale $0{,}1763$ per tutti e due i
+modelli, perché il centro è lo stesso, e non ha modo di preferirne uno. La loss
+costruita con la procedura scende invece da
+$110{,}2$ a $26{,}8$, e le due larghezze che sceglie, $0{,}115$ e $0{,}552$,
+sono vicine a quelle con cui i dati sono stati generati, $0{,}1$ e $0{,}6$.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- La penalità con cui si addestra una rete si ricava, invece di cercarla a
-  occhio in un elenco, e la domanda da cui si ricava è una sola: che forma ha
-  la risposta che stiamo chiedendo.
-- Il passaggio chiave è che la rete smette di dire un numero e comincia a dire
-  come si spargono dieci gettoni sulle risposte possibili. I gettoni sono dieci:
-  metterne di più su una risposta è toglierli a un'altra, e dichiarare significa
-  esporsi.
-- Da lì la penalità segue direttamente. Con i gettoni sparsi a campana su un
-  righello viene la distanza al quadrato, cioè l'errore quadratico di sempre.
-  Con i gettoni nelle caselle viene la cross-entropia, che punisce la sicurezza
-  sbagliata molto più dell'incertezza.
-- Con l'errore quadratico il centro migliore è la media delle risposte, con
-  la distanza semplice è la mediana: e la media può non somigliare a nessuno
-  dei casi da cui viene.
-- La funzione che sta in fondo alla rete (la sigmoide con due risposte, la
+- La penalità con cui si addestra una rete si ricava da una sola domanda,
+  invece di cercarla a occhio in un elenco: che forma ha la risposta che
+  chiediamo alla rete?
+- Il passaggio decisivo è che la rete non risponde più con un numero, ma dice
+  come spargere dieci gettoni sulle risposte possibili. I gettoni sono soltanto
+  dieci: metterne di più su una risposta vuol dire toglierli a un'altra, e
+  dichiarare significa esporsi.
+- Da qui la penalità discende direttamente. Con i gettoni sparsi a campana su
+  un righello si ottiene la distanza al quadrato, cioè il consueto errore
+  quadratico; con i gettoni nelle caselle si ottiene la cross-entropia, che
+  punisce una sicurezza sbagliata molto più dell'incertezza.
+- Con l'errore quadratico il centro migliore è la media delle risposte, con la
+  distanza semplice è la mediana. La media, però, può non somigliare a nessuno
+  dei casi da cui è calcolata.
+- La funzione posta in fondo alla rete (la sigmoide con due risposte, la
   softmax con molte) serve a rendere valida la distribuzione dei gettoni:
-  niente quantità negative, e il totale che torna.
-- Se la rete dichiara anche quanto largo spargere, impara a dire quando non
-  sa. Allargare protegge e frutta poco, stringere frutta molto e rischia
-  grosso; il risultato migliore si ottiene dichiarando l'incertezza che si ha.
-  Si tratta però dell'incertezza dei casi già visti: davanti a un caso di un
-  genere mai capitato dichiara comunque una larghezza.
+  nessuna quantità negativa, e il totale giusto.
+- Se la rete dichiara anche su quanta larghezza spargere la sabbia, impara a
+  dire quando non sa. Allargare protegge ma rende poco, stringere rende molto
+  ma espone a multe pesanti; il risultato migliore si ottiene dichiarando
+  l'incertezza che si ha davvero. È però l'incertezza dei casi già visti:
+  davanti a un caso di un genere mai capitato, la rete dichiara comunque una
+  larghezza.
 ```
 
 `````
@@ -729,42 +768,44 @@ dati sono stati generati, $0{,}1$ e $0{,}6$.
 
 ```{admonition} Da ricordare
 :class: important
-- La ricetta è in quattro mosse: si sceglie una famiglia
+- La procedura consiste di quattro mosse: si sceglie una famiglia
   $p(y \mid \boldsymbol{\lambda})$ sul dominio delle risposte, si pone
   $\boldsymbol{\lambda} = f_\theta(\mathbf{x})$, si massimizza la
-  verosimiglianza dei dati e si minimizza la log-verosimiglianza negativa, che
-  è la loss.
-- Le loss note ne sono i casi particolari. Gaussiana a varianza fissa →
-  minimi quadrati; Bernoulli → cross-entropia binaria; categorica →
-  cross-entropia multiclasse. Le ipotesi sotto cui i minimi quadrati sono di
-  massima verosimiglianza sono quindi tre, e vanno dichiarate: gaussianità,
+  verosimiglianza dei dati e, a questo scopo, si minimizza la
+  log-verosimiglianza negativa, che è la loss.
+- Le loss note ne sono casi particolari: gaussiana a varianza fissa → minimi
+  quadrati; Bernoulli → cross-entropia binaria; categorica → cross-entropia
+  multiclasse. Le ipotesi sotto cui i minimi quadrati danno la stima di massima
+  verosimiglianza sono dunque tre, e vanno dichiarate: gaussianità,
   indipendenza condizionata, varianza costante.
 - Indipendentemente dalla gaussianità, il rischio quadratico è minimizzato da
-  $\mathbb{E}[y\mid\mathbf{x}]$ (con errore residuo la varianza condizionata,
-  e in una famiglia che non la contiene dalla funzione più vicina in media
-  quadratica), quello assoluto da una mediana condizionata, la perdita 0-1 su
-  $y$ discreta dalla moda, la log-verosimiglianza negativa dalla distribuzione
-  condizionata intera; la media di esiti molto diversi può non somigliare a
-  nessuno.
-- Il dominio del parametro detta la funzione sull'ultimo strato: nessuna
-  per $\mu \in \mathbb{R}$, sigmoide per $[0,1]$, softmax per il simplesso.
-- La regressione eteroschedastica fa predire anche $\sigma$, e la loss
-  diventa $\sum_i [\log\sigma_i + (y^{(i)}-\mu_i)^2 / (2\sigma_i^2)]$: errore
-  pesato più la penalità per dichiararsi incerti. Senza il termine $\log\sigma_i$
-  il minimo sarebbe $\sigma \to \infty$.
-- Due limiti restano. Il gradiente su $\mu_i$ va come $1/\sigma_i^2$, quindi
-  gonfiare $\sigma$ spegne l'apprendimento del centro; e la varianza predetta
-  descrive il rumore dei dati, non l'ignoranza del modello fuori dai dati
-  visti.
+  $\mathbb{E}[y\mid\mathbf{x}]$, con errore residuo pari alla varianza
+  condizionata; in una famiglia che non contiene la media condizionata, il
+  minimo è la funzione più vicina a essa in media quadratica. Il rischio
+  assoluto è minimizzato da una mediana condizionata, la perdita 0-1 su $y$
+  discreta dalla moda, la log-verosimiglianza negativa dalla distribuzione
+  condizionata intera. La media di esiti molto diversi può non somigliare a
+  nessuno di essi.
+- Il dominio del parametro determina la funzione sull'ultimo strato: nessuna
+  per $\mu \in \mathbb{R}$, la sigmoide per $[0,1]$, la softmax per il
+  simplesso.
+- La regressione eteroschedastica fa predire alla rete anche $\sigma$, e la
+  loss diventa $\sum_i [\log\sigma_i + (y^{(i)}-\mu_i)^2 / (2\sigma_i^2)]$,
+  cioè un errore pesato più la penalità per essersi dichiarati incerti. Senza
+  il termine $\log\sigma_i$ il minimo si avrebbe per $\sigma \to \infty$.
+- Restano due limiti. Il gradiente rispetto a $\mu_i$ contiene un fattore
+  $1/\sigma_i^2$, quindi gonfiare $\sigma$ arresta l'apprendimento del centro;
+  inoltre la varianza predetta descrive il rumore dei dati, non l'ignoranza del
+  modello fuori dai dati visti.
 ```
 
 `````
 
-Con questo la loss ha smesso di essere un ingrediente che qualcuno ci passa, e
-si può costruire per un problema nuovo, anche uno che non compare fra questi
-capitoli: si guarda che forma ha la risposta, si trova una distribuzione
-definita là sopra, e si scrive il logaritmo cambiato di segno. Resta la domanda
-a cui la loss serviva: adesso che $\mathcal{L}(\theta)$ c'è, come si trovano i
-pesi che la rendono minima? È il compito della backpropagation, che ricava la
-pendenza della loss rispetto a ciascuno dei parametri, e della discesa del
-gradiente, che con quelle pendenze si muove.
+A questo punto si sa costruire la loss per un problema nuovo, anche quando il
+problema non somiglia a nessuno di quelli visti finora: si guarda quale forma
+ha la risposta, si trova una distribuzione definita su quel dominio, e se ne
+scrive il logaritmo cambiato di segno. Resta la domanda per cui la loss è stata
+costruita: ora che $\mathcal{L}(\theta)$ è definita, come si trovano i pesi che
+la rendono minima? Rispondono la backpropagation, che calcola la pendenza della
+loss rispetto a ciascuno dei parametri, e la discesa del gradiente, che usa
+quelle pendenze per spostare i pesi.

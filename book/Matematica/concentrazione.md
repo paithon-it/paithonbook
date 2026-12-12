@@ -6,63 +6,65 @@ descrizione: "Quanto può allontanarsi una media dal suo valore atteso: le
 ---
 # Quanto può sbagliare una media: le disuguaglianze di concentrazione
 
-Una quantità casuale finisce lontano dalla propria media solo di rado, e lo si
-può dire senza sapere come quella quantità è fatta: senza una campana, senza
-una forma, senza ipotesi sul meccanismo che la genera. Bastano due numeri, il
-centro e la larghezza.
+Una quantità casuale assume soltanto di rado valori lontani dalla propria
+media, e lo si può affermare senza sapere come è distribuita: senza supporre
+che abbia una forma particolare, come quella di una campana, e senza ipotesi
+sul meccanismo che la genera. Per dirlo bastano due numeri, il centro e la
+larghezza, cioè la media e la deviazione standard.
 
-Irénée-Jules Bienaymé pubblica nel 1853 la disuguaglianza che lo afferma; qui
-«disuguaglianza» vuol dire una regola della forma «la probabilità di questo non
-supera quel numero». Quattordici anni dopo Pafnutij Čebyšëv la ritrova in modo
-indipendente e se ne serve per dimostrare, in tre righe, la legge dei grandi
-numeri. Da allora in Francia si chiama disuguaglianza di Bienaymé-Čebyšëv, e
-altrove porta il solo nome del secondo.
+Irénée-Jules Bienaymé pubblica nel 1853 la disuguaglianza che lo afferma, cioè
+un enunciato della forma «la probabilità di questo evento non supera quel
+numero». Quattordici anni dopo Pafnutij Čebyšëv la
+ritrova in modo indipendente e la usa per dimostrare, in tre righe, la legge
+dei grandi numeri. Da allora in Francia la si chiama disuguaglianza di
+Bienaymé-Čebyšëv, mentre altrove porta il solo nome di Čebyšëv.
 
-Chi lavora con i dati ne ha bisogno ogni giorno. Quante prove servono per
-fidarsi di una percentuale? Quanto può sbagliare una media? A domande come
-queste rispondono le **disuguaglianze di concentrazione**, che dicono quanto
-una media resta concentrata intorno al proprio valore atteso. I loro limiti
-valgono per ogni numero di prove $n$, e non solo in approssimazione come il
-teorema del limite centrale.
+Chi lavora con i dati ha bisogno ogni giorno di risultati di questo tipo,
+perché deve rispondere a domande come queste: quante prove servono per fidarsi
+di una percentuale? Di quanto può sbagliare una media? Le risposte vengono
+dalle **disuguaglianze di concentrazione** (*concentration inequalities*),
+così chiamate perché dicono quanto una media resta concentrata intorno al
+proprio valore atteso. I limiti che forniscono sono garantiti per ogni numero
+di prove $n$, mentre quelli ricavati dal teorema del limite centrale sono
+soltanto approssimazioni.
 
-Inoltre non chiedono di conoscere la forma dei dati. La curva a campana della
-{doc}`sezione su probabilità e statistica
-</Matematica/probabilita-statistica>` descrive molte situazioni e non tutte,
-mentre queste disuguaglianze valgono qualunque sia la forma. Qualcosa chiedono
-comunque, e ciascuna dichiara che cosa.
+La curva a campana della {doc}`sezione su probabilità e
+statistica </Matematica/probabilita-statistica>` descrive molte situazioni, ma
+non tutte, e le disuguaglianze di concentrazione non hanno bisogno di supporla.
+Ciascuna, però, richiede qualche informazione sui dati (la media, la varianza
+o un intervallo che contiene i valori), e la dichiara fra le sue ipotesi.
 
 ## Con la sola media: la disuguaglianza di Markov
 
 `````{tab} Elementare
 
-In una sala il reddito medio è trentamila euro. Senza sapere altro, quante
-persone possono guadagnarne trecentomila?
+In una sala piena di persone il reddito medio è di trentamila euro. Senza
+sapere altro, quante di loro possono guadagnarne trecentomila?
 
-Al massimo una su dieci, e il ragionamento sta in una riga. Se fossero anche
-solo undici su cento, quelle undici da sole porterebbero il totale della sala
-sopra trentamila euro a testa, e la media sarebbe più alta di quella che ci
-hanno detto.
+Al massimo una su dieci, e per capirlo basta un ragionamento breve. Se fossero
+anche solo undici su cento, i redditi di quelle undici persone, divisi fra
+tutti i presenti, darebbero da soli più di trentamila euro a testa, e la media
+della sala sarebbe più alta di quella che conosciamo.
 
-In generale, la frazione di casi che raggiunge o supera una soglia non supera
-la media divisa per la soglia. Nella sala, trentamila diviso trecentomila fa
-un decimo.
+In generale, la frazione di casi che arrivano alla soglia o la superano è al
+più la media divisa per la soglia. Nella sala, trentamila diviso trecentomila
+fa un decimo.
 
-La regola ha due caratteristiche da conoscere.
+Della regola bisogna sapere due cose.
 
-*Serve che la quantità non possa essere negativa.* Il calcolo funziona perché
-nessuno guadagna meno di zero, e quindi chi sta sotto la soglia non può tirare
-giù il totale a piacere. Applicata a una quantità che può andare in negativo, la
-regola sarebbe falsa.
+*La quantità non deve poter essere negativa.* Il ragionamento sulla sala
+funziona perché nessuno guadagna meno di zero: chi sta sotto la soglia non può
+abbassare il totale a piacere e compensare così i redditi di chi sta sopra.
+Per una quantità che può assumere valori negativi la regola sarebbe falsa.
 
-*La stima è generosa, e a volte è esatta.* Si può costruire una
-sala in cui la disuguaglianza è un'uguaglianza: dieci persone, una che guadagna
-trecentomila euro e nove che non guadagnano niente. Media trentamila, e uno su
-dieci alla soglia.
+*La stima è generosa, e a volte è esatta.* Si può infatti costruire una sala in
+cui la disuguaglianza diventa un'uguaglianza: dieci persone, di cui una
+guadagna trecentomila euro e le altre nove non guadagnano niente. La media è
+trentamila euro, e alla soglia arriva esattamente una persona su dieci.
 
 Ne segue che [la regola non si può migliorare senza sapere qualcosa in
-più]{.pt-matita}. È anche la sua debolezza, perché, sapendo solo la media, di
-più non si può dire, e quel «uno su dieci» è di solito molto più alto della
-verità.
+più]{.pt-matita}. Questa è anche la sua debolezza: nei casi reali quel «uno su
+dieci» è di solito molto più alto della frazione vera.
 
 `````
 
@@ -75,83 +77,93 @@ $$
 \Pr[X \ge a] \;\le\; \frac{\mathbb{E}[X]}{a} .
 $$
 
-La dimostrazione è una riga. Poiché $X\ge 0$,
+La dimostrazione occupa una sola riga. Poiché $X\ge 0$,
 
 $$
 \mathbb{E}[X] \;\ge\; \mathbb{E}\big[X\,\mathbf{1}\{X\ge a\}\big]
 \;\ge\; a\,\Pr[X\ge a],
 $$
 
-dove $\mathbf{1}\{\cdot\}$ vale $1$ quando la condizione è vera e $0$
-altrimenti. Il primo passaggio scarta il contributo dei casi sotto la soglia,
-che non è negativo, quindi scartarlo può solo far scendere la media; il secondo
-sostituisce ogni valore sopra la soglia con la soglia stessa.
+dove $\mathbf{1}\{\cdot\}$ è la funzione indicatrice, che vale $1$ quando la
+condizione è vera e $0$ altrimenti. Il primo passaggio trascura il contributo
+dei valori inferiori alla soglia: poiché questo contributo non è negativo,
+trascurarlo può soltanto ridurre il valore atteso. Il secondo passaggio
+sostituisce ogni valore non inferiore alla soglia con la soglia stessa, che
+non lo supera.
 
-L'ipotesi $X\ge 0$ è essenziale: senza di essa i valori negativi possono
-compensare quelli grandi e la media non dice più niente sulla coda.
+L'ipotesi $X\ge 0$ è essenziale: senza di essa, valori negativi possono
+compensare i valori grandi, e la media non fornisce più alcuna informazione
+sulla coda della distribuzione.
 
-La disuguaglianza è inoltre ottimale, perché esiste una distribuzione che la
-realizza con l'uguaglianza: $X=a$ con probabilità $\mathbb{E}[X]/a$ e $X=0$
+La disuguaglianza è inoltre ottimale, perché esiste una distribuzione per cui
+vale con l'uguaglianza: $X=a$ con probabilità $\mathbb{E}[X]/a$ e $X=0$
 altrimenti. [Non si può quindi migliorare a parità di
-informazione]{.pt-matita}, e tutte le disuguaglianze più forti si ottengono
-chiedendo di sapere qualcosa in più.
+informazione]{.pt-matita}, e ogni disuguaglianza più forte richiede di
+conoscere qualcosa in più sulla variabile.
 
 `````
 
 ## Con media e larghezza: la disuguaglianza di Čebyšëv
 
-La disuguaglianza di Markov usa la sola media. Se però la si applica al
-quadrato dello scarto dalla media, $(X-\mu)^2$, che non è mai negativo e ha per
-media la varianza, si ottiene un limite che usa anche la varianza. Lo stesso
-procedimento (applicare Markov a una funzione crescente dello scarto) serve
-anche nella dimostrazione di Hoeffding, dove la funzione è un esponenziale.
+La disuguaglianza di Markov usa soltanto la media. Se però la si applica al
+quadrato dello scarto dalla media, $(X-\mu)^2$, che non è mai negativo e ha
+per media la varianza, si ottiene un limite che sfrutta anche la varianza. Lo
+stesso procedimento (applicare la disuguaglianza di Markov a una funzione non
+negativa e crescente, qui il quadrato della distanza dalla media) si ritrova
+nella dimostrazione della disuguaglianza di Hoeffding, dove la funzione è
+l'esponenziale dello scarto.
 
 `````{tab} Elementare
 
-Lo scarto dalla media può essere positivo o negativo, quindi la regola di prima
-non gli si applica. Elevato al quadrato, però, non è mai negativo, e in più i
-valori lontani pesano molto di più dei vicini, come serve per parlare di code.
-Il valore medio di quello scarto al quadrato è poi una grandezza già nota: la
-varianza, la larghezza al quadrato.
+Lo scarto dalla media può essere positivo o negativo, quindi la regola della
+sala non gli si applica. Elevato al quadrato, però, lo scarto non è mai
+negativo, e in più il quadrato fa pesare i valori lontani molto più dei
+vicini, come serve per contare i casi lontani dalla media. Il valore medio
+dello scarto al quadrato, infine, è una grandezza già nota: la varianza, che
+è il quadrato della larghezza.
 
-Il ragionamento è la regola della sala applicata allo scarto al quadrato.
-Essere lontani almeno due larghezze equivale ad avere lo scarto al quadrato
-almeno quattro volte la varianza. La frazione di casi che ci arriva quindi non
-supera la media dello scarto al quadrato (la varianza) divisa per quattro volte
-la varianza, cioè un quarto. Con tre larghezze la soglia diventa nove volte la
-varianza, e la frazione resta al più un nono.
+A questo punto basta applicare allo scarto al quadrato la regola della sala.
+Un valore lontano almeno due larghezze dalla media ha uno scarto al quadrato
+pari ad almeno quattro volte la varianza, perché due al quadrato fa quattro.
+La frazione di casi che arrivano a questa soglia, quindi, non supera la media
+dello scarto al quadrato (la varianza) divisa per quattro volte la varianza:
+un quarto. Con tre larghezze la soglia diventa nove volte la
+varianza, e la frazione è al più un nono.
 
-Ne viene una regola che si ricorda a memoria: qualunque sia la forma dei dati,
-almeno tre quarti di essi stanno entro due larghezze dalla media, e almeno otto
-su nove entro tre. Non si è chiesto niente sulla forma: niente campana,
-niente simmetria, niente code sottili. Per questo la regola vale per i
-redditi, per i tempi di risposta di un server, per gli errori di un modello.
+Togliendo dal totale la frazione dei casi lontani si ottiene una regola facile
+da ricordare: almeno tre quarti dei dati stanno entro due larghezze dalla
+media, e almeno otto su nove entro tre. Il ragionamento non ha richiesto nulla
+sulla forma dei dati: né la campana, né la simmetria, né che i valori molto
+lontani siano rarissimi. Per questo la regola vale per i redditi, per i tempi
+di risposta di un server e per gli errori di un modello.
 
-Non chiedere niente ha un limite, che si vede confrontando con il caso in cui
-invece si chiede molto. Se i dati seguono la curva a campana, entro due
-larghezze non c'è il settantacinque per cento ma il novantacinque e mezzo (il
-«novantacinque» che si dice di solito è questo, arrotondato), ed entro tre il
-novantanove e sette. [La differenza fra quei numeri mostra quanto vale sapere
-la forma della distribuzione]{.pt-matita}. Chi non la sa deve accontentarsi
-della garanzia debole, che sui dati veri è quasi sempre molto più prudente del
+Il fatto di non richiedere nulla sulla forma ha però un limite, che si vede
+confrontando la regola con il caso in cui la forma è nota. Se i dati seguono la
+curva a campana, entro due larghezze dalla media non cade il settantacinque
+per cento dei casi ma il novantacinque e mezzo (il «novantacinque» che si cita
+di solito è questo numero, arrotondato), ed entro tre larghezze il novantanove
+e sette. [La differenza fra quei numeri mostra quanto vale sapere la forma
+della distribuzione]{.pt-matita}. Chi non la conosce deve accontentarsi della
+garanzia più debole, che sui dati reali è quasi sempre molto più prudente del
 necessario.
 
-C'è però una situazione in cui la garanzia debole è esatta, e serve a capire
-che non si può fare di meglio a scatola chiusa. È il caso di dati in cui un
-ottavo vale meno due, un ottavo vale più due e i restanti tre quarti valgono
-zero.
+D'altra parte, esiste una situazione in cui la garanzia debole è esatta: dati
+in cui un ottavo dei valori vale meno due, un ottavo vale più due e i restanti
+tre quarti valgono zero.
 
-La media allora è zero, e la varianza è un ottavo per quattro più un ottavo per
-quattro, che fa uno; quindi anche la larghezza è uno. A due larghezze o più
-dalla media c'è precisamente un quarto dei dati. La regola diventa
-un'uguaglianza, e chi sperasse in un numero migliore avrebbe torto.
+In questo caso la media è zero, e la varianza è un ottavo per quattro più un
+ottavo per quattro (quattro è il quadrato di due), che fa uno; quindi anche la
+larghezza è uno. A due larghezze o più dalla media stanno i valori meno due e
+più due, esattamente un quarto dei dati. La regola diventa un'uguaglianza:
+senza conoscere la forma, quindi, non si può sperare in un numero migliore.
 
 `````
 
 `````{tab} Superiore
 
-Sia $X$ con media $\mu$ e varianza $\sigma^2$ finite. Applicando Markov alla
-variabile non negativa $(X-\mu)^2$ con soglia $k^2\sigma^2$ si ottiene
+Sia $X$ una variabile aleatoria con media $\mu$ e varianza $\sigma^2$ finite.
+Applicando la disuguaglianza di Markov alla variabile non negativa
+$(X-\mu)^2$, con soglia $k^2\sigma^2$, si ottiene
 
 $$
 \Pr\big[\,|X-\mu| \ge k\sigma\,\big]
@@ -160,22 +172,26 @@ $$
 = \frac{1}{k^2} ,
 $$
 
-la **disuguaglianza di Čebyšëv**. Nella forma con la soglia assoluta si scrive
+che è la **disuguaglianza di Čebyšëv**. Con una soglia assoluta al posto di un
+multiplo della deviazione standard, la stessa disuguaglianza si scrive
 $\Pr[|X-\mu|\ge\varepsilon] \le \sigma^2/\varepsilon^2$.
 
-Per $k=2$, ad esempio, dà $\Pr \le 1/4$ e per $k=3$ dà $\Pr\le 1/9$, contro
-le code esatte di una gaussiana, che valgono $0{,}0455$ e $0{,}0027$: un
-fattore cinque e mezzo nel primo caso, quarantuno nel secondo. [È quanto si
-guadagna, sulle code, sapendo che la distribuzione è gaussiana]{.pt-matita}.
+Per $k=2$, ad esempio, la disuguaglianza dà $\Pr \le 1/4$ e per $k=3$ dà
+$\Pr\le 1/9$, mentre le code esatte di una gaussiana valgono $0{,}0455$ e
+$0{,}0027$: il limite vale cinque volte e mezzo il valore esatto nel primo
+caso, e quarantuno volte nel secondo. [Questi fattori misurano il vantaggio,
+sulle code, di sapere che la distribuzione è gaussiana]{.pt-matita}.
 
-Anche questa disuguaglianza è ottimale, e il testimone è, per ogni
-$k\ge1$, una distribuzione a tre punti: $X=\pm\sigma k$ ciascuno con
-probabilità $1/(2k^2)$ e $X=0$ con la probabilità restante. Media zero,
-varianza $\sigma^2$, e coda esattamente $1/k^2$.
+Anche questa disuguaglianza è ottimale. Per ogni $k\ge1$ esiste infatti una
+distribuzione a tre punti per cui vale con l'uguaglianza: $X=\pm\sigma k$,
+ciascuno con probabilità $1/(2k^2)$, e $X=0$ con la probabilità restante.
+Questa distribuzione ha media zero, varianza $\sigma^2$ e coda esattamente
+uguale a $1/k^2$.
 
-Da qui la **legge dei grandi numeri** in tre righe. Per $X_1,\dots,X_n$
-indipendenti e identicamente distribuite con varianza $\sigma^2$, la media
-campionaria $\bar{X}_n$ ha varianza $\sigma^2/n$, quindi
+Dalla disuguaglianza di Čebyšëv la **legge dei grandi numeri** segue in tre
+righe. Siano $X_1,\dots,X_n$ indipendenti e identicamente distribuite con
+varianza $\sigma^2$: la media campionaria $\bar{X}_n$ ha varianza
+$\sigma^2/n$, e quindi
 
 $$
 \Pr\big[\,|\bar{X}_n - \mu| \ge \varepsilon\,\big]
@@ -184,87 +200,99 @@ $$
 $$
 
 La {doc}`sezione su probabilità e statistica <probabilita-statistica>`
-enunciava questo risultato e ne dava la velocità. Questa è la dimostrazione
-della forma debole sotto un'ipotesi in più, l'esistenza della varianza; in
-compenso non chiede nemmeno l'indipendenza piena, perché per scrivere
-$\mathrm{Var}(\bar{X}_n)=\sigma^2/n$ basta che le $X_i$ siano scorrelate a due
-a due.
+enunciava questo risultato e ne indicava la velocità. La disuguaglianza di
+Čebyšëv lo dimostra nella forma debole, sotto un'ipotesi in più: che la
+varianza esista. In compenso la dimostrazione non richiede nemmeno
+l'indipendenza piena, perché per scrivere $\mathrm{Var}(\bar{X}_n)=\sigma^2/n$
+basta che le $X_i$ siano scorrelate a due a due.
 
-La legge debole vale anche con la sola media finita (teorema di Khinčin), ma
-la si dimostra con altri strumenti, e senza varianza si perde la velocità.
-Osserviamo infine da dove viene la scala $1/\sqrt{n}$ dell'errore:
-$\varepsilon$ compare al quadrato accanto a $n$.
+La legge debole vale anche quando è finita soltanto la media (teorema di
+Khinčin), ma la si dimostra con altri strumenti, e senza la varianza si perde
+la velocità di convergenza. Osserviamo infine da dove viene la scala
+$1/\sqrt{n}$ dell'errore: nella disuguaglianza $\varepsilon$ compare al
+quadrato accanto a $n$, quindi, a parità di probabilità, l'errore tollerato
+decresce come l'inverso della radice del numero di prove.
 
 `````
 
 ## Quando i valori stanno in un intervallo: Hoeffding
 
-Il limite di Čebyšëv alla probabilità di un errore grande cala come $1/n$, con
-$n$ il numero di prove, e $1/n$ cala lentamente. [Se in più i valori stanno in
-un intervallo noto, il limite cala invece esponenzialmente in $n$]{.pt-matita},
-e il vantaggio cresce con la sicurezza richiesta. Per una variabile in $[0,1]$,
-ad esempio, a parità di tolleranza e con una probabilità di errore ammessa di
-uno su venti, gli esempi necessari si riducono di un fattore 2,7 rispetto a
-Čebyšëv (con $\sigma^2\le 1/4$); per uno su mille il fattore è circa 66.
+Il limite di Čebyšëv alla probabilità di un errore grande diminuisce come
+$1/n$, dove $n$ è il numero di prove, e $1/n$ diminuisce lentamente. [Se in
+più i valori stanno in un intervallo noto, il limite diminuisce invece
+esponenzialmente in $n$]{.pt-matita}, e il vantaggio cresce con la sicurezza
+richiesta. Per una variabile in $[0,1]$, ad esempio, a parità di tolleranza
+(lo scarto ammesso fra la media misurata e quella vera) e con una probabilità
+di errore di uno su venti, le prove necessarie si riducono di un fattore 2,7
+rispetto a Čebyšëv (con $\sigma^2\le 1/4$); con uno su mille il fattore è
+circa 66.
 
 `````{tab} Elementare
 
-Le risposte di un modello a un quiz sono giuste o sbagliate: uno oppure zero,
-niente in mezzo, e soprattutto niente che possa schizzare a mille. Questa
-informazione in più (i valori stanno dentro un intervallo noto) cambia le
-garanzie, perché toglie di mezzo lo scenario che rovina tutto, quello in cui un
-solo caso mostruoso sposta la media.
+Le risposte di un modello a un quiz sono giuste o sbagliate, e valgono uno
+oppure zero: non ci sono valori intermedi e, soprattutto, nessuna risposta può
+valere mille. Questa informazione in più (i valori stanno dentro un intervallo
+noto) rende le garanzie più forti, perché esclude lo scenario
+peggiore, quello in cui un solo caso enorme sposta da solo la media.
 
-Con i valori limitati, la probabilità di sbagliare di tanto non cala in
-proporzione al numero di prove: crolla, perché ogni prova in più la moltiplica
-per una frazione fissa minore di uno.
+Con i valori limitati, il massimo che la garanzia ammette per la probabilità
+di sbagliare di molto non diminuisce soltanto in proporzione inversa al numero
+di prove, ma molto più in fretta: ogni prova in più lo moltiplica per una
+frazione fissa, minore di uno.
 
-Il risultato pratico risponde alla domanda che ci si fa prima di preparare un
-banco di prova. Quante domande servono perché l'accuratezza misurata stia a
-meno di due punti percentuali da quella vera (la **tolleranza**), con il
-rischio di mancare quel bersaglio al più una volta su venti? È la stessa volta
-su venti che i sondaggi mettono in conto.
+Questa garanzia risolve un problema pratico, quello che si affronta prima di
+preparare un banco di prova: quante domande servono perché l'accuratezza
+misurata disti meno di due punti percentuali da quella vera (la
+**tolleranza**), con il rischio di mancare questo obiettivo al più una volta su
+venti? È lo stesso rischio che i sondaggi danno per accettabile. Le risposte
+possibili sono tre:
 
-- non sapendo niente della forma, la sola larghezza chiede 12 500 domande;
-- sapendo che le risposte stanno fra zero e uno, ne bastano 4 612;
-- dando per buona la curva a campana, che qui è un'approssimazione ragionevole
-  ma resta un'approssimazione, 2 401. È il calcolo dei sondaggi, cento diviso la
-  radice delle interviste, perché cento diviso 49 fa circa due punti.
+- se non si sa niente della forma e si usa soltanto la larghezza, servono
+  12 500 domande;
+- se si sa che le risposte stanno fra zero e uno, ne bastano 4 612;
+- se si assume la curva a campana, che qui è un'approssimazione ragionevole ma
+  resta un'approssimazione, ne bastano 2 401. È il calcolo dei sondaggi: il
+  margine di errore in punti è circa cento diviso la radice delle interviste, e
+  qui la radice è 49, che dà circa due punti.
 
-Tre numeri per la stessa domanda, e la differenza fra loro è tutta nelle
-ipotesi che si è disposti a fare. Il secondo è quello onesto nella maggior
-parte dei casi, perché non chiede niente che non si possa controllare, e in più
-richiede meno della metà delle domande del primo.
+La differenza fra le tre risposte sta tutta nelle ipotesi che si è disposti a
+fare. Nella maggior parte dei casi la
+risposta onesta è la seconda: non chiede niente che non si possa controllare,
+e le domande che servono sono meno della metà di quelle della prima.
 
-Nessuno dei tre dipende da quanto è grande l'insieme da cui le
-domande vengono estratte. Per misurare l'accuratezza di un modello su un
-miliardo di casi possibili servono le stesse quattromilaseicento domande che
-servirebbero se i casi fossero centomila, purché siano scelte a caso. È come
-assaggiare la minestra: un cucchiaio basta a sapere quanto è salata, sia la
-pentola piccola o grande, purché sia mescolata.
+Nessuna delle tre risposte dipende da quanto è grande l'insieme da cui si
+estraggono le domande. Per misurare l'accuratezza di un modello su un miliardo
+di casi possibili servono le stesse quattromilaseicento domande che
+servirebbero se i casi fossero centomila, purché le domande siano scelte a
+caso. È come assaggiare una minestra: un cucchiaio basta a sapere quanto è
+salata, che la pentola sia piccola o grande, purché la minestra sia ben
+mescolata.
 
 `````
 
 `````{tab} Superiore
 
-Siano $X_1,\dots,X_n$ indipendenti con $X_i\in[a,b]$ e media comune $\mu$. La
-**disuguaglianza di Hoeffding** {cite}`hoeffding1963probability` afferma
+Siano $X_1,\dots,X_n$ variabili aleatorie indipendenti, con $X_i\in[a,b]$ e
+media comune $\mu$. La **disuguaglianza di Hoeffding**
+{cite}`hoeffding1963probability` afferma che
 
 $$
 \Pr\big[\,|\bar{X}_n - \mu| \ge \varepsilon\,\big]
 \;\le\; 2\exp\!\left(-\frac{2n\varepsilon^2}{(b-a)^2}\right) .
 $$
 
-Il confronto con Čebyšëv è netto, $1/(n\varepsilon^2)$ contro
-$e^{-2n\varepsilon^2}$, cioè decadimento polinomiale contro esponenziale. In
-cambio serve l'ipotesi di limitatezza, che l'accuratezza soddisfa sempre. Si
-noti però che per precision e recall la media si fa sui soli esempi predetti
-positivi, o sui positivi veri, e l’$n$ da mettere nella formula è quel numero,
-spesso molto più piccolo.
+Il confronto con Čebyšëv è netto: $1/(n\varepsilon^2)$ contro
+$e^{-2n\varepsilon^2}$, cioè un decadimento polinomiale contro uno
+esponenziale. In cambio serve l'ipotesi di limitatezza, che l'accuratezza
+soddisfa sempre, perché è la media di valori pari a zero o a uno. Lo stesso
+vale per la precision e la recall, che però sono medie calcolate su una parte
+degli esempi: la precision sui soli esempi predetti positivi, la recall sui
+soli esempi realmente positivi. L’$n$ da usare nella formula è quindi il
+numero di questi esempi, spesso molto più piccolo del totale.
 
-La dimostrazione ripete il procedimento di Čebyšëv con una funzione più
-ripida. Per ogni $s>0$ la funzione $x\mapsto e^{sx}$ è positiva e crescente,
-quindi Markov dà
+La dimostrazione ripete il procedimento usato per Čebyšëv, con una funzione
+più ripida del quadrato. Per ogni $s>0$ la funzione $x\mapsto e^{sx}$ è
+positiva e crescente, quindi la disuguaglianza di Markov dà
 
 $$
 \Pr\big[\bar{X}_n-\mu\ge\varepsilon\big]
@@ -272,69 +300,76 @@ $$
 =e^{-sn\varepsilon}\prod_{i=1}^n\mathbb{E}\big[e^{s(X_i-\mu)}\big],
 $$
 
-e il prodotto viene dall'indipendenza. È il solo punto in cui serve, ed è lì
-che la garanzia cade se i campioni sono correlati.
+dove l'uguaglianza con il prodotto discende dall'indipendenza. È l'unico punto
+della dimostrazione in cui l'indipendenza serve, ed è qui che la garanzia cade
+se i campioni sono correlati.
 
-Il lemma di Hoeffding maggiora poi ciascun fattore con $e^{s^2(b-a)^2/8}$ per
-ogni variabile a valori in $[a,b]$. Per dimostrarlo poniamo
-$\varphi(s)=\log\mathbb{E}\big[e^{s(X_i-\mu)}\big]$; si ha
-$\varphi(0)=\varphi'(0)=0$, e $\varphi''(s)$ è la varianza di $X_i$ sotto la
-distribuzione ottenuta pesando ogni valore con $e^{sx}$. Questa distribuzione
-sta ancora in $[a,b]$, e quindi ha varianza al più $(b-a)^2/4$; il resto di
-Lagrange dà allora $\varphi(s)\le s^2(b-a)^2/8$.
+Il lemma di Hoeffding maggiora poi ciascun fattore con $e^{s^2(b-a)^2/8}$, e
+vale per ogni variabile a valori in $[a,b]$. Per dimostrarlo poniamo
+$\varphi(s)=\log\mathbb{E}\big[e^{s(X_i-\mu)}\big]$: si ha
+$\varphi(0)=\varphi'(0)=0$, e $\varphi''(s)$ è la varianza di $X_i$ rispetto
+alla distribuzione che si ottiene pesando ogni valore con $e^{sx}$. Anche
+questa distribuzione assume valori in $[a,b]$, quindi la sua varianza è al più
+$(b-a)^2/4$; lo sviluppo di Taylor con il resto di Lagrange dà allora
+$\varphi(s)\le s^2(b-a)^2/8$.
 
-Resta $\exp\!\big(-sn\varepsilon+ns^2(b-a)^2/8\big)$, che minimizzato in
-$s=4\varepsilon/(b-a)^2$ dà $\exp\!\big(-2n\varepsilon^2/(b-a)^2\big)$; il
-fattore $2$ davanti viene dall'altra coda. Il procedimento (Markov su
-$e^{sX}$, poi il migliore $s$) prende il nome di **metodo di Chernoff**, ed è
-lo schema comune a tutta la famiglia.
+Si ottiene così il limite $\exp\!\big(-sn\varepsilon+ns^2(b-a)^2/8\big)$, che
+è minimo nel punto $s=4\varepsilon/(b-a)^2$, dove vale
+$\exp\!\big(-2n\varepsilon^2/(b-a)^2\big)$. Il fattore $2$ davanti
+all'esponenziale viene dall'altra coda, che si tratta allo stesso modo. Questo
+procedimento, che applica Markov a $e^{sX}$ e poi sceglie il migliore
+$s$, prende il nome di **metodo di Chernoff**, ed è lo schema comune a tutta
+questa famiglia di disuguaglianze.
 
-Hoeffding usa soltanto l'ampiezza dell'intervallo della variabile, e ne ignora
-la varianza. Quando questa è molto più piccola di $(b-a)^2/4$ (un'accuratezza
-vicina al $99\%$, per esempio) conviene la **disuguaglianza di Bernstein**, che
-la mette in conto: se $|X_i-\mu|\le M$ e $\mathrm{Var}(X_i)\le\sigma^2$,
+La disuguaglianza di Hoeffding usa soltanto l'ampiezza dell'intervallo in cui
+la variabile assume valori, e ne ignora la varianza. Quando la varianza è molto
+più piccola di $(b-a)^2/4$, come per un'accuratezza vicina al $99\%$, conviene
+la **disuguaglianza di Bernstein**, che ne tiene conto: se $|X_i-\mu|\le M$ e
+$\mathrm{Var}(X_i)\le\sigma^2$, allora
 
 $$
 \Pr\big[\,|\bar{X}_n-\mu|\ge\varepsilon\,\big]\;\le\;2\exp\!\left(-\frac{n\,\varepsilon^2}{2\sigma^2+\tfrac23 M\varepsilon}\right).
 $$
 
 Per un'accuratezza vera del $99\%$ ($\sigma^2\le 0{,}01$, $M\le1$), con
-$\varepsilon=0{,}01$ e $\delta=0{,}05$ bastano $984$ esempi, contro i
-$18\,445$ di Hoeffding. La varianza vera non si conosce, e si usa un suo
-maggiorante.
+$\varepsilon=0{,}01$ e una probabilità di sbagliare $\delta=0{,}05$, bastano
+$984$ esempi, contro i $18\,445$ richiesti da Hoeffding. In pratica la
+varianza vera non è nota, e al suo posto si usa un maggiorante.
 
-Risolvendo rispetto a $n$ si ottiene la formula che serve in pratica, per
-decidere quanti esempi mettere in un insieme di prova:
+Risolvendo rispetto a $n$ la disuguaglianza di Hoeffding si ottiene la formula
+che serve in pratica per decidere quanti esempi includere in un insieme di
+prova:
 
 $$
 n \;\ge\; \frac{(b-a)^2\,\log(2/\delta)}{2\varepsilon^2} ,
 $$
 
-con $\varepsilon$ la **tolleranza** e $\delta$ la probabilità di sbagliare. Ad
-esempio, per $[a,b]=[0,1]$, $\varepsilon = 0{,}02$ e $\delta = 0{,}05$ si
-ottiene $n\ge 4612$. La stessa domanda posta a Čebyšëv (con $\sigma^2\le 1/4$,
-il massimo per una variabile in $[0,1]$) dà $n\ge 12\,500$, mentre
-l'approssimazione normale dà
+dove $\varepsilon$ è la **tolleranza** e $\delta$ la probabilità di sbagliare.
+Ad esempio, per $[a,b]=[0,1]$, $\varepsilon = 0{,}02$ e $\delta = 0{,}05$ si
+ottiene $n\ge 4612$. Con gli stessi valori, e con $\sigma^2\le 1/4$ (il
+massimo per una variabile in $[0,1]$), la disuguaglianza di Čebyšëv richiede
+$n\ge 12\,500$, mentre l'approssimazione normale dà
 $n\ge (1{,}96)^2\cdot 0{,}25/\varepsilon^2 = 2401$.
 
 Per l'accuratezza, che è la media di una variabile di Bernoulli, esiste anche
-l'intervallo esatto di Clopper-Pearson. Nel caso peggiore ($p=1/2$) chiede
-circa la metà degli esempi di Hoeffding, e l'approssimazione normale con
-$2401$ è già leggermente ottimista. Hoeffding chiede di più perché usa soltanto
-l'intervallo $[0,1]$ e non sa che la variabile è di Bernoulli. Per questo è lo
-strumento giusto per variabili limitate qualsiasi (punteggi, perdite
-limitate), meno per contare risposte esatte.
+l'intervallo esatto di Clopper-Pearson. Nel caso peggiore ($p=1/2$) questo
+intervallo richiede circa la metà degli esempi di Hoeffding; al suo confronto,
+l'approssimazione normale, con i suoi $2401$ esempi, è già leggermente
+ottimista. La disuguaglianza di Hoeffding ne richiede di più perché usa
+soltanto il fatto che la variabile sta in $[0,1]$, e ignora che è di
+Bernoulli. Per questo è lo strumento adatto a variabili limitate qualsiasi
+(punteggi, perdite limitate), e meno adatto a contare risposte giuste.
 
-Due osservazioni cambiano il modo di progettare una valutazione. La prima è
-che $n$ non dipende dalla cardinalità della popolazione, ma solo da
-$\varepsilon$ e $\delta$. Il limite vale anche per un campionamento senza
-reinserimento da una popolazione finita, che non è indipendente
-(Hoeffding 1963, teorema 4), e se la popolazione è più piccola di $n$ il
-calcolo non serve, perché la si misura tutta.
+Due osservazioni cambiano il modo in cui si progetta una valutazione. La prima
+è che $n$ non dipende dalla cardinalità della popolazione, ma soltanto da
+$\varepsilon$ e $\delta$. Il limite vale anche per il campionamento senza
+reinserimento da una popolazione finita, in cui le estrazioni non sono
+indipendenti (Hoeffding 1963, teorema 4); e se la popolazione ha meno di $n$
+elementi il calcolo non serve, perché la si può misurare per intero.
 
 La seconda è che $\varepsilon$ compare al quadrato, quindi dimezzare la
-tolleranza quadruplica il costo. È lo stesso andamento $1/\sqrt{n}$ della
-legge dei grandi numeri, qui in forma esplicita.
+tolleranza quadruplica il numero di esempi necessari. È lo stesso andamento
+$1/\sqrt{n}$ della legge dei grandi numeri, qui in forma esplicita.
 
 `````
 
@@ -375,65 +410,70 @@ print(bernstein(0.01, 0.05, var_max=0.01), hoeffding(0.01, 0.05))
 ## Il prezzo di guardare molte volte
 
 Le garanzie di Markov, di Čebyšëv e di Hoeffding valgono per una misura sola,
-decisa prima di guardare i dati. Se invece si confrontano molte varianti sullo
-stesso insieme di prova e si tiene la migliore, la stima della vincitrice è
-distorta verso l'alto, e la garanzia a singola misura non vale più. È la
-cosiddetta **maledizione del vincitore** (*winner's curse*).
+decisa prima di guardare i dati. Se invece si confrontano molte varianti di un
+modello sullo stesso insieme di prova e si tiene la migliore, la misura della
+vincitrice è distorta verso l'alto, e la garanzia valida per una singola
+misura non si applica più. Questa distorsione è la cosiddetta **maledizione
+del vincitore** (*winner's curse*).
 
 `````{tab} Elementare
 
-Cento varianti di un modello, tutte identiche nella sostanza, tutte con la
-stessa accuratezza vera dell'ottanta per cento. Si misurano tutte sullo stesso
-insieme di prova da mille esempi e si tiene la migliore.
+Ci sono cento varianti di un modello, identiche nella sostanza: tutte hanno la
+stessa accuratezza vera, l'ottanta per cento. Si misurano tutte sullo stesso
+insieme di prova, di mille esempi, e si tiene quella con il punteggio più alto.
 
-Su mille domande un modello da ottanta per cento non ne azzecca esattamente
-ottocento, come cento lanci di moneta non danno cinquanta teste spaccate. Ogni
-variante sbaglia domande un po’ diverse, e il suo punteggio cade un po’ sopra
-o un po’ sotto.
+Su mille domande un modello con l'ottanta per cento di accuratezza non ne
+indovina esattamente ottocento, come cento lanci di una moneta non danno
+sempre cinquanta teste. Ogni variante sbaglia domande in parte diverse, e il
+suo punteggio cade un po’ sopra o un po’ sotto il valore vero.
 
-La migliore, quindi, risulterà sopra l'ottanta per cento, e non di poco.
-Ripetendo al computer l'intero esperimento duecento volte, la vincitrice sta
-tipicamente intorno a $83$, e in una singola prova può arrivare a $84{,}2$,
-oltre quattro punti sopra il vero.
+La migliore, quindi, risulterà sopra l'ottanta per cento, e non di poco. Se si
+ripete al computer l'intero esperimento duecento volte, la vincitrice ottiene
+di solito un punteggio intorno all’$83$, e in un singolo esperimento può
+arrivare all’$84{,}2$, oltre quattro punti sopra il valore vero.
 
-Nessuna delle cento è migliore delle altre: [la più alta è la più fortunata, e
-il vantaggio apparente è tutto caso]{.pt-matita}. È la scatola delle mille
-monete della {doc}`sezione su probabilità e statistica
-</Matematica/probabilita-statistica>`, in cui una trentina di monete oneste
-finiscono accusate per puro caso.
+Eppure nessuna delle cento è migliore delle altre: [la più alta è soltanto la
+più fortunata, e il suo vantaggio apparente è tutto dovuto al
+caso]{.pt-matita}. È la stessa situazione della scatola
+delle mille monete della {doc}`sezione su probabilità e statistica
+</Matematica/probabilita-statistica>`, dove una trentina di monete oneste
+vengono accusate per puro caso.
 
-Il meccanismo si capisce contando le occasioni. Ogni singola variante ha una
-probabilità piccola di sembrare molto meglio di quel che è; con cento varianti,
-però, le occasioni sono cento, e la probabilità che almeno una sembri molto
-meglio diventa grande: può arrivare fino alla somma delle cento probabilità
-piccole, mai oltre.
+Il meccanismo si capisce contando le occasioni. Ciascuna variante, da sola, ha
+una probabilità piccola di sembrare molto migliore di quello che è; con cento
+varianti, però, le occasioni sono cento, e la probabilità che almeno una sembri
+molto migliore diventa grande. Questa probabilità può arrivare fino alla somma
+delle cento probabilità piccole, ma non superarla.
 
-Le due cure sono note e si usano poco. La prima è tenere da parte un secondo
-insieme di prova, mai guardato durante la selezione, su cui misurare soltanto
-la vincitrice. Quella misura torna onesta perché è una misura sola.
+I rimedi sono due, entrambi noti e poco usati. Il primo è tenere da parte un
+secondo insieme di prova, mai guardato durante la selezione, su cui misurare
+soltanto la vincitrice: quella misura torna affidabile perché è una misura
+sola.
 
-La seconda cura è alzare l'asticella man mano che le varianti crescono. Il
-calcolo esiste e chiede meno di quanto sembri: da dieci varianti a mille
-l'asticella si alza di meno del doppio.
+Il secondo rimedio è alzare l'asticella: più varianti si confrontano, più
+grande deve essere un vantaggio per essere credibile. Di quanto alzarla lo
+stabilisce un calcolo, e l'aumento è più piccolo di quanto ci si aspetterebbe:
+passando da dieci varianti a mille, l'asticella si alza di meno del doppio.
 
 `````
 
 `````{tab} Superiore
 
-La maledizione del vincitore si controlla con la disuguaglianza dell'unione, o
-di Boole, la stessa che nella
-{doc}`sezione su probabilità e statistica <probabilita-statistica>` fonda la
-correzione di Bonferroni. Per eventi qualsiasi, dipendenti fra loro quanto si
-vuole, vale
+La maledizione del vincitore si controlla con la disuguaglianza dell'unione
+(*union bound*), detta anche di Boole, la stessa su cui nella
+{doc}`sezione su probabilità e statistica <probabilita-statistica>` si fonda la
+correzione di Bonferroni. Per eventi qualsiasi, comunque dipendenti fra loro,
+vale
 
 $$
 \Pr\left[\bigcup_{i=1}^{k} A_i\right] \le \sum_{i=1}^{k}\Pr[A_i] .
 $$
 
-In particolare, applicata a $k$ modelli valutati sullo stesso insieme, con
+In particolare, consideriamo $k$ modelli valutati sullo stesso insieme, e sia
 $A_i$ l'evento «la stima $i$-esima si discosta dal vero di almeno
-$\varepsilon$», la garanzia di Hoeffding va richiesta a livello $\delta/k$ per
-ciascuno, e la tolleranza diventa
+$\varepsilon$». Perché la garanzia valga per tutti i modelli insieme, la
+disuguaglianza di Hoeffding va richiesta a livello $\delta/k$ per ciascuno, e
+la tolleranza diventa
 
 $$
 \varepsilon(k) = \sqrt{\frac{\log(2k/\delta)}{2n}} ,
@@ -443,28 +483,29 @@ che cresce come $\sqrt{\log k}$. La crescita è lenta, ma non nulla: con
 $n=1000$ e $\delta = 0{,}05$, passare da dieci a mille varianti allarga la
 tolleranza di un terzo scarso.
 
-È lo stesso calcolo su cui poggiano i limiti di generalizzazione della teoria
+Sullo stesso calcolo poggiano i limiti di generalizzazione della teoria
 dell'apprendimento, dove $k$ è la cardinalità della classe di ipotesi: la
 garanzia peggiora come la radice del logaritmo del numero di funzioni fra cui
-si sceglie. Questa è la ragione formale per cui una classe troppo ricca smette
-di dare garanzie.
+si sceglie. È questa la ragione formale per cui una classe troppo ricca smette
+di offrire garanzie.
 
-Il caso in cui la classe è infinita si tratta sostituendo il conteggio con una
-misura di complessità, la {doc}`dimensione VC
-</TeoriaApprendimento/dimensione-vc>` o la {doc}`complessità di Rademacher
-</TeoriaApprendimento/rademacher-margine>`. Il capitolo sulla {doc}`teoria
-dell'apprendimento </TeoriaApprendimento/overview>` lo svolge a fondo, mentre
-la {doc}`sezione su overfitting e validazione
-</MachineLearning/overfitting-validazione>` lo affronta dal lato pratico.
+Quando la classe è infinita, il conteggio si sostituisce con una misura di
+complessità, la {doc}`dimensione VC </TeoriaApprendimento/dimensione-vc>` o la
+{doc}`complessità di Rademacher </TeoriaApprendimento/rademacher-margine>`. Il
+capitolo sulla {doc}`teoria dell'apprendimento </TeoriaApprendimento/overview>`
+sviluppa a fondo questo caso, mentre la {doc}`sezione su overfitting e
+validazione </MachineLearning/overfitting-validazione>` lo affronta dal lato
+pratico.
 
 [La correzione va applicata al numero di confronti effettivamente fatti, non a
 quelli dichiarati]{.pt-matita}. Chi prova venti configurazioni, ne riporta una
 e chiama le altre esplorazione preliminare ha comunque fatto venti confronti.
 
-La cura alternativa è un secondo insieme di prova mai guardato durante la
-selezione. La vincitrice è allora un modello fissato, indipendente da
-quell'insieme, e vale la garanzia a singola misura, $k=1$ e
-$\varepsilon=\sqrt{\log(2/\delta)/(2n)}$, senza il termine $\log k$.
+Il rimedio alternativo è un secondo insieme di prova, mai guardato durante la
+selezione. Rispetto a questo insieme la vincitrice è un modello fissato e
+indipendente dai suoi dati, e vale quindi la garanzia per una singola misura,
+con $k=1$ e $\varepsilon=\sqrt{\log(2/\delta)/(2n)}$, senza il termine
+$\log k$.
 
 `````
 
@@ -496,16 +537,16 @@ for k in (1, 10, 100, 1000):
 # -> 1000 0.0728
 ```
 
-Tre punti percentuali di guadagno apparente nella vincitrice tipica (lo
-$0{,}83$), e oltre quattro in un'estrazione come quella da $0{,}842$, prodotti
-interamente dal caso, sono più di quanto separi molti modelli veri e molti
-annunci.
+Nella vincitrice tipica (lo $0{,}83$) il guadagno apparente è di tre punti
+percentuali, e in un'estrazione come quella da $0{,}842$ supera i quattro
+punti. Sono differenze prodotte interamente dal caso, eppure sono più ampie
+della distanza fra molti modelli reali, e di molti miglioramenti annunciati.
 
-Si noti che nella simulazione le cento varianti sbagliano in modo
-indipendente, e quindi il gonfiamento è quello pieno. Varianti simili, invece,
-sbagliano spesso sulle stesse domande, e il gonfiamento si riduce, ma non
-sparisce. Chi legge una classifica dovrebbe sempre chiedersi quante varianti
-sono state provate prima di quella pubblicata.
+Si noti che nella simulazione le cento varianti sbagliano in modo indipendente
+l'una dall'altra, e per questo la sovrastima si manifesta per intero. Varianti
+simili, invece, sbagliano spesso sulle stesse domande: la sovrastima allora si
+riduce, ma non sparisce. Chi legge una classifica dovrebbe sempre chiedersi
+quante varianti sono state provate prima di quella pubblicata.
 
 ## In pratica: le stesse garanzie su una distribuzione storta
 
@@ -523,65 +564,68 @@ for k in (2, 3):
 # -> 3 0.0184 0.1111
 ```
 
-Per ciascun numero di larghezze il programma riporta la frazione di dati che
-cade fuori e il limite di Čebyšëv. [Il limite tiene con larghissimo margine,
-come quasi sempre, e tiene senza sapere che i dati sono
-esponenziali]{.pt-matita}. Avrebbe tenuto anche con dati costruiti apposta per
-metterlo in difficoltà.
+Per ciascun numero di larghezze il programma stampa la frazione di dati che
+cade almeno a quella distanza dalla media, accanto al limite di Čebyšëv. [Il
+limite è rispettato con larghissimo margine, come accade quasi sempre, e lo è
+senza sapere che i dati seguono una distribuzione esponenziale]{.pt-matita}.
+Sarebbe rispettato anche con dati costruiti apposta per metterlo in
+difficoltà, perché vale qualunque sia la forma della distribuzione.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Sapendo solo la media di una quantità che non può essere negativa, la
-  frazione di casi che raggiungono una soglia non supera la media divisa per la
-  soglia: in una sala con reddito medio trentamila euro, al più uno su dieci ne
-  guadagna trecentomila.
-- Sapendo anche la larghezza, almeno tre quarti dei dati stanno entro due
-  larghezze dalla media, e almeno otto su nove entro tre. Vale qualunque forma
-  abbiano i dati, e questa è tutta la sua forza; se la forma fosse una campana
-  i numeri sarebbero il novantacinque e mezzo e il novantanove e sette, e
-  quella differenza è quanto vale saperlo.
+- Se di una quantità che non può essere negativa si conosce soltanto la media,
+  la frazione di casi che raggiungono una soglia non supera la media divisa
+  per la soglia: in una sala con un reddito medio di trentamila euro, al più
+  una persona su dieci ne guadagna trecentomila.
+- Se si conosce anche la larghezza, almeno tre quarti dei dati stanno entro
+  due larghezze dalla media, e almeno otto su nove entro tre. La regola vale
+  qualunque forma abbiano i dati, e in questo sta tutta la sua forza; se la
+  forma fosse una campana, le frazioni sarebbero il novantacinque e mezzo e il
+  novantanove e sette per cento, e quella differenza misura quanto vale
+  conoscere la forma.
 - Se in più i valori stanno dentro un intervallo noto (le risposte giuste o
-  sbagliate valgono zero oppure uno) la garanzia diventa molto più forte, e si
-  può calcolare quante prove servono: per misurare un'accuratezza a meno di due
-  punti, sbagliando al massimo una volta su venti, ne bastano circa
-  quattromilaseicento. Quel numero non dipende da quanto è grande
-  l'insieme da cui le prove vengono estratte.
+  sbagliate valgono zero oppure uno), la garanzia diventa molto più forte, e
+  si può calcolare quante prove servono: per misurare un'accuratezza a meno di
+  due punti, sbagliando al massimo una volta su venti, ne bastano circa
+  quattromilaseicento. Questo numero non dipende da quanto è grande l'insieme
+  da cui si estraggono le prove.
 - Dimezzare la tolleranza quadruplica il numero di prove.
-- Tutto questo vale per una misura sola. Provando cento varianti e tenendo la
-  migliore, la vincitrice sembra migliore di quanto sia anche quando sono
-  tutte identiche: con cento varianti arriva a tre o quattro punti sopra il
-  vero. Le cure sono un secondo insieme di prova mai guardato, oppure alzare
-  l'asticella man mano che le varianti crescono, e da dieci varianti a mille
-  si alza di meno del doppio.
+- Tutto questo vale per una misura sola. Se si provano cento varianti e si
+  tiene la migliore, la vincitrice sembra migliore di quanto sia anche quando
+  le varianti sono tutte identiche, e arriva a tre o quattro punti sopra il
+  valore vero. I rimedi sono due: un secondo insieme di prova mai guardato,
+  oppure un'asticella che si alza man mano che le varianti aumentano, e che da
+  dieci varianti a mille si alza di meno del doppio.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Markov: per $X\ge 0$, $\Pr[X\ge a]\le \mathbb{E}[X]/a$. Usa solo la
-  media, è ottimale, e la non negatività è essenziale.
-- Čebyšëv: $\Pr[|X-\mu|\ge k\sigma]\le 1/k^2$, ottenuta applicando Markov
-  a $(X-\mu)^2$. Applicata a $\bar{X}_n$, con
-  $\mathrm{Var}(\bar{X}_n)=\sigma^2/n$, dimostra la legge dei grandi numeri in
-  tre righe e spiega perché l'errore cala come $1/\sqrt{n}$.
+- Markov: per $X\ge 0$, $\Pr[X\ge a]\le \mathbb{E}[X]/a$. Usa soltanto la
+  media ed è ottimale; l'ipotesi di non negatività è essenziale.
+- Čebyšëv: $\Pr[|X-\mu|\ge k\sigma]\le 1/k^2$, che si ottiene applicando
+  Markov a $(X-\mu)^2$. Applicata a $\bar{X}_n$, con
+  $\mathrm{Var}(\bar{X}_n)=\sigma^2/n$, dimostra in tre righe la legge dei
+  grandi numeri e spiega perché l'errore decresce come $1/\sqrt{n}$.
 - Hoeffding: per $X_i\in[a,b]$ indipendenti,
   $\Pr[|\bar{X}_n-\mu|\ge\varepsilon]\le 2\exp(-2n\varepsilon^2/(b-a)^2)$,
-  con decadimento esponenziale invece che polinomiale. Esplicitando $n$ si
-  ottiene $n \ge (b-a)^2\log(2/\delta)/(2\varepsilon^2)$: per
+  con decadimento esponenziale invece che polinomiale. Risolvendo rispetto a
+  $n$ si ottiene $n \ge (b-a)^2\log(2/\delta)/(2\varepsilon^2)$: per
   $\varepsilon=0{,}02$ e $\delta=0{,}05$ su $[0,1]$, $n\ge 4612$ contro i
   $12\,500$ di Čebyšëv e i $2401$ dell'approssimazione normale.
 - Disuguaglianza dell'unione: valutando $k$ ipotesi sullo stesso insieme, la
   tolleranza diventa $\varepsilon(k)=\sqrt{\log(2k/\delta)/(2n)}$, che cresce
-  come $\sqrt{\log k}$. È il *winner's curse*, e lo stesso calcolo sostiene i
-  limiti di generalizzazione. La correzione si applica ai confronti fatti, non
-  a quelli dichiarati.
+  come $\sqrt{\log k}$. Controlla la maledizione del vincitore (*winner's
+  curse*), e lo stesso calcolo sostiene i limiti di generalizzazione. La
+  correzione si applica ai confronti fatti, non a quelli dichiarati.
 ```
 `````
 
-Queste disuguaglianze dicono qualcosa di vero su distribuzioni che non si
-conoscono. Il caso opposto richiede di conoscere il meccanismo molto bene:
-quando lo stato di un sistema dipende soltanto da dove si trovava un istante
-prima, l'algebra lineare e la probabilità si incontrano, e la domanda «dove
-finirà, andando avanti per sempre?» ha una risposta esatta.
+Le disuguaglianze di concentrazione dicono qualcosa di vero su distribuzioni
+che non si conoscono. Il caso opposto è quello in cui il meccanismo è noto con
+precisione: quando lo stato di un sistema dipende soltanto da dove si trovava
+un istante prima, l'algebra lineare e la probabilità si incontrano, e alla
+domanda «dove finirà il sistema, andando avanti per sempre?» si può dare una
+risposta esatta.

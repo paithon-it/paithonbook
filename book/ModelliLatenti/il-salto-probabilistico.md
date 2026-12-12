@@ -7,60 +7,66 @@ descrizione: "Come si passa dall'autoencoder al VAE: la posterior approssimata,
 # Il salto probabilistico: l’ELBO e la riparametrizzazione
 
 L’autoencoder della {doc}`sezione su comprimere e ricostruire
-</ModelliLatenti/comprimere-e-ricostruire>` ha lasciato una diagnosi: il suo
-obiettivo, la sola ricostruzione, non dice niente su come si dispongono i
-codici, e da un latente così non si sa pescare.
+</ModelliLatenti/comprimere-e-ricostruire>` si è fermato davanti a un problema
+preciso. La sua funzione obiettivo misura soltanto la ricostruzione, e non dice
+niente su come si dispongono i codici nello spazio latente: per questo, in un
+latente costruito così, non si sa dove campionare un codice nuovo.
 
-Si cambia allora obiettivo, e in modo radicale. La domanda nuova è: quanto era
-probabile che uscisse questa cifra? In altri termini, si massimizza $\log
-p_\theta(\mathbf{x})$, la log-verosimiglianza dei dati sotto il modello a
-variabile latente dell’apertura del capitolo. A prima vista sembra un
-peggioramento, perché $p_\theta(\mathbf{x})$ è l’integrale che non si sa
-calcolare. Vedremo perché è invece la domanda giusta, e perché la regola che
-all’autoencoder mancava, quella su dove vanno messi i codici, non bisogna
-aggiungerla: nasce dal tentativo di approssimare quell’integrale.
+Si cambia allora del tutto la funzione obiettivo. Invece di misurare quanto la
+ricostruzione somiglia al dato, ci si chiede quanto era probabile che il modello
+generasse proprio questa cifra. In altri termini, si massimizza
+$\log p_\theta(\mathbf{x})$, la log-verosimiglianza dei dati sotto il modello a
+variabile latente. A prima vista sembra
+un passo indietro, perché $p_\theta(\mathbf{x})$ è l’integrale che non
+si sa calcolare. Vedremo invece che è la domanda giusta, e che non occorre
+aggiungere la regola che mancava all’autoencoder, cioè dove vanno messi i
+codici: nasce dal tentativo di approssimare quell’integrale.
 
-Il percorso è in quattro passi: l’integrale che non si può calcolare; la
-distribuzione di proposta $q_\phi(\mathbf{z} \mid \mathbf{x})$, che dice dove
-guardare; il limite inferiore che ne esce, l’ELBO, con due termini dai
-significati netti; e la riparametrizzazione, senza la quale il gradiente non
-arriverebbe all’encoder.
+Il percorso è fatto di quattro passi. Il primo è l’integrale che non si può
+calcolare. Il secondo è la distribuzione di proposta
+$q_\phi(\mathbf{z} \mid \mathbf{x})$, che indica dove conviene cercare. Il
+terzo è il limite inferiore che se ne ricava, l’ELBO, composto da due termini
+con un significato preciso. Il quarto è la riparametrizzazione, senza la quale
+il gradiente non arriverebbe fino all’encoder.
 
 ## Il conto che non si può fare
 
-L’apertura del capitolo lo ha già detto a parole, con i sacchetti di biglie: la
-probabilità di un dato è la somma, su tutte le cause nascoste possibili, di
-quanto ciascuna lo spiega, contata per quanto quella causa stessa era
-probabile. Con due sacchetti la somma ha due addendi; con un latente continuo
-di $L$ numeri è un integrale su $\mathbb{R}^L$.
+L’apertura del capitolo ha già descritto questo calcolo a parole, con
+l’esempio dei sacchetti di biglie. La probabilità di un dato si ottiene
+considerando tutte le cause nascoste possibili: per ciascuna si prende quanto
+bene spiega il dato, la si pesa con la probabilità della causa stessa, e si
+sommano i risultati. Con due sacchetti la somma ha due addendi; con un latente
+continuo di $L$ numeri diventa un integrale su $\mathbb{R}^L$.
 
 `````{tab} Elementare
 
-L’istinto dice: se sommare tutto non si può, si tira a sorte. Pesco mille
-schede a caso, guardo quanto ciascuna spiega bene la cifra che ho in mano,
-faccio la media, e ho una stima. È un metodo onesto e in tanti problemi
-funziona.
+Se non si può sommare su tutte le schede possibili, viene spontaneo affidarsi
+al caso. Peschi mille schede a caso, per ciascuna guardi quanto bene spiega la
+cifra che hai in mano, fai la media e ottieni una stima. È un metodo corretto,
+e in molti problemi funziona.
 
-Qui non funziona, e la ragione è semplice da dire e sorprendente da vedere: fra
-tutte le schede possibili, quelle che spiegano *questa* cifra sono
-pochissime. Pescandone mille a caso, quasi tutte descrivono qualcosa che con
-la nostra cifra non c’entra niente, e valgono zero. Il valore vero sta tutto
-dentro le pochissime che hanno avuto fortuna, e se quelle non capita di
-pescarle, la media viene fuori troppo bassa e nessuno se ne accorge.
+Qui però non funziona, perché fra tutte le schede possibili quelle che spiegano
+*questa* cifra sono pochissime. Se ne peschi mille a caso, quasi tutte
+descrivono qualcosa che con la tua cifra non ha niente a che fare, e
+contribuiscono alla media con zero. Il valore vero sta tutto nelle pochissime
+schede fortunate che la spiegano: se non capita di pescarle, la media risulta
+troppo bassa, e nessuno se ne accorge.
 
 La difficoltà cresce in fretta man mano che la scheda si allunga. Con una
-scheda da un numero solo la fortuna capita quasi sempre; con una da quaranta
-non capita quasi mai. È lo stesso motivo per cui indovinare una parola di
-quattro lettere tirando a caso si può fare e indovinarne una di quaranta no:
-con quattro lettere dell’alfabeto italiano le parole possibili sono circa
-duecentomila, con quaranta il loro numero ha cinquantatré cifre. Le possibilità
-non crescono, si moltiplicano.
+scheda di un numero solo le schede fortunate escono quasi sempre; con una
+scheda di quaranta numeri non escono quasi mai. Succede lo stesso quando si
+prova a indovinare una parola scegliendo le lettere a caso. Per una parola di
+quattro lettere dell’alfabeto italiano le combinazioni possibili sono circa
+duecentomila, e la parola giusta si può ancora indovinare; per una parola di
+quaranta lettere il numero delle combinazioni ha cinquantatré cifre, e
+indovinarla non è più possibile. Ogni lettera in più, infatti, non aggiunge
+qualche possibilità: moltiplica quelle che c’erano.
 
 `````
 
 `````{tab} Superiore
 
-La stima Monte Carlo dal prior,
+Lo stimatore Monte Carlo dal prior,
 
 $$
 \hat{p}(\mathbf{x}) = \frac{1}{S} \sum_{s=1}^{S}
@@ -68,39 +74,41 @@ p_\theta(\mathbf{x} \mid \mathbf{z}^{(s)}),
 \qquad \mathbf{z}^{(s)} \sim p(\mathbf{z}),
 $$
 
-dove $S$ è il numero di campioni e $\mathbf{z}^{(s)}$ l’$s$-esimo, è non
-distorta per $p_\theta(\mathbf{x})$ ma inutile in pratica. Il motivo è che
-$p_\theta(\mathbf{x} \mid \mathbf{z})$, come funzione di $\mathbf{z}$, è
-concentrata in una regione la cui massa sotto il prior decade
-esponenzialmente con $L$: la somma è dominata da pochissimi termini, e la sua
-varianza relativa cresce anch’essa esponenzialmente.
+dove $S$ è il numero di campioni e $\mathbf{z}^{(s)}$ l’$s$-esimo campione,
+approssima $p_\theta(\mathbf{x})$ senza distorsione, ma in pratica è
+inutilizzabile. Infatti $p_\theta(\mathbf{x} \mid \mathbf{z})$, come funzione
+di $\mathbf{z}$, è concentrata in una regione la cui massa sotto il prior decade
+esponenzialmente con $L$. Ne segue che la somma è dominata da pochissimi
+termini, e che anche la sua varianza relativa cresce esponenzialmente.
 
-Due conseguenze si misurano su un caso in cui $p_\theta(\mathbf{x})$ si conosce
-in forma chiusa. La prima: in scala logaritmica la stima è distorta verso il
-basso, perché $\log$ è concava e la disuguaglianza di Jensen impone
-$\mathbb{E}[\log \hat{p}] \le \log \mathbb{E}[\hat{p}] = \log
-p_\theta(\mathbf{x})$. La seconda: la quota che il campione più grosso si
-prende sul totale misura direttamente quanto la stima dipenda da pochi
-campioni, e passa da una briciola a un terzo del totale mentre $L$ va da 1
-a 40.
+Le conseguenze sono due, e si misurano su un caso in cui $p_\theta(\mathbf{x})$
+è nota in forma chiusa. La prima è che in scala logaritmica la
+stima è distorta verso il basso, perché $\log$ è concava e la disuguaglianza di
+Jensen impone $\mathbb{E}[\log \hat{p}] \le \log \mathbb{E}[\hat{p}] = \log
+p_\theta(\mathbf{x})$. La seconda riguarda la frazione del totale che spetta al
+campione con il peso maggiore, una quantità che misura direttamente quanto la
+stima dipenda da pochi campioni: mentre $L$ va da 1 a 40, questa frazione passa
+da un valore trascurabile a un terzo del totale.
 
 `````
 
-Il modello dell’esperimento è un giocattolo, scelto apposta perché la
-risposta giusta si conosce in anticipo e ci si può confrontare invece di
-fidarsi. La causa nascosta è un vettore estratto a caso attorno allo zero, il
-dato è quella causa più un po’ di scarto estratto anch’esso, e in un caso così
-semplice la probabilità del dato si sa scrivere con carta e penna.
+L’esperimento che segue usa un modello giocattolo, scelto apposta perché la
+risposta giusta si conosce in anticipo: così la stima si può confrontare con
+il valore vero, invece di accettarla sulla fiducia. La causa nascosta è un
+vettore estratto a caso attorno allo zero, e il dato è quella causa più un
+piccolo scarto, estratto anch’esso a caso. In un caso così semplice la
+probabilità del dato si calcola con carta e penna.
 
-Nella tabella «dimensioni» indica quanti numeri ha la causa nascosta, da uno a
-quaranta. Le colonne «vero» e «stimato»
-riportano il logaritmo naturale della probabilità, perché la probabilità stessa
-è troppo piccola per leggersi: a quaranta dimensioni vale circa $e^{-47}$, un
-numero con venti zeri dopo la virgola. In questa scala la differenza fra due
-valori si legge in nat, e ogni nat è un fattore 2,718 fra le due probabilità:
-dieci nat di scarto sono dieci fattori 2,718 uno dopo l’altro, cioè una
-probabilità ventiduemila volte più piccola. La colonna che conta è quella
-dell’errore, la differenza fra stimato e vero.
+Nella tabella la colonna «dimensioni» indica quanti numeri compongono la causa
+nascosta, da uno a quaranta. Le colonne «vero» e «stimato» riportano il
+logaritmo naturale della probabilità, perché la probabilità stessa è troppo
+piccola per essere letta: a quaranta dimensioni vale circa $e^{-47}$, un numero
+con venti zeri dopo la virgola. In questa scala la differenza fra due valori si
+misura in nat, e ogni nat corrisponde a un fattore 2,718 fra le due
+probabilità. Uno scarto di dieci nat equivale a dieci fattori 2,718
+moltiplicati uno dopo l’altro, cioè a una probabilità ventiduemila volte più
+piccola. La colonna più importante è quella dell’errore, cioè la differenza fra
+il valore stimato e quello vero.
 
 ```python
 import math
@@ -148,104 +156,112 @@ dimensioni  log p(x) vero    stimato   errore   peso del piu grosso
         40         -46.98     -57.04   -10.06                35.1%
 ```
 
-Con una causa nascosta da un numero solo, centomila campioni danno la risposta
-esatta a due cifre decimali. Con quaranta numeri sbagliano di dieci nat, cioè
-stimano una probabilità ventiduemila volte più piccola di quella vera. Si noti
-che l’errore, salendo di dimensione, è tutto dalla stessa parte: per
-difetto. Con poche dimensioni la stima oscilla ancora nei due versi (a cinque
-il segno è positivo per un centesimo), ma la spinta verso il basso diventa
-schiacciante quando le dimensioni crescono.
+Quando la causa nascosta è un numero solo, centomila campioni danno la risposta
+esatta a due cifre decimali. Con quaranta numeri la stima sbaglia di dieci nat,
+cioè indica una probabilità ventiduemila volte più piccola di quella vera. Si
+noti che, al crescere delle dimensioni, l’errore va sempre nella stessa
+direzione: la stima è per difetto. Con poche dimensioni la stima oscilla ancora
+nei due versi (a cinque dimensioni l’errore è positivo di un centesimo), ma
+quando le dimensioni crescono la tendenza verso il basso diventa schiacciante.
 
-La colonna a destra dice perché: su centomila campioni, uno solo si prende il
-trentacinque per cento del totale. [Non stiamo facendo una media, stiamo
-aspettando un colpo di fortuna]{.pt-matita}.
+L’ultima colonna a destra spiega il perché: su centomila campioni, uno solo
+contribuisce per il trentacinque per cento del totale. [Più che da una media,
+la stima dipende da un colpo di fortuna]{.pt-matita}.
 
-Il latente delle nostre cifre ha otto numeri soltanto; quello di
+Quaranta numeri non sono un caso estremo: il latente delle cifre ne ha
+soltanto otto, ma quello di
 {doc}`Stable Diffusion </ModelliDiffusione/stable-diffusion>`, il modello che
-disegna un’immagine a partire da una frase scritta e gira su un computer di
-casa, ne ha sedicimila.
+genera un’immagine a partire da una frase scritta e funziona anche su un
+computer di casa, ne ha sedicimila.
 
 ## Campionare dove serve: la posterior approssimata
 
-Se il problema è che si pesca nel posto sbagliato, la soluzione è pescare nel
-posto giusto, e il posto giusto dipende dal dato: sono i valori del latente
-compatibili con *questa* cifra, cioè la **posterior**
-$p_\theta(\mathbf{z} \mid \mathbf{x})$ (dall’inglese, «ciò che viene dopo»:
-la conoscenza sulla causa nascosta dopo aver visto il dato, come il prior è
-quella che si ha prima). Calcolarla non si può, ma la si può approssimare con
-una rete che guarda $\mathbf{x}$ e propone una distribuzione sul latente:
-l’encoder, che qui si scrive $q_\phi(\mathbf{z} \mid \mathbf{x})$.
+Se il problema è che si campiona nella regione sbagliata, il rimedio è
+campionare in quella giusta. La regione giusta dipende dal dato: sono i valori
+del latente compatibili con *questa* cifra, descritti dalla **posterior**
+$p_\theta(\mathbf{z} \mid \mathbf{x})$ (dall’inglese, «ciò che viene dopo»). La
+posterior rappresenta ciò che si sa della causa nascosta dopo aver visto il
+dato, così come il prior rappresenta ciò che se ne sa prima. Calcolarla non è
+possibile, perché servirebbe l’integrale che non si sa calcolare, ma la si
+può approssimare con una rete che riceve $\mathbf{x}$ e
+propone una distribuzione sul latente: è l’encoder, che qui si scrive
+$q_\phi(\mathbf{z} \mid \mathbf{x})$.
 
-In pratica, invece di campionare dal prior, si campiona da $q_\phi(\mathbf{z}
-\mid \mathbf{x})$, e si corregge la stima pesando ogni campione per il rapporto
-fra la probabilità che aveva sotto il modello e quella che aveva sotto la
-proposta. È il **campionamento per importanza**, lo stesso *importance sampling*
-dei {doc}`metodi Monte Carlo </ReinforcementLearning/monte-carlo>` del
-reinforcement learning: se la proposta somiglia alla posterior i pesi sono quasi
-uguali, e quindi la stima ha poca varianza. L’encoder ha la stessa funzione di
-quello dell’autoencoder semplice, con una differenza sola: non propone un
-codice, propone una zona.
+In pratica, invece di campionare dal prior, si campiona da
+$q_\phi(\mathbf{z} \mid \mathbf{x})$, e si corregge la stima pesando ogni
+campione con il rapporto fra la probabilità che ha sotto il modello e quella
+che ha sotto la proposta. Questo procedimento è il **campionamento per
+importanza**, lo stesso *importance sampling* dei {doc}`metodi Monte Carlo
+</ReinforcementLearning/monte-carlo>` del reinforcement learning. Se la
+proposta somiglia alla posterior, i pesi sono quasi uguali fra loro, e la stima
+ha quindi poca varianza. L’encoder ha lo stesso ruolo che aveva
+nell’autoencoder semplice, con una sola differenza: invece di un codice,
+propone una zona.
 
 `````{tab} Elementare
 
-Devi trovare una persona in una città che non conosci. Il metodo a sorte è
-aprire l’elenco del telefono a caso e chiamare: in una città grande non la
-trovi mai. Il metodo sensato è chiedere a qualcuno che la conosce «in che
-quartiere abita?», andare lì, e cercare in quel quartiere.
+Devi trovare una persona in una città che non conosci. Se ti affidi al caso,
+apri l’elenco del telefono a una pagina qualsiasi e chiami un numero: in una
+città grande, così, non la trovi mai. Il metodo sensato è chiedere a qualcuno
+che la conosce in quale quartiere abita, andare in quel quartiere e cercarla
+lì.
 
-Cercando solo dove ha detto lui non si perde niente: la stima si corregge
-apposta per il fatto che si è guardato in una fetta sola, e resta giusta.
-(Serve una sola condizione: che il conoscente non escluda mai del tutto un
-quartiere dove la persona potrebbe abitare, perché lì nessuno andrebbe a
-cercarla e la stima non se ne accorgerebbe. Qui il suo consiglio è una zona
-sfumata, che si dirada allontanandosi ma non chiude fuori nessun quartiere, e
-la condizione vale sempre.) Per come la si calcola davvero, cioè sui numeri
-schiacciati, ne esce però una **stima prudente** e non la probabilità vera,
-cioè un numero che sta sicuramente sotto a quello giusto.
+Cercare soltanto dove ti ha indicato il conoscente non fa perdere niente: la
+stima tiene conto apposta del fatto che hai guardato in una parte sola della
+città, e per questo resta giusta. Serve però una condizione: il conoscente non
+deve mai escludere del tutto un quartiere in cui la persona potrebbe abitare,
+perché lì nessuno andrebbe a cercarla e la stima non se ne accorgerebbe. Nel
+nostro caso il suo consiglio è una zona sfumata, che si dirada man mano che ci
+si allontana ma non esclude nessun quartiere, e la condizione vale sempre. Per
+come la si calcola davvero, però, si ottiene una **stima prudente** al posto
+della probabilità vera: un numero che sta sicuramente sotto quello giusto.
 
-Perché sotto e non sopra? La ragione sta nell’ordine di due operazioni, non
-nella fetta. I numeri in gioco sono minuscoli, e per maneggiarli si schiacciano:
-di ciascuno si tiene solo quanti zeri ha, il suo ordine di grandezza (i
-matematici lo chiamano logaritmo). Prendi 1 e 100: la loro media è 50,5.
-Schiacciati diventano 0 e 2, la cui media è 1; e 1, rigonfiato, torna a
-valere 10. Dieci invece di cinquanta: il 100, che nella media vera si prendeva
-quasi tutto, nella media dei numeri schiacciati non pesa quasi niente. Noi
-sappiamo calcolare soltanto la media dei numeri schiacciati, e il valore vero,
-la media dei numeri veri, sta sempre più in alto.
+La stima sta sotto, e non sopra, per l’ordine in cui si fanno due operazioni,
+la media e lo schiacciamento dei numeri; la parte di città in cui si cerca non
+c’entra. I numeri in gioco sono
+minuscoli, e per maneggiarli si schiacciano: di ciascuno si tiene soltanto
+quanti zeri ha, cioè il suo ordine di grandezza, che i matematici chiamano
+logaritmo. Prendi ad esempio 1 e 100, la cui media è 50,5. Schiacciati
+diventano 0 e 2, la cui media è 1; e 1, riportato alla scala di prima, torna a
+valere 10. Si ottiene dieci invece di cinquanta, perché il 100, che nella media
+vera contava quasi da solo, nella media dei numeri schiacciati non pesa quasi
+niente. Noi sappiamo calcolare soltanto la media dei numeri schiacciati, e il
+valore vero, cioè la media dei numeri veri, sta sempre più in alto.
 
-[Il divario fra la stima e il vero dipende soltanto da quanto il
-consiglio era buono]{.pt-matita}: se il conoscente sapeva il quartiere, il divario
-è quasi zero; se ha tirato a indovinare, è grande.
+[Il divario fra la stima prudente e il valore vero dipende soltanto dalla
+qualità del consiglio]{.pt-matita}: se il conoscente sapeva davvero il
+quartiere, il divario è quasi zero; se ha tirato a indovinare, è grande.
 
-Qui sta il vantaggio che rende utile tutto questo. Vorremmo due risultati: un
-modello che spieghi bene i dati e un archivista che sappia dire dove guardare.
-La stima prudente li ottiene insieme, perché sale sia quando il modello
-migliora, sia quando il consiglio dell’archivista si fa più preciso. (Che
-salgano tutti e due, e non uno a spese dell’altro, è quasi sempre vero e non
-sempre.)
+Da qui viene il vantaggio che rende utile tutto il procedimento. Vorremmo
+ottenere due risultati: un modello che spieghi bene i dati e un archivista, il
+conoscente della città, che sappia dire dove guardare. Spingendo in alto la
+stima prudente si ottengono tutti e due insieme, perché la stima sale sia
+quando il modello migliora sia quando il consiglio dell’archivista diventa più
+preciso. Quasi sempre migliorano tutti e due, e non uno a spese dell’altro, ma
+non sempre.
 
 `````
 
 `````{tab} Superiore
 
-La via più battuta per arrivare all’ELBO passa dalla disuguaglianza di Jensen.
-Qui si segue quella di Kingma e Welling {cite}`kingma2019introduction`, che di
-disuguaglianze non ne usa nessuna: scrive un’identità esatta e legge il limite
-fra i suoi addendi. Richiede un passaggio in più, ma restituisce ciò che l’altra
-strada perde per via, cioè non soltanto che il limite sta sotto, ma *di
-quanto*.
+La derivazione più comune dell’ELBO passa per la disuguaglianza di Jensen. Qui
+si segue invece quella di Kingma e Welling {cite}`kingma2019introduction`, che
+non usa alcuna disuguaglianza: scrive un’identità esatta e riconosce il limite
+in uno dei suoi addendi. Questa strada richiede un passaggio in più, ma
+conserva un’informazione che l’altra perde: non dice soltanto che il limite sta
+sotto, ma anche *di quanto*.
 
 Si introduce una distribuzione ausiliaria $q_\phi(\mathbf{z} \mid \mathbf{x})$,
-detta **modello di inferenza** o posterior approssimata, con parametri $\phi$
-condivisi da tutti i dati. L’inferenza variazionale classica ottimizza una
-distribuzione separata per ogni esempio; qui una sola rete la produce per
-qualunque $\mathbf{x}$ con una passata in avanti (inferenza variazionale
-*ammortizzata*, {cite}`kingma2019introduction`). Una rete condivisa può
-approssimare la posterior di un singolo dato peggio di un’ottimizzazione
-dedicata, e il divario che segue ne risente. Poi si scrive
-un’identità esatta. Poiché $p_\theta(\mathbf{x})$ non dipende da
-$\mathbf{z}$, la si può mettere dentro un valore atteso rispetto a
-$q_\phi$ senza cambiarla:
+detta **modello di inferenza** (*inference model*) o posterior approssimata, i
+cui parametri $\phi$ sono condivisi da tutti i dati. L’inferenza variazionale
+classica ottimizza una distribuzione separata per ogni esempio; qui, invece, una
+sola rete la produce per qualunque $\mathbf{x}$ con una passata in avanti, e si
+parla allora di inferenza variazionale *ammortizzata*
+{cite}`kingma2019introduction`. Una rete condivisa, però, può approssimare la
+posterior di un singolo dato peggio di un’ottimizzazione dedicata, e il divario
+che compare nell’identità seguente ne risente. Veniamo all’identità esatta.
+Poiché $p_\theta(\mathbf{x})$ non dipende da $\mathbf{z}$, la si può
+portare dentro un valore atteso rispetto a $q_\phi$ senza cambiarla:
 
 $$
 \log p_\theta(\mathbf{x})
@@ -255,28 +271,28 @@ $$
 \!\left[\log \frac{q_\phi(\mathbf{z} \mid \mathbf{x})}{p_\theta(\mathbf{z} \mid \mathbf{x})}\right],
 $$
 
-dove i passaggi sono tre: la log-verosimiglianza si può
-mettere dentro un valore atteso rispetto a $q_\phi$ perché non dipende da
-$\mathbf{z}$ e perché $q_\phi$ è normalizzata; poi si applica la definizione di
-probabilità condizionata, $p_\theta(\mathbf{z} \mid \mathbf{x}) =
-p_\theta(\mathbf{x}, \mathbf{z}) / p_\theta(\mathbf{x})$; e infine si
+e i passaggi che la producono sono tre. Nel primo la log-verosimiglianza entra
+nel valore atteso rispetto a $q_\phi$, il che è lecito perché non dipende da
+$\mathbf{z}$ e perché $q_\phi$ è normalizzata. Nel secondo si applica la
+definizione di probabilità condizionata, $p_\theta(\mathbf{z} \mid \mathbf{x})
+= p_\theta(\mathbf{x}, \mathbf{z}) / p_\theta(\mathbf{x})$. Nel terzo si
 moltiplica e si divide per $q_\phi(\mathbf{z} \mid \mathbf{x})$ dentro il
-logaritmo, spezzandolo poi in due. È quest’ultimo passaggio, non i primi due,
-a far comparire l’ELBO. (Perché il secondo dei due addendi sia finito serve che
+logaritmo, che poi si spezza in due. È quest’ultimo passaggio, e non i primi
+due, a far comparire l’ELBO. Perché il secondo addendo sia finito occorre che
 $p_\theta(\mathbf{z} \mid \mathbf{x})$ sia positiva ovunque lo sia
-$q_\phi(\mathbf{z} \mid \mathbf{x})$, cioè che l’encoder non proponga zone
-che il modello dichiara impossibili. Qui la condizione vale sempre: la
-posterior vera è proporzionale a
-$p_\theta(\mathbf{x} \mid \mathbf{z})\, p(\mathbf{z})$, e con un prior
-gaussiano e una verosimiglianza positiva ovunque nessuno dei due fattori si
-annulla.)
+$q_\phi(\mathbf{z} \mid \mathbf{x})$, cioè che l’encoder non proponga zone che
+il modello dichiara impossibili. Qui la condizione vale sempre: la posterior
+vera è proporzionale a $p_\theta(\mathbf{x} \mid \mathbf{z})\, p(\mathbf{z})$,
+e con un prior gaussiano e una verosimiglianza positiva ovunque nessuno dei due
+fattori si annulla.
 
-I due addendi hanno un nome: il primo è l’ELBO (*evidence lower bound*, limite
-inferiore dell’evidenza), il secondo è la divergenza di Kullback–Leibler fra la
-posterior approssimata e quella vera. L’ordine degli argomenti, con $q_\phi$ a
-sinistra, lo decide il campionamento: i valori attesi si prendono rispetto a
-$q_\phi$ perché da $q_\phi$ si sa campionare, mentre l’ordine inverso
-chiederebbe campioni dalla posterior vera, che è l’oggetto ignoto. Quindi
+I due addendi hanno ciascuno un nome. Il primo è l’ELBO (*evidence lower
+bound*, limite inferiore dell’evidenza); il secondo è la divergenza di
+Kullback–Leibler fra la posterior approssimata e quella vera. L’ordine dei suoi
+argomenti, con $q_\phi$ a sinistra, è imposto dal campionamento: i valori
+attesi si prendono rispetto a $q_\phi$ perché da $q_\phi$ si sa campionare,
+mentre con l’ordine inverso servirebbero campioni dalla posterior vera, che è
+la distribuzione ignota. Si ha quindi
 
 $$
 \log p_\theta(\mathbf{x}) = \mathcal{E}_{\theta,\phi}(\mathbf{x})
@@ -285,53 +301,57 @@ $$
 \;\ge\; \mathcal{E}_{\theta,\phi}(\mathbf{x}),
 $$
 
-dove $\mathcal{E}_{\theta,\phi}(\mathbf{x})$ è l’ELBO, e la disuguaglianza vale
-perché una divergenza di Kullback–Leibler non è mai negativa. Ne discendono
-due fatti fondamentali per il metodo {cite}`kingma2019introduction`:
+dove $\mathcal{E}_{\theta,\phi}(\mathbf{x})$ è l’ELBO; la disuguaglianza vale
+perché una divergenza di Kullback–Leibler non è mai negativa. Da questa
+identità discendono due fatti fondamentali per il metodo
+{cite}`kingma2019introduction`:
 
-- il divario fra l’ELBO e la log-verosimiglianza vera *è* la distanza fra
-  la posterior approssimata e quella vera. Non la limita, la eguaglia. [Un
-  encoder perfetto rende l’ELBO esatto]{.pt-matita};
+- il divario fra l’ELBO e la log-verosimiglianza vera *è* la divergenza fra la
+  posterior approssimata e quella vera: non ne è soltanto limitato, le è
+  uguale. Di conseguenza, [un encoder perfetto rende l’ELBO esatto]{.pt-matita};
 - massimizzando l’ELBO rispetto a $\theta$ e $\phi$ insieme si ottengono due
-  cose con un’azione sola: si spinge in alto (approssimativamente)
-  $\log p_\theta(\mathbf{x})$, cioè si migliora il modello generativo, e si
-  stringe il divario, cioè si migliora l’encoder. È il «due al prezzo di uno»
-  di Kingma e Welling.
+  risultati con un’unica ottimizzazione: si spinge verso l’alto, in modo
+  approssimato, $\log p_\theta(\mathbf{x})$, cioè si migliora il modello
+  generativo, e si riduce il divario, cioè si migliora l’encoder. È il
+  vantaggio che Kingma e Welling chiamano «due al prezzo di uno»
+  (*two for one*).
 
-La strada di Jensen, per confronto, parte dal campionamento per importanza, che
-la stessa $q_\phi$ rende esatto:
+Per confronto, la strada di Jensen parte dall’identità del campionamento per
+importanza, che vale esattamente con la stessa $q_\phi$:
 
 $$
 p_\theta(\mathbf{x}) = \mathbb{E}_{q_\phi(\mathbf{z} \mid \mathbf{x})}\!\left[\frac{p_\theta(\mathbf{x}, \mathbf{z})}{q_\phi(\mathbf{z} \mid \mathbf{x})}\right],
 $$
 
-purché $q_\phi$ sia positiva dove lo è la posterior. Il rapporto è la correzione
-per aver pescato dove l’encoder suggeriva invece che dal prior; con $S$ campioni
-da $q_\phi$ dà uno stimatore non distorto di $p_\theta(\mathbf{x})$, di varianza
-tanto più piccola quanto $q_\phi$ è vicina alla posterior; è lo stimatore con
-cui si valuta un VAE già addestrato {cite}`kingma2019introduction`. Portare il
-logaritmo dentro il valore atteso dà, per Jensen, l’ELBO; portarlo dentro
-soltanto dopo aver mediato $K$ pesi dà
+purché $q_\phi$ sia positiva dove lo è la posterior. Il rapporto corregge il
+fatto di aver campionato dove suggeriva l’encoder invece che dal prior. Con $S$
+campioni da $q_\phi$ si ottiene uno stimatore non distorto di
+$p_\theta(\mathbf{x})$, la cui varianza è tanto più piccola quanto più $q_\phi$
+è vicina alla posterior; è lo stimatore con cui si valuta un VAE già addestrato
+{cite}`kingma2019introduction`. Se si porta il logaritmo dentro il valore
+atteso, la disuguaglianza di Jensen dà l’ELBO; se lo si porta dentro soltanto
+dopo aver mediato $K$ pesi, si ottiene
 
 $$
 \mathcal{E}_K(\mathbf{x}) = \mathbb{E}_{\mathbf{z}^{(1)}, \dots, \mathbf{z}^{(K)} \sim q_\phi}\!\left[\log \frac{1}{K} \sum_{k=1}^{K} \frac{p_\theta(\mathbf{x}, \mathbf{z}^{(k)})}{q_\phi(\mathbf{z}^{(k)} \mid \mathbf{x})}\right],
 $$
 
-il limite dell’*importance weighted autoencoder* {cite}`burda2016importance`,
-che per $K = 1$ è l’ELBO, non decresce con $K$ e, se il peso
+cioè il limite dell’*importance weighted autoencoder* (IWAE)
+{cite}`burda2016importance`. Per $K = 1$ coincide con l’ELBO, non decresce al
+crescere di $K$ e, se il peso
 $p_\theta(\mathbf{x}, \mathbf{z}) / q_\phi(\mathbf{z} \mid \mathbf{x})$ è
-limitato, tende a $\log p_\theta(\mathbf{x})$ per $K \to \infty$. Resta il
-difetto della stima dal prior, attenuato: in alta dimensione i pesi tornano a
-concentrarsi su pochi campioni, e per ogni dato servono $K$ passate del
-decoder.
+limitato, tende a $\log p_\theta(\mathbf{x})$ per $K \to \infty$. Conserva
+però, attenuato, il difetto della stima dal prior: in alta dimensione i pesi
+tornano a concentrarsi su pochi campioni, e per ogni dato servono $K$ passate
+del decoder.
 
-{doc}`Come funziona la diffusione </ModelliDiffusione/come-funziona>`, più
-avanti, userà una versione ripesata dell’ELBO, cioè del caso $K = 1$, e chi ci
-arriverà riconoscerà l’oggetto. Chi arriva dalla {doc}`sezione su riduzione e
-clustering </MachineLearning/riduzione-clustering>` riconosce la struttura
-dell’algoritmo EM, che alterna il miglioramento del bound rispetto a $q$ e
-rispetto a $\theta$; la differenza è che qui $q$ non si calcola in forma
-chiusa, si apprende.[^mcem]
+Più avanti, la sezione {doc}`Come funziona la diffusione
+</ModelliDiffusione/come-funziona>` userà una versione ripesata dell’ELBO, cioè
+del caso $K = 1$. Chi ha letto la {doc}`sezione su riduzione e
+clustering </MachineLearning/riduzione-clustering>` riconosce invece fin d’ora
+la struttura dell’algoritmo EM, che migliora il limite alternativamente
+rispetto a $q$ e rispetto a $\theta$. La differenza è che qui $q$ non si
+calcola in forma chiusa, ma si apprende.[^mcem]
 
 `````
 
@@ -353,79 +373,84 @@ chiusa, si apprende.[^mcem]
 :alt: "Un grafico con i nat sull’asse verticale e l’addestramento su quello orizzontale. Due curve salgono verso destra. Quella in alto è una riga spessa che sale piano. Quella sotto parte molto più in basso e sale più in fretta, avvicinandosi alla prima senza mai raggiungerla. Due doppie frecce verticali misurano lo spazio fra le due curve, una nella prima metà e una più a destra, e la seconda è molto più corta della prima. Sotto il grafico una legenda in tre righe: la riga spessa è «quanto era probabile il dato, per davvero», che non si sa calcolare e «sale anche lui mentre il modello migliora»; la curva è «l’ELBO, che spingiamo in su», che sale per tutte e due le ragioni, modello migliore e divario più stretto; la doppia freccia è «il divario», quanto l’archivista sbaglia a dire dove guardare, e si stringe da sé."
 :width: 82%
 
-Il limite e il divario. La riga in alto è il valore che vorremmo e non sappiamo
-calcolare; la curva è quello che calcoliamo e spingiamo in su. La distanza fra
-le due misura esattamente quanto la zona proposta dall’encoder differisce
-da quella giusta. Salgono tutte e due, ed è il
-punto: la curva guadagna sia perché il tetto si alza, sia perché lo raggiunge
-meglio. (Le due curve sono disegnate, non misurate: quello che si vuole far
-vedere è la forma del divario, non la sua grandezza, che dipende dal modello.)
+Il limite e il divario. La riga in alto è il valore che vorremmo conoscere e
+non sappiamo calcolare; la curva è il valore che calcoliamo e spingiamo verso
+l’alto. La distanza fra le due misura esattamente quanto la zona proposta
+dall’encoder differisce da quella giusta. Le due curve salgono entrambe, ed è
+questo l’aspetto essenziale: la curva in basso guadagna sia perché il tetto
+si alza, sia perché lo raggiunge meglio. Le curve sono disegnate e non
+misurate, perché la figura vuole mostrare la forma del divario e non la sua
+grandezza, che dipende dal modello.
 ```
 
-La curva di {numref}`fig-elbo-divario` guadagna quasi sempre da tutte e due le
-parti. Che salga soltanto perché il divario si stringe, mentre il modello
-peggiora, è possibile e ogni tanto succede; ma è l’eccezione, e in cambio si
-ottiene una cosa che si addestra come qualunque altra rete.
+La curva di {numref}`fig-elbo-divario` sale quasi sempre per tutte e due le
+ragioni, il modello migliore e il divario più stretto. Può anche succedere che
+salga soltanto perché il divario si stringe, mentre il modello peggiora; è però
+un’eccezione, che si accetta perché in cambio si ottiene un modello che si
+addestra come qualunque altra rete.
 
 ## I due termini, e il costo di descrizione
 
-Quel limite inferiore si chiama **ELBO**, dall’inglese *evidence lower bound*:
-sta sotto $\log p_\theta(\mathbf{x})$, l’evidenza, e a differenza di lei si sa
-calcolare. Con questo nome compare dappertutto, nei programmi come nei paper.
+Il limite inferiore così ottenuto si chiama **ELBO**, dall’inglese *evidence
+lower bound*: sta sotto $\log p_\theta(\mathbf{x})$, detta evidenza, e a
+differenza di questa si sa calcolare. Con questo nome compare ovunque, sia nel
+codice sia negli articoli scientifici.
 
-Scritto tutto insieme, l’ELBO è compatto e opaco. Spezzato in due termini
-diventa la cosa che si programma, e quei due termini hanno un significato da
-prendere sul serio.
+Scritto in un’unica espressione, l’ELBO è compatto ma poco leggibile. Separato
+in due termini diventa invece la quantità che si scrive nel codice, e ciascuno
+dei due termini ha un significato preciso.
 
 `````{tab} Elementare
 
-La stima prudente, che chiamiamo ELBO, si
-spezza in due voci, e sono le due voci di una spesa.
+La stima prudente, cioè l’ELBO, si divide in due voci, e ciascuna è un costo.
 
-Prima voce: quanto male ridipinge il copista. È la perdita di ricostruzione
-della sezione su comprimere e ricostruire, nient’altro che il vecchio «la copia
-somiglia all’originale?».
+La prima voce misura quanto male il copista ridipinge il quadro. È la perdita
+di ricostruzione della sezione su comprimere e ricostruire, cioè la vecchia
+domanda «la copia somiglia all’originale?».
 
-Seconda voce: quanto costa scrivere la scheda. Qui c’è la novità, la
-regola che mancava. Un **vocabolario comune** è stato fissato prima che i due
-cominciassero, e non lo decidono loro. È la «forma decisa in anticipo per il
-cassetto» che prima mancava: la stessa preferenza per il centro del righello
-(il prior), vista stavolta da chi scrive la scheda.
-È un modo standard di descrivere un quadro, che vale per tutti i quadri e non è
-stato adattato a nessuno. Quando l’archivista scrive una scheda, paga solo per
-lo scarto da quel vocabolario. Descrivere un quadro come «uno dei
-soliti» non costa niente; descriverlo nel dettaglio, con precisione al
-millimetro, costa molto.
+La seconda voce misura quanto costa scrivere la scheda, e qui sta la novità:
+la regola che mancava. Prima che archivista e copista cominciassero a lavorare
+è stato fissato un **vocabolario comune**, che loro non possono cambiare. È
+quella «zona della mappa decisa in anticipo» che mancava nella sezione su
+comprimere e ricostruire: la stessa preferenza per il centro del righello (il
+prior), vista questa volta da chi scrive la scheda. Il vocabolario comune è un
+modo standard di descrivere un quadro, che vale per tutti i quadri e non è
+stato adattato a nessuno in particolare. Quando l’archivista scrive una scheda,
+paga soltanto per quanto si discosta da quel vocabolario: descrivere un quadro
+come «uno dei soliti» non costa niente, mentre descriverlo nei dettagli, con
+precisione al millimetro, costa molto.
 
-L’archivista si trova quindi stretto fra due spinte opposte, e questo è il
-cuore di tutto. Se resta sul vago, la scheda è economica e il copista dipinge
-male. Se è precisissimo, il copista dipinge benissimo e la scheda diventa
-carissima. [Il punto di equilibrio è la scheda più vaga che ancora
-basta]{.pt-matita}: gli si chiede di essere impreciso quanto può permettersi.
+L’archivista si trova così stretto fra due spinte opposte. Se resta sul vago,
+la scheda costa poco ma il copista dipinge male; se è precisissimo, il copista
+dipinge benissimo ma la scheda costa moltissimo. [Il punto di equilibrio è la
+scheda più vaga che basta ancora al copista]{.pt-matita}: all’archivista si
+chiede di essere tanto impreciso quanto può permettersi.
 
-Quell’imprecisione voluta riempie i buchi del cassetto. Se
-ogni quadro non è descritto da un punto ma da un alone, gli aloni di quadri
-diversi si toccano, sulla mappa non restano zone vuote, e una scheda inventata
-cade dentro l’alone di qualcuno.
+Questa imprecisione voluta riempie i buchi della mappa. Se ogni quadro
+è descritto da un alone invece che da un punto, gli aloni di quadri diversi si
+toccano e sulla mappa non restano zone vuote: una scheda inventata cade allora
+dentro l’alone di qualche quadro.
 
-C’è una seconda conseguenza, meno ovvia. Il vocabolario comune è uno solo e sta
-in un posto solo: quindi per pagare poco l’archivista non deve soltanto essere
-vago, deve anche stare lì attorno. Le schede si raccolgono tutte nella stessa
-zona, quella in cui si andrà a pescare, e per questo pescare funziona.
+C’è poi una seconda conseguenza, meno ovvia: il vocabolario comune è uno solo e
+occupa una sola zona della mappa; per pagare poco, quindi, l’archivista non
+deve soltanto essere vago, ma deve anche scrivere schede che stiano vicino a
+quella zona. Così le schede si raccolgono tutte nella stessa regione, quella in
+cui si andrà a pescare, ed è per questo che pescare funziona.
 
-Il punto di rottura c’è: se il vocabolario comune è troppo povero,
-o se il copista è troppo bravo per aver bisogno della scheda, all’archivista
-conviene non scrivere niente. Costo zero, e il copista dipinge sempre lo stesso
-quadro medio. Succede, e si chiama **collasso della posterior** (cioè: la zona
-proposta dall’archivista è collassata sul vocabolario comune, e non dice più
-niente sul singolo quadro).
+Il meccanismo ha però un punto di rottura. Se il vocabolario comune è troppo
+povero, oppure se il copista è così bravo da non avere bisogno della scheda,
+all’archivista conviene non scrivere niente: la scheda costa zero, e il copista
+dipinge sempre lo stesso quadro medio. Il fenomeno si verifica davvero, e si
+chiama **collasso della posterior** (*posterior collapse*): la zona proposta
+dall’archivista è collassata sul vocabolario comune, e non dice più niente sul
+singolo quadro.
 
 `````
 
 `````{tab} Superiore
 
-Spezzando $p_\theta(\mathbf{x}, \mathbf{z}) = p_\theta(\mathbf{x} \mid
-\mathbf{z})\, p(\mathbf{z})$ dentro il logaritmo, l’ELBO si riscrive
+Scomponendo $p_\theta(\mathbf{x}, \mathbf{z}) = p_\theta(\mathbf{x} \mid
+\mathbf{z})\, p(\mathbf{z})$ dentro il logaritmo, l’ELBO si riscrive come
 
 $$
 \mathcal{E}_{\theta,\phi}(\mathbf{x}) =
@@ -436,52 +461,56 @@ $$
 \,\|\, p(\mathbf{z})\big)}_{\text{costo di descrizione}},
 $$
 
-dove il primo termine premia i codici da cui il dato si ricostruisce bene e il
-secondo penalizza gli encoder che si allontanano dal prior. [Il secondo è la
-regolarizzazione che mancava all’autoencoder, e non è stata
-aggiunta: è comparsa spezzando in due un’identità]{.pt-matita}. Agisce però su un
-esempio alla volta, e mediato sui dati si scompone in due pezzi
-{cite}`hoffman2016elbo`:
+dove il primo termine premia i codici da cui il dato si ricostruisce bene, e il
+secondo penalizza gli encoder che si allontanano dal prior. [Il secondo termine
+è la regolarizzazione che mancava all’autoencoder: nessuno l’ha aggiunta,
+perché è comparsa scomponendo l’ELBO in due addendi]{.pt-matita}. Questo
+termine agisce però su un esempio alla volta; mediato sui dati, si scompone in
+due parti {cite}`hoffman2016elbo`:
 
 $$
 \mathbb{E}_{p_{\text{dati}}}\big[D_{\mathrm{KL}}(q_\phi(\mathbf{z} \mid \mathbf{x}) \,\|\, p(\mathbf{z}))\big]
 = I_q(\mathbf{x}; \mathbf{z}) + D_{\mathrm{KL}}\big(q_\phi(\mathbf{z}) \,\|\, p(\mathbf{z})\big),
 $$
 
-dove $q_\phi(\mathbf{z})$ è l’aggregato dell’autoencoder e $I_q$
+dove $q_\phi(\mathbf{z})$ è la posterior aggregata, cioè la media sui dati
+delle posterior approssimate, e $I_q$ è
 l’informazione mutua fra dato e codice sotto la congiunta
-$p_{\text{dati}}(\mathbf{x})\, q_\phi(\mathbf{z} \mid \mathbf{x})$. Basta
-spezzare il logaritmo,
-$\log \frac{q_\phi(\mathbf{z} \mid \mathbf{x})}{p(\mathbf{z})} = \log
+$p_{\text{dati}}(\mathbf{x})\, q_\phi(\mathbf{z} \mid \mathbf{x})$. Per
+ottenere la scomposizione basta spezzare il logaritmo, $\log
+\frac{q_\phi(\mathbf{z} \mid \mathbf{x})}{p(\mathbf{z})} = \log
 \frac{q_\phi(\mathbf{z} \mid \mathbf{x})}{q_\phi(\mathbf{z})} + \log
-\frac{q_\phi(\mathbf{z})}{p(\mathbf{z})}$, e prendere il valore atteso sulla
-congiunta. Il termine fa quindi due cose insieme: avvicina l’aggregato al prior,
-che è la regola cercata, e fa pagare l’informazione che il codice porta sul
-dato. Questa seconda spinta è la ragione per cui il termine può spegnere intere
-componenti del latente.
+\frac{q_\phi(\mathbf{z})}{p(\mathbf{z})}$, e prendere il valore atteso rispetto
+alla congiunta. Il termine svolge quindi due funzioni insieme: avvicina
+l’aggregato al prior, che è la regola cercata, e penalizza l’informazione che
+il codice porta sul dato. È questa seconda spinta a far sì che il termine possa
+spegnere intere componenti del latente.
 
-La lettura come costo di codifica è precisa e non è una metafora. La divergenza
-di Kullback–Leibler dei richiami di matematica misura quanto si paga in più
-codificando con la distribuzione sbagliata (là in bit, qui in nat: cambia solo
-la base del logaritmo); qui è il sovrapprezzo di descrivere $\mathbf{z}$ con la
-posterior specifica di quel dato invece che con il codice comune
-$p(\mathbf{z})$. Il negativo dell’ELBO si legge allora come un costo di
-descrizione totale, i nat spesi per la scheda più quelli spesi per rifare il
-dato a partire dalla scheda, ma a una condizione che la lettura ingenua salta.
+Interpretare questo termine come un costo di codifica è preciso, e non è una
+metafora. La divergenza di Kullback–Leibler dei richiami di matematica misura
+di quanto si allunga in media un messaggio codificato con la distribuzione
+sbagliata (là in bit, qui in nat: cambia solo la base del logaritmo). Qui è
+l’eccesso dovuto al descrivere $\mathbf{z}$ con la posterior specifica di quel
+dato invece che con il codice comune $p(\mathbf{z})$. Il negativo dell’ELBO si
+interpreta allora come un costo di descrizione totale, cioè i nat necessari per
+descrivere $\mathbf{z}$ più quelli necessari per ricostruire il dato a partire
+da $\mathbf{z}$. Questa interpretazione vale però a una condizione, che la
+lettura ingenua trascura.
 
-Chi trasmette un $\mathbf{z}$ pescato da $q_\phi(\mathbf{z} \mid \mathbf{x})$
-con il codice $p(\mathbf{z})$ spende in media $\mathbb{E}_{q_\phi}[-\log
-p(\mathbf{z})]$, cioè la divergenza più l’entropia $H(q_\phi)$; il sovrapprezzo
-scende alla sola divergenza soltanto se quei nat di entropia li si recupera,
-usando la casualità del sorteggio per trasportare altri bit, lo schema
-*bits-back* di Hinton e van Camp {cite}`hinton1993keeping`. Con un latente
-continuo serve in più discretizzare $\mathbf{z}$ a una precisione fissa, che
-aggiunge ai due termini la stessa costante. Sotto queste condizioni
-massimizzare l’ELBO è minimizzare quel costo, che è la formulazione a *minimum
-description length* del metodo.
+Chi trasmette un $\mathbf{z}$ estratto da $q_\phi(\mathbf{z} \mid \mathbf{x})$
+usando il codice $p(\mathbf{z})$ impiega in media
+$\mathbb{E}_{q_\phi}[-\log p(\mathbf{z})]$ nat, cioè la divergenza più
+l’entropia $H(q_\phi)$. L’eccesso si riduce alla sola divergenza soltanto se
+quei nat di entropia vengono recuperati, usando la casualità dell’estrazione
+per trasportare altri bit: è lo schema *bits-back* di Hinton e van Camp
+{cite}`hinton1993keeping`. Con un latente continuo occorre anche
+discretizzare $\mathbf{z}$ a una precisione fissata, il che aggiunge la stessa
+costante ai due termini. Sotto queste condizioni massimizzare l’ELBO equivale a
+minimizzare quel costo, e questa è la formulazione del metodo secondo il
+principio della *minimum description length*.
 
 Con prior $\mathcal{N}(\mathbf{0}, \mathbf{I})$ e posterior gaussiana a
-covarianza diagonale, il secondo termine si scrive in forma chiusa e non serve
+covarianza diagonale, il secondo termine ha una forma chiusa, e non occorre
 stimarlo:
 
 $$
@@ -490,11 +519,11 @@ D_{\mathrm{KL}}\!\big(q_\phi(\mathbf{z} \mid \mathbf{x}) \,\|\, p(\mathbf{z})\bi
 \Big( \mu_j^2 + \sigma_j^2 - \log \sigma_j^2 - 1 \Big),
 $$
 
-dove $\mu_j$ e $\sigma_j^2$ sono media e varianza della $j$-esima componente
-prodotte dall’encoder, e $L$ è la dimensione del latente. Il conto si fa
-componente per componente, perché $q_\phi$ e $p$ si fattorizzano. Per una
-componente, con i valori attesi presi rispetto a $\mathcal{N}(\mu_j,
-\sigma_j^2)$,
+dove $\mu_j$ e $\sigma_j^2$ sono la media e la varianza della $j$-esima
+componente, prodotte dall’encoder, e $L$ è la dimensione del latente. Il
+calcolo si svolge componente per componente, perché $q_\phi$ e $p$ si
+fattorizzano. Per una singola componente, con i valori attesi presi rispetto a
+$\mathcal{N}(\mu_j, \sigma_j^2)$, si ha
 
 $$
 \mathbb{E}\big[\log q - \log p\big]
@@ -503,95 +532,101 @@ $$
 $$
 
 e poiché $\mathbb{E}[(z_j - \mu_j)^2] = \sigma_j^2$ ed $\mathbb{E}[z_j^2] =
-\mu_j^2 + \sigma_j^2$ restano $\tfrac12(\mu_j^2 + \sigma_j^2 - \log
-\sigma_j^2 - 1)$, che sommato su $j$ dà la formula. Nel codice l’encoder
-produce $\log \sigma_j^2$ (`log_var`) invece di $\sigma_j^2$, perché il
-logaritmo vive su tutta la retta reale e non chiede vincoli di positività. Il
-termine si annulla quando $\mu_j = 0$ e $\sigma_j^2 = 1$ per ogni $j$, cioè
-quando l’encoder ignora il dato e restituisce il prior. Lì il termine tocca il
-minimo, e il metodo può fallire in quel modo.
+\mu_j^2 + \sigma_j^2$, resta $\tfrac12(\mu_j^2 + \sigma_j^2 - \log \sigma_j^2 -
+1)$, che sommato su $j$ dà la formula. Nel codice l’encoder produce $\log
+\sigma_j^2$ (`log_var`) invece di $\sigma_j^2$, perché il logaritmo assume
+valori su tutta la retta reale e non richiede vincoli di positività. Il termine
+si annulla quando $\mu_j = 0$ e $\sigma_j^2 = 1$ per ogni $j$, cioè quando
+l’encoder ignora il dato e restituisce il prior. In quel punto il termine
+raggiunge il suo minimo, ed è in questo modo che il metodo può fallire.
 
 `````
 
 ## Il trucco della riparametrizzazione
 
-Resta un problema di calcolo, e senza risolverlo niente di tutto questo si
-addestrerebbe in un tempo ragionevole. Nell’ELBO compare un valore atteso
+Resta un problema di calcolo: se non lo si risolve, niente di tutto questo si
+può addestrare in un tempo ragionevole. Nell’ELBO compare un valore atteso
 rispetto a $q_\phi(\mathbf{z} \mid \mathbf{x})$, cioè rispetto a una
-distribuzione che dipende dai parametri $\phi$ dell’encoder, rispetto
-ai quali va preso il gradiente. L’encoder consegna una zona, e da quella zona
-si pesca: la correzione che deve tornargli indietro riguarda la zona, ma il
-decoder ha visto soltanto il punto pescato.
+distribuzione che dipende dai parametri $\phi$ dell’encoder, e il gradiente va
+preso rispetto a quegli stessi parametri. L’encoder fornisce una zona, e da
+quella zona si estrae un campione: il gradiente, cioè la correzione che deve
+tornare all’encoder, riguarda la zona, ma il decoder ha visto soltanto il punto
+estratto.
 
 La {doc}`backpropagation </RetiNeurali/backpropagation>` calcola il gradiente
-risalendo una catena di funzioni, una derivata alla volta, e un campione
-estratto da $q_\phi$ non è una funzione derivabile di $\phi$: la risalita si
-ferma lì. Uno stimatore del gradiente che non ha bisogno di attraversare il
-campione esiste, lo **stimatore a punteggio**, ma la sua varianza è alta.
+risalendo una catena di funzioni, una derivata alla volta. Un campione estratto
+da $q_\phi$, però, non è una funzione derivabile di $\phi$, e la risalita si
+ferma lì. Esiste uno stimatore del gradiente che non ha bisogno di attraversare
+il campione, detto **stimatore a punteggio** (*score function estimator*), ma
+la sua varianza è alta.
 
-Il rimedio, lo stesso che nella {doc}`sezione sul controllo continuo
-</DeepReinforcementLearning/controllo-continuo>` fa passare il gradiente
-attraverso le azioni di SAC, [non elimina il campionamento: lo rende un
-ingresso del grafo di calcolo]{.pt-matita}, un rumore $\boldsymbol{\epsilon}$
-la cui distribuzione non dipende da $\phi$ ({numref}`fig-riparametrizzazione`).
+Il rimedio è lo stesso che, nella {doc}`sezione sul controllo continuo
+</DeepReinforcementLearning/controllo-continuo>`, fa passare il gradiente
+attraverso le azioni di SAC: [non elimina il campionamento, ma lo trasforma in
+un ingresso del grafo di calcolo]{.pt-matita}, cioè in un rumore
+$\boldsymbol{\epsilon}$ la cui distribuzione non dipende da $\phi$
+({numref}`fig-riparametrizzazione`).
 
 ```{figure} ../figures/riparametrizzazione-il-caso-di-lato.svg
 :name: fig-riparametrizzazione
 :alt: "Due volte lo stesso grafo, prima e dopo il trucco della riparametrizzazione. In tutti e due i pannelli la catena scende dal dato x all’encoder di parametri phi, alle sue uscite mu e sigma che dicono dove sta la zona e quanto è larga, alla causa nascosta z, al decoder di parametri theta e infine al costo; una corsia di frecce scende, ed è l’andata, e una corsia accanto risale, ed è la correzione. Nel pannello di sinistra, senza il trucco, z è disegnata con il bordo tratteggiato perché viene pescata dalla zona: la corsia che risale parte dal costo, attraversa il decoder e si ferma davanti a z contro un segno di divieto, perché z è uscita a caso. Nel pannello di destra, con il trucco, z è scritta come mu più sigma per epsilon, ed epsilon arriva da un riquadro esterno: è lo scarto, deciso prima, e di phi non sa niente. Lì la corsia che risale non incontra più nessun ostacolo e arriva fino all’encoder. In fondo, la legenda delle due corsie: l’andata e il ritorno, cioè la correzione."
 :width: 96%
 
-Lo stesso grafo, prima e dopo. A sinistra la causa nascosta si pesca dalla zona
-che l’encoder propone, e la correzione, risalendo dal costo, si ferma lì: un
-numero uscito a caso non ha una derivata rispetto ai parametri dell’encoder. A
-destra il caso è stato spostato di
-lato, e si sorteggia a parte: la causa nascosta diventa il centro della zona
-più uno scarto allargato quanto la zona è larga. Da lì in poi sono tutti conti
-derivabili, e la correzione arriva fino ai numeri dell’encoder.
+Lo stesso grafo, prima e dopo il trucco. A sinistra la causa nascosta si estrae
+dalla zona proposta dall’encoder, e la correzione, risalendo dal costo, si
+ferma lì, perché un numero uscito a caso non ha una derivata rispetto ai
+parametri dell’encoder. A destra il caso è stato spostato di lato e si estrae
+a parte: la causa nascosta diventa il centro della zona più uno scarto,
+allargato quanto la zona è larga. Da quel punto in poi tutti i calcoli sono
+derivabili, e la correzione arriva fino ai parametri dell’encoder.
 ```
 
 `````{tab} Elementare
 
-Giochi a freccette e ti chiedi: se sposto la mira di un centimetro a destra, il
-punteggio medio sale o scende? Il modo diretto è provare: sposti la mira e tiri
-altre dieci freccette. Quelle dieci sono andate dove sono andate anche
-per effetto del caso, e il punteggio è cambiato per due motivi mescolati, lo
-spostamento e la fortuna. Per districarli servono migliaia di tiri.
+Giochi a freccette e ti chiedi se, spostando la mira di un centimetro a destra,
+il punteggio medio salirebbe o scenderebbe. Il modo più diretto per saperlo è
+provare: sposti la mira e tiri altre dieci freccette. Quelle dieci freccette,
+però, sono finite dove sono finite anche per effetto del caso, e il punteggio è
+cambiato per due motivi mescolati, lo spostamento della mira e la fortuna. Per
+separare i due effetti servono migliaia di tiri.
 
-Il trucco è decidere gli scarti prima, e tenerli. Stabilisci in anticipo:
-questa freccetta cade tre centimetri sopra il punto di mira, la seconda uno a
-destra, la terza due sotto. Adesso sposti la mira, e tutte e dieci le freccette
-si spostano insieme a lei, rigidamente, perché il loro scarto dal punto di mira
-è inchiodato. Il punteggio cambia solo per lo spostamento, e con dieci tiri lo
-vedi.
+Il trucco consiste nel decidere gli scarti prima di tirare, e nel tenerli
+fissi. Stabilisci in anticipo che la prima freccetta cade tre centimetri sopra
+il punto di mira, la seconda uno a destra, la terza due sotto, e così via. A
+questo punto sposti la mira, e tutte e dieci le freccette si spostano insieme a
+lei, rigidamente, perché il loro scarto dal punto di mira è fissato. Il
+punteggio cambia soltanto per effetto dello spostamento, e dieci tiri bastano
+per vederlo.
 
-La formula è tutta qui: invece di dire «pesco un punto dalla zona», si dice
-«prendo uno scarto a caso, e poi lo appoggio dove sta la zona, allargandolo
-quanto è larga la zona». Il caso è finito fuori, in un pezzo che non dipende da
-niente di ciò che vogliamo aggiustare, e la strada per le correzioni resta
-aperta.
+La riparametrizzazione fa esattamente questo. Invece di dire
+«pesco un punto dalla zona», si dice «prendo uno scarto a caso, poi lo appoggio
+dove sta la zona e lo allargo quanto la zona è larga». Il caso resta così
+chiuso in un pezzo separato, che non dipende da niente di ciò che vogliamo
+correggere, e la strada per le correzioni resta aperta.
 
-C’è anche un altro modo di rispondere alla domanda: invece di seguire dove va
-la freccetta, si tiene conto di quanto era probabile che finisse
-lì. Funziona, non imbroglia, e si usa quando gli scarti non si possono
-decidere prima. La mano trema molto di più, e la differenza si misura.
-Trema un po’ meno se a ogni tiro, prima di pesarlo, si toglie il punteggio
-tipico, così che conti soltanto di quanto quel tiro è andato meglio o peggio
-del solito.
+Alla domanda iniziale si può rispondere anche in un altro modo: invece di
+seguire dove va la freccetta, si tiene conto di quanto era probabile che
+finisse dove è finita. Questo metodo funziona, non imbroglia, e si usa quando
+gli scarti non si possono decidere prima; la sua mano, però, trema molto di
+più, e la differenza si può misurare. Trema un po’ meno se a ogni tiro, prima
+di pesarlo, si sottrae il punteggio tipico, così che conti soltanto di quanto
+quel tiro è andato meglio o peggio del solito.
 
-Il punto di rottura, che ritorna con i latenti fatti di simboli: il trucco
-degli scarti decisi prima si può fare soltanto se la zona è una di quelle che
-si spostano e si allargano, come una nuvola su un piano. Se la scelta nascosta
-fosse «quale dei dieci cassetti», non esisterebbe nessuno scarto da decidere in
-anticipo, perché fra il cassetto tre e il cassetto quattro non c’è niente in
-mezzo. Lì il trucco non si applica.
+Il trucco ha un punto di rottura, che si incontrerà di nuovo con i latenti
+fatti di simboli. Gli scarti decisi prima funzionano soltanto se la zona è di
+quelle che si possono spostare e allargare, come una nuvola su un piano. Se la
+scelta nascosta fosse «quale dei dieci cassetti», non esisterebbe nessuno
+scarto da decidere in anticipo, perché fra il cassetto tre e il cassetto
+quattro non c’è niente in mezzo, e il trucco non si potrebbe applicare.
 
 `````
 
 `````{tab} Superiore
 
-Il gradiente rispetto a $\theta$ non pone problemi, perché $\theta$ non compare
-nella distribuzione su cui si prende il valore atteso e l’operatore di derivata
-entra dentro. Rispetto a $\phi$ sì:
+Il gradiente rispetto a $\theta$ non pone problemi: $\theta$ non compare nella
+distribuzione rispetto a cui si prende il valore atteso, e l’operatore di
+derivata si può portare dentro il valore atteso. Rispetto a $\phi$, invece, lo
+scambio non è lecito:
 
 $$
 \nabla_\phi\, \mathbb{E}_{q_\phi(\mathbf{z} \mid \mathbf{x})}[f(\mathbf{z})]
@@ -599,17 +634,17 @@ $$
 \mathbb{E}_{q_\phi(\mathbf{z} \mid \mathbf{x})}[\nabla_\phi f(\mathbf{z})],
 $$
 
-perché è la misura stessa a dipendere da $\phi$; $f$ è la funzione di cui si
-prende il valore atteso. Il **trucco della
-riparametrizzazione**, proposto indipendentemente da Kingma e Welling
-{cite}`kingma2014auto` e da Rezende, Mohamed e Wierstra
-{cite}`rezende2014stochastic`, riscrive la variabile aleatoria come funzione
-derivabile di una sorgente di rumore che di $\phi$ non sa niente (e non furono i
-primi: Salimans e Knowles {cite}`salimans2013fixed` avevano
-usato una riscrittura simile per apprendere i parametri naturali di una
-distribuzione approssimante della famiglia esponenziale, invece del latente di
-un modello ammortizzato, come ricorda la monografia di Kingma e Welling
-{cite}`kingma2019introduction`):
+dove $f$ è la funzione di cui si prende il valore atteso; i due membri
+differiscono perché è la misura stessa a dipendere da $\phi$. Il **trucco della
+riparametrizzazione** (*reparameterization trick*), proposto
+indipendentemente da Kingma e Welling {cite}`kingma2014auto` e da Rezende,
+Mohamed e Wierstra {cite}`rezende2014stochastic`, riscrive la variabile
+aleatoria come funzione derivabile di una sorgente di rumore indipendente da
+$\phi$. Non furono i primi: Salimans e Knowles {cite}`salimans2013fixed`
+avevano già usato una riscrittura simile, ma per apprendere i parametri naturali
+di una distribuzione approssimante della famiglia esponenziale e non il latente
+di un modello ammortizzato. Lo ricorda la monografia di Kingma e Welling
+{cite}`kingma2019introduction`. Nel caso gaussiano la riscrittura è
 
 $$
 \mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x})
@@ -619,9 +654,9 @@ $$
 
 dove $\boldsymbol{\mu}_\phi$ e $\boldsymbol{\sigma}_\phi$ sono le uscite
 dell’encoder, $\boldsymbol{\epsilon}$ è la sorgente di rumore e $\odot$ è il
-prodotto componente per componente. Adesso il valore atteso è rispetto a
-$p(\boldsymbol{\epsilon})$, che di $\phi$ non
-dipende, l’operatore di derivata entra, e un solo campione basta a dare uno
+prodotto componente per componente. Il valore atteso è ora preso rispetto a
+$p(\boldsymbol{\epsilon})$, che non dipende da $\phi$; l’operatore di derivata
+si può portare dentro, e un solo campione basta per ottenere uno
 stimatore non distorto del gradiente:
 
 $$
@@ -631,52 +666,54 @@ $$
 \right].
 $$
 
-Le condizioni sono tre: $\mathbf{z} = g_\phi(\boldsymbol{\epsilon},
-\mathbf{x})$ con $g_\phi$ derivabile in $\phi$, una distribuzione di
-$\boldsymbol{\epsilon}$ che da $\phi$ non dipende, e un $f$ derivabile in
-$\mathbf{z}$, più la regolarità che permette di scambiare derivata e valore
-atteso (basta un integrando dominato). Valgono per le famiglie di posizione e
-scala, come la gaussiana, e, in una dimensione, per ogni distribuzione con
-funzione di ripartizione inversa derivabile, prendendo $\epsilon$ uniforme su
-$[0, 1]$; con una covarianza piena
-$\boldsymbol{\Sigma} = \mathbf{C}\mathbf{C}^\top$ si scrive $\mathbf{z} =
-\boldsymbol{\mu} + \mathbf{C}\boldsymbol{\epsilon}$. Per una variabile
-discreta una $g_\phi$ derivabile non esiste.
+Le condizioni sono tre: $\mathbf{z} = g_\phi(\boldsymbol{\epsilon}, \mathbf{x})$
+con $g_\phi$ derivabile in $\phi$; una distribuzione di $\boldsymbol{\epsilon}$
+che non dipende da $\phi$; un $f$ derivabile in $\mathbf{z}$. A queste si
+aggiunge la regolarità che permette di scambiare derivata e valore atteso, per
+la quale basta un integrando dominato. Le condizioni valgono per le famiglie di
+posizione e scala, come la gaussiana, e, in una dimensione, per ogni
+distribuzione con funzione di ripartizione inversa derivabile, prendendo
+$\epsilon$ uniforme su $[0, 1]$. Con una covarianza piena
+$\boldsymbol{\Sigma} = \mathbf{C}\mathbf{C}^\top$ si scrive
+$\mathbf{z} = \boldsymbol{\mu} + \mathbf{C}\boldsymbol{\epsilon}$. Per una
+variabile discreta, invece, una $g_\phi$ derivabile non esiste.
 
-Quell’identità vale per un $f$ che di $\phi$ non dipende, mentre
-nell’ELBO l’integrando contiene $-\log q_\phi(\mathbf{z} \mid \mathbf{x})$, che
-da $\phi$ dipende eccome. Il conto completo ha allora un addendo in più, e
-quell’addendo ha media nulla, perché è
+L’identità del gradiente riparametrizzato vale per un $f$ che non dipende da
+$\phi$, mentre nell’ELBO
+l’integrando contiene $-\log q_\phi(\mathbf{z} \mid \mathbf{x})$, che da $\phi$
+dipende direttamente. Il calcolo completo ha allora un addendo in più, che ha
+media nulla perché è uguale a
 $-\mathbb{E}_{q_\phi}[\nabla_\phi \log q_\phi(\mathbf{z} \mid \mathbf{x})]$.
-Lasciarlo cadere dà quindi un secondo stimatore, anch’esso non distorto, e con
-una proprietà notevole: la sua varianza tende a zero man mano che la posterior
-approssimata si avvicina a quella vera. È lo stimatore detto *sticking the
-landing* {cite}`roeder2017sticking`.
+Trascurando quell’addendo si ottiene quindi un secondo stimatore, anch’esso non
+distorto, con una proprietà notevole: la sua varianza tende a zero man mano che
+la posterior approssimata si avvicina a quella vera. Questo stimatore è detto
+*sticking the landing* {cite}`roeder2017sticking`.
 
 L’alternativa è lo stimatore a punteggio, $\nabla_\phi \mathbb{E}_{q_\phi}[f] =
 \mathbb{E}_{q_\phi}[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z} \mid
-\mathbf{x})]$, che è il gradiente di policy di REINFORCE incontrato nella
-{doc}`sezione sul gradiente di policy
-</DeepReinforcementLearning/policy-gradient>`. Anche quello è non distorto, e ha
-il vantaggio decisivo di funzionare su variabili discrete, dove la
-riparametrizzazione non si applica. Di solito ha però una varianza maggiore
-(non sempre: con una funzione che oscilla in fretta vale il contrario), e la
-differenza si misura.
+\mathbf{x})]$, cioè il gradiente di policy di REINFORCE incontrato nella
+{doc}`sezione sul gradiente di
+policy </DeepReinforcementLearning/policy-gradient>`. Anche questo stimatore è
+non distorto, e ha il vantaggio decisivo di funzionare con variabili discrete,
+alle quali la riparametrizzazione non si applica. Di solito, però, ha una
+varianza maggiore (non sempre: con una funzione che oscilla rapidamente vale il
+contrario), e la differenza si può misurare.
 
 `````
 
-I due metodi si mettono alla prova su un caso minuscolo in cui la risposta
-giusta si conosce in anticipo, così non si tratta di fidarsi. Il gioco è questo:
-si estrae a caso un numero attorno a un centro (qui il centro vale 2), si guarda
-il suo quadrato, e ci si chiede di quanto cambierebbe la media di quel quadrato
-se il centro si spostasse. La risposta esatta si sa: la media del quadrato vale
-il quadrato del centro più uno (l’uno è quanto balla il sorteggio), quindi
-spostando il centro di un pochino la media cambia del doppio del centro. Ad
-esempio, col centro a 2 la media del quadrato è $2 \times 2 + 1 = 5$; col centro
-a 2,01 è $2{,}01 \times 2{,}01 + 1 = 5{,}0401$. Il centro si è mosso di un
-centesimo e la media di quattro centesimi, quattro volte tanto. Col centro a 2,
-la risposta è 4. Vediamo quanto ci si avvicinano i due metodi, e soprattutto con
-quale variabilità.
+I due metodi si possono confrontare su un caso minimo, in cui la risposta
+giusta si conosce in anticipo e i loro risultati si possono controllare. Si
+estrae a caso un numero attorno a un centro, che qui vale 2, se ne calcola il
+quadrato e ci si chiede di quanto cambierebbe la media di quel quadrato se il
+centro si spostasse. La risposta esatta è nota: la media del quadrato vale il
+quadrato del centro più uno, dove l’uno è la varianza dell’estrazione.
+Spostando di poco il centro, la media cambia quindi del doppio del centro
+moltiplicato per lo spostamento. Ad esempio, col centro a 2 la media del
+quadrato è $2 \times 2 + 1 = 5$; col centro a 2,01 è $2{,}01 \times 2{,}01 + 1
+= 5{,}0401$. Il centro si è mosso di un centesimo e la media di quattro
+centesimi, cioè quattro volte tanto: col centro a 2, quindi, la risposta
+cercata è 4. Vediamo quanto si avvicinano a questo valore i due metodi, e
+soprattutto con quale variabilità.
 
 ```python
 import torch
@@ -720,31 +757,33 @@ print(f"\nla varianza del secondo e' {(punteggio.var() / riparametrizzato.var())
 la varianza del secondo e' 22 volte quella del primo, 9.5 con la linea di base
 ```
 
-Tutti e due i metodi puntano al valore giusto, 4, e nessuno dei due imbroglia.
-La differenza sta nella variabilità, che nel secondo è molto maggiore, e a
-dirlo è la deviazione standard, cioè quanto una singola risposta balla attorno
-al valore giusto: 2,0 per il primo metodo, 9,3 per il secondo. Il numero in
-fondo si ottiene elevando al quadrato quelle due, che è il passaggio con cui si
-arriva alla varianza, e ne esce 9,3 al quadrato contro 2 al quadrato, cioè
-ventidue volte tanto.
+Tutti e due i metodi danno in media il valore giusto, 4, e nessuno dei due è
+distorto. La differenza sta nella variabilità, che nel secondo metodo è molto
+maggiore. Si misura con la deviazione standard, cioè quanto una singola risposta
+oscilla attorno al valore giusto: vale 2,0 per il primo metodo e 9,3 per il
+secondo. Il rapporto stampato nell’ultima riga riguarda invece le varianze, che
+si ottengono elevando al quadrato le deviazioni standard: 9,3 al quadrato
+contro 2 al quadrato dà ventidue volte tanto.
 
-A parità di precisione, una varianza ventidue volte maggiore impone ventidue
-volte i campioni. Lo stimatore a punteggio ha un rimedio classico, la linea di
-base del gradiente di policy: da $f$ si sottrae una costante, che non sposta la
-media perché il punteggio $\nabla_\mu \log q$ ha media nulla, e la si sceglie
-in modo da rendere minima la varianza (qui vale $\mu^2 + 3$). La deviazione
-standard scende da 9,3 a 6,2, e il rapporto delle varianze da ventidue a nove e
-mezzo: la riparametrizzazione resta avanti, di meno. In un addestramento, che
-di campioni ne tira uno per esempio, quella varianza diventa rumore nei passi
-di ottimizzazione. Il rapporto non è una costante; quello misurato vale per un
-quadrato in una dimensione e cambia con la funzione e con la dimensione del
-latente.
+A parità di precisione, una varianza ventidue volte maggiore richiede ventidue
+volte i campioni. Lo stimatore a punteggio ha però un rimedio classico, la
+linea di base del gradiente di policy. Da $f$ si sottrae una costante, che non
+sposta la media perché il punteggio $\nabla_\mu \log q$ ha media nulla, e la si
+sceglie in modo da rendere minima la varianza (qui vale $\mu^2 + 3$). Con la
+linea di base la deviazione standard scende da 9,3 a 6,2, e il rapporto delle
+varianze da ventidue a nove e mezzo: la riparametrizzazione resta in vantaggio,
+ma di meno. In un addestramento, che usa un solo campione per ciascun dato,
+quella varianza si trasforma in rumore nei passi di ottimizzazione. Il rapporto,
+infine, non è una costante: quello misurato vale per un quadrato in una
+dimensione, e cambia con la funzione e con la dimensione del latente.
 
 ## Tutto insieme
 
-I pezzi ci sono tutti. L’encoder, invece di un codice, produce due file di
-numeri, una media e una larghezza; da lì si pesca con lo scarto deciso prima;
-il decoder ricostruisce; e la perdita è la somma delle due voci di spesa.
+A questo punto tutti gli elementi sono disponibili. L’encoder, invece di un
+codice, produce due vettori di numeri, le medie e le larghezze della zona; da
+questa zona si estrae il codice con la riparametrizzazione; il decoder
+ricostruisce il dato; la perdita, infine, è la somma dei due termini, la
+perdita di ricostruzione e il costo di descrizione.
 
 ```python
 import torch
@@ -799,19 +838,20 @@ costo descrizione     3.6 nat
 ELBO                -23.8 nat  (log p(x) sta piu' in alto di qui)
 ```
 
-Il primo risultato è che la ricostruzione è peggiorata: 20,2 nat contro i
-16,3 dell’autoencoder, sulle stesse cifre e con la stessa architettura, a parte
-la testa dell’encoder che qui produce anche la varianza. Il decoder riceve un
-campione della zona proposta e non il suo centro, e il codice porta meno
-informazione: il costo di descrizione, 3,6 nat per cifra, misura quanta ne
-porta rispetto al prior. Quei quasi quattro nat di ricostruzione in più sono la
-vaghezza che abbiamo comprato.
+Il primo risultato è che la ricostruzione è peggiorata: 20,2 nat contro i 16,3
+dell’autoencoder, sulle stesse cifre e con la stessa architettura, a parte la
+testa dell’encoder, che qui produce anche la varianza. Il peggioramento ha due
+ragioni: il decoder riceve un campione della zona proposta e non il suo centro,
+e il codice porta meno informazione. Il costo di descrizione, 3,6 nat per
+cifra, misura appunto quanta ne porta rispetto al prior. Quei quasi
+quattro nat di ricostruzione in più sono la conseguenza della vaghezza che
+abbiamo voluto.
 
-L’ultima riga dice che $\log p_\theta(\mathbf{x})$ sta più in alto dell’ELBO,
-ma non di quanto. Lo si stima con il campionamento per importanza di poco fa,
-usando l’encoder come proposta e $K$ campioni per cifra: è il limite
-dell’*importance weighted autoencoder*, che con $K = 1$ coincide con l’ELBO e
-al crescere di $K$ sale verso $\log p_\theta(\mathbf{x})$.
+L’ultima riga stampata dice che $\log p_\theta(\mathbf{x})$ sta più in alto
+dell’ELBO, ma non dice di quanto. Per saperlo si usa il campionamento per
+importanza, con l’encoder come proposta e $K$ campioni per cifra: si ottiene
+così il limite dell’*importance weighted autoencoder*, che con $K = 1$ coincide
+con l’ELBO e al crescere di $K$ sale verso $\log p_\theta(\mathbf{x})$.
 
 ```python
 import math
@@ -851,28 +891,30 @@ campioni K   stima di log p(x)
       1000     -23.47 nat
 ```
 
-Con $K = 1$ la stima è l’ELBO, ricalcolato con sorteggi nuovi, e torna il valore
-dell’addestramento. Con dieci campioni sale di un quarto di nat, e da cento in
-su quasi si ferma: anche la stima per importanza sta per difetto, ma smette di
-salire, segno che lì è ormai vicina a $\log p_\theta(\mathbf{x})$. Su questo
-modello, quindi, l’ELBO sta circa tre decimi di nat sotto la verosimiglianza,
-su ventiquattro: il limite è quasi stretto, e la zona proposta dall’encoder è
-vicina alla posterior vera. È una proprietà di questo modello piccolo, che del
-latente usa poche componenti; con un encoder che approssima male la posterior il
-divario cresce. (Vale anche qui la riserva di tutti i nat del capitolo: su
-livelli di grigio continui la verosimiglianza di Bernoulli non è normalizzata, e
-questo è il $\log p_\theta(\mathbf{x})$ del modello così come è scritto.)
+Con $K = 1$ la stima è l’ELBO, ricalcolato con estrazioni nuove, e ritrova il
+valore dell’addestramento. Con dieci campioni sale di un quarto di nat, e da
+cento in su quasi non cambia più. Anche la stima per importanza sta per
+difetto, ma il fatto che smetta di salire indica che è ormai vicina a
+$\log p_\theta(\mathbf{x})$. Su questo modello, quindi, l’ELBO sta circa tre
+decimi di nat sotto la verosimiglianza, su un totale di ventiquattro: il limite
+è molto vicino al valore vero, e la zona proposta dall’encoder è vicina alla
+posterior vera.
+È una proprietà di questo modello piccolo, che usa poche componenti del
+latente; con un encoder che approssima male la posterior, il divario cresce.
+Vale anche qui la riserva che accompagna tutti i nat del capitolo: su livelli
+di grigio continui la verosimiglianza di Bernoulli non è normalizzata, e questo
+è il $\log p_\theta(\mathbf{x})$ del modello così come è scritto.
 
-La macchina che abbiamo appena montato ha il nome del capitolo:
-**autoencoder variazionale**, in sigla **VAE**. «Variazionale» è la parola
-dell’apertura: alla risposta esatta si è rinunciato, e si è cercata la migliore
-fra le risposte di una forma fissata, che qui sono le gaussiane a covarianza
-diagonale che l’encoder propone. Vediamo che cosa abbiamo preso in cambio di
-quei quasi quattro nat.
+Il modello appena costruito è l’**autoencoder variazionale**, in sigla **VAE**.
+L’aggettivo «variazionale» ha qui lo stesso significato che ha nell’inferenza
+variazionale: si rinuncia alla risposta esatta e si cerca la migliore fra le
+risposte di una forma fissata, che qui sono le gaussiane a covarianza diagonale
+proposte dall’encoder. Vediamo ora che cosa si è ottenuto in cambio di quei
+quasi quattro nat.
 
-Per generare si pesca un codice dal prior, $p(\mathbf{z}) =
-\mathcal{N}(\mathbf{0}, \mathbf{I})$, cioè dalla distribuzione del codice prima
-di aver visto un dato, e lo si fa decodificare.
+Per generare una cifra nuova si estrae un codice dal prior
+$p(\mathbf{z}) = \mathcal{N}(\mathbf{0}, \mathbf{I})$, cioè dalla
+distribuzione del codice prima di aver visto un dato, e lo si fa decodificare.
 
 ```python
 LIVELLI = " .:-=+*#%"
@@ -904,21 +946,22 @@ quattro cifre pescate dal prior e decodificate
    -#*.      -#=       .*%:        #-
 ```
 
-Il codice stampa il grigio medio che il decoder dichiara per ciascun pixel, non
-un campione: campionando uscirebbe sale e pepe, quindi una parte della
-morbidezza che si vede dipende da come si disegna e non solo dal modello.
+Il programma stampa, per ciascun pixel, il livello di grigio medio dichiarato
+dal decoder, e non un campione: campionando si otterrebbe un’immagine a sale e
+pepe. Una parte della morbidezza che si vede, quindi, dipende dal modo di
+disegnare e non soltanto dal modello.
 
-Non sono capolavori (grosse, un po’ molli, e su qualcuna si esita fra due
-cifre), ma conta la loro origine: vengono da quattro file di otto numeri
-estratte da una gaussiana dichiarata in partenza, e da nient’altro.
-All’autoencoder semplice una
-gaussiana si era dovuta adattare
-ai codici a cose fatte, sperando che ci somigliassero, e il buco si era aperto
-lì.
+Le cifre non sono perfette: sono grosse, un po’ molli, e davanti a qualcuna si
+esita fra due cifre diverse. Conta però la loro origine: vengono da quattro
+vettori di otto numeri estratti da una gaussiana fissata in partenza, e da
+nient’altro. Per l’autoencoder semplice, invece, una gaussiana si era dovuta
+adattare ai codici a cose fatte, sperando che i codici le somigliassero, ed è
+lì che si era aperto il buco.
 
-Il metro usato per l’autoencoder lo dice senza aggettivi. Rimettiamo in piedi
-anche l’autoencoder semplice, la classe `Clessidra`, così i due numeri li
-stampa la stessa macchina.
+Il metro di paragone usato per l’autoencoder permette di confrontare i due
+modelli con dei numeri invece che a occhio. Per questo addestriamo di nuovo
+anche l’autoencoder semplice, la classe `Clessidra`, così che i numeri dei due
+modelli siano calcolati dallo stesso programma.
 
 ```python
 class Clessidra(nn.Module):
@@ -998,38 +1041,42 @@ media di cinque cifre                                         0.98
 righe del codice usate dal VAE: 4 su 8
 ```
 
-Le due macchine non sono misurate allo stesso modo. Per il VAE si pesca dal
-prior, fissato in partenza e usato nell’addestramento; l’autoencoder un prior
-non ce l’ha, e gli si adatta a cose fatte una gaussiana diagonale sui codici.
-Anche i codici di riferimento sono di due specie: per l’autoencoder sono le
-uscite dell’encoder, per il VAE campioni delle zone proposte, perché è su
-quelli che il suo decoder si è addestrato. Quella differenza è la differenza
-fra le due macchine.
+I due modelli non sono misurati allo stesso modo. Per il VAE i codici si
+estraggono dal prior, fissato in partenza e usato nell’addestramento;
+l’autoencoder, invece, non ha un prior, e gli si adatta a cose fatte una
+gaussiana diagonale sui codici. Anche i codici di riferimento sono di due tipi:
+per l’autoencoder sono le uscite dell’encoder, per il VAE sono campioni delle
+zone proposte, perché il suo decoder si è addestrato su quei campioni. I due
+modelli, quindi, si misurano in modo diverso perché sono diversi.
 
-La prima colonna è la geometria. Un codice pescato dal prior cade, per il VAE,
-alla distanza tipica fra due codici che il decoder ha visto in addestramento;
-per l’autoencoder distava più del doppio. Delle otto righe del codice il VAE ne
-usa quattro, e sulle altre i campioni delle zone sono campioni del prior; ma
-anche sulle sole righe usate il rapporto resta vicino a 1. Contro i soli centri
-delle zone, invece, sale a 1,8, più o meno come per l’autoencoder. A riempire i
-vuoti, quindi, è soprattutto la larghezza delle zone attorno a ciascun centro,
-che il costo di descrizione impedisce di stringere, più che una disposizione
-più fitta dei centri.
+La prima colonna descrive la geometria dello spazio latente. Per il VAE, un
+codice estratto dal prior cade alla distanza tipica fra due codici che il
+decoder ha visto in addestramento; per l’autoencoder la distanza era più del
+doppio. Delle otto righe del codice il VAE ne usa quattro, e sulle altre i
+campioni delle zone sono campioni del prior, quindi lì il confronto è
+favorevole per costruzione; anche sulle sole righe usate, però, il rapporto
+resta vicino a 1. Se invece il confronto si fa con i soli
+centri delle zone, il rapporto sale a 1,8, più o meno come per l’autoencoder.
+A riempire i vuoti, quindi, è soprattutto la larghezza delle zone attorno a
+ciascun centro, che il costo di descrizione impedisce di ridurre, più che una
+disposizione più fitta dei centri.
 
-La seconda colonna è la conseguenza. Una cifra vera dista dalla sua vicina
-1,01; una cifra inventata dal VAE dista 1,09, cioè l’otto per cento in più; una
-inventata dall’autoencoder dista 1,62, cioè più del sessanta per cento in più.
-Con questo metro [un dato inventato dal VAE sta alle cifre vere quasi quanto
-una cifra vera sta alle altre]{.pt-matita}; uno inventato dall’autoencoder no.
+La seconda colonna mostra la conseguenza di questa geometria. Una cifra vera
+dista 1,01 dalla sua vicina; una cifra generata dal VAE dista 1,09, cioè l’otto
+per cento in più; una generata dall’autoencoder dista 1,62, cioè più del
+sessanta per cento in più. Con questo metro [un dato generato dal VAE
+è vicino alle cifre vere quasi quanto una cifra vera lo è alle
+altre]{.pt-matita}, mentre uno generato dall’autoencoder non lo è.
 
-Il metro però ha un punto cieco, e l’ultima riga della tabella lo mostra: la
-media di cinque cifre vere della stessa classe, una cifra sfocata che nessuno ha
-mai scritto, dista dalla cifra vera più vicina 0,98, meno di quanto due cifre
-vere vicine distino fra loro (1,01). La distanza euclidea premia la media, e la
-media è il difetto che questa famiglia si porta dietro: la tabella dice che il
-VAE pesca dove il decoder è stato, non che le sue cifre siano nitide.
+Il metro ha però un punto cieco, che l’ultima riga della tabella mette in
+evidenza. La media di cinque cifre vere della stessa classe, cioè una cifra
+sfocata che nessuno ha mai scritto, dista 0,98 dalla cifra vera più vicina:
+meno di quanto distino fra loro due cifre vere vicine (1,01). La distanza
+euclidea favorisce la media, e la media è il difetto tipico di questa
+famiglia di modelli. Dalla tabella risulta che il VAE estrae i codici dove il
+decoder è già stato, non che le sue cifre siano nitide.
 
-La stessa differenza, guardata mentre avviene invece che a conti fatti, è
+La stessa differenza, osservata mentre si produce invece che a cose fatte, è
 quella di {numref}`fig-cammino-latente`.
 
 ```{figure} ../figures/cammino-latente.svg
@@ -1037,57 +1084,61 @@ quella di {numref}`fig-cammino-latente`.
 :alt: "Due riquadri affiancati, ciascuno un piano dei codici con sedici codici disposti in due gruppi. A sinistra, «senza l’alone», i codici sono punti isolati e i due gruppi sono lontani, con un largo vuoto in mezzo; un segnalino cammina in linea retta da un codice del gruppo di sinistra a uno del gruppo di destra e attraversa quel vuoto. A destra, «con l’alone», i gruppi sono più vicini e ogni codice occupa un alone che si sovrappone a quelli dei vicini del suo gruppo, cosicché il segnalino percorre un cammino altrettanto dritto senza mai uscire davvero allo scoperto. Sotto ogni riquadro un profilo misura quanto il punto in cui si trova il segnalino sia terra già battuta: a sinistra la curva crolla a zero a metà strada, a destra scende fino a 0,89 e non tocca mai il fondo. In basso è stampato il minimo dei due cammini: 0,00 a sinistra, 0,89 a destra."
 :width: 100%
 
-Lo stesso cammino, nei due archivi. La curva sotto ciascun riquadro misura
-quanto il punto in cui il segnalino si trova sia terra già battuta: a sinistra
-crolla a zero a metà strada, a destra scende appena e non tocca mai il fondo, e
-i due minimi (0,00 e 0,89) sono stampati in basso a sinistra. Fra i pannelli
-cambiano due cose: a destra i due gruppi
-stanno più vicini, perché il costo di descrizione li tira verso il centro, e
-ciascun codice occupa un alone invece che un punto. (Sono sedici
-codici su un piano perché così si guardano, e la soglia che decide che cosa sia
-«battuto» è scelta a mano: è un’illustrazione del meccanismo, non una misura.
-Nell’esperimento sulle cifre i codici sono quasi milleottocento in otto
-dimensioni, e a
-dirlo resta solo la tabella.)
+Lo stesso cammino nei due archivi. La curva sotto ciascun riquadro misura
+quanto il punto in cui si trova il segnalino sia terra già battuta: a sinistra
+crolla a zero a metà strada, a destra scende appena e non tocca mai il fondo; i
+due minimi (0,00 e 0,89) sono stampati in basso a sinistra. Fra i due pannelli
+cambiano due cose: a destra i due gruppi sono più vicini, perché il costo di
+descrizione li attira verso il centro, e ciascun codice occupa un alone invece
+di un punto. I codici sono sedici, su un piano, perché così si possono vedere,
+e la soglia che decide che cosa sia «battuto» è scelta a mano: la figura
+illustra il meccanismo, ma non è una misura. Nell’esperimento sulle cifre i
+codici sono quasi milleottocento in otto dimensioni, e a misurare la differenza
+resta soltanto la tabella.
 ```
 
 ## Che cosa il VAE non fa bene
 
 I VAE hanno tre limiti noti: la sfocatura, il collasso della posterior e lo
-scarto fra il prior e la distribuzione dei codici. [Vengono tutti e tre
-dall’obiettivo stesso, e allenare di più non li toglie]{.pt-matita}.
+scarto fra il prior e la distribuzione dei codici. [Tutti e tre derivano dalla
+funzione obiettivo stessa, e prolungare l’addestramento non li
+elimina]{.pt-matita}.
 
 `````{tab} Elementare
 
-Le immagini vengono morbide, e allenando di più non si risolve. La pagella con
-cui il copista è giudicato lo punisce senza limite se dichiara quasi impossibile
-un quadro che invece esiste: se a un quadro vero dà una probabilità di uno su un
-milione la pena è enorme, e cresce ancora man mano che quella probabilità si
-avvicina a zero. Se invece dichiara possibile un quadro che non esisterebbe mai,
-l’unica conseguenza è che quella probabilità sprecata manca un po’ ai quadri
-veri. Le due pene non sono pari, e allora conviene abbondare: dichiarare
-possibile più di quel che serve, e nel dubbio coprire. Un archivio che copre più
-del necessario produce quadri che somigliano un po’ a tutto e precisamente a
-niente, e sullo schermo questo si legge come sfocatura. C’è poi una seconda
-ragione, che qualcuno ritiene quella vera: quando la stessa scheda può venire da
-quadri molto diversi, il copista, che deve dipingerne uno solo, ne dipinge la
-media, e la media di tanti quadri diversi è morbida.
+Il primo difetto è che le immagini escono morbide, e addestrare di più non
+serve. La pagella con cui si giudica il copista lo punisce senza limite se
+dichiara quasi impossibile un quadro che invece esiste: se a un quadro vero
+assegna una probabilità di uno su un milione la penalità è enorme, e cresce
+ancora man mano che quella probabilità si avvicina a zero. Se invece dichiara
+possibile un quadro che non esiste, l’unica conseguenza è che quella
+probabilità sprecata viene un po’ a mancare ai quadri veri. Le due penalità
+non sono uguali, e per questo al copista conviene abbondare: nel dubbio,
+dichiara possibile più di quanto serve. Un archivio che copre più del
+necessario produce quadri che somigliano un po’ a tutto e a niente in
+particolare, e sullo schermo questo appare come sfocatura.
 
-L’archivista può decidere di non scrivere niente. Se il copista se la cava già
-bene senza scheda, o se all’inizio dell’addestramento la ricostruzione conta
-poco, la strada più conveniente è la scheda vuota: costo di descrizione zero, e
-il copista dipinge il quadro medio. Da quello stato è difficile uscire, perché
-qualunque ritocco alla scheda ha un costo immediato e rende solo dopo. Si
-rimedia con qualche accorgimento (far pesare poco la seconda voce all’inizio,
-oppure garantire un minimo di informazione per riga della scheda), ma è una
-toppa, non una soluzione.
+C’è poi una seconda ragione, che secondo alcuni è quella vera. Quando la
+stessa scheda può venire da quadri molto diversi, il copista, che deve
+dipingerne uno solo, ne dipinge la media, e la media di tanti quadri diversi è
+morbida.
 
-L’archivio, guardato tutto insieme, non è del tutto quello promesso. La
-regola tiene ogni singola scheda vicina al vocabolario comune, una alla volta.
-Che poi *l’insieme* di tutte le schede assomigli al vocabolario comune non è
-garantito da nessuno, e infatti non succede del tutto: restano zone che il
-vocabolario dichiara plausibili e in cui il copista è stato poco. Sono le
-schede da cui escono i disegni deboli.
+Il secondo difetto è che l’archivista può decidere di non scrivere niente. Se
+il copista lavora già bene senza scheda, oppure se all’inizio
+dell’addestramento la ricostruzione conta poco, la strada più conveniente è la
+scheda vuota: il costo di descrizione è zero, e il copista dipinge il quadro
+medio. Da quello stato è difficile uscire, perché qualunque ritocco alla scheda
+ha un costo immediato e porta un vantaggio solo più tardi. Esistono alcuni
+accorgimenti, come far pesare poco la seconda voce all’inizio, oppure
+garantire un minimo di informazione per ogni riga della scheda; sono però
+rimedi parziali, che non eliminano la causa.
+
+Il terzo difetto riguarda l’archivio guardato nel suo insieme, che non è del
+tutto quello promesso. La seconda voce tiene vicina al vocabolario comune ogni
+singola scheda, una alla volta, ma niente garantisce che *l’insieme* di tutte
+le schede somigli al vocabolario comune, e infatti non gli somiglia del tutto.
+Restano zone che il vocabolario dichiara plausibili ma in cui il copista è
+stato poco, e le schede pescate in quelle zone danno i disegni deboli.
 
 `````
 
@@ -1097,107 +1148,116 @@ La **sfocatura** deriva dal fatto che massimizzare l’ELBO su tutto l’insieme
 dati equivale a minimizzare $D_{\mathrm{KL}}(q_{\mathcal{D},\phi}(\mathbf{x},
 \mathbf{z}) \,\|\, p_\theta(\mathbf{x}, \mathbf{z}))$, dove
 $q_{\mathcal{D},\phi}(\mathbf{x}, \mathbf{z}) = p_{\text{dati}}(\mathbf{x})\,
-q_\phi(\mathbf{z} \mid \mathbf{x})$ è la congiunta che si ottiene pescando un
-dato vero e poi codificandolo: è una KL in cui la distribuzione dei dati sta a
-sinistra. In quella direzione il costo di mettere probabilità quasi nulla dove
-i dati ci sono diverge, mentre il costo di metterne dove i dati non ci sono è
-mite: il modello ottimale è quindi più disperso dei dati, e su immagini «più
-disperso» si legge come sfocato. È la spiegazione che danno Kingma e Welling
-{cite}`kingma2019introduction`, i quali osservano anche che il rimedio non è
-cambiare obiettivo ma rendere più flessibili la posterior o il decoder.
+q_\phi(\mathbf{z} \mid \mathbf{x})$ è la congiunta che si ottiene estraendo un
+dato vero e poi codificandolo. In questa divergenza la distribuzione dei dati
+sta a sinistra. In tale direzione la penalità diverge se il modello assegna una
+probabilità quasi nulla dove i dati ci sono, mentre resta moderata se assegna
+probabilità dove i dati non ci sono. Il modello ottimale è quindi più
+disperso dei dati, e su immagini «più disperso» si traduce in sfocato. È la
+spiegazione data da Kingma e Welling {cite}`kingma2019introduction`, i quali
+osservano anche che la sfocatura si contrasta rendendo più flessibili la
+posterior o il decoder.
 
-A questa causa se ne somma una seconda, che sta nella verosimiglianza scelta:
-con $p_\theta(\mathbf{x} \mid \mathbf{z})$ fattorizzata sui pixel, tutto ciò che
-$\mathbf{z}$ non determina viene trattato come rumore indipendente pixel per
-pixel, e la media $\mathbb{E}[\mathbf{x} \mid \mathbf{z}]$ che si disegna è una
-media su tutte le immagini compatibili con quel codice, sfocata per
-costruzione; campionando invece di prendere la media esce rumore, non
-dettaglio. Zhao, Song ed Ermon {cite}`zhao2017towards` indicano questa seconda
-causa come quella vera: in certe condizioni, mostrano, la sfocatura non viene
-dalla massima verosimiglianza, ma da una $q_\phi$ che manda sullo stesso codice
-immagini troppo diverse perché una gaussiana fattorizzata le rappresenti. Per
+A questa causa se ne somma una seconda, che dipende dalla verosimiglianza
+scelta. Con $p_\theta(\mathbf{x} \mid \mathbf{z})$ fattorizzata sui pixel,
+tutto ciò che $\mathbf{z}$ non determina viene trattato come rumore
+indipendente pixel per pixel. La media $\mathbb{E}[\mathbf{x} \mid \mathbf{z}]$
+che si disegna è allora una media su tutte le immagini compatibili con quel
+codice, e quindi è sfocata per costruzione; se invece di prendere la media si
+campiona, si ottiene rumore e non dettaglio. Zhao, Song ed Ermon
+{cite}`zhao2017towards` indicano questa seconda causa come quella vera:
+mostrano che, in certe condizioni, la sfocatura non deriva dalla massima
+verosimiglianza, ma da una $q_\phi$ che associa allo stesso codice immagini
+troppo diverse perché una gaussiana fattorizzata possa rappresentarle. Per
 questo i VAE più nitidi hanno decoder autoregressivi, latenti gerarchici o
 latenti discreti.
 
 Il **collasso della posterior** si innesca perché all’inizio dell’addestramento
-il termine di ricostruzione è debole, e $q_\phi(\mathbf{z} \mid \mathbf{x})
-\approx p(\mathbf{z})$ è un equilibrio stabile da cui è difficile uscire: il
-costo di descrizione va a zero e il latente smette di portare informazione. Nel
-caso lineare-gaussiano dell’apertura del capitolo, la PCA probabilistica, il
-collasso si calcola: con $\sigma^2$ fissato, all’ottimo la colonna di
-$\mathbf{W}$ che corrisponde a un autovalore non superiore alla varianza del
-rumore $\sigma^2$ è nulla, e la posterior di quella componente coincide con il
-prior {cite}`tipping1999probabilistic`. Un rumore più grande spegne le
-componenti a partire dalla più debole, e in quel caso il collasso è l’ottimo
-globale della verosimiglianza, non un incidente dell’ottimizzazione. Lucas e
-colleghi {cite}`lucas2019dont` mostrano che l’ELBO del VAE lineare non aggiunge
-massimi locali spuri rispetto alla verosimiglianza, e che l’analisi lineare
-resta predittiva anche per VAE profondi con decoder gaussiano, dove aiuta a
-spiegare il legame fra varianza del rumore di osservazione e collasso. Il
-fenomeno è documentato su testo da Bowman e colleghi
-{cite}`bowman2016generating`, che propongono di far salire lentamente il peso
-del termine KL; l’alternativa dei *free bits* {cite}`kingma2016improved` impone
-invece un minimo di nat per gruppo di componenti latenti. Il caso peggiore è un
-decoder molto espressivo (autoregressivo, ad esempio), che può modellare i dati
-da solo e rende il latente superfluo.
+il termine di ricostruzione è debole, e
+$q_\phi(\mathbf{z} \mid \mathbf{x}) \approx p(\mathbf{z})$ è un equilibrio
+stabile da cui è difficile uscire: il costo di descrizione va a zero e il
+latente smette di portare informazione.
 
-Resta lo **scarto fra prior e posterior aggregata**: il termine KL agisce su un
-esempio alla volta, quindi vincola ciascuna $q_\phi(\mathbf{z} \mid
-\mathbf{x})$ e non l’aggregato $q_\phi(\mathbf{z}) =
+Nel caso lineare-gaussiano della PCA probabilistica il collasso si può
+calcolare. Con $\sigma^2$ fissato, all’ottimo
+è nulla la colonna di $\mathbf{W}$ che corrisponde a un autovalore non
+superiore alla varianza del rumore $\sigma^2$, e la posterior di quella
+componente coincide con il prior {cite}`tipping1999probabilistic`. Un rumore
+più grande spegne le componenti a partire dalla più debole, e in questo
+caso il collasso è l’ottimo globale della verosimiglianza, non un incidente
+dell’ottimizzazione. Lucas e colleghi {cite}`lucas2019dont` mostrano che
+l’ELBO del VAE lineare non aggiunge massimi locali spuri rispetto alla
+verosimiglianza, e che l’analisi lineare resta predittiva anche per VAE
+profondi con decoder gaussiano, dove aiuta a spiegare il legame fra la varianza
+del rumore di osservazione e il collasso.
+
+Il fenomeno è documentato su testo da Bowman e colleghi
+{cite}`bowman2016generating`, che propongono di far crescere lentamente il
+peso del termine KL; l’alternativa dei *free bits* {cite}`kingma2016improved`
+impone invece un minimo di nat per ogni gruppo di componenti latenti. Il caso
+peggiore è quello di un decoder molto espressivo, ad esempio autoregressivo,
+che può modellare i dati da solo e rende superfluo il latente.
+
+Resta lo **scarto fra prior e posterior aggregata**. Il termine KL agisce su un
+esempio alla volta, e quindi vincola ciascuna $q_\phi(\mathbf{z} \mid
+\mathbf{x})$ ma non l’aggregato $q_\phi(\mathbf{z}) =
 \mathbb{E}_{p_{\text{dati}}}[q_\phi(\mathbf{z} \mid \mathbf{x})]$. I due non
 coincidono {cite}`hoffman2016elbo,rosca2018distribution`, e nello scarto
 restano regioni con massa apprezzabile sotto il prior che il decoder ha
-visitato poco: campionarle dà i risultati deboli. È un limite del metodo, non
-un difetto di implementazione, e la sezione su Stable Diffusion, nel capitolo
-sui modelli di diffusione, mostra come lo si aggiri in pratica invece di
-risolverlo.
+visitato poco: campionando in quelle regioni si ottengono i risultati deboli.
+Si tratta di un limite del metodo e non di un difetto di implementazione; la
+sezione su Stable Diffusion, nel capitolo sui modelli di diffusione, mostra
+come lo si aggiri in pratica senza risolverlo.
 
-Una semplificazione va dichiarata. La verosimiglianza usata è una Bernoulli per
-pixel applicata a livelli di grigio continui, che è la scelta consueta su
-questi dati e non è una densità normalizzata su $[0,1]$: il numero stampato
-come ELBO è quindi un ELBO rispetto a quel modello, non rispetto a una densità
-propria. La correzione esiste, si chiama Bernoulli continua
-{cite}`loaizaganem2019continuous`: i suoi autori misurano che applicarla cambia
-i punteggi e rende i campioni più nitidi, cioè tocca la sfocatura.
-Il confronto fra autoencoder e VAE resta valido, perché i due sono addestrati
-con la medesima verosimiglianza; il valore assoluto dei nat, no.
+Gli esperimenti sulle cifre contengono una semplificazione. La verosimiglianza
+usata è una Bernoulli per pixel applicata a livelli di grigio continui: è la
+scelta consueta su questi dati, ma non è una densità normalizzata su $[0,1]$,
+e il numero stampato come ELBO è quindi un ELBO rispetto a quel modello e non
+rispetto a una densità propria. La correzione esiste e si chiama Bernoulli
+continua {cite}`loaizaganem2019continuous`: i suoi autori misurano che
+applicarla cambia i punteggi e rende i campioni più nitidi, cioè interviene
+anche sulla sfocatura. Il confronto fra autoencoder e VAE resta valido, perché
+i due modelli sono addestrati con la stessa verosimiglianza; non lo è invece il
+valore assoluto dei nat.
 
 `````
 
-Questi tre difetti sono il motivo per cui, per generare immagini, servono altre
-due famiglie, ciascuna con il suo capitolo. Sono anche il motivo per cui questa
-macchina, dentro quelle due famiglie, continua a lavorare: le si affida un
-compito diverso, in cui i tre difetti non incidono. Qual è, lo dice la
-sezione sul latente che si usa.
+Per questi tre difetti, quando si vogliono generare immagini servono altre due
+famiglie di modelli, ciascuna con il suo capitolo. Gli stessi difetti spiegano
+però perché il VAE, dentro quelle due famiglie, continua a essere usato: gli si
+affida un compito diverso, sul quale i tre difetti non incidono, e la sezione
+sul latente che si usa spiega quale.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Si cambia domanda: non «la copia somiglia all’originale?» ma «quanto era
-  probabile che uscisse proprio questo dato?». La regola che mancava non si
-  aggiunge: esce dal tentativo di rispondere.
-- Quel conto non si può fare, e non basta tirare a sorte: quasi tutte le
+- Si cambia domanda: invece di chiedersi se la copia somiglia all’originale,
+  ci si chiede quanto era probabile che uscisse proprio questo dato. La regola
+  che mancava non si aggiunge, perché nasce dal tentativo di rispondere.
+- Quel calcolo non si può fare, e non basta tirare a sorte: quasi tutte le
   cause sorteggiate a caso spiegano il dato malissimo, e con quaranta numeri
-  nascosti uno solo su centomila sorteggi si prende un terzo del totale.
-- Si chiede allora all’archivista, che il dato ce l’ha sotto gli occhi, dove
-  conviene guardare. Ne esce una stima prudente, sicuramente più bassa del
-  vero, e il divario è esattamente quanto il consiglio è impreciso. Spingerla
-  in alto migliora, quasi sempre, il modello e il consiglio insieme.
-- La stima ha due voci: quanto male si ricostruisce, e quanto costa scrivere
-  la scheda rispetto a un vocabolario comune deciso prima. La seconda voce è
-  ciò che riempie i buchi.
-- Per addestrare serve decidere gli scarti prima: si sorteggia uno scarto,
-  e lo si appoggia sulla zona proposta. Così le correzioni tornano indietro.
-  L’altro modo (tenere conto di quanto era probabile pescare quel
-  punto) funziona e non imbroglia; ha la mano molto meno ferma: in questo
-  esempio ventidue volte, nove e mezzo togliendo la migliore linea di base.
-- Il risultato: le cifre pescate dal nulla sono grosse e molli, e su qualcuna
-  si esita fra due cifre, ma vengono da niente; e un codice sorteggiato cade
-  dove il copista è già stato. In cambio la
+  nascosti un solo sorteggio su centomila pesa per un terzo del totale.
+- Si chiede allora all’archivista, che ha il dato sotto gli occhi, dove
+  conviene guardare. Si ottiene una stima prudente, sicuramente più bassa del
+  vero, e il divario misura esattamente quanto il consiglio è impreciso.
+  Spingere in alto la stima migliora, quasi sempre, il modello e il consiglio
+  insieme.
+- La stima ha due voci: quanto male si ricostruisce il quadro, e quanto costa
+  scrivere la scheda rispetto a un vocabolario comune deciso prima. È la
+  seconda voce a riempire i buchi.
+- Per addestrare bisogna decidere gli scarti prima: si sorteggia uno scarto e
+  lo si appoggia sulla zona proposta, così le correzioni possono tornare
+  indietro. L’altro modo, che tiene conto di quanto era probabile pescare quel
+  punto, funziona e non imbroglia, ma ha la mano molto meno ferma: in questo
+  esempio la differenza è di ventidue volte, e di nove e mezzo se a ogni tiro
+  si sottrae il punteggio di riferimento più adatto.
+- Il risultato: le cifre create dal nulla sono grosse e molli, e davanti a
+  qualcuna si esita fra due cifre, ma non partono da nessun quadro esistente;
+  e un codice sorteggiato cade dove il copista è già stato. In cambio la
   ricostruzione è un po’ peggiore, e restano tre difetti veri: le immagini
-  vengono morbide, l’archivista può decidere di non scrivere niente, e
-  l’archivio nell’insieme non è del tutto quello promesso.
+  escono morbide, l’archivista può decidere di non scrivere niente, e
+  l’archivio nel suo insieme non è del tutto quello promesso.
 ```
 
 `````
@@ -1206,14 +1266,13 @@ sezione sul latente che si usa.
 
 ```{admonition} Da ricordare
 :class: important
-- Identità esatta:
-  $\log p_\theta(\mathbf{x}) = \mathcal{E}_{\theta,\phi}(\mathbf{x}) +
-  D_{\mathrm{KL}}(q_\phi(\mathbf{z} \mid \mathbf{x}) \,\|\,
-  p_\theta(\mathbf{z} \mid \mathbf{x}))$. L’ELBO è un limite inferiore e il
-  divario coincide con l’errore della posterior approssimata:
-  massimizzarlo migliora modello ed encoder insieme. Il divario si stima a
-  modello addestrato con il limite IWAE: sulle cifre del capitolo è di circa
-  0,3 nat.
+- Vale l’identità esatta $\log p_\theta(\mathbf{x}) =
+  \mathcal{E}_{\theta,\phi}(\mathbf{x}) + D_{\mathrm{KL}}(q_\phi(\mathbf{z}
+  \mid \mathbf{x}) \,\|\, p_\theta(\mathbf{z} \mid \mathbf{x}))$. L’ELBO è un
+  limite inferiore, e il divario coincide con l’errore della posterior
+  approssimata: massimizzare l’ELBO migliora insieme il modello e l’encoder. A
+  modello addestrato il divario si stima con il limite IWAE, e sulle cifre del
+  capitolo vale circa 0,3 nat.
 - Forma operativa:
   $\mathcal{E} = \mathbb{E}_{q_\phi}[\log p_\theta(\mathbf{x} \mid \mathbf{z})]
   {} - D_{\mathrm{KL}}(q_\phi(\mathbf{z} \mid \mathbf{x}) \,\|\, p(\mathbf{z}))$.
@@ -1221,32 +1280,34 @@ sezione sul latente che si usa.
   diagonale il secondo termine è in forma chiusa e si annulla se e solo se
   l’encoder restituisce il prior. Mediato sui dati vale
   $I_q(\mathbf{x}; \mathbf{z}) + D_{\mathrm{KL}}(q_\phi(\mathbf{z}) \,\|\,
-  p(\mathbf{z}))$: avvicina l’aggregato al prior e insieme fa pagare
+  p(\mathbf{z}))$: avvicina l’aggregato al prior e insieme penalizza
   l’informazione che il codice porta sul dato.
-- La stima Monte Carlo dal prior è non distorta e inservibile: la sua versione
-  logaritmica è distorta verso il basso per Jensen, e in 40 dimensioni sbaglia
-  di 10 nat con $10^5$ campioni.
-- Riparametrizzazione {cite}`kingma2014auto,rezende2014stochastic`:
+- La stima Monte Carlo dal prior è non distorta ma inservibile: la sua versione
+  logaritmica è distorta verso il basso per la disuguaglianza di Jensen, e in
+  40 dimensioni sbaglia di 10 nat con $10^5$ campioni.
+- La riparametrizzazione {cite}`kingma2014auto,rezende2014stochastic` scrive
   $\mathbf{z} = \boldsymbol{\mu}_\phi + \boldsymbol{\sigma}_\phi \odot
-  \boldsymbol{\epsilon}$ con $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0},
-  \mathbf{I})$. Sposta il caso fuori dal grafo delle derivate; nell’esempio ha
-  varianza 22 volte minore dello stimatore a punteggio (REINFORCE), 9,5 se a
-  quello si toglie la migliore linea di base costante. Lo stimatore a
-  punteggio, però, si applica anche ai latenti discreti, dove la
-  riparametrizzazione non arriva.
-- Limiti strutturali: sfocatura (la direzione della KL per Kingma e Welling, il
-  decoder fattorizzato che fa la media per Zhao e colleghi), collasso della
-  posterior {cite}`bowman2016generating,kingma2016improved` (nel caso
-  lineare-gaussiano con $\sigma^2$ fissato è l’ottimo, per ogni componente con
-  autovalore non superiore a $\sigma^2$) e scarto fra prior e posterior
+  \boldsymbol{\epsilon}$ con $\boldsymbol{\epsilon} \sim
+  \mathcal{N}(\mathbf{0}, \mathbf{I})$, e porta così la casualità fuori dal
+  grafo delle derivate. Nell’esempio ha una varianza 22 volte minore di quella
+  dello stimatore a punteggio (REINFORCE), e 9,5 volte minore se a quest’ultimo
+  si sottrae la migliore linea di base costante. Lo stimatore a punteggio,
+  però, si applica anche ai latenti discreti, dove la riparametrizzazione non
+  si può usare.
+- I limiti strutturali sono la sfocatura (dovuta alla direzione della KL
+  secondo Kingma e Welling, al decoder fattorizzato che restituisce la media
+  secondo Zhao e colleghi), il collasso della posterior
+  {cite}`bowman2016generating,kingma2016improved`, che nel caso
+  lineare-gaussiano con $\sigma^2$ fissato è l’ottimo per ogni componente con
+  autovalore non superiore a $\sigma^2$, e lo scarto fra prior e posterior
   aggregata {cite}`hoffman2016elbo,rosca2018distribution`.
 ```
 
 `````
 
-Ne esce una macchina che comprime e che sa anche pescare codici nuovi. La
-sezione sul {doc}`latente che si usa </ModelliLatenti/il-latente-che-si-usa>`
-smette di guardarla da dentro e ne studia l’uso: che cosa succede pesando di
-più il costo di descrizione, che cosa succede se il codice si fa di simboli
-invece che di numeri, e in quanti capitoli questa macchina stesse già lavorando
-senza essere stata presentata.
+Il risultato è un modello che comprime e che sa anche generare codici nuovi.
+La sezione sul {doc}`latente che si usa </ModelliLatenti/il-latente-che-si-usa>`
+smette di guardarlo dall’interno e ne studia l’uso: che cosa succede quando si
+dà più peso al costo di descrizione, che cosa succede se il codice è fatto di
+simboli invece che di numeri, e in quali capitoli questo modello è all’opera,
+a volte prima ancora di essere stato presentato.

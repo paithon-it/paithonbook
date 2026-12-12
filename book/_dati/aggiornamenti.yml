@@ -51,6 +51,21 @@
 
 versioni:
 
+- versione: "1.18.3"
+  data: 2026-12-12
+  voci:
+
+  - tipo: corretto
+    testo: >
+      **Più scorrevole da leggere.** In tutti i capitoli la prosa è riscritta:
+      frasi complete e legate fra loro, i passaggi sottintesi spiegati, gli
+      esempi presi dai numeri della pagina.
+
+  - tipo: corretto
+    testo: >
+      **Formule, conti e fatti corretti.** In tutti i capitoli sono corretti
+      esempi numerici, passaggi delle derivazioni e attribuzioni alle fonti.
+
 - versione: "1.18.2"
   data: 2026-11-20
   voci:

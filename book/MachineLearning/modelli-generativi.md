@@ -6,138 +6,149 @@ descrizione: "Come classificare descrivendo ogni classe invece di tracciare un
 ---
 # Classificare descrivendo: analisi discriminante e naive Bayes
 
-Chiedi a un ornitologo come distingua una cornacchia da una gazza e non ti
-risponderà con un confine. Ti dirà com'è fatta una cornacchia: grigia e nera,
-tozza, coda corta, becco robusto. E com'è fatta una gazza: bianca e nera, più
-snella, con quella coda lunghissima che non si può sbagliare. Il confine fra le
-due specie non lo ha mai tracciato; ce l'ha in testa come conseguenza di due
-descrizioni.
+Se chiedi a un ornitologo come distingue una cornacchia da una gazza, non ti
+risponderà indicando un confine. Ti descriverà com'è fatta una cornacchia:
+grigia e nera, tozza, con la coda corta e il becco robusto. Poi ti descriverà
+la gazza: bianca e nera, più snella, con una coda lunghissima che non si
+confonde con nessun'altra. L'ornitologo non ha mai tracciato un confine fra le
+due specie, eppure lo conosce, perché discende dalle due descrizioni che ha in
+mente.
 
-A parte il Bayes ingenuo incontrato fra gli ensemble, i classificatori visti
-finora fanno il contrario. Si chiamano **discriminativi** e modellano la
-probabilità della classe dato l'esempio, $p(y \mid \mathbf{x})$, come la
-regressione logistica e l'albero, oppure soltanto il confine, come la SVM. In
-altri termini, sanno dove finisce una classe e comincia l'altra, ma non com'è
-fatta ciascuna.
+I classificatori incontrati finora, salvo il Bayes ingenuo apparso fra gli
+ensemble, procedono al contrario. Si chiamano **discriminativi**
+(*discriminative*) e modellano la probabilità della classe dato l'esempio,
+$p(y \mid \mathbf{x})$, come la regressione logistica e l'albero, oppure
+soltanto il confine, come la SVM. Sanno quindi dove finisce una classe e dove
+comincia l'altra, ma non com'è fatta ciascuna.
 
-L'altra strada è descrivere ciascuna classe, cioè stimare la distribuzione
-degli esempi dentro la classe, $p(\mathbf{x} \mid y)$, e la frequenza delle
-classi, $p(y)$, per poi ricavare il confine con il teorema di Bayes. I modelli
-che seguono questa strada si chiamano **generativi**. I tre membri classici
-della famiglia (analisi discriminante lineare, analisi discriminante
-quadratica e naive Bayes) hanno tutti più di cinquant'anni e sono tutti ancora
-in uso. Il nome dei primi due inganna, perché l'analisi *discriminante* sta
-dalla parte dei generativi.
+La strada dell'ornitologo consiste invece nel descrivere ciascuna classe: si
+stimano la distribuzione degli esempi dentro ogni classe, $p(\mathbf{x} \mid
+y)$, e la frequenza delle classi, $p(y)$, e il confine si ricava poi con il
+teorema di Bayes. I modelli che seguono questa strada si chiamano
+**generativi** (*generative*). I tre membri classici della famiglia sono
+l'analisi discriminante lineare, l'analisi discriminante quadratica e il naive
+Bayes: hanno tutti più di cinquant'anni, e sono tutti ancora in uso. Il nome
+dei primi due trae in inganno, perché l'analisi *discriminante* appartiene ai
+modelli generativi.
 
 ## Due modi di rispondere alla stessa domanda
 
-Alla fine ogni classificatore assegna una classe a un esempio, e molti lo fanno
-stimando quanto è probabile ciascuna classe. Quello che cambia è la strada per
-arrivarci.
+Ogni classificatore, alla fine, assegna una classe a un esempio, e molti lo
+fanno stimando la probabilità di ciascuna classe. Le due famiglie differiscono
+nella strada con cui arrivano a questa stima.
 
 `````{tab} Elementare
 
-Una moneta raccolta per terra, da uno o da due euro? A occhio lo dice il colore,
-ma facciamo come la macchinetta del caffè, che non guarda il colore. Sul
-tavolo ci sono una bilancia, un calibro e un barattolo di mille monete già
-riconosciute.
+Hai raccolto una moneta per terra: è da uno o da due euro? A occhio lo diresti
+dal colore, ma qui facciamo come la macchinetta del caffè, che non guarda il
+colore. Sul tavolo hai una bilancia, un calibro e un barattolo con mille
+monete già riconosciute.
 
-Versi il barattolo sul foglio e segni ogni moneta come un punto, il peso in
-orizzontale e il diametro in verticale. Poi tiri la riga che tiene i due mucchi
-più separati. Adesso pesi la moneta nuova, la misuri, guardi da che parte cade.
-Della moneta da un euro non hai imparato niente in particolare; hai
-imparato dove finisce.
+Puoi procedere in due modi. Nel primo versi il barattolo sul tavolo e segni
+ogni moneta come un punto su un foglio, con il peso in orizzontale e il
+diametro in verticale. Poi tracci la riga che separa meglio i due mucchi di
+punti. A quel punto pesi e misuri la moneta nuova, e guardi da quale parte
+della riga cade. Della moneta da un euro non hai imparato niente: hai imparato
+soltanto dove finisce.
 
-Oppure dividi il barattolo in due mucchi, uno per taglio (il valore della
-moneta). Calcoli il peso medio e il diametro medio delle monete da un euro, e
-di quanto le singole se ne scostano di solito; poi rifai tutto sul mucchio da
-due. Adesso hai due descrizioni, e alla moneta nuova fai due domande: quanto
-sarebbe strana fra quelle da un euro, e quanto fra quelle da due?
+Nel secondo dividi le monete in due mucchi, uno per taglio (il valore
+della moneta). Per il mucchio da un euro calcoli il peso medio e il diametro
+medio, e di quanto le singole monete se ne scostano di solito; poi ripeti gli
+stessi calcoli sul mucchio da due. Ottieni così due descrizioni, e alla moneta
+nuova fai due domande: quanto sarebbe strana fra le monete da un euro, e quanto
+fra quelle da due?
 
-Qui strana vuol dire lontana dal centro, contata in scostamenti. Ad esempio, se
-le monete da un euro pesano in media 7,5 grammi e se ne scostano di solito di
-un decimo, una da 8 grammi è cinque scostamenti più in là. Vince il mucchio che
-la trova meno strana, con una correzione che si legge nel barattolo: settecento
-delle mille erano da un euro e trecento da due, quindi a parità di stranezza la
-dai da un euro.
+Strana, qui, vuol dire lontana dal centro del mucchio, con la distanza contata
+in scostamenti. Se le monete da un euro pesano in media 7,5 grammi e di solito
+se ne scostano di un decimo di grammo, una moneta da 8 grammi sta cinque
+scostamenti più in là. La moneta va al mucchio che la trova meno strana, con
+una correzione che si ricava dal barattolo: settecento delle mille monete
+erano da un euro e trecento da due, e quindi, a parità di stranezza, la
+consideri da un euro.
 
-[Una descrizione permette anche di inventare]{.pt-matita}. Sorteggi un peso e
-un diametro che le stiano dentro, e sul foglietto compare una moneta da un euro
-credibile che nel barattolo non c'era. La riga non sa farlo. Il nome generativo
-viene da qui, e i programmi che inventano immagini e frasi fanno lo stesso, con
-descrizioni molto più ricche.
+[Una descrizione permette anche di inventare]{.pt-matita}. Se estrai a caso un
+peso e un diametro compatibili con la descrizione delle monete da un euro, sul
+foglio compare una moneta da un euro credibile, che nel barattolo non c'era.
+La riga non può farlo, perché non sa com'è fatta una moneta. Il nome
+«generativo» viene da qui, e i programmi che inventano immagini e frasi fanno
+la stessa cosa, con descrizioni molto più ricche.
 
-Il giorno che nel barattolo finiscono i cinquanta centesimi, ne calcoli media e
-scostamenti e la terza descrizione è pronta; le prime due restano quelle di
-ieri, mentre la riga andrebbe ritracciata da capo.
+Se un giorno nel barattolo arrivano le monete da cinquanta centesimi, ne
+calcoli la media e gli scostamenti, e la terza descrizione è pronta; le prime
+due restano quelle che avevi. La riga, invece, andrebbe tracciata da capo.
 
-Giudichi col solo peso la moneta col bordo ammaccato, che nel calibro non entra
-dritta. Ogni descrizione, infatti, sa dire quanto pesano le
-monete del suo taglio, mentre la riga, senza il diametro, non sa dove metterla.
+Anche una moneta con il bordo ammaccato, che nel calibro non entra dritta, si
+può giudicare con il solo peso, perché ogni descrizione sa dire quanto pesano
+le monete del suo taglio. La riga, senza il diametro, non sa dove collocarla.
 
-Togli dal barattolo tutto tranne venti monete, e di ognuna misura anche
-spessore, colore del bordo e usura: poche monete, tante misure. Medie e
-scostamenti di ciascun mucchio escono comunque, perché li calcoli solo su quel
-mucchio, e nella media ogni moneta pesa poco. La riga, invece, dipende
-soprattutto dalle poche monete vicine al confine. Con cinque misure non si
-disegna più su un foglio, il confine resta netto, e con venti monete basta
-spostarne una perché giri.
+Ora togli dal barattolo tutte le monete tranne venti, e di ciascuna misura
+anche lo spessore, il colore del bordo e l'usura: poche monete e molte misure.
+Le medie e gli scostamenti si calcolano lo stesso: ciascuno si ricava dalle
+monete del proprio mucchio, tutte insieme, e in una media ogni moneta conta
+poco. La riga dipende invece soprattutto dalle poche monete vicine al confine.
+Con cinque misure le monete non si possono più disegnare su un foglio; il
+confine c'è ancora e resta netto, ma con venti monete basta spostarne una
+perché ruoti.
 
-Poi sul tavolo arriva un gettone del luna park, o una moneta straniera, o un
-falso fatto male. Sta lontano da tutti e due i centri, e le due descrizioni lo
-trovano stranissimo tutte e due. La riga non ha quella parola, perché qualunque
-cosa le metti sopra cade a destra o a sinistra, e il gettone esce come una
-moneta da due euro con la stessa disinvoltura di una vera.
+Poi sul tavolo arriva un gettone del luna park, oppure una moneta straniera o
+un falso fatto male. Il gettone sta lontano da entrambi i centri, e tutte e due
+le descrizioni lo trovano stranissimo. La riga non ha modo di dirlo: qualunque
+oggetto le metti sopra cade a destra o a sinistra, e il gettone viene preso per
+una moneta da due euro con la stessa sicurezza di una moneta vera.
 
-Le due descrizioni, in fondo, colorano il foglio: scuro dove le monete
-sono fitte, chiaro dove sono rade, e il gettone cade nel bianco. Colorare così
-si chiama **stima di densità**, e la «densità» è quanto sono fitte, come gli
-abitanti di una città. L'inchiostro, però, sta in una boccetta sola, quindi chi
-annerisce un posto deve lasciarne chiaro un altro. Se no basterebbe annerire
-tutto, e ogni moneta, gettone compreso, sembrerebbe normale.
+In fondo, le due descrizioni colorano il foglio: scuro dove le monete sono
+fitte, chiaro dove sono rade, e il gettone cade nel bianco. Questo modo di
+colorare si chiama **stima di densità**, dove la «densità» dice quanto sono
+fitte le monete, come la densità degli abitanti di una città. L'inchiostro
+però sta in una sola boccetta, e chi annerisce un punto deve lasciarne chiaro
+un altro. Altrimenti basterebbe annerire tutto il foglio, e ogni oggetto,
+gettone compreso, sembrerebbe una moneta normale.
 
-Con la boccetta che è quella, una descrizione è tanto migliore quanto più
-inchiostro mette sotto le monete vere del barattolo, purché resti semplice: un
-centro per mucchio, e una forma, cioè quanto e in che direzione il mucchio si
-allarga. Una descrizione che versasse una goccia sotto ciascuna delle mille
-monete, infatti, le troverebbe normalissime, e troverebbe strana qualunque
-moneta nuova.
+Con una sola boccetta, una descrizione è tanto migliore quanto più inchiostro
+mette sotto le monete vere del barattolo, a patto che resti semplice: un centro
+per mucchio e una forma, cioè quanto e in quale direzione il mucchio si
+allarga. Il vincolo della semplicità è necessario: una descrizione che versasse
+una goccia sotto ciascuna delle mille monete troverebbe normalissime le
+monete del barattolo, e strana qualunque moneta nuova.
 
-Il barattolo potrebbe anche arrivare senza cartellini. In quel caso il foglio
-si colora lo stesso, col barattolo intero: si cercano due macchie invece di
-una, e si indovina quale moneta sta in quale. Il gettone resta nel bianco,
-lontano da tutte le monete di qualunque taglio.
+Il barattolo potrebbe anche arrivare senza cartellini, cioè senza sapere di che
+taglio è ogni moneta. Il foglio si colora lo stesso, con il barattolo intero:
+si cercano due macchie invece di una, e intanto si indovina a quale macchia
+appartiene ogni moneta. Il gettone resta nel bianco, lontano dalle monete di
+qualunque taglio.
 
-Con due misure tutto questo funziona. Con migliaia, come i puntini di una
-fotografia, può ingannare. Una delle ragioni è che ogni foto vera si scosta
-dalla foto media in mille piccoli modi, uno per puntino, e mille piccoli scarti
-sommati non fanno mai zero: danno a tutte le foto più o meno la stessa distanza
-dal centro. Così nessuna sta al centro, dove l'inchiostro è più scuro. Le foto
-vere stanno tutte in un anello tutt'intorno, e una foto di tutt'altro genere
-può cadere più vicino di loro alla macchia più scura. Programmi che avevano
-studiato fotografie di animali e di camion hanno trovato le fotografie di
-numeri civici, mai viste, più normali di quelle su cui avevano studiato.
+Con due misure tutto questo funziona; con migliaia di misure, come i puntini di
+una fotografia, può ingannare. Una delle ragioni è che ogni fotografia vera si
+scosta dalla fotografia media in mille piccoli modi, uno per puntino. Mille
+piccoli scarti sommati non si annullano mai, e danno a tutte le fotografie più
+o meno la stessa distanza dal centro. Nessuna fotografia vera sta quindi al
+centro, dove l'inchiostro è più scuro: stanno tutte in un anello intorno al
+centro, e una fotografia di tutt'altro genere può cadere più vicino di loro
+alla macchia più scura. Alcuni programmi che avevano studiato fotografie di
+animali e di camion hanno giudicato più normali le fotografie di numeri
+civici, mai viste prima, di quelle su cui avevano studiato.
 
-Il conto si paga quando la descrizione che ti sei dato è sbagliata. Hai dato
-per buono che ogni taglio faccia un mucchio solo, tondo e compatto, e invece,
-mettiamo, le monete da due euro sono di due serie, una più pesante e una più
-leggera, cioè due mucchietti staccati. La tua descrizione ne fa la media e
-mette il centro a metà strada, dove non ci sono monete da due euro, e da lì
-sbagli anche pezzi che una riga tirata a occhio avrebbe messo dalla parte
-giusta. Chi racconta com'è fatto ogni taglio risponde di ogni
-dettaglio raccontato male, compresi quelli che alla domanda non servivano.
+Il metodo delle descrizioni ha però un punto debole: la descrizione che hai
+scelto può essere sbagliata. Supponi di aver dato per scontato che ogni taglio
+formi un solo mucchio, tondo e compatto, mentre le monete da due euro sono di
+due serie, una più pesante e una più leggera, cioè due mucchietti separati. La
+tua descrizione ne fa la media e mette il centro a metà strada, dove monete da
+due euro non ce ne sono, e così sbagli anche monete che una riga tracciata a
+occhio avrebbe messo dalla parte giusta. Chi descrive com'è fatto ogni taglio
+subisce le conseguenze di ogni dettaglio descritto male, anche di quelli che
+alla domanda non servivano.
 
 `````
 
 `````{tab} Superiore
 
-La distinzione è quella fra classificatori discriminativi e generativi.
+Formalizziamo la distinzione fra classificatori discriminativi e generativi.
 
 Un classificatore discriminativo modella direttamente la posteriore $p(y \mid
-\mathbf{x})$ (regressione logistica, alberi, reti) o addirittura solo il
-confine di decisione senza probabilità (SVM, percettrone). Un classificatore
-generativo modella la congiunta $p(\mathbf{x}, y) = p(\mathbf{x} \mid
-y)\,p(y)$, formata dalla distribuzione dei dati dentro ciascuna classe e dalla
+\mathbf{x})$ (regressione logistica, alberi, reti), oppure soltanto il confine
+di decisione, senza probabilità (SVM, percettrone). Un classificatore
+generativo modella invece la congiunta $p(\mathbf{x}, y) = p(\mathbf{x} \mid
+y)\,p(y)$, prodotto della distribuzione dei dati dentro ciascuna classe e della
 frequenza delle classi, e ricava la posteriore con il teorema di Bayes:
 
 $$
@@ -147,35 +158,34 @@ p(y = k \mid \mathbf{x}) =
 \qquad \pi_k = p(y = k).
 $$
 
-Il nome «generativo» viene da una proprietà che il discriminativo non ha:
-avendo $p(\mathbf{x} \mid y)$ si possono campionare esempi nuovi di una classe.
-In altri termini, [il modello non riassume i dati, li sa rifare]{.pt-matita}.
-Il nome è lo stesso dei modelli che generano immagini e testo, che pure
-apprendono una distribuzione dei dati da cui si può campionare (spesso
-condizionata a un'etichetta o a un testo), ma non tutti ne danno una densità
-calcolabile.
+Il nome «generativo» viene da una proprietà che il modello discriminativo non
+possiede: disponendo di $p(\mathbf{x} \mid y)$, si possono campionare esempi
+nuovi di una classe. In altri termini, [il modello non si limita a riassumere
+i dati, ma sa produrne di nuovi]{.pt-matita}. Lo stesso nome spetta ai modelli
+che generano immagini e testo: anch'essi apprendono una distribuzione dei dati
+da cui si può campionare, spesso condizionata a un'etichetta o a un testo, ma
+non tutti ne forniscono una densità calcolabile.
 
-Le conseguenze pratiche di modellare $p(\mathbf{x}\mid y)$ invece di
-$p(y \mid \mathbf{x})$ sono quattro:
+Modellare $p(\mathbf{x}\mid y)$ invece di $p(y \mid \mathbf{x})$ ha quattro
+conseguenze pratiche:
 
-1. si ottiene una densità, quindi il rilevamento di anomalie e degli input
-   fuori distribuzione ha un punteggio naturale, affidabile in poche
-   dimensioni;
-2. i parametri si stimano in forma chiusa, ciascuno da tutti i dati della sua
-   classe e non tutti insieme dentro un'unica ottimizzazione, un vantaggio
-   sensibile quando gli esempi sono pochi rispetto alle feature;
-3. le classi si stimano una alla volta e indipendentemente, quindi aggiungere
-   una classe non richiede di riaddestrare le altre; e i dati mancanti si
-   trattano marginalizzando invece che imputando;
-4. se il modello di $p(\mathbf{x}\mid y)$ è sbagliato, l'errore si paga anche
-   dove non serviva, perché il generativo spende capacità a descrivere aspetti
-   dei dati che non contano per la decisione.
+1. si ottiene una densità, che fornisce un punteggio naturale per rilevare le
+   anomalie e gli input fuori distribuzione, affidabile in poche dimensioni;
+2. i parametri si stimano in forma chiusa, ciascuno da tutti i dati della
+   sua classe e non congiuntamente in un'unica ottimizzazione, con un
+   vantaggio sensibile quando gli esempi sono pochi rispetto alle feature;
+3. le classi si stimano una alla volta e in modo indipendente, per cui
+   aggiungere una classe non richiede di riaddestrare le altre; inoltre i dati
+   mancanti si trattano marginalizzando anziché imputando;
+4. se il modello di $p(\mathbf{x}\mid y)$ è sbagliato, l'errore incide anche
+   dove non sarebbe servito modellare, perché il generativo impiega capacità
+   per descrivere aspetti dei dati che non contano per la decisione.
 
-La **stima di densità** è il compito su cui poggia quel punteggio: dato un
-campione $\mathbf{x}_1,\dots,\mathbf{x}_m$ estratto i.i.d. da una distribuzione
-ignota $p$ sullo spazio dei dati $\mathcal{X}$, trovare in una famiglia
-$\mathcal{P}$ una densità vicina a $p$. La vicinanza si misura di solito con la
-{doc}`divergenza di Kullback-Leibler
+Il punteggio della prima conseguenza poggia sulla **stima di densità** (*density
+estimation*). Dato un campione $\mathbf{x}_1,\dots,\mathbf{x}_m$ estratto
+i.i.d. da una distribuzione ignota $p$ sullo spazio dei dati $\mathcal{X}$, si
+tratta di trovare in una famiglia $\mathcal{P}$ una densità vicina a $p$. La
+vicinanza si misura di solito con la {doc}`divergenza di Kullback-Leibler
 </Matematica/teoria-informazione>`. Poiché
 
 $$
@@ -184,74 +194,77 @@ $$
 
 dove $H(p)$ è l'entropia di $p$ (differenziale, se $p$ è una densità) e non
 dipende da $q$, la migliore approssimazione nella famiglia, $p^\star =
-\arg\min_{q \in \mathcal{P}} \mathrm{KL}(p\,\|\,q)$, è la $q$ che rende massimo
-$\mathbb{E}_p[\log q]$. Il campione stima quel valore atteso, ignoto, e la
-stima di densità per massima verosimiglianza
+\arg\min_{q \in \mathcal{P}} \mathrm{KL}(p\,\|\,q)$, è la $q$ che massimizza
+$\mathbb{E}_p[\log q]$. Questo valore atteso è ignoto, ma il campione ne
+fornisce una stima, e la stima di densità per massima verosimiglianza
 
 $$
 \hat p = \arg\max_{q \in \mathcal{P}}
 \frac{1}{m}\sum_{i=1}^{m} \log q(\mathbf{x}_i)
 $$
 
-è la minimizzazione empirica della KL.
+è dunque la minimizzazione empirica della KL.
 
-Conta anche la famiglia. Su una troppo ricca il massimo degenera, e una
-componente di mistura che si stringe su un punto solo manda la
-verosimiglianza all'infinito, come mostra la {doc}`sezione
+Anche la scelta della famiglia è importante. In una famiglia troppo ricca il
+massimo degenera: una componente di mistura che si concentra su un solo punto
+manda la verosimiglianza all'infinito, come mostra la {doc}`sezione
 su riduzione e clustering <riduzione-clustering>`. Senza etichette la stima di
 densità è un compito non supervisionato (misture gaussiane, flussi, modelli
-generativi profondi); con le etichette, un classificatore generativo ne
-risolve uno per classe, e la
-$p(\mathbf{x}) = \sum_k \pi_k\, p(\mathbf{x}\mid y=k)$ che ne risulta è una
-densità a sua volta.
+generativi profondi). Con le etichette, un classificatore generativo risolve
+un problema di stima di densità per ciascuna classe, e la
+$p(\mathbf{x}) = \sum_k \pi_k\, p(\mathbf{x}\mid y=k)$ che ne risulta è a sua
+volta una densità.
 
 In alta dimensione, però, il punteggio può ingannare: flussi, VAE e PixelCNN
-addestrati su fotografie di oggetti comuni danno una verosimiglianza più alta a
-fotografie di numeri civici mai viste {cite}`nalisnick2019do`. Le spiegazioni
-proposte sono due: la regione di densità più alta non coincide con quella in
-cui cadono i campioni tipici {cite}`nalisnick2019typicality`, e la semplicità
-di un'immagine basta ad alzarne la verosimiglianza {cite}`serra2020input`. La
+addestrati su fotografie di oggetti comuni assegnano una verosimiglianza più
+alta a fotografie di numeri civici mai viste {cite}`nalisnick2019do`. Le
+spiegazioni proposte sono due. Secondo la prima, la regione di densità più alta
+non coincide con quella in cui cadono i campioni tipici
+{cite}`nalisnick2019typicality`; per la seconda, la semplicità di
+un'immagine basta ad alzarne la verosimiglianza {cite}`serra2020input`. La
 {doc}`sezione sugli usi della verosimiglianza esatta
 </VerosimiglianzaEsatta/a-che-serve>` le mette a confronto.
 
 `````
 
-Il caso classico usa la descrizione più semplice:
-dentro ogni classe gli esempi seguono una gaussiana multivariata,
+Il caso classico adotta la descrizione più semplice: dentro ogni classe gli
+esempi seguono una gaussiana multivariata. In formula,
 $p(\mathbf{x}\mid y = k) = \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_k,
-\boldsymbol{\Sigma}_k)$, con una media $\boldsymbol{\mu}_k$ (il centro della
-classe, dove sta l'esemplare tipico) e una matrice di covarianza
-$\boldsymbol{\Sigma}_k$ (la forma, cioè quanto e in quali direzioni gli esempi
-si allontanano dal centro). Con le etichette le due si stimano con due medie:
-la media degli esempi della classe, e la media dei prodotti dei loro scarti dal
-centro presi a due a due (peso per peso, peso per diametro, diametro per
-diametro).
+\boldsymbol{\Sigma}_k)$. La media $\boldsymbol{\mu}_k$ è il centro della
+classe, cioè la posizione dell'esemplare tipico; la matrice di covarianza
+$\boldsymbol{\Sigma}_k$ ne descrive la forma, cioè quanto e in quali direzioni
+gli esempi si allontanano dal centro. Quando le etichette sono note, le due
+grandezze si stimano con due medie. La prima è la media degli esempi della
+classe; la seconda è la media dei prodotti degli scarti dal centro, presi una
+coppia di caratteristiche alla volta (con peso e diametro: peso per peso, peso
+per diametro, diametro per diametro).
 
-Senza etichette gli stessi due ingredienti vanno indovinati insieme
+Senza etichette, invece, media e covarianza vanno stimate insieme
 all'appartenenza di ciascun punto, con una procedura iterativa, l'algoritmo EM,
 che la {doc}`sezione su riduzione e clustering <riduzione-clustering>` applica
-alle misture gaussiane. In un classificatore generativo le etichette ci sono, e
-non c'è niente da indovinare.
+alle misture gaussiane. In un classificatore generativo le etichette sono
+note, e l'appartenenza non va stimata.
 
 ## Analisi discriminante: lineare o quadratica
 
 Ronald Fisher affronta il problema nel 1936, studiando dei fiori
-{cite}`fisher1936use`. Il botanico Edgar Anderson aveva misurato lunghezza e
-larghezza di petali e sepali di centocinquanta iris, cinquanta per ciascuna di
-tre specie, e la domanda era se quelle quattro misure bastassero a
-distinguerle. Per rispondere, Fisher cercava la combinazione delle quattro
-misure che separasse al meglio le specie, e il metodo che ne uscì porta il suo
-nome.
+{cite}`fisher1936use`. Il botanico Edgar Anderson aveva misurato la lunghezza e
+la larghezza dei petali e dei sepali di centocinquanta iris, cinquanta per
+ciascuna di tre specie, e la domanda era se quelle quattro misure bastassero a
+distinguere le specie. Per rispondere, Fisher cerca la combinazione delle
+quattro misure che separa meglio le specie, e il metodo che ne nasce porta il
+suo nome.
 
-Nel suo stesso articolo Fisher mette un'avvertenza che vale per chiunque riusi
-quei dati: la terza specie, *Iris virginica*, «differisce dagli altri due
+Nello stesso articolo Fisher aggiunge un'avvertenza che vale per chiunque
+riusi quei dati: la terza specie, *Iris virginica*, «differisce dagli altri due
 campioni per non essere stata raccolta nella stessa colonia naturale», il che
-«potrebbe alterare parecchio sia le medie sia le loro variabilità». Poiché le
-altre due, secondo Anderson, vengono dalla penisola di Gaspé in Québec, una
-parte delle differenze di *virginica* può dipendere dal luogo e non dalla
-specie. È lo stesso `iris` che il {doc}`capitolo sull'interpretabilità
-</Interpretabilita/overview>` farà classificare a un albero, probabilmente il
-dataset più riusato della storia della statistica.[^eugenics]
+«potrebbe alterare parecchio sia le medie sia le loro variabilità». Le altre
+due specie, secondo Anderson, vengono dalla penisola di Gaspé, in Québec, e
+quindi una parte delle differenze di *virginica* può dipendere dal luogo di
+raccolta e non dalla specie. Questi dati sono lo stesso `iris` che il
+{doc}`capitolo sull'interpretabilità </Interpretabilita/overview>` farà
+classificare a un albero: è probabilmente il dataset più riusato nella storia
+della statistica.[^eugenics]
 
 [^eugenics]: L'articolo esce sugli *Annals of Eugenics*, che è il nome della
     rivista fino al 1954, e Fisher ne fu redattore dal 1934. È un fatto
@@ -263,99 +276,109 @@ dataset più riusato della storia della statistica.[^eugenics]
 
 `````{tab} Elementare
 
-Torniamo alle monete, e mettiamo che i due tagli abbiano la stessa forma:
-variano allo stesso modo (chi è più pesante è anche un po’ più largo, nella
-stessa misura per tutte e due), e a distinguerli è solo dove sta il centro.
+Torniamo alle monete, e supponiamo che i due tagli abbiano la stessa forma: le
+monete variano allo stesso modo (quelle più pesanti sono anche un po’ più
+larghe, nella stessa misura per i due tagli), e a distinguere i tagli è
+soltanto la posizione del centro.
 
-Allora, per dire da quale taglio viene una moneta nuova, guardi a quale dei due
-centri è più vicina. Però misuri la distanza nella forma del mucchio, non in
-grammi e millimetri. Ad esempio, se il peso di solito si scosta di un decimo di
-grammo e il diametro di un centesimo di millimetro, un decimo di grammo di
-scarto è normale e un decimo di millimetro no. La solita correzione per quanto
-sono comuni i due tagli resta anche qui.
+In questo caso, per stabilire da quale taglio viene una moneta nuova, ti basta
+guardare a quale dei due centri è più vicina. La distanza però non si misura
+in grammi e millimetri: si conta in scostamenti, come prima, secondo la forma
+del mucchio. Se il peso, ad esempio,
+di solito si scosta di un decimo di grammo e il diametro di un centesimo di
+millimetro, uno scarto di un decimo di grammo è normale, mentre uno scarto di
+un decimo di millimetro non lo è. Anche qui resta la correzione per quanto sono
+comuni i due tagli.
 
-Con la distanza misurata così, le monete ugualmente lontane dai due centri
-stanno su una retta, l'asse del segmento che li unisce (la retta che lo taglia
-a metà ad angolo retto) se si prende la forma del mucchio come unità di misura;
-sul foglio ordinario la stessa retta non taglia il segmento ad angolo retto. La
-correzione la sposta soltanto, parallela a sé stessa. Il metodo porta il nome
-di Fisher, ed è l’**analisi discriminante lineare**, o LDA.
+Con la distanza misurata in questo modo, le monete ugualmente lontane dai due
+centri stanno su una retta. Se si prende la forma del mucchio come unità di
+misura, questa retta è l'asse del segmento che unisce i due centri, cioè la
+retta che lo taglia a metà ad angolo retto; sul foglio ordinario, invece, la
+stessa retta non taglia il segmento ad angolo retto. La correzione per la
+frequenza dei tagli la sposta soltanto, parallelamente a sé stessa. Il metodo
+porta il nome di Fisher, ed è l’**analisi discriminante lineare** (*linear
+discriminant analysis*), o LDA.
 
-Fisher ci arrivava da un'altra parte, senza le due descrizioni. Cercava una
-ricetta che mescolasse le misure in un numero solo, per esempio due volte il
-peso in grammi più tre volte il diametro in millimetri. Per una moneta da un
-euro (7,5 grammi, 23,25 millimetri) la ricetta fa $84{,}75$, per una da due
-(8,5 e 25,75) $94{,}25$.
+Fisher arrivava allo stesso metodo per un'altra strada, senza le due
+descrizioni. Cercava una formula che combinasse le misure in un solo numero,
+per esempio due volte il peso in grammi più tre volte il diametro in millimetri.
+Per una moneta da un euro (7,5 grammi, 23,25 millimetri) la formula dà
+$84{,}75$, per una da due (8,5 e 25,75) dà $94{,}25$.
 
-Messo come un punto su una linea, quel numero doveva tenere i due tagli lontani
-fra loro e ciascuno ben raccolto. Nell'esempio i due centri distano nove e
-mezzo, e ciascun mucchio si allarga di qualche decimo attorno al suo, quindi il
-rapporto fra la distanza dei centri e la larghezza dei mucchi è nell'ordine
-delle decine. La ricetta migliore è quella che rende questo rapporto più
-grande.
+Se ogni moneta diventa un punto su una linea, nella posizione data da quel
+numero, la formula deve tenere lontani fra loro i due tagli e ciascun taglio
+ben raccolto. Nell'esempio i due centri distano nove e mezzo, e ciascun mucchio
+si allarga di qualche decimo attorno al proprio centro: il rapporto fra la
+distanza dei centri e la larghezza dei mucchi è quindi dell'ordine delle
+decine. La formula migliore è quella che rende questo rapporto più grande.
 
-Poi sulla linea scegli una soglia, sopra da due euro e sotto da uno. Una moneta
-da $7{,}5$ grammi e $25$ millimetri e una da $9$ grammi e $24$ millimetri fanno
-tutte e due $90$, perché ogni grammo in più si compensa con due terzi di
-millimetro in meno, sempre nello stesso rapporto. Sul foglio, quindi, le monete
-che cadono sulla soglia stanno su una retta, inclinata come il confine trovato
-con i due centri: le due strade arrivano allo stesso confine.
+Sulla linea scegli poi una soglia: le monete sopra la soglia sono da due euro,
+quelle sotto da uno. Una moneta da $7{,}5$ grammi e $25$ millimetri e una da
+$9$ grammi e $24$ millimetri danno tutte e due $90$, perché ogni grammo in più
+è compensato da due terzi di millimetro in meno, sempre nello stesso rapporto.
+Sul foglio, quindi, le monete che cadono sulla soglia stanno su una retta,
+inclinata come il confine trovato con i due centri: le due strade portano allo
+stesso confine.
 
-Ed è una retta come quella tirata sul barattolo all'inizio. Cambia
-come la trovi (là guardando dove cadono le monete, qui calcolandola dalle due
-descrizioni), e finché le descrizioni sono giuste le due rette finiscono quasi
-nello stesso posto.
+Questo confine è una retta, come quella tracciata all'inizio sul foglio delle
+monete. Cambia il modo in cui la trovi: là guardando dove cadono le monete, qui
+calcolandola dalle due descrizioni. Finché le descrizioni sono giuste, le due
+rette finiscono quasi nello stesso posto.
 
-La ricetta di Fisher, però, non dice dove mettere la soglia. Metterla a metà
-strada fra i due centri va bene solo se i due tagli sono ugualmente comuni. Con
-settecento monete da un euro e trecento da due, la solita correzione sposta la
-soglia verso il mucchio da due e lascia più spazio alle monete da uno; a metà
-strada avresti una retta parallela a quella giusta, ma troppo vicina al mucchio
-da un euro.
+La formula di Fisher, però, non dice dove mettere la soglia. Metterla a metà
+strada fra i due centri va bene soltanto se i due tagli sono ugualmente comuni.
+Con settecento monete da un euro e trecento da due, la correzione per la
+frequenza sposta la soglia verso il mucchio da due e lascia più spazio alle
+monete da uno. Con la soglia a metà strada otterresti una retta parallela a
+quella giusta, ma troppo vicina al mucchio da un euro.
 
-Con tre tagli (uno, due euro e cinquanta centesimi) un numero solo di solito
+Con tre tagli (uno, due euro e cinquanta centesimi) un solo numero di solito
 non basta e ne servono due, perché tre centri stanno sempre su un foglio piano.
-Passare a due numeri serve quando le misure sono tante. Con cinque misure, ad
-esempio, ogni moneta è un punto in uno spazio che non si disegna, e i tre
-centri fissano comunque un foglio, come tre puntine.
+Ridurre le misure a due numeri è utile quando le misure sono molte. Con cinque
+misure, ad esempio, ogni moneta è un punto in uno spazio che non si può
+disegnare, ma i tre centri individuano comunque un foglio, come tre puntine.
 
 Accendi allora una lampada sopra il foglio e guarda dove cade l'ombra della
-moneta. Con le distanze misurate nella forma del mucchio, per dire a quale
-centro è più vicina conta solo l'ombra, perché quanto la moneta sta sollevata
-dal foglio pesa allo stesso modo su tutte e tre le distanze. L’ombra si dice
-con due numeri; con peso e diametro soltanto, il foglio lo hai già.
+moneta. Se le distanze si contano in scostamenti, secondo la forma del
+mucchio, per decidere a quale centro la moneta è più vicina conta soltanto la
+sua ombra, perché
+l'altezza della moneta sopra il foglio pesa allo stesso modo su tutte e tre le
+distanze. L'ombra si descrive con due numeri; e se le misure sono soltanto
+peso e diametro, il foglio ce l'hai già.
 
-Se invece i due tagli hanno forme diverse (uno varia tanto in peso, l'altro
-tanto in diametro), la sola vicinanza al centro inganna. Un taglio molto
-variabile trova poco strano qualunque valore, e a lasciarlo fare si prenderebbe
-tutte le monete dubbie; quindi alla stranezza che trova si aggiunge una tassa,
-tanto più alta quanto più quel taglio è sparpagliato.
+Se invece i due tagli hanno forme diverse (uno varia molto nel peso, l'altro
+molto nel diametro), la sola vicinanza al centro inganna. Un taglio molto
+variabile trova poco strano qualunque valore, e senza correzioni si
+prenderebbe tutte le monete dubbie. Per questo alla stranezza che trova si
+aggiunge una penalità, tanto più alta quanto più quel taglio è sparpagliato.
 
-Con una forma sola quella tassa era uguale per i due tagli e non spostava il
-confine di un millimetro; con due forme diverse decide. Impari una
-forma per ciascuno, e il confine si incurva: è l’**analisi discriminante
-quadratica**, o QDA.
+Con una sola forma la penalità era uguale per i due tagli e non spostava il
+confine di un millimetro; con due forme diverse, invece, contribuisce a
+decidere. Se impari una forma per ciascun taglio, il confine si incurva: è
+l’**analisi discriminante quadratica** (*quadratic discriminant analysis*), o
+QDA.
 
-La seconda sembra sempre preferibile, perché include la prima come caso
-particolare. Imparare una forma per taglio, però, [richiede di stimare il
-doppio dei numeri con le stesse monete, quindi di stimarli peggio]{.pt-matita}.
-Con tagli che hanno la stessa forma, la QDA spende numeri per scoprire un fatto
-già noto e ci rimette; con tagli di forma diversa, la LDA non ha modo di
-accorgersene. È il compromesso bias-varianza: una descrizione troppo rigida
-contro una troppo libera per le monete che ha.
+La QDA sembra sempre preferibile, perché include la LDA come caso particolare.
+Imparare una forma per taglio, però, [richiede di stimare il doppio dei numeri
+con le stesse monete, e quindi di stimarli peggio]{.pt-matita}. Se i tagli
+hanno la stessa forma, la QDA stima numeri in più per scoprire un fatto già
+noto, e ne esce peggiore; se i tagli hanno forme diverse, la LDA non ha modo
+di accorgersene. È il compromesso bias-varianza: da una parte una descrizione
+troppo rigida, dall'altra una troppo libera per le monete disponibili.
 
-Quando le monete sono poche c'è una via di mezzo: stimi le due forme separate e
-poi le tiri verso la forma unica, tenendo un po’ di ciascuna. Quanto tirare è
-una manopola, e la fermi dove le monete tenute da parte per la prova
-vengono riconosciute meglio.
+Quando le monete sono poche esiste una via di mezzo: stimi le due forme
+separatamente e poi le avvicini alla forma unica, conservando un po’ di
+ciascuna. Quanto avvicinarle lo decidi provando: tieni da parte alcune monete,
+e scegli il valore con cui vengono riconosciute meglio.
 
 `````
 
 `````{tab} Superiore
 
 Supponiamo che $p(\mathbf{x} \mid y = k) = \mathcal{N}(\mathbf{x} \mid
-\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)$. Sostituendo in Bayes e prendendo il
-logaritmo, la regola di decisione confronta le **funzioni discriminanti**
+\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)$. Sostituendo questa densità nel
+teorema di Bayes e passando al logaritmo, la regola di decisione confronta le
+**funzioni discriminanti**
 
 $$
 \delta_k(\mathbf{x}) = -\tfrac{1}{2}(\mathbf{x}-\boldsymbol{\mu}_k)^{\!\top}
@@ -366,10 +389,10 @@ $$
 e assegna $\mathbf{x}$ alla classe con $\delta_k$ massima. Il primo termine è
 $-\tfrac12 D_k^2(\mathbf{x})$, dove $D_k^2(\mathbf{x}) =
 (\mathbf{x}-\boldsymbol{\mu}_k)^{\top}\boldsymbol{\Sigma}_k^{-1}(\mathbf{x}-\boldsymbol{\mu}_k)$
-è la **distanza di Mahalanobis** al quadrato dal centro della classe, cioè la
-distanza euclidea dopo aver trasformato i dati con
-$\boldsymbol{\Sigma}_k^{-1/2}$, ed è la formalizzazione di «misurare la
-distanza nella forma giusta».
+è il quadrato della **distanza di Mahalanobis** dal centro della classe, cioè
+della distanza euclidea calcolata dopo aver trasformato i dati con
+$\boldsymbol{\Sigma}_k^{-1/2}$. La distanza di Mahalanobis formalizza l'idea di
+misurare la distanza tenendo conto della forma della classe.
 
 I parametri si stimano classe per classe: $\hat\pi_k = m_k/m$,
 $\hat{\boldsymbol\mu}_k = \frac{1}{m_k}\sum_{y_i = k}\mathbf{x}_i$. Per la QDA
@@ -381,21 +404,23 @@ $\hat{\boldsymbol\Sigma} = \frac{1}{m - K}\sum_k \sum_{y_i = k}(\mathbf{x}_i -
 {cite}`hastie2009elements`, dove $m_k$ è il numero di esempi della classe $k$ e
 $K$ il numero delle classi.
 
-Le inverse esistono solo se le classi hanno abbastanza esempi in
-posizione generale. In particolare, se ci sono colonne ridondanti
-(combinazioni lineari di altre), $\hat{\boldsymbol\Sigma}_k$ è singolare con
-qualunque numero di esempi, e serve una regolarizzazione.
+Le inverse esistono soltanto se le classi hanno abbastanza esempi in posizione
+generale. Se poi ci sono colonne ridondanti, cioè combinazioni lineari di
+altre colonne, $\hat{\boldsymbol\Sigma}_k$ è singolare con qualunque numero di
+esempi, e serve una regolarizzazione.
 
-Il confine fra due classi è $\delta_k(\mathbf{x}) = \delta_\ell(\mathbf{x})$, e
-la sua forma dipende da una sola ipotesi.
+Il confine fra due classi è il luogo dei punti in cui $\delta_k(\mathbf{x}) =
+\delta_\ell(\mathbf{x})$, e la sua forma dipende da una sola ipotesi, quella
+sulle covarianze.
 
-Con covarianze diverse (QDA) i termini
-$\mathbf{x}^{\!\top}\boldsymbol{\Sigma}_k^{-1}\mathbf{x}$ non si cancellano, e il
-confine è una quadrica (iperbole, ellisse, parabola secondo il caso).
+Se le covarianze sono diverse (QDA), i termini
+$\mathbf{x}^{\!\top}\boldsymbol{\Sigma}_k^{-1}\mathbf{x}$ non si cancellano, e
+il confine è una quadrica (un'iperbole, un'ellisse o una parabola, secondo il
+caso).
 
-Se invece le covarianze sono uguali (LDA), $\boldsymbol{\Sigma}_k =
-\boldsymbol{\Sigma}$ per ogni $k$ e il termine quadratico è lo stesso nelle due
-funzioni discriminanti e sparisce nella differenza. Sviluppando:
+Se invece le covarianze sono uguali (LDA), si ha $\boldsymbol{\Sigma}_k =
+\boldsymbol{\Sigma}$ per ogni $k$, e il termine quadratico, identico nelle due
+funzioni discriminanti, sparisce nella differenza. Sviluppando si ottiene
 
 $$
 \delta_k(\mathbf{x}) = \mathbf{x}^{\!\top} \boldsymbol{\Sigma}^{-1}
@@ -407,27 +432,28 @@ $$
 \text{uguale per ogni } k},
 $$
 
-dove il termine raccolto dalla graffa non è costante in $\mathbf{x}$ (è quello
-quadratico), ma è lo stesso per tutte le classi, quindi sparisce nella
-differenza $\delta_k - \delta_\ell$, da cui dipende il confine. Il resto è
-affine in $\mathbf{x}$, e di conseguenza il confine è un iperpiano. Lo si può
-verificare anche numericamente, perché `decision_function` restituisce quella
-differenza.
+dove il termine sotto la graffa non è costante in $\mathbf{x}$ (è quello
+quadratico), ma è lo stesso per tutte le classi, e quindi sparisce nella
+differenza $\delta_k - \delta_\ell$, da cui dipende il confine. Ciò che resta
+è affine in $\mathbf{x}$, e di conseguenza il confine è un iperpiano. La
+proprietà si può verificare anche numericamente, perché `decision_function`
+restituisce quella differenza.
 
-Il nome ha una storia più lunga di questa derivazione. Fisher nel 1936 non
-suppone classi gaussiane, ma cerca la direzione $\mathbf{a}$ che massimizza il
-rapporto fra la dispersione delle medie di classe e quella dentro le classi,
+Il metodo, però, è nato prima di questa derivazione. Nel 1936 Fisher
+non suppone che le classi siano gaussiane: cerca la direzione $\mathbf{a}$ che
+massimizza il rapporto fra la dispersione delle medie di classe e la
+dispersione dentro le classi,
 
 $$
 J(\mathbf{a}) = \frac{\mathbf{a}^{\!\top}\mathbf{S}_B\,\mathbf{a}}{\mathbf{a}^{\!\top}\mathbf{S}_W\,\mathbf{a}},
 $$
 
-dove $\mathbf{S}_B$ è la covarianza delle medie di classe e $\mathbf{S}_W$ la
-covarianza comune dentro le classi; per due classi il massimo è in
+dove $\mathbf{S}_B$ è la covarianza delle medie di classe e $\mathbf{S}_W$ è
+la covarianza comune dentro le classi. Per due classi il massimo si ha in
 $\mathbf{a} \propto \mathbf{S}_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_0)$,
-la stessa direzione che la regola bayesiana dà con
-$\boldsymbol{\Sigma} = \mathbf{S}_W$. Nel quoziente, invece, la soglia non
-compare. La regola bayesiana taglia in
+la stessa direzione che la regola bayesiana fornisce con
+$\boldsymbol{\Sigma} = \mathbf{S}_W$. La soglia, invece, nel quoziente non
+compare, mentre la regola bayesiana taglia in
 
 $$
 \mathbf{a}^{\!\top}\mathbf{x} = \tfrac{1}{2}\,\mathbf{a}^{\!\top}
@@ -435,59 +461,64 @@ $$
 $$
 
 con $\mathbf{a} = \mathbf{S}_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_0)$
-senza riscalarlo, e tagliare nel punto medio delle medie proiettate dà la
-stessa regola solo con classi equiprobabili. Per Fisher la linearità era dunque
-un'ipotesi, perché la regola è una combinazione lineare per costruzione; la
-lettura gaussiana, venuta dopo, la trasforma in una conseguenza dell'aver
-condiviso la covarianza.
+non riscalato. Tagliare nel punto medio delle medie proiettate dà quindi la
+stessa regola soltanto se le classi sono equiprobabili. Per Fisher la
+linearità era un'ipotesi, perché la sua regola è una combinazione lineare per
+costruzione; la lettura gaussiana, venuta dopo, la trasforma in una
+conseguenza della covarianza condivisa.
 
-I punti stazionari di $J$ sono gli autovettori del
-problema agli autovalori generalizzati $\mathbf{S}_B\mathbf{a} =
-\lambda\,\mathbf{S}_W\mathbf{a}$. Poiché con $K$ classi $\mathbf{S}_B$ ha rango
-al più $K-1$, il problema ha al più $\min(K-1, d)$ autovalori non nulli.
-Proiettare su quelle direzioni non perde niente per la regola LDA, perché nelle
-coordinate sbiancate da $\mathbf{S}_W$ i $K$ centri stanno in un sottospazio
-affine di dimensione al più $K-1$, e le componenti ortogonali a quel
-sottospazio pesano allo stesso modo su tutte le distanze dai centri
-{cite}`hastie2009elements`. È da qui che viene la riduzione a $K-1$ dimensioni.
+I punti stazionari di $J$ sono gli autovettori del problema agli autovalori
+generalizzati $\mathbf{S}_B\mathbf{a} = \lambda\,\mathbf{S}_W\mathbf{a}$.
+Poiché con $K$ classi la matrice $\mathbf{S}_B$ ha rango al più $K-1$, il
+problema ha al più $\min(K-1, d)$ autovalori non nulli. La proiezione su
+quelle direzioni non perde nulla ai fini della regola LDA: nelle coordinate
+sbiancate da $\mathbf{S}_W$ i $K$ centri stanno in un sottospazio affine di
+dimensione al più $K-1$, e le componenti ortogonali a quel sottospazio pesano
+allo stesso modo su tutte le distanze dai centri {cite}`hastie2009elements`. Da
+qui deriva la riduzione a $K-1$ dimensioni.
 
-Il numero dei parametri spiega il compromesso. Con $d$ feature e $K$ classi, la
-LDA stima $K$ medie più una covarianza, cioè $Kd + d(d+1)/2$ numeri; la QDA
-stima $K$ medie e $K$ covarianze, cioè $Kd + K\,d(d+1)/2$. Per $d = 20$ e $K =
-2$ sono $250$ contro $460$, quasi il doppio, e a raddoppiare è la parte
-difficile, perché [stimare una covarianza è stimare circa $d^2/2$ numeri da
-dati che ne informano poco]{.pt-matita}. Da qui nasce la **regularized
-discriminant analysis** di Friedman {cite}`friedman1989regularized`, che
-interpola fra le due mescolando $\boldsymbol{\Sigma}_k$ con la covarianza
-comune.
+Il compromesso fra LDA e QDA si spiega contando i parametri. Con $d$ feature e
+$K$ classi, la LDA stima $K$ medie e una covarianza, cioè $Kd + d(d+1)/2$
+numeri; la QDA stima $K$ medie e $K$ covarianze, cioè $Kd + K\,d(d+1)/2$. Per
+$d = 20$ e $K = 2$ si tratta di $250$ parametri contro $460$, quasi il doppio,
+e a raddoppiare è la parte più difficile, perché [stimare una covarianza vuol
+dire stimare circa $d^2/2$ numeri da dati che contengono poca informazione
+su ciascuno di essi]{.pt-matita}.
+Da qui nasce la **regularized discriminant analysis** di Friedman
+{cite}`friedman1989regularized`, che interpola fra le due mescolando
+$\boldsymbol{\Sigma}_k$ con la covarianza comune.
 
-In scikit-learn quella interpolazione non c'è
-(`QuadraticDiscriminantAnalysis(reg_param=...)` fa solo l'altra metà e tira
-ciascuna $\boldsymbol{\Sigma}_k$ verso l'identità); c'è invece un rimedio
-diverso e complementare,
-`LinearDiscriminantAnalysis(shrinkage=...)`, che tira la covarianza comune
+In scikit-learn questa interpolazione non è disponibile. La regolarizzazione
+di Friedman ha anche una seconda componente, che contrae la covarianza verso
+un multiplo dell'identità, e `QuadraticDiscriminantAnalysis(reg_param=...)`
+ne realizza soltanto una forma semplificata: contrae ciascuna
+$\boldsymbol{\Sigma}_k$ verso l'identità stessa, senza riscalarla. Esiste
+invece un rimedio diverso e complementare,
+`LinearDiscriminantAnalysis(shrinkage=...)`, che contrae la covarianza comune
 verso un multiplo dell'identità: $(1-\alpha)\hat{\boldsymbol{\Sigma}} +
-\alpha\,\frac{\operatorname{tr}\hat{\boldsymbol{\Sigma}}}{d}\mathbf{I}$. Cura
-il rumore della stima e non la differenza fra le classi (e vuole
-`solver="lsqr"` o `"eigen"`; con il solver predefinito il parametro solleva un
-errore invece di essere ignorato, che è il modo giusto di comportarsi).
+\alpha\,\frac{\operatorname{tr}\hat{\boldsymbol{\Sigma}}}{d}\mathbf{I}$. Questo
+rimedio corregge il rumore della stima, non la differenza fra le classi.
+Richiede inoltre `solver="lsqr"` o `"eigen"`: con il solver predefinito il
+parametro solleva un errore invece di essere ignorato, ed è il comportamento
+corretto.
 
-La LDA ha due parentele, con la regressione logistica e con le misture
-gaussiane. Produce una posteriore che, per due classi, è una sigmoide di una
-funzione affine, la stessa forma funzionale della regressione logistica.
+La LDA è imparentata con due altri modelli, la regressione logistica e le
+misture gaussiane. Con la prima condivide la forma funzionale: per due classi
+la sua posteriore è una sigmoide di una funzione affine, come nella regressione
+logistica.
 
-Il legame con le misture gaussiane, poi, è ancora più stretto, perché la LDA è
-una mistura gaussiana a covarianza condivisa in cui le variabili latenti sono
-osservate. Rispetto all'algoritmo EM della sezione sul clustering questa
-seconda parentela si legge al contrario: il passo E, che là dovrà stimare le
-responsabilità, qui è dato (valgono $0$ e $1$, e sono note), e resta il solo
+Il legame con le misture gaussiane è ancora più stretto: la LDA è una mistura
+gaussiana a covarianza condivisa in cui le variabili latenti sono osservate.
+L'algoritmo EM, che la sezione sul clustering userà per stimare le misture,
+qui si semplifica. Il passo E, che là dovrà stimare le responsabilità, è già
+risolto, perché le responsabilità valgono $0$ e $1$ e sono note; resta il solo
 passo M (le due medie e la covarianza comune), eseguito una volta.
 
 `````
 
-Confrontiamo ora le due situazioni, due classi con la stessa forma e due
-classi con forme diverse, con gli stessi $200$ esempi di addestramento e la
-stessa prova su ventimila esempi mai visti.
+Confrontiamo ora LDA, QDA e regressione logistica in due situazioni, due
+classi con la stessa forma e due classi con forme diverse, con gli stessi $200$
+esempi di addestramento e la stessa prova su ventimila esempi mai visti.
 
 ```python
 import numpy as np
@@ -524,24 +555,26 @@ stessa forma, due classi        0.728 ±0.003  0.726 ±0.003  0.728 ±0.003
 forme diverse                   0.813 ±0.005  0.855 ±0.002  0.810 ±0.007
 ```
 
-Il $\pm$ è la deviazione standard fra venti addestramenti, e dice quanto ogni
-valore cambia se si ripete tutto; senza di esso le medie non si leggono.
+Il $\pm$ è la deviazione standard su venti addestramenti, e dice di quanto
+varia ogni valore quando si ripete l'esperimento; senza di esso le differenze
+fra le medie non si potrebbero interpretare.
 
 Con la stessa forma i tre valori stanno entro $\pm 0{,}003$ l'uno dall'altro,
-cioè dentro la dispersione di un singolo addestramento. Quando le classi hanno
-la stessa forma, quindi, non c'è niente da guadagnare a imparare due forme (né
-a passare a un discriminativo), e la QDA, che qui stima dieci numeri invece di
-sette, resta due millesimi sotto. Con forme diverse la QDA sta quattro punti sopra
-le altre due, con la deviazione più piccola di tutte: la differenza è reale.
+cioè all'interno della dispersione di un singolo addestramento: in questo caso
+imparare due forme non porta alcun guadagno, e nemmeno passare a un
+discriminativo. La QDA, che qui stima dieci numeri invece di sette, resta anzi
+due millesimi sotto. Con forme diverse,
+invece, la QDA supera le altre due di quattro punti, e ha la deviazione più
+piccola di tutte: la differenza è reale.
 
-LDA e regressione logistica, poi, si muovono appaiate in tutti e due i casi,
-perché tracciano lo stesso tipo di confine e differiscono solo su come ne
+LDA e regressione logistica restano appaiate in entrambi i casi, perché
+tracciano lo stesso tipo di confine e differiscono soltanto nel modo in cui ne
 stimano la posizione.
 
-Che il confine della LDA sia una retta si può verificare. Si prende il
-punteggio con cui il modello decide, si cerca la funzione affine che meglio lo
-imita e si guarda di quanto i due si scostano nel punto peggiore; se il
-punteggio è affine, lo scarto deve venire zero.
+Che il confine della LDA sia una retta si può verificare direttamente. Si
+prende il punteggio con cui il modello decide, si cerca la funzione affine che
+lo approssima meglio e si misura lo scarto fra i due nel punto in cui è
+massimo: se il punteggio è affine, lo scarto deve essere zero.
 
 ```python
 X, y = genera(4000, True, 1)
@@ -568,100 +601,106 @@ QDA, scarto dall'affine: 7.21e+00
 
 Lo scarto della LDA è dell'ordine di $10^{-14}$, quello degli arrotondamenti in
 doppia precisione (l'epsilon di macchina è $2{,}2\cdot10^{-16}$, e i valori
-della funzione di decisione sono dell'ordine delle unità), cioè zero. Il
-punteggio della LDA è una funzione affine (il confine è la retta dove vale
-zero), non si limita a somigliare a una. La QDA, invece,
-se ne scosta di $7{,}2$: i suoi termini quadratici, stimati
-separatamente per classe, non si cancellano, e sui punti lontani dai dati
-pesano. È la stessa cosa che si
-ottiene con l'algebra, dove per la LDA i termini al quadrato si cancellano fra
-le due classi perché sono identici.
+della funzione di decisione sono dell'ordine delle unità), e va quindi letto
+come zero: il punteggio della LDA è esattamente una funzione affine, e il
+confine è la retta su cui vale zero. La QDA, invece, se ne scosta di
+$7{,}2$, perché i suoi termini quadratici, stimati separatamente per ciascuna
+classe, non si cancellano, e sui punti lontani dai dati pesano. Il calcolo
+numerico conferma così l'algebra: nella LDA i termini al quadrato sono
+identici nelle due classi, e per questo si cancellano.
 
 ```{figure} ../figures/lda-qda-naive-bayes.svg
 :name: fig-lda-qda
 :alt: "Tre pannelli sugli stessi due gruppi di punti, teal e terracotta, che si sovrappongono in parte. Nel primo, LDA, le due classi hanno la stessa identica ellisse di forma in due posizioni diverse, e il confine fra loro è una retta. Nel secondo, QDA, ogni classe ha la sua ellisse, con orientamenti diversi, e il confine è una curva. Nel terzo, naive Bayes gaussiano, le ellissi hanno gli assi obbligatoriamente paralleli agli assi del grafico, perché l’ipotesi di indipendenza vieta le diagonali, e il confine è una curva diversa dalla precedente."
 :width: 100%
 
-Le tre ipotesi, disegnate. L'ovale che circonda ciascun gruppo (un’ellisse) è
-la forma che quel metodo si concede per descrivere la classe, e basta a
-decidere la forma del confine: una sola forma, la stessa per le due classi in
-due posizioni diverse, dà una retta; due forme diverse danno una curva. Nessuno
-dei confini è stato disegnato: sono tutti conseguenze delle ellissi. Il terzo
+Le tre ipotesi a confronto. L'ovale che circonda ciascun gruppo (un’ellisse) è
+la forma con cui il metodo descrive la classe, e da solo determina la forma del
+confine: una sola forma, uguale per le due classi e collocata in due posizioni
+diverse, dà una retta; due forme diverse danno una curva. Nessuno dei confini è
+stato disegnato a parte: sono tutti conseguenze delle ellissi. Il terzo
 pannello anticipa il naive Bayes gaussiano, che obbliga le ellissi a stare
 dritte, con gli assi paralleli a quelli del grafico.
 ```
 
 ### La LDA come regressione, e che cosa ne nasce
 
-Con più di due classi si arriva alla LDA anche per un'altra strada, la
-regressione. Da quella strada nascono due sue estensioni: la **flexible
-discriminant analysis** (FDA), che incurva il confine, e la **penalized
-discriminant analysis** (PDA), che funziona anche quando le misure sono
-centinaia e ordinate, come i valori di uno spettro di frequenze
-{cite}`hastie1994flexible,hastie1995penalized`.
+Con più di due classi si arriva alla LDA anche per un'altra strada, quella
+della regressione, e da qui nascono due sue estensioni: la
+**flexible discriminant analysis** (FDA), che incurva il confine, e la
+**penalized discriminant analysis** (PDA), che funziona anche quando le misure
+sono centinaia e disposte in un ordine, come i valori di uno spettro di
+frequenze {cite}`hastie1994flexible,hastie1995penalized`.
 
-Il punto di partenza è un modo di sbagliare. Si dà a ogni esempio un voto per
-classe, uno alla propria e zero alle altre (le **indicatrici**), e si cerca per
-regressione lineare una formula che indovini ciascun voto; con tre classi
-disposte lungo una linea, però, quella di mezzo resta *mascherata*.
+Il punto di partenza è un metodo che sbaglia: a ogni esempio si assegna un
+voto per ciascuna classe, uno per la sua e zero per le altre (le
+**indicatrici**), e per ciascun voto si cerca con la regressione lineare una
+formula che lo indovini. Con tre classi disposte lungo una linea, però, la
+classe di mezzo resta *mascherata*.
 
 `````{tab} Elementare
 
 Con tre tagli viene in mente una scorciatoia. A ogni moneta si danno tre voti,
-uno per taglio: uno al taglio che è, zero agli altri due. Per ciascun voto si
-cerca una ricetta alla Fisher, tanto peso più tanto diametro, che lo indovini il
-meglio possibile, e alla moneta nuova si dà il taglio che prende il voto più
-alto.
+uno per taglio: il voto vale uno per il taglio a cui la moneta appartiene, e
+zero per gli altri due. Per
+ciascun voto si cerca una formula come quella di Fisher, una certa quantità di
+peso più una certa quantità di diametro, che lo indovini il meglio possibile;
+alla moneta nuova si assegna poi il taglio che riceve il voto più alto.
 
 Con le monete da un euro, da cinquanta centesimi e da due, però, i cinquanta
-centesimi stanno in mezzo: più larghi di quelle da un euro (24,25 millimetri
-contro 23,25) e più stretti di quelle da due (25,75).
+centesimi stanno in mezzo: sono più larghi delle monete da un euro (24,25
+millimetri contro 23,25) e più stretti di quelle da due (25,75).
 
-La ricetta del voto «due euro» sale andando verso le monete larghe, quella del
-voto «un euro» scende, e quella del voto «cinquanta centesimi» dovrebbe salire
-in mezzo e scendere ai due lati. Ma una somma di tanto peso e tanto diametro
-non lo sa fare: resta quasi piatta, e vicino al centro le altre due la
-superano. Molti cinquanta centesimi finiscono sotto un altro
-nome, e il taglio di mezzo resta *mascherato*.
+La formula del voto «due euro» cresce andando verso le monete più larghe,
+quella del voto «un euro» decresce, e quella del voto «cinquanta centesimi»
+dovrebbe crescere in mezzo e decrescere ai due lati. Una somma di peso e
+diametro, però, non può avere questo andamento: resta quasi piatta, e vicino
+al centro le altre due formule la superano. Molte monete da cinquanta
+centesimi finiscono così sotto un altro taglio, e il taglio di mezzo resta
+*mascherato*.
 
-Il rimedio sta nello scegliere i voti invece di fissarli a uno e a zero, e
-prende il nome di **optimal scoring**, i voti scelti al meglio. Per ogni taglio
-si cerca il numero che una ricetta sola indovina meglio, e i numeri che escono
-mettono l’euro a un capo, i due euro all’altro e i cinquanta centesimi in
-mezzo, dove stanno. [Con i voti scelti così la regressione ritrova la ricetta di
-Fisher]{.pt-matita}, e il taglio di mezzo non si perde più.
+Il rimedio consiste nello scegliere i voti, invece di fissarli a uno e a zero,
+e prende il nome di **optimal scoring**, cioè voti scelti al meglio. Per ogni
+taglio si cerca il voto che una sola formula indovina meglio, e i voti così
+ottenuti mettono l’euro a un capo, i due euro all’altro e i cinquanta
+centesimi in mezzo, dove stanno davvero. [Con i voti scelti in questo modo la
+regressione ritrova la formula di Fisher]{.pt-matita}, e il taglio di mezzo
+non si perde più.
 
-Da lì si può allargare in due direzioni. Nella prima, la ricetta può smettere
-di essere una somma e diventare una curva qualunque, e allora il confine fra i
-tagli si piega dove serve: non solo nei modi della QDA, che ammette soltanto le
-curve che nascono da due forme diverse, ma in tutti quelli che la curva scelta
-permette. È la FDA.
+Da qui il metodo si può estendere in due direzioni. Nella prima la formula
+smette di essere una somma e diventa una curva qualunque, e allora il confine
+fra i tagli si piega dove serve: non soltanto nei modi della QDA, che ammette
+solo le curve prodotte da due forme diverse, ma in tutti quelli che la curva
+scelta permette. È la FDA.
 
-La seconda serve quando le misure sono centinaia, una dopo l'altra, come il
-suono della moneta che cade sul tavolo registrato a duecentocinquantasei altezze
-diverse. Una ricetta libera darebbe a ogni altezza un peso tutto suo, alto e
-basso a caso, e imparerebbe il rumore di quelle poche monete. Si chiede allora
-che due altezze vicine abbiano pesi simili, con una manopola che dice
-quanto chiederlo, e la ricetta viene liscia: è la PDA.
+La seconda direzione serve quando le misure sono centinaia, disposte una dopo
+l'altra, come il suono di una moneta che cade sul tavolo, registrato a
+duecentocinquantasei altezze diverse. Una formula libera darebbe a ogni
+altezza un peso tutto suo, alto o basso a caso, e imparerebbe il rumore di
+quelle poche monete. Si chiede allora che due altezze vicine abbiano pesi
+simili, con un numero che stabilisce quanto insistere su questa richiesta, e
+la formula che ne esce è liscia: è la PDA.
 
 `````
 
 `````{tab} Superiore
 
 Sia $\mathbf{Y} \in \{0,1\}^{m \times K}$ la matrice indicatrice delle classi.
-La regressione lineare di $\mathbf{Y}$ sulla matrice dei dati $\mathbf{X}$, con
-intercetta, seguita dalla regola $\hat{y} = \arg\max_k \hat{Y}_k(\mathbf{x})$,
-è un classificatore lineare, e per $K = 2$ la sua direzione è quella di Fisher.
-Per $K \ge 3$ questo non vale più: le $\hat{Y}_k$ sommano a uno in ogni punto,
-e con i centroidi quasi allineati la funzione della classe centrale resta quasi
-costante e viene superata dalle due esterne. È il cosiddetto **masking**, tanto
-più probabile quanto più $K$ è grande rispetto alla dimensione $d$
+La regressione lineare di $\mathbf{Y}$ sulla matrice dei dati $\mathbf{X}$,
+con intercetta, seguita dalla regola $\hat{y} = \arg\max_k
+\hat{Y}_k(\mathbf{x})$, definisce un classificatore lineare, e per $K = 2$ la
+sua direzione coincide con quella di Fisher. Per $K \ge 3$ la coincidenza
+viene meno: le $\hat{Y}_k$ sommano a uno in ogni punto e, se i centroidi sono
+quasi allineati, la funzione della classe centrale resta quasi costante ed è
+superata dalle due esterne. Il fenomeno prende il nome di **masking**, ed è
+tanto più probabile quanto più $K$ è grande rispetto alla dimensione $d$
 {cite}`hastie2009elements`.
 
-L’**optimal scoring** sostituisce le indicatrici con punteggi
-$\theta_\ell : \{1, \dots, K\} \to \mathbb{R}$ (qui $\theta_\ell$ è un punteggio
-delle classi, non un parametro del modello; la notazione è quella di Hastie,
-Tibshirani e Buja), scelti insieme ai coefficienti per minimizzare
+L’**optimal scoring** sostituisce le indicatrici con dei punteggi
+$\theta_\ell : \{1, \dots, K\} \to \mathbb{R}$ (qui $\theta_\ell$ è un
+punteggio delle classi e non un parametro del modello: la notazione è quella
+di Hastie, Tibshirani e Buja), scelti insieme ai coefficienti in modo da
+minimizzare
 
 $$
 \mathrm{ASR} = \frac{1}{m} \sum_{\ell=1}^{L} \sum_{i=1}^{m}
@@ -669,52 +708,53 @@ $$
 \qquad L \le K - 1,
 $$
 
-con i punteggi a media nulla, varianza unitaria e ortogonali fra loro sui dati.
-[I $\boldsymbol{\beta}_\ell$ coincidono, a meno di una costante, con le
-direzioni discriminanti di Fisher]{.pt-matita}, e la LDA si ottiene assegnando
-la classe del centroide più vicino nello spazio delle
-$\hat{\eta}_\ell(\mathbf{x}) = \mathbf{x}^{\!\top}\boldsymbol{\beta}_\ell$, con
-pesi $w_\ell = 1/\big(r_\ell^2(1 - r_\ell^2)\big)$, dove $r_\ell^2$ è il
-residuo quadratico medio del punteggio $\ell$ {cite}`hastie1994flexible`.
+con il vincolo che i punteggi abbiano media nulla e varianza unitaria e siano
+ortogonali fra loro sui dati. [I $\boldsymbol{\beta}_\ell$ coincidono, a meno
+di una costante, con le direzioni discriminanti di Fisher]{.pt-matita}, e la
+LDA si ottiene assegnando a ogni esempio la classe del centroide più vicino
+nello spazio delle $\hat{\eta}_\ell(\mathbf{x}) =
+\mathbf{x}^{\!\top}\boldsymbol{\beta}_\ell$, con pesi $w_\ell =
+1/\big(r_\ell^2(1 - r_\ell^2)\big)$, dove $r_\ell^2$ è il residuo quadratico
+medio del punteggio $\ell$ {cite}`hastie1994flexible`.
 
-Il calcolo è una regressione multipla di $\mathbf{Y}$ seguita da un problema
-agli autovalori di dimensione $K$,
+Il calcolo si riduce a una regressione multipla di $\mathbf{Y}$, seguita da un
+problema agli autovalori di dimensione $K$,
 $\mathbf{Y}^{\!\top}\hat{\mathbf{Y}}\boldsymbol{\theta} =
 \lambda\,\mathbf{Y}^{\!\top}\mathbf{Y}\boldsymbol{\theta}$, da cui si scarta il
-punteggio costante ($\lambda = 1$); per gli altri $r_\ell^2 = 1 -
-\lambda_\ell$.
+punteggio costante ($\lambda = 1$); per gli altri punteggi vale
+$r_\ell^2 = 1 - \lambda_\ell$.
 
 La FDA sostituisce $\mathbf{x}^{\!\top}\boldsymbol{\beta}_\ell$ con una
 regressione non parametrica $\eta_\ell(\mathbf{x})$ (spline additive, MARS,
 nuclei) e minimizza $\mathrm{ASR} + \gamma \sum_\ell \mathcal{R}(\eta_\ell)$,
-con $\mathcal{R}$ il regolarizzatore di quella famiglia. Con un polinomio di
-secondo grado, ad esempio, i confini sono quadriche, le stesse che darebbe una
-LDA sulle feature aumentate dei quadrati e dei prodotti incrociati.
+dove $\mathcal{R}$ è il regolarizzatore della famiglia scelta. Con un
+polinomio di secondo grado, ad esempio, i confini sono quadriche: le stesse
+che darebbe una LDA sulle feature aumentate con i quadrati e i prodotti
+incrociati.
 
-Quando la regressione
-è lineare su un’espansione $h(\mathbf{x})$ con penalità
+Quando la regressione è lineare su un’espansione $h(\mathbf{x})$, con penalità
 $\gamma\,\boldsymbol{\beta}^{\!\top}\boldsymbol{\Omega}\,\boldsymbol{\beta}$,
-la FDA diventa la PDA {cite}`hastie1995penalized`, una LDA nello spazio espanso
-con la covarianza interna sostituita da $\mathbf{S}_W +
+la FDA diventa la PDA {cite}`hastie1995penalized`, cioè una LDA nello spazio
+espanso in cui la covarianza interna è sostituita da $\mathbf{S}_W +
 \gamma\boldsymbol{\Omega}$. Le direzioni massimizzano
-$\mathbf{a}^{\!\top}\mathbf{S}_B\,\mathbf{a}$ sotto
+$\mathbf{a}^{\!\top}\mathbf{S}_B\,\mathbf{a}$ sotto il vincolo
 $\mathbf{a}^{\!\top}(\mathbf{S}_W + \gamma\boldsymbol{\Omega})\mathbf{a} = 1$,
 e la distanza è quella di Mahalanobis nella stessa metrica.
 
-La PDA serve anche senza espansione, quando i predittori sono già troppi e
+La PDA è utile anche senza espansione, quando i predittori sono già troppi e
 correlati (i 256 valori di un log-periodogramma, i pixel di una cifra scritta
-a mano). Scegliendo $\boldsymbol{\Omega}$ in modo che penalizzi le differenze
-fra coefficienti adiacenti, la metrica pesa meno le combinazioni ruvide, e la
-direzione discriminante esce liscia. La PDA è parente dello *shrinkage* di
-scikit-learn, che tira la covarianza
-verso un multiplo dell’identità invece che verso la levigatezza.
+a mano). Se $\boldsymbol{\Omega}$ penalizza le differenze fra coefficienti
+adiacenti, la metrica dà meno peso alle combinazioni irregolari, e la
+direzione discriminante che ne risulta è liscia. La PDA è imparentata con lo
+*shrinkage* di scikit-learn, che però contrae la covarianza verso un multiplo
+dell’identità invece di favorire coefficienti lisci.
 
 `````
 
-Mettiamo alla prova le tre regole sulle monete: un euro, cinquanta centesimi
-e due euro, trecento per taglio, con peso e diametro veri e uno scarto di un
-decimo su tutte e due le misure. L’optimal scoring è scritto a mano, perché
-scikit-learn ha la LDA e la QDA ma non la FDA né la PDA.
+Mettiamo alla prova le tre regole sulle monete da un euro, da cinquanta
+centesimi e da due euro, trecento per taglio, con i pesi e i diametri veri e
+uno scarto di un decimo su entrambe le misure. L’optimal scoring va scritto a
+mano, perché scikit-learn offre la LDA e la QDA ma non la FDA né la PDA.
 
 ```python
 import numpy as np
@@ -765,60 +805,66 @@ primo punteggio (un euro, 50 cent, due euro): [-1.12 -0.19  1.31]
 optimal scoring e LDA concordano su 900 monete su 900
 ```
 
-La regressione sulle indicatrici sbaglia 117 monete su 900, e 97 sono da
-cinquanta centesimi, quindi il taglio di mezzo ne perde quasi un terzo.
-L’optimal scoring e la LDA, invece, non ne sbagliano nessuna e concordano su
-tutte e 900, perché sono la stessa regola scritta in due modi.
+La regressione sulle indicatrici sbaglia 117 monete su 900, e 97 di queste
+sono da cinquanta centesimi: il taglio di mezzo perde quasi un terzo delle sue
+monete. L’optimal scoring e la LDA, invece, non sbagliano nessuna moneta e
+concordano su tutte e 900, perché sono la stessa regola scritta in due modi.
 
-Il primo punteggio mette l’euro a $-1{,}12$, i due euro a $1{,}31$ e i
-cinquanta centesimi in mezzo, a $-0{,}19$, cioè più vicini all’euro, perché
-nel diametro gli sono più vicini (un millimetro contro uno e mezzo). Già il
-primo punteggio basta a non sbagliarne nessuna: nelle monete da euro
-peso e diametro crescono quasi in proporzione, e i tre centri stanno quasi su
-una retta. È il caso in cui la regressione sulle
-indicatrici maschera di più, e in cui un numero solo, scelto bene, separa
+Il primo punteggio colloca l’euro a $-1{,}12$, i due euro a $1{,}31$ e i
+cinquanta centesimi in mezzo, a $-0{,}19$, cioè più vicini all’euro: nel
+diametro, infatti, distano un millimetro dall’euro e uno e mezzo dai due euro.
+Già da solo, questo punteggio basta a non sbagliare nessuna moneta, perché
+nelle monete in euro peso e diametro crescono quasi in proporzione e i tre
+centri stanno quasi su una retta. È il caso in cui la regressione sulle
+indicatrici maschera di più, e in cui un solo numero, scelto bene, separa
 tutto.
 
 ## Naive Bayes: l'indipendenza che non c'è
 
-Il terzo membro della famiglia, il naive Bayes (il Bayes ingenuo
-dell'esperimento sugli ensemble), assume che dentro ogni classe le
-caratteristiche siano indipendenti, $p(\mathbf{x}\mid y) = \prod_j p(x_j \mid
-y)$. L'ipotesi è quasi sempre falsa; eppure per classificare spesso incide
-poco, per una ragione che si può dire con precisione.
+Il terzo membro della famiglia è il naive Bayes, il Bayes ingenuo
+dell'esperimento sugli ensemble. Il modello assume che dentro ogni classe le
+caratteristiche siano indipendenti, cioè che la densità della classe sia il
+prodotto delle densità delle singole caratteristiche: $p(\mathbf{x}\mid y) =
+\prod_j p(x_j \mid y)$. L'ipotesi è quasi sempre falsa, eppure spesso incide
+poco sulla classificazione, per una ragione che si può enunciare con
+precisione.
 
 `````{tab} Elementare
 
-Descrivere una classe con centro e forma ha bisogno di molti numeri, perché la
-forma dice anche come le caratteristiche vanno insieme (se le monete più
-pesanti sono anche più larghe). Con venti caratteristiche le
-coppie da guardare sono $20 \times 19 / 2 = 190$: tante da imparare.
+Per descrivere una classe con un centro e una forma servono molti numeri,
+perché la forma dice anche come le caratteristiche variano insieme (se le
+monete più pesanti sono anche più larghe). Con venti caratteristiche le coppie
+da esaminare sono $20 \times 19 / 2 = 190$, e ciascuna è una relazione da
+imparare.
 
-Il naive Bayes taglia corto e dichiara che quelle relazioni non esistono:
-dentro una classe, ogni caratteristica è indipendente dalle altre. Peso e
-diametro non si sanno l'uno dell'altro. Così di ogni classe basta
-imparare, una caratteristica per volta, una media e una dispersione. Poi la
-moneta nuova si giudica su ogni caratteristica separatamente, e i giudizi che
-ne escono si moltiplicano fra loro.
+Il naive Bayes semplifica il problema e dichiara che quelle relazioni non
+esistono: dentro una classe, ogni caratteristica è indipendente dalle altre, e
+conoscere il peso di una moneta non dice nulla sul suo diametro. Così, per ogni
+classe, basta imparare una media e una dispersione per ciascuna
+caratteristica, una alla volta. La moneta nuova si giudica poi su ogni
+caratteristica separatamente, e i giudizi che ne escono si moltiplicano fra
+loro.
 
-L'ipotesi è quasi sempre falsa, e non un po’: in un'email le parole «offerta» e
-«gratis» si tirano dietro a vicenda, in una moneta peso e diametro pure. Il nome
-lo ammette: *naive* vuol dire ingenuo.
+L'ipotesi è quasi sempre falsa, e spesso di molto: in un'email le parole
+«offerta» e «gratis» tendono a comparire insieme, e lo stesso vale per il peso
+e il diametro di una moneta. Il nome stesso lo ammette: *naive* vuol dire
+ingenuo.
 
-Funziona lo stesso, perché [al classificatore non serve avere ragione sulle
-probabilità: gli basta mettere le classi nel giusto ordine]{.pt-matita}. Può
-sbagliare di brutto sul «quanto» (dirà $0{,}999$ dove il vero è $0{,}7$,
-perché contando due volte prove che erano la stessa prova si convince troppo)
-e azzeccare comunque il «quale».
+Il metodo funziona lo stesso, perché [al classificatore non serve avere
+ragione sulle probabilità: gli basta mettere le classi nell'ordine
+giusto]{.pt-matita}. Può sbagliare di molto sul «quanto», e dire $0{,}999$ dove
+il valore vero è $0{,}7$, perché conta due volte indizi che erano lo stesso
+indizio e diventa troppo sicuro; ma può indovinare comunque il «quale».
 
 Domingos e Pazzani hanno studiato questo fenomeno nel 1997
-{cite}`domingos1997optimality`, mostrando che l'insieme dei casi in cui il
-naive Bayes è ottimo è molto più grande di quello in cui la sua ipotesi è vera.
+{cite}`domingos1997optimality`, e hanno mostrato che i casi in cui il naive
+Bayes sceglie la classe migliore sono molti di più di quelli in cui la sua
+ipotesi è vera.
 
-Ne segue un corollario pratico per chi usa questi modelli: le probabilità del
-naive Bayes non si usano come probabilità. Come classifica sono buone, come
-numeri no. Se servono probabilità di cui fidarsi (una soglia da tarare, un
-costo da calcolare) vanno ricalibrate.
+Ne segue una regola pratica: le probabilità del naive Bayes non vanno
+usate come probabilità. L'ordine che stabiliscono fra le classi è affidabile,
+i loro valori no. Se servono probabilità di cui fidarsi (per tarare una soglia,
+per calcolare un costo), vanno ricalibrate.
 
 `````
 
@@ -830,61 +876,65 @@ $$
 p(\mathbf{x} \mid y = k) = \prod_{j=1}^{d} p(x_j \mid y = k).
 $$
 
-In particolare, nel caso gaussiano equivale a imporre $\boldsymbol{\Sigma}_k$
-diagonale, e i parametri di covarianza crollano da $K\,d(d+1)/2$ a $Kd$: per
-$d = 20$ e $K = 2$, da $420$ a $40$. Geometricamente, le ellissi di livello
-hanno gli assi paralleli agli assi coordinati (nessuna rotazione), come mostra
-il terzo pannello di {numref}`fig-lda-qda`.
+Nel caso gaussiano l'ipotesi equivale a imporre che $\boldsymbol{\Sigma}_k$
+sia diagonale, e i parametri di covarianza scendono da $K\,d(d+1)/2$ a $Kd$:
+per $d = 20$ e $K = 2$, da $420$ a $40$. Dal punto di vista geometrico, le
+ellissi di livello hanno gli assi paralleli agli assi coordinati, senza alcuna
+rotazione, come mostra il terzo pannello di {numref}`fig-lda-qda`.
 
-Il risultato di Domingos e Pazzani {cite}`domingos1997optimality` è che la
-regione di ottimalità del naive Bayes sotto perdita $0$–$1$ è strettamente più
-ampia di quella in cui vale l'indipendenza condizionata. Infatti [l'errore
+Domingos e Pazzani {cite}`domingos1997optimality` dimostrano che la regione di
+ottimalità del naive Bayes sotto perdita $0$–$1$ è strettamente più ampia di
+quella in cui vale l'indipendenza condizionata. La ragione è che [l'errore
 sull’*ordinamento* delle posteriori è un evento più raro dell'errore sulle
-posteriori stesse]{.pt-matita}, perché la funzione $\arg\max$ è invariante a
-un'ampia classe di distorsioni monotone.
+posteriori stesse]{.pt-matita}, perché la funzione $\arg\max$ è invariante
+rispetto a un'ampia classe di distorsioni monotone.
 
-Le stime restano però mal calibrate, tipicamente sovrasicure, perché feature
-correlate portano nel prodotto la stessa evidenza più volte. Di conseguenza, chi
-ha bisogno delle probabilità e non solo dell'etichetta ricalibri con lo scaling
-di Platt o con l'isotonica, che la
-{doc}`sezione sulle metriche </MachineLearning/metriche>` mette alla prova.
+Le stime delle posteriori restano però mal calibrate, e tipicamente
+sovrasicure, perché feature correlate introducono nel prodotto la stessa
+evidenza più volte. Chi ha bisogno delle probabilità, e non soltanto
+dell'etichetta, deve quindi ricalibrarle con lo scaling di Platt o con la
+regressione isotonica, che la {doc}`sezione sulle metriche
+</MachineLearning/metriche>` mette alla prova.
 
-Nel caso discreto (conteggi di parole) il modello prende il nome di
-naive Bayes **multinomiale**, e con lo smoothing di Laplace è la base
-storica della classificazione dei testi. La sezione {doc}`Classificare
-il testo </NaturalLanguageProcessing/classificazione-testo>` lo tratta
-in quella veste, con il calcolo dello smoothing: qui interessa come membro
-della famiglia generativa, non come classificatore di documenti.
+Nel caso discreto (conteggi di parole) il modello prende il nome di naive Bayes
+**multinomiale**, e con lo smoothing di Laplace è la base storica della
+classificazione dei testi. La sezione {doc}`Classificare
+il testo </NaturalLanguageProcessing/classificazione-testo>` lo tratta in
+questa veste, con il calcolo dello smoothing; qui il modello interessa come
+membro della famiglia generativa, e non come classificatore di documenti.
 
 `````
 
 ## Quando il generativo vince: pochi dati
 
-Resta la domanda che decide se questa famiglia serve ancora: con pochi dati,
-chi descrive le classi batte chi cerca il confine? Andrew Ng e Michael Jordan
-la formulano nel 2001 {cite}`ng2001discriminative`, e la risposta ha la forma
-di una gara con due tempi.
+Resta la domanda che decide se questa famiglia è ancora utile: con pochi
+dati, chi descrive le classi fa meglio di chi cerca il confine? Andrew Ng e
+Michael Jordan la formulano nel 2001 {cite}`ng2001discriminative`, e la
+risposta ha la forma di una gara in due tempi.
 
-Il generativo parte meglio, perché si avvicina al meglio che sa fare con un
-numero di esempi che cresce come $\log d$ nel numero $d$ di caratteristiche,
-contro l'ordine di $d$ della logistica. Il discriminativo parte peggio, ma il
-meglio che sa fare non è mai peggiore. In sintesi, [su pochi dati vince il
-primo; su tanti, il secondo, se l'ipotesi del primo è sbagliata]{.pt-matita}.
+Nel primo tempo è in vantaggio il generativo: si avvicina al suo risultato
+migliore con un numero di esempi che cresce come $\log d$, dove $d$ è il
+numero delle caratteristiche, mentre la logistica ne richiede un numero
+dell'ordine di $d$. Il discriminativo parte quindi più lentamente, ma il suo
+risultato migliore non è mai peggiore di quello del generativo. In sintesi,
+[con pochi dati vince il primo; con molti, il secondo, se l'ipotesi del primo
+è sbagliata]{.pt-matita}.
 
-Il confronto che scelgono è il più pulito possibile: naive Bayes gaussiano
-contro regressione logistica. Nel loro naive Bayes ogni caratteristica ha una
-media per classe e una varianza sola, comune alle due classi. Con questa scelta
-la posteriore, cioè la probabilità della classe dato l'esempio, è una sigmoide
-di una funzione affine (una somma pesata delle caratteristiche più una
-costante), e i due modelli arrivano così alla stessa formula per decidere;
-differiscono solo su come ne ricavano i numeri dai dati.
+Ng e Jordan scelgono la coppia più adatta al confronto: naive Bayes gaussiano
+contro regressione logistica. Nel loro naive Bayes ogni
+caratteristica ha una media per classe e una sola varianza, comune alle due
+classi. Con questa scelta la posteriore, cioè la probabilità della classe dato
+l'esempio, è una sigmoide di una funzione affine (una somma pesata delle
+caratteristiche più una costante). I due modelli arrivano così alla stessa
+formula di decisione, e differiscono soltanto nel modo in cui ne ricavano i
+numeri dai dati.
 
-`GaussianNB` di scikit-learn, invece, stima una varianza per classe, e il suo
-confine è una quadrica; per rifare il confronto di Ng e Jordan la
-varianza va messa in comune.
+`GaussianNB` di scikit-learn, invece, stima una varianza per ciascuna classe,
+e il suo confine è una quadrica: per rifare il confronto di Ng e Jordan, la
+varianza va messa in comune fra le classi.
 
-Rifacciamo quel confronto con una colonna in più, la logistica come la si usa
-oggi, per vedere quanto ne resta.
+Rifacciamo il confronto aggiungendo una colonna, la logistica nella forma in
+cui si usa oggi, per vedere quanto resta del risultato.
 
 ```python
 import numpy as np
@@ -939,40 +989,43 @@ massimo teorico: 0.866
 ```
 
 La logistica senza regolarizzazione, quella del confronto originale, mostra il
-fenomeno nella forma più netta. A $m = 80$ il naive Bayes sta a $0{,}811$ e lei
-a $0{,}722$, quasi nove punti sotto; a $m = 200$ sono ancora quasi cinque; da
-$m = 600$ in poi si avvicinano fino quasi a toccarsi.
+fenomeno nella forma più netta. A $m = 80$ il naive Bayes raggiunge $0{,}811$
+e la logistica $0{,}722$, quasi nove punti sotto; a $m = 200$ la distanza è
+ancora di quasi cinque punti; da $m = 600$ in poi i due valori si avvicinano
+fino quasi a coincidere.
 
-Con quaranta caratteristiche e ottanta esempi, infatti, la logistica ha due
-esempi per parametro, e con così poco non impara. Il naive Bayes ne stima anche
-di più (centoventi: una media per classe e per colonna, e una varianza per
-colonna), ma li stima uno alla volta, ciascuno con tutti i dati della sua
-classe, e se la cava.
+Con quaranta caratteristiche e ottanta esempi, la logistica dispone di due
+esempi per parametro, e con così pochi dati impara male. Il naive Bayes stima
+addirittura più parametri (centoventi: una media per classe e per colonna, e
+una varianza per colonna), ma li stima uno alla volta, ciascuno con tutti i
+dati della sua classe, e impara comunque meglio.
 
-La logistica come la si usa oggi, con il `penalty="l2"` che scikit-learn
-applica per default, accorcia il divario senza chiuderlo. A $m = 80$ il naive
-Bayes resta quattro punti sopra ($0{,}811$ contro $0{,}771$), a $m = 200$ due e
-mezzo, a $m = 600$ uno, e a $m = 2000$ ancora tre millesimi. In definitiva, il
-fenomeno del 2001 sopravvive ai default di oggi: la regolarizzazione ne cambia
-la misura, ma il verso resta quello.
+La logistica nella forma in cui si usa oggi, con il `penalty="l2"` che
+scikit-learn applica per default, riduce il divario senza annullarlo. A
+$m = 80$ il naive Bayes resta quattro punti sopra ($0{,}811$ contro
+$0{,}771$), a $m = 200$ due punti e mezzo, a $m = 600$ uno, e a $m = 2000$
+ancora tre millesimi. In definitiva, il fenomeno osservato nel 2001 resiste ai
+default di oggi: la regolarizzazione ne cambia l'entità, ma non il verso.
 
-I dati del confronto sono stati fabbricati a feature indipendenti, cioè nel
-mondo in cui l'ipotesi del naive Bayes è vera. Questo rende visibile il primo
-tempo della gara, la partenza rapida del generativo, ma rende invisibile il
+I dati del confronto sono stati costruiti con feature indipendenti, cioè in
+condizioni in cui l'ipotesi del naive Bayes è vera. Questa scelta mostra il
+primo tempo della gara, la partenza rapida del generativo, ma nasconde il
 secondo: se il modello del naive Bayes è quello giusto, i due metodi hanno lo
 stesso tetto, e quel tetto è il massimo teorico del problema ($0{,}866$ di
 accuratezza).
 
-Infatti la riga di $m = 2000$ li dà a $0{,}862$ e $0{,}859$, tutti e due a
-pochi millesimi da quel tetto: il generativo ci arriva prima, il discriminativo
-lo insegue, e il suo asintoto più alto si vede solo quando l'ipotesi naive è
-falsa. Con feature correlate l'asintoto del naive Bayes scende sotto
-il massimo teorico, e con abbastanza esempi la logistica lo supera: al
-vantaggio di stimare poco si somma il costo di un'ipotesi falsa.
+Nella riga di $m = 2000$, infatti, i due metodi stanno a $0{,}862$ e
+$0{,}859$, entrambi a pochi millesimi da quel tetto: il generativo ci arriva
+prima, il discriminativo lo raggiunge più lentamente. Il vantaggio
+dell'asintoto del discriminativo si vede soltanto quando l'ipotesi naive è
+falsa: con feature correlate l'asintoto del naive Bayes scende sotto il
+massimo teorico, e con abbastanza esempi la logistica lo supera. Al vantaggio
+della partenza rapida si aggiunge allora, per il naive Bayes, lo svantaggio
+di un'ipotesi falsa.
 
-Le stesse due classi con le colonne vicine correlate, $\operatorname{corr}(x_i,
-x_j) = 0{,}3^{\lvert i-j\rvert}$, mettono l'ipotesi naive dalla parte del torto,
-e fanno vedere il secondo tempo della gara:
+Per vedere questo secondo tempo della gara si prendono le stesse due classi,
+ma con le colonne vicine correlate,
+$\operatorname{corr}(x_i, x_j) = 0{,}3^{\lvert i-j\rvert}$.
 
 ```python
 RHO = 0.3                                    # colonne vicine correlate
@@ -1012,11 +1065,11 @@ tetto del naive Bayes: 0.841
 ```
 
 Il naive Bayes resta avanti finché gli esempi sono pochi ($0{,}819$ contro
-$0{,}790$ a $m = 200$), poi si ferma sotto il suo tetto, $0{,}841$, perché con
-le colonne correlate conta più volte la stessa prova, e la sua frontiera resta
-storta anche con infiniti dati. La logistica lo supera fra $200$ e
-$600$ esempi,
-e a $m = 2000$ arriva a $0{,}858$, vicino al massimo teorico $0{,}863$.
+$0{,}790$ a $m = 200$), poi si ferma sotto il suo tetto, $0{,}841$: con le
+colonne correlate conta più volte la stessa evidenza, e il suo confine resta
+orientato male anche con infiniti dati. La logistica lo supera fra $200$ e
+$600$ esempi, e a $m = 2000$ arriva a $0{,}858$, vicino al massimo teorico di
+$0{,}863$.
 
 ## In pratica
 
@@ -1055,74 +1108,82 @@ e sullo stesso punto lontano si dichiara sicuro al 99.99%
 
 Il punto $(14, -11)$ non ha niente a che vedere con questi dati, e la densità
 lo dice senza esitazioni. Si noti che i due numeri stampati sono logaritmi, e
-la differenza fra loro è di settecentonove; il rapporto fra le due densità,
-quindi, è $10^{308}$, un $1$ seguito da trecentotto zeri, e non «settecento
-volte meno probabile». Quel punto, per il modello, semplicemente non capita.
+differiscono di settecentonove: il rapporto fra le due densità è quindi
+$10^{308}$, cioè un $1$ seguito da trecentotto zeri, e non «settecento volte
+meno probabile».
 
-La classificazione dello stesso punto, invece, esce al $99{,}99\%$ di
-sicurezza, perché una volta scelto da che parte della retta si trova non c'è
-altro da dire. I due numeri vengono dallo stesso modello, addestrato una volta
-sola, e sono la ragione per cui conviene avere in casa un generativo. [La
-sicurezza di un classificatore, infatti, è sempre relativa alle classi che
-conosce]{.pt-matita}, e di per sé non distingue «è certamente una gazza» da
-«non ho idea di cosa sia, ma se devo scegliere dico gazza». La densità, invece,
-fa questa distinzione.
+La classificazione dello stesso punto, invece, ha una sicurezza del
+$99{,}99\%$, perché, una volta stabilito da quale parte della retta si trova il
+punto, il classificatore non ha altro da dire. I due numeri vengono dallo
+stesso modello, addestrato una sola volta, e mostrano perché conviene disporre
+di un modello generativo. [La sicurezza di un classificatore, infatti, è
+sempre relativa alle classi che conosce]{.pt-matita}, e da sola non distingue
+«è certamente una gazza» da «non ho idea di cosa sia, ma se devo scegliere dico
+gazza». La densità, invece, permette questa distinzione.
 
-Quando conviene prenderli in considerazione, in concreto:
+In concreto, conviene prendere in considerazione i modelli generativi nei casi
+seguenti:
 
 - come riferimento di partenza: la LDA non ha iperparametri da tarare, si
-  addestra in fretta, e dà un numero contro cui misurare tutto il resto. Se il
-  modello elaborato non la batte, o il confine vero è quasi lineare e la LDA
-  era già la risposta, o al modello elaborato mancano dati, caratteristiche o
-  messa a punto. In tutti e due i casi la complessità in più non ha ripagato il
-  suo costo;
-- con pochi esempi e molte colonne, che è la situazione tipica dei dati
-  clinici e sperimentali: è il caso $m = 80$ del confronto con la logistica;
-- quando serve una densità per accorgersi degli esempi che non somigliano a
-  niente di visto, lo stesso uso che ne farà la mistura gaussiana della
-  {doc}`sezione su riduzione e clustering <riduzione-clustering>` per
-  segnalare i punti improbabili;
-- per ridurre i dati a poche dimensioni senza perdere le classi: la LDA li
-  proietta su al più $K-1$ direzioni, con $K$ il numero delle classi, scelte
-  apposta perché su quelle le classi si distinguano. È la cugina supervisionata
-  dell'analisi delle componenti principali:
-  quella cerca le direzioni in cui i dati variano di più, la LDA quelle in cui
-  le classi si distinguono di più, e le due possono benissimo non coincidere.
+  addestra in fretta e fornisce un risultato con cui confrontare tutti gli
+  altri modelli. Se un modello più elaborato non la supera, le ragioni
+  possibili sono due: o il confine vero è quasi lineare, e la LDA era già la
+  risposta, oppure al modello elaborato mancano dati, caratteristiche o messa a
+  punto. In entrambi i casi la complessità aggiunta non ha portato alcun
+  vantaggio;
+- quando gli esempi sono pochi e le colonne molte, come accade tipicamente con
+  i dati clinici e sperimentali: è il caso $m = 80$ del confronto con la
+  logistica;
+- quando serve una densità per riconoscere gli esempi che non somigliano a
+  nulla di già visto: è lo stesso uso che ne farà la mistura gaussiana della
+  {doc}`sezione su riduzione e clustering <riduzione-clustering>` per segnalare
+  i punti improbabili;
+- per ridurre i dati a poche dimensioni senza perdere la distinzione fra le
+  classi: la LDA li proietta su al più $K-1$ direzioni ($K$ è il numero
+  delle classi), scelte in modo che lungo di esse le classi si distinguano. È
+  l'analogo supervisionato dell'analisi delle componenti principali:
+  quest'ultima cerca le direzioni in cui i dati variano di più, la LDA quelle
+  in cui le classi si distinguono di più, e le due possono benissimo non
+  coincidere.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Ci sono due modi di classificare. Imparare dove passa il confine (i
-  discriminativi: la logistica, gli alberi, le SVM) e imparare com'è fatta ogni
-  classe, per poi ricavarne il confine. Il secondo è quello dell'ornitologo, e
-  si chiama generativo.
+- Ci sono due modi di classificare: imparare dove passa il confine (i
+  discriminativi: la logistica, gli alberi, le SVM), oppure imparare com'è
+  fatta ogni classe e ricavarne poi il confine. Il secondo modo è quello
+  dell'ornitologo, e si chiama generativo.
 - Chi sa com'è fatta ogni classe sa anche dire dove i casi sono fitti e dove
-  sono radi, la stima di densità, e quindi riconoscere ciò che non somiglia a
-  nessuna: un gettone fra le monete. Chi ha imparato solo il confine no. Con
-  migliaia di misure, come i puntini di una foto, quella stima può ingannare.
-- LDA: una sola forma condivisa dalle due classi, e il confine viene una
-  retta. QDA: una forma per classe, e il confine si incurva. La ricetta di
-  Fisher, un numero solo mescolando le misure, dà l'inclinazione della retta;
-  dove tagliare dipende anche da quanto è comune ciascuna classe.
-- Non conviene sempre la più flessibile: con classi che hanno la stessa forma i
-  tre metodi stanno a pochi millesimi ($0{,}728$, $0{,}726$, $0{,}728$, e
-  ballano di $\pm 0{,}003$), e la più flessibile è un filo sotto; con forme
-  diverse la QDA sta quattro punti sopra.
-- Il naive Bayes dichiara che dentro una classe le caratteristiche non si
-  parlano fra loro. È quasi sempre falso, e funziona lo stesso, perché per
-  scegliere la classe basta l’ordine, non il valore esatto. Le sue
-  probabilità però non vanno usate come probabilità: sono troppo sicure di sé.
-- Il generativo dà il meglio con pochi dati: a ottanta esempi e quaranta colonne
-  il naive Bayes sta quasi nove punti sopra la logistica non regolarizzata, e
-  quattro sopra quella con i freni di oggi. A seicento esempi il vantaggio è
-  quasi finito; e se le caratteristiche sono legate fra loro, con abbastanza
-  esempi la logistica passa davanti.
+  sono radi (la stima di densità), e quindi sa riconoscere ciò che non somiglia
+  a nessuna classe, come un gettone fra le monete. Chi ha imparato solo il
+  confine non lo sa fare. Con migliaia di misure, come i puntini di una foto,
+  la stima di densità può ingannare.
+- LDA: le due classi condividono una sola forma, e il confine è una retta.
+  QDA: ogni classe ha la sua forma, e il confine si incurva. La formula di
+  Fisher, che combina le misure in un solo numero, dà l'inclinazione della
+  retta; il punto in cui tagliare dipende anche da quanto è comune ciascuna
+  classe.
+- Il metodo più flessibile non è sempre il migliore: con classi che hanno la
+  stessa forma i tre metodi stanno a pochi millesimi l'uno dall'altro
+  ($0{,}728$, $0{,}726$, $0{,}728$, con oscillazioni di $\pm 0{,}003$), e il
+  più flessibile resta di poco sotto; con forme diverse la QDA sta quattro
+  punti sopra.
+- Il naive Bayes assume che dentro una classe le caratteristiche siano
+  indipendenti l'una dall'altra. È quasi sempre falso, eppure il metodo
+  funziona, perché per scegliere la classe basta l’ordine, non il valore
+  esatto. Le sue probabilità, però, non vanno usate come probabilità: sono
+  troppo sicure.
+- Il generativo rende al meglio con pochi dati: con ottanta esempi e quaranta
+  colonne il naive Bayes sta quasi nove punti sopra la logistica non
+  regolarizzata, e quattro sopra quella regolarizzata come si usa oggi. Con
+  seicento esempi il vantaggio è quasi esaurito; e se le caratteristiche sono
+  legate fra loro, con abbastanza esempi la logistica passa davanti.
 - Con tre tagli allineati, dare a ogni moneta voti di uno e zero e indovinarli
-  con una ricetta dritta fa perdere il taglio di mezzo; scegliere i voti al
-  meglio ritrova la ricetta di Fisher. Da lì la FDA piega il confine come
-  serve, e la PDA tiene lisce le ricette quando le misure sono centinaia e in
-  fila.
+  con una semplice somma di peso e diametro fa perdere il taglio di mezzo;
+  scegliere i voti al meglio ritrova la formula di Fisher. Da qui la FDA piega
+  il confine dove serve, e la PDA mantiene lisce le formule quando le misure
+  sono centinaia e disposte in fila.
 ```
 
 `````
@@ -1166,14 +1227,13 @@ Quando conviene prenderli in considerazione, in concreto:
   80$. Con colonne correlate ($0{,}3^{\lvert i-j\rvert}$) il naive Bayes si
   ferma al suo tetto, $0{,}841$, e la logistica lo supera fra $200$ e $600$
   esempi ($0{,}858$ a $m = 2000$, contro un massimo di $0{,}863$).
-- Il quoziente di Fisher dà la direzione
-  $\mathbf{S}_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_0)$, non la soglia,
-  che dipende dalle priori. La LDA è anche una riduzione di dimensionalità
-  supervisionata su al più $\min(K-1, d)$ direzioni, senza perdita per la
-  regola LDA; coincide con la mistura gaussiana della {doc}`sezione sul clustering
-<riduzione-clustering>`
-  con le variabili latenti osservate: resta il solo passo M, eseguito una
-  volta.
+- Il quoziente di Fisher fornisce la direzione
+  $\mathbf{S}_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_0)$ ma non la
+  soglia, che dipende dalle priori. La LDA è anche una riduzione di
+  dimensionalità supervisionata su al più $\min(K-1, d)$ direzioni, senza
+  perdita per la regola LDA. Coincide inoltre con la mistura gaussiana della
+  {doc}`sezione sul clustering <riduzione-clustering>` con le variabili
+  latenti osservate: resta il solo passo M, eseguito una volta.
 - Con $K \ge 3$ la regressione sulle indicatrici maschera le classi centrali;
   l’optimal scoring {cite}`hastie1994flexible` sceglie i punteggi delle classi
   e ritrova la LDA con una regressione multipla e un autoproblema di dimensione
@@ -1185,13 +1245,11 @@ Quando conviene prenderli in considerazione, in concreto:
 
 `````
 
-La rassegna dei classificatori classici si chiude tornando al punto di
-partenza per un'altra strada: la regressione logistica con cui tutto era
-cominciato e la LDA di Fisher tracciano lo stesso tipo di confine, ma non sono
-lo stesso metodo, perché una guarda il confine e l'altra guarda le classi.
+La rassegna dei classificatori classici torna così al punto da cui era
+partita, la regressione logistica, ma per un'altra strada: la logistica e la
+LDA di Fisher tracciano lo stesso tipo di confine senza essere lo stesso
+metodo, perché la prima guarda il confine e la seconda guarda le classi.
 
-La {doc}`sezione su
-riduzione e clustering <riduzione-clustering>` toglie le etichette: chiede ai
-dati quante dimensioni servano a descriverli e quali gruppi contengano,
-e ritrova le gaussiane della LDA nella mistura gaussiana, dove l'appartenenza
-di ogni punto va indovinata invece che letta sull'etichetta.
+La {doc}`sezione su riduzione e clustering <riduzione-clustering>` fa a meno
+delle etichette, e ritrova le gaussiane della LDA nella mistura gaussiana,
+dove l'appartenenza di ogni punto va stimata invece che letta sull'etichetta.

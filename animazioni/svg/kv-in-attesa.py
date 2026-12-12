@@ -594,11 +594,11 @@ def testo_alternativo(k: dict) -> str:
         f"ne va all'inizio della pausa e la richiesta alla porta entra nel "
         f"posto liberato; al ritorno dello strumento la richiesta aspetta "
         f"che quel posto si liberi, poi il ricalcolo ferma tutte le richieste "
-        f"del mazzo, tratteggiate per la sua durata: "
+        f"del batch, tratteggiate per la sua durata: "
         f"{virgola(k['scarta'])} GB·s. Nella terza la cache scende nella "
         f"striscia dell'host, la richiesta alla porta entra allo stesso modo, "
         f"e la cache risale quando il posto si libera; ogni viaggio ferma il "
-        f"mazzo: {virgola(k['sposta'])} GB·s. Le durate del ricalcolo e dei "
+        f"batch: {virgola(k['sposta'])} GB·s. Le durate del ricalcolo e dei "
         f"viaggi sono allargate per renderle visibili.")
 
 

@@ -6,95 +6,104 @@ descrizione: "Come si collegano più agenti: rete centralizzata, decentralizzata
 ---
 # Chi parla con chi: le topologie del coordinamento
 
-Una rete **centralizzata**, con un nodo al centro e tutti gli altri appesi a
-lui, come i raggi di una ruota. Una rete **decentralizzata**, fatta di tanti
-piccoli centri di quel tipo collegati fra loro. Una rete **distribuita**, una
-maglia senza centri in cui ogni nodo ha molte strade per raggiungere ogni
-altro, come gli incroci di una città. Tre disegni, e nessuna formula: sono la
-prima figura del primo di undici memorandum che Paul Baran, ingegnere della
-RAND Corporation, pubblica nell'agosto del 1964 su come costruire una rete di
-comunicazione che continui a funzionare dopo che una parte dei suoi nodi è
-stata distrutta.
+Il primo disegno mostra una rete **centralizzata**: un nodo al centro e tutti
+gli altri collegati soltanto a lui, come i raggi di una ruota. Il secondo
+mostra una rete **decentralizzata**, formata da tanti piccoli centri di quel
+tipo collegati fra loro. Il terzo mostra una rete **distribuita**, cioè una
+maglia senza centri, in cui ogni nodo può raggiungere ogni altro per molte
+strade diverse, come gli incroci di una città. I tre disegni, senza alcuna
+formula, formano la prima figura del primo di undici memorandum che Paul Baran,
+ingegnere della RAND Corporation, pubblica nell'agosto del 1964. L'argomento
+dei memorandum è come costruire una rete di comunicazione che continui a
+funzionare anche dopo che una parte dei suoi nodi è stata distrutta.
 
-Stessi apparati, tre destini diversi. La domanda che Baran mette davanti al
-lettore è che forma debbano avere, più che quanti ne servano.
+Con gli stessi apparati si possono costruire tutte e tre le reti, eppure,
+quando una parte dei nodi viene distrutta, le tre reti reagiscono in modo molto
+diverso. La domanda che Baran pone al lettore riguarda quindi la forma da dare
+alla rete, più che il numero di apparati che servono.
 
-La stessa domanda vale per una squadra di agenti. La {doc}`sezione sul costo
-del coordinamento <costo-del-coordinamento>` finiva su una differenza che qui
-diventa il tema. Con una trascrizione condivisa, in cui ognuno legge tutti gli
-interventi degli altri, i token letti crescono come il quadrato dei turni; con
-contesti separati, in cui ognuno legge soltanto i messaggi che lo riguardano,
-crescono come il numero di agenti, e il divario fra i due si allarga man mano
-che la squadra cresce. Dunque fra i due casi non cambia il modello e non cambia
-il numero dei partecipanti; [cambia chi legge i messaggi di chi, cioè la
-topologia]{.pt-matita}.
+La stessa domanda si pone per una squadra di agenti. La {doc}`sezione sul costo
+del coordinamento <costo-del-coordinamento>` si chiudeva su una differenza fra
+due modi di farli comunicare. Con una trascrizione condivisa, in cui ogni
+agente legge tutti gli interventi degli altri, il numero di token letti cresce
+con il quadrato dei turni; con contesti separati, in cui ogni agente legge
+soltanto i messaggi che lo riguardano, cresce con il numero di agenti. Il
+divario si allarga quanto più la squadra è numerosa, eppure fra i due casi
+non cambiano né il modello né il numero dei partecipanti: [cambia
+chi legge i messaggi di chi, cioè la topologia]{.pt-matita}.
 
-Una precisazione sulla parola, perché qui ha due sensi molto vicini. Nella
-{doc}`pagina d'apertura del capitolo <overview>` «topologica» descriveva la
-regola degli storni, quella che conta i vicini invece di misurarli in metri.
-Qui «topologia» ha un senso più vicino all'uso comune: la forma dello schema,
-cioè chi è collegato a chi. I due sensi hanno la stessa radice, perché in
-entrambi i casi si guarda la struttura dei collegamenti e non le distanze; non
-vanno però sovrapposti: gli storni non c'entrano con le cinque forme che
-seguono.
+La parola «topologia», però, ha due sensi affini. Nella {doc}`pagina
+d'apertura del capitolo <overview>` l'aggettivo «topologica» descriveva la
+regola degli storni, quella che conta i vicini invece di misurarne la distanza
+in metri. Qui «topologia» ha un senso più comune, cioè la forma dello schema:
+chi è collegato a chi. I due sensi hanno la stessa radice, perché
+in entrambi si guarda la struttura dei collegamenti e non le distanze, ma vanno
+tenuti distinti: la regola degli storni non ha niente a che fare con le cinque
+forme che seguono.
 
 ## Il sistema è un grafo
 
-La rappresentazione giusta è la più spoglia possibile: un grafo, i cui nodi
-sono gli agenti e i cui archi sono i canali di comunicazione. Un arco non
-significa «questi due *possono* scriversi»: dentro un programma tutti possono
-scrivere a tutti, basta una riga di codice. Significa «in questo progetto
-questi due *si scrivono*, e gli altri no». [La topologia è un vincolo che il
-progettista impone, e il suo valore sta in ciò che vieta]{.pt-matita}.
+Per rappresentare il sistema basta lo strumento più semplice, il grafo: i
+nodi sono gli agenti e gli archi sono i canali di comunicazione. Un arco non
+indica che due agenti *possono* scriversi, perché dentro un programma ogni
+agente può scrivere a qualunque altro, e basta una riga di codice. Indica che,
+in quel progetto, quei due agenti *si scrivono*, e gli altri no. [La topologia
+è dunque un vincolo che il progettista impone, e il suo valore sta in ciò che
+vieta]{.pt-matita}.
 
-Su un grafo si misurano tre grandezze, le stesse che governano il progetto di
-una rete di calcolatori: quanta strada fa l'informazione per arrivare dove
-serve, quanto pesa sul nodo più carico, e cosa resta in piedi se quel nodo
-smette di funzionare. Ogni topologia è un compromesso fra le tre.
+Su un grafo si misurano tre grandezze, le stesse che guidano il progetto di una
+rete di calcolatori. La prima è la strada che l'informazione deve percorrere
+per arrivare dove serve; la seconda è il carico che grava sul nodo più
+sollecitato; la terza è ciò che resta in funzione se quel nodo si ferma.
+Quando i collegamenti sono pochi, ogni topologia è un compromesso fra queste
+tre grandezze.
 
 `````{tab} Elementare
 
-Venti persone devono mettere in piedi una festa. Fatti tre domande sul modo in
-cui si sono organizzate.
+Venti persone devono organizzare una festa. Per capire se si sono organizzate
+bene, puoi farti tre domande.
 
-La prima: per quante mani passa una notizia prima di arrivare a tutti? Se c'è
-un organizzatore che chiama uno per uno, due passaggi bastano sempre. Se invece
-ognuno telefona solo al successivo, come in una catena di sant'Antonio, per
-andare dal primo all'ultimo servono diciannove telefonate una dopo l'altra, e
-chi sta in fondo la sera prima non sa ancora niente.
+La prima domanda è: quante persone deve attraversare una notizia prima di
+arrivare a tutti? Se c'è un organizzatore che chiama gli altri uno per uno,
+bastano sempre due passaggi, da chi ha la notizia all'organizzatore e
+dall'organizzatore a ciascuno degli altri. Se invece ognuno telefona soltanto
+al successivo, come in una catena di sant'Antonio, per andare dal primo
+all'ultimo servono diciannove telefonate, una dopo l'altra, e la sera prima
+della festa chi sta in fondo non sa ancora niente.
 
-La seconda: quanto lavoro fa il più carico? Nel primo caso l'organizzatore
-di telefonate ne fa diciannove, gli altri una a testa. Nel secondo nessuno ne
-fa più di due. Il primo modo è velocissimo, ma tutta la fatica sta su una
-persona sola.
+La seconda domanda è: quanto lavora chi lavora di più? Nel primo caso
+l'organizzatore fa diciannove telefonate, e gli altri una a testa. Nel secondo
+caso nessuno ne fa più di due. Il primo modo è velocissimo, ma tutta la fatica
+ricade su una persona sola.
 
-La terza, la più sgradevole: cosa succede se quella persona prende l'influenza?
-Nel primo caso non si sa più niente: diciannove persone che non si parlano fra
-loro restano al buio. Nel secondo la catena si spezza in due tronconi, e metà
-del gruppo, quella a monte, la notizia ce l'ha comunque.
+La terza domanda è la più sgradevole: che cosa succede se la persona più carica
+prende l'influenza? Nel primo caso non passa più nessuna notizia, e diciannove
+persone che non si parlano fra loro restano all'oscuro di tutto. Nel secondo
+caso la catena si spezza in due tronconi, ma metà del gruppo, quella che nella
+catena viene prima del malato, la notizia l'ha ricevuta comunque.
 
-Nessuna delle due organizzazioni è migliore in assoluto: ognuna ottiene una di
-quelle tre cose rinunciando alle altre due, e a decidere come andrà la serata è
-questo, non il numero di invitati.
+Nessuna delle due organizzazioni è migliore in assoluto, perché ciascuna ottiene
+una delle tre cose rinunciando alle altre due. A decidere come andrà la serata
+è questa scelta, e non il numero degli invitati.
 
-Attenzione però a dove finisce quella regola, perché ci servirà per la rete a
-maglia. Vale per queste due organizzazioni e per tutte quelle in cui, fra due
-persone qualsiasi, esiste una strada sola, cioè un solo giro di telefonate che
-porta da me a te.
+Questo compromesso, però, non vale sempre: è obbligato soltanto in queste due
+organizzazioni e in tutte quelle in cui fra due persone qualsiasi esiste una
+strada sola, cioè un solo giro di telefonate che porta dall'una all'altra.
 
-Se si accetta di dare a ciascuno una o due telefonate in più, in
-modo che le strade fra due persone diventino parecchie, il baratto smette di
-essere obbligato e si possono avere tutte e tre le cose insieme. Lo mostreranno
-i numeri, quando una rete a maglia batterà l'organigramma su tutte e tre le
-domande, e per questo Baran ha disegnato tre reti e non due.
+Se si accetta di dare a ciascuno una o due telefonate in più, così che fra due
+persone le strade diventino parecchie, il compromesso non è più obbligato, e si
+possono avere tutte e tre le cose insieme. Più avanti lo mostreranno i numeri:
+una rete a maglia risulterà migliore di un organigramma su tutte e tre le
+domande. È per questo che Baran ha disegnato tre reti, e non due.
 
 `````
 
 `````{tab} Superiore
 
-Sia $G = (V, E)$ il grafo di comunicazione e $A \subseteq V$ l'insieme dei suoi
-$N$ agenti ($A = V$ tranne nella lavagna, il cui centro non è un agente), e sia
-$d(u,v)$ la lunghezza del cammino minimo fra due nodi. Le tre grandezze sono:
+Sia $G = (V, E)$ il grafo di comunicazione, sia $A \subseteq V$ l'insieme dei
+suoi $N$ agenti ($A = V$ in tutte le topologie tranne la lavagna, il cui centro
+non è un agente) e sia $d(u,v)$ la lunghezza del cammino minimo fra due nodi.
+Definiamo le tre grandezze come segue:
 
 $$
 \mathrm{diam}(G) = \max_{u,v \in V} d(u,v),
@@ -105,24 +114,25 @@ $$
 {\binom{N}{2}},
 $$
 
-dove $\mathrm{diam}(G)$ è il diametro (il più lungo dei cammini minimi, cioè il
-caso peggiore di quanti passaggi servono), $\Delta(G)$ è il grado massimo
-(quanti canali fanno capo al nodo più connesso) e $\ell(v)$ è il carico del
-nodo, cioè la frazione di coppie di agenti $\{s,t\}$ per cui almeno un cammino
-minimo $\mathrm{sp}(s,t)$ attraversa $v$ senza averlo come estremo. È una
-versione semplificata della centralità di intermediazione (la *betweenness*) su
-due punti: conta le coppie invece di pesarle con la frazione dei loro cammini
-minimi che passa per $v$, e le normalizza sul totale $\binom{N}{2}$ delle
-coppie di agenti anziché sulle sole coppie che escludono $v$.
+dove $\mathrm{diam}(G)$ è il diametro, cioè il più lungo dei cammini minimi,
+che misura quanti passaggi servono nel caso peggiore; $\Delta(G)$ è il grado
+massimo, cioè il numero di canali che fanno capo al nodo più connesso;
+$\ell(v)$ è il carico del nodo, cioè la frazione di coppie di agenti $\{s,t\}$
+per le quali almeno un cammino minimo $\mathrm{sp}(s,t)$ attraversa $v$ senza
+averlo come estremo. Il carico è una versione semplificata della centralità di
+intermediazione (la *betweenness*), da cui differisce in due punti: conta le
+coppie invece di pesarle con la frazione dei loro cammini minimi che passa per
+$v$, e le normalizza sul totale $\binom{N}{2}$ delle coppie di agenti, anziché
+sulle sole coppie che escludono $v$.
 
-La fragilità si legge da $\kappa(G)$, la connettività per vertici, ossia
-quanti nodi bisogna rimuovere perché il grafo si spezzi. Si noti che negli
-alberi e nelle stelle $\kappa(G) = 1$, e ogni nodo interno è un punto di
-articolazione. Per distinguere fra loro grafi che hanno
-tutti $\kappa(G) = 1$ serve una misura graduata, quella che stampa il programma
-sulle cinque forme: detto $v^{*} = \arg\max_v \ell(v)$ il nodo più carico, la
-**connettività residua** è la frazione di
-coppie di agenti ancora collegate dopo averlo tolto,
+La fragilità del grafo si misura con $\kappa(G)$, la connettività per vertici,
+cioè il numero di nodi che bisogna rimuovere perché il grafo si spezzi. Negli
+alberi e nelle stelle si ha $\kappa(G) = 1$, e ogni nodo interno è un punto di
+articolazione. Per distinguere fra loro grafi che hanno tutti $\kappa(G) = 1$
+serve quindi una misura graduata, che più avanti calcoleremo in codice sulle
+cinque forme. Detto $v^{*} = \arg\max_v \ell(v)$ il nodo più carico, la
+**connettività residua** è la frazione di coppie di agenti ancora collegate
+dopo la sua rimozione:
 
 $$
 \mathrm{res}(G) \;=\;
@@ -131,48 +141,51 @@ s \text{ e } t \text{ collegati in } G - v^{*}\}\bigr|}
 {\binom{|A \setminus \{v^{*}\}|}{2}},
 $$
 
-dove $G - v^{*}$ è il grafo senza quel nodo e i suoi archi. Il programma stampa
-anche il carico del nodo più carico, $\ell(v^{*}) = \max_v \ell(v)$. Dove
-$\kappa$ dice soltanto se il grafo si spezza, $\mathrm{res}$ dice di quanto.
+dove $G - v^{*}$ è il grafo privato di quel nodo e dei suoi archi. Il
+programma stamperà anche il carico del nodo più sollecitato,
+$\ell(v^{*}) = \max_v \ell(v)$.
+Mentre $\kappa$ dice soltanto se il grafo si spezza, $\mathrm{res}$ dice in
+quale misura.
 
-Sugli alberi le tre grandezze non sono indipendenti, e questo rende
-interessante il progetto. Infatti, con $N-1$ archi in tutto non c'è margine:
-abbassare il diametro obbliga a concentrare gli archi da qualche parte, il che
-alza $\Delta$ e $\ell$. Lo dice una disuguaglianza. Un albero di diametro $2k$
-ha un centro da cui ogni nodo dista al più $k$, e se il grado massimo è
-$\Delta$ i nodi a distanza $i \ge 1$ dal centro sono al più
-$\Delta(\Delta-1)^{i-1}$, quindi
+Sugli alberi le tre grandezze non sono indipendenti, ed è questo a rendere il
+progetto non banale. Un albero ha in tutto $N-1$ archi, e con così pochi archi
+non c'è margine: per abbassare il diametro occorre concentrare gli archi su
+qualche nodo, e questo alza $\Delta$ e $\ell$. Il legame si esprime con una
+disuguaglianza. Un albero di diametro $2k$ ha un centro da cui ogni nodo dista
+al più $k$; se il grado massimo è $\Delta$, i nodi a distanza $i \ge 1$ dal
+centro sono al più $\Delta(\Delta-1)^{i-1}$, e quindi
 
 $$
 N \;\le\; 1 + \Delta \sum_{i=0}^{k-1} (\Delta-1)^{i},
 $$
 
-che è il limite di Moore per gli alberi: a $N$ fissato, abbassare il diametro
-obbliga ad alzare $\Delta$ (per la stella, $k = 1$, dà $\Delta \ge N-1$).
+che è il limite di Moore per gli alberi: a $N$ fissato, un diametro più basso
+obbliga ad alzare $\Delta$. Per la stella, che ha $k = 1$, la disuguaglianza
+dà $\Delta \ge N-1$.
 
-Nelle topologie ad albero il cammino fra due nodi è unico, quindi $\ell(v)$ è
-esattamente la frazione di coppie che la rimozione di $v$ separa. In una rete
-di calcolatori $\ell(v)$ alto significa un instradatore congestionato; in una
-squadra di agenti significa una finestra di contesto che deve contenere tutto
-ciò che transita, e questo è un limite più duro, perché la qualità della
-lettura degrada prima della lunghezza dichiarata (lo misura RULER, nella
-{doc}`sezione sul contesto
-</IngegneriaLLM/context-engineering>`: nel 2024, di diciassette modelli che
-dichiaravano almeno 32.000 token, solo la metà manteneva prestazioni
-soddisfacenti a quella lunghezza {cite}`hsieh2024ruler`), e perché il testo che
-sta in mezzo viene letto peggio (l'effetto *lost in the middle*
-{cite}`liu2024lost`).
+Nelle topologie ad albero il cammino fra due nodi è unico, per cui $\ell(v)$
+coincide con la frazione di coppie che la rimozione di $v$ separa. In una rete
+di calcolatori un valore alto di $\ell(v)$ indica un instradatore congestionato;
+in una squadra di agenti indica una finestra di contesto che deve contenere
+tutto ciò che transita per quel nodo. Per un agente il limite è più severo che
+per un instradatore, e per due ragioni. La prima è che la qualità della lettura
+degrada già prima della lunghezza dichiarata, come misura RULER nella
+{doc}`sezione sul contesto </IngegneriaLLM/context-engineering>`: nel 2024, di
+diciassette modelli che dichiaravano almeno 32.000 token, solo la metà
+manteneva prestazioni soddisfacenti a quella lunghezza {cite}`hsieh2024ruler`.
+La seconda è che il testo che sta nel mezzo del contesto viene letto peggio,
+un effetto noto come *lost in the middle* {cite}`liu2024lost`.
 
-Il vincolo non è una legge dei grafi: vale per gli alberi, la famiglia con meno
-archi che tenga il grafo connesso. Non discende dalle definizioni di
-$\mathrm{diam}$, $\Delta$ e $\ell$, discende da $|E| = N-1$. Concedendo qualche
-arco in più il baratto si scioglie, come mostra l'esempio dell'ipercubo
-$Q_4$.
+Il vincolo vale per gli alberi, cioè per la famiglia di grafi connessi con il
+minor numero di archi, e non per i grafi in generale: discende da $|E| = N-1$,
+e non dalle definizioni di $\mathrm{diam}$, $\Delta$ e $\ell$. Concedendo
+qualche arco in più il compromesso cessa di essere obbligato, come mostrerà
+l'esempio dell'ipercubo $Q_4$.
 
 `````
 
-Le cinque forme che si incontrano nella pratica sono affiancate nella
-{numref}`fig-multiagente-topologie`.
+Le cinque forme di coordinamento che si incontrano nella pratica sono
+affiancate nella {numref}`fig-multiagente-topologie`.
 
 ```{figure} ../figures/multiagente-topologie.svg
 :name: fig-multiagente-topologie
@@ -190,207 +203,227 @@ Nelle prime tre chi parla con chi lo decide il progettista; nelle ultime due no.
 
 ## Supervisore e lavoratori
 
-Un agente riceve il compito, lo scompone, ne distribuisce i pezzi ai
-lavoratori, raccoglie i risultati e li ricompone. I lavoratori non si parlano
-fra loro. È la rete centralizzata di Baran, quella con un nodo al centro e
-tutti gli altri appesi a lui, e nel linguaggio dei grafi è una stella. È la
-forma più semplice da realizzare, perché nasce appena un programma comincia a
-interrogare un modello più volte di seguito. È anche la squadra dell'apertura
-del capitolo: uno tiene le fila, uno scrive il codice, uno controlla se è
-sicuro eseguirlo, e i due in fondo non si scrivono mai {cite}`wu2024autogen`.
+In questa topologia un agente, il supervisore, riceve il compito, lo scompone,
+distribuisce le parti ai lavoratori, ne raccoglie i risultati e li ricompone,
+mentre i lavoratori non comunicano fra loro. È la rete centralizzata di Baran,
+che nel linguaggio dei grafi si chiama **stella**. È anche la forma più
+semplice da realizzare, perché la si ottiene appena un programma interroga un
+modello più volte di seguito: il programma fa da centro, e ogni chiamata al
+modello fa da lavoratore. Ha questa forma anche la squadra presentata
+nell'apertura del capitolo: un agente coordina, uno scrive il codice, uno
+controlla se è sicuro eseguirlo, e gli ultimi due non si scrivono mai
+{cite}`wu2024autogen`.
 
-La stella garantisce il controllo, e vale più di quanto sembri. Esiste infatti
-un posto, uno solo, in cui sta la verità su come sta andando il compito. Chi va
-a cercare un errore ha un registro da leggere invece di una conversazione da
+Il vantaggio principale della stella è il controllo: esiste un solo posto che
+fa fede su come sta andando il compito. Chi
+cerca un errore ha un registro da leggere, invece di una conversazione da
 ricostruire, e chi vuole fermare il lavoro prima che faccia danni sa dove
 mettere il controllo che sbarra la strada.
 
 `````{tab} Elementare
 
-È il capo cantiere. Legge il progetto, dice al muratore di fare la parete e
-all'elettricista di passare i cavi, e alla fine controlla che le due cose
-combacino. I due non si parlano: se serve una modifica passa da lui, e nessuno
-dei due perde tempo dietro al lavoro dell'altro.
+In un cantiere, il supervisore è il capo cantiere. Legge il progetto, dice al
+muratore di costruire la parete e all'elettricista di passare i cavi, e alla
+fine controlla che i due lavori combacino. Il muratore e l'elettricista non si
+parlano: se serve una modifica, passa da lui, e nessuno dei due perde tempo
+dietro al lavoro dell'altro.
 
 Il vantaggio è che, quando qualcosa non torna, c'è una persona sola a cui
-chiedere cosa sta succedendo. Lo svantaggio è che tutto passa da quella
-persona, e la sua giornata ha ventiquattro ore come quella degli altri. Con
-tre operai funziona benissimo. Con trenta, il capo cantiere passa la giornata
-ad ascoltare rapporti e non gli resta tempo per decidere.
+chiedere che cosa sta succedendo. Lo svantaggio è che tutto passa da quella
+persona, e la sua giornata ha ventiquattro ore come quella degli altri. Con tre
+operai questa organizzazione funziona benissimo; con trenta, il capo cantiere
+passa la giornata ad ascoltare rapporti, e non gli resta il tempo per decidere.
 
-Il rimedio sta nel modo in cui gli si parla. Niente racconti: un modulo di tre
-righe, che cosa è fatto, che cosa manca, che cosa serve. Otto
-minuti di chiacchiere a testa, con trenta operai, sono quattro ore di giornata;
-un minuto e mezzo a testa sono quarantacinque minuti, cioè il tempo che gli
-porterebbero via cinque o sei operai lasciati liberi di raccontare. I trenta,
-intanto, hanno lavorato come prima.
+Il rimedio sta nel modo in cui gli operai gli parlano. Invece di raccontare,
+ciascuno compila un modulo di tre righe: che cosa è fatto, che cosa manca, che
+cosa serve. Se ognuno dei trenta operai parla per otto minuti, il capo cantiere
+passa quattro ore della sua giornata ad ascoltare; se ognuno parla per un
+minuto e mezzo, il tempo scende a quarantacinque minuti, cioè quanto gli
+porterebbero via cinque o sei operai lasciati liberi di raccontare. Gli
+operai, però, restano trenta e lavorano quanto prima: è cambiato soltanto il
+tempo che il capo passa ad ascoltarli.
 
-Resta un problema che nessun modulo risolve: se il capo cantiere si ammala, il
-cantiere non rallenta, si ferma.
+Resta però un problema che nessun modulo risolve: se il capo cantiere si
+ammala, il cantiere non rallenta, ma si ferma del tutto.
 
 `````
 
 `````{tab} Superiore
 
-Con $N$ lavoratori (quindi $N+1$ nodi in tutto, supervisore compreso) la stella
-ha $\mathrm{diam}(G) = 2$ e $\Delta(G) = N$, tutto concentrato sul centro. Il
-costo che pesa di più è ciò che scorre negli archi, più del loro numero: il
-supervisore riceve $N$ rapporti, e se ciascuno è lungo $\bar{m}$ token la sua
-finestra cresce come
+Con $N$ lavoratori, e quindi $N+1$ nodi in tutto contando il supervisore, la
+stella ha $\mathrm{diam}(G) = 2$ e $\Delta(G) = N$, con tutto il grado
+concentrato sul centro. Il costo che pesa di più dipende da ciò che scorre
+negli archi, più che dal loro numero: il supervisore riceve $N$ rapporti e, se
+ciascuno è lungo $\bar{m}$ token, la sua finestra di contesto cresce come
 
 $$
 c_{\text{sup}}(N) \;=\; c_0 + N\,\bar{m},
 $$
 
-dove $c_0$ è il contesto iniziale. La crescita è lineare in $N$, non quadratica
-come nella trascrizione condivisa del costo del coordinamento: è il guadagno
-della stella, perché i lavoratori non si leggono a vicenda. È lineare, ma su un
-solo nodo. Ad esempio, con $N = 30$ lavoratori che riportano $\bar{m} = 800$
-token, la finestra del supervisore contiene 24.000 token di rapporti prima di
+dove $c_0$ è la lunghezza del contesto iniziale. La crescita è lineare in $N$,
+e non quadratica come con la trascrizione condivisa: è questo il guadagno della
+stella, e deriva dal fatto che i lavoratori non leggono i messaggi gli uni
+degli altri. La crescita lineare, però, grava tutta su un solo nodo. Ad
+esempio, con $N = 30$ lavoratori che inviano rapporti di $\bar{m} = 800$ token,
+la finestra del supervisore contiene 24.000 token di rapporti prima di
 qualunque ragionamento.
 
-La contromisura sta nel comprimere all'ingresso, imponendo ai lavoratori un
-formato di risposta stretto (uno schema, non prosa libera). Portare $\bar{m}$
-da 800 a 150 token vale, in questa formula, quanto ridurre di oltre cinque
-volte il numero di lavoratori, e non toglie nulla alla capacità di lavoro.
+La contromisura consiste nel comprimere i rapporti all'ingresso, imponendo ai
+lavoratori un formato di risposta rigido: uno schema, e non prosa libera. Nella
+formula, portare $\bar{m}$ da 800 a 150 token equivale a ridurre di oltre
+cinque volte il numero dei lavoratori, senza togliere nulla alla capacità di
+lavoro della squadra.
 
 `````
 
-Tutto si paga sullo stesso nodo. Il supervisore è insieme il
-collo di bottiglia (ogni decisione aspetta il suo turno) e il punto singolo di
-rottura: se sbaglia lui, nessun altro può accorgersene, perché i lavoratori
-vedono solo il proprio pezzo. Sotto una certa taglia è quasi sempre la scelta
-giusta; [sopra, la stella non si allarga, si spezza]{.pt-matita}.
+Gli svantaggi si concentrano tutti sullo stesso nodo. Il supervisore è insieme
+il collo di bottiglia, perché ogni decisione deve aspettare il suo turno, e il
+**punto singolo di rottura** (*single point of failure*): se sbaglia lui,
+nessun altro può accorgersene, perché ogni lavoratore vede soltanto la propria
+parte. Al di sotto di una certa dimensione della squadra la stella è quasi
+sempre la scelta giusta; [al di sopra, la stella non si allarga, si
+spezza]{.pt-matita}.
 
 ## La catena
 
-Ognuno riceve dal precedente, fa la sua parte, passa al successivo ed esce di
-scena: chi estrae i dati li passa a chi li analizza, che passa a chi scrive il
-rapporto. In inglese si chiama *handoff*, «passaggio di consegne», la forma più
-semplice che esista: una fila, senza scorciatoie e senza modo di tornare
-indietro. Offre due cose. La prima è la semplicità: non c'è niente da
-coordinare, l'ordine della fila *è* il programma. La seconda è la pulizia del
-contesto di ciascuno: nessuno legge conversazioni altrui, ognuno vede solo il
-proprio pezzo, e le finestre restano le più corte di tutte le cinque forme. Lo
-svantaggio è l'assenza di ritorno.
+Nella catena ogni agente riceve il lavoro dal precedente, svolge la sua parte,
+lo passa al successivo ed esce di scena: chi estrae i dati li passa a chi li
+analizza, e questi a chi scrive il rapporto. In inglese questo schema si chiama
+*handoff*, cioè «passaggio di consegne». È la forma più semplice che esista:
+una fila, senza scorciatoie e senza modo di tornare indietro. I vantaggi sono
+due. Il primo è proprio la semplicità, perché non c'è niente da coordinare:
+l'ordine della fila *è* il programma. Il secondo è che il contesto di ciascun
+agente resta pulito: nessuno legge le conversazioni degli altri, ognuno vede
+soltanto la propria parte, e le finestre restano le più corte fra tutte e
+cinque le forme. Lo svantaggio sta nell'impossibilità di tornare indietro: un
+errore commesso a un passaggio arriva fino in fondo, senza che nessuno a valle
+se ne accorga.
 
 `````{tab} Elementare
 
-I bambini del telefono senza fili, questa volta, non stanno giocando, stanno
-lavorando. Il primo raccoglie i dati e li passa al secondo, il secondo li
-analizza e passa al terzo, il terzo scrive il rapporto. Come nel gioco,
-nessuno ha visto l'originale tranne il primo.
+La catena funziona come il telefono senza fili, con la differenza che questa
+volta i bambini non giocano, ma lavorano. Il primo raccoglie i dati e li passa
+al secondo; il secondo li analizza e passa il risultato al terzo; il terzo
+scrive il rapporto. Come nel gioco, soltanto il primo ha visto l'originale.
 
-Da lì viene tutto il resto. Se al secondo passaggio qualcuno capisce male una
-cosa, quell'errore arriva all'ultimo travestito da verità di partenza, e
-all'ultimo non c'è nessuno che possa accorgersene: per accorgersene
-bisognerebbe avere in mano il foglietto iniziale, e chi sta in fondo alla fila
-non ce l'ha mai avuto.
+Da questo fatto dipende tutto il resto. Se al secondo passaggio qualcuno
+capisce male una cosa, l'errore arriva all'ultimo bambino come se fosse un
+dato di partenza, e in fondo alla fila nessuno può accorgersene: per farlo
+bisognerebbe avere in mano il foglietto iniziale, e chi sta in fondo non l'ha
+mai avuto.
 
-C'è poi la moltiplicazione degli errori. Sei passaggi fatti bene novantacinque
-volte su cento non danno una fila affidabile al novantacinque per cento: danno
-una fila che arriva in fondo intatta poco più di settantatré volte su cento,
-cioè fallisce più di una volta su quattro, pur essendo fatta di partecipanti
-che non sbagliano quasi mai. La fila si può allungare molto: quindici agenti in
-sequenza sono quattordici passaggi, cioè quattordici occasioni perché la
-richiesta di partenza si deformi per strada.
+C'è poi un secondo problema: gli errori si moltiplicano. Se ognuno di sei
+passaggi riesce novantacinque volte su cento, la fila intera non è affidabile
+al novantacinque per cento: arriva in fondo intatta poco più di settantatré
+volte su cento, cioè fallisce più di una volta su quattro, pur essendo fatta di
+partecipanti che non sbagliano quasi mai. E la fila può essere molto più lunga
+di tre bambini: con quindici in fila i passaggi sono quattordici, cioè
+quattordici occasioni perché la richiesta di partenza si deformi lungo la
+strada.
 
-La cosa più sgradevole è che non se ne vede niente. Due agenti che hanno in
-testa due versioni diverse del compito continuano a scriversi messaggi cortesi e
-ben scritti fino in fondo {cite}`cemri2025why`, e il rapporto finale esce
-pulito, ordinato e sbagliato.
+La cosa più sgradevole è che di tutto questo non si vede niente. Con gli
+agenti succede proprio così: due agenti che hanno in mente due versioni diverse
+del compito continuano a scambiarsi fino in fondo messaggi cortesi e ben
+scritti {cite}`cemri2025why`, e il rapporto finale esce pulito, ordinato e
+sbagliato.
 
 `````
 
 `````{tab} Superiore
 
-La catena è un cammino, cioè l'albero con fattore di ramificazione $b = 1$:
-$N-1$ archi, nessun arco all'indietro, $\mathrm{diam}(G) = N-1$.
+La catena è un cammino, cioè l'albero con fattore di ramificazione $b = 1$: ha
+$N-1$ archi, nessun arco all'indietro e $\mathrm{diam}(G) = N-1$.
 
-Poiché non c'è ritorno, un errore commesso al secondo passo
-arriva al quinto travestito da dato di partenza, e a valle nessuno ha modo di
-accorgersene, perché a valle nessuno ha visto l'originale. È la composizione
+Poiché la catena non ha archi di ritorno, un errore commesso al secondo passo
+arriva al quinto come se fosse un dato di partenza, e a valle nessuno ha modo
+di accorgersene, perché nessuno ha visto l'originale. È la composizione
 moltiplicativa degli errori nella sua forma peggiore. Ad esempio, con sei passi
-corretti al 95% ciascuno, la catena intera riesce con probabilità
-$0{,}95^6 \approx 0{,}74$, cioè fallisce una volta su quattro pur essendo fatta
-di agenti che non sbagliano quasi mai. Siccome il diametro cresce come $N$,
-quindici agenti in sequenza sono quattordici passaggi fra il primo e l'ultimo,
-quattordici occasioni perché una specifica si deformi strada facendo.
+corretti ciascuno al 95% e con errori indipendenti fra un passo e l'altro, la
+catena intera riesce con probabilità $0{,}95^6 \approx 0{,}74$: fallisce cioè
+una volta su quattro, pur essendo composta di agenti che non sbagliano quasi
+mai. Il diametro cresce
+linearmente con $N$, per cui quindici agenti in sequenza comportano
+quattordici passaggi fra il primo e l'ultimo, cioè quattordici occasioni perché
+la specifica si deformi lungo il percorso.
 
-Nella tassonomia dei fallimenti reali questa famiglia ha un nome,
-disallineamento fra agenti, e risulta la più insidiosa perché non produce
-sintomi: due agenti che hanno in testa due versioni diverse del compito si
-scrivono messaggi cortesi e ben formati fino in fondo {cite}`cemri2025why`.
+Nella tassonomia dei fallimenti osservati in sistemi multi-agente reali questa
+famiglia di errori ha un nome, disallineamento fra agenti (*inter-agent
+misalignment*), ed è la più insidiosa perché non produce sintomi: due agenti
+che hanno in mente due versioni diverse del compito si scambiano fino in fondo
+messaggi cortesi e ben formati {cite}`cemri2025why`.
 
 `````
 
-La catena si usa quando i passi si susseguono per natura e ciascuno ha un modo
-suo di verificare il risultato, così che il controllo stia dentro ogni
-passaggio e non solo alla fine. [Senza controlli lungo la strada, ogni agente
-aggiunto alla fila toglie un'altra fetta all'affidabilità di quello che arriva
+La catena è adatta quando i passi si susseguono per loro natura e ciascuno ha
+un suo modo di verificare il risultato, così che il controllo stia dentro
+ogni passaggio e non soltanto alla fine. [Senza controlli lungo il percorso,
+ogni agente aggiunto alla fila riduce ancora l'affidabilità di ciò che arriva
 in fondo]{.pt-matita}.
 
 ## La gerarchia
 
-Quando la stella non basta più, la soluzione naturale è metterne una dentro
-l'altra: supervisori di supervisori, ciascuno con la sua squadretta. È
-l'organigramma, lo schema di chi riferisce a chi in un'azienda o in una scuola,
-la forma che permette di diventare grandi per una ragione aritmetica: si decide
-in anticipo quanti sottoposti può avere ciascun capo, e quel numero non cambia
-per quanti agenti ci siano in fondo.
+Quando una stella non basta più, la soluzione naturale è annidare più stelle
+l'una dentro l'altra: supervisori di supervisori, ciascuno con la propria
+piccola squadra. È l'organigramma, cioè lo schema di chi riferisce a chi in
+un'azienda o in una scuola. Questa forma permette alla squadra di crescere
+molto, per una ragione aritmetica: il numero di sottoposti di ciascun capo si
+decide in anticipo, e resta lo stesso comunque cresca il numero di agenti in
+fondo.
 
-Nel gergo dei grafi
-l'organigramma si chiama albero, il capo supremo è la radice, quelli in fondo
-che non hanno sottoposti sono le foglie, e quanti sottoposti ha ciascun capo è
-il fattore di ramificazione $b$.
+Nel linguaggio dei grafi l'organigramma si chiama **albero**: il capo supremo è
+la **radice**, chi sta in fondo e non ha sottoposti è una **foglia**, e il
+numero di sottoposti di ciascun capo è il **fattore di ramificazione** $b$.
 
 `````{tab} Elementare
 
-Fila e organigramma sono la stessa forma con un numero diverso. In tutte e due,
-fra due partecipanti qualsiasi c'è una strada sola. Cambia il numero di persone
-che riferiscono a ciascuno. Nella fila una, e allora si allunga senza fine:
-quindici agenti, quattordici passaggi. Nell'organigramma due, o cinque, o
-dieci, e la fila si accorcia di colpo, perché a ogni livello il gruppo si
+La fila e l'organigramma hanno la stessa forma, e differiscono soltanto per un
+numero. In tutte e due, fra due partecipanti qualsiasi c'è una strada sola;
+cambia il numero di persone che riferiscono a ciascuno. Nella fila ne
+riferisce una sola, e la fila si allunga senza fine: con quindici agenti i
+passaggi sono quattordici. Nell'organigramma ne riferiscono due, o cinque, o
+dieci, e la strada si accorcia di colpo, perché a ogni livello il gruppo si
 moltiplica.
 
-Il conto, con due sottoposti a testa. Il capo supremo è uno; sotto di lui due;
-sotto quei due, quattro; sotto i quattro, otto: uno più due più quattro più otto
-fa quindici, tutto l'organigramma su quattro livelli. Adesso manda uno
-dell'ultimo livello a parlare con un altro dell'altra metà: deve salire tre
-gradini fino al capo supremo e riscenderne tre. Sei passaggi invece di
-quattordici, con le stesse quindici persone.
+Facciamo il conto con due sottoposti a testa. Il capo supremo è uno; sotto di
+lui ce ne sono due; sotto quei due, quattro; sotto i quattro, otto. Uno più due
+più quattro più otto fa quindici: l'organigramma intero sta su quattro livelli.
+Adesso manda una persona dell'ultimo livello a parlare con una persona
+dell'altra metà: deve salire tre gradini fino al capo supremo e poi riscenderne
+tre. Sono sei passaggi invece di quattordici, con le stesse quindici persone.
 
-Il difetto si vede già a scuola. A ogni livello qualcuno riassume: la classe
-discute, il rappresentante riporta al consiglio d'istituto l'essenziale, e
-l'essenziale lo sceglie lui. È il modulo di tre righe del capo cantiere, ma lì
-il passaggio era uno e a sparire erano le chiacchiere; qui i passaggi sono in
-fila, e ogni volta resta fuori qualcosa che contava.
+Il difetto dell'organigramma si vede già a scuola. A ogni livello qualcuno
+riassume: la classe discute, e il rappresentante riferisce al consiglio
+d'istituto l'essenziale, che sceglie lui. È il modulo di tre righe del capo
+cantiere, con una differenza: nel cantiere il passaggio era uno solo, e a
+sparire erano le chiacchiere; qui i passaggi sono in fila, e a ogni passaggio
+resta fuori qualcosa che contava.
 
-Se a ogni passaggio verso
-l'alto sopravvive l'ottanta per cento di ciò che contava, con tre passaggi in
-cima arriva l'ottanta per cento dell'ottanta per cento dell'ottanta per cento,
-cinquantuno su cento. Il riassunto sembra completo, e chi sta in cima non sa
-che cosa manca.
+Supponi che a ogni passaggio verso l'alto sopravviva l'ottanta per cento di ciò
+che contava. Dopo tre passaggi, in cima arriva l'ottanta per cento dell'ottanta
+per cento dell'ottanta per cento, cioè cinquantuno parti su cento. Eppure il
+riassunto sembra completo, e chi sta in cima non sa che cosa manca.
 
-Da qui una regola che sorprende: pochi livelli e larghi. Ogni livello in meno è
-un riassunto in meno, e i riassunti si moltiplicano fra loro. Al limite il capo
-supremo prende quattordici sottoposti diretti: un riassunto solo, ottanta su
-cento invece di cinquantuno, ma quel capo è di nuovo il capo cantiere che passa
-la giornata ad ascoltare. Si allarga finché la sua giornata lo permette.
+Da qui nasce una regola che sorprende: conviene avere pochi livelli, ciascuno
+largo. Ogni livello in meno è un riassunto in meno, e le perdite dei riassunti
+si moltiplicano fra loro. Al limite, il capo supremo prende quattordici
+sottoposti diretti: il riassunto è uno solo, e in cima arrivano ottanta parti
+su cento invece di cinquantuno. Quel capo, però, è di nuovo il capo cantiere
+che passa la giornata ad ascoltare, e l'organigramma si allarga soltanto
+finché la giornata di ciascun capo lo permette.
 
-E quando il risultato finale è sbagliato, capire *dove* lo sia diventa
-difficile: la responsabilità si è diluita lungo la scala, e ogni livello può
+Quando poi il risultato finale è sbagliato, è difficile capire *dove* lo sia
+diventato: la responsabilità si è diluita lungo la scala, e ogni livello può
 dire in buona fede di aver fatto la sua parte.
 
 `````
 
 `````{tab} Superiore
 
-Catena e gerarchia sono entrambe alberi, cioè grafi connessi e aciclici con
-$N-1$ archi e un solo cammino fra ogni coppia di nodi; a distinguerle è il
-fattore di ramificazione $b$. Con $b = 1$ si ha il cammino,
-$\mathrm{diam}(G) = N-1$. Con $b > 1$ e un albero completo di profondità $D$ si
-ha $N = (b^{D+1}-1)/(b-1)$, quindi
+La catena e la gerarchia sono entrambe alberi, cioè grafi connessi e aciclici
+con $N-1$ archi, in cui fra ogni coppia di nodi esiste un solo cammino; a
+distinguerle è il fattore di ramificazione $b$. Con $b = 1$ si ottiene il
+cammino, per il quale $\mathrm{diam}(G) = N-1$. Con $b > 1$ e un albero
+completo di profondità $D$ si ha $N = (b^{D+1}-1)/(b-1)$, e quindi
 
 $$
 D = \log_b\!\bigl(N(b-1)+1\bigr) - 1,
@@ -400,74 +433,77 @@ D = \log_b\!\bigl(N(b-1)+1\bigr) - 1,
 \Delta(G) = b+1 \;\; (D \ge 2),
 $$
 
-dove $D$ è il numero di livelli sotto la radice. Il $b+1$ è il grado di un nodo
-interno, $b$ figli più il genitore, e vale appena esiste un nodo interno che
-non sia la radice: a $D = 1$ l'albero è la stella e il massimo torna a essere
-$b$. Il diametro passa da lineare a logaritmico in $N$: è tutto il guadagno
-della gerarchia, e con $b = 2$ e $N = 15$ vale $D = 3$, $\mathrm{diam}(G) = 6$
-contro i $14$ della catena.
+dove $D$ è il numero di livelli sotto la radice. Il valore $b+1$ è il grado di
+un nodo interno, che ha $b$ figli e un genitore, e diventa il massimo appena
+esiste un nodo interno diverso dalla radice; a $D = 1$ l'albero è la stella, e
+il grado massimo torna a essere $b$. Il diametro passa così da lineare a
+logaritmico in $N$, e in questo sta tutto il guadagno della gerarchia: con
+$b = 2$ e $N = 15$ si ha $D = 3$ e $\mathrm{diam}(G) = 6$, contro i $14$ della
+catena.
 
-La perdita per riassunto si modella, in modo dichiaratamente grossolano, come
+Modelliamo la perdita per riassunto, in modo dichiaratamente grossolano, come
 un fattore per livello: se ogni passaggio verso l'alto conserva una frazione
-$\lambda \in (0,1)$ dell'informazione rilevante, in cima ne arriva
+$\lambda \in (0,1)$ dell'informazione rilevante, in cima ne arriva la frazione
 $\lambda^{D}$. Il valore di $\lambda$ non si sa misurare su un riassunto in
-linguaggio naturale; la forma sì. A $N$ fissato, alzare $b$ abbassa la
-profondità $D$, e con essa migliorano insieme la frazione che arriva in cima,
-$\lambda^{D}$, e il diametro, $2D$. Ad esempio, per $N = 15$ e $\lambda =
-0{,}8$, con $b = 2$ si ha $D = 3$ e $\lambda^{D} = 0{,}512$, con $b = 14$ si ha
-$D = 1$ e $\lambda^{D} = 0{,}8$.
+linguaggio naturale, ma per confrontare due gerarchie basta la forma della
+legge. A $N$ fissato, alzare $b$ riduce la profondità $D$, e con essa
+migliorano insieme la frazione che arriva in cima, $\lambda^{D}$, e il
+diametro, $2D$. Ad esempio, per $N = 15$ e $\lambda = 0{,}8$, con $b = 2$ si
+ha $D = 3$ e $\lambda^{D} = 0{,}512$, mentre con $b = 14$ si ha $D = 1$ e
+$\lambda^{D} = 0{,}8$.
 
-Preso isolatamente, questo modello spingerebbe $b$
-all'assurdo: con $b = N-1$ e $D = 1$ si è ricostruita la stella, con il collo
-di bottiglia e il punto singolo di rottura che la rendono insostenibile oltre
-una certa taglia. Il termine che manca è il carico del singolo supervisore, la
-finestra $c_0 + b\,\bar{m}$ vista per la stella, che cresce linearmente in $b$:
-è lui il freno, e la regola operativa che ne esce è alzare $b$ finché la
-finestra di ciascun supervisore resta gestibile, e abbassare $D$ di
-conseguenza. È il contrario di ciò che suggerisce l'istinto organizzativo.
+Preso da solo, questo modello spingerebbe $b$ fino all'assurdo: con $b = N-1$
+e $D = 1$ si ricostruisce la stella, con il collo di bottiglia e il punto
+singolo di rottura che la rendono insostenibile oltre una certa dimensione. Al
+modello manca il carico del singolo supervisore, cioè la finestra
+$c_0 + b\,\bar{m}$ già vista per la stella, che cresce linearmente in $b$ e fa
+da freno. Ne segue una regola operativa: alzare $b$ finché la finestra di
+ciascun supervisore resta gestibile, e abbassare $D$ di conseguenza. È il
+contrario di ciò che suggerisce l'istinto organizzativo.
 
-Il secondo costo è formale quanto il primo: la gerarchia rende difficile
-l’assegnazione del merito (e della colpa). Attribuire un esito sbagliato a un
-nodo richiede di ripercorrere all'indietro tutti i riassunti, e i riassunti
-sono ciò che ha cancellato l'informazione che servirebbe. È lo stesso problema
-di *credit assignment* che nell'apprendimento per rinforzo multi-agente si
-affronta con la scomposizione del valore, e ne parla la sezione su
+Il secondo costo è che la gerarchia rende difficile l’assegnazione del merito
+(e della colpa). Per attribuire un esito sbagliato a un nodo bisogna
+ripercorrere all'indietro tutti i riassunti, ma sono proprio i riassunti ad
+aver cancellato l'informazione che servirebbe. È lo stesso problema di
+*credit assignment* che, nel reinforcement learning multi-agente, si
+affronta con la scomposizione del valore, di cui tratta la sezione su
 {doc}`imparare insieme <imparare-insieme>`.
 
 `````
 
-Le tre forme viste finora sono schemi di agenti veri, e allora conviene
-misurarle invece di ragionarci a intuito. Costruiamo in codice cinque forme: le
-tre, più la lavagna (un foglio comune su cui tutti scrivono, che arriva fra
-poco) e una forma che serve solo da termine di paragone. Per ciascuna
-calcoliamo quattro numeri: le tre domande sulla festa più una.
+Le tre forme viste finora descrivono squadre di agenti reali, e conviene quindi
+misurarle invece di ragionare a intuito. Costruiamo in codice cinque forme: le
+tre già descritte, la lavagna (un foglio comune su cui tutti scrivono,
+presentata fra poco) e una forma che serve soltanto da termine di paragone. Per
+ciascuna calcoliamo quattro numeri: le tre grandezze del grafo più una.
 
-Il **diametro** è la prima domanda: per quante mani passa una notizia, nel caso
-peggiore. Il **grado massimo** è la seconda nella versione più concreta: quanti
-interlocutori diretti ha chi ne ha di più (nella festa erano le diciannove
-telefonate dell'organizzatore). Il **carico** è la stessa domanda guardata da un
-altro lato, e misura quanto uno è di passaggio: quale frazione degli scambi fra
-gli altri deve attraversarlo. La **connettività residua** è la terza domanda:
-quante coppie riescono ancora a parlarsi dopo che quella persona si è ammalata,
-e se fa zero non parla più nessuno.
+Il **diametro** misura la prima grandezza, cioè quanti passaggi compie una
+notizia nel caso peggiore. Il **grado massimo** misura la seconda nella forma
+più concreta, cioè quanti interlocutori diretti ha chi ne ha di più. Il
+**carico** guarda la seconda grandezza da un altro lato, e misura quanto un
+nodo fa da tramite: quale frazione degli scambi fra gli altri deve
+attraversarlo. La
+**connettività residua** misura la terza grandezza, cioè quante coppie
+riescono ancora a comunicare dopo che il nodo più carico si è fermato; se vale
+zero, non comunica più nessuno.
 
 Si noti che i quattro numeri non si leggono tutti nello stesso verso: per il
-diametro, il grado massimo e il carico il valore buono è
-quello basso, per la connettività residua è quello alto.
+diametro, il grado massimo e il carico è preferibile un valore basso, per la
+connettività residua un valore alto.
 
-Le prime quattro forme hanno quindici agenti a testa, cioè la stessa squadra con
-schemi diversi. La quinta è quella che Baran disegnava per terza e che finora
-abbiamo lasciato da parte: una maglia in cui ogni nodo ha più strade per
-raggiungere ogni altro.
+Le prime quattro forme hanno quindici agenti ciascuna: è la stessa squadra,
+organizzata secondo schemi diversi. La quinta è la rete che Baran disegnava per
+terza e che finora è rimasta da parte, cioè una maglia in cui ogni nodo ha più
+strade per raggiungere ogni altro.
 
-Di questa maglia usiamo la versione con più struttura, l’**ipercubo** $Q_4$,
-cioè il cubo portato a quattro dimensioni: sedici nodi, uno per ogni numero da
-0 a 15 scritto in binario con quattro cifre (il modo in cui contano i
-calcolatori), e un arco fra due numeri che differiscono in una cifra sola. Ogni
-agente ha esattamente quattro vicini, nessuno sta più al centro degli altri, e
-gli archi sono trentadue. Gli agenti sono quindi sedici e non quindici, perché
-$2^4$ non si ritaglia: uno in più su quindici è troppo poco per spiegare i
-numeri che seguono.
+Di questa maglia usiamo la versione più strutturata, l’**ipercubo** $Q_4$, cioè
+il cubo portato a quattro dimensioni. Ha sedici nodi, uno per ogni numero da 0
+a 15 scritto in binario con quattro cifre (il modo in cui contano i computer),
+e un arco fra due numeri che differiscono in una cifra sola. Ogni agente ha
+esattamente quattro vicini, nessuno sta più al centro degli altri, e gli archi
+sono trentadue. Gli agenti sono quindi sedici e non quindici, perché $2^4$ non
+si può ridurre a quindici nodi; d'altra parte, un agente in più su quindici è
+troppo poco per spiegare le differenze nei numeri che seguono.
 
 ```python
 import numpy as np
@@ -552,278 +588,297 @@ ipercubo           4          4    21%    100%
 albero: radice 47%, capo intermedio 54%, foglia 0%
 ```
 
-Quattro letture, e l'ultima rimette in discussione le prime tre.
+La tabella si presta a quattro letture, e l'ultima rimette in discussione le
+prime tre.
 
-La prima. La stella ottiene il diametro più basso possibile fra le forme che
-spendono pochi fili (due passaggi: da un lavoratore al centro, e dal centro
-all'altro) e lo paga con l'87% del traffico su un nodo solo e una connettività
-residua nulla: se quel nodo si ferma non resta niente. L’87 e non il 100
-perché quando è il centro stesso a parlare con qualcuno non lo si conta come
-traffico *di passaggio*, e quelle conversazioni sono quattordici delle
+La prima lettura riguarda la stella, che ottiene il diametro più basso
+possibile fra le forme con pochi collegamenti: due passaggi, da un lavoratore
+al centro e dal centro a un altro lavoratore. In cambio concentra l'87% del
+traffico su un nodo solo e ha una connettività residua nulla: se quel nodo si
+ferma, non resta niente. Il carico è dell’87% e non del 100% perché, quando è
+il centro stesso a parlare con qualcuno, quella conversazione non conta come
+traffico *di passaggio*, e queste conversazioni sono quattordici delle
 centocinque coppie possibili. La lavagna, che ha lo stesso diametro, arriva
 invece al 100%: il foglio comune sta nel mezzo di ogni scambio, perché non
 parla mai di propria iniziativa.
 
-La seconda. L'organigramma non batte la fila né sul carico (54% contro 47%) né
-su ciò che resta in piedi (37% contro 46%). La batte solo sul diametro, sei
-contro quattordici. La gerarchia accorcia le distanze, non rafforza la
-robustezza, e non conviene aspettarsi altro.
+La seconda lettura riguarda l'organigramma, che non è migliore della catena né
+per il carico (54% contro 47%) né per ciò che resta in funzione (37% contro
+46%). È migliore soltanto per il diametro, sei contro quattordici: la gerarchia
+accorcia le distanze, ma non rende la squadra più robusta.
 
-La terza è la più istruttiva: nell'organigramma il più carico è un capo
-intermedio, non il capo supremo, con il 54% del traffico contro il 47%. Il
-programma lo mostra calcolando il carico di ogni nodo dell’albero. La ragione
-si vede contando le coppie. Il capo supremo sta in mezzo soltanto fra chi sta
-nella metà sinistra e chi sta nella destra: sette per sette, 49 coppie su 105.
-Un capo intermedio sta in mezzo fra ciascuno dei sei che ha sotto di sé e gli
-otto che stanno fuori dal suo ramo, 48 coppie, e in più fra i due gruppetti da
-tre che ha sotto, altre 9: 57 su 105. Chi progetta squadre di agenti farebbe
-bene a saperlo, perché il ruolo da irrobustire per primo non è il capo supremo.
+La terza lettura riguarda il nodo più carico dell'organigramma, che è un capo
+intermedio e non il capo supremo, con il 54% del traffico contro il 47%.
+Il programma lo mostra calcolando il carico di ogni nodo dell’albero, e la
+ragione si vede contando le coppie. Il capo supremo sta in mezzo soltanto fra
+chi si trova nella metà sinistra e chi si trova nella metà destra: sette per
+sette fa 49 coppie su 105. Un capo intermedio sta in mezzo fra ciascuno dei sei
+nodi che ha sotto di sé e gli otto che stanno fuori dal suo ramo, cioè 48
+coppie, e in più fra i due gruppi da tre che ha sotto, altre 9 coppie: in tutto
+57 su 105. Per chi progetta squadre di agenti ne segue che il ruolo da
+irrobustire per primo non è quello del capo supremo.
 
-Resta l’ipercubo. Batte l'organigramma a due
-sottoposti su tutte e tre le grandezze insieme: diametro quattro contro sei,
+L'ultima lettura riguarda l’ipercubo, che è migliore dell'organigramma a due
+sottoposti in tutte e tre le grandezze insieme: diametro quattro contro sei,
 carico 21% contro 54%, connettività residua 100% contro 37%, cioè togliendo il
-nodo più carico non si scollega nessuno. Lo paga con un collegamento in più
-sul nodo più connesso, quattro invece di tre; ma lo paga su tutti, perché
-nell'ipercubo quattro ce li hanno tutti, mentre nell'albero tre ce li hanno solo
-i sei capi intermedi, il capo supremo ne ha due e le otto foglie uno.
+nodo più carico non si scollega nessuno. Lo svantaggio è un collegamento in
+più sul nodo più connesso, quattro invece di tre; il collegamento in più,
+però, riguarda tutti i nodi, perché nell'ipercubo tutti hanno quattro
+collegamenti, mentre nell'albero ne hanno tre soltanto i sei capi intermedi, il
+capo supremo ne ha due e le otto foglie uno.
 
-Contiamo i fili. Se sommiamo i collegamenti che ciascuno ha, ogni filo entra
-nella somma due volte, una per ognuno dei due che sta alle sue estremità: il
-totale va quindi diviso a metà. Nell'albero la somma è due (il capo supremo)
-più tre per sei (i capi intermedi) più uno per otto (le foglie), cioè ventotto,
-e diviso due fa quattordici fili. Nell'ipercubo è quattro per sedici, cioè
-sessantaquattro, e diviso due fa trentadue. Più del doppio.
+Contiamo i collegamenti in tutto. Se si sommano i collegamenti di ciascun nodo,
+ogni collegamento entra nella somma due volte, una per ciascuno dei due nodi
+alle sue estremità, e il totale va quindi diviso per due. Nell'albero la somma
+è due (il capo supremo) più tre per sei (i capi intermedi) più uno per otto (le
+foglie), cioè ventotto, e divisa per due dà quattordici collegamenti.
+Nell'ipercubo la somma è quattro per sedici, cioè sessantaquattro, e divisa per
+due dà trentadue collegamenti: più del doppio.
 
-La ragione è strutturale: in uno schema abbastanza regolare nessuno sta più al
-centro degli altri, quindi il traffico si ripartisce senza interventi, e con
-più strade fra ogni coppia togliere qualcuno non spezza niente. [Il baratto fra
-le tre grandezze era la condizione di chi vuole spendere pochi fili, non una
-legge]{.pt-matita}: vale perché fra due partecipanti c'è una strada sola, e chi
-sta su quella strada la porta tutta.
+Il vantaggio dell'ipercubo ha una ragione strutturale: in uno schema abbastanza
+regolare nessun nodo sta più al centro degli altri, per cui il traffico si
+ripartisce da sé, e con più strade fra ogni coppia la rimozione di un nodo non
+spezza niente. [Il compromesso fra le tre grandezze vale per chi vuole usare
+pochi collegamenti, e non è una legge]{.pt-matita}: nasce dal fatto che fra
+due partecipanti c'è una strada sola, e chi sta su quella strada ne porta tutto
+il traffico.
 
-Se la maglia vince su tutto, perché nella pratica si usano altre forme?
-Perché i nodi di Baran erano macchine che smistano, mentre i nostri sono
-agenti che leggono e scrivono, e un collegamento in più non è un cavo da
-stendere: è, a ogni iterazione, altro testo da rileggere e da scrivere. Se a ogni
-iterazione ciascuno scrive ai suoi vicini e legge i messaggi che gli arrivano, ogni
-filo porta due messaggi, uno per verso, e il testo letto in un'iterazione va con il
-numero di fili: sessantaquattro messaggi nell'ipercubo, ventotto
-nell'organigramma, più del doppio per lo stesso lavoro.
+Se la maglia è migliore in tutto, perché nella pratica si usano altre forme? La
+ragione è che i nodi di Baran erano macchine che smistano messaggi, mentre i
+nostri sono agenti che leggono e scrivono. Per un agente un collegamento in più
+non è un cavo da stendere una volta per tutte, ma altro testo da leggere e da
+scrivere a ogni iterazione. Se a ogni iterazione ciascun agente scrive ai suoi
+vicini e legge i messaggi che gli arrivano, ogni collegamento porta due
+messaggi, uno per verso, e il testo letto in un'iterazione è proporzionale al
+numero di collegamenti: sessantaquattro messaggi nell'ipercubo, ventotto
+nell'organigramma, cioè più del doppio per lo stesso lavoro.
 
-Non è però la crescita esplosiva della trascrizione condivisa, dove fra sedici
-agenti che leggono tutti gli altri i messaggi letti in un'iterazione sarebbero
-duecentoquaranta; e a ciascun agente ne toccano pochi, quattro, meno dei
-quattordici che arrivano al centro di una stella. Il limite vero è un altro:
-nella maglia nessuno vede l'insieme. Un'informazione impiega fino a quattro
-iterazioni per attraversarla, e ogni iterazione sono sedici chiamate al
-modello; e alla fine non c'è nessuno che tenga la risposta, per cui gli agenti
-devono mettersi d'accordo su quale sia, che è il problema della {doc}`sezione
-su protocolli e consenso <protocolli-e-consenso>`.
+La crescita del testo, però, non è quella esplosiva della trascrizione
+condivisa, in cui sedici agenti che leggono tutti gli altri leggerebbero
+duecentoquaranta messaggi in un'iterazione. Inoltre a ciascun agente ne
+arrivano pochi, quattro, meno dei quattordici che arrivano al centro di una
+stella. Il limite principale
+della maglia è un altro: nessun nodo vede l'insieme. Un'informazione impiega
+fino a quattro iterazioni per attraversare la maglia, e ogni iterazione
+richiede sedici chiamate al modello. Alla fine, poi, nessun agente detiene la
+risposta, e gli agenti devono mettersi d'accordo su quale sia: è il problema
+trattato nella {doc}`sezione su protocolli e consenso <protocolli-e-consenso>`.
 
-Baran poteva tirare fili perché la sua rete doveva
-soltanto far passare i messaggi, e un cavo in più era soltanto un cavo in più;
-la nostra deve anche decidere. Per questo le forme che si usano nella pratica,
-le tre viste fin qui e le due che seguono, sono varianti dei primi due disegni
-di Baran e mai del terzo.
+Baran poteva moltiplicare i collegamenti perché la sua rete doveva soltanto far
+passare i messaggi, e un cavo in più non aggiungeva lavoro a nessuno; una
+squadra di agenti, invece, deve anche decidere. Per questo le forme usate nella
+pratica, cioè le tre viste fin qui e le due che seguono, sono varianti dei
+primi due disegni di Baran e mai del terzo.
 
 ## La lavagna condivisa
 
-Le prime tre topologie hanno un tratto in comune: chi parla con chi lo decide il
-progettista, e lo decide prima che il sistema parta. Le due che restano vi
-rinunciano, e in cambio ottengono qualcosa che con un grafo fissato in anticipo
-non si ottiene.
+Le prime tre topologie hanno un tratto in comune: il progettista decide chi
+parla con chi, e lo decide prima che il sistema entri in funzione. Le due
+topologie che restano rinunciano a questa decisione, e in cambio ottengono
+qualcosa che un grafo fissato in anticipo non può dare: si possono aggiungere
+agenti senza toccare gli altri, e assegnare il lavoro mentre il sistema è in
+funzione.
 
-Nella prima, nessuno scrive a nessuno. C'è un foglio comune, la lavagna, su cui
-tutti leggono e scrivono: un agente ci mette sopra un'ipotesi, un altro la vede
-comparire e reagisce, un terzo la corregge. Nessuno sa chi siano gli altri, e
-non gli serve saperlo; un pezzo di programma a parte decide, iterazione dopo
-iterazione, chi lasciar agire.
+Nella prima, la **lavagna condivisa**, nessun agente scrive a un altro. C'è un
+foglio comune, la lavagna, che tutti leggono e su cui tutti scrivono: un agente
+vi scrive un'ipotesi, un altro la vede comparire e reagisce, un terzo la
+corregge. Nessun agente sa chi siano gli altri, e non ha bisogno di saperlo;
+una parte separata del programma decide, iterazione dopo iterazione, a quale
+agente tocca agire.
 
-L'architettura nasce dentro un riconoscitore di parlato, e il motivo per cui
-nasce lì è il ritratto in miniatura del problema che risolve (il riconoscimento
-del parlato ha poi un capitolo suo,
+Questa architettura nasce all'interno di un sistema per il riconoscimento del
+parlato, e il motivo per cui nasce proprio lì riassume in piccolo il problema
+che risolve (il riconoscimento del parlato ha poi un capitolo a sé,
 {doc}`Speech Recognition </SpeechRecognition/overview>`).
 
 Per riconoscere il parlato bisogna far collaborare conoscenze di natura
-incompatibile, e nessuna affidabile isolatamente: com'è fatto il suono, come si
-dividono le sillabe, quali parole esistono, come si susseguono, che cosa ha
-senso dire in quel contesto. Il suono propone parole plausibili e sbagliate, la
-grammatica scarta le sequenze impossibili, il significato sa che in quel dominio
-si parla di computazione e non di cucina. Soprattutto, non esiste un ordine
-giusto in cui interpellarle: a volte è un pezzo di suono chiaro a far partire
-tutto, a volte è una parola riconosciuta a metà frase che permette di indovinare
-quelle attorno. Una catena di montaggio avrebbe dovuto fissare quell'ordine in
-anticipo. La lavagna non lo fissa.
+eterogenea, nessuna delle quali è affidabile da sola: com'è fatto il suono,
+come si dividono le sillabe, quali parole esistono, in che ordine si
+susseguono, che cosa ha senso dire in quel contesto. L'analisi del suono
+propone parole plausibili ma sbagliate, la grammatica scarta le sequenze
+impossibili, e la conoscenza del significato sa che in quel dominio si parla di
+computazione e non di cucina. Soprattutto, non esiste un ordine giusto in cui
+interpellarle: a volte è un frammento di suono chiaro a far partire tutto, a
+volte è una parola riconosciuta a metà frase a permettere di indovinare quelle
+intorno. Una catena di montaggio avrebbe dovuto fissare quell'ordine in
+anticipo, mentre la lavagna non lo fissa.
 
 Il sistema si chiama **Hearsay-II** e fu costruito alla Carnegie Mellon
-University, a Pittsburgh, in un programma di ricerca di cinque anni sulla
-comprensione del parlato finanziato dalla DARPA, l'agenzia del Dipartimento
-della difesa statunitense che finanzia la ricerca a lungo termine; lo racconta
-un articolo di rassegna del 1980 di Lee Erman e colleghi
-{cite}`erman1980hearsay`.
+University di Pittsburgh, nell'ambito di un programma di ricerca di cinque anni
+sulla comprensione del parlato. Il programma era finanziato dalla DARPA,
+l'agenzia del Dipartimento della difesa statunitense che sostiene la ricerca a
+lungo termine. Lo descrive un articolo di rassegna del 1980 di Lee Erman e
+colleghi {cite}`erman1980hearsay`.
 
-Doveva capire frasi dette a voce, di seguito e senza
-pause, per interrogare una raccolta di riassunti di articoli di informatica,
-con un vocabolario di 1011 parole. Delle ventitré frasi di prova, mai sentite
-prima, ne fraintese il senso di due, cioè ne capì il novantuno per cento (le
-frasi con almeno una parola sbagliata, e non soltanto quelle fraintese nel
-senso, l'articolo le dà al diciannove per cento, che su ventitré frasi non
-corrisponde a un numero intero); su così pochi casi, una percentuale va presa
-come un ordine di grandezza.
+Il sistema doveva capire frasi pronunciate di seguito e senza pause, che
+servivano a interrogare una raccolta di riassunti di articoli di informatica, e
+disponeva di un vocabolario di 1011 parole. Su ventitré frasi di prova, mai
+sentite prima, fraintese il senso di due, cioè ne capì il novantuno per cento.
+L'articolo dà un secondo numero, la percentuale delle frasi con almeno una
+parola sbagliata, anche quando l'errore non cambia il senso: è il diciannove
+per cento, che su ventitré frasi non corrisponde a un numero intero. Su così
+pochi casi, comunque, una percentuale va presa come un ordine di grandezza.
 
 `````{tab} Elementare
 
 In una sala operativa, come quella della protezione civile durante
-un'alluvione, la lavagna riporta quanto si sa finora, scritto a mano e
-cancellabile. Chi entra non chiede a nessuno il permesso di parlare: guarda la
-lavagna, vede se sa aggiungere qualcosa, scrive, esce. Il
-meteorologo scrive che il vento gira; il tecnico legge quella riga e corregge
-una stima che aveva scritto lui mezz'ora prima; nessuno dei due sa
-dell'esistenza dell'altro.
+un'alluvione, una lavagna riporta tutto ciò che si sa fino a quel momento,
+scritto a mano e cancellabile. Chi entra non chiede a nessuno il permesso di
+parlare: guarda la lavagna, valuta se può aggiungere qualcosa, scrive ed esce.
+Il meteorologo scrive che il vento sta girando; il tecnico legge quella riga e
+corregge una stima che aveva scritto lui stesso mezz'ora prima; nessuno dei due
+sa che l'altro esiste.
 
-Il pregio è che [si può aggiungere uno specialista nuovo senza avvisare
-nessuno]{.pt-matita}: se sa leggere la lavagna e scriverci sopra, è dentro, e
-nessuno degli altri va modificato. È il contrario del capo cantiere, che va
-aggiornato ogni volta che arriva un operaio e che, a differenza della lavagna,
-ha una giornata sola da spendere.
+Il pregio di questa organizzazione è che [si può aggiungere uno specialista
+nuovo senza avvisare nessuno]{.pt-matita}: se sa leggere la lavagna e scriverci
+sopra, fa già parte del gruppo, e nessuno degli altri deve cambiare qualcosa.
+Con il capo cantiere succede il contrario: va informato ogni volta che arriva
+un operaio, e ogni operaio in più gli porta via una parte della giornata; la
+lavagna, invece, non deve ascoltare nessuno.
 
-I difetti sono i due che chiunque abbia visto una lavagna vera conosce. Il
-primo è la ressa: in due che scrivono nello stesso punto nello stesso momento
-si danno fastidio, e serve una regola su chi va prima. La regola non guarda i
-gradi: scrive per primo chi in quel momento ha da aggiungere l'informazione che
-serve di più, e lo si decide riga per riga. Il secondo difetto è che,
-guardandola a fine giornata, non si sa più chi ha scritto cosa: c'è un
-risultato, e se è sbagliato non si sa da quale mano sia uscito l'errore.
+I difetti sono due, e li conosce chiunque abbia usato una lavagna vera. Il
+primo è la ressa: due persone che scrivono nello stesso punto nello stesso
+momento si intralciano, e serve una regola che stabilisca chi scrive prima. La
+regola non tiene conto dei gradi: scrive per primo chi in quel momento può
+aggiungere l'informazione più utile, e la scelta si ripete riga per riga. Il
+secondo difetto è che, guardando la lavagna a fine giornata, non si sa più chi
+ha scritto che cosa: c'è un risultato, ma se è sbagliato non si sa da quale
+mano sia venuto l'errore.
 
-Non tutto passa dalla lavagna. I conti che uno fa per arrivare alla sua riga
-restano sul suo taccuino: trascriverne ogni passaggio intermedio lo
-rallenterebbe e basta, e certe volte gli impedirebbe di arrivarci. Se invece il
-lavoro è sempre lo stesso e l'ordine si conosce già, radunarsi a ogni giro per
-decidere chi scrive è tempo tolto al lavoro: lì serve una fila con i compiti
-assegnati.
+Non tutto, però, passa dalla lavagna. I conti che ciascuno fa per arrivare alla
+propria riga restano sul suo taccuino: trascriverne ogni passaggio intermedio
+lo rallenterebbe soltanto, e in certi casi gli impedirebbe di arrivare alla
+riga. Se invece il lavoro è sempre lo stesso e l'ordine dei passi è già noto,
+radunarsi a ogni giro per decidere chi scrive è tempo sottratto al lavoro: in
+quel caso serve una fila, con i compiti già assegnati.
 
 `````
 
 `````{tab} Superiore
 
-L'architettura ha tre pezzi, e conviene chiamarli con i nomi originali. La
-**blackboard** è una memoria globale strutturata in *livelli* di astrazione
-crescente (in Hearsay-II sono sette: parametro, segmento, sillaba, parola,
-sequenza di parole, frase, e in cima l'interrogazione alla base dati), su cui
-vivono le ipotesi, ciascuna con il proprio intervallo temporale e un punteggio
-di credibilità. Le **knowledge source** sono programmi indipendenti, ciascuno
-una coppia condizione-azione: la condizione dichiara a quali cambiamenti della
-lavagna il modulo reagisce, l'azione dice cosa scrive in risposta. Il terzo
-pezzo è lo **scheduler**: a ogni ciclo calcola una priorità per ogni azione
-applicabile ed esegue quella di valore atteso più alto, il che rende il
-controllo *opportunistico* invece che prestabilito.
+L'architettura ha tre componenti. La **blackboard** è una memoria globale
+organizzata in *livelli* di astrazione crescente (in Hearsay-II sono sette:
+parametro, segmento, sillaba, parola, sequenza di parole, frase e, in cima,
+l'interrogazione alla base dati); su di essa risiedono le ipotesi, ciascuna con
+il proprio intervallo temporale e un punteggio di credibilità. Le **knowledge
+source** sono programmi indipendenti, ciascuno dei quali è una coppia
+condizione-azione: la condizione dichiara a quali cambiamenti della lavagna il
+modulo reagisce, l'azione specifica che cosa il modulo scrive in risposta. La
+terza componente è lo **scheduler**, che a ogni ciclo calcola una priorità per
+ogni azione applicabile ed esegue quella di valore atteso più alto; per questo
+il controllo è *opportunistico*, anziché prestabilito.
 
-Topologicamente è una stella il cui centro non è un agente: nei risultati
-del confronto la lavagna ha diametro 2 come il supervisore, ma un carico del
-100% (ogni interazione fra agenti la attraversa) e un grado massimo di 15 che
-non appartiene a nessun agente. La differenza conta: un centro che *decide* ha
-per limite una finestra di contesto e una capacità di ragionamento, un centro
-che *conserva* ha per limite la contesa in scrittura e la coerenza, cioè
-problemi da basi di dati (transazioni, versioni, blocchi) con soluzioni note.
+Dal punto di vista topologico la lavagna è una stella il cui centro non è un
+agente: nel confronto numerico ha diametro 2 come il supervisore, ma un carico
+del 100%, perché ogni interazione fra agenti la attraversa, e un grado massimo
+di 15 che non appartiene a nessun agente. La differenza è sostanziale: un
+centro che *decide* è limitato dalla propria finestra di contesto e dalla
+propria capacità di ragionamento; un centro che *conserva* è limitato dalla
+contesa in scrittura e dalla coerenza, cioè da problemi tipici delle basi di
+dati (transazioni, versioni, blocchi), che hanno soluzioni note.
 
-Con agenti linguistici, però, la lavagna è testo libero: il controllo di
-versione e di conflitto che una base di dati fa su campi tipizzati qui non c'è,
-e due scritture fra loro incoerenti si scoprono soltanto con un terzo agente
-che le legga, o imponendo uno schema rigido a ciò che si scrive. In cambio [il
-disaccoppiamento è massimo]{.pt-matita}: le knowledge source non si nominano
-fra loro, e aggiungerne una non richiede di modificare le altre.
+Con agenti linguistici, però, la lavagna è testo libero, e manca il controllo di
+versione e di conflitto che una base di dati esegue su campi tipizzati: due
+scritture incoerenti fra loro si scoprono soltanto facendole leggere a un terzo
+agente, oppure imponendo uno schema rigido a ciò che si scrive. In cambio [il
+disaccoppiamento è massimo]{.pt-matita}: le knowledge source non si nominano a
+vicenda, e aggiungerne una non richiede di modificare le altre.
 
-Gli autori stessi elencano due debolezze, e valgono ancora. La prima nasce
-dalla generalità: ogni decisione passa per la lavagna, una scelta che si è
-rivelata desiderabile *fra* moduli e inadatta ai passaggi intermedi *dentro* un
-modulo, dove le knowledge source di Hearsay-II usavano strutture dati private e
-specializzate (reti sequenziali per il riconoscitore di parole, una grande
-matrice di bit delle adiacenze per quello di sequenze); costringerle nello
-stile della lavagna, scrivono, o falliva del tutto o degradava le prestazioni
-in modo intollerabile. La seconda riguarda l'efficienza: deliberare a ogni
-ciclo su quale azione convenga ha un costo, che si giustifica solo finché per
-lo stesso compito non esiste un algoritmo esplicito; appena l'algoritmo c'è,
-compilarlo ed eseguirlo direttamente rende di più.
+Gli autori stessi indicano due debolezze, che valgono ancora oggi. La prima
+deriva dalla generalità dell'architettura: ogni decisione passa per la
+lavagna, una scelta che si è rivelata desiderabile *fra* moduli ma inadatta ai
+passaggi intermedi *dentro* un modulo. Per questi passaggi le knowledge source
+di Hearsay-II usavano strutture dati private e specializzate: reti sequenziali
+per il riconoscitore di parole, una grande matrice di bit delle adiacenze per
+quello di sequenze. Costringere queste strutture nello stile della lavagna,
+scrivono gli autori, o falliva del tutto o degradava le prestazioni in modo
+intollerabile. La seconda debolezza riguarda l'efficienza: decidere a ogni
+ciclo quale azione convenga eseguire ha un costo, giustificato soltanto finché
+per lo stesso compito non esiste un algoritmo esplicito; appena l'algoritmo è
+disponibile, compilarlo ed eseguirlo direttamente rende di più.
 
-Un terzo costo lo aggiungiamo noi, quello che riguarda più da vicino i sistemi
-di agenti: la **provenienza**. Con decine di scritture asincrone su una
-struttura condivisa, ricostruire quale agente abbia prodotto quale contributo
-richiede di registrarlo esplicitamente, altrimenti l'informazione è perduta e
-con essa ogni possibilità di attribuzione.
+A queste due debolezze ne aggiungiamo una terza, che riguarda più da vicino i
+sistemi di agenti: la **provenienza**. Con decine di scritture asincrone su una
+struttura condivisa, per sapere quale agente abbia prodotto quale contributo
+bisogna registrarlo esplicitamente; altrimenti l'informazione va perduta, e con
+essa ogni possibilità di attribuzione.
 
 `````
 
 ## Il mercato
 
-Le prime quattro topologie danno per scontato che si sappia in anticipo chi sa
-fare cosa. Se invece non lo si sa? Se gli agenti disponibili cambiano, se le
-loro competenze non sono dichiarate, se chi è libero adesso non lo era un
-minuto fa?
+Le prime quattro topologie presuppongono che si sappia in anticipo chi sa fare
+che cosa. Resta da capire come ci si organizza quando non lo si sa: quando gli
+agenti disponibili cambiano, quando le loro competenze non sono dichiarate,
+quando chi è libero adesso non lo era un minuto prima.
 
-La risposta è vecchia quanto il commercio: si mette il compito a bando. Chi
-ha un lavoro da far fare lo annuncia, chi si ritiene capace presenta
-un'offerta, il banditore valuta e assegna. È il **contract net protocol**,
-formulato da Reid G. Smith in un articolo del dicembre 1980 sulle *IEEE
-Transactions on Computers* {cite}`smith1980contract` e dimostrato lì su una rete
-di sensori distribuiti, che doveva organizzarsi in autonomia in base a quali
-nodi c'erano e a dove si trovavano.
+La risposta è antica quanto il commercio: si mette il compito a bando. Chi ha
+un lavoro da far svolgere lo annuncia, chi si ritiene capace presenta
+un'offerta, e il banditore valuta le offerte e assegna il lavoro. È il
+**contract net protocol**, formulato da Reid G. Smith in un articolo del
+dicembre 1980 sulle *IEEE Transactions on Computers* {cite}`smith1980contract`.
+Nello stesso articolo Smith lo illustra con una rete di sensori distribuiti,
+che doveva organizzarsi in autonomia in base ai nodi presenti e alla loro
+posizione.
 
-Il mercato dà la possibilità di assegnare il lavoro strada facendo,
-senza che nessuno tenga l'elenco di chi c'è e di chi sa fare cosa. Nessuno è
-designato capo in anticipo: «chi bandisce» e «chi esegue» sono ruoli che si
-prendono e si lasciano durante il lavoro, e di solito uno li ricopre entrambi
-nello stesso momento, per contratti diversi. Chi ha vinto un lavoro può
-spezzarlo e bandirne i pezzi, diventando banditore a sua volta: una gerarchia
-c'è, ma è temporanea, e la disegna il lavoro invece del progettista.
+Il mercato permette di assegnare il lavoro durante l'esecuzione, senza che
+nessuno tenga l'elenco degli agenti presenti e di ciò che sanno fare. Nessun
+agente è designato capo in anticipo: «chi bandisce» e «chi esegue» sono ruoli
+che si assumono e si lasciano durante il lavoro, e di solito un agente li
+ricopre entrambi nello stesso momento, per contratti diversi. Chi ha vinto un
+lavoro può scomporlo e mettere a bando le parti, diventando a sua volta
+banditore: una gerarchia esiste, ma è temporanea, e a disegnarla è il lavoro e
+non il progettista.
 
 `````{tab} Elementare
 
-Funziona come un bando di gara, e i messaggi che servono sono quattro. Il
-banditore dice: «serve questo lavoro; possono rispondere solo quelli che hanno
-il tal requisito; nella risposta scrivetemi queste cose; c'è tempo fino a
-giovedì». Chi si sente in grado risponde con un'offerta. Il banditore le
-confronta e assegna il compito a chi gli sembra più adatto. Il quarto, spesso
-dimenticato: chi ha preso il lavoro alla fine deve riferire, altrimenti il
-banditore non sa nemmeno se è stato svolto.
+Il mercato funziona come un bando di gara, e i messaggi che servono sono
+quattro. Con il primo il banditore annuncia: «serve questo lavoro; possono
+rispondere solo quelli che hanno il tal requisito; nella risposta scrivetemi
+queste cose; c'è tempo fino a giovedì». Con il secondo, chi si sente in grado
+risponde con un'offerta. Con il terzo il banditore, dopo aver confrontato le
+offerte, assegna il compito a chi gli sembra più adatto. Il quarto messaggio,
+spesso dimenticato, è il rapporto finale di chi ha preso il lavoro: senza di
+esso il banditore non sa nemmeno se il lavoro è stato svolto.
 
-La cosa elegante è che la scelta la fanno in due. Il banditore sceglie fra chi
-si è offerto, ma prima ancora ciascuno ha scelto se offrirsi e per quale bando:
-un agente sommerso di lavoro semplicemente non risponde, e il sistema si
+L'aspetto elegante è che la scelta la fanno in due. Il banditore sceglie fra
+chi si è offerto, ma prima ancora ciascuno ha scelto se offrirsi, e per quale
+bando: un agente sommerso di lavoro semplicemente non risponde, e il sistema si
 riequilibra senza che nessuno tenga l'elenco di chi è libero.
 
-Il costo è altrettanto facile da vedere: il bando è lavoro che non produce
-niente. Se dieci agenti leggono l'annuncio e cinque preparano
-un'offerta, sono cinque ragionamenti spesi per decidere chi ne farà uno. Su
-compiti piccoli la gara costa più del lavoro che assegna.
+Lo svantaggio si vede altrettanto facilmente: il bando è un lavoro che non
+produce niente. Se dieci agenti leggono l'annuncio e cinque preparano
+un'offerta, si fanno cinque ragionamenti soltanto per decidere chi dovrà farne
+uno. Per i compiti piccoli, quindi, la gara costa più del lavoro che assegna.
 
-C'è poi il problema di chi promette troppo, chi giura di finire in due giorni a
-metà prezzo, e poi non lo fa. Nelle gare vere ha perfino un nome, l’**offerta
-anomala**, quella che chi bandisce deve controllare prima di assegnare. Un
-modello di linguaggio a cui si chiede «sei in grado di fare questo?» tende a
-rispondere di sì, e allora [la gara premia chi si stima meglio, non chi lavora
-meglio]{.pt-matita}. Contro le promesse il rimedio è chiedere qualcosa di
-guardabile: un pezzo di lavoro già fatto su un campione, e la memoria di come è
-andata l'ultima volta con lui.
+C'è poi il problema di chi promette troppo: chi giura di finire in due giorni a
+metà prezzo, e poi non mantiene. Nelle gare vere questo caso ha perfino un
+nome, l’**offerta anomala**, ed è quella che chi bandisce deve controllare prima
+di assegnare il lavoro. Un modello di linguaggio a cui si chiede «sei in grado
+di fare questo?» tende a rispondere di sì, e allora [la gara premia chi si
+stima meglio, non chi lavora meglio]{.pt-matita}. Il rimedio contro le promesse
+è chiedere qualcosa che si possa controllare: un pezzo di lavoro già svolto su
+un campione, e il ricordo di come è andata l'ultima volta con quell'agente.
 
 `````
 
 `````{tab} Superiore
 
-Il protocollo ha quattro messaggi principali. L’**annuncio di compito**, con
-quattro campi: l’*astrazione del compito* (di che lavoro si tratta), la
-*specifica di eleggibilità* (i requisiti minimi per poter offrire, un filtro
-che serve a tagliare traffico inutile), la *specifica dell'offerta* (quali
-informazioni il gestore vuole ricevere) e il *tempo di scadenza*.
-L’**offerta**, che descrive il nodo secondo quanto richiesto.
-L’**assegnazione**, con la *specifica del compito*, e i **rapporti**,
-interinali e finale. Smith attribuisce alla negoziazione quattro proprietà: è
-locale (nessun controllo centralizzato), lo scambio è bidirezionale, ciascuna
-parte valuta secondo il proprio criterio, e l'accordo finale è per selezione
-reciproca.
+Il protocollo prevede quattro messaggi principali. Il primo è l’**annuncio di
+compito**, che contiene quattro campi: l’*astrazione del compito* (di che
+lavoro si tratta), la *specifica di eleggibilità* (i requisiti minimi per poter
+presentare un'offerta, cioè un filtro che serve a ridurre il traffico inutile),
+la *specifica dell'offerta* (quali informazioni il banditore chiede) e il
+*tempo di scadenza*. Il secondo è l’**offerta**, che descrive il nodo secondo
+quanto richiesto dall'annuncio. Il terzo è l’**assegnazione**, che contiene la
+*specifica del compito*; il quarto sono i **rapporti**, intermedi e finale.
+Smith attribuisce alla negoziazione quattro proprietà: è locale, cioè priva di
+controllo centralizzato; lo scambio è bidirezionale; ciascuna parte valuta
+secondo il proprio criterio; l'accordo finale avviene per selezione reciproca.
 
-Il costo si conta in messaggi. Collocare un compito fra $N$ candidati richiede
-un annuncio (uno solo se il canale è a diffusione, altrimenti $N$), fino a $N$
-offerte e un'assegnazione:
+Il costo del protocollo si misura in messaggi. Per collocare un compito fra $N$
+candidati servono un annuncio (uno solo se il canale è a diffusione, altrimenti
+$N$), fino a $N$ offerte e un'assegnazione:
 
 $$
 M(N) \;\le\; N + 2 \quad\text{(in diffusione)},
@@ -831,159 +886,168 @@ M(N) \;\le\; N + 2 \quad\text{(in diffusione)},
 M(N) \;\le\; 2N + 1 \quad\text{(punto a punto)},
 $$
 
-dove $M(N)$ è il numero di messaggi per collocare un solo compito, e
-l'uguaglianza vale quando rispondono tutti i candidati: la specifica di
-eleggibilità serve a ridurre le offerte.
+dove $M(N)$ è il numero di messaggi necessari per collocare un solo compito.
+L'uguaglianza vale quando rispondono tutti i candidati, e la specifica di
+eleggibilità serve a ridurre il numero delle offerte.
 
-Con agenti classici i messaggi sono pacchetti di rete e non contano nulla; con
-gli LLM ogni offerta è una chiamata al modello che legge l'annuncio e produce
-una valutazione. Con $N = 10$ candidati e un annuncio da 2000 token, la gara
-costa dell'ordine di $10 \times 2000 = 20.000$ token in ingresso prima che
-qualcuno abbia cominciato a lavorare. Smith lo dice a modo suo, in una regola
-operativa: la dimensione dei compiti messi a contratto dev'essere grande,
-altrimenti lo sforzo di distribuire consuma l'accelerazione ottenuta
-distribuendo.
+Con agenti classici i messaggi sono pacchetti di rete, e il loro costo è
+trascurabile; con gli LLM, invece, ogni offerta è una chiamata al modello, che
+legge l'annuncio e produce una valutazione. Con $N = 10$ candidati e un
+annuncio da 2000 token, la gara richiede dell'ordine di
+$10 \times 2000 = 20.000$ token in ingresso prima che qualcuno abbia
+cominciato a lavorare. Smith esprime lo stesso concetto con una regola
+operativa: i compiti messi a contratto devono essere grandi, altrimenti il
+lavoro necessario a distribuirli consuma l'accelerazione che la distribuzione
+permette di ottenere.
 
-Il secondo costo è la **calibrazione delle offerte**. Il protocollo assume che
-un nodo sappia stimare la propria idoneità, ipotesi ragionevole quando
-l'offerta è «ho tre sensori acustici a queste coordinate» e insostenibile
-quando è un modello di linguaggio che dichiara di saper fare un compito. [Il
-vincitore sistematico diventa l'agente più ottimista]{.pt-matita}, e
-l'ottimismo non correla con la competenza. È la *maledizione del vincitore*
-delle aste: vince chi ha sovrastimato di più. Se poi l'ottimismo è un tratto
-stabile di certi agenti, e non un errore che capita a caso, diventa una
-selezione avversa: il protocollo seleziona il tipo di partecipante che non
+Il secondo costo riguarda la **calibrazione delle offerte**. Il protocollo
+assume che un nodo sappia stimare la propria idoneità: l'ipotesi è ragionevole
+quando l'offerta è «ho tre sensori acustici a queste coordinate», ma diventa
+insostenibile quando a dichiarare di saper svolgere un compito è un modello di
+linguaggio. [Il vincitore sistematico diventa l'agente più
+ottimista]{.pt-matita}, e l'ottimismo non è correlato con la competenza. È la
+*maledizione del vincitore* (*winner's curse*) delle aste: vince chi ha
+sovrastimato di più. Se poi l'ottimismo è un tratto stabile di certi agenti, e
+non un errore che capita a caso, il fenomeno diventa una selezione avversa
+(*adverse selection*): il protocollo seleziona il tipo di partecipante che non
 voleva.
 
-Le contromisure sono due, e
-nessuna sta nel protocollo: rendere l'offerta verificabile (non «so farlo» ma
-un risultato parziale su un campione, che il gestore può controllare) e pesare
-le offerte con la storia degli esiti passati. È la stessa lezione dei
-fallimenti reali dei sistemi multi-agente, dove la verifica inadeguata è una
-delle tre famiglie ricorrenti {cite}`cemri2025why`: chi dichiara di saper fare
-un compito e chi dichiara che è stato fatto bene pongono lo stesso problema, e
-la cura è la stessa, cioè qualcosa che il banditore possa controllare di
-persona.
+Le contromisure sono due, e nessuna delle due fa parte del protocollo. La prima
+è rendere l'offerta verificabile: non «so farlo», ma un risultato parziale su
+un campione, controllabile dal banditore. La seconda è pesare le offerte con
+la storia degli esiti passati. La lezione è la stessa che viene dai fallimenti
+reali dei sistemi multi-agente, in cui la verifica inadeguata è una delle tre
+famiglie ricorrenti {cite}`cemri2025why`: chi dichiara di saper svolgere un
+compito e chi dichiara che il compito è stato svolto bene pongono lo stesso
+problema, e il rimedio è lo stesso, cioè qualcosa che il banditore possa
+controllare di persona.
 
 `````
 
 ## Coordinarsi senza sapere con chi
 
-Ciò che lavagna e mercato hanno in comune è il punto più profondo del
-discorso sulle topologie: sono i due modi di coordinarsi senza un grafo
-deciso in anticipo, e risolvono lo stesso problema in modi opposti e
-simmetrici. Il
-malinteso da togliere di mezzo subito è che rinuncino ai messaggi diretti: il
-contract net è fatto *soltanto* di messaggi diretti, appena quattro tipi, e la
+La lavagna e il mercato hanno una cosa in comune: sono i due modi di
+coordinarsi senza un grafo deciso in anticipo, e risolvono lo stesso problema
+in modi opposti e simmetrici. Va però evitato un malinteso, cioè che tutte e
+due rinuncino ai messaggi diretti: il contract
+net è fatto *soltanto* di messaggi diretti, di appena quattro tipi, e la
 {numref}`fig-multiagente-topologie` disegna le frecce che vanno dal banditore a
-ciascun offerente. A sparire è il progettista che stabilisce in anticipo chi
-scriverà a chi, non il canale.
+ciascun offerente. Ciò che scompare è il progettista che stabilisce in
+anticipo chi scriverà a chi, non il canale di comunicazione.
 
-La lavagna ci rinuncia togliendo il destinatario: nessuno scrive a nessuno,
-ognuno lascia una traccia in uno spazio comune e reagisce alle tracce che ci
-trova. Il coordinamento sta nel contenuto dello spazio comune. L'idea ha un
-nome preciso, **stigmergia**, coniato nel 1959 dal biologo francese Pierre-Paul
-Grassé per le termiti che ricostruiscono il nido senza progetto e senza capo,
-ciascuna reagendo a quanto le altre hanno già costruito; è il meccanismo su cui
-poggia l'ottimizzazione a colonia di formiche, nella {doc}`sezione su sciami e
-simulazioni <sciami-e-simulazioni>`.
+La lavagna rinuncia al grafo eliminando il destinatario: nessun agente scrive
+a un altro, ognuno lascia una traccia in uno spazio comune e reagisce alle
+tracce che vi trova. Il coordinamento, dunque, sta nel contenuto dello spazio
+comune. Questa idea ha un nome preciso, **stigmergia**, coniato nel 1959 dal
+biologo francese Pierre-Paul Grassé per descrivere le termiti, che
+ricostruiscono il nido senza progetto e senza capo, reagendo ciascuna a ciò che
+le altre hanno già costruito. Sullo stesso meccanismo poggia l'ottimizzazione a
+colonia di formiche, descritta nella {doc}`sezione su sciami e simulazioni
+<sciami-e-simulazioni>`.
 
-Il mercato ci rinuncia in modo opposto: il destinatario ce l'ha eccome, ma non
-lo sceglie il progettista, lo trova il bando. Gli agenti non si conoscono e
-condividono una grammatica di messaggi (annuncia, offri, assegna) che permette a
-due sconosciuti di accordarsi su chi fa cosa; chi risponderà al prossimo
-annuncio non lo sa nessuno finché non risponde, e il grafo di quella
-conversazione esiste solo dopo che è avvenuta. Il coordinamento sta qui nella
-forma della conversazione, che è il tema della sezione su {doc}`protocolli e
-consenso <protocolli-e-consenso>`: là ogni messaggio si porterà scritto in cima
-che cosa fa, e la decisione collettiva diventerà una regola di voto.
+Il mercato vi rinuncia in modo opposto: ogni messaggio ha un destinatario, ma
+a sceglierlo non è il progettista, perché lo trova il bando. Gli agenti non si
+conoscono, e condividono una grammatica di messaggi (annuncia, offri, assegna)
+che permette a due sconosciuti di accordarsi su chi fa che cosa. Nessuno sa chi
+risponderà al prossimo annuncio finché qualcuno non risponde, e il grafo di
+quella conversazione esiste soltanto dopo che la conversazione è avvenuta. Qui
+il coordinamento sta nella forma della conversazione, che è il tema della
+sezione su {doc}`protocolli e consenso <protocolli-e-consenso>`: in quella
+sezione ogni messaggio porterà scritto in testa che cosa fa, e la decisione
+collettiva diventerà una regola di voto.
 
 In altri termini, [quando non si sa in anticipo con chi si parlerà, o si
 condivide un posto o si condivide una lingua]{.pt-matita}.
 
 ## Scegliere
 
-[La topologia si sceglie dal compito, mai dall'eleganza]{.pt-matita}. Le tre
-domande sulla festa non dicono quale forma sia migliore, dicono cosa si ottiene
-e cosa si cede; il compito dice quale delle tre cose non è negoziabile. Vale
-anche l'avvertenza dell'ipercubo: quel baratto obbligato è la condizione di chi
-vuole spendere pochi collegamenti, non una legge di natura, e qui lo si accetta
-perché ogni collegamento in più è altro testo da rileggere per qualcuno, e
+[La topologia si sceglie in base al compito, mai in base
+all'eleganza]{.pt-matita}. Le tre grandezze non dicono quale forma sia
+migliore: dicono che cosa si ottiene e che cosa si cede, e il compito stabilisce
+quale delle tre cose non si può sacrificare. Resta valida anche l'avvertenza
+dell'ipercubo: il compromesso obbligato riguarda chi vuole usare pochi
+collegamenti, e non è una legge di natura. Nei sistemi di agenti lo si accetta
+perché ogni collegamento in più è altro testo che qualcuno deve leggere, e
 perché una maglia senza centro, alla fine, deve mettersi d'accordo.
 
-Un compito le cui parti sono indipendenti chiede un supervisore: scomponi,
-distribuisci, ricomponi, e il costo del centro è accettabile, se in cambio c'è
-un posto solo dove sta la verità. Un compito i cui passi vengono uno dopo
-l'altro, e ciascuno si può verificare separatamente, chiede una catena, con un
-controllo dentro ogni passaggio.
+Un compito formato da parti indipendenti richiede un supervisore, che lo
+scompone, distribuisce le parti e ricompone i risultati; il costo del centro è
+accettabile, se in cambio c'è un solo posto che fa fede sullo stato del lavoro.
+Un compito i cui passi si susseguono uno dopo l'altro, e si possono
+verificare uno per uno, richiede una catena, con un controllo dentro ogni
+passaggio.
 
-Un compito troppo grande per un supervisore solo chiede una gerarchia, tenuta
-più larga che alta. Ogni livello in più è un riassunto in più, e i riassunti si
-moltiplicano fra loro; a parità di agenti, allargare toglie livelli e accorcia
-anche le distanze, quindi secondo questi due criteri più larga è sempre
-meglio. Il limite viene da un terzo criterio: quanto ciascun capo
-intermedio riesce a leggere: si allarga finché la sua giornata lo permette, e
-non oltre, perché oltre si è semplicemente rifatta la stella con i suoi guai.
+Un compito troppo grande per un solo supervisore richiede una gerarchia, più
+larga che alta. Ogni livello in più è un riassunto in più, e le perdite dei
+riassunti si moltiplicano fra loro; a parità di agenti, allargare la gerarchia
+toglie livelli e accorcia anche le distanze, per cui secondo questi due criteri
+una gerarchia più larga è sempre migliore. Il limite viene da un terzo
+criterio, la quantità di testo che ciascun capo intermedio riesce a leggere: la
+gerarchia si allarga finché quella quantità resta sostenibile, e non oltre,
+perché oltre quel punto si è semplicemente ricostruita la stella, con tutti i
+suoi difetti.
 
 Un compito in cui contributi di natura diversa devono incontrarsi senza un
-ordine stabilito in anticipo chiede una lavagna. Un compito in cui non si
-sa chi sa fare cosa chiede un mercato, purché i pezzi messi a bando siano
-grandi abbastanza da ripagare il bando.
+ordine stabilito in anticipo richiede una lavagna. Un compito in cui non si sa
+chi sa fare che cosa richiede un mercato, purché le parti messe a bando siano
+abbastanza grandi da giustificare il costo del bando.
 
-Chi non riesce a rispondere a queste domande sul proprio compito ha comunque
-un'informazione utile: non lo ha ancora capito abbastanza per costruirci
-attorno una squadra. Un agente solo, con un buon foglio di istruzioni e un
-controllo che sbarra la strada, è nel frattempo un ottimo posto dove aspettare.
+Chi non sa dire in quale di questi casi ricade il proprio compito ottiene
+comunque un'informazione utile: non ha ancora capito il compito abbastanza bene
+da costruirgli attorno una squadra. Nel frattempo conviene affidarlo a un agente
+solo, con un buon foglio di istruzioni e un controllo che sbarra la strada.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un sistema multi-agente è uno schema di chi parla con chi, e si giudica su
-  tre domande: per quante mani passa una notizia, quanto lavora il più carico, e
-  che cosa resta in piedi se quello si ferma.
+- Un sistema multi-agente è uno schema di chi parla con chi, e si giudica con
+  tre domande: quante persone deve attraversare una notizia, quanto lavora chi
+  lavora di più, e che cosa resta in funzione se quella persona si ferma.
 - Nelle forme in cui fra due partecipanti c'è una strada sola (la fila, il
-  capo cantiere, l'organigramma) quelle tre cose si ottengono una rinunciando
-  alle altre. Non è una legge, come dimostra l'esempio dell'ipercubo: dando a
-  ciascuno qualche collegamento in più, in modo che le strade fra due qualsiasi
-  siano parecchie, si possono avere tutte e tre le cose insieme. Qui non si fa
-  perché ogni collegamento in più è, a ogni giro, altro testo da leggere e da
-  scrivere (nell'ipercubo più del doppio che nell'organigramma), e perché in una
-  maglia nessuno vede l'insieme: per arrivare a una risposta, alla fine, bisogna
-  mettersi d'accordo.
-- Supervisore e lavoratori, cioè il capo cantiere (tanti lavoratori che non si
-  parlano fra loro): c'è una persona sola a cui chiedere che cosa sta succedendo
-  {cite}`wu2024autogen`, e si paga con la sua giornata, che ha ventiquattro ore
-  come quella degli altri, e con il fatto che se si ferma lui si ferma tutto. La
-  cura sta nell'obbligare gli altri a scrivergli meno, più che nel dargli più
-  tempo per leggere.
-- Catena, cioè la fila (*handoff*): semplicissima e con la testa sgombra per
-  tutti, ma non si torna indietro, e chi sta in fondo non ha mai visto il foglio
-  di partenza. Sei passaggi fatti bene novantacinque volte su cento arrivano in
-  fondo intatti poco più di settantatré volte su cento. Serve un controllo
-  dentro ogni passaggio, non solo alla fine {cite}`cemri2025why`.
-- Gerarchia, cioè l'organigramma: è la stessa fila, ma con più persone che
-  riferiscono a ciascuno, e allora si accorcia di colpo (quindici agenti
-  diventano sei passaggi invece di quattordici). Si paga con i riassunti, che
-  perdono qualcosa a ogni livello e non dicono che cosa hanno perso, e con la
-  responsabilità che si diluisce. Conviene quindi tenerla larga e bassa, ma
-  solo finché ogni capo riesce a leggere quel che gli arriva. Il più carico,
-  inoltre, è un capo intermedio, non il capo supremo.
+  capo cantiere, l'organigramma) si ottiene una delle tre cose rinunciando
+  alle altre. Non si tratta però di una legge, come mostra l'esempio
+  dell'ipercubo: dando a ciascuno qualche collegamento in più, così che fra due
+  persone qualsiasi le strade siano parecchie, si possono avere tutte e tre le
+  cose insieme. Con gli agenti non lo si fa, perché ogni collegamento in più è,
+  a ogni giro, altro testo da leggere e da scrivere (nell'ipercubo più del
+  doppio che nell'organigramma), e perché in una maglia nessuno vede
+  l'insieme: per arrivare a una risposta, alla fine, bisogna mettersi
+  d'accordo.
+- Supervisore e lavoratori, cioè il capo cantiere con tanti operai che non si
+  parlano fra loro: c'è una persona sola a cui chiedere che cosa sta
+  succedendo {cite}`wu2024autogen`. Gli svantaggi sono la sua giornata, che ha
+  ventiquattro ore come quella degli altri, e il fatto che, se si ferma lui, si
+  ferma tutto. Il rimedio consiste nell'obbligare gli altri a scrivergli meno,
+  più che nel dargli più tempo per leggere.
+- Catena, cioè la fila (*handoff*): è semplicissima e lascia a tutti la testa
+  sgombra, ma non permette di tornare indietro, e chi sta in fondo non ha mai
+  visto il foglio di partenza. Se ognuno di sei passaggi riesce novantacinque
+  volte su cento, la fila arriva in fondo intatta poco più di settantatré volte
+  su cento. Serve quindi un controllo dentro ogni passaggio, non solo alla fine
+  {cite}`cemri2025why`.
+- Gerarchia, cioè l'organigramma: ha la stessa forma della fila, ma con più
+  persone che riferiscono a ciascuno, e per questo la strada si accorcia di
+  colpo (con quindici agenti, sei passaggi invece di quattordici). Gli
+  svantaggi sono i riassunti, che a ogni livello perdono qualcosa senza dire
+  che cosa hanno perso, e la responsabilità che si diluisce. Conviene quindi
+  tenerla larga e bassa, ma solo finché ogni capo riesce a leggere ciò che gli
+  arriva. Il più carico, inoltre, è un capo intermedio, e non il capo supremo.
 - Lavagna condivisa, come quella di una sala operativa: nessuno scrive a
-  nessuno, si scrive sulla lavagna e si reagisce a ciò che vi si trova. Nata
-  con Hearsay-II per capire il parlato, dove suoni, parole, grammatica e
-  significato devono contribuire senza un ordine stabilito prima
-  {cite}`erman1980hearsay`. Ottimo per aggiungere uno specialista senza avvisare
-  nessuno; si paga con la ressa in scrittura e col fatto che a fine giornata non
-  si sa più chi ha scritto cosa.
+  qualcun altro, tutti scrivono sulla lavagna e reagiscono a ciò che vi
+  trovano. È nata con Hearsay-II per capire il parlato, dove suoni, parole,
+  grammatica e significato devono contribuire senza un ordine stabilito prima
+  {cite}`erman1980hearsay`. Permette di aggiungere uno specialista senza
+  avvisare nessuno; gli svantaggi sono la ressa quando si scrive e il fatto che
+  a fine giornata non si sa più chi ha scritto che cosa.
 - Mercato, cioè il bando di gara (il *contract net* di Smith, 1980
   {cite}`smith1980contract`): chi ha un lavoro lo annuncia, chi si sente in
   grado si offre, il banditore assegna, e chi ha vinto alla fine riferisce.
-  Nessuno è capo per decreto, e il sistema si riequilibra perché chi è
-  sommerso non risponde. Si paga con il bando stesso, che è lavoro che non
-  produce niente, e con l’offerta anomala: un modello a cui si chiede «sei in
-  grado?» tende a dire di sì, e la gara premia chi si stima meglio, non chi
-  lavora meglio.
+  Nessuno è capo per decreto, e il sistema si riequilibra da sé, perché chi è
+  sommerso di lavoro non risponde. Gli svantaggi sono il bando stesso, che è un
+  lavoro che non produce niente, e l’offerta anomala: un modello a cui si
+  chiede «sei in grado?» tende a dire di sì, e la gara premia chi si stima
+  meglio, non chi lavora meglio.
 - Lavagna e mercato sono i due modi di coordinarsi senza sapere in anticipo con
   chi si parlerà: o si condivide un posto (la lavagna, cioè la *stigmergia*,
   che torna con le formiche) o si condivide una lingua (la grammatica del
@@ -996,65 +1060,70 @@ controllo che sbarra la strada, è nel frattempo un ottimo posto dove aspettare.
 
 ```{admonition} Da ricordare
 :class: important
-- Un sistema multi-agente è un grafo (nodi gli agenti, archi i canali) e si
-  progetta su tre grandezze, le stesse delle reti di calcolatori: diametro,
-  carico sul nodo più sollecitato, e cosa resta se quel nodo si ferma. Negli
-  alberi ($|E| = N-1$, $\kappa(G) = 1$) si ottiene una delle tre rinunciando
-  alle altre; il vincolo è del numero di archi, non delle tre grandezze, e un
-  grafo regolare ben connesso le prende tutte insieme (l'ipercubo $Q_4$ fa
-  diametro $4$, carico $21\%$ e connettività residua $100\%$ contro $6$, $54\%$
-  e $37\%$ dell'albero binario, con più del doppio degli archi). Qui non si usa
-  perché il testo letto per iterazione va come $2|E|\,\bar{m}$ ($64\bar{m}$
-  contro i $28\bar{m}$ dell'albero: lineare negli archi, non quadratico come
-  nella trascrizione condivisa) e perché nessun nodo ha la vista d'insieme:
+- Un sistema multi-agente è un grafo, in cui i nodi sono gli agenti e gli archi
+  i canali, e si progetta su tre grandezze, le stesse delle reti di
+  calcolatori: il diametro, il carico sul nodo più sollecitato e ciò che resta
+  se quel nodo si ferma. Negli alberi ($|E| = N-1$, $\kappa(G) = 1$) si ottiene
+  una delle tre rinunciando alle altre; il vincolo dipende dal numero di archi
+  e non dalle tre grandezze, e un grafo regolare ben connesso le ottiene tutte
+  insieme (l'ipercubo $Q_4$ ha diametro $4$, carico $21\%$ e connettività
+  residua $100\%$, contro $6$, $54\%$ e $37\%$ dell'albero binario, ma con più
+  del doppio degli archi). Nei sistemi di agenti non lo si usa, perché il testo
+  letto per iterazione va come $2|E|\,\bar{m}$ ($64\bar{m}$ contro i
+  $28\bar{m}$ dell'albero: lineare negli archi, non quadratico come nella
+  trascrizione condivisa) e perché nessun nodo ha la vista d'insieme:
   l'informazione impiega fino a $\mathrm{diam}(G)$ iterazioni ad attraversare
   la maglia, e una risposta comune richiede un protocollo di consenso. Per gli
-  alberi il vincolo si scrive col limite di Moore, $N \le 1 +
+  alberi il vincolo si esprime con il limite di Moore, $N \le 1 +
   \Delta\sum_{i=0}^{k-1}(\Delta-1)^i$ con diametro $2k$, e la fragilità
   graduata con la connettività residua $\mathrm{res}(G)$.
-- Supervisore e lavoratori (stella): ottimizza controllo e tracciabilità,
-  c'è un posto solo dove sta la verità sul compito {cite}`wu2024autogen`; paga
-  con il collo di bottiglia e il punto singolo di rottura. Il contesto del
-  centro cresce come $c_0 + N\bar{m}$, e la cura è comprimere all'ingresso, non
+- Supervisore e lavoratori (stella): ottimizza il controllo e la
+  tracciabilità, perché esiste un solo posto che fa fede sullo stato del
+  compito {cite}`wu2024autogen`; gli svantaggi sono il collo di bottiglia e il
+  punto singolo di rottura. Il contesto del centro cresce come
+  $c_0 + N\bar{m}$, e il rimedio è comprimere i rapporti all'ingresso, non
   allargare la finestra.
-- Catena (*handoff*): semplicità massima e contesto pulitissimo, ma nessun
-  ritorno, quindi un errore a monte non è più recuperabile a valle: con sei
-  passi al 95% la catena riesce con probabilità $0{,}95^6 \approx 0{,}74$.
-  Serve un cancello dentro ogni anello, non alla fine {cite}`cemri2025why`.
-- Gerarchia: catena e gerarchia sono lo stesso albero con ramificazione
-  diversa, e alzare $b$ porta il diametro da lineare a logaritmico ($6$ contro
-  $14$ su quindici agenti). Paga con la perdita per riassunto, esponenziale
-  nella profondità, e con la responsabilità diluita: conviene quindi allargare
-  la ramificazione e abbassare i livelli, ma solo finché la finestra $c_0 +
-  b\,\bar{m}$ di ogni supervisore resta gestibile, perché spinta all'estremo la
-  regola ricostruisce la stella. Il nodo più carico è un capo intermedio, non
-  la radice.
-- Lavagna condivisa: nata con Hearsay-II alla Carnegie Mellon per la
+- Catena (*handoff*): semplicità massima e contesto pulitissimo, ma nessun arco
+  di ritorno, per cui un errore commesso a monte non è più recuperabile a
+  valle: con sei passi corretti al 95%, e indipendenti fra loro, la catena
+  riesce con probabilità $0{,}95^6 \approx 0{,}74$. Serve un controllo dentro
+  ogni anello, non soltanto alla fine {cite}`cemri2025why`.
+- Gerarchia: catena e gerarchia sono lo stesso albero con fattore di
+  ramificazione diverso, e alzare $b$ porta il diametro da lineare a
+  logaritmico ($6$ contro $14$ su quindici agenti). Gli svantaggi sono la
+  perdita per riassunto, esponenziale nella profondità, e la responsabilità
+  diluita: conviene quindi alzare la ramificazione e ridurre i livelli, ma solo
+  finché la finestra $c_0 + b\,\bar{m}$ di ogni supervisore resta gestibile,
+  perché, spinta all'estremo, la regola ricostruisce la stella. Il nodo più
+  carico è un capo intermedio, non la radice.
+- Lavagna condivisa: è nata con Hearsay-II alla Carnegie Mellon per la
   comprensione del parlato, dove acustica, lessico, sintassi e semantica devono
   contribuire senza un ordine prestabilito {cite}`erman1980hearsay`. Ottimizza
-  il disaccoppiamento (si aggiunge un agente senza toccare gli altri); paga con
-  la contesa sulla struttura condivisa e con la perdita della provenienza, e con
-  agenti linguistici la lavagna è testo libero, senza il controllo dei conflitti
-  che una base di dati fa su campi tipizzati.
+  il disaccoppiamento, perché si aggiunge un agente senza toccare gli altri;
+  gli svantaggi sono la contesa sulla struttura condivisa e la perdita della
+  provenienza. Con agenti linguistici, poi, la lavagna è testo libero,
+  senza il controllo dei conflitti che una base di dati esegue su campi
+  tipizzati.
 - Mercato (il *contract net* di Smith, 1980 {cite}`smith1980contract`):
-  annuncio, offerta, assegnazione, rapporto, con ruoli assunti e lasciati.
-  Ottimizza l'allocazione senza pianificatore; paga il costo del bando (fino a
-  $N+2$ messaggi, e con gli LLM fino a $N$ inferenze per assegnarne uno) e
-  l’offerta anomala, cioè l'agente che vince perché si stima meglio, non perché
-  lavora meglio: la maledizione del vincitore, che diventa selezione avversa
-  quando l'ottimismo è un tratto stabile.
+  annuncio, offerta, assegnazione e rapporto, con ruoli che si assumono e si
+  lasciano. Ottimizza l'allocazione senza un pianificatore; gli svantaggi sono
+  il costo del bando (fino a $N+2$ messaggi in diffusione e, con gli LLM, fino
+  a $N$ inferenze per assegnare un compito) e l’offerta anomala, cioè l'agente
+  che vince perché si stima meglio, non perché lavora meglio: è la maledizione
+  del vincitore, che diventa selezione avversa quando l'ottimismo è un tratto
+  stabile.
 - Lavagna e mercato sono i due modi di coordinarsi senza un grafo deciso in
-  anticipo (non senza messaggi: il contract net è fatto solo di messaggi
-  diretti): la lavagna rinuncia al destinatario e lascia tracce in un ambiente
-  comune (stigmergia, che torna con le formiche artificiali), il mercato al
-  grafo, e il destinatario lo trova il bando. O si condivide un posto, o si
-  condivide una lingua.
+  anticipo, ma non senza messaggi: il contract net è fatto solo di messaggi
+  diretti. La lavagna rinuncia al destinatario e lascia tracce in un ambiente
+  comune (la stigmergia, che torna con le formiche artificiali); il mercato
+  rinuncia al grafo fissato, e a trovare il destinatario è il bando. O si
+  condivide un posto, o si condivide una lingua.
 ```
 
 `````
 
-Una forma fissa chi parla con chi, ma non dice ancora che cosa significhi un
-messaggio, né come si decide quando gli agenti non sono d'accordo. Sono i due
-argomenti dei {doc}`protocolli e del consenso <protocolli-e-consenso>`, e il
-mercato ha già dato un indizio: quattro tipi di messaggio bastano a due
-sconosciuti per accordarsi su un lavoro.
+Una topologia stabilisce chi parla con chi, ma non dice ancora che cosa
+significhi un messaggio, né come si prenda una decisione quando gli agenti non
+sono d'accordo. Sono i due argomenti dei {doc}`protocolli e del consenso
+<protocolli-e-consenso>`, e il mercato ne ha già dato un indizio: a due
+sconosciuti bastano quattro tipi di messaggio per accordarsi su un lavoro.

@@ -35,6 +35,15 @@ che contiene sia sezioni nuove sia correzioni prende il numero della modifica
 maggiore, e ogni versione corrisponde a una pubblicazione: sotto ciascuna, il
 livello dice quale cifra è salita.
 
+(v1-18-3)=
+
+## 1.18.3 · 12 dicembre 2026
+
+### Patch
+
+- **Più scorrevole da leggere.** In tutti i capitoli la prosa è riscritta: frasi complete e legate fra loro, i passaggi sottintesi spiegati, gli esempi presi dai numeri della pagina.
+- **Formule, conti e fatti corretti.** In tutti i capitoli sono corretti esempi numerici, passaggi delle derivazioni e attribuzioni alle fonti.
+
 (v1-18-2)=
 
 ## 1.18.2 · 20 novembre 2026

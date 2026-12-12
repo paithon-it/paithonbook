@@ -6,181 +6,188 @@ descrizione: "Come si addestra un agente con azioni continue: DDPG, le
 ---
 # Controllo continuo: DDPG, TD3, SAC
 
-Dopo la ricerca, che pensa prima di muovere, si torna ai metodi che decidono
-d'istinto. Un joystick Atari ha nove posizioni (su, giù, sinistra, destra, le
-quattro diagonali, il centro), che con il pulsante diventano diciotto azioni, e
-molti giochi ne usano meno; *Breakout*, ad esempio, ne usa quattro. Il Deep
-Q-Network sceglie fra le azioni del gioco guardando il valore di ciascuna e
-tenendo il più alto. Nel codice l'operazione si chiama `argmax`, e restituisce
-*quale* voce ha il valore massimo, non il valore.
+Dopo i metodi di ricerca, che prima di muovere esaminano le mosse possibili,
+torniamo ai metodi che scelgono l'azione direttamente, senza guardare avanti.
+Un joystick Atari ha nove posizioni (su, giù, sinistra, destra, le quattro
+diagonali e il centro), che combinate con il pulsante, premuto o no, danno
+diciotto azioni; molti giochi ne usano meno, e *Breakout*, ad esempio, ne usa
+quattro. Fra queste azioni il Deep Q-Network sceglie stimando il valore di
+ciascuna e prendendo quella con il valore più alto. Nel codice questa
+operazione si chiama `argmax`, e restituisce *quale* voce ha il valore
+massimo, non il valore stesso.
 
-Considera invece un braccio robotico con sette giunti o un robot a quattro
-zampe che deve imparare a camminare. A ogni istante chi lo comanda non decide
-"sinistra o destra", ma *quanta spinta* dare a ciascun motore: un numero con la
-virgola, magari negativo per frenare, magari $3{,}4$, magari $3{,}41$. In altri
-termini, [non c'è un menu di azioni da scorrere, ma un continuo di forze da
-dosare]{.pt-matita}.
+Considera invece un braccio robotico con sette giunti, o un robot a quattro
+zampe che deve imparare a camminare. A ogni istante chi lo comanda non sceglie
+fra "sinistra" e "destra", ma decide *quanta spinta* dare a ciascun motore. La
+spinta è un numero reale: può essere negativa, per frenare, e può valere
+$3{,}4$ come $3{,}41$. In altri termini, [le azioni non formano un elenco da
+scorrere, ma un continuo di forze da dosare]{.pt-matita}.
 
-È lo scoglio annunciato in fondo alla {doc}`sezione su DQN <dqn>`. Per prendere
-il voto più alto, infatti, bisogna scorrere le azioni una per una. Con un
-joystick si può, ma con uno sterzo, un acceleratore o sette giunti che si
-muovono insieme le combinazioni sono infinite, e non si scorre più niente.
+È il problema annunciato in fondo alla {doc}`sezione su DQN <dqn>`. Per trovare
+l'azione con il valore più alto, infatti, bisogna esaminare le azioni una per
+una. Con i pulsanti di un joystick è possibile; con uno sterzo, un acceleratore
+o sette giunti che si muovono insieme, invece, le combinazioni sono infinite, e
+non è più possibile esaminarle tutte.
 
 I metodi a {doc}`gradiente di policy <policy-gradient>` (REINFORCE,
-attore-critico, A3C, PPO) su questo non hanno problemi, perché imparano
-direttamente la policy e sanno produrre una quantità da dosare.
+actor-critic, A3C, PPO) non hanno questo problema, perché imparano
+direttamente la policy, e una policy può restituire una quantità continua,
+come la spinta da dare a un motore, senza sceglierla da un elenco.
 
-Hanno però due limiti. Il primo è che sono *on-policy*, il contrario
-dell’*off-policy* di DQN: ogni esperienza serve finché la policy che l'ha
-prodotta è ancora quella di adesso, cioè per pochi aggiornamenti (PPO la riusa
-per qualche passata, non di più), e poi si butta. Il secondo è che le loro
-stime hanno varianza alta: la stessa policy, rigiocata, dà gradienti molto
-diversi fra loro. Su un robot vero, dove ogni tentativo costa tempo e usura,
-sono due svantaggi pesanti.
+Questi metodi hanno però due limiti. Il primo è che sono *on-policy*, mentre
+DQN è *off-policy*. In un metodo on-policy un'esperienza serve soltanto finché
+la policy che l'ha prodotta coincide con quella attuale, cioè per pochi
+aggiornamenti, e poi va scartata: PPO la riusa per qualche passata, non di più.
+Il secondo è la
+varianza alta delle loro stime: la stessa policy, se si ripete la prova,
+produce gradienti molto diversi fra loro. Su un robot vero, dove ogni
+tentativo richiede tempo e logora i componenti, sono due svantaggi pesanti.
 
-Servono quindi metodi che uniscano le due virtù: azioni da dosare, come nei
-gradienti di policy, e riuso delle esperienze passate con la memoria di replay,
-come in DQN.
+Servono quindi metodi che uniscano i pregi delle due famiglie: azioni continue,
+come nei metodi a gradiente di policy, e il riuso delle esperienze passate
+attraverso la memoria di replay, come in DQN.
 
 ## Il problema del controllo continuo
 
 `````{tab} Elementare
 
-Con poche azioni possibili, decidere è come scegliere da un menu: leggi il
-"voto" di ogni piatto e prendi il migliore. Con le azioni continue il menu ha
-infinite righe. Non puoi più leggerle tutte per trovare la riga con il voto più
-alto, perché dovresti scorrere all'infinito.
+Quando le azioni possibili sono poche, decidere è come scegliere da un menu:
+leggi il "voto" di ogni piatto e prendi quello con il voto più alto. Con le
+azioni continue, invece, il menu ha infinite righe, e non puoi leggerle tutte:
+non finiresti mai di scorrerlo.
 
-La via d'uscita è smettere di cercare il massimo confrontando le opzioni e
-tenere invece, accanto al "giudice" che assegna i voti, un secondo personaggio:
-un *attore* che, guardando la situazione, propone direttamente la forza da
-applicare. In questo modo [il giudice non deve più scandagliare infinite
-possibilità, ma solo dire all'attore se l'azione proposta è buona]{.pt-matita}
-e in che direzione ritoccarla.
+La soluzione è rinunciare a cercare il voto più alto confrontando le righe una
+per una. Accanto al *critico*, il giudice che assegna i voti, si mette un
+secondo personaggio, l’*attore*, che guarda la situazione e propone
+direttamente la forza da applicare. In questo modo [il giudice non deve più
+esaminare infinite possibilità, ma soltanto dire all'attore se l'azione
+proposta è buona]{.pt-matita} e in quale direzione correggerla.
 
-C'è poi una seconda pretesa, che con il menu non c'entra: le prove già fatte non
-si buttano. Ogni azione tentata, con il suo esito, finisce su un
-quaderno, e da lì la si ripesca per imparare ancora, molto tempo dopo, quando
-l'attore ha già cambiato modo di giocare. Per un robot vero, dove ogni
-tentativo consuma cinghie e ingranaggi, il quaderno rende
-praticabile l'apprendimento.
+C'è poi un secondo requisito, che con il menu non ha niente a che fare: le
+prove già fatte non vanno sprecate. Ogni azione tentata, insieme al suo esito,
+viene annotata su un quaderno, e da lì la si riprende per imparare ancora,
+anche molto tempo dopo, quando l'attore ha già cambiato modo di agire. Per
+un robot vero, dove ogni tentativo consuma cinghie e ingranaggi, è il quaderno
+a rendere praticabile l'apprendimento.
 
 `````
 
 `````{tab} Superiore
 
 Nel controllo continuo lo spazio delle azioni è $\mathcal{A}\subseteq
-\mathbb{R}^{n}$, e ogni azione è un vettore di $n$ comandi reali (le coppie ai
+\mathbb{R}^{n}$: ogni azione è un vettore di $n$ comandi reali (le coppie ai
 giunti, lo sterzo, l'accelerazione). Il Q-learning sceglie l'azione con
 
 $$
 \mathbf{a}^\star = \arg\max_{\mathbf{a}\in\mathcal{A}} Q(s,\mathbf{a}),
 $$
 
-un problema di ottimizzazione da risolvere *a ogni passo* e per ogni stato. Con
-$\mathcal{A}$ discreto e piccolo è una scansione; con $\mathcal{A}$ continuo è
-un'ottimizzazione non convessa in $\mathbb{R}^n$, impraticabile *online*.
+un problema di ottimizzazione da risolvere *a ogni passo* e in ogni stato. Se
+$\mathcal{A}$ è discreto e piccolo, basta una scansione di tutte le azioni; se
+$\mathcal{A}$ è continuo, si tratta di un'ottimizzazione non convessa in
+$\mathbb{R}^n$, impraticabile *online*.
 
-Le alternative che conservano l’$\arg\max$ lo rendono trattabile in due modi:
-restringendo $Q$ a una forma quadratica nell'azione, dove il massimo si scrive
-in forma chiusa (NAF {cite}`gu2016continuous`), oppure cercandolo per
-campionamento con il *cross-entropy method* (QT-Opt
+Gli approcci che conservano l’$\arg\max$ lo rendono trattabile in due modi. Il
+primo restringe $Q$ a una forma quadratica nell'azione, per la quale il
+massimo si scrive in forma chiusa (NAF {cite}`gu2016continuous`); il secondo
+cerca il massimo per campionamento, con il *cross-entropy method* (QT-Opt
 {cite}`kalashnikov2018qtopt`). Discretizzare ciascuna delle $n$ componenti in
-$k$ valori, invece, dà $k^n$ azioni da scorrere.
+$k$ valori, invece, produce $k^n$ azioni da esaminare, un numero che cresce
+esponenzialmente con il numero delle componenti.
 
-La via più seguita è un'altra: [approssimare quel massimo con una policy
+La strada più seguita è un'altra: [approssimare quel massimo con una policy
 parametrica $\boldsymbol{\mu}_\theta(s)$ che restituisce direttamente
 l'azione]{.pt-matita}, addestrata in modo che $\boldsymbol{\mu}_\theta(s)
 \approx \arg\max_{\mathbf{a}} Q(s,\mathbf{a})$. Vogliamo inoltre un metodo
 *off-policy*, che riusi un buffer di esperienze passate come DQN
-{cite}`mnih2015human`, per garantire un uso efficiente dei campioni
+{cite}`mnih2015human`, così da usare i campioni in modo efficiente
 {cite}`sutton2018reinforcement`.
 
 `````
 
 ## DDPG: un attore deterministico guidato dal critico
 
-Il primo algoritmo a unire queste due proprietà con reti
-profonde, su compiti di controllo con molti gradi di libertà, è **DDPG**,
-*Deep Deterministic Policy Gradient*, presentato da Lillicrap e colleghi di
-DeepMind nel 2016 {cite}`lillicrap2016continuous`. L'attore-critico con
-policy deterministica esisteva già, anche con reti neurali piccole; [il
-contributo di DDPG è averlo reso stabile su reti profonde portandoci gli
-accorgimenti di DQN]{.pt-matita}.
+Il primo algoritmo che unisce i due pregi, cioè azioni continue e riuso delle
+esperienze, usando reti profonde su compiti di controllo con molti gradi di
+libertà, è **DDPG** (*Deep Deterministic Policy Gradient*), presentato da
+Lillicrap e colleghi di DeepMind nel 2016 {cite}`lillicrap2016continuous`. Lo
+schema actor-critic con policy deterministica esisteva già, anche con reti
+neurali piccole; [il contributo di DDPG è averlo reso stabile su reti profonde,
+applicandogli gli accorgimenti di DQN]{.pt-matita}.
 
-L'idea è tenere due reti che collaborano. L’attore guarda la situazione e
-propone un'azione precisa: non un ventaglio di possibilità con le loro
-probabilità, come facevano le policy del gradiente di policy, ma la spinta da
-dare, un numero per ciascun motore. La policy, in altre parole, è
-deterministica: nella stessa situazione produce sempre la stessa azione, senza
-tirare dadi; da qui la seconda D della sigla.
+DDPG usa due reti che collaborano. L’attore riceve lo stato e propone
+un'azione precisa: la spinta da dare, un numero per ciascun motore, e non una
+distribuzione di probabilità sulle azioni possibili, come facevano i metodi a
+gradiente di policy. In altri termini la policy è deterministica: nello stesso
+stato produce sempre la stessa azione, senza estrazioni casuali, e da qui viene
+la seconda D della sigla.
 
-Il critico è la vecchia rete dei voti di DQN con una modifica: oltre alla
-situazione riceve in ingresso *anche* l'azione proposta, e restituisce un
-numero solo, quanto vale quell'azione.
+Il critico è la rete che in DQN stima il valore delle azioni, con una modifica:
+oltre allo stato riceve in ingresso *anche* l'azione proposta, e restituisce un
+solo numero, il valore di quell'azione.
 
-Il critico impara come in DQN, inseguendo un bersaglio, cioè il voto che
-quell'azione dovrebbe avere secondo le stime correnti. Anche qui il bersaglio
-si calcola con copie congelate delle due reti, per la stessa ragione di allora:
-un bersaglio che si sposta insieme a chi lo insegue non si raggiunge mai.
-L'attore, dal canto suo, impara a proporre le azioni che il critico premia di
-più.
+Anche l'addestramento del critico è quello di DQN: la stima si avvicina a un
+bersaglio, cioè al valore che quell'azione dovrebbe avere secondo le stime
+correnti. Il bersaglio si calcola con copie delle due reti, le reti-target,
+perché un bersaglio che si sposta insieme alla stima che lo insegue non viene
+mai raggiunto. A differenza di DQN, che le ricopia di tanto in tanto, DDPG le
+avvicina a ogni passo alle reti in addestramento, ma di pochissimo. L'attore,
+a sua volta, impara a proporre le azioni a cui il critico assegna il valore
+più alto.
 
 `````{tab} Elementare
 
-Come fa l'attore a "sapere" in che direzione muovere la forza? Il critico è un
-paesaggio di colline: per ogni azione possibile c'è un'altezza, il suo valore.
-L'attore sta in un punto e vuole salire. Il critico, oltre a dirgli l'altezza,
-gli indica la *pendenza*: "da qui, spingendo un filo di più sul secondo giunto,
-sali".
+Come fa l'attore a "sapere" in quale direzione correggere la forza? I voti del
+critico formano un paesaggio di colline: ogni azione possibile ha un'altezza,
+che è il suo valore. L'attore si trova in un punto e vuole salire. Il critico,
+oltre a dirgli a che altezza si trova, gli indica la *pendenza*: "da qui, se
+spingi un po’ di più sul secondo giunto, sali".
 
-L'attore fa un passettino in quella direzione e, passo dopo passo, arriva in
-cima alla collina su cui si trova, senza aver mai dovuto provare tutte le
-azioni una per una. È la differenza tra cercare la vetta a tentoni e seguire la
-bussola della pendenza.
+L'attore fa un piccolo passo in quella direzione e, un passo dopo l'altro,
+arriva in cima alla collina su cui si trova: invece di provare tutte le azioni
+una per una, a tentoni, segue la pendenza.
 
-La bussola, però, dice da che parte si sale da qui, non dove sta la vetta più
-alta del paesaggio. Se una collina più alta comincia dall'altra parte della
-valle, salendo non ci si arriva, perché per raggiungerla bisognerebbe prima
-scendere, e la pendenza dice sempre di salire.
+La pendenza, però, indica da che parte si sale a partire dal punto in cui ci si
+trova, non dove sta la vetta più alta del paesaggio. Se una collina più alta
+comincia dall'altra parte della valle, salendo non la si raggiunge: per
+arrivarci bisognerebbe prima scendere, e la pendenza indica sempre di salire.
 
-Per non restare fermo su ciò che già conosce, l'attore aggiunge alle sue azioni
-un po’ di rumore casuale: piccole spinte imprevedibili che lo fanno provare
-varianti nuove. È l'equivalente continuo del «ogni tanto tira a caso invece di
-prendere l'azione migliore» con cui esplorava il
+Per non limitarsi a ciò che già conosce, l'attore aggiunge alle sue azioni un
+po’ di rumore casuale: piccole spinte imprevedibili che gli fanno provare
+varianti nuove. È l'equivalente continuo della regola «ogni tanto scegli a caso
+invece di prendere l'azione migliore», con cui esplorava il
 {doc}`Q-learning </ReinforcementLearning/q-learning>`.
 
-L'attore, poi, misura le pendenze nei punti
-pescati dal quaderno, cioè dove era finito quando giocava in un altro modo, e
-non dove passa adesso. Il
-conto fatto fino in fondo vorrebbe le pendenze dei posti di oggi; si usano
-quelle di ieri perché sono già scritte, e in cambio ci si accontenta di una
-direzione buona invece che esatta. Funziona bene, ma nessun conto lo
-garantisce: è una scelta pratica.
+L'attore, infine, misura le pendenze nei punti ripresi dal quaderno, cioè nei
+punti in cui si trovava quando agiva in un altro modo, e non in quelli in cui
+passa adesso. Il calcolo esatto richiederebbe le pendenze nei punti di oggi; si
+usano invece i punti di ieri, perché sono già annotati sul quaderno, e ci si
+accontenta di una direzione buona invece che esatta. Funziona bene, ma nessun
+calcolo lo garantisce: è una scelta pratica.
 
 `````
 
 `````{tab} Superiore
 
 In simboli, l'attore è una policy deterministica $\boldsymbol{\mu}_\theta(s)$,
-che restituisce direttamente il vettore delle azioni invece di una distribuzione
-su di esse; il critico è $Q_\phi(s,\mathbf{a})$, con l'azione fra gli ingressi.
-L'obiettivo vero è il ritorno atteso di $\boldsymbol{\mu}_\theta$, e il
-**deterministic policy gradient theorem** {cite}`silver2014deterministic` ne dà
-il gradiente come
+che restituisce direttamente il vettore delle azioni invece di una
+distribuzione su di esse, e il critico è $Q_\phi(s,\mathbf{a})$, che riceve
+l'azione fra gli ingressi. L'obiettivo da massimizzare è il ritorno atteso di
+$\boldsymbol{\mu}_\theta$, e il **teorema del gradiente deterministico di
+policy** (*deterministic policy gradient theorem*)
+{cite}`silver2014deterministic` ne esprime il gradiente come
 $\mathbb{E}_{s\sim\rho^{\mu}}\big[\nabla_{\mathbf{a}} Q^{\mu}(s,\mathbf{a})
 \big|_{\mathbf{a}=\boldsymbol{\mu}_\theta(s)}
 \nabla_\theta\boldsymbol{\mu}_\theta(s)\big]$,
 con $\rho^\mu$ la distribuzione scontata degli stati che
-$\boldsymbol{\mu}_\theta$ visita e $Q^\mu$ il suo valore vero. Come
-nel teorema del gradiente di policy stocastico, la dipendenza degli stati
-visitati da $\theta$ non va derivata.
+$\boldsymbol{\mu}_\theta$ visita e $Q^\mu$ il suo valore vero. Come nel
+teorema del gradiente di policy stocastico, la dipendenza degli stati visitati
+da $\theta$ non va derivata.
 
-DDPG sostituisce $Q^\mu$ con il critico e $\rho^\mu$
-con il buffer, e sul surrogato
-$\hat J(\theta)=
-\mathbb{E}_{s\sim\mathcal{D}}[Q_\phi(s,\boldsymbol{\mu}_\theta(s))]$
-la regola della catena dà:
+DDPG sostituisce $Q^\mu$ con il critico e $\rho^\mu$ con il buffer, e
+sull'obiettivo surrogato che ne risulta, $\hat J(\theta)=
+\mathbb{E}_{s\sim\mathcal{D}}[Q_\phi(s,\boldsymbol{\mu}_\theta(s))]$, la regola
+della catena dà:
 
 $$
 \nabla_\theta \hat J(\theta) =
@@ -191,18 +198,19 @@ $$
 \,\Big].
 $$
 
-Il primo fattore, $\nabla_{\mathbf{a}} Q_\phi$, è la pendenza del critico
-*rispetto all'azione*, e dice come cambiare $\mathbf{a}$ per aumentare il
-valore. Il secondo, $\nabla_\theta \boldsymbol{\mu}_\theta$, propaga quella
+Il primo fattore, $\nabla_{\mathbf{a}} Q_\phi$, è il gradiente del critico
+*rispetto all'azione*, e indica come modificare $\mathbf{a}$ per aumentare il
+valore. Il secondo, $\nabla_\theta \boldsymbol{\mu}_\theta$, trasmette quella
 direzione ai parametri dell'attore.
 
-Osserviamo però che un passaggio è un'approssimazione e non un'uguaglianza. Il
-teorema, infatti, vale per stati distribuiti secondo $\rho^\mu$, cioè secondo
-la policy corrente; sostituirvi gli stati della memoria di replay,
-$s\sim\mathcal{D}$, raccolti da policy precedenti, rende DDPG *off-policy*
-omettendo un termine del gradiente. Funziona, ma non discende dalla regola
-della catena: è una scelta, la stessa della maggior parte dei metodi
-attore-critico off-policy.
+Osserviamo però che uno dei passaggi, la sostituzione degli stati visitati con
+quelli del buffer, è un'approssimazione e non un'uguaglianza. Il teorema vale
+infatti per stati distribuiti secondo $\rho^\mu$, cioè secondo la policy
+corrente; usare al loro posto gli stati della memoria di replay,
+$s\sim\mathcal{D}$, raccolti da policy precedenti, rende DDPG *off-policy*, e
+così facendo omette un termine del gradiente. Questa approssimazione funziona,
+ma non discende dalla regola della catena: è una scelta, la stessa della
+maggior parte dei metodi actor-critic off-policy.
 
 Il critico si addestra sul bersaglio di Bellman
 
@@ -210,116 +218,118 @@ $$
 y = r + \gamma\, Q_{\phi'}\!\big(s', \boldsymbol{\mu}_{\theta'}(s')\big),
 $$
 
-dove $\phi'$ e $\theta'$ sono i parametri delle reti target, aggiornate con uno
-scorrimento lento (*Polyak averaging*)
-$\phi' \leftarrow \tau\phi + (1-\tau)\phi'$, con $\tau\ll 1$ (questo $\tau$ è un
-numero, il peso dello scorrimento, e non ha niente a che vedere con la
+dove $\phi'$ e $\theta'$ sono i parametri delle reti-target, che seguono le
+reti in addestramento con uno scorrimento lento (*Polyak averaging*):
+$\phi' \leftarrow \tau\phi + (1-\tau)\phi'$, con $\tau\ll 1$ (questo $\tau$ è
+un numero, il peso dello scorrimento, e non ha niente a che vedere con la
 traiettoria $\tau$ del gradiente di policy).
 
-L'esplorazione avviene aggiungendo rumore all'azione in fase di raccolta,
-$\mathbf{a} = \boldsymbol{\mu}_\theta(s) + \boldsymbol{\epsilon}$.
+Per esplorare, durante la raccolta delle esperienze si aggiunge rumore
+all'azione: $\mathbf{a} = \boldsymbol{\mu}_\theta(s) + \boldsymbol{\epsilon}$.
 Nell'articolo originale $\boldsymbol{\epsilon}$ è un processo di
-Ornstein-Uhlenbeck (rumore temporalmente correlato, utile in sistemi con
-inerzia), ma Fujimoto e colleghi non trovano alcun vantaggio nel rumore
-correlato, e un semplice rumore gaussiano indipendente basta
+Ornstein-Uhlenbeck (un rumore correlato nel tempo, utile nei sistemi con
+inerzia). Fujimoto e colleghi, tuttavia, non trovano alcun vantaggio nel rumore
+correlato, e per loro basta un semplice rumore gaussiano indipendente
 {cite}`fujimoto2018addressing`.
 
 `````
 
 ## Perché DDPG è fragile
 
-DDPG funziona, ma è fragile, e due problemi ne minano la stabilità. Il primo è
-la sovrastima del valore, lo stesso male che affliggeva DQN. Il critico,
-infatti, ha errori di stima in ogni direzione, e [l'attore, addestrato a
-cercare le azioni che il critico valuta di più, si infila dove il critico ha
-sbagliato *per eccesso*]{.pt-matita}. Quegli errori ottimistici vengono così
-selezionati, amplificati e reimmessi nel bersaglio che il critico insegue, dove
-tendono ad accumularsi.
+DDPG funziona, ma è fragile, e due problemi ne compromettono la stabilità. Il
+primo è la sovrastima del valore, lo stesso difetto di cui soffriva DQN. Il
+critico commette errori di stima sia per eccesso sia per difetto, e [l'attore,
+addestrato a cercare le azioni a cui il critico dà il valore più alto, finisce
+proprio dove il critico ha sbagliato *per eccesso*]{.pt-matita}. In questo modo
+l'addestramento seleziona gli errori ottimistici, li amplifica e li reimmette
+nel bersaglio che il critico insegue, dove tendono ad accumularsi.
 
 Il secondo è l’ipersensibilità agli iperparametri, cioè ai valori che si
-decidono prima di cominciare e non si imparano: la velocità con cui le reti si
-correggono, quanto rumore aggiungere, quanto farle grandi. Ritoccarne uno di
-poco può fare la differenza fra un agente che impara a camminare e uno che
-crolla a terra. Non serve nemmeno ritoccarlo; basta rilanciare lo stesso
-addestramento cambiando soltanto il seme, e i risultati possono essere
-molto diversi. Lo hanno misurato Henderson e colleghi mettendo a confronto
-DDPG, TRPO, PPO e ACKTR: a parità di tutto il resto, gruppi di semi diversi
-danno curve di apprendimento statisticamente diverse {cite}`henderson2018deep`.
+fissano prima di cominciare e che l'agente non impara: la velocità con cui le
+reti si correggono, la quantità di rumore da aggiungere, la dimensione delle
+reti. Modificarne uno di poco può fare la differenza fra un agente che impara a
+camminare e uno che cade a terra. In realtà non serve nemmeno modificarlo:
+anche ripetendo lo stesso addestramento con un seme casuale diverso, e senza
+cambiare nient'altro, si possono ottenere risultati molto diversi. Lo hanno
+misurato Henderson e colleghi confrontando DDPG, TRPO, PPO e ACKTR: a parità
+di tutto il resto, gruppi di semi diversi producono curve di apprendimento
+statisticamente diverse {cite}`henderson2018deep`.
 
 ## TD3: tre correzioni chirurgiche
 
-Nel 2018 Scott Fujimoto, Herke van Hoof e David Meger analizzano queste
-patologie e propongono **TD3**, *Twin Delayed DDPG*
-{cite}`fujimoto2018addressing`. Si noti che quel «TD» non ha niente a che
-vedere con le differenze temporali (*temporal difference*) del Q-learning; sta
-per *Twin Delayed*, «gemello e ritardato», e i due aggettivi dicono già due dei
-tre accorgimenti. [È DDPG con tre correzioni mirate, ciascuna rivolta a un
-difetto preciso, e non un algoritmo nuovo]{.pt-matita}.
+Nel 2018 Scott Fujimoto, Herke van Hoof e David Meger analizzano questi difetti
+e propongono **TD3** (*Twin Delayed DDPG*) {cite}`fujimoto2018addressing`. Si
+noti che la sigla «TD» non ha niente a che vedere con le differenze temporali
+(*temporal difference*) del Q-learning: sta per *Twin Delayed*, «gemello e
+ritardato», e i due aggettivi nominano già due dei tre accorgimenti. [TD3 è
+DDPG con tre correzioni mirate, ciascuna rivolta a un difetto preciso, e non
+un algoritmo nuovo]{.pt-matita}.
 
 `````{tab} Elementare
 
-Il primo trucco combatte l'ottimismo del critico tenendo *due* critici invece
-di uno, e fidandosi sempre del più prudente: per calcolare il valore di
-riferimento si prende il minimo dei due voti. Così, se un giudice si è illuso e
-ha dato un voto troppo alto, l'altro fa da freno. È come far stimare la propria
-casa da due agenti immobiliari e fidarsi di chi dice la cifra più bassa: ci si
-illude di meno.
+Il primo accorgimento combatte l'ottimismo del giudice con *due* giudici invece
+di uno, e ci si fida sempre del più prudente: per calcolare il voto di
+riferimento si prende il minimo dei due voti. Così, se un giudice si è
+illuso e ha dato un voto troppo alto, l'altro lo trattiene. È come far stimare
+la propria casa da due agenti immobiliari e fidarsi di chi indica la cifra più
+bassa: ci si illude di meno.
 
-Vale però l'avvertenza già vista per il Double DQN. I due
-giudici non sono estranei fra loro, hanno studiato sugli stessi dati e inseguito
-lo stesso bersaglio, quindi tendono a illudersi insieme. Il minimo attenua, non
-guarisce, e semmai sposta il difetto: al posto di un voto un po’ troppo alto se
+Vale però l'avvertenza già vista per il Double DQN. I due giudici non sono
+indipendenti: hanno studiato sugli stessi dati e inseguito lo stesso
+bersaglio, quindi tendono a illudersi insieme. Il minimo attenua il difetto
+senza eliminarlo, e semmai lo sposta: al posto di un voto un po’ troppo alto se
 ne prende uno un po’ troppo basso.
 
-Il secondo trucco è rallentare l'attore: i critici si aggiornano a ogni passo,
-l'attore solo una volta ogni due. Prima di cambiare strategia, conviene che i
-giudici abbiano le idee chiare, perché un attore che insegue critici ancora
-confusi rincorre bersagli sbagliati.
+Il secondo accorgimento rallenta l'attore: i giudici si aggiornano a ogni
+passo, l'attore soltanto una volta ogni due. Prima che l'attore cambi
+strategia è bene che i giudici abbiano le idee chiare, perché un attore che
+segue giudici ancora confusi insegue bersagli sbagliati.
 
-Il terzo trucco aggiunge un pizzico di rumore all'azione usata nel calcolo del
-voto di riferimento, così che azioni quasi identiche ricevano voti quasi
-identici. In questo modo impedisce all'attore di aggrapparsi a un picco stretto
-e probabilmente illusorio del critico.
+Il terzo accorgimento aggiunge un po’ di rumore all'azione usata per calcolare
+il voto di riferimento, in modo che azioni quasi identiche ricevano voti quasi
+identici. Così l'attore non può aggrapparsi a un picco stretto, e probabilmente
+illusorio, nei voti del giudice.
 
-In sintesi, dei due problemi di DDPG (i voti troppo ottimisti e la sensibilità
-agli iperparametri) TD3 attacca il primo, e lo attacca con i due giudici. I
-bersagli sfumati e l'attore che parla di meno curano un terzo problema,
-l'instabilità: voti di riferimento che cambiano troppo fra azioni quasi
-identiche, e un attore che insegue giudizi ancora acerbi. Sulla sensibilità agli
-iperparametri, invece, TD3 non promette niente. L'addestramento è meno nervoso e
-quindi se ne soffre meno, ma il problema resta.
+In sintesi, dei due problemi di DDPG, i voti troppo ottimisti e la sensibilità
+agli iperparametri, TD3 affronta il primo con i due giudici. Il
+rumore sul voto di riferimento e l'attore aggiornato più di rado curano un
+terzo problema, l'instabilità: voti di riferimento che cambiano troppo fra
+azioni quasi identiche, e un attore che insegue giudizi ancora acerbi. Sulla
+sensibilità agli iperparametri TD3 non promette niente: l'addestramento è meno
+nervoso, e quindi se ne soffre meno, ma il problema resta.
 
 `````
 
 `````{tab} Superiore
 
-**(a) Clipped double-Q.** Si mantengono due critici $Q_{\phi_1}, Q_{\phi_2}$
-addestrati sullo stesso bersaglio, costruito con il *minimo* delle due reti
-target:
+**(a) Clipped double-Q.** Si mantengono due critici $Q_{\phi_1}, Q_{\phi_2}$,
+addestrati sullo stesso bersaglio, che si costruisce con il *minimo* delle due
+reti-target:
 
 $$
 y = r + \gamma \min_{i=1,2} Q_{\phi'_i}\!\big(s', \tilde{\mathbf{a}}'\big),
 $$
 
-dove $\tilde{\mathbf{a}}'$ è l'azione dell'attore target *sfumata dal rumore*,
-definita dal *target policy smoothing*.
+dove $\tilde{\mathbf{a}}'$ è l'azione dell'attore-target *sfumata dal rumore*
+secondo il *target policy smoothing*.
 
-Prendere il minimo introduce un bias *pessimista* che compensa la sovrastima:
-poiché l'errore che si propaga è il più piccolo dei due, il valore tende a non
-gonfiarsi. Vale però l'avvertenza già vista per il Double DQN, perché i due
-critici sono addestrati sullo stesso bersaglio e sugli stessi dati, e i loro
-errori sono correlati. Il minimo di due stime correlate non elimina quindi il
-bias, ma lo sposta, scambiando in genere una sovrastima con una moderata
-sottostima. È un correttivo che funziona in pratica, non una cura.
+Il minimo introduce un bias *pessimista* che compensa la sovrastima: poiché nel
+bersaglio si propaga il più piccolo dei due errori, il valore tende a non
+gonfiarsi. Vale però l'avvertenza già vista per il Double DQN: i due critici
+sono addestrati sullo stesso bersaglio e sugli stessi dati, quindi i loro
+errori sono correlati. Il minimo di due stime correlate non elimina il bias, ma
+lo sposta, e in genere sostituisce una sovrastima con una moderata sottostima.
+È un correttivo che funziona in pratica, non una soluzione del problema.
 
-**(b) Delayed policy updates.** L'attore e le reti target si aggiornano ogni $d$
-passi del critico (tipicamente $d=2$). Riducendo la frequenza degli
-aggiornamenti dell'attore si abbassa la varianza e si evita che insegua stime
-ancora immature. L'attore, poi, sale lungo il gradiente di $Q_{\phi_1}$
-soltanto, non del minimo dei due critici.
+**(b) Delayed policy updates.** L'attore e le reti-target si aggiornano una
+volta ogni $d$ passi del critico (tipicamente $d=2$). Aggiornare l'attore meno
+spesso fa sì che ogni suo aggiornamento usi una stima del valore con varianza
+più bassa, ed evita che l'attore insegua stime ancora immature.
+Si noti che l'attore sale lungo il gradiente del solo $Q_{\phi_1}$, e
+non lungo quello del minimo dei due critici.
 
-**(c) Target policy smoothing.**
-L'azione target è "regolarizzata" da rumore troncato,
+**(c) Target policy smoothing.** L'azione dell'attore-target viene
+regolarizzata con un rumore troncato,
 
 $$
 \tilde{\mathbf{a}}' = \boldsymbol{\mu}_{\theta'}(s') + \boldsymbol{\epsilon},
@@ -328,88 +338,89 @@ $$
 \,-c,\,c\big),
 $$
 
-dove $\sigma$ è l'ampiezza del rumore e $c$ la soglia oltre la quale viene
-troncato (nell'articolo $\sigma = 0{,}2$ e $c = 0{,}5$; nell'implementazione
-degli autori l'azione così ottenuta viene anche riportata dentro l'intervallo
-delle azioni ammesse), così che il bersaglio sia liscio rispetto all'azione;
-questo previene lo sfruttamento, da parte dell'attore, di picchi acuti ed
-erronei nella superficie del critico.
+dove $\sigma$ è l'ampiezza del rumore e $c$ la soglia oltre la quale il rumore
+viene troncato (nell'articolo $\sigma = 0{,}2$ e $c = 0{,}5$;
+nell'implementazione degli autori l'azione così ottenuta viene anche riportata
+nell'intervallo delle azioni ammesse). Così il bersaglio è liscio rispetto
+all'azione, e l'attore non può sfruttare picchi acuti ed erronei nella
+superficie del critico.
 
-In definitiva, dei due problemi di DDPG, TD3 attacca frontalmente la sovrastima
-con il clipped double-Q, mentre il target smoothing e il *delayed policy
-update* riducono la varianza del bersaglio e l'instabilità dovuta a stime del
-critico ancora immature. Sull'ipersensibilità agli iperparametri, invece, TD3
-non offre garanzie. Ne attenua i sintomi perché l'addestramento procede in modo
-più regolare, non perché il problema sia risolto alla radice.
+In definitiva, dei due problemi di DDPG, TD3 affronta direttamente la
+sovrastima, con il clipped double-Q, mentre il target smoothing e il *delayed
+policy update* riducono la varianza del bersaglio e l'instabilità dovuta a
+stime del critico ancora immature. Sull'ipersensibilità agli iperparametri,
+invece, TD3 non offre garanzie: ne attenua i sintomi perché l'addestramento
+procede in modo più regolare, ma il problema non è risolto alla radice.
 
 `````
 
 ## SAC: esplorare restando il più imprevedibile possibile
 
-Quasi in contemporanea con TD3, Tuomas Haarnoja e colleghi propongono una
-filosofia diversa: **SAC**, *Soft Actor-Critic* {cite}`haarnoja2018soft`. Qui
-l'attore torna stocastico, e invece di una sola spinta restituisce una
-distribuzione di probabilità sulle azioni possibili, da cui campiona l'azione
-da eseguire. Cambia anche l'obiettivo stesso dell'apprendimento. Il *soft*
-del nome allude a questo: dove prima l'agente puntava tutto sull'azione
-migliore, adesso mantiene aperte più alternative.
+Quasi contemporaneamente a TD3, Tuomas Haarnoja e colleghi propongono un
+approccio diverso, **SAC** (*Soft Actor-Critic*) {cite}`haarnoja2018soft`. In
+SAC l'attore torna stocastico: invece di una sola spinta restituisce una
+distribuzione di probabilità sulle azioni possibili, da cui estrae l'azione da
+eseguire. Cambia anche l'obiettivo stesso dell'apprendimento, ed è a questo
+che allude il *soft* del nome: dove prima l'agente si concentrava interamente
+sull'azione migliore, ora mantiene aperte più alternative.
 
 `````{tab} Elementare
 
 Chi va al lavoro sempre per la stessa strada, perché quella "funziona", non
-scopre la scorciatoia: si è incaponito sulla prima strada che andava bene, e se
-era solo mediocre non lo saprà mai.
+scopre la scorciatoia: si è fissato sulla prima strada che andava bene, e se
+quella strada era soltanto mediocre non lo saprà mai.
 
-SAC cambia la regola del gioco. All'agente non chiede soltanto "massimizza il
-premio", ma "massimizza il premio *restando il più imprevedibile possibile*".
-[A parità di ricompensa attesa, preferisce la condotta più varia, quella che
-mantiene aperte più opzioni]{.pt-matita}. Un pendolare che ogni tanto cambia
-percorso, senza perdere troppo tempo, resta pronto a cogliere la via migliore
-quando si presenta.
+SAC cambia ciò che si chiede all'agente: non soltanto "massimizza il premio", ma
+"massimizza il premio *restando il più imprevedibile possibile*". [A parità di
+ricompensa attesa, preferisce la condotta più varia, quella che mantiene aperte
+più opzioni]{.pt-matita}. Un pendolare che ogni tanto cambia percorso, senza
+perdere troppo tempo, è pronto a cogliere la strada migliore quando si
+presenta.
 
-Questa preferenza per la varietà si regola con una manopola, la
-"temperatura": alta, l'agente esplora molto; bassa, si concentra sul premio. Il
-nome viene dalla fisica, e l'immagine è quella giusta: più la temperatura è
-alta, più le cose si agitano e si mescolano; più è bassa, più tutto si posa in
-un'unica configurazione.
+Quanto conti la varietà si regola con una manopola, la "temperatura": se è
+alta l'agente esplora molto, se è bassa si concentra sul premio. Il nome viene
+dalla fisica: più la temperatura è alta, più gli
+elementi di un sistema si agitano e si mescolano; più è bassa, più tutto si
+assesta in un'unica configurazione.
 
-La manopola, di solito, non la gira una persona. Si fissa all'inizio quanta
-varietà si pretende, un minimo sotto il quale non si vuole scendere, e poi è
-l'algoritmo a muovere la manopola per tenere la promessa: se le scelte
-dell'agente si stanno restringendo, sale; se l'agente sta girovagando più di
-quanto la promessa chieda, scende, e il premio torna a contare di più.
+Di solito nessuno gira la manopola a mano. All'inizio si promette un minimo
+di varietà sotto il quale non si vuole scendere, e poi è l'algoritmo a girare
+la manopola per mantenere la promessa: se le scelte dell'agente si
+stanno restringendo, la temperatura sale; se l'agente varia più di quanto la
+promessa richieda, scende, e il premio torna a contare di più.
 
-Resta un intoppo pratico, e riguarda il modo in cui l'attore viene corretto.
-Quello di DDPG si faceva indicare la direzione e spostava di un passettino
-l'azione; il pendolare, invece, tira a sorte la strada del giorno, e due
-giornate identiche gli danno percorsi diversi. Chiedersi "sarebbe andata meglio
-allungando un po’ la deviazione?" non ha risposta, perché fra una giornata e
-l'altra è cambiata anche la sorte.
+Resta una difficoltà pratica, che riguarda il modo di correggere l'attore.
+L'attore di DDPG si faceva indicare la direzione e spostava l'azione di un
+piccolo passo; il pendolare, invece, estrae a sorte la strada del giorno, e
+due giornate identiche gli danno percorsi diversi. La domanda "sarebbe andata
+meglio allungando un po’ la deviazione dalla strada solita?" non ha risposta,
+perché fra una
+giornata e l'altra è cambiata anche l'estrazione.
 
-Il rimedio è tenere il caso fuori dalla regola: il pendolare pesca prima un
+Il rimedio è tenere il caso fuori dalla regola: il pendolare estrae prima un
 numero da un sacchetto, poi applica la sua regola a quel numero e ne ricava il
 percorso del giorno. Con il numero tenuto fermo la domanda ha una risposta, e
-la regola si può ritoccare nella direzione giusta.
+la regola si può correggere nella direzione giusta.
 
-C'è poi un tetto alla deviazione, perché oltre un certo giro si arriva tardi.
-La regola schiaccia sotto il tetto qualunque numero le venga passato, e i
-numeri grandi finiscono tutti a ridosso del limite. Due numeri molto diversi,
-se sono tutti e due grandi, danno quasi lo stesso giro largo. Il pendolare
-sembra allora più vario di quanto sia: i numeri pescati dal sacchetto sono
-vari, i percorsi no.
+C'è poi un tetto alla deviazione, perché oltre una certa lunghezza si arriva
+tardi. La regola schiaccia sotto il tetto qualunque numero riceva, e i numeri
+grandi finiscono tutti a ridosso del limite: due numeri molto diversi, se sono
+tutti e due grandi, danno quasi la stessa deviazione lunga. Il pendolare sembra
+allora più vario di quanto sia, perché i numeri estratti dal sacchetto sono
+vari, ma i percorsi no.
 
-Di conseguenza, chi misura la varietà sui numeri, invece che sui percorsi,
-gira la manopola della temperatura leggendo un valore falso, e compromette lo
-scopo per cui SAC è stato inventato. Il rimedio è una correzione in più: si
-toglie dalla misura la parte di varietà che il tetto ha schiacciato, e si torna
-a contare quella dei percorsi.
+Di conseguenza, chi misura la varietà sui numeri, invece che sui percorsi, gira
+la manopola della temperatura in base a un valore falso, e compromette lo scopo
+per cui SAC è stato ideato. Per evitarlo serve una correzione in più: dalla
+misura si toglie la varietà che il tetto ha schiacciato, e si torna a misurare
+quella dei percorsi.
 
 `````
 
 `````{tab} Superiore
 
-SAC ottimizza l'obiettivo di **massima entropia**: al ritorno somma l'entropia
-della policy in ogni stato,
+SAC ottimizza l'obiettivo di **massima entropia**, che somma al ritorno
+l'entropia della policy in ogni stato,
 
 $$
 J(\pi) = \sum_{t=0}^{T} \mathbb{E}\Big[\, r_t + \alpha\,
@@ -419,11 +430,11 @@ J(\pi) = \sum_{t=0}^{T} \mathbb{E}\Big[\, r_t + \alpha\,
 \pi(a\mid s)\big].
 $$
 
-Il coefficiente $\alpha>0$ è la temperatura, che pesa quanto conta esplorare
-rispetto allo sfruttare. L'entropia $\mathcal{H}$ è massima quando la policy è
-il più possibile casuale, quindi [massimizzarla spinge l'agente a non
-collassare prematuramente su un'unica azione]{.pt-matita}, migliorando
-l'esplorazione e la robustezza.
+Il coefficiente $\alpha>0$ è la temperatura, che stabilisce quanto conta
+l'esplorazione rispetto allo sfruttamento. L'entropia $\mathcal{H}$ è massima
+quando la policy è il più possibile casuale, per cui [massimizzarla spinge
+l'agente a non collassare prematuramente su un'unica azione]{.pt-matita}, a
+vantaggio dell'esplorazione e della robustezza.
 
 Il critico impara un *soft* Q-value con bersaglio
 
@@ -433,12 +444,12 @@ y = r + \gamma\Big(\min_{i=1,2} Q_{\phi'_i}(s', \mathbf{a}') - \alpha \log
 \qquad \mathbf{a}' \sim \pi_\theta(\cdot\mid s'),
 $$
 
-che usa, come TD3, il minimo dei due critici e aggiunge il termine di entropia
-$-\alpha\log\pi_\theta$.
+che, come in TD3, usa il minimo dei due critici, e in più contiene il termine
+di entropia $-\alpha\log\pi_\theta$.
 
-L'attore, a sua volta, ha bisogno di far passare il gradiente attraverso il
-campionamento dell'azione, operazione che altrimenti ne bloccherebbe il flusso.
-La via è la **riparametrizzazione**: l'azione si scrive come funzione
+Per addestrare l'attore, il gradiente deve attraversare il campionamento
+dell'azione, e un campionamento, così com'è, ne interrompe il flusso. La
+soluzione è la **riparametrizzazione**: l'azione si scrive come funzione
 deterministica di un rumore esterno,
 
 $$
@@ -448,55 +459,61 @@ $$
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
-così il caso sta tutto in $\boldsymbol{\epsilon}$ e il gradiente scorre lungo
-$\boldsymbol{\mu}_\theta$ e $\boldsymbol{\sigma}_\theta$, che qui sono media e
-deviazione standard della gaussiana e non più, come in DDPG, l'intera policy. È
-lo stesso accorgimento con cui si addestra il VAE, che si ricava nella
-{doc}`sezione sul salto probabilistico
+così tutta la casualità è confinata in $\boldsymbol{\epsilon}$, e il gradiente
+scorre attraverso $\boldsymbol{\mu}_\theta$ e $\boldsymbol{\sigma}_\theta$, che
+qui sono la media e la deviazione standard della gaussiana e non più, come in
+DDPG, l'intera policy. È lo stesso accorgimento con cui si addestra il VAE, che
+si ricava nella {doc}`sezione sul salto probabilistico
 </ModelliLatenti/il-salto-probabilistico>`.
 
-La $\tanh$ schiaccia l'azione nell'intervallo ammesso, ma modifica la densità
-di probabilità, per cui nel $\log\pi_\theta$ va sottratto il termine di
+La $\tanh$ comprime l'azione nell'intervallo ammesso, ma modifica la densità
+di probabilità; per questo nel $\log\pi_\theta$ va sottratto il termine di
 correzione $\sum_j \log\big(1-\tanh^2(u_j)\big)$, dove $\mathbf{u}$ è l'azione
-prima dello schiacciamento. Dimenticarlo è il tipico errore d'implementazione
-in SAC, e falsa l'entropia, cioè il termine che l'algoritmo deve dosare.
+prima della compressione. Omettere questa correzione è l'errore
+d'implementazione tipico di SAC, e falsa il calcolo dell'entropia, cioè
+proprio del termine che l'algoritmo deve regolare.
 
-La temperatura $\alpha$ non va fissata a mano, perché nella versione matura di
-SAC {cite}`haarnoja2018applications` è auto-regolata dal problema vincolato che
-chiede all'entropia media della policy di non scendere sotto un
+Nella versione matura di SAC {cite}`haarnoja2018applications` la temperatura
+$\alpha$ non si fissa a mano: si regola da sola, attraverso il problema
+vincolato che chiede all'entropia media della policy di non scendere sotto un
 valore-obiettivo $\mathcal{H}_0$ (di solito $-n$, l'opposto della dimensione
-dell'azione). Il duale dà una discesa su $\alpha$ con perdita
+dell'azione). Dal problema duale si ricava una discesa del gradiente su
+$\alpha$, con perdita
 $\mathcal{L}(\alpha) = \mathbb{E}_{s\sim\mathcal{D},\,\mathbf{a}\sim\pi_\theta}
 \big[-\alpha\,(\log\pi_\theta(\mathbf{a}\mid s) + \mathcal{H}_0)\big]$, che
 alza $\alpha$ quando l'entropia scende sotto la soglia e la abbassa quando la
-supera; l'attore intanto minimizza
+supera. L'attore, nel frattempo, minimizza
 $\mathbb{E}_{s\sim\mathcal{D},\,\boldsymbol{\epsilon}}\big[\alpha\log
 \pi_\theta(\mathbf{a}_\theta\mid s) - \min_{i=1,2}Q_{\phi_i}(s,
-\mathbf{a}_\theta)\big]$, con $\mathbf{a}_\theta$ l'azione riparametrizzata.
+\mathbf{a}_\theta)\big]$, con $\mathbf{a}_\theta$ l'azione
+riparametrizzata.
 
-Le garanzie sono poche. Nel caso tabellare, con $|\mathcal{A}|$ finito,
-alternare valutazione e miglioramento *soft* della policy converge alla policy
-ottima di massima entropia {cite}`haarnoja2018soft`; con azioni continue e reti
-non c'è garanzia, e il vantaggio di SAC su DDPG è empirico: gli autori lo
-trovano più stabile, con risultati simili fra semi diversi.
+Le garanzie teoriche di SAC sono poche. Nel caso tabellare, con
+$|\mathcal{A}|$ finito, l'alternanza di valutazione e miglioramento *soft*
+della policy converge alla policy ottima di massima entropia fra quelle della
+famiglia considerata {cite}`haarnoja2018soft`. Con azioni continue e reti
+neurali questa garanzia manca, e il vantaggio di SAC su DDPG è empirico: gli
+autori lo trovano più stabile, con risultati simili fra semi diversi.
 
-La prima versione richiedeva di calibrare soprattutto la scala delle ricompense,
-che però equivale a scegliere la temperatura; regolarla in automatico rende
-superfluo questo passaggio. In altri termini, l'esplorazione smette di essere
-un parametro da indovinare a mano e diventa una conseguenza dell'obiettivo, e
-questo spiega la fortuna del metodo.
+Nella prima versione l'iperparametro da calibrare con più cura era la scala
+delle ricompense, che equivale a scegliere la temperatura; la regolazione
+automatica della temperatura rende superfluo questo passaggio. La quantità di
+esplorazione, così, smette di essere un parametro da indovinare a mano e
+diventa una conseguenza dell'obiettivo, e questo spiega la
+fortuna del metodo.
 
 `````
 
 ## Lo scheletro dell'aggiornamento, in PyTorch
 
-I tre algoritmi condividono lo stesso ciclo off-policy: si pesca un minibatch di
-esperienze passate dalla memoria di replay, si aggiorna il critico verso il
-bersaglio che insegue e l'attore verso l'azione che il critico premia. Ecco il
-cuore nella variante DDPG, senza gli orpelli. TD3 aggiunge il secondo critico e
-il rumore sul bersaglio, SAC il premio alla varietà, che in termini tecnici è
-l’entropia della policy, cioè quanto le sue scelte restano imprevedibili. La
-temperatura ne dosa il peso.
+I tre algoritmi condividono lo stesso ciclo off-policy: si estrae un minibatch
+di esperienze passate dalla memoria di replay, si aggiorna il critico verso il
+suo bersaglio e l'attore verso l'azione a cui il critico assegna il valore più
+alto. Ecco la parte essenziale dell'aggiornamento nella variante DDPG. TD3
+aggiunge il secondo critico e il rumore sul bersaglio. SAC aggiunge la
+ricompensa per la varietà, che in termini tecnici è l’entropia della policy,
+cioè quanto le sue scelte restano imprevedibili; il suo peso lo stabilisce la
+temperatura.
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -540,99 +557,104 @@ with torch.no_grad():
         p_t.mul_(1 - tau).add_(tau * p)
 ```
 
-Il segno meno nella `perdita_attore` è tutto ciò che serve, perché
-l'ottimizzatore minimizza, e minimizzare $-Q_\phi(s,\boldsymbol{\mu}_\theta(s))$
-equivale a far salire il valore che il critico dà all'azione dell'attore. La
-retropropagazione parte da quel valore, attraversa il critico, raggiunge
-l'azione ed entra nei parametri dell'attore. È la regola della catena del
-gradiente deterministico di policy calcolata dalla libreria; per questo [il
-critico non dice solo *quanto vale* l'azione, ma anche *da che parte* spostarla
-per farla valere di più]{.pt-matita}.
+Nella `perdita_attore` basta il segno meno: l'ottimizzatore minimizza, e
+minimizzare $-Q_\phi(s,\boldsymbol{\mu}_\theta(s))$ equivale a far crescere il
+valore che il critico assegna all'azione dell'attore. La retropropagazione
+parte da quel valore, attraversa il critico, raggiunge l'azione e prosegue nei
+parametri dell'attore: è la regola della catena del gradiente deterministico
+di policy, calcolata dalla libreria. Per questo [il critico non dice soltanto
+*quanto vale* l'azione, ma anche *da che parte* spostarla per aumentarne il
+valore]{.pt-matita}.
 
 ## Onestà sui limiti
 
-Questi tre metodi riusano ogni esperienza più volte, pescandola dalla memoria
-di replay, e quindi imparano con molte meno prove nel mondo, e questo è
-decisivo quando ogni tentativo consuma un robot vero. In cambio l'addestramento
-è più delicato da mettere a punto, perché oltre agli iperparametri della rete
-contano il rapporto fra aggiornamenti e passi di raccolta, la scala delle
-ricompense e il rumore di esplorazione; DDPG è il più fragile dei
-tre, TD3 e SAC lo sono meno.
+Questi tre metodi riusano ogni esperienza più volte, estraendola dalla memoria
+di replay, e quindi imparano con molte meno prove nel mondo: un vantaggio
+decisivo quando ogni tentativo logora un robot vero. Per contro
+l'addestramento è più delicato da mettere a punto che con PPO, perché oltre agli
+iperparametri della rete contano il rapporto fra aggiornamenti e passi di
+raccolta, la scala delle ricompense e il rumore di esplorazione. Dei tre, DDPG
+è il più fragile; TD3 e SAC lo sono meno.
 
-Dove i campioni sono facili da raccogliere, invece, il vantaggio diminuisce:
-con migliaia di robot simulati in parallelo si usa spesso PPO, che consuma
-subito l'intera esperienza raccolta. Ad esempio, Rudin e colleghi hanno
-insegnato così a camminare a un robot a quattro zampe in meno di quattro minuti
-di orologio sul piano, con migliaia di robot simulati che provavano insieme, e
-in venti su un terreno accidentato {cite}`rudin2022learning`. Non esiste quindi
-il vincitore assoluto: [la scelta dipende da quanto costa una prova e da quanta
-cura si può dedicare alla messa a punto]{.pt-matita}.
+Dove i campioni sono facili da raccogliere, invece, questo vantaggio conta
+meno: con migliaia di robot simulati in parallelo si ricorre spesso a PPO, che
+consuma subito l'intera esperienza raccolta. Rudin e colleghi, ad esempio,
+hanno insegnato così a camminare a un robot a quattro zampe, con migliaia di
+copie simulate che si esercitavano insieme: in meno di quattro minuti di tempo
+reale su terreno piano, e in venti su un terreno accidentato
+{cite}`rudin2022learning`. Non esiste quindi un vincitore assoluto: [la scelta
+dipende da quanto costa una prova e da quanta cura si può dedicare alla messa
+a punto]{.pt-matita}.
 
-C'è poi un limite che nessuno di questi algoritmi risolve, il **sim-to-real
+C'è poi un limite che nessuno di questi algoritmi risolve: il **sim-to-real
 gap**, lo scarto fra simulazione e mondo fisico. Addestrare un robot
-direttamente nel mondo fisico è lento e rischioso, così quasi sempre si impara
-in simulazione, dove le prove sono infinite e le cadute non rompono nulla. Il
-simulatore, però, non è la realtà: attriti, ritardi dei motori, giochi
-meccanici e rumore dei sensori non coincidono mai del tutto. Di conseguenza,
-una strategia perfetta nel simulatore può inciampare al primo passo reale.
+direttamente nel mondo fisico è lento e rischioso, per cui quasi sempre
+l'apprendimento avviene in simulazione, dove le prove sono illimitate e le
+cadute non rompono nulla. Il simulatore, però, non è la realtà: non riproduce
+mai del tutto gli attriti, i ritardi dei motori, i giochi meccanici e il
+rumore dei sensori. Di conseguenza, una strategia perfetta nel simulatore può
+inciampare al primo passo reale.
 
-Colmare quello scarto (con randomizzazione dei parametri fisici, calibrazione,
-adattamento sul campo) è un problema di ricerca ancora aperto, e ricorda che
-l'algoritmo di controllo è solo una parte del percorso che porta un robot a
-muoversi nel mondo.
+Colmare questo scarto (con la randomizzazione dei parametri fisici, la
+calibrazione, l'adattamento sul campo) è un problema di ricerca ancora aperto,
+e mostra che l'algoritmo di controllo è soltanto una parte del percorso che
+porta un robot a muoversi nel mondo.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Nel controllo continuo l'azione è una quantità da dosare (quanta forza a
-  ciascun motore) e non una voce da scegliere in un menu, che qui avrebbe
-  infinite righe: scorrerle tutte, come fa DQN, non si può. La via d'uscita è
-  affiancare al giudice che assegna i voti un attore che propone
-  direttamente l'azione; al giudice resta da dire se è buona e da che parte
-  ritoccarla.
-- DDPG insegna all'attore a seguire la *pendenza* indicata dal critico,
-  come chi sale una collina con la bussola invece che a tentoni; riusa il
-  quaderno delle esperienze passate e le copie congelate delle reti ereditate
-  da DQN, ed esplora aggiungendo un po’ di rumore casuale alle proprie azioni.
-- DDPG è nervoso e si lascia illudere dai voti troppo alti. TD3 aggiunge
-  tre accorgimenti: due giudici invece di uno, e ci si regola sul
-  più prudente; l'attore cambia strategia una volta ogni due aggiornamenti dei
-  giudici; il voto di riferimento viene sfumato con un pizzico di rumore, così
-  l'attore non si aggrappa a un picco stretto e probabilmente illusorio. I
-  voti si gonfiano meno; il nervosismo resta.
-- SAC cambia l'obiettivo del gioco: cerca il massimo premio *restando il più
+- Nel controllo continuo l'azione è una quantità da dosare (quanta forza dare a
+  ciascun motore), non una voce da scegliere in un menu: il menu avrebbe
+  infinite righe, e scorrerle tutte, come fa DQN, è impossibile. La soluzione
+  è affiancare al giudice che assegna i voti un attore che propone
+  direttamente l'azione; al giudice resta il compito di dire se l'azione è
+  buona e in quale direzione correggerla.
+- DDPG insegna all'attore a seguire la *pendenza* indicata dal critico, come
+  chi sale una collina un passo dopo l'altro invece che a tentoni. Da DQN
+  eredita il quaderno delle esperienze passate e le reti-target, copie delle
+  reti che qui si aggiornano a piccoli passi, ed esplora aggiungendo un po’ di
+  rumore casuale alle proprie azioni.
+- DDPG si lascia illudere dai voti troppo alti ed è molto sensibile agli
+  iperparametri. TD3 aggiunge tre accorgimenti: due giudici invece di uno, dei
+  quali conta il più prudente; un attore che cambia strategia una volta ogni
+  due aggiornamenti dei giudici; un voto di riferimento sfumato con un po’ di
+  rumore, perché l'attore non si aggrappi a un picco stretto e probabilmente
+  illusorio. I voti si gonfiano meno; la sensibilità agli iperparametri si
+  attenua, ma resta.
+- SAC cambia l'obiettivo: cerca il premio più alto *restando il più
   imprevedibile possibile*, come il pendolare che ogni tanto cambia strada e
-  per questo scopre la scorciatoia. Quanto contare la varietà è una manopola,
-  che di solito l'algoritmo gira automaticamente per tenere una promessa di
-  varietà minima fissata all'inizio.
-- Riusare le esperienze già vissute fa imparare con molti meno tentativi
-  (decisivo quando ogni prova consuma un robot vero), ma rende l'addestramento
-  più delicato da tarare rispetto a PPO. Resta poi lo scarto fra simulatore e
-  mondo fisico: una strategia perfetta in simulazione può inciampare al primo
-  passo reale.
+  per questo scopre la scorciatoia. Il peso della varietà si regola con una
+  manopola, e di solito è l'algoritmo stesso a girarla, per mantenere una
+  promessa di varietà minima fissata all'inizio.
+- Riusare le esperienze già vissute permette di imparare con molti meno
+  tentativi (un vantaggio decisivo quando ogni prova logora un robot vero), ma
+  rende l'addestramento più delicato da regolare rispetto a PPO. Resta poi lo
+  scarto fra simulatore e mondo fisico: una strategia perfetta in simulazione
+  può inciampare al primo passo reale.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Nel controllo continuo l'azione è un vettore reale: l’`argmax` di DQN è
-  intrattabile. La soluzione è un attore $\boldsymbol{\mu}_\theta(s)$ che
-  propone l'azione e un critico $Q_\phi(s,\mathbf{a})$ che la valuta, in
-  impianto off-policy.
-- DDPG addestra l'attore deterministico con il *deterministic policy
-  gradient* (il gradiente del critico rispetto all'azione), riusando replay
-  buffer e reti target ereditati da DQN; esplora aggiungendo rumore all'azione.
-- TD3 attenua la sovrastima di DDPG con i *twin critics* (minimo dei due $Q$),
-  e con *target policy smoothing* e *delayed policy updates* riduce la varianza
-  del bersaglio ed evita che l'attore insegua stime ancora immature;
-  sull'ipersensibilità agli iperparametri non promette nulla.
-- SAC adotta un attore stocastico e l'obiettivo di massima entropia
-  (premio + entropia, con temperatura $\alpha$ spesso auto-regolata su un
-  vincolo di entropia media minima): esplora meglio, è campione-efficiente ed
-  empiricamente più stabile di DDPG; la convergenza è garantita solo nel caso
-  tabellare.
-- Off-policy significa efficienza nei campioni ma minore stabilità rispetto a
-  PPO; e resta il sim-to-real gap, lo scarto tra simulazione e mondo fisico.
+- Nel controllo continuo l'azione è un vettore reale, e l’`argmax` di DQN
+  diventa intrattabile. La soluzione è un attore $\boldsymbol{\mu}_\theta(s)$
+  che propone l'azione e un critico $Q_\phi(s,\mathbf{a})$ che la valuta, in
+  uno schema off-policy.
+- DDPG addestra l'attore deterministico con il *deterministic policy gradient*
+  (il gradiente del critico rispetto all'azione), riusando la memoria di
+  replay e le reti-target di DQN, ed esplora aggiungendo rumore all'azione.
+- TD3 attenua la sovrastima di DDPG con i *twin critics* (il minimo dei due
+  $Q$); con il *target policy smoothing* e i *delayed policy updates* riduce la
+  varianza del bersaglio ed evita che l'attore insegua stime ancora immature.
+  Sull'ipersensibilità agli iperparametri non offre garanzie.
+- SAC adotta un attore stocastico e l'obiettivo di massima entropia (la
+  ricompensa più l'entropia, pesata da una temperatura $\alpha$ spesso regolata
+  automaticamente con un vincolo di entropia media minima). Esplora meglio, è
+  efficiente nell'uso dei campioni ed è empiricamente più stabile di DDPG; la
+  convergenza è garantita solo nel caso tabellare.
+- Un metodo off-policy usa i campioni in modo efficiente, ma è meno stabile di
+  PPO; e resta il sim-to-real gap, lo scarto fra simulazione e mondo
+  fisico.
 ```
 `````

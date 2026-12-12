@@ -6,104 +6,113 @@ descrizione: "Come si addestra un modello su più GPU: parallelismo dei dati,
 ---
 # Oltre una GPU: parallelismo distribuito
 
-I modelli di cui leggiamo i nomi ogni settimana non nascono su una scheda: ne
-servono centinaia, a volte migliaia, tutte sullo stesso compito. Il modo in cui
-quelle schede si spartiscono il lavoro spiega gran parte di *come* si
-costruisce l'intelligenza artificiale di oggi. Si possono spartire gli
-esempi (il parallelismo dei dati), le singole matrici del modello (il *tensor
-parallelism*), i suoi strati (il *pipeline parallelism*) oppure tutto lo stato
-dell'addestramento (ZeRO e FSDP).
+I modelli di cui leggiamo i nomi ogni settimana non vengono addestrati su una
+sola GPU: ne servono centinaia, a volte migliaia, che lavorano tutte allo
+stesso compito. Il modo in cui queste schede si dividono il lavoro spiega gran
+parte di *come* si costruisce oggi l'intelligenza artificiale. Fra le schede si
+possono dividere gli esempi (il parallelismo dati), le singole matrici del
+modello (il *tensor parallelism*), i suoi strati (il *pipeline parallelism*)
+oppure l'intero stato dell'addestramento (ZeRO e FSDP).
 
-Vediamo con un calcolo *perché* una scheda non basti.
+Per capire *perché* una scheda sola non basti, partiamo da un calcolo sulla
+memoria. Un modello come GPT-3 ha 175 miliardi di parametri, cioè di numeri
+appresi durante l'addestramento, che si chiamano anche pesi. Scritto in *mezza
+precisione*, il formato numerico corto, ogni parametro occupa 2 byte invece
+di 4. In tutto sono quindi $175 \cdot 10^9 \times 2 = 350$ miliardi di byte,
+cioè 350 GB, e sono soltanto i pesi.
 
-Un modello come GPT-3 ha 175 miliardi di parametri: sono i numeri che la rete
-impara, e si chiamano anche pesi (le due parole si usano l'una per l'altra).
-Scritti in *mezza precisione*, il formato corto, ciascuno occupa 2 byte invece
-di 4. In tutto $175 \cdot 10^9 \times 2 = 350$ miliardi di byte, cioè 350 GB
-di soli pesi.
-
-Addestrare, però, è un'altra faccenda, perché durante l'addestramento in
-memoria non ci sono solo i pesi. C'è anche lo stato dell'ottimizzatore, cioè
-dell'algoritmo che a ogni passo decide di quanto spostare ciascun peso. Il più
-usato, **Adam** {cite}`kingma2015adam`, oltre alla correzione di adesso tiene
-conto di come quel peso si è mosso di recente, come spiega la sezione sugli
+Durante l'addestramento, però, in memoria non ci sono soltanto i pesi. C'è
+anche lo stato dell'ottimizzatore, cioè dell'algoritmo che a ogni passo decide
+di quanto spostare ciascun peso. L'ottimizzatore più usato, **Adam**
+{cite}`kingma2015adam`, non considera soltanto la correzione calcolata al passo
+corrente, ma tiene conto anche di come quel peso si è spostato nei passi
+recenti, come spiega la sezione sugli
 {doc}`optimizer moderni </DeepLearning/ottimizzazione-regolarizzazione>`.
-Questo storico va conservato numero per numero, per tutta la durata
+Questa storia recente va conservata per ogni singolo peso, per tutta la durata
 dell'addestramento.
 
-Inoltre, nell'addestramento a precisione mista (come lo fanno le librerie
-per l'addestramento su larga scala) si tengono due copie del modello, una corta
-per calcolare e una lunga per aggiornare. Parametro per parametro, l'inventario
-è questo:
+Inoltre le librerie per l'addestramento su larga scala lavorano a precisione
+mista, cioè tengono due copie del modello: una nel formato corto, per i
+calcoli, e una nel formato lungo, per gli aggiornamenti. Per ogni parametro la
+memoria contiene queste quantità:
 
-- i **pesi** in mezza precisione, 2 byte, quelli che il modello usa per
-  calcolare;
-- i **gradienti**, cioè le correzioni da applicare, altri 2 byte;
-- una copia dei pesi in precisione piena, 4 byte. Serve perché in un numero
-  corto le cifre sono poche, e sommargli una correzione minuscola non lo cambia
-  affatto: come aggiungere un millimetro a una misura presa al metro, il
-  risultato torna arrotondato uguale a prima e la correzione sparisce invece di
-  accumularsi;
-- le due **statistiche** di Adam, 4 byte l'una e quindi 8 in tutto: la media
-  delle correzioni recenti (per non farsi sballottare dal singolo esempio) e una
-  misura di quanto quelle correzioni sono grandi (la media dei loro quadrati),
-  che serve a fare passi corti dove il terreno è accidentato e passi lunghi dove
-  è liscio.
+- i **pesi** in mezza precisione, 2 byte, cioè i valori che il modello usa nei
+  calcoli;
+- i **gradienti**, cioè le correzioni da applicare ai pesi, altri 2 byte;
+- una copia dei pesi in precisione piena, 4 byte. Serve perché un numero nel
+  formato corto ha poche cifre, e se gli si somma una correzione molto piccola
+  non cambia affatto. Succede come quando si aggiunge un millimetro a una
+  misura presa al metro: arrotondato, il risultato è uguale a prima, e la
+  correzione va perduta invece di sommarsi alle successive;
+- le due **statistiche** di Adam, 4 byte ciascuna e quindi 8 in tutto. La
+  prima è la media delle correzioni recenti, che impedisce a un singolo esempio
+  di spostare troppo il peso; la seconda misura quanto sono grandi quelle
+  correzioni (è la media dei loro quadrati), e serve a fare passi corti dove il
+  terreno è accidentato e passi lunghi dove è liscio.
 
-Sommando i quattro punti, con le due statistiche contate una per una, si
-ottengono $2 + 2 + 4 + 4 + 4 = 16$ byte per parametro, dei quali i 350 GB di
-prima sono soltanto il primo addendo. Per 175 miliardi di parametri fanno $175
-\cdot 10^9 \times 16 = 2800$ miliardi di byte, cioè 2,8 terabyte. Tutto questo
-insieme (pesi, correzioni, copia precisa e statistiche) è lo **stato
-dell'addestramento**, e deve stare in memoria dal primo esempio all'ultimo.
+Sommando le quattro voci, con le due statistiche contate separatamente, si
+ottengono $2 + 2 + 4 + 4 + 4 = 16$ byte per parametro, e i 350 GB calcolati
+prima sono soltanto il primo addendo. Per 175 miliardi di parametri il totale
+è $175 \cdot 10^9 \times 16 = 2800$ miliardi di byte, cioè 2,8 terabyte.
+L'insieme di queste quantità (pesi, gradienti, copia in precisione piena e
+statistiche) si chiama **stato dell'addestramento**, e deve restare in memoria
+dal primo esempio all'ultimo.
 
-Una GPU da datacenter di fascia alta, una H100, ha 80 GB di memoria. Poiché
-$2800 / 80 = 35$, ci vorrebbero trentacinque schede soltanto per *contenerlo*,
-prima ancora di parlare di velocità.
+Una GPU da datacenter di fascia alta, come la H100, ha 80 GB di memoria.
+Poiché $2800 / 80 = 35$, servirebbero trentacinque schede soltanto per
+*contenere* lo stato dell'addestramento, prima ancora di considerare la
+velocità.
 
-Il tempo è l'altro limite. Per addestrare un modello servono circa sei
-operazioni per ogni parametro e per ogni token visto, due all'andata e quattro
-al ritorno {cite}`kaplan2020scaling`. GPT-3 ha visto 300 miliardi di token, per
-un totale di $6 \cdot 175 \cdot 10^9 \cdot 300 \cdot 10^9 \approx 3{,}1 \cdot
-10^{23}$ operazioni {cite}`brown2020language`. Una A100 in mezza precisione ne
-fa al più $312 \cdot 10^{12}$ al secondo, quindi da sola, anche lavorando
-sempre al massimo, ci metterebbe circa un miliardo di secondi, cioè più di
-trent'anni.
+Il secondo limite è il tempo. Per addestrare un modello servono circa sei
+operazioni per ogni parametro e per ogni token elaborato: due nel passaggio in
+avanti e quattro in quello all'indietro {cite}`kaplan2020scaling`. GPT-3 è
+stato addestrato su 300 miliardi di token, per un totale di
+$6 \cdot 175 \cdot 10^9 \cdot 300 \cdot 10^9 \approx 3{,}1 \cdot 10^{23}$
+operazioni {cite}`brown2020language`. Una A100 in mezza precisione ne esegue
+al più $312 \cdot 10^{12}$ al secondo; da sola, anche lavorando sempre alla
+massima velocità, impiegherebbe quindi circa un miliardo di secondi, cioè più
+di trent'anni.
 
-Nessuna scheda, però, lavora sempre al massimo. La frazione del picco che un
-addestramento riesce a usare si chiama **MFU** (*model FLOPs utilization*)
-{cite}`chowdhery2023palm`; per Llama 3, ad esempio, nella sua taglia più grande
-(405 miliardi di parametri su 8192 o 16384 schede H100) è stata fra il 38% e il
-43% {cite}`grattafiori2024llama3`. Alcuni modelli, insomma, [non stanno in una
-GPU sola né per memoria né per tempo]{.pt-matita}.
+Nessuna scheda, però, lavora sempre alla velocità massima, e il tempo reale è
+più lungo di quello calcolato al picco. La frazione del picco che un
+addestramento riesce effettivamente a usare si chiama **MFU** (*model FLOPs
+utilization*) {cite}`chowdhery2023palm`. Nella versione più grande di Llama 3,
+ad esempio (405 miliardi di parametri, addestrata su 8192 o 16384 schede
+H100), la MFU è stata fra il 38% e il 43% {cite}`grattafiori2024llama3`. In
+definitiva, alcuni modelli [non stanno in una GPU sola, né per la memoria né
+per il tempo]{.pt-matita}.
 
 La sezione {doc}`«Prestazioni e scala» </PyTorch/prestazioni>` ha già
 presentato il **parallelismo dati**, la strategia più comune per usare più
-schede. In PyTorch si accende con una riga (`DistributedDataParallel`), e lì
-era raccontato con l'analogia degli insegnanti che si spartiscono i compiti da
-correggere e poi mediano le correzioni. Questa strategia ha però un limite:
-quando il modello è troppo grande per una GPU, servono altri modi di dividere
+schede. In PyTorch lo si attiva con una sola riga (`DistributedDataParallel`),
+e in quella sezione era descritto con l'analogia degli insegnanti che si
+dividono i compiti da correggere e poi fanno la media delle correzioni. Questa
+strategia ha però un limite: ogni scheda deve contenere il modello intero, e
+quando il modello è troppo grande per una GPU servono altri modi di dividere
 il lavoro.
 
 
-Un **nodo** è un singolo computer, con dentro le sue schede, di solito quattro
-o otto, collegate fra loro da connessioni interne molto veloci. Un **cluster**
-è un insieme di nodi collegati in rete, che lavorano allo stesso compito.
+Per le altre strategie conta il modo in cui le schede sono collegate. Un
+**nodo** è un singolo computer con le sue schede, di solito quattro o otto,
+collegate fra loro da connessioni interne molto veloci. Un **cluster** è un
+insieme di nodi collegati in rete, che lavorano allo stesso compito.
 
-Fra due schede dello stesso nodo i dati viaggiano molto in fretta; fra due nodi
-diversi devono passare per la rete, che è molto più lenta. Quasi tutte le
-scelte del calcolo distribuito nascono da questa differenza («rete» indica qui
-i cavi che collegano i computer; le reti neurali si dicono «modelli»).
+Fra due schede dello stesso nodo i dati viaggiano molto velocemente; fra due
+nodi diversi devono invece passare per la rete, che è molto più lenta. Quasi
+tutte le scelte del calcolo distribuito dipendono da questa differenza. Qui la
+parola «rete» indica i cavi che collegano i computer, mentre le reti neurali
+si chiamano «modelli».
 
 ## Ripasso: il parallelismo dati e il suo limite
 
-Il parallelismo dati non divide il modello: divide i *dati*. Ogni GPU riceve
-una copia identica del modello e una fetta diversa del mini-batch, calcola le
-proprie correzioni, e infine tutte si mettono d'accordo facendone la media.
-L'operazione si chiama all-reduce: ogni scheda mette in comune i propri numeri,
-si sommano, e alla fine tutte hanno in mano lo stesso risultato. Dopo la media,
-le repliche applicano lo stesso aggiornamento e restano perfettamente uguali
-(primo pannello in {numref}`fig-parallelismo-strategie`).
+Il parallelismo dati divide fra le GPU i *dati*, e non il modello. Ogni GPU
+riceve una copia identica del modello e una parte diversa del mini-batch, e
+calcola i propri gradienti; alla fine le GPU ne fanno la media. L'operazione
+che calcola questa media si chiama **all-reduce**: ogni scheda mette in comune
+i propri numeri, i numeri vengono sommati, e tutte le schede ricevono lo
+stesso risultato. Dopo la media le repliche applicano lo stesso
+aggiornamento, e restano quindi perfettamente uguali (primo pannello della
+{numref}`fig-parallelismo-strategie`).
 
 ```{figure} ../figures/parallelismo-strategie.svg
 :name: fig-parallelismo-strategie
@@ -118,11 +127,13 @@ scheda riceve i pezzi di tutte le altre. Pipeline: si mettono strati diversi
 su GPU diverse.
 ```
 
-Il punto delicato è come avviene quella media senza intasare la rete. Il modo
-ingenuo (tutte le GPU spediscono i gradienti a una sola, che somma e
-rispedisce) trasforma quella GPU in un imbuto. La soluzione si chiama
-**ring all-reduce**, l'all-reduce ad anello, e la {numref}`fig-anello-somma` ne
-segue i due giri.
+Il punto delicato è calcolare questa media senza congestionare la rete. Il
+modo più semplice è che tutte le GPU spediscano i gradienti a una sola, che li
+somma e rispedisce il risultato; quella GPU, però, diventa un collo di
+bottiglia, perché tutto il traffico passa da lei. La soluzione si chiama
+**ring all-reduce**, cioè all-reduce ad anello, e la
+{numref}`fig-anello-somma` mostra come funziona, in due giri attorno
+all'anello.
 
 ```{figure} ../figures/anello-somma.svg
 :name: fig-anello-somma
@@ -138,462 +149,500 @@ propria lista, e nessuna ha fatto da imbuto.
 
 `````{tab} Elementare
 
-Otto persone attorno a un tavolo, una per scheda, ognuna con la propria lista
-di numeri: sono le correzioni che ha ricavato dalla sua fetta di esempi, cioè
-i gradienti. Alla fine il totale deve stare in mano a tutti.
+Otto persone siedono attorno a un tavolo, una per scheda, e ognuna ha davanti
+la propria lista di numeri: sono le correzioni che ha ricavato dalla sua parte
+di esempi, cioè i gradienti. Alla fine tutti devono avere in mano la somma
+delle liste.
 
-Il modo ovvio è dettare le liste a una persona sola, che somma e ridetta il
-risultato agli altri. Quella persona diventa un imbuto. Più gente siede al
-tavolo, più roba le arriva addosso, e gli altri aspettano il proprio turno di
-parola.
+Il modo più ovvio è dettare tutte le liste a una sola persona, che le somma e
+poi detta il risultato agli altri. Quella persona, però, diventa un imbuto:
+più gente siede al tavolo, più numeri le arrivano, e intanto gli altri
+aspettano il proprio turno per parlare.
 
-L'altra via, il cerchio dell'all-reduce ad anello, non ha nessuno al centro. Le
-persone si dispongono in cerchio e ciascuna parla solo col vicino di destra.
-Gli passa un pezzetto di somma, riceve un pezzetto da sinistra, lo somma al
-proprio e lo manda avanti.
+L'all-reduce ad anello non mette nessuno al centro. Le persone si dispongono
+in cerchio, e ciascuna divide la propria lista in tanti pezzetti quante sono le
+persone. Poi parla soltanto con i due vicini: riceve un pezzetto da quello di
+sinistra, lo somma al pezzetto corrispondente della propria lista e passa il
+risultato a quello di destra.
 
-Chiuso il giro, ognuno ha finito un pezzo solo del totale. Allora se ne fa un
-secondo, che gira allo stesso modo ma non somma più niente: i pezzi già pronti
-passano di mano finché tutti li hanno tutti. Due giri, non uno, e in ciascuno
-ogni passaggio è roba spedita sul filo.
+Alla fine del primo giro ognuno ha completato un solo pezzo della somma. Si fa
+allora un secondo giro, nello stesso verso, in cui non si somma più niente: i
+pezzi già completi passano di mano in mano finché ciascuno li ha tutti. In
+entrambi i giri ogni passaggio di mano è un invio di numeri da una scheda
+all'altra.
 
-Nessuno però è mai sovraccarico, come si vede a mente riducendo il tavolo a
-quattro. Ciascuno taglia la propria lista in quattro pezzetti e nei due giri ne
-spedisce tre più tre (tre e non quattro, perché il pezzetto che alla fine resta
-suo non lo spedisce a nessuno), cioè sei quarti, una volta e mezza la lista
-intera. In otto, sette ottavi più sette ottavi, 1,75 volte. In quaranta,
-trentanove più trentanove, 1,95 volte.
+Nessuno, però, è mai sovraccarico, e lo si verifica facilmente con un tavolo
+di quattro persone. Ciascuno ha la lista divisa in quattro pezzetti e, nei due
+giri, ne spedisce tre più tre: tre e non quattro, perché il pezzetto che alla
+fine resta suo non lo spedisce a nessuno. In tutto spedisce sei quarti della
+lista, cioè una volta e mezza la lista intera. Con otto persone ciascuno
+spedisce sette ottavi più sette ottavi, cioè 1,75 volte la lista; con quaranta
+spedisce trentanove pezzetti più trentanove, cioè 1,95 volte.
 
-In generale, raddoppiando il tavolo i pezzetti si dimezzano mentre i passaggi
-raddoppiano, e le due cose quasi si annullano: in ogni giro ciascuno spedisce
-poco meno della propria lista, e i giri sono due, quindi [chiunque sieda al
-tavolo manda in giro poco meno di due volte la propria lista, mai di
-più]{.pt-matita}. I pezzetti poi partono appena sono pronti, mentre si sta
-ancora sommando il resto, e il tempo del giro si nasconde dentro il tempo del
-calcolo. Per questo il parallelismo dati scala bene su tante schede.
+In generale, se il tavolo raddoppia, i pezzetti diventano grandi la metà e i
+passaggi raddoppiano, e i due effetti quasi si compensano. In ogni giro
+ciascuno spedisce poco meno della propria lista, e i giri sono due: [chiunque
+sieda al tavolo spedisce poco meno di due volte la propria lista, e mai di
+più]{.pt-matita}. Inoltre i pezzetti partono appena sono pronti, mentre si sta
+ancora calcolando il resto della lista, e così il tempo dei passaggi si
+nasconde dentro quello del calcolo. Per questo il parallelismo dati scala bene,
+cioè resta efficiente anche con molte schede.
 
-Il cerchio ha però due difetti. Il primo è il giro in sé: in quaranta il foglio
-cambia di mano quasi ottanta volte, e prima di ogni consegna c'è l'attimo in
-cui uno alza la testa e cerca il vicino. Al tavolo da otto quell'attimo non si
-nota; in quaranta pesa più della roba spedita, e allora il cerchio si scioglie.
-Le persone si dispongono ad albero, ognuna riceve da due e passa a una sola, e
-le mani da attraversare diventano una manciata invece di ottanta.
+Il cerchio ha però due difetti. Il primo è la durata del giro: con quaranta
+persone, nei due giri, i pezzetti cambiano di mano quasi ottanta volte di
+seguito, e prima di ogni consegna c'è un attimo in cui chi consegna alza la
+testa e cerca il vicino. Al tavolo da otto quell'attimo non si nota; con
+quaranta persone conta più del tempo necessario a dettare i numeri, e allora
+conviene sciogliere il cerchio. Le persone si dispongono ad albero: ognuna
+riceve da due persone e passa a una sola, e i passaggi di mano diventano pochi
+invece di ottanta.
 
-Il secondo difetto è che il cerchio va al passo del più lento. Se uno si alza a
-rispondere al telefono, chi viene dopo resta col foglio in mano e dietro si
-ferma tutta la fila.
+Il secondo difetto è che il cerchio procede al ritmo del più lento. Se una
+persona si alza per rispondere al telefono, il vicino che deve passarle un
+pezzetto resta ad aspettare, e dietro di lui si ferma tutto il cerchio.
 
-Qui la persona al centro torna a valere qualcosa. Resta un imbuto, ma un
-imbuto che può non aspettare nessuno: rifà il totale con le liste arrivate, chi
-tarda entra nel totale dopo, e intanto gli altri vanno avanti con una somma un
-po’ vecchia. Con persone di passo molto diverso, o che ogni tanto si alzano, la
-si preferisce ancora.
+In questo caso la persona al centro torna utile. Resta un imbuto, ma un imbuto
+che può fare a meno di aspettare: rifà la somma con le liste già arrivate, la
+lista di chi è in ritardo entra nella somma successiva, e intanto gli altri
+proseguono con una somma un po’ vecchia. Quando le persone lavorano a ritmi
+molto diversi, o ogni tanto si alzano, si preferisce ancora questa soluzione.
 
-Il limite del parallelismo dati arriva da un'altra parola, «copia». Oltre alla
-lista da sommare, ciascuno tiene davanti a sé il manuale intero con cui lavora,
-cioè il modello. Finché è un opuscolo va bene. Quando diventa un elenco
-telefonico da mille pagine, non c'è tasca che tenga.
+Il limite del parallelismo dati, infine, sta nella parola «copia».
+Oltre alla lista da sommare, ciascuno tiene davanti a sé una copia del manuale
+intero con cui lavora, cioè del modello. Finché il manuale è un opuscolo non
+ci sono problemi; quando diventa un elenco telefonico da mille pagine, non
+entra più nella tasca di nessuno.
 
 `````
 
 `````{tab} Superiore
 
-Consideriamo $K$ repliche. La libreria di *collettive* di NVIDIA, **NCCL**
-(*NVIDIA Collective Communications Library*), sceglie fra più algoritmi in base
-alla taglia del messaggio e alla topologia; quello classico è lo schema ring
-all-reduce, in cui le GPU formano un anello logico e ogni GPU comunica soltanto
-con i due vicini, in due fasi (*reduce-scatter* e poi *all-gather*).
+Consideriamo $K$ repliche. La libreria di operazioni *collettive* di NVIDIA,
+**NCCL** (*NVIDIA Collective Communications Library*), sceglie fra più
+algoritmi in base alla dimensione del messaggio e alla topologia dei
+collegamenti. L'algoritmo classico è il ring all-reduce, in cui le GPU formano
+un anello logico e ciascuna comunica soltanto con i suoi due vicini, in due
+fasi: prima un *reduce-scatter*, al termine del quale ogni GPU possiede la somma
+completa di una delle porzioni del gradiente, poi un *all-gather*, che
+distribuisce a tutte le GPU le porzioni complete.
 
-Nel modello a latenza e banda, con $\alpha$ il costo fisso di un messaggio,
-$\beta$ la banda del collegamento e $n$ i byte del gradiente, l'anello costa
-$T_\text{ring} = 2(K-1)\,\alpha + 2\frac{K-1}{K}\,\frac{n}{\beta}$. Il secondo
-termine è il tempo per spedire il volume che ciascuna GPU trasmette,
-$2\frac{K-1}{K}$ volte il gradiente. Qualunque all-reduce fa passare almeno
-altrettanti byte da almeno un nodo {cite}`patarasuk2009bandwidth`, quindi
-[l'anello è ottimale in banda per ogni $K$]{.pt-matita}, e al crescere di $K$
-quel costo sale verso $2n/\beta$ senza mai superarlo.
+Nel modello a latenza e banda si indicano con $\alpha$ il costo fisso di ogni
+messaggio, con $\beta$ la banda del collegamento e con $n$ il numero di byte
+del gradiente. Il costo dell'anello è allora
+$T_\text{ring} = 2(K-1)\,\alpha + 2\frac{K-1}{K}\,\frac{n}{\beta}$. Il
+secondo termine è il tempo necessario a spedire il volume che ciascuna GPU
+trasmette, pari a $2\frac{K-1}{K}$ volte il gradiente. Poiché qualunque
+all-reduce deve far passare almeno altrettanti byte da almeno un nodo
+{cite}`patarasuk2009bandwidth`, [l'anello è ottimale in banda per ogni
+$K$]{.pt-matita}; al crescere di $K$ questo termine sale verso $2n/\beta$,
+senza mai superarlo.
 
-Il primo termine, la latenza, cresce invece linearmente con $K$. È quella
-latenza, proporzionale a $K$, il motivo per cui a molti nodi NCCL abbandona
-l'anello per schemi ad albero (*double binary tree*), che la contengono senza
-sacrificare la banda.
+Il primo termine, la latenza, cresce invece linearmente con $K$. Per questo,
+quando $K$ è grande, cioè con molti nodi, NCCL abbandona l'anello per schemi
+ad albero (*double binary tree*), che la contengono senza sacrificare la
+banda.
 
-L'anello ha preso il posto di un altro schema, e il confronto fra i due spiega
-la sua fortuna. Lo schema precedente era il **parameter server**
-{cite}`li2014parameterserver`, in cui uno o più nodi dedicati custodiscono i
-pesi, mentre tutti gli altri mandano loro i gradienti e ne rileggono i pesi
+L'anello ha sostituito uno schema precedente, il **parameter server**
+{cite}`li2014parameterserver`, e il confronto fra i due spiega perché si sia
+affermato. Nel parameter server uno o più nodi dedicati custodiscono i pesi,
+mentre tutti gli altri inviano loro i gradienti e ne ricevono i pesi
 aggiornati.
 
-Il parameter server è semplice, sopporta bene i lavoratori lenti (in versione
-asincrona non si aspetta nessuno) ed è tuttora sensato quando i nodi sono
-eterogenei o inaffidabili. Ma il traffico che attraversa il gruppo dei server
-cresce linearmente con $K$, e per reggerlo bisogna far crescere anche quel
-gruppo, cioè spendere macchine per il coordinamento invece che per il calcolo.
+Il parameter server è semplice e tollera bene i nodi lenti, perché nella
+versione asincrona non si aspetta nessuno; per questo è ancora una scelta
+sensata quando i nodi sono eterogenei o inaffidabili. Il traffico che
+attraversa il gruppo dei server, però, cresce linearmente con $K$, e per
+sostenerlo bisogna ingrandire anche quel gruppo, cioè dedicare al
+coordinamento macchine che altrimenti calcolerebbero.
 
-L'anello, invece, non ha un centro: nessun nodo vede più traffico degli altri,
-e il volume che ciascuna GPU spedisce smette di dipendere da quante sono
-(resta la latenza, che cresce con $K$). È la stessa ragione per
-cui, nei sistemi distribuiti, si preferisce un protocollo fra pari a uno che
-passa da un coordinatore, ogni volta che il coordinatore non serve. In
-`DistributedDataParallel` questo all-reduce è eseguito *durante* il
-`backward`, a pacchetti (*bucket*), così che la comunicazione si sovrapponga
-al calcolo e sparisca dietro di esso.
+L'anello, invece, non ha un centro: nessun nodo riceve più traffico degli
+altri, e il volume che ciascuna GPU spedisce resta sotto il doppio del
+gradiente, qualunque sia il numero delle GPU (con $K$ cresce soltanto la
+latenza). Per la stessa ragione, nei sistemi distribuiti, si preferisce un
+protocollo fra pari a uno che passa per un coordinatore, ogni volta che il
+coordinatore non è necessario.
 
-Il limite è strutturale, non implementativo: ogni replica deve contenere
-l’intero modello, più i suoi gradienti, più gli stati dell'ottimizzatore. Se
-questo pacchetto non entra nella memoria di una singola GPU, il parallelismo
-dati (per quanto ben implementato) non serve a nulla. Da qui l'esigenza di
+In `DistributedDataParallel` l'all-reduce parte *durante* il `backward`, a
+pacchetti (*bucket*), così che la comunicazione si sovrapponga al calcolo e
+resti nascosta dietro di esso.
+
+Il limite del parallelismo dati è strutturale, e non dipende
+dall'implementazione: ogni replica deve contenere l’intero modello, con i suoi
+gradienti e gli stati dell'ottimizzatore. Se tutto questo non entra nella
+memoria di una singola GPU, il parallelismo dati non serve a nulla, e occorre
 spezzare il modello invece di replicarlo.
 
 `````
 
 ## Spezzare la matrice: il tensor parallelism
 
-La prima idea è tagliare il modello dove è più grosso. Un modello è fatto in
-buona parte delle stesse matrici della {doc}`sezione sul GEMM
-<gemm-e-tensor-core>`: in ogni strato di un Transformer, ad esempio, ce ne sono
-almeno sei, cioè le tre che producono query, key e value, quella che ricombina
-l'uscita dell'attenzione e le due del piccolo perceptron multistrato che la
-segue.
+La prima idea è dividere fra le schede la parte più grande del modello, cioè
+le sue matrici, come quelle della
+{doc}`sezione sul GEMM <gemm-e-tensor-core>`. In ogni strato di un
+Transformer, ad esempio, ce ne sono almeno sei: le tre che producono query,
+key e value, quella che ricombina l'uscita dell'attenzione e le due del
+piccolo perceptron multistrato che segue l'attenzione.
 
-Nel **tensor parallelism**, invece di tenere una copia intera di queste
-matrici su ogni GPU, se ne mette un pezzo su ciascuna, e ognuna calcola la
-propria fetta del risultato. È il secondo pannello di
+Nel **tensor parallelism** ogni GPU, invece di tenere una copia intera di
+queste matrici, ne tiene soltanto una parte, e calcola la parte corrispondente
+del risultato. È lo schema del secondo pannello della
 {numref}`fig-parallelismo-strategie`, ed è l'idea alla base di
 **Megatron-LM** {cite}`shoeybi2019megatron`, il sistema di NVIDIA per
 addestrare i grandi modelli linguistici.
 
 `````{tab} Elementare
 
-Due contabili devono compilare un registro gigantesco. Ogni colonna ha i suoi
-coefficienti, e per riempirla si prendono le ricevute del giorno, si moltiplica
-ciascuna per il coefficiente della colonna e si somma. Copiare l'intero
-registro a entrambi sarebbe uno spreco: meglio strapparlo a metà per il lungo,
-le prime colonne a uno e le ultime all'altro. Le ricevute restano le stesse per
-tutti e due, e ognuno le ha tutte sotto gli occhi; ciascuno compila la sua metà
-delle colonne, in parallelo.
+Due contabili devono compilare un registro gigantesco. Ogni colonna del
+registro ha i suoi coefficienti, e per riempirla si prendono le ricevute del
+giorno, si moltiplica ciascuna per il coefficiente che la colonna le assegna e
+si sommano i risultati. Dare a entrambi una copia dell'intero registro sarebbe
+uno spreco; conviene invece strapparlo a metà nel senso della lunghezza, e dare
+le prime colonne a un contabile e le ultime all'altro. Le ricevute sono le
+stesse per tutti e due, e ognuno le ha tutte sotto gli occhi; così ciascuno
+compila la sua metà delle colonne, e i due lavorano in parallelo.
 
-Nessuno dei due ha mai avuto l'intero registro in mano: sta metà in una testa e
-metà nell'altra. È così che si fa girare uno strato che, intero, non
-entrerebbe in una scheda sola.
+Nessuno dei due ha mai in mano l'intero registro, e allo stesso modo due
+schede riescono a eseguire uno strato che, intero, non entrerebbe in una
+scheda sola.
 
-Il verso dello strappo non si sceglie a caso. Il lavoro, in uno strato, sta su
-due fogli in fila. Sul primo si compilano le colonne; poi a ogni casella si
-applica un ritocco, uno sconto, che si calcola guardando quella casella e
-nient'altro; e le caselle scontate diventano le ricevute del secondo foglio,
-che ha le sue colonne da compilare.
+Il verso in cui si strappa il registro, però, non si sceglie a caso. In uno
+strato il lavoro si svolge su due fogli, uno dopo l'altro. Sul primo foglio si
+compilano le colonne; poi a ogni casella si applica un ritocco, uno sconto,
+che si calcola guardando soltanto quella casella; infine le caselle scontate
+diventano le ricevute del secondo foglio, che ha le sue colonne da compilare.
 
-Col primo foglio strappato per il lungo, ciascuno fa lo sconto sulle proprie
-caselle senza chiedere niente all'altro, e il secondo foglio si strappa
-nell'altro verso, per righe, così che ognuno lavori con le ricevute che ha già.
-In questo modo i due si fermano a mettere insieme i conti una volta sola, alla
-fine del secondo foglio.
+Se il primo foglio è strappato nel senso della lunghezza, ciascuno applica lo
+sconto alle proprie caselle senza chiedere niente all'altro. Il secondo foglio
+si strappa invece nell'altro verso, per righe, così che ognuno lavori con le
+ricevute che ha già. In questo modo i due si fermano a riunire i risultati una
+volta sola, alla fine del secondo foglio.
 
-Col primo foglio strappato nel verso sbagliato, invece, ognuno avrebbe in mano
-solo un pezzo di ogni casella, e lo sconto su un pezzo non è lo sconto sul
-tutto: dovrebbero riunire i pezzi prima dello sconto e poi ridividerli. Due
-soste al posto di una, con gli stessi conti da fare.
+Con il primo foglio strappato nel verso sbagliato, invece, ognuno avrebbe in
+mano soltanto una parte di ogni casella, e lo sconto applicato a una parte
+non è lo sconto applicato all'intera casella. I due dovrebbero allora riunire
+le parti prima dello sconto e poi dividerle di nuovo: le soste diventerebbero
+due invece di una, con gli stessi calcoli da fare.
 
-Quella sosta, poi, non arriva una volta sola alla fine. Il risultato di ogni
-coppia di fogli serve per cominciare la coppia dopo, quindi i due contabili
-devono fermarsi, mettere insieme i pezzi e ripartire ogni volta. E in un
-modello le coppie di fogli sono decine, due per strato. Nessuno dei due, nel
-frattempo, può portarsi avanti con altro lavoro, perché quello che deve scrivere
-dipende dal foglio in arrivo.
+Quella sosta, però, non avviene una volta sola. Il risultato di ogni coppia di
+fogli serve per cominciare la coppia successiva, e quindi i due contabili
+devono fermarsi, riunire i pezzi e ripartire ogni volta; in un modello le
+coppie di fogli sono decine, due per strato. Nel frattempo nessuno dei due può
+portarsi avanti con altro lavoro, perché ciò che deve scrivere dipende dal
+foglio che sta arrivando.
 
-Finché i due sono seduti allo stesso tavolo, passarsi un foglio è quasi
-gratis. Se sono in due edifici diversi, quel fermarsi continuo diventa la voce
-di spesa principale. Per questo [tagliare un registro così conviene solo fra
-schede vicine, unite da una linea diretta velocissima]{.pt-matita}.
+Finché i due siedono allo stesso tavolo, passarsi un foglio non richiede quasi
+tempo. Se lavorano in due edifici diversi, le soste continue diventano la
+parte più lunga del lavoro. Per questo [strappare un registro in questo modo
+conviene soltanto fra schede vicine, unite da un collegamento diretto
+velocissimo]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Sia $\mathbf{Y} = \mathbf{X}\mathbf{W}$ il prodotto che sta al cuore di ogni
-strato lineare. Spezzando la matrice dei pesi per colonne, $\mathbf{W} =
-[\,\mathbf{W}_1 \; \mathbf{W}_2\,]$, si ottiene $\mathbf{Y} =
-[\,\mathbf{X}\mathbf{W}_1 \; \mathbf{X}\mathbf{W}_2\,]$; in altri termini, la
-GPU 0 calcola $\mathbf{X}\mathbf{W}_1$, la GPU 1 calcola
-$\mathbf{X}\mathbf{W}_2$, e i due blocchi si concatenano. Megatron sfrutta
-questa libertà nel blocco *feed-forward*
-$\mathbf{Z} = \mathrm{GeLU}(\mathbf{X}\mathbf{A})\,\mathbf{B}$, dove spezza
-$\mathbf{A}$ per colonne (la GeLU è elemento-per-elemento, quindi ogni GPU può
-applicarla alla propria fetta senza consultare le altre) e $\mathbf{B}$ per
-righe, così che
+Sia $\mathbf{Y} = \mathbf{X}\mathbf{W}$ il prodotto su cui si basa ogni strato
+lineare. Se la matrice dei pesi si divide per colonne,
+$\mathbf{W} = [\,\mathbf{W}_1 \; \mathbf{W}_2\,]$, si ottiene
+$\mathbf{Y} = [\,\mathbf{X}\mathbf{W}_1 \; \mathbf{X}\mathbf{W}_2\,]$: la GPU 0
+calcola $\mathbf{X}\mathbf{W}_1$, la GPU 1 calcola $\mathbf{X}\mathbf{W}_2$, e
+i due blocchi del risultato si concatenano. Megatron sfrutta questa
+scomposizione nel blocco *feed-forward*
+$\mathbf{Z} = \mathrm{GeLU}(\mathbf{X}\mathbf{A})\,\mathbf{B}$. La matrice
+$\mathbf{A}$ viene divisa per colonne: la GeLU agisce elemento per elemento,
+e ogni GPU può quindi applicarla alla propria parte senza consultare le
+altre. La matrice $\mathbf{B}$ viene divisa invece per righe, così che
 
 $$
 \mathbf{Z} = \mathrm{GeLU}(\mathbf{X}\mathbf{A}_1)\,\mathbf{B}_1
            + \mathrm{GeLU}(\mathbf{X}\mathbf{A}_2)\,\mathbf{B}_2,
 $$
 
-dove $\mathbf{A}_i$ e $\mathbf{B}_i$ sono le porzioni assegnate alla GPU $i$.
+dove $\mathbf{A}_i$ e $\mathbf{B}_i$ sono le porzioni assegnate alla $i$-esima
+GPU.
 
-La somma dei due addendi richiede una sola collettiva (un all-reduce) in avanti
-e una all'indietro, per blocco; quella all'indietro sta all'ingresso del
-blocco, dove si sommano i gradienti rispetto a $\mathbf{X}$ calcolati dalle due
-GPU. In totale, per strato di Transformer, contando anche l'attenzione, sono
-quattro all-reduce, ciascuno sulle attivazioni di
-$b \cdot s \cdot d_{\text{model}}$ numeri ($b$ esempi, $s$ posizioni,
-$d_{\text{model}}$ la larghezza del modello). Il traffico cresce quindi con il
+In ogni blocco basta una sola collettiva (un all-reduce) nel passaggio in
+avanti, per sommare i due addendi, e una nel passaggio all'indietro. Quella
+all'indietro si trova all'ingresso del blocco, dove si sommano i gradienti
+rispetto a $\mathbf{X}$ calcolati dalle due GPU. In totale, per ogni strato di
+Transformer, contando anche l'attenzione, gli all-reduce sono quattro,
+ciascuno sulle attivazioni, cioè su $b \cdot s \cdot d_{\text{model}}$ numeri,
+dove $b$ è il numero di esempi, $s$ il numero di posizioni e
+$d_{\text{model}}$ la larghezza del modello. Il traffico cresce quindi con il
 batch e con la lunghezza del testo, e si ripete a ogni strato; quello del
-parallelismo dati dipende solo dal numero di parametri, e si paga una volta per
-passo.
+parallelismo dati, invece, dipende soltanto dal numero di parametri, e avviene
+una volta per passo.
 
-Nell'attenzione multi-testa il taglio è ancora più naturale:
-le proiezioni di query, key e value si spezzano per colonne, così che teste
-diverse stiano su GPU diverse, e la proiezione d'uscita per righe, come
-$\mathbf{B}$, così che anche lì basti un solo all-reduce.
+Nell'attenzione multi-testa la divisione è ancora più naturale. Le proiezioni
+di query, key e value si dividono per colonne, così che teste diverse stiano
+su GPU diverse; la proiezione d'uscita si divide per righe, come $\mathbf{B}$,
+e anche lì basta un solo all-reduce.
 
-La contropartita è la comunicazione. Le collettive sulle *attivazioni* si
-ripetono a ogni blocco, sono sincrone e stanno sul cammino critico: il calcolo
-non può proseguire finché non finiscono, quindi non si nascondono dietro di
-esso, come invece fa l'all-reduce dei gradienti. Per questo [il tensor
-parallelism si usa di norma dentro un singolo nodo]{.pt-matita}, dove le GPU
-sono collegate da NVLink a centinaia di GB/s, e non tra nodi diversi.
+Lo svantaggio del tensor parallelism è la comunicazione. Le collettive sulle
+*attivazioni* si ripetono a ogni blocco, sono sincrone e stanno sul cammino
+critico: il calcolo non può proseguire finché non sono terminate, per cui non
+si possono nascondere dietro di esso, come avviene invece per l'all-reduce dei
+gradienti. Per questo [il tensor parallelism si usa di norma all'interno di un
+singolo nodo]{.pt-matita}, dove le GPU sono collegate da NVLink a centinaia di
+GB/s, e non fra nodi diversi.
 
 `````
 
 ## Spezzare gli strati: il pipeline parallelism
 
-Se il tensor parallelism taglia il modello *in larghezza* (dentro ogni
-strato), il **pipeline parallelism** lo taglia *in profondità*, mettendo
-strati diversi su GPU diverse. Ad esempio, la GPU 0 tiene gli strati 1–8, la
-GPU 1 i 9–16, e così via, come nel terzo pannello di
+Il tensor parallelism divide il modello *in larghezza*, all'interno di ogni
+strato. Il **pipeline parallelism** lo divide invece *in profondità*,
+assegnando strati diversi a GPU diverse: ad esempio, la GPU 0 tiene gli strati
+1–8, la GPU 1 gli strati 9–16, e così via, come nel terzo pannello della
 {numref}`fig-parallelismo-strategie`. È l'idea di **GPipe**
 {cite}`huang2019gpipe`.
 
 `````{tab} Elementare
 
-È una catena di montaggio. La prima postazione monta il telaio, la seconda
-aggiunge il motore, la terza la carrozzeria, la quarta vernicia e collauda.
-C'è però un problema evidente: se in fabbrica entra una sola automobile,
-mentre la prima postazione lavora le altre tre stanno con le mani in mano, e
-quando l'auto arriva in fondo la prima è ferma da un pezzo. Quattro operai, ma
-a ogni istante ne lavora uno.
+Gli strati divisi fra le schede lavorano come una catena di montaggio. La
+prima postazione monta il telaio, la seconda aggiunge il motore, la terza la
+carrozzeria, la quarta vernicia e collauda. C'è però un problema evidente: se
+in fabbrica entra una sola automobile, mentre la prima postazione lavora le
+altre tre restano ferme, e quando l'auto arriva in fondo la prima è ferma da
+tempo. Gli operai sono quattro, ma in ogni istante ne lavora uno solo.
 
-Il rimedio è [non mandare un'auto sola, ma un flusso continuo]{.pt-matita}:
-appena la prima postazione ha finito il telaio di un'auto e l'ha passato
-avanti, comincia subito quello dell'auto successiva. Presto tutte e quattro le
-postazioni lavorano insieme, ciascuna su un'auto diversa. Nel modello le «auto»
-sono pezzetti del mazzetto di esempi, i **micro-batch**, che si fanno scorrere
-lungo gli strati.
+Il rimedio è [mandare in fabbrica non un'auto sola, ma un flusso continuo di
+auto]{.pt-matita}: appena la prima postazione ha finito il telaio di un'auto e
+l'ha passato avanti, comincia subito quello dell'auto successiva. Dopo poco
+tutte e quattro le postazioni lavorano insieme, ciascuna su un'auto diversa.
+Nel modello le «auto» sono parti più piccole del mini-batch, dette
+**micro-batch**, che scorrono una dopo l'altra lungo gli strati.
 
-Il tempo iniziale in cui le postazioni si riempiono, e quello finale in cui si
-svuotano, è tempo sprecato, e ha un nome: all'inizio e alla fine della
-lavorazione restano due sacche vuote, e quelle sacche si chiamano **bolla**. La
-bolla si può misurare: con quattro postazioni e un'auto sola se ne va in fumo
-il 75% del tempo, mentre con trentadue auto di seguito si scende sotto il 9%
-(ai trentadue tempi di lavoro se ne aggiungono tre per riempire e svuotare, e
-tre su trentacinque sono sprecati). Più micro-batch si mandano di seguito, più
-la bolla si assottiglia.
+All'inizio, mentre le postazioni si riempiono, e alla fine, mentre si
+svuotano, restano due sacche di tempo in cui una parte delle postazioni non
+lavora. Questo tempo sprecato si chiama **bolla**, e si può misurare. Con
+quattro postazioni e un'auto sola si perde il 75% del tempo; con trentadue
+auto di seguito si scende sotto il 9%, perché ai trentadue tempi di lavoro se
+ne aggiungono tre per riempire e svuotare la fila, e dei trentacinque tempi
+totali ne vanno sprecati tre. Più micro-batch si mandano di seguito, più la
+bolla si riduce.
 
-C'è anche un altro modo: spezzare il montaggio in otto lavori più corti e dare
-a ogni postazione due lavori non vicini nella fila (il primo e il quinto, per
-dire, invece del primo e del secondo). Ogni auto passa due volte da ogni
-postazione, ma ogni passaggio dura la metà, quindi la fila si riempie e si
-svuota in metà tempo e la bolla si dimezza. In cambio le auto passano di mano
-il doppio delle volte.
+Esiste anche un altro modo per ridurre la bolla: dividere il montaggio in otto
+lavori più brevi e assegnare a ogni postazione due lavori non consecutivi
+nella fila, ad esempio il primo e il quinto invece del primo e del secondo.
+Ogni auto passa due volte da ogni postazione, ma ogni passaggio dura la metà;
+la fila si riempie e si svuota quindi in metà tempo, e la bolla si dimezza. In
+cambio le auto passano di mano il doppio delle volte.
 
-Assottigliare la bolla ha due controindicazioni. Le auto non si possono
-rimpicciolire all'infinito: sotto una certa taglia ogni postazione passa più
-tempo ad attrezzarsi che a lavorare. E ogni auto in viaggio lascia dietro di sé
-appunti da conservare, perché a fine corsa la fila si ripercorre all'indietro.
-È il ripasso con cui il modello impara dai propri errori, e per farlo ciascuna
-postazione deve rivedere il lavoro che ha fatto all'andata.
+Ridurre la bolla ha però due controindicazioni. La prima è che il lavoro da
+fare è sempre lo stesso, quindi più auto vuol dire auto più piccole, e le auto
+non si possono rimpicciolire all'infinito: sotto una certa dimensione ogni
+postazione impiega più tempo a prepararsi che a lavorare. La seconda è che ogni
+auto in viaggio lascia dietro di sé degli appunti da conservare, perché a fine
+corsa la fila si ripercorre all'indietro. Questo ripasso è il passaggio con cui
+il modello impara dai propri errori, e per farlo ciascuna postazione deve
+rivedere il lavoro che ha fatto all'andata.
 
-Quegli appunti hanno un nome, le attivazioni. Tenerli tutti, per tutte le auto
-in viaggio, riempirebbe il magazzino. Se ne tiene allora uno solo per auto, il
-foglio che passa da una postazione all'altra; il resto si butta, e al ritorno
-ogni postazione rifà i propri conti da capo per ritrovare quel che le serve.
-Rifare un calcolo allunga i tempi, tenerlo da parte occupa spazio; quando a
-mancare è lo spazio, si rifà.
+Quegli appunti si chiamano attivazioni. Conservarli tutti, per tutte le auto in
+viaggio, riempirebbe il magazzino; per questo ogni postazione conserva, per
+ciascuna auto, un solo appunto: com'era l'auto quando le è arrivata. Il resto
+si butta, e al ritorno ogni postazione rifà da capo i propri calcoli per
+ritrovare ciò che le serve. Rifare un calcolo allunga i tempi, mentre
+conservarne il risultato occupa spazio, e quando a mancare è lo spazio si
+sceglie di rifare il calcolo.
 
-Fra una postazione e l'altra, comunque, passa solo l'auto a metà montaggio, non
-il magazzino dei pezzi. È poca roba, e per questo le postazioni possono anche
-stare in edifici diversi, collegati da una strada normale.
+Fra una postazione e l'altra, infine, passa soltanto l'auto a metà montaggio,
+e non il magazzino dei pezzi. È un carico piccolo, e per questo le postazioni
+possono anche trovarsi in edifici diversi, collegati da una strada normale.
 
 `````
 
 `````{tab} Superiore
 
-Gli strati sono partizionati in $p$ **stadi**, uno per GPU, disposti in
-sequenza: l'output di uno stadio è l'input del successivo. Con un solo batch
-l'utilizzo è disastroso, perché a ogni istante lavora un solo stadio su $p$.
-[GPipe spezza allora ogni mini-batch in $m$ micro-batch, che entrano nella
-pipeline uno dopo l'altro]{.pt-matita}. La frazione di tempo sprecata nel
-riempimento e nello svuotamento (la bolla) vale
+Gli strati sono suddivisi in $p$ **stadi**, uno per GPU, disposti in sequenza:
+l'uscita di uno stadio è l'ingresso del successivo. Con un solo batch
+l'utilizzo delle GPU è pessimo, perché in ogni istante lavora un solo stadio
+su $p$. [GPipe divide allora ogni mini-batch in $m$ micro-batch, che entrano
+nella pipeline uno dopo l'altro]{.pt-matita}. La frazione di tempo sprecata
+nel riempimento e nello svuotamento della pipeline, detta **bolla**, vale
 
 $$
 \frac{p-1}{m+p-1},
 $$
 
-dove $p$ è il numero di stadi e $m$ il numero di micro-batch. Con $p$ stadi il
-lavoro utile dura $m$ tempi di stadio e la fila ne occupa $m+p-1$, e la
-differenza è la bolla.
+dove $p$ è il numero di stadi e $m$ il numero di micro-batch. La formula si
+ottiene contando i tempi di stadio: con $p$ stadi il lavoro utile dura $m$
+tempi, mentre la pipeline resta occupata per $m+p-1$ tempi, e la differenza
+fra i due è la bolla. Ad esempio, con $p=4$ stadi e $m=1$ la bolla occupa i
+tre quarti del tempo; con $m=32$ scende sotto il 9%.
 
-La formula vale a stadi *bilanciati*, cioè se ciascuno impiega lo stesso tempo,
-e trascurando il passaggio da uno stadio all'altro; l'articolo infatti la
-scrive come ordine di grandezza, e sui propri modelli attribuisce a uno
-sbilanciamento fra stadi lo scarto dalla scala ideale. Con $p=4$ stadi e $m=1$,
-ad esempio, la bolla è i tre quarti del tempo; con $m=32$ scende sotto il 9%.
+La formula vale se gli stadi sono *bilanciati*, cioè se ciascuno impiega lo
+stesso tempo, e se si trascura il tempo di passaggio da uno stadio all'altro.
+L'articolo di GPipe, infatti, la presenta come ordine di grandezza, e sui
+propri modelli attribuisce a uno sbilanciamento fra gli stadi lo scarto dalla
+scalabilità ideale.
 
-L'articolo dà anche una regola pratica, ma è una misura sperimentale e non una
-lettura della formula: con $m \ge 4p$, cioè con almeno quattro micro-batch per
-stadio, gli autori trovano la bolla trascurabile, e osservano che il merito è
-in parte del ricalcolo, che si lascia programmare in anticipo. La formula da
-sola, a $m = 4p$, dà il 16% con quattro stadi e sale verso il 20% allungando la
-fila, cioè quasi il doppio di quel 9%, e al limite più del doppio. La regola va
-presa per quello che è, una misura sul loro sistema.
+Gli autori danno anche una regola pratica, che però è un risultato
+sperimentale e non una conseguenza della formula: con $m \ge 4p$, cioè con
+almeno quattro micro-batch per stadio, trovano la bolla trascurabile, e
+osservano che il merito è in parte del ricalcolo delle attivazioni, che si
+può programmare in anticipo. La formula da sola, per $m = 4p$, dà il 16% con
+quattro stadi, e sale verso il 20% allungando la pipeline: è quasi il doppio
+del 9% visto prima, e al limite più del doppio. La regola va quindi intesa
+come una misura fatta sul loro sistema.
 
-Il compromesso è che micro-batch più piccoli usano peggio ogni singola GPU
-(meno lavoro per lancio) e che vanno conservate, per ogni micro-batch in volo,
-le attivazioni ai confini fra stadi. GPipe, invece, non conserva affatto le
-attivazioni *interne* a uno stadio: le ricalcola nel `backward`, abbassando
-il picco di memoria da «tutte le attivazioni di tutti gli strati» a «quelle di
-uno stadio solo, per un micro-batch solo».
+Usare più micro-batch ha però degli svantaggi. Ciascun micro-batch è più
+piccolo e sfrutta peggio la singola GPU, perché ogni lancio contiene meno
+lavoro; inoltre, per ogni micro-batch in volo, vanno conservate le attivazioni
+ai confini fra gli stadi. GPipe, invece, non conserva affatto le attivazioni
+*interne* a uno stadio: le ricalcola nel `backward`, e abbassa così il picco
+di memoria da «tutte le attivazioni di tutti gli strati» a «quelle di uno
+stadio solo, per un micro-batch solo».
 
-Il ricalcolo, però, non è un'invenzione di GPipe, che dichiara di *supportarlo*
-e lo attribuisce al lavoro sul costo di memoria sublineare del 2016. Il
-contributo dell'articolo sono i micro-batch; il resto è il *gradient
-checkpointing* di sempre, lo stesso baratto calcolo-per-memoria della
-{doc}`sezione su FlashAttention <flash-attention>`.
+Il ricalcolo, però, non è un'invenzione di GPipe: l'articolo dichiara di
+*supportarlo* e lo attribuisce al lavoro del 2016 sul costo di memoria
+sublineare. Il contributo originale di GPipe sono i micro-batch; il ricalcolo
+è il consueto *gradient checkpointing*, lo stesso scambio fra calcolo e
+memoria della {doc}`sezione su FlashAttention <flash-attention>`.
 
-I sistemi di oggi, infine, hanno affiancato allo scheduling di GPipe quello
-1F1B (un `forward` e un `backward` alternati, da PipeDream e da Megatron), che
-a parità di bolla tiene in volo $p$ micro-batch invece di $m$, e quindi ne
-conserva anche meno. Megatron-LM va oltre con lo schema *interleaved*
+Accanto allo schema di GPipe, i sistemi attuali usano lo schema 1F1B (un
+`forward` e un `backward` alternati), nato con PipeDream e adottato da
+Megatron. A parità di bolla, lo schema 1F1B tiene in volo $p$ micro-batch
+invece di $m$, e deve quindi conservare le attivazioni di meno micro-batch.
+Megatron-LM va oltre con lo schema *interleaved*
 {cite}`narayanan2021efficient`, in cui ogni GPU tiene $v$ gruppi di strati non
-contigui (con 16 strati e 4 GPU, se $v = 2$, la prima tiene gli strati 1-2 e
-9-10) e la bolla scende di un fattore $v$, al prezzo di $v$ volte più
-comunicazione.
+contigui (con 16 strati e 4 GPU, se $v = 2$, la prima GPU tiene gli strati 1-2
+e 9-10): la bolla si riduce di un fattore $v$, in cambio di una comunicazione
+$v$ volte maggiore.
 
-Quell'articolo misura la bolla rispetto al tempo utile, $(p-1)/m$ e quindi
-$(p-1)/(vm)$ con lo schema interleaved, mentre la frazione di GPipe,
-$(p-1)/(m+p-1)$, la misura rispetto al tempo totale. Sono due misure della
-stessa bolla, legate da $r/(1+r)$ con $r = (p-1)/m$. Per la fila a
-quattro stadi con 32 micro-batch la prima dà 9,4% e la seconda 8,6%.
+L'articolo di Megatron-LM misura la bolla rispetto al tempo utile, e la scrive
+come $(p-1)/m$, che con lo schema interleaved diventa $(p-1)/(vm)$; la
+frazione di GPipe, $(p-1)/(m+p-1)$, la misura invece rispetto al tempo totale.
+Sono due misure della stessa bolla: la seconda vale $r/(1+r)$, con
+$r = (p-1)/m$. Per la pipeline a quattro stadi con 32 micro-batch la prima
+vale 9,4% e la seconda 8,6%.
 
-Quel che attraversa la rete, comunque, sono solo le attivazioni ai confini fra
-stadi: molto meno di quanto scambi il tensor parallelism, perciò il pipeline
-parallelism regge anche su collegamenti tra nodi più lenti dell'NVLink.
+Fra uno stadio e l'altro, infine, passano soltanto le attivazioni ai confini:
+molti meno dati di quelli che scambia il tensor parallelism. Per questo il
+pipeline parallelism funziona anche su collegamenti fra nodi più lenti
+dell'NVLink.
 
 `````
 
 ## Non replicare, spartire: ZeRO e FSDP
 
-Il parallelismo dati ha un difetto: con otto GPU ci sono otto copie identiche
-di tutto, cioè otto volte l'intero stato dell'addestramento (pesi, correzioni e
-le due statistiche che l'ottimizzatore si tiene per ogni peso), una montagna di
-memoria usata per ripetere le stesse cose.
+Il parallelismo dati ha un difetto: con otto GPU esistono otto copie identiche
+di tutto, cioè otto volte l'intero stato dell'addestramento (i pesi, i
+gradienti, la copia dei pesi in precisione piena e le due statistiche che
+l'ottimizzatore conserva per ogni peso). È una grande quantità di memoria
+usata soltanto per ripetere le stesse informazioni.
 
-L'alternativa è spartire lo stato invece di replicarlo: ogni GPU custodisce
-solo la propria fetta e, quando le serve un pezzo che non ha, se lo fa passare
-al volo dalla GPU che lo tiene.
+L'alternativa è spartire lo stato fra le GPU invece di replicarlo: ogni GPU
+custodisce soltanto la propria parte e, quando le serve un pezzo che non ha,
+lo riceve al momento dalla GPU che lo tiene.
 
-I due nomi con cui questa idea si incontra sono sigle inglesi. **ZeRO**
+Questa idea si incontra sotto due nomi, entrambi sigle inglesi. **ZeRO**
 (*Zero Redundancy Optimizer*, «ottimizzatore senza copie ripetute»)
 {cite}`rajbhandari2020zero` è la famiglia di tecniche di DeepSpeed, la
-libreria di Microsoft per l'addestramento distribuito, che toglie le copie
-ripetute dello stato dell'addestramento, a cominciare da quello
+libreria di Microsoft per l'addestramento distribuito, ed elimina le copie
+ripetute dello stato dell'addestramento, a cominciare dallo stato
 dell'ottimizzatore. **FSDP** (*Fully Sharded Data Parallel*, «parallelismo
 dati con tutto spartito») {cite}`zhao2023pytorchfsdp` è la versione di
-PyTorch, ispirata a ZeRO ma con un disegno diverso.
+PyTorch, ispirata a ZeRO ma progettata in modo diverso.
 
-Il verbo inglese per «spartire», qui, è *shard*, e da lì viene lo **sharding**
-che si incontra ovunque si parli di questa famiglia di tecniche.
+In inglese «spartire» si dice *shard*, e da qui viene il termine **sharding**,
+che si incontra ovunque si parli di queste tecniche.
 
 `````{tab} Elementare
 
-Sono di nuovo gli insegnanti che si spartiscono i compiti da correggere,
-ciascuno con il suo zaino. Dentro ciascuno porta tre cose: la griglia di
-valutazione, cioè le regole con cui si corregge; il foglio delle correzioni
-appena fatte; e un quadernetto in cui tiene nota di com'è andata ogni domanda
-nelle ultime settimane, che serve a decidere quanto pesare la correzione di
-oggi. In fondo al quadernetto c'è anche una copia in bella della griglia, con
-tutte le cifre, su cui riporta i ritocchi più piccoli.
+Tornano gli insegnanti che si dividono i compiti da correggere, ciascuno con
+il suo zaino. Nello zaino ognuno porta tre cose: la griglia di valutazione,
+cioè le regole con cui si corregge; il foglio delle correzioni appena fatte; e
+un quadernetto in cui annota com'è andata ogni domanda nelle ultime
+settimane, e che serve a decidere quanta importanza dare alla correzione di
+oggi. In fondo al quadernetto c'è poi una copia in bella della griglia,
+scritta con tutte le cifre, su cui l'insegnante riporta anche i ritocchi più
+piccoli.
 
-Nel parallelismo dati ognuno teneva in tasca una fotocopia *completa* di tutte
-e tre. Comodo, ma se la griglia è un tomo di mille pagine, tenerne una copia
-intera a testa è uno spreco enorme di zaini.
+Nel parallelismo dati ognuno teneva nello zaino una fotocopia *completa* di
+tutte e tre le cose. È comodo, ma se la griglia è un tomo di mille pagine,
+darne una copia intera a ciascun insegnante riempie gli zaini di carta
+ripetuta.
 
-[Si strappa, allora, e si strappa in tre tempi]{.pt-matita}. Prima il
-quadernetto: se gli insegnanti sono otto se ne tiene un ottavo a testa, e
-nessuno se ne accorge, perché quelle pagine ognuno le guarda soltanto per le
-domande che gli toccano. Poi il foglio delle correzioni, stessa storia. Questi
-due strappi non aggiungono un solo viaggio fra colleghi: quello che a fine
-turno girava attorno al tavolo continua a girare uguale, e intanto lo zaino si
-è già alleggerito. Non c'è ragione di rinunciarci.
+[Allora si strappa, e si strappa in tre tempi]{.pt-matita}. Prima il
+quadernetto: se gli insegnanti sono otto, ciascuno ne tiene un ottavo, e il
+lavoro non ne risente, perché ognuno consulta quelle pagine soltanto per le
+domande che gli spettano. Poi il foglio delle correzioni, con lo stesso
+ragionamento. Questi due strappi non aggiungono nemmeno un viaggio fra
+colleghi: i fogli che a fine turno giravano attorno al tavolo continuano a
+girare allo stesso modo, e intanto lo zaino è già più leggero.
 
-Il terzo strappo, quello della griglia, è l'unico che si paga, ma è anche
-quello che serve. Otto fascicoli, uno per insegnante. Quando arriva la
-domanda la cui regola sta a pagina 700, l'insegnante che non ce
-l'ha la chiede al collega che tiene quel fascicolo, se la fa fotocopiare
-*giusto per quella correzione*, e appena finito butta la fotocopia. Adesso i
-viaggi aumentano: dove prima se ne facevano due se ne fanno tre, una volta e
-mezza.
+Il terzo strappo, quello della griglia, è l'unico che ha un costo, ma è anche
+quello che serve davvero. La griglia si divide in otto fascicoli, uno per
+insegnante. Quando arriva la domanda la cui regola sta a pagina 700,
+l'insegnante che non ha quella pagina la chiede al collega che tiene il
+fascicolo, se la fa fotocopiare *soltanto per quella correzione* e, appena ha
+finito, butta la fotocopia. A questo punto i viaggi aumentano: prima, a ogni
+turno, i fogli facevano due giri attorno al tavolo; ora i giri sono tre, cioè
+una volta e mezza tanti.
 
-In cambio lo zaino, contando anche i due strappi di prima, pesa otto volte meno
-di quello di partenza. I fascicoli vanno tagliati sottili: farsi fotocopiare
-mezzo tomo per una domanda sola tornerebbe a riempire il banco, e il guadagno
-sparirebbe.
+In cambio, contando anche i due strappi precedenti, lo zaino pesa otto volte
+meno di quello di partenza. I fascicoli, però, devono essere sottili: se per
+una sola domanda ci si facesse fotocopiare mezzo tomo, lo zaino tornerebbe
+a riempirsi e il vantaggio sparirebbe.
 
-Quel viaggio in più quasi non si sente, perché la richiesta si fa in
-anticipo: mentre si corregge la domanda di adesso si chiede già il fascicolo
-della prossima, e la fotocopia arriva mentre la penna è ancora sul foglio. Il
-conto cambia se il collega sta in un altro edificio: allora chiedere in
-anticipo non basta a coprire il viaggio, si finisce di correggere e si resta lì
-ad aspettare.
+Il viaggio in più, comunque, quasi non si avverte, perché la richiesta si fa
+in anticipo: mentre si corregge la domanda attuale si chiede già il fascicolo
+della successiva, e la fotocopia arriva mentre la penna è ancora sul foglio.
+La situazione cambia se il collega lavora in un altro edificio: in quel caso
+chiedere in anticipo non basta a coprire la durata del viaggio, e finita la
+correzione si resta ad aspettare la fotocopia.
 
-Così modelli enormi riescono a girare su GPU «normali»: nessuna scheda
-tiene mai il modello intero, solo la sua fetta, radunando i pezzi che servono
-un attimo prima di usarli e liberandoli subito dopo.
+In questo modo modelli enormi riescono a funzionare su GPU «normali»: nessuna
+scheda tiene mai il modello intero, ma soltanto la propria parte, e raccoglie
+i pezzi che le servono un attimo prima di usarli, per liberarli subito dopo.
 
 `````
 
 `````{tab} Superiore
 
 [ZeRO elimina la ridondanza del parallelismo dati in tre stadi
-cumulativi]{.pt-matita}: partiziona tra le GPU prima gli stati
-dell'ottimizzatore (stadio 1), poi anche i gradienti (stadio 2), infine anche i
-parametri (stadio 3). Per «stati dell'ottimizzatore» ZeRO intende 12 dei 16
-byte per parametro dell'addestramento a precisione mista: le due statistiche di
-Adam e la copia dei pesi in precisione piena.
+cumulativi]{.pt-matita}: partiziona fra le GPU prima gli stati
+dell'ottimizzatore (stadio 1), poi anche i gradienti (stadio 2) e infine anche
+i parametri (stadio 3). Con «stati dell'ottimizzatore» ZeRO indica 12 dei 16
+byte per parametro dell'addestramento a precisione mista, cioè le due
+statistiche di Adam e la copia dei pesi in precisione piena.
 
-Con $\Psi$ parametri e $K$ schede, la memoria per scheda passa da $16\Psi$ a
-$4\Psi + 12\Psi/K$ nello stadio 1, a $2\Psi + 14\Psi/K$ nello stadio 2 e a
-$16\Psi/K$ nello stadio 3. Con $K = 8$, ad esempio, le riduzioni sono di 2,9,
-4,3 e 8 volte.
+Con $\Psi$ parametri e $K$ schede, la memoria occupata su ciascuna scheda
+passa da $16\Psi$ a $4\Psi + 12\Psi/K$ nello stadio 1, a $2\Psi + 14\Psi/K$
+nello stadio 2 e a $16\Psi/K$ nello stadio 3. Con $K = 8$, ad esempio, la
+memoria si riduce rispettivamente di 2,9, 4,3 e 8 volte.
 
-FSDP arriva allo stesso risultato dello stadio 3, con un disegno rifatto per
-PyTorch: gli autori scrivono di essersene fatti ispirare, non di averlo
-riprodotto, e la differenza sta nelle collettive scelte e nel modo di
-distribuire il lavoro. A regime, ogni GPU detiene solo $1/K$ dei parametri di
-ciascuna unità del modello. Prima di eseguire il `forward` di quell'unità, un
-**all-gather** ricostruisce temporaneamente i pesi completi; subito dopo l'uso,
-la GPU li *ri-spartisce* (scarta i pezzi non suoi), liberando memoria; nel
-`backward` la stessa cosa avviene per i gradienti, ridistribuiti con un
-*reduce-scatter*.
+FSDP ottiene lo stesso risultato dello stadio 3, con un progetto rifatto per
+PyTorch: gli autori scrivono di essersi ispirati a ZeRO, non di averlo
+riprodotto, e le differenze riguardano le collettive scelte e il modo di
+distribuire il lavoro. A regime ogni GPU detiene soltanto $1/K$ dei parametri
+di ciascuna unità del modello. Prima di eseguire il `forward` di un'unità, un
+**all-gather** ricostruisce temporaneamente i suoi pesi completi; subito dopo
+l'uso la GPU li *ri-spartisce*, cioè scarta i pezzi che non le spettano, e
+libera così la memoria. Nel `backward` avviene la stessa cosa per i gradienti,
+che vengono ridistribuiti con un *reduce-scatter*.
 
-Sul traffico, i primi due stadi non aggiungono niente. Spartire gli stati
-dell'ottimizzatore e i gradienti «incurs no additional communication» rispetto
-al parallelismo dati puro, scrive l'articolo, a fronte di un risparmio di
-memoria fino a otto volte. Quel «fino a» conta, perché il fattore cresce con il
-numero di schede e otto è il suo limite: con $K=8$ i due stadi insieme dividono
-la memoria per poco più di quattro.
+Quanto al traffico, i primi due stadi non aggiungono comunicazione. Spartire
+gli stati dell'ottimizzatore e i gradienti «incurs no additional
+communication» rispetto al parallelismo dati puro, scrive l'articolo, a fronte
+di un risparmio di memoria fino a otto volte. Quel «fino a» è importante,
+perché il fattore cresce con il numero di schede e otto è il suo valore
+limite: con $K=8$ i due stadi insieme dividono la memoria per poco più di
+quattro.
 
-Solo il terzo stadio, quello di FSDP, fa crescere il traffico fino a
-$1{,}5\times$ quello del parallelismo dati, a patto che le collettive usino
-l'anello ottimale in banda. Infatti i passaggi diventano tre contro due:
-l'all-reduce dei gradienti ne vale due (un reduce-scatter e un all-gather) e
-qui si riduce al solo reduce-scatter, perché a ogni GPU serve soltanto la fetta
-di gradiente che le compete; in cambio i parametri vanno radunati con un
-all-gather nel `forward` e con un altro nel `backward`. Anche così conviene
-quasi sempre, perché quella comunicazione si sovrappone al calcolo.
+Soltanto il terzo stadio, quello di FSDP, fa crescere il traffico fino a
+$1{,}5\times$ quello del parallelismo dati, a condizione che le collettive
+usino l'anello ottimale in banda. I passaggi, infatti, diventano tre invece di
+due. L'all-reduce dei gradienti ne vale due (un reduce-scatter e un
+all-gather), e qui si riduce al solo reduce-scatter, perché a ogni GPU serve
+soltanto la parte di gradiente che le compete; in compenso i parametri vanno
+raccolti con un all-gather nel `forward` e con un altro nel `backward`.
+Nonostante questo traffico aggiuntivo, FSDP conviene quasi sempre, perché la
+comunicazione si sovrappone al calcolo.
 
-In codice, FSDP somiglia molto a DDP: si lancia con `torchrun` e il training
-loop resta lo stesso. C'è però un'accortezza: l'ottimizzatore va creato dopo
-aver spartito il modello.
+Nel codice FSDP somiglia molto a DDP: si lancia con `torchrun` e il ciclo di
+addestramento resta lo stesso. L'ottimizzatore, però, va creato dopo aver
+spartito il modello.
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -630,176 +679,189 @@ optimizer = torch.optim.AdamW(model.parameters())
 
 ## Il quadro d'insieme
 
-Nella pratica queste strategie non si scelgono in alternativa, ma si combinano.
-La combinazione più nota ne impila tre, fra gli esempi, dentro una matrice e
-lungo la fila degli strati, e siccome sono tre tagli in tre direzioni diverse
-l'uso l'ha chiamata **3D parallelism**, come i tre assi di uno spazio.
+Nella pratica queste strategie non sono alternative fra loro, ma si combinano.
+La combinazione più nota ne usa tre insieme, cioè divide gli esempi, le
+matrici e la sequenza degli strati. Sono tre divisioni lungo tre direzioni
+diverse, come i tre assi di uno spazio, e per questo la combinazione ha preso
+il nome di **3D parallelism**.
 
-Non è però l'unica possibile, e i sistemi più recenti cambiano gli assi.
-Llama 3, per esempio, ne usa quattro, perché aggiunge il *context parallelism*,
-che spartisce fra le schede la lunghezza del testo
-{cite}`grattafiori2024llama3`; DeepSeek-V3 rinuncia al tensor
-parallelism e combina pipeline, parallelismo sugli esperti e il primo stadio di
-ZeRO {cite}`liu2024deepseekv3`.
+Non è però l'unica combinazione possibile, e i sistemi più recenti usano assi
+diversi. Llama 3, ad esempio, ne usa quattro, perché aggiunge il *context
+parallelism*, che divide fra le schede la lunghezza del testo
+{cite}`grattafiori2024llama3`. DeepSeek-V3, invece, rinuncia al tensor
+parallelism e combina il pipeline parallelism, il parallelismo sugli esperti e
+il primo stadio di ZeRO {cite}`liu2024deepseekv3`.
 
-[Ogni strategia sta dove il collegamento sostiene il suo traffico]{.pt-matita},
-e a decidere sono quanti byte passano per passo, quante volte, e se la
-comunicazione si può sovrapporre al calcolo. Mandare dati e fare calcoli sono
-due attività distinte, che possono avvenire *insieme*: una comunicazione che
-parte mentre le schede stanno ancora calcolando (come l'all-reduce dei
-gradienti, a pacchetti) si paga poco, una che blocca il calcolo finché non
-finisce si paga tutta.
+[Ogni strategia si colloca dove il collegamento può sostenere il suo
+traffico]{.pt-matita}. Il traffico si valuta guardando quanti byte si
+trasmettono, quante volte per passo e se la comunicazione si può sovrapporre
+al calcolo. Trasmettere dati e calcolare sono infatti due attività distinte, che
+possono avvenire *insieme*. Una comunicazione che parte mentre le schede
+stanno ancora calcolando, come l'all-reduce dei gradienti inviato a pacchetti,
+rallenta poco l'addestramento; una che blocca il calcolo finché non è
+terminata lo allunga di tutta la propria durata.
 
-Da qui dipende dove si colloca ciascuna strategia. Il tensor parallelism sta
-dentro ogni nodo, perché a ogni strato obbliga le schede a mettere insieme un
-risultato e ad aspettarsi a vicenda, e nessuno può coprire quell'attesa con
-altro lavoro, dato che il calcolo successivo ne dipende. Serve quindi il
-collegamento più veloce che esista, quello interno al nodo (si chiama
-**NVLink**).
+Da questi criteri dipende la collocazione di ciascuna strategia. Il tensor
+parallelism resta all'interno di ogni nodo. A ogni strato, infatti, obbliga le
+schede a riunire un risultato e ad aspettarsi a vicenda, e nessuna può
+riempire quell'attesa con altro lavoro, perché il calcolo successivo dipende
+da quel risultato. Serve quindi il collegamento più veloce disponibile, quello
+interno al nodo, che si chiama **NVLink**.
 
-Il pipeline parallelism spezza gli strati fra gruppi di nodi, e scambia pochi
-dati. Il parallelismo dati sta fra i nodi, dove c'è la rete lenta, perché
-gli basta una media sola a ogni passo, cioè a ogni mini-batch.
+Il pipeline parallelism divide gli strati fra gruppi di nodi, perché scambia
+pochi dati. Il parallelismo dati si colloca fra i nodi, dove c'è la rete lenta,
+perché gli basta una sola media a ogni passo, cioè a ogni mini-batch.
 
-A queste se ne aggiungono altre, più specialistiche. Il **sequence
-parallelism** {cite}`korthikanti2023activation` lavora dentro il gruppo del
-tensor parallelism. Spartisce lungo il testo, un tratto per scheda, i pezzi di
-strato che il taglio delle matrici non divide, e che quindi ogni scheda ripete
-identici (le normalizzazioni, il *dropout*), perché lì ogni posizione si calcola
-senza guardare le altre. Serve ad alleggerire la memoria occupata dalle
+A queste strategie se ne aggiungono altre, più specialistiche. Il **sequence
+parallelism** {cite}`korthikanti2023activation` opera all'interno del gruppo
+del tensor parallelism. Alcune parti dello strato, come le normalizzazioni e
+il *dropout*, non vengono divise dal taglio delle matrici, e quindi ogni
+scheda le ripete identiche. Il sequence parallelism le divide lungo il testo,
+un tratto per scheda: è possibile perché in queste parti ogni posizione si
+calcola senza guardare le altre. Lo scopo è ridurre la memoria occupata dalle
 attivazioni, cioè dai risultati intermedi che ogni strato produce e che vanno
 conservati fino al passaggio all'indietro, quando il modello impara dai propri
 errori.
 
-Lo stesso nome indica anche un'altra tecnica, che spartisce il testo in tutto
-il modello, attenzione compresa: è affine al context parallelism di Llama 3, e
-l'articolo di Korthikanti e colleghi la distingue dalla propria.
+Con lo stesso nome si indica anche un'altra tecnica, che divide il testo in
+tutto il modello, attenzione compresa: è affine al context parallelism di
+Llama 3, e l'articolo di Korthikanti e colleghi la distingue dalla propria.
+
 L’**expert parallelism**, infine, riguarda i modelli {doc}`Mixture of Experts
-</Transformers/mixture-of-experts>`, quelli in cui il modello non è uno solo ma
-un insieme di modelli specializzati fra cui un selettore smista ogni parola in
-arrivo. In questo caso si mettono esperti diversi su schede diverse.
+</Transformers/mixture-of-experts>`, in cui il modello non è uno solo ma un
+insieme di modelli specializzati, gli esperti, fra i quali un selettore smista
+ogni parola in arrivo. In questo caso esperti diversi vengono assegnati a
+schede diverse.
 
-Dietro tutta questa ingegneria c'è una tensione di fondo, che la letteratura
-chiama **memory wall**, il muro della memoria. Il nome è nato nel 1995 per il
-divario di velocità fra processori e memoria {cite}`wulf1995hitting`, affine al
-muro della banda della {doc}`sezione sulla memoria <gerarchia-memoria>`, e oggi
-copre anche la capienza {cite}`gholami2024memorywall`, che è il senso che conta
-qui.
+Dietro tutte queste tecniche c'è un problema di fondo, che la letteratura
+chiama **memory wall**, il muro della memoria. Il nome è nato nel 1995 per
+indicare il divario di velocità fra processori e memoria
+{cite}`wulf1995hitting`, un fenomeno affine al muro della banda della
+{doc}`sezione sulla memoria <gerarchia-memoria>`; oggi indica anche il
+limite di capienza della memoria {cite}`gholami2024memorywall`, ed è questo il
+senso che conta qui.
 
-Fra il 2018 e il 2022, infatti, il numero di parametri dei grandi Transformer è
-cresciuto di circa 410 volte ogni due anni, la memoria di una singola GPU di
-circa 2. Per questo *spartire* lo stato, e non solo replicarlo, è diventato
-inevitabile, e FSDP è oggi la via pratica per addestrare modelli grandi su un
-numero ragionevole di schede.
+Fra il 2018 e il 2022, infatti, il numero di parametri dei grandi Transformer
+è cresciuto di circa 410 volte ogni due anni, mentre la memoria di una singola
+GPU è cresciuta di circa 2 volte. Per questo è diventato inevitabile
+*spartire* lo stato, e non soltanto replicarlo, e FSDP è oggi il modo più
+pratico per addestrare modelli grandi su un numero ragionevole di schede.
 
-Le quattro strategie (spartire gli esempi, le matrici, gli strati, lo stato)
-sono la mappa di *come* si addestrano i modelli di oggi. L'ultima, FSDP, è alla
-portata già di due schede infilate nello stesso computer.
+Fra le quattro strategie (dividere gli esempi, le matrici, gli strati o lo
+stato), FSDP, l'ultima, si può usare già con due schede montate nello stesso
+computer.
 
-Il parallelismo dati su due schede è facilissimo da accendere ma non risolve il
-problema del modello che non ci sta, visto che ogni scheda ne tiene una copia
-intera; spezzare le matrici o gli strati risolve, ma richiede di rimettere mano
-a come il modello è scritto.
+Su due schede il parallelismo dati si attiva molto facilmente, ma non risolve
+il problema del modello che non entra in memoria, perché ogni scheda ne tiene
+una copia intera. Dividere le matrici o gli strati risolve il problema, ma
+richiede di modificare il codice con cui il modello è scritto.
 
-FSDP spartisce lo stato senza riscrivere il modello: bastano poche righe
-attorno al modello che c'è, e funziona finché la fetta di stato che tocca a
-ogni scheda (i 16 byte per parametro dell'addestramento a precisione mista,
-divisi per il numero di schede), più le attivazioni, entra nella sua memoria.
-Se hai un modello che non entra in una scheda sola, comincia da lì.
+FSDP, invece, spartisce lo stato senza riscrivere il modello: bastano poche
+righe di codice attorno al modello esistente. Funziona finché la parte di
+stato che spetta a ogni scheda (i 16 byte per parametro dell'addestramento a
+precisione mista, divisi per il numero di schede), insieme alle attivazioni,
+entra nella memoria della scheda. Se hai un modello che non entra in una
+scheda sola, comincia da FSDP.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Alcuni modelli non stanno in una GPU sola: per un modello da 175 miliardi di
-  parametri, tenere durante l'addestramento i pesi, le correzioni e i dati di
-  servizio dell'ottimizzatore richiede qualche migliaio di gigabyte, contro le
-  decine di una singola scheda; e i calcoli, su una scheda sola, chiederebbero
-  più di trent'anni. Da qui il lavoro spartito fra più schede.
+- Alcuni modelli non stanno in una GPU sola. Per un modello da 175 miliardi di
+  parametri, conservare durante l'addestramento i pesi, le correzioni e i dati
+  di servizio dell'ottimizzatore richiede qualche migliaio di gigabyte, mentre
+  una singola scheda ne ha qualche decina; e su una scheda sola i calcoli
+  richiederebbero più di trent'anni. Per questo il lavoro si divide fra più
+  schede.
 - Il parallelismo dati (già visto nella sezione «Prestazioni e scala») dà a
-  ogni scheda una copia del modello e una fetta diversa degli esempi, poi le
-  schede mediano le correzioni parlando solo con il vicino, in due giri
-  attorno al tavolo (uno per completare i pezzi, uno per distribuirli), così che
-  nessuna faccia da imbuto. Il limite sta nella parola «copia»: ogni scheda deve
-  tenere in tasca l'elenco telefonico intero.
-- Tagliare le matrici per il lungo (in inglese *tensor parallelism*, perché
-  una traduzione italiana non ha mai preso piede)
-  {cite}`shoeybi2019megatron`: è il registro strappato a metà, ogni scheda
-  tiene mezzo tabellone di numeri, calcola la sua parte e poi si scambia i
-  risultati parziali con le altre. Le schede però devono parlarsi a ogni strato
-  e aspettarsi a vicenda, quindi conviene solo fra schede vicine, unite da una
-  linea velocissima.
-- Mettere strati diversi su schede diverse (in inglese *pipeline
-  parallelism*) {cite}`huang2019gpipe`: è la catena di montaggio, con pezzetti
-  del mini-batch (i micro-batch) che scorrono in fila. Il tempo in cui le
-  postazioni si riempiono e si svuotano è sprecato (si chiama bolla) e si
-  assottiglia mandando più micro-batch di seguito.
+  ogni scheda una copia del modello e una parte diversa degli esempi. Le
+  schede fanno poi la media delle correzioni parlando soltanto con il vicino,
+  in due giri attorno al tavolo (uno per completare i pezzi della somma, uno
+  per distribuirli), così che nessuna faccia da imbuto. Il limite sta nella
+  parola «copia»: ogni scheda deve tenere in tasca l'elenco telefonico intero.
+- Dividere le matrici nel senso della lunghezza (in inglese *tensor
+  parallelism*, perché una traduzione italiana non si è mai affermata)
+  {cite}`shoeybi2019megatron` corrisponde al registro strappato a metà: ogni
+  scheda tiene metà della tabella di numeri, calcola la sua parte e poi
+  scambia i risultati parziali con le altre. Le schede però devono comunicare
+  a ogni strato e aspettarsi a vicenda, e quindi questa divisione conviene
+  soltanto fra schede vicine, unite da un collegamento velocissimo.
+- Assegnare strati diversi a schede diverse (in inglese *pipeline
+  parallelism*) {cite}`huang2019gpipe` corrisponde alla catena di montaggio,
+  in cui parti più piccole del mini-batch, i micro-batch, scorrono una dopo
+  l'altra. Il tempo in cui le postazioni si riempiono e si svuotano è
+  sprecato, si chiama bolla, e si riduce mandando più micro-batch di seguito.
 - Spartire invece di fotocopiare {cite}`rajbhandari2020zero`
-  {cite}`zhao2023pytorchfsdp`: il tomo si strappa in fascicoli, uno per scheda,
-  e il pezzo che manca si fa passare dal collega che lo tiene giusto un attimo
+  {cite}`zhao2023pytorchfsdp`: il tomo si strappa in fascicoli, uno per
+  scheda, e il pezzo che manca si chiede al collega che lo tiene un attimo
   prima di usarlo, per poi buttare la fotocopia. Con il terzo strappo, quello
-  di FSDP, nessuna scheda tiene il modello intero, solo la sua fetta: è così
-  che oggi si addestrano i modelli grandi, finché la fetta di ciascuno entra
-  nella sua scheda. I due nomi che si incontrano sono sigle inglesi: ZeRO sta
-  per «ottimizzatore senza copie ripetute», FSDP per «parallelismo dati con
-  tutto spartito», ed è la versione di PyTorch di un'idea nata con ZeRO.
+  di FSDP, nessuna scheda tiene il modello intero, ma soltanto la propria
+  parte: è così che oggi si addestrano i modelli grandi, finché la parte di
+  ciascuna scheda entra nella sua memoria. I due nomi che si incontrano sono
+  sigle inglesi: ZeRO sta per «ottimizzatore senza copie ripetute», FSDP per
+  «parallelismo dati con tutto spartito», ed è la versione di PyTorch di
+  un'idea nata con ZeRO.
 - Nella realtà le strategie si combinano, in modo diverso da un sistema
-  all'altro (dati, tensor e pipeline insieme è la combinazione più nota), più le
-  varianti che spartiscono la lunghezza del testo o i vari «esperti» di un
-  modello. La ragione di fondo: i modelli crescono molto più in fretta della
-  memoria che si riesce a mettere su una scheda, e allora spartire non è più
-  un'opzione.
+  all'altro: la combinazione più nota usa insieme dati, tensor e pipeline, e a
+  queste si aggiungono le varianti che dividono la lunghezza del testo o i
+  diversi «esperti» di un modello. La ragione di fondo è che i modelli
+  crescono molto più in fretta della memoria che si riesce a montare su una
+  scheda, e per questo spartire è diventato inevitabile.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Alcuni modelli non stanno in una GPU sola: lo stato di addestramento (pesi,
-  gradienti e stati di Adam) di un modello da 175 miliardi di parametri è
-  dell'ordine dei terabyte, contro le decine di GB di una GPU; e il calcolo,
-  circa 6 FLOP per parametro e per token, fa $3{,}1 \cdot 10^{23}$ FLOP per
-  GPT-3, oltre trent'anni su una A100 al picco. Un addestramento distribuito si
-  giudica dalla MFU, la frazione del picco che usa davvero (38-43% per Llama 3
-  405B). Da qui il parallelismo su più schede.
+- Alcuni modelli non stanno in una GPU sola: lo stato dell'addestramento
+  (pesi, gradienti e stati di Adam) di un modello da 175 miliardi di parametri
+  è dell'ordine dei terabyte, contro le decine di GB di una GPU; il calcolo,
+  circa 6 FLOP per parametro e per token, ammonta a $3{,}1 \cdot 10^{23}$ FLOP
+  per GPT-3, cioè oltre trent'anni su una A100 al picco. Un addestramento
+  distribuito si valuta con la MFU, la frazione del picco effettivamente usata
+  (38-43% per Llama 3 405B). Da qui la necessità del parallelismo su più
+  schede.
 - Il parallelismo dati (già visto nella sezione «Prestazioni e scala»)
-  replica il modello e media i gradienti con un all-reduce (via NCCL; lo
-  schema classico è il ring, ottimale in banda); il suo limite è che ogni
-  GPU deve contenere il modello *intero*, più i suoi gradienti, più gli stati
-  dell'ottimizzatore.
-- Il tensor parallelism {cite}`shoeybi2019megatron` taglia le singole
-  matrici di pesi tra GPU (Megatron-LM), ricomponendo con una collettiva; le
-  collettive sono frequenti e sul cammino critico, quindi si usa dentro un nodo
-  (NVLink).
-- Il pipeline parallelism {cite}`huang2019gpipe` mette strati diversi su GPU
-  diverse e fa scorrere micro-batch in catena di montaggio; la bolla vale
-  $\frac{p-1}{m+p-1}$ a stadi bilanciati, e la regola pratica $m \ge 4p$ è una
-  misura degli autori, non una lettura della formula (che a $m = 4p$ dà il
-  16%). Lo schema *interleaved* di Megatron-LM divide la bolla per $v$, al
-  prezzo di $v$ volte più comunicazione {cite}`narayanan2021efficient`.
-  Conserva le attivazioni ai *confini* fra stadi, e quelle interne le
-  ricalcola: stesso baratto calcolo-per-memoria di FlashAttention e del
-  *gradient checkpointing*.
+  replica il modello e calcola la media dei gradienti con un all-reduce,
+  tramite NCCL; lo schema classico è l'anello (*ring*), ottimale in banda. Il
+  suo limite è che ogni GPU deve contenere il modello *intero*, con i suoi
+  gradienti e gli stati dell'ottimizzatore.
+- Il tensor parallelism {cite}`shoeybi2019megatron` divide fra le GPU le
+  singole matrici di pesi (Megatron-LM) e ricompone il risultato con una
+  collettiva. Le collettive sono frequenti e stanno sul cammino critico, e per
+  questo il tensor parallelism si usa all'interno di un nodo (NVLink).
+- Il pipeline parallelism {cite}`huang2019gpipe` assegna strati diversi a GPU
+  diverse e fa scorrere i micro-batch come in una catena di montaggio. A stadi
+  bilanciati la bolla vale $\frac{p-1}{m+p-1}$, e la regola pratica
+  $m \ge 4p$ è una misura degli autori, non una conseguenza della formula (che
+  per $m = 4p$ dà il 16%). Lo schema *interleaved* di Megatron-LM divide la
+  bolla per $v$, in cambio di una comunicazione $v$ volte maggiore
+  {cite}`narayanan2021efficient`. GPipe conserva le attivazioni ai *confini*
+  fra gli stadi e ricalcola quelle interne: è lo stesso scambio fra calcolo e
+  memoria di FlashAttention e del *gradient checkpointing*.
 - ZeRO, di DeepSpeed {cite}`rajbhandari2020zero`, e FSDP, di PyTorch, ispirato
-  a ZeRO ma con un disegno diverso {cite}`zhao2023pytorchfsdp`, non
-  replicano ma spartiscono parametri, gradienti e stati dell'ottimizzatore,
-  ricomponendoli al volo (all-gather) solo quando servono: la via pratica per i
-  modelli grandi. I primi due stadi non costano nulla in comunicazione; solo il
-  terzo, quello di FSDP, paga fino a $1{,}5\times$, con le collettive ad anello.
-  In PyTorch: `fully_shard` (FSDP2, pubblico dalla 2.6).
-- Nella realtà si combinano: il 3D parallelism (dati × tensor × pipeline) è
-  una delle combinazioni possibili, Llama 3 usa quattro dimensioni con il
-  context parallelism, DeepSeek-V3 fa a meno del tensor; più sequence ed
-  expert parallelism. Il memory wall, qui nel senso della capienza (parametri
-  dei grandi Transformer ×410 ogni due anni, memoria per GPU ×2), è la ragione
-  per cui lo sharding conta.
+  a ZeRO ma progettato in modo diverso {cite}`zhao2023pytorchfsdp`, non
+  replicano ma spartiscono parametri, gradienti e stati dell'ottimizzatore, e
+  li ricompongono al momento (all-gather) solo quando servono: sono la via
+  pratica per i modelli grandi. I primi due stadi non aggiungono
+  comunicazione; soltanto il terzo, quello di FSDP, la fa crescere fino a
+  $1{,}5\times$, con le collettive ad anello. In PyTorch si usa `fully_shard`
+  (FSDP2, pubblico dalla versione 2.6).
+- Nella realtà le strategie si combinano: il 3D parallelism (dati × tensor ×
+  pipeline) è una delle combinazioni possibili, Llama 3 usa quattro dimensioni
+  aggiungendo il context parallelism, DeepSeek-V3 fa a meno del tensor
+  parallelism; a queste si aggiungono il sequence e l'expert parallelism. Il
+  memory wall, qui nel senso della capienza (parametri dei grandi Transformer
+  ×410 ogni due anni, memoria per GPU ×2), è la ragione per cui lo sharding
+  conta.
 ```
 `````
 
-Un modello che non entrerebbe in nessuna scheda si fa stare in mille, e il
-tempo si accorcia di conseguenza: i più di trent'anni che GPT-3 avrebbe chiesto
-a una scheda sola, sempre al massimo, diventano circa un mese su mille A100
-tenute al 40% del picco (divisi per mille fanno una dozzina di giorni, e a
-quella frazione del picco due volte e mezzo tanti). In tutti questi schemi è la
-macchina a piegarsi al modello. Il {doc}`capitolo
-sull'efficienza </Efficienza/overview>` rovescia la domanda: quanto si può
-restringere il modello, perché di macchina ne serva meno?
+Un modello che non entrerebbe in nessuna scheda si può quindi distribuire su
+mille schede, e il tempo di addestramento si riduce di conseguenza. I più di
+trent'anni che GPT-3 avrebbe richiesto a una scheda sola, sempre alla velocità
+massima, diventano circa un mese su mille A100 usate al 40% del picco: divisi
+per mille fanno una dozzina di giorni, e a quella frazione del picco il tempo
+diventa due volte e mezzo più lungo. In tutti questi schemi è la macchina ad
+adattarsi al modello. Il {doc}`capitolo sull'efficienza </Efficienza/overview>`
+rovescia la domanda: quanto si può ridurre il modello, perché serva meno
+macchina?

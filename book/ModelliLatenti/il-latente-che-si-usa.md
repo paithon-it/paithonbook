@@ -6,64 +6,66 @@ descrizione: "Come si usa uno spazio latente: un peso sul costo di descrizione,
 ---
 # Il latente che si usa
 
-Con uno spazio latente ben fatto si può compiere un’operazione che ha l’aria di
-un gioco di prestigio: si prende il codice di un’immagine, si cambia un numero
-solo, lo si fa decodificare, e l’immagine che esce è quella di prima con un
-solo elemento diverso. Più luce. La stessa faccia girata di lato. Lo stesso
-volto con gli occhiali.
+Con uno spazio latente ben costruito si può compiere un’operazione che sembra
+un gioco di prestigio. Si prende il codice di un’immagine, si cambia uno solo
+dei suoi numeri e lo si fa decodificare: l’immagine che si ottiene è quella di
+partenza con un solo elemento diverso, ad esempio la stessa faccia con più
+luce, girata di lato, oppure con gli occhiali.
 
-Quando funziona è una meraviglia, perché l’encoder ha scoperto, senza che
-nessuno glielo chiedesse, di che cosa sono fatte le immagini. La domanda è in
-due tempi: si può *chiedergli* di farlo? E se si chiede, che cosa si paga?
+Quando l’operazione riesce, il risultato è notevole, perché vuol dire che
+l’encoder ha scoperto, senza che nessuno glielo chiedesse, di quali elementi
+sono fatte le immagini. Ne nascono due domande: si può *chiedere* all’encoder
+di farlo? E se glielo si chiede, che cosa si perde in cambio?
 
 ## Un peso sul costo di descrizione
 
-Il VAE (l’autoencoder variazionale della {doc}`sezione sull’ELBO
-</ModelliLatenti/il-salto-probabilistico>`) si addestra su una
-perdita fatta di due termini: quanto male si ricostruisce, e quanto si spende
-per descrivere il dato nel codice. Prima o poi si prova a cambiare il peso di
-una delle due voci, e lo fecero Irina Higgins e colleghi nel 2017
-{cite}`higgins2017beta`: moltiplicare il costo di descrizione per un
-coefficiente $\beta > 0$. La macchina che ne esce si chiama
-**$\beta$-VAE**: con $\beta = 1$ è il VAE di prima, con $\beta > 1$ il costo
-di descrizione pesa di più, con $\beta < 1$ di meno.
+Il VAE (l’autoencoder variazionale della {doc}`sezione
+sull’ELBO </ModelliLatenti/il-salto-probabilistico>`) si addestra su una
+perdita composta da due termini: quanto male si ricostruisce il dato, e quanto
+costa descriverlo nel codice, cioè il costo di descrizione. Viene naturale
+provare a cambiare il peso di uno dei due termini, ed è ciò che fecero Irina
+Higgins e colleghi nel 2017 {cite}`higgins2017beta`, moltiplicando il costo di
+descrizione per un coefficiente $\beta > 0$. Il modello che si ottiene si
+chiama **$\beta$-VAE**: con $\beta = 1$ coincide con il VAE ordinario, con
+$\beta > 1$ il costo di descrizione pesa di più, con $\beta < 1$ pesa di meno.
 
 `````{tab} Elementare
 
-Con la manopola si chiede all’archivista di essere ancora più
-sintetico. Con la manopola a uno siamo al patto di prima; a
-due gli si dice che ogni riga scritta costa il doppio; a quattro, il quadruplo.
-Un tetto e un prezzo, per lui, sono due modi di dare lo stesso ordine. Ad
-esempio, invece di scrivergli sul contratto «non più di tre righe», si alza il
-prezzo della riga finché di righe ne scrive tre, e la manopola è quel prezzo.
+Sul costo della scheda si può montare una manopola, e girandola si chiede
+all’archivista di essere ancora più sintetico. Con la manopola su uno
+l’archivista lavora come prima; su due gli si dice che ogni riga scritta costa
+il doppio; su quattro, il quadruplo. Per lui un limite e un prezzo sono due
+modi di dare lo stesso ordine. Ad esempio, invece di scrivere nel contratto
+«non più di tre righe», si alza il prezzo della riga finché l’archivista ne
+scrive soltanto tre: la manopola regola quel prezzo.
 
-L’idea è che un archivista sotto pressione debba mettersi in ordine. Se le
-righe costano care, gli conviene spenderle bene: usare una riga sola per la
-luce, una sola per l’inclinazione, invece di spargere ogni cosa un po’
-dappertutto.
+L’idea è che un archivista sotto pressione sia costretto a mettere ordine. Se
+le righe costano care, gli conviene usarle bene: una riga sola per la luce, una
+sola per l’inclinazione, invece di spargere un po’ di ogni cosa su tutte le
+righe.
 
-Il modo in cui obbedisce ha una parte che sorprende: non accorcia soltanto le
-righe, ne spegne qualcuna del tutto, lasciando cadere quelle che gli rendono
-meno e concentrandosi su quelle che restano. Fin qui fa il lavoro richiesto.
+L’archivista obbedisce in un modo sorprendente: invece di accorciare soltanto le
+righe, ne spegne alcune del tutto. Lascia cadere quelle che gli sono meno utili
+e si concentra su quelle che restano. Fin qui fa ciò che gli è stato chiesto.
 
-Il lavoro ha un punto in cui si rovescia, lo stesso già segnalato per
-l’ELBO. Infatti, a un archivista a cui la scrittura costa troppo non conviene
-più essere sintetico: conviene smettere di scrivere. Prima cadono le righe che
-servivano meno, poi quelle che servivano un po’, e alla fine consegna schede
-vuote. A quel punto il copista dipinge sempre lo stesso quadro, che è la media
-di tutti quelli che ha visto, e cambiare i numeri della scheda non cambia più
-niente perché non c’è più niente da cambiare.
+Oltre un certo punto, però, il suo comportamento si rovescia, come già
+succedeva con l’ELBO. Se scrivere costa troppo, all’archivista non conviene più
+essere sintetico: gli conviene smettere di scrivere. Cadono prima le righe che
+servivano meno, poi quelle che servivano un po’, e alla fine l’archivista
+consegna schede vuote. A quel punto il copista dipinge sempre lo stesso quadro,
+la media di tutti quelli che ha visto, e cambiare i numeri della scheda non
+modifica più il quadro, perché la scheda non contiene più niente.
 
-A volte la manopola c’era già, con un altro nome. Certe pagelle dicono al
-copista «su ogni pixel tollero un errore di tanto»: più si tollera, meno conta
-ricostruire bene, e più pesa, al confronto, il costo della scheda, cioè quel
-«tanto» fa lo stesso lavoro della manopola. Vale finché la tolleranza la
-sceglie chi addestra; se la si lascia scegliere al copista, la manopola
-sparisce.
+A volte la manopola esiste già, sotto un altro nome. Certe pagelle dicono al
+copista «su ogni pixel tollero un errore di tanto». Più è grande la tolleranza,
+meno conta ricostruire bene e più pesa, al confronto, il costo della scheda:
+quel «tanto» fa quindi lo stesso lavoro della manopola. Questo vale finché è
+chi addestra a scegliere la tolleranza; se la si lascia scegliere al copista, la
+manopola sparisce.
 
-La pagella di queste cifre giudica ogni pixel come una scommessa fra
-bianco e nero, e una tolleranza da regolare non ce l’ha: la manopola va messa a
-mano, e adesso la giriamo su quattro tacche.
+La pagella delle nostre cifre, invece, giudica ogni pixel come una scommessa
+fra bianco e nero, e non ha nessuna tolleranza da regolare. Qui la manopola va
+aggiunta a mano, e adesso la giriamo su quattro tacche.
 
 `````
 
@@ -79,48 +81,50 @@ $$
 \,\|\, p(\mathbf{z})\big),
 $$
 
-dove $\beta > 0$ pesa il costo di descrizione. Con $\beta = 1$ si torna
-all’ELBO. Gli autori lo ricavano come lagrangiana di un problema vincolato,
-«massimizza la ricostruzione con $D_{\mathrm{KL}} \le \varepsilon$», dove
-$\varepsilon$ è il tetto che ci si dà e $\beta$ è il moltiplicatore: sotto
-quella luce $\beta$ è il prezzo di quel tetto, cioè dice di quanto
-migliorerebbe la ricostruzione se al costo di descrizione si concedesse un
-nat in più.
+dove $\beta > 0$ è il peso del costo di descrizione, e con $\beta = 1$ si
+ritrova l’ELBO. Gli autori ricavano questo obiettivo come lagrangiana di un
+problema vincolato, «massimizza la ricostruzione con $D_{\mathrm{KL}} \le
+\varepsilon$», in cui $\varepsilon$ è il limite imposto al costo di descrizione
+e $\beta$ è il moltiplicatore di Lagrange associato. In questa lettura $\beta$
+misura il valore marginale del vincolo: dice di quanto migliorerebbe la
+ricostruzione se al costo di descrizione si concedesse un nat in più.
 
-Due osservazioni che tolgono al parametro l’aria di magia. La prima: $\beta$ era
-già lì, nascosto nella scelta della verosimiglianza. Con un decoder
-gaussiano il cui rumore ha varianza $\sigma^2$ fissata (è il $\sigma^2$
-dell’apertura del capitolo, non la larghezza della zona proposta
-dall’encoder), il termine di ricostruzione porta
-davanti a sé un fattore $1/(2\sigma^2)$; moltiplicando l’obiettivo per
-$2\sigma^2$, che è positivo e quindi non sposta l’ottimo, si ottiene
-$-\lVert \mathbf{x} - f_\theta(\mathbf{z}) \rVert^2 - 2\sigma^2
-D_{\mathrm{KL}}$,
-cioè l’obiettivo del $\beta$-VAE con $\beta = 2\sigma^2$ quando la sua
-ricostruzione è scritta come somma dei quadrati degli scarti. Il valore
-numerico dipende da quella convenzione (con $-\tfrac{1}{2}\lVert\cdot\rVert^2$
-verrebbe $\sigma^2$, con la media sui pixel invece della somma $2\sigma^2/D$);
-resta invariante che $\beta$ e la varianza del rumore regolano lo stesso
-compromesso. Due riserve,
-però, e la seconda ci riguarda: se $\sigma^2$ viene appreso invece che
-fissato, il termine additivo $-\tfrac{D}{2}\log(2\pi\sigma^2)$ non è più una
-costante e quel grado di libertà sparisce; e il nostro decoder non è
-gaussiano ma di Bernoulli, cioè un $\sigma^2$ da girare non ce l’ha affatto.
-Nell’esperimento delle quattro tacche, quindi, $\beta$ è un parametro vero e
-non è assorbito da niente.
+Due osservazioni tolgono a questo parametro l’apparenza di un artificio. La
+prima è che $\beta$ era già presente, nascosto nella scelta della
+verosimiglianza. Consideriamo un decoder gaussiano il cui rumore ha varianza
+$\sigma^2$ fissata (il $\sigma^2$ del rumore, da non confondere con la
+varianza della posterior approssimata, prodotta dall’encoder).
+Il termine di ricostruzione porta allora davanti a sé un fattore
+$1/(2\sigma^2)$. Moltiplicando l’obiettivo per
+$2\sigma^2$, che è positivo e quindi non sposta l’ottimo, si ottiene $-\lVert
+\mathbf{x} - f_\theta(\mathbf{z}) \rVert^2 - 2\sigma^2 D_{\mathrm{KL}}$, cioè
+l’obiettivo del $\beta$-VAE con $\beta = 2\sigma^2$, quando la sua
+ricostruzione è scritta come somma dei quadrati degli scarti.
 
-La seconda: l’effetto atteso è che le componenti latenti si specializzino, e il
-meccanismo per cui dovrebbe succedere è la pressione a spegnerne alcune.
-Ogni componente con $D_{\mathrm{KL}}$ vicino a zero è una componente che
-l’encoder ha rinunciato a usare, e in cui $q_\phi(z_j \mid \mathbf{x}) \approx
-p(z_j)$: è il collasso della posterior descritto per l’ELBO, che qui compare
-non come guasto ma come strumento di selezione. Nel caso lineare-gaussiano
-la soglia si scrive: con $\sigma^2$ fissato una componente si spegne quando
-il suo autovalore non supera $\sigma^2$ {cite}`tipping1999probabilistic`, e
-siccome $\beta$ corrisponde a
-$2\sigma^2$, alzare $\beta$ spegne le
-componenti a partire dalla più debole. Fra strumento e guasto passa il valore
-di $\beta$, e l’esperimento sulle quattro tacche misura dove.
+Il valore numerico dipende da questa convenzione: con
+$-\tfrac{1}{2}\lVert\cdot\rVert^2$ si otterrebbe $\sigma^2$, e con la media sui
+pixel invece della somma $2\sigma^2/D$. Resta invece invariante il fatto che
+$\beta$ e la varianza del rumore regolano lo stesso compromesso. L’equivalenza
+ha però due limiti, e il secondo riguarda il nostro esperimento. Se $\sigma^2$
+viene appreso invece che fissato, il termine additivo
+$-\tfrac{D}{2}\log(2\pi\sigma^2)$ non è più una costante, e quel grado di
+libertà sparisce. Inoltre il nostro decoder non è gaussiano ma di Bernoulli, e
+non ha alcun $\sigma^2$ da regolare. Nell’esperimento sulle cifre, perciò,
+$\beta$ è un parametro a tutti gli effetti, e non è assorbito da
+nessun’altra grandezza.
+
+La seconda osservazione riguarda il meccanismo. L’effetto atteso è che le
+componenti latenti si specializzino, e ciò dovrebbe avvenire attraverso la
+pressione a spegnerne alcune. Una componente con $D_{\mathrm{KL}}$ vicina a
+zero è una componente che l’encoder ha rinunciato a usare, e in cui $q_\phi(z_j
+\mid \mathbf{x}) \approx p(z_j)$. È il collasso della posterior descritto per
+l’ELBO, che qui non compare come un guasto ma come uno strumento di selezione.
+Nel caso lineare-gaussiano la soglia si scrive in forma esplicita: con
+$\sigma^2$ fissato, una componente si spegne quando il suo autovalore non
+supera $\sigma^2$ {cite}`tipping1999probabilistic`. Poiché $\beta$ corrisponde
+a $2\sigma^2$, alzare $\beta$ spegne le componenti a partire dalla più debole.
+A decidere fra lo strumento e il guasto è il valore di $\beta$, e l’esperimento
+con quattro valori del peso misura dove passa il confine.
 
 `````
 
@@ -183,44 +187,44 @@ for beta in (0.5, 1, 2, 4):
     4           27.1    0.00         0/8   0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
 ```
 
-La tabella dice tre cose.
+Dalla tabella si ricavano tre fatti. Il primo è che il compromesso va sempre
+nello stesso verso: al crescere di $\beta$ il costo di descrizione scende e
+quello di ricostruzione sale, da 18,6 nat a 27,1. È ciò che si prevede per un
+problema vincolato come quello da cui nasce il $\beta$-VAE: ogni valore di
+$\beta$ sceglie un punto diverso della stessa frontiera fra ricostruzione e
+costo, nessuno di quei punti è «giusto» in assoluto, e dove fermarsi dipende da
+ciò che serve.
 
-Il baratto va sempre nella stessa direzione: al crescere di $\beta$ si spende
-meno in costo di descrizione e si ricostruisce peggio, da 18,6 nat a 27,1.
-Lo si può prevedere da un problema vincolato come quello da cui nasce il
-$\beta$-VAE: ogni valore di $\beta$ sceglie un punto diverso della stessa
-frontiera fra ricostruzione e costo, nessuno è «giusto» in assoluto, e dove
-stare dipende da che cosa serve.
+Il secondo è che le righe del codice si spengono, e non sempre una alla volta:
+passando da $\beta = 0{,}5$ a $\beta = 1$ se ne spengono due, da 1 a 2 una, da
+2 a 4 le ultime tre insieme. Già a $\beta = 1$, cioè con il VAE ordinario,
+quattro delle otto righe portano zero nat: la rete ha scelto di usarne soltanto
+quattro. Chiamiamo **dimensione effettiva** del latente il numero di componenti
+attive, cioè di quelle con un costo di descrizione sopra zero. A sceglierla è
+l’ottimizzazione, in funzione di $\beta$, e non chi dichiara `LATENTE = 8`; in
+pratica si dichiara un latente abbondante e si contano le righe usate. (Ogni
+valore del peso è un solo addestramento, con un seme fisso: con un altro seme
+le cifre si spostano di poco e una riga debole può accendersi o spegnersi,
+mentre la discesa al crescere di $\beta$ resta.)
 
-Le righe del codice si spengono, e non sempre una alla volta: da $\beta =
-0{,}5$ a $\beta = 1$ se ne spengono due, da 1 a 2 una, da 2 a 4 le ultime tre
-insieme. Si noti che già a $\beta = 1$, il VAE di prima, quattro delle otto
-righe portano zero nat: la rete ha scelto di usarne quattro. La **dimensione
-effettiva** del latente è quindi il numero di componenti attive,
-quelle con un costo di descrizione sopra zero, e la sceglie l’ottimizzazione
-in funzione di $\beta$, non chi dichiara `LATENTE = 8`; in pratica si dichiara
-un latente abbondante e si contano le righe usate. (Ogni tacca è un
-addestramento solo, con un seme fisso: con un altro seme le cifre si spostano
-di poco e una riga debole può accendersi o spegnersi, mentre la discesa al
-crescere di $\beta$ resta.)
+Il terzo è che a $\beta = 4$ l’encoder ha smesso di codificare, e il costo è
+zero su tutte le righe. È il collasso della posterior, che questa volta non è
+arrivato per caso: lo abbiamo provocato noi, alzando $\beta$.
 
-A $\beta = 4$ l’encoder ha smesso di codificare. Costo zero su tutte le righe:
-è il collasso della posterior, arrivato non per sfortuna ma perché lo abbiamo
-provocato alzando $\beta$.
+Un termine di paragone viene dalla {doc}`sezione su comprimere e
+ricostruire </ModelliLatenti/comprimere-e-ricostruire>`. La ricostruzione a
+$\beta = 4$ vale 27,1 nat, lo stesso costo di chi non guarda la cifra e
+dichiara per ogni pixel il grigio medio di tutte le cifre: un VAE collassato
+ricostruisce esattamente come chi non ha nessun modello. I due numeri non sono
+uguali per caso. Con il codice vuoto il decoder non può fare altro che produrre
+sempre la stessa immagine, e l’immagine che gli conviene produrre è la media.
+La prova del collasso resta però la colonna del costo, che in
+quell’addestramento vale zero su tutte e otto le righe; il 27,1 è una conferma
+indipendente, che arriva dall’esterno.
 
-Una conferma indipendente viene dalla {doc}`sezione
-su comprimere e ricostruire </ModelliLatenti/comprimere-e-ricostruire>`: la
-ricostruzione a $\beta = 4$ vale 27,1 nat, che è lo stesso costo di chi non
-guarda la cifra e dichiara per ogni pixel il grigio medio di tutte. Non è una
-coincidenza. A codice vuoto il decoder non può fare altro che produrre sempre
-la stessa immagine, e quella che gli conviene produrre è la media: i due numeri
-devono coincidere. La prova del collasso, però, è la colonna del costo, che a
-quella tacca vale zero su tutte e otto le righe; il 27,1 è la conferma che
-arriva da fuori. Ne segue un principio generale: il collasso non è un modello
-brutto, è nessun modello.
-
-Per vederlo si fa variare una sola componente del codice, tenendo ferme le
-altre, e si decodifica ogni variante: è una traversata del latente.
+Per vedere che cosa governa il codice con pesi diversi si fa variare una
+sola componente, tenendo ferme le altre, e si decodifica ogni variante:
+l’operazione si chiama **traversata del latente** (*latent traversal*).
 
 ```python
 LIVELLI = " .:-=+*#%"
@@ -269,41 +273,42 @@ beta = 4: la riga 2, una qualunque, portata da -2,5 a +2,5
   -**-.      -**-.      -**-.      -**-.      -**-.
 ```
 
-Con $\beta = 4$ le cinque immagini sono la stessa immagine: fra la prima e
-l’ultima si contano due caratteri di differenza, uno nella terza riga e uno
-nella sesta, e a occhio non si vedono. Il codice non governa più niente.
+Con $\beta = 4$ le cinque immagini sono di fatto la stessa immagine: fra la
+prima e l’ultima ci sono due soli caratteri di differenza, uno nella terza riga
+e uno nella sesta, che a occhio non si notano. Il codice non governa più
+niente.
 
 Con $\beta = 1$, invece, il codice governa qualcosa. A sinistra c’è uno zero,
-con il buco aperto in mezzo; spostandosi verso destra il buco si chiude, la
-figura si stringe e si sposta di lato, e l’ultima immagine non è più uno zero né
-si riesce a dire che cifra sia. Sono cambiate insieme la forma del tratto, la
-posizione e l’identità della cifra, e non un solo attributo. Quella componente
-del codice è una direzione lungo la quale parecchie cose si muovono insieme, e
-non «lo spessore» né «l’inclinazione».
+con il buco aperto in mezzo; procedendo verso destra il buco si chiude, la
+figura si stringe e si sposta di lato, e l’ultima immagine non è più uno zero,
+né si riesce a dire quale cifra sia. Sono cambiati insieme più attributi: la
+forma del tratto, la posizione e l’identità della cifra. Quella componente del
+codice è quindi una direzione che li mescola, e nessuna etichetta come «lo
+spessore» o «l’inclinazione» basta a descriverla. Succede quasi sempre così.
 
-Succede quasi sempre così. Chiamiamo **fattori** gli ingredienti di cui
-un dato è fatto e che si vorrebbero tenere separati: ad esempio, per un volto,
-la luce, quanto la testa è girata, l’espressione. La parola arriva dall’analisi
-fattoriale di Spearman e indica le cause che
-concorrono a un effetto: i fattori di una moltiplicazione sono un’altra cosa.
-Tenerli separati si chiama in inglese *disentanglement*, il nome con cui se ne
-cerca la letteratura.
+Chiamiamo **fattori** le caratteristiche di cui un dato è composto e che si
+vorrebbero tenere separate: per un volto, ad esempio, la luce, l’inclinazione
+della testa, l’espressione. La parola viene dall’analisi fattoriale di
+Spearman e indica le cause che concorrono a un effetto, da non confondere con i
+fattori di una moltiplicazione. La separazione dei fattori nel codice si chiama
+in inglese *disentanglement*, ed è il termine con cui la si trova nella
+letteratura.
 
-Nel 2019 Francesco Locatello e colleghi hanno
-addestrato più di dodicimila modelli di questa famiglia, su sette insiemi di
-dati e con le varianti più diffuse, per rispondere a una domanda sola: alzare
-$\beta$, o usare le sue varianti, separa davvero i fattori? La risposta ha due
-parti, e la prima è un teorema di impossibilità, uno dei pochi che incontrerai:
-dimostra che un’operazione non si può fare, e non soltanto che è difficile
-{cite}`locatello2019challenging`.
+Nel 2019 Francesco Locatello e colleghi hanno addestrato più di dodicimila
+modelli di questa famiglia, nelle varianti più diffuse e su sette insiemi di
+dati, per rispondere a una sola domanda: alzare $\beta$, o usare una di quelle
+varianti, separa davvero i fattori? La risposta ha due parti. La prima è un
+teorema di impossibilità {cite}`locatello2019challenging`, cioè un risultato
+che dimostra che un’operazione non si può fare, e non soltanto che è difficile:
+è uno dei pochi teoremi di questo tipo che incontrerai.
 
-Il teorema dice che, senza ipotesi in più sul modello e sui dati, separare i
-fattori senza supervisione è impossibile. La ragione si vede con un esempio.
-Supponiamo che l’encoder ci sia riuscito: la prima componente del codice misura
-quanto la testa è girata, la seconda quanta luce c’è. Ruotiamo ora quelle due
-componenti insieme, come si gira di sbieco una coppia di assi disegnata su un
-foglio: al posto di «inclinazione» e «luce» restano due componenti che ne
-portano un po’ per una ({numref}`fig-assi-girati`).
+Il teorema afferma che, senza ipotesi aggiuntive sul modello e sui dati,
+separare i fattori senza supervisione è impossibile. La ragione si capisce con
+un esempio. Supponiamo che l’encoder ci sia riuscito: la prima componente del
+codice misura l’inclinazione della testa, la seconda quanta luce c’è. Ruotiamo
+ora insieme quelle due componenti, come si ruota una coppia di assi disegnata
+su un foglio: al posto di «inclinazione» e «luce» si ottengono due componenti
+che contengono ciascuna un po’ di entrambe ({numref}`fig-assi-girati`).
 
 ```{figure} ../figures/assi-girati.svg
 :name: fig-assi-girati
@@ -316,106 +321,107 @@ dal centro, e cambiano soltanto i due numeri con cui la si scrive: $0{,}50$ e
 $0{,}90$ diventano $0{,}88$ e $0{,}53$.
 ```
 
-Il prior non se ne accorge. La gaussiana $\mathcal{N}(\mathbf{0}, \mathbf{I})$
-è uguale in tutte le direzioni (isotropa, in termini tecnici), e ruotata resta
-identica: se $\mathbf{R}$ è una matrice ortogonale, cioè una rotazione o una
-riflessione degli assi, $\mathbf{R}\mathbf{z}$ ha la stessa distribuzione di
-$\mathbf{z}$. Un decoder che prima di lavorare riporta indietro la rotazione,
-applicando $\mathbf{R}^\top$, produce quindi esattamente gli stessi dati, e la
-probabilità dei dati $p_\theta(\mathbf{x})$ non si sposta di un nat.
+Il prior non si accorge della rotazione. La gaussiana $\mathcal{N}(\mathbf{0},
+\mathbf{I})$ è uguale in tutte le direzioni (in termini tecnici è isotropa), e
+resta identica anche dopo una rotazione: se $\mathbf{R}$ è una matrice
+ortogonale, cioè una rotazione o una riflessione degli assi,
+$\mathbf{R}\mathbf{z}$ ha la stessa distribuzione di $\mathbf{z}$. Un decoder
+che, prima di elaborare il codice, annulla la rotazione applicando
+$\mathbf{R}^\top$ produce esattamente gli stessi dati, e la probabilità dei
+dati $p_\theta(\mathbf{x})$ non cambia nemmeno di un nat.
 
 Il teorema di Locatello e colleghi generalizza l’esempio a ogni prior a
-componenti indipendenti, $p(\mathbf{z}) = \prod_j p(z_j)$: esistono infinite
-trasformazioni invertibili $f$ che lasciano invariata la distribuzione di
-$\mathbf{z}$ e in cui ogni componente di $f(\mathbf{z})$ dipende da tutte
-quelle di $\mathbf{z}$ ($\partial f_i / \partial z_j \neq 0$ quasi ovunque),
-cioè che mescolano del tutto i fattori senza che la verosimiglianza se ne
-accorga. Nei dati, quindi, non c’è niente che dica che la coppia di partenza
-sia più giusta di quella girata: sono due descrizioni ugualmente buone, e dai
-dati non arriva nessun motivo per preferire quella che a noi sembra sensata.
+componenti indipendenti, $p(\mathbf{z}) = \prod_j p(z_j)$. Per un prior di
+questo tipo esistono infinite trasformazioni invertibili $f$ che lasciano
+invariata la distribuzione di $\mathbf{z}$ e in cui ogni componente di
+$f(\mathbf{z})$ dipende da tutte quelle di $\mathbf{z}$ ($\partial f_i /
+\partial z_j \neq 0$ quasi ovunque). Trasformazioni come queste mescolano del
+tutto i fattori senza che la verosimiglianza se ne accorga. Le due descrizioni,
+quindi, sono ugualmente buone, e nei dati non c’è nessun motivo per preferire
+alla coppia di assi ruotata quella di partenza, che a noi sembra sensata.
 
-Un motivo, per la verità, c’è, e non viene dall’obiettivo: viene
-da com’è fatto l’encoder. La posterior approssimata ha covarianza diagonale, e
-le sue ellissi stanno dritte lungo gli assi del latente, come ovali che non si
-possono inclinare sul foglio. Ruotare il latente le inclinerebbe, e la famiglia
-gaussiana diagonale le ellissi inclinate non le sa rappresentare: l’ELBO, a
-differenza della verosimiglianza, cambia se si ruota il latente. Questa
-asimmetria spinge le direzioni scelte verso quelle della PCA
-{cite}`rolinek2019variational`: è un appiglio, e spiega perché qualcosa si
-separi invece di niente; ma la PCA guarda dove i dati variano di più, e quello
-non è l’elenco degli ingredienti.
+Un motivo per preferirla, in realtà, esiste, e non viene dalla verosimiglianza
+ma dalla struttura dell’encoder. La posterior approssimata ha covarianza
+diagonale: le sue ellissi sono allineate agli assi del latente, come ovali che
+sul foglio non si possono inclinare. Una rotazione del latente le inclinerebbe,
+e la famiglia delle gaussiane diagonali non sa rappresentare ellissi inclinate;
+per questo l’ELBO, a differenza della verosimiglianza, cambia se si ruota il
+latente. Questa asimmetria spinge le direzioni scelte dal modello verso quelle
+della PCA {cite}`rolinek2019variational`. È un punto d’appoggio, e spiega
+perché qualche fattore si separi invece di nessuno; ma la PCA cerca le
+direzioni in cui i dati variano di più, e quelle direzioni non sono l’elenco
+dei fattori.
 
-La seconda parte, sperimentale, è la più scomoda. Fra i dodicimila modelli,
-a contare non era quale metodo si fosse scelto. Contavano l’inizializzazione
-casuale della rete, cioè i suoi numeri interni prima di imparare, e il valore
-degli iperparametri, $\beta$ compreso. Nello studio non
-si è trovato un criterio per sceglierli senza etichette: la selezione del
-modello senza supervisione resta un problema aperto, e per adesso si prova.
+La seconda parte della risposta, quella sperimentale, è la più scomoda. Fra i
+dodicimila modelli, più del metodo scelto contavano il seme casuale, che fissa
+fra l’altro i valori iniziali dei parametri della rete, e il valore degli
+iperparametri, $\beta$ compreso. Nello studio non si è trovato un criterio per
+sceglierli senza etichette: la selezione del modello senza supervisione resta
+un problema aperto, e per ora si procede per tentativi.
 
-Il che non rende $\beta$ inutile: [regola quanta informazione porta il codice,
+Questo non rende inutile $\beta$: [regola quanta informazione porta il codice,
 non quali fattori separa]{.pt-matita}.
 
 ## Quando il latente è fatto di simboli
 
 Al codice si può chiedere anche un’altra proprietà, la più importante per i
-capitoli successivi: che invece di numeri porti simboli, presi da un elenco
-finito di cui decidiamo in anticipo soltanto la lunghezza. La macchina che lo
-fa si chiama **VQ-VAE**, dove VQ sta per *vector quantization*, quantizzazione
-vettoriale: ogni vettore prodotto dall’encoder viene sostituito dal più vicino
-di un dizionario finito, e il codice diventa una sequenza di indici, cioè di
-simboli.
+capitoli successivi: che porti simboli invece di numeri, presi da un elenco
+finito di cui decidiamo in anticipo soltanto la lunghezza. Il modello che lo fa
+si chiama **VQ-VAE**, dove VQ sta per *vector quantization*, cioè
+quantizzazione vettoriale. Ogni vettore prodotto dall’encoder viene sostituito
+dal più vicino fra i vettori di un dizionario finito (*codebook*), e il codice
+diventa così una sequenza di indici, cioè di simboli.
 
 `````{tab} Elementare
 
-Fin qui l’archivista scriveva numeri, cioè poteva mettere sulla scheda
-qualunque sfumatura. Adesso gli si dà un prontuario da riempire:
-milleventiquattro caselle, tante quante ne usano i codec audio per il suono. Le
-caselle gliele contiamo noi; a riempirle, con le descrizioni-tipo che tornano
-più spesso nei quadri, pensa lui. Da lì in poi non descrive più niente: guarda
-il quadro, cerca la casella che gli somiglia di più, e scrive quel numero. La
-scheda smette di essere una fila di misure e diventa una fila di numeri di
-catalogo.
+Finora l’archivista scriveva numeri, cioè poteva annotare sulla scheda
+qualunque sfumatura. Adesso gli si consegna un prontuario da riempire, con
+milleventiquattro caselle, tante quante ne usano i codec audio per il suono. Il
+numero delle caselle lo decidiamo noi; a riempirle, con le descrizioni tipiche
+che ricorrono più spesso nei quadri, pensa lui. Da quel momento l’archivista
+non descrive più niente: guarda il quadro, cerca la casella che gli somiglia di
+più e ne scrive il numero. La scheda smette così di essere una fila di misure e
+diventa una fila di numeri di catalogo.
 
-La manopola non fa più presa: tutte le caselle hanno lo stesso
-prezzo, quindi la scheda ha lo stesso prezzo comunque la si scriva.
+Con il prontuario la manopola non ha più effetto: tutte le caselle hanno lo
+stesso prezzo, e la scheda costa sempre lo stesso, comunque la si scriva.
 
-Il guadagno è enorme, e lo abbiamo già incassato due volte. Infatti una fila di
-numeri di catalogo è, alla lettera, un testo: simboli in sequenza presi da un
-alfabeto finito, come le parole di una frase sono prese da un vocabolario. Su un
-testo fatto così si può mettere al lavoro tutta la macchina costruita per il
-linguaggio, quella che indovina il simbolo dopo. È il modo in cui una macchina
-genera musica, e il modo in cui genera parlato.
+Il vantaggio è enorme, perché una fila di numeri di catalogo è, alla lettera,
+un testo: una sequenza di simboli presi da un alfabeto finito, come le parole
+di una frase sono prese da un vocabolario. Su un testo fatto così si può mettere
+al lavoro tutta la macchina costruita per il linguaggio, quella che indovina il
+simbolo successivo. L’abbiamo già vista all’opera due volte: è così che una
+macchina genera musica, ed è così che genera parlato.
 
-C’è però un ostacolo, già annunciato nella sezione sull’ELBO. Il trucco per far
-tornare indietro le correzioni funzionava perché lo scarto si poteva decidere
-prima e poi appoggiare sulla zona proposta. Fra la descrizione numero tre e la
-numero quattro non c’è niente in mezzo, quindi [non c’è nessuno scarto da
-decidere, e il trucco non si applica]{.pt-matita}. Ci vuole un’altra idea, e la
-si trova nella {doc}`sezione sui codec neurali
-</Audio/codec-neurali>`,
-dove il prontuario si chiamava tavolozza: all’indietro si fa finta che la
-scelta della casella non ci sia, e la correzione arriva all’archivista come se
-avesse consegnato la sua descrizione esatta invece della casella più vicina.
-È un’approssimazione, ma funziona.
+C’è però un ostacolo, già annunciato nella sezione sull’ELBO. Il trucco che
+faceva risalire le correzioni fino all’archivista funzionava perché lo scarto
+si poteva decidere prima e poi applicare alla zona proposta. Fra la casella
+numero tre e la numero quattro, invece, non c’è niente in mezzo, quindi [non
+c’è nessuno scarto da decidere, e il trucco non si applica]{.pt-matita}. Serve
+un’altra idea, che si trova nella {doc}`sezione sui codec
+neurali </Audio/codec-neurali>`, dove il prontuario si chiamava tavolozza. Nel
+percorso all’indietro si fa finta che la scelta della casella non ci sia, e la
+correzione arriva all’archivista come se avesse consegnato la sua descrizione
+esatta invece della casella più vicina. È un’approssimazione, ma funziona.
 
-La stessa idea torna nel capitolo sulle
-GAN, le reti che si sfidano, che leggerai più avanti: nella {doc}`sezione sulle
-loro evoluzioni </GAN/applicazioni-evoluzioni>` serve a fare lo stesso con le
+La stessa idea torna più avanti, nel capitolo sulle GAN, le reti che si
+sfidano: nella {doc}`sezione sulle loro
+evoluzioni </GAN/applicazioni-evoluzioni>` serve allo stesso scopo con le
 immagini.
 
 `````
 
 `````{tab} Superiore
 
-Il VQ-VAE {cite}`oord2017neural` sostituisce il latente continuo con uno
-discreto: l’uscita dell’encoder viene sostituita dalla voce più vicina di un
-dizionario appreso di $K$ vettori, e il codice diventa una sequenza di indici in
-$\{1, \dots, K\}$. La {doc}`sezione sui codec neurali </Audio/codec-neurali>` lo
-spiega per
-esteso, dove serve a fabbricare un alfabeto per il suono, e la {doc}`sezione
-sulle evoluzioni delle GAN </GAN/applicazioni-evoluzioni>` lo riprende come
-base di VQ-GAN. L’obiettivo, con $\mathbf{z}_e = e_\phi(\mathbf{x})$,
-$\mathbf{e}_{k^\star}$ la voce più vicina e $\mathrm{sg}$ lo *stop-gradient*, è
+Il VQ-VAE {cite}`oord2017neural` rende discreto il latente: l’uscita
+dell’encoder viene sostituita dalla voce più vicina di un dizionario appreso di
+$K$ vettori, e il codice diventa una sequenza di indici in $\{1, \dots, K\}$.
+Il modello è trattato per esteso nella {doc}`sezione sui codec
+neurali </Audio/codec-neurali>`, dove serve a costruire un alfabeto per il
+suono, e la {doc}`sezione sulle evoluzioni delle
+GAN </GAN/applicazioni-evoluzioni>` lo riprende come base di VQ-GAN. Posto
+$\mathbf{z}_e = e_\phi(\mathbf{x})$, e indicati con $\mathbf{e}_{k^\star}$ la
+voce più vicina e con $\mathrm{sg}$ lo *stop-gradient*, l’obiettivo è
 
 $$
 \mathcal{L} = -\log p_\theta(\mathbf{x} \mid \mathbf{z}_q) + \lVert \mathrm{sg}[\mathbf{z}_e] - \mathbf{e}_{k^\star} \rVert^2 + \beta\, \lVert \mathbf{z}_e - \mathrm{sg}[\mathbf{e}_{k^\star}] \rVert^2,
@@ -423,117 +429,117 @@ $$
 \mathbf{z}_q = \mathbf{z}_e + \mathrm{sg}[\mathbf{e}_{k^\star} - \mathbf{z}_e],
 $$
 
-dove il secondo termine porta il dizionario verso l’encoder e il terzo, la
+dove il secondo termine avvicina il dizionario all’encoder e il terzo, la
 *commitment loss*, trattiene l’encoder vicino al dizionario ($\beta = 0{,}25$
-nel lavoro originale: è il $\beta$ del VQ-VAE, e con quello del $\beta$-VAE di
-poco sopra ha in comune solo la lettera). Il decoder riceve $\mathbf{z}_q$, che
-in avanti vale $\mathbf{e}_{k^\star}$ e all’indietro passa il gradiente a
-$\mathbf{z}_e$ come se la quantizzazione fosse l’identità,
-$\partial \mathcal{L} / \partial \mathbf{z}_e = \partial \mathcal{L} /
-\partial \mathbf{z}_q$: è lo *straight-through estimator*
-{cite}`bengio2013estimating`, distorto, perché il gradiente calcolato in
-$\mathbf{e}_{k^\star}$ viene applicato in $\mathbf{z}_e$. Senza quella
+nel lavoro originale; è il $\beta$ del VQ-VAE, e con quello del $\beta$-VAE ha
+in comune soltanto la lettera). Il decoder riceve $\mathbf{z}_q$, che nel
+passaggio in avanti vale $\mathbf{e}_{k^\star}$ e nel passaggio all’indietro
+trasmette il gradiente a $\mathbf{z}_e$ come se la quantizzazione fosse
+l’identità, $\partial \mathcal{L} / \partial \mathbf{z}_e = \partial
+\mathcal{L} / \partial \mathbf{z}_q$. È lo *straight-through estimator*
+{cite}`bengio2013estimating`, che è distorto, perché il gradiente calcolato in
+$\mathbf{e}_{k^\star}$ viene applicato in $\mathbf{z}_e$. Senza questa
 riscrittura il primo termine non dipenderebbe da $\mathbf{z}_e$, e la
-ricostruzione non insegnerebbe niente all’encoder. Il punto di rottura sta nel
-dizionario: una voce che nessun codice sceglie non riceve gradiente da nessuno
-dei tre termini e resta inutilizzata, e la capacità effettiva scende sotto $K$.
-Il lavoro originale propone, in appendice, di aggiornare il dizionario con
-medie mobili esponenziali {cite}`oord2017neural`; altri riavviano le voci
-inutilizzate su codici presi dai dati {cite}`dhariwal2020jukebox`. Qui
-interessa la posizione del VQ-VAE in questa famiglia.
+ricostruzione non insegnerebbe niente all’encoder.
 
-La posizione è questa. [Con un latente categorico la riparametrizzazione non è
-disponibile]{.pt-matita}: non esiste una scrittura $\mathbf{z} =
-g(\boldsymbol{\epsilon}, \phi, \mathbf{x})$ derivabile in $\phi$, perché la
-mappa da $\phi$ a un indice è costante a tratti e ha derivata nulla quasi
-ovunque. Restano tre strade, e si incontrano tutte e tre in punti diversi: lo
-stimatore a punteggio della sezione sull’ELBO, che si applica ma paga in
-varianza; un rilassamento continuo come la Gumbel-softmax, che la {doc}`sezione
+Il punto debole del metodo è il dizionario. Una voce che nessun codice sceglie
+non riceve gradiente da nessuno dei tre termini e resta inutilizzata, e la
+capacità effettiva del dizionario scende sotto $K$. Il lavoro originale propone,
+in appendice, di aggiornare il dizionario con medie mobili esponenziali
+{cite}`oord2017neural`; altri lavori riavviano le voci inutilizzate su codici
+presi dai dati {cite}`dhariwal2020jukebox`.
+
+Vediamo ora dove si colloca il VQ-VAE in questa famiglia di modelli. [Con
+un latente categorico la riparametrizzazione non è disponibile]{.pt-matita}:
+non esiste una scrittura $\mathbf{z} = g(\boldsymbol{\epsilon}, \phi,
+\mathbf{x})$ derivabile in $\phi$, perché la mappa da $\phi$ a un indice è
+costante a tratti e ha derivata nulla quasi ovunque. Le strade possibili sono
+tre, e si incontrano in punti diversi. Lo stimatore a punteggio della sezione
+sull’ELBO si applica, ma ha una varianza elevata. Un rilassamento continuo come
+la Gumbel-softmax è adottato da wav2vec 2.0, che compare nella {doc}`sezione
 sulle rappresentazioni
-auto-supervisionate </Audio/rappresentazioni-auto-supervisionate>` usa per
-wav2vec 2.0; e lo straight-through estimator, cioè copiare all’indietro il
-gradiente saltando la quantizzazione, che è la scelta di VQ-VAE.
+auto-supervisionate </Audio/rappresentazioni-auto-supervisionate>`. Lo
+straight-through estimator, infine, copia all’indietro il gradiente saltando la
+quantizzazione, ed è la scelta del VQ-VAE.
 
-Dell’ELBO, poi, resta poco. Con prior uniforme sugli indici e posterior
-deterministica il termine di divergenza vale $\log K$ per ogni posizione ($n
-\log K$ per una sequenza di $n$ indici), cioè è una costante: c’è, ma non ha
-gradiente e non partecipa all’ottimizzazione. Si minimizza la ricostruzione più
-due termini che nell’ELBO non compaiono affatto, e che servono a tenere insieme
-dizionario ed encoder. Il prior sugli indici viene semmai appreso dopo, con un
-modello autoregressivo sulla sequenza di simboli; a generare è quel modello,
-non il VQ-VAE.
+Dell’ELBO, inoltre, resta poco. Con prior uniforme sugli indici e posterior
+deterministica, il termine di divergenza vale $\log K$ per ogni posizione ($n
+\log K$ per una sequenza di $n$ indici), cioè è una costante: esiste, ma non ha
+gradiente e non partecipa all’ottimizzazione. Si minimizza perciò la
+ricostruzione più due termini che nell’ELBO non compaiono affatto, e che
+servono a tenere allineati dizionario ed encoder. Il prior sugli indici viene
+semmai appreso in un secondo momento, con un modello autoregressivo sulla
+sequenza di simboli; a generare è quel modello, e non il VQ-VAE.
 
 `````
 
 ## Quattro macchine, adesso che si sa come sono fatte
 
-Il modello a variabile latente è al lavoro in quattro sezioni di capitoli
-diversi, e adesso si può dire che cosa fa in ciascuna. Due li abbiamo già
-attraversati, e là c’era una promessa al posto della derivazione; due arrivano
-dopo, e possono darla per fatta.
+Il modello a variabile latente è all’opera in quattro sezioni di capitoli
+diversi, e a questo punto si può dire che cosa fa in ciascuna. Due di quei
+capitoli vengono prima, e lì al posto della derivazione c’era una promessa; gli
+altri due vengono dopo, e possono darla per acquisita.
 
-**Nei {doc}`codec neurali </Audio/codec-neurali>`**, per fabbricare un alfabeto
-del suono. Là il codice è fatto di simboli e non di numeri, cioè è il caso in
+**Nei {doc}`codec neurali </Audio/codec-neurali>`**, per costruire un alfabeto
+del suono. Il codice è fatto di simboli e non di numeri: è quindi il caso in
 cui la riparametrizzazione non si applica e serve lo straight-through.
 
-**Nell’{doc}`offline reinforcement learning
-</DeepReinforcementLearning/offline-rl>`**, dove si impara a decidere da
-partite già giocate senza poterne giocare di nuove, per l’uso più insolito dei
-quattro. Là questa macchina non serve né a generare né a comprimere, serve a
-recintare. Un VAE condizionato sullo stato si addestra sulle coppie di stato e
-azione dei dati, e genera le azioni plausibili in quello stato; il programma
-poi sceglie la migliore soltanto fra quelle, invece che fra tutte, così da non
-valutare azioni che nei dati non compaiono mai. È un modello generativo usato
-come vincolo.
-
-Gli altri due arrivano dopo, e quando li incontrerai saprai già
-che cosa c’è dentro.
+**Nell’{doc}`offline reinforcement
+learning </DeepReinforcementLearning/offline-rl>`**, dove si impara a decidere
+da partite già giocate senza poterne giocare di nuove, il modello ha l’uso più
+insolito dei quattro: non serve né a generare né a comprimere, ma a delimitare
+le azioni ammissibili. Un VAE condizionato sullo stato si addestra
+sulle coppie di stato e azione presenti nei dati, e genera le azioni plausibili
+in quello stato; l’agente sceglie poi la migliore soltanto fra queste, invece
+che fra tutte, così da non valutare azioni che nei dati non compaiono mai.
 
 **In {doc}`Stable Diffusion </ModelliDiffusione/stable-diffusion>`**, per far
-stare un generatore di immagini in un computer di casa. Là all’autoencoder non
-si chiede affatto di generare: gli si chiede solo di rimpicciolire le immagini
-di quarantotto volte, così che il generatore possa lavorare su
-qualcosa di piccolo. L’autoencoder impara per primo, e poi smette di
-imparare; e il costo di descrizione, che tiene i codici raccolti, ha un peso
-apposta piccolissimo. È il caso in cui il difetto misurato nella sezione
-sull’ELBO, lo scarto fra il prior e l’insieme vero dei codici, non si risolve:
-si aggira, perché a decidere che cosa esce dal codice pensa un altro modello.
+funzionare un generatore di immagini su un computer di casa. All’autoencoder
+non si chiede affatto di generare, ma soltanto di ridurre le immagini di
+quarantotto volte, così che il generatore possa lavorare su una
+rappresentazione piccola. L’autoencoder viene addestrato per primo, e poi non
+impara più; il costo di descrizione, che tiene i codici raccolti, ha di
+proposito un peso piccolissimo. Il difetto misurato nella sezione sull’ELBO,
+cioè lo scarto fra il prior e l’insieme effettivo dei codici, in questo caso
+non viene risolto ma aggirato, perché è un altro modello a produrre i codici
+da decodificare.
 
 **Nei {doc}`mondi in miniatura </WorldModels/mondi-in-miniatura>`**, in cui un
 programma si allena immaginando invece che giocando, per comprimere un
-fotogramma di videogioco in trentadue numeri. Là conta la regolarità dello
-spazio latente: se avesse buchi, la macchina che immagina il fotogramma
-successivo produrrebbe presto un codice a cui non corrisponde nessuna immagine,
-e il sogno si spezzerebbe dopo pochi passi.
+fotogramma di videogioco in trentadue numeri. In quel caso conta la regolarità
+dello spazio latente: se lo spazio avesse dei buchi, il modello che immagina il
+fotogramma successivo produrrebbe presto un codice a cui non corrisponde
+nessuna immagine, e il sogno si interromperebbe dopo pochi passi.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Si può mettere una manopola sul costo della scheda e chiedere
-  all’archivista di essere ancora più sintetico. Sulle quattro tacche provate il
-  baratto va sempre nella stessa direzione: la scheda costa meno e la copia
-  peggiora, e su nessuna si guadagna da tutte e due le parti.
-- Girando la manopola le righe della scheda si spengono, non sempre una alla
-  volta: già al valore normale, quattro righe su otto portano zero. La
-  dimensione del latente la decide la rete, pagandola, e non la
-  dichiarazione.
-- Girata troppo, l’archivista smette di scrivere: la scheda non governa più
-  niente e il copista dipinge sempre lo stesso quadro.
-- La manopola compra spazio sulla scheda, non significato: muovendo una
-  riga cambiano più cose insieme. È dimostrato, e non è una difficoltà
-  pratica: senza aiuti dall’esterno, e senza qualche idea in più su com’è
-  fatta la macchina, gli ingredienti di un dato non si separano. Che in
-  pratica contino più il sorteggio iniziale e le manopole del metodo scelto lo
-  hanno mostrato, nel 2019, dodicimila modelli.
-- La scheda può essere fatta di simboli invece che di numeri, e allora
-  diventa un testo su cui si può mettere al lavoro la macchina del linguaggio.
-  Costa un’altra idea, perché con i simboli il trucco delle correzioni non
-  funziona più.
+- Si può mettere una manopola sul costo della scheda e chiedere all’archivista
+  di essere ancora più sintetico. Sulle quattro tacche provate il compromesso
+  va sempre nello stesso verso: la scheda costa meno e la copia peggiora, e in
+  nessuna tacca migliorano tutte e due.
+- Girando la manopola le righe della scheda si spengono, e non sempre una alla
+  volta: già al valore normale quattro righe su otto restano a zero. A
+  decidere quante righe usare, cioè la dimensione del latente, è la rete, in
+  base a quanto costano, e non il numero di righe dichiarato all’inizio.
+- Se si gira troppo la manopola, l’archivista smette di scrivere: la scheda non
+  governa più niente e il copista dipinge sempre lo stesso quadro.
+- La manopola regola quanta informazione entra nella scheda, non che cosa
+  significa ogni riga: muovendo una riga cambiano più cose insieme. È un fatto
+  dimostrato, e non una difficoltà pratica: senza aiuti dall’esterno, e senza
+  qualche idea in più su com’è fatta la macchina, i fattori di un dato non si
+  separano. Nel 2019 uno studio su dodicimila modelli ha mostrato che in
+  pratica il sorteggio iniziale e la posizione delle manopole contano più del
+  metodo scelto.
+- La scheda può essere fatta di simboli invece che di numeri, e allora diventa
+  un testo su cui si può mettere al lavoro la macchina del linguaggio. Per
+  addestrare l’archivista serve però un’altra idea, perché con i simboli il
+  trucco delle correzioni non funziona più.
 - Questa macchina lavora in quattro capitoli, due già letti e due che verranno:
-  fabbrica l’alfabeto dei codec audio, fa da recinto attorno alle mosse
-  ammissibili quando si impara da partite già giocate, comprime per Stable
-  Diffusion, riassume i fotogrammi dei mondi in miniatura.
+  costruisce l’alfabeto dei codec audio, fa da recinto attorno alle mosse
+  ammissibili quando si impara da partite già giocate, comprime le immagini per
+  Stable Diffusion e riassume i fotogrammi dei mondi in miniatura.
 ```
 
 `````
@@ -542,36 +548,35 @@ e il sogno si spezzerebbe dopo pochi passi.
 
 ```{admonition} Da ricordare
 :class: important
-- $\beta$-VAE {cite}`higgins2017beta`: il termine
-  $D_{\mathrm{KL}}(q_\phi \,\|\, p)$ pesato da $\beta$, ricavabile come
-  lagrangiana di «massimizza la ricostruzione con $D_{\mathrm{KL}} \le
-  \varepsilon$». Con decoder gaussiano di varianza $\sigma^2$ fissata non è
-  nemmeno un parametro nuovo, perché $\beta = 2\sigma^2$; con $\sigma^2$
-  appreso l’equivalenza cade, e con un decoder di Bernoulli come quello di
-  questo capitolo un $\sigma^2$ da girare non c’è affatto: qui $\beta$ è un
-  parametro vero.
-- Su cifre 8x8 con $L = 8$, passando da $\beta = 0{,}5$ a $\beta = 4$,
-  la ricostruzione va da 18,6 a 27,1 nat e le componenti con
-  $D_{\mathrm{KL}} > 0{,}05$ passano da 6 a 0 (un addestramento per valore,
-  con un seme fisso). La dimensione effettiva del latente la sceglie
-  l’ottimizzatore, non chi scrive `LATENTE = 8`.
-- La separazione dei fattori non si compra alzando $\beta$:
-  {cite}`locatello2019challenging` dimostra che senza ipotesi induttive sul
-  modello e sui dati è impossibile in modo non supervisionato, e misura
-  su oltre 12 000 modelli che a contare sono il seme e gli iperparametri più
-  della scelta del metodo, e che nello studio non si è trovato nessun modo, in
-  assenza di etichette, di fissare né gli uni né gli altri: per gli autori la
+- $\beta$-VAE {cite}`higgins2017beta`: il termine $D_{\mathrm{KL}}(q_\phi
+  \,\|\, p)$ pesato da $\beta$, ricavabile come lagrangiana di «massimizza la
+  ricostruzione con $D_{\mathrm{KL}} \le \varepsilon$». Con un decoder
+  gaussiano di varianza $\sigma^2$ fissata non è nemmeno un parametro nuovo,
+  perché $\beta = 2\sigma^2$; con $\sigma^2$ appreso l’equivalenza cade, e con
+  un decoder di Bernoulli, come quello usato per le cifre, non esiste alcun
+  $\sigma^2$ da regolare: qui $\beta$ è un parametro a tutti gli effetti.
+- Su cifre 8x8 con $L = 8$, passando da $\beta = 0{,}5$ a $\beta = 4$, la
+  ricostruzione va da 18,6 a 27,1 nat e le componenti con $D_{\mathrm{KL}} >
+  0{,}05$ scendono da 6 a 0 (un addestramento per valore, con un seme fisso). A
+  scegliere la dimensione effettiva del latente è l’ottimizzazione, non chi
+  scrive `LATENTE = 8`.
+- Alzare $\beta$ non garantisce la separazione dei fattori:
+  {cite}`locatello2019challenging` dimostra che, senza ipotesi induttive sul
+  modello e sui dati, la separazione è impossibile in modo non supervisionato.
+  Su oltre 12 000 modelli, lo stesso studio misura che il seme e gli
+  iperparametri contano più della scelta del metodo, e non trova nessun modo di
+  fissare né l’uno né gli altri in assenza di etichette: per gli autori la
   selezione del modello senza supervisione resta un problema aperto.
 - Latente discreto (VQ-VAE {cite}`oord2017neural`): la riparametrizzazione non
-  si applica (mappa costante a tratti). Le tre alternative, che si incontrano
-  in punti diversi, sono lo stimatore a punteggio, la Gumbel-softmax e lo
-  *straight-through*. Nell’obiettivo del VQ-VAE il termine di divergenza vale
-  $\log K$ per ogni posizione ed è quindi costante, cioè resta lì senza avere
-  gradiente, e accanto compaiono due termini estranei all’ELBO che allineano
-  dizionario ed encoder. Lo scostamento che conta è un altro: lo
+  si applica, perché la mappa è costante a tratti. Le tre alternative, che si
+  incontrano in punti diversi, sono lo stimatore a punteggio, la Gumbel-softmax
+  e lo *straight-through*. Nell’ELBO del VQ-VAE il termine di divergenza
+  vale $\log K$ per ogni posizione ed è quindi costante: esiste, ma non ha
+  gradiente. Nell’obiettivo compaiono invece due termini estranei all’ELBO, che
+  allineano dizionario ed encoder. Lo scostamento più importante è un altro: lo
   *straight-through* dà un gradiente distorto, quindi non si sta più
-  ottimizzando un limite in senso stretto. Il difetto tipico sono le voci del
-  dizionario che nessuno sceglie, e che restano inutilizzate.
+  ottimizzando un limite inferiore in senso stretto. Il difetto tipico sono le
+  voci del dizionario che nessun codice sceglie, e che restano inutilizzate.
 - Quattro usi in altrettanti capitoli, due già letti e due che verranno:
   tokenizzazione del suono (codec neurali) e vincolo di supporto sulle azioni
   (offline RL); poi compressione percettiva (Stable Diffusion) e riassunto
@@ -580,19 +585,20 @@ e il sogno si spezzerebbe dopo pochi passi.
 
 `````
 
-Adesso la macchina sa fare due cose insieme: comprimere un dato in poche
-componenti, e restituire un dato nuovo partendo da un codice che nessun dato ha
-mai prodotto. Le fa bene tutte e due, e nessuna delle due benissimo: le
-immagini che produce sono morbide, per due ragioni. Il decoder è fattorizzato,
-cioè decide ogni pixel per conto suo, e così disegna la media delle immagini
-compatibili con un codice; e l’obiettivo punisce molto il modello se dimentica
-qualcosa di vero e poco se inventa qualcosa che non esiste. Nel dubbio, quindi,
-copre.
+Il modello sa ora fare due cose insieme: comprimere un dato in poche componenti
+e restituire un dato nuovo partendo da un codice che nessun dato ha mai
+prodotto. Le fa bene, ma senza eccellere in nessuna: le immagini che genera
+sono sfocate, per due ragioni. La prima è che il decoder è fattorizzato, cioè
+decide ogni pixel indipendentemente dagli altri, e per questo disegna la media
+delle immagini compatibili con un codice. La seconda è che l’obiettivo
+penalizza molto il modello se trascura qualcosa che esiste e poco se inventa
+qualcosa che non esiste, e nel dubbio il modello copre più del necessario.
 
-Il {doc}`capitolo sulle GAN </GAN/overview>`, che segue, rinuncia alla
-verosimiglianza. Il generatore definisce ancora una distribuzione, da cui si sa
-campionare, ma di cui non si calcola la densità: niente limite inferiore,
-niente costo di descrizione, e al posto dell’obiettivo una seconda rete, il
-discriminatore, che guarda il risultato e dice se ci crede. Perdiamo la
-possibilità di dire quanto un dato è probabile; in cambio i campioni sono di
-norma più nitidi, con un addestramento meno stabile.
+Il {doc}`capitolo sulle GAN </GAN/overview>`, che segue, descrive modelli che
+rinunciano alla verosimiglianza. Il generatore definisce ancora una
+distribuzione da cui si sa campionare, ma di cui non si calcola la densità. Non
+ci sono né un limite inferiore né un costo di descrizione, e al posto
+dell’obiettivo c’è una seconda rete, il discriminatore, che esamina il
+risultato e giudica se è credibile. Si perde la possibilità di dire quanto un
+dato sia probabile; in cambio i campioni sono di norma più nitidi, anche se
+l’addestramento è meno stabile.

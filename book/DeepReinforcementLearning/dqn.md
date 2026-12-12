@@ -6,66 +6,69 @@ descrizione: "Come funziona la Deep Q-Network: la rete al posto della tabella,
 ---
 # Deep Q-Network (DQN)
 
-Il risultato del 2013 su *Breakout* veniva da un programma solo, provato su
-sette videogiochi Atari, da *Pong* a *Space Invaders*, e in tre di quei sette
-(*Breakout*, *Enduro* e *Pong*) superava un giocatore umano esperto
-{cite}`mnih2013playing`. Due anni dopo la versione definitiva finì sulla
-copertina di *Nature* {cite}`mnih2015human`. Quel programma si chiama Deep
-Q-Network, DQN.
+Il risultato ottenuto nel 2013 su *Breakout* veniva da un unico programma,
+messo alla prova su sette videogiochi Atari, da *Pong* a *Space Invaders*. In
+tre di quei sette giochi (*Breakout*, *Enduro* e *Pong*) il programma superava
+un giocatore umano esperto {cite}`mnih2013playing`, e due anni dopo la sua
+versione definitiva finì sulla copertina di *Nature* {cite}`mnih2015human`.
+Quel programma si chiama Deep Q-Network, in breve DQN.
 
 Il {doc}`Q-learning </ReinforcementLearning/q-learning>` impara una funzione
-$Q(s,a)$ che stima quanto è conveniente, nel lungo periodo, compiere l'azione
-$a$ trovandosi nello stato $s$, e la tiene in una tabella: una riga per ogni
-stato, una colonna per ogni azione. Questo funziona con pochi stati, ma non con
-le schermate di un videogioco, come mostra il calcolo nell’{doc}`apertura del
-capitolo <overview>`: già i fotogrammi ridotti a $84\times84$ pixel in scala
-di grigi sono tanti che il loro numero ha quasi diciassettemila cifre, e a una
-tabella così non basterebbe l'universo. Al posto della tabella serve quindi
-una funzione che generalizzi, cioè che dia valori simili a stati simili anche
-quando non li ha mai visti.
+$Q(s,a)$, che stima quanto convenga, nel lungo periodo, compiere l'azione $a$
+quando ci si trova nello stato $s$. I suoi valori stanno in una tabella, con
+una riga per ogni stato e una colonna per ogni azione. La tabella funziona
+finché gli stati sono pochi, ma non con le schermate di un videogioco. Come
+mostra il calcolo nell’{doc}`apertura del capitolo <overview>`, anche con i
+fotogrammi ridotti a $84\times84$ pixel in scala di grigi il numero delle
+schermate possibili ha quasi diciassettemila cifre: per scrivere una tabella
+così non basterebbero tutti gli atomi dell'universo. Al posto della tabella
+serve quindi una funzione che generalizzi, cioè che assegni valori simili a
+stati simili, anche a quelli che non ha mai visto.
 
 ## Dalla tabella alla rete
 
-DQN è semplice quanto radicale: [butta via la tabella e mette al suo posto una
+L'idea di DQN è semplice: [abbandonare la tabella e usare al suo posto una
 rete neurale]{.pt-matita}.
 
 `````{tab} Elementare
 
-Uno schedario, un cartellino per ogni possibile schermata di gioco, e su ciascun
-cartellino quanto vale ciascuna mossa: è la tabella di prima, e compilarlo, si è
-visto, non si può. Al posto dello schedario si mette allora un *esperto* che
-guarda la schermata e dice il valore di tutte le mosse insieme, in un colpo
-solo, senza passarle in rassegna una per volta. E lo fa anche per schermate che
-non ha mai visto prima, perché ha imparato a riconoscere le somiglianze.
-Quell'esperto è la rete neurale.
+La tabella del Q-learning è come uno schedario: c'è un cartellino per ogni
+schermata possibile del gioco, e su ciascun cartellino è scritto quanto vale
+ogni mossa. Si è visto però che uno schedario così non si può compilare. Al
+suo posto si mette allora un *esperto*, che guarda la schermata e dice in un
+colpo solo il valore di tutte le mosse, senza esaminarle una per volta.
+L'esperto sa farlo anche con schermate che non ha mai visto, perché ha
+imparato a riconoscere le somiglianze. Quell'esperto è la rete neurale.
 
-Dentro la rete ci sono dei numeri, nella rete di DQN più di un milione e mezzo,
-che decidono come una schermata si trasforma in un voto. Si chiamano pesi, e
-sono le uniche cose che cambiano mentre la rete impara. Addestrare la rete vuol
-dire ritoccarli, un pochino alla volta, finché i voti non diventano sensati.
+Dentro la rete ci sono dei numeri, più di un milione e mezzo nella rete di
+DQN, che stabiliscono come una schermata si trasforma nei valori delle mosse.
+Questi numeri si chiamano pesi, e sono l'unica cosa che cambia mentre la rete
+impara: addestrare la rete vuol dire correggerli un poco alla volta, finché i
+valori non diventano sensati.
 
 `````
 
 `````{tab} Superiore
 
-Approssimiamo la funzione azione-valore ottima con una rete parametrizzata da
-$\theta$:
+Approssimiamo la funzione valore di stato-azione ottima con una rete neurale di
+parametri $\theta$:
 
 $$
 Q(s, a; \theta) \approx Q^{*}(s, a).
 $$
 
-La rete prende in ingresso lo stato $s$ (i pixel) e restituisce in uscita un
-vettore con un valore $Q$ per ciascuna azione ammissibile, quindi non serve
-una passata per azione. È un *function approximator*, che
-generalizza a stati mai visti sfruttando la struttura condivisa delle
-immagini invece di memorizzare ogni caso singolarmente.
+La rete riceve in ingresso lo stato $s$ (i pixel) e restituisce un
+vettore con un valore $Q$ per ciascuna azione ammissibile: un solo passaggio
+in avanti dà i valori di tutte le azioni, senza valutare la rete una volta per
+azione. La rete è dunque un approssimatore di funzione (*function
+approximator*): invece di memorizzare ogni caso singolarmente, sfrutta la
+struttura che le immagini hanno in comune e generalizza a stati mai visti.
 
 `````
 
-Lo stato entra da un lato, una rete convoluzionale ne estrae le
-caratteristiche visive, e dall'altro lato escono i valori delle azioni
-({numref}`fig-dqn`).
+Lo stato entra nella rete da un lato e attraversa una rete convoluzionale, che
+ne estrae le caratteristiche visive; dal lato opposto escono i valori delle
+azioni ({numref}`fig-dqn`).
 
 ```{figure} ../figures/schema-dqn.svg
 :name: fig-dqn
@@ -73,107 +76,120 @@ caratteristiche visive, e dall'altro lato escono i valori delle azioni
 :width: 95%
 
 Lo schema di DQN. Lo schermo di gioco attraversa gli strati convoluzionali
-e uno strato denso; l'uscita è un valore $Q$ per ogni azione, cioè un voto per
-ogni mossa. L'agente sceglie l'azione con il valore più alto.
+e uno strato denso; in uscita c'è un valore $Q$ per ogni azione, e l'agente
+sceglie l'azione con il valore più alto.
 ```
 
 ## Perché poteva divergere: la triade fatale
 
-Mettere una rete al posto della tabella non era un'idea nuova. TD-Gammon lo
-faceva dal 1992, con una rete addestrata su partite di backgammon giocate
-contro sé stessa; nella versione descritta tre anni dopo giocava quasi alla
-pari dei più forti giocatori del mondo {cite}`tesauro1995temporal`.
+L'idea di usare una rete al posto della tabella non era nuova. Già nel 1992 il
+programma TD-Gammon stimava i valori con una rete, addestrata su partite di
+backgammon che giocava contro sé stesso; nella versione descritta tre anni
+dopo, giocava quasi alla pari con i più forti giocatori del mondo
+{cite}`tesauro1995temporal`.
 
-Il Q-learning con una rete, invece, era noto per la sua instabilità: i valori
-stimati potevano crescere senza fermarsi, invece di assestarsi. In casi
-particolari, però, funzionava: il replay delle esperienze risale a Long-Ji
-Lin, nel 1992 {cite}`lin1992self`, e con aggiornamenti a lotti funzionava
-anche il *Neural Fitted Q-iteration* di Martin Riedmiller
-{cite}`riedmiller2005neural`. In modo affidabile, su problemi grandi e
-partendo dai pixel, no.
+Il Q-learning con una rete, al contrario, era noto per la sua instabilità:
+invece di assestarsi, i valori stimati potevano crescere senza fermarsi. In
+casi particolari il metodo funzionava già. Nel 1992 Long-Ji Lin aveva
+introdotto la memoria di replay, un archivio delle esperienze passate da cui
+la rete torna ad allenarsi {cite}`lin1992self`; e funzionava anche il *Neural
+Fitted Q-iteration* di Martin Riedmiller, che aggiorna la rete su lotti di
+esperienze {cite}`riedmiller2005neural`. Mancava invece un metodo affidabile
+su problemi grandi, che partisse dai pixel.
 
-Per la stabilità, TD-Gammon e il Q-learning differiscono in un punto.
-TD-Gammon aggiornava i valori della policy che stava giocando (apprendimento
-*on-policy*), mentre il Q-learning gioca in un modo e ne impara un altro. Ogni
-tanto, apposta, sceglie un'azione a caso per esplorare, ma il bersaglio verso
-cui corregge la stima non usa il valore di quell'azione: usa quello della
-*migliore* fra le azioni disponibili nella situazione successiva.
+TD-Gammon e il Q-learning differiscono in un punto che conta per la stabilità.
+TD-Gammon aggiornava i valori della stessa policy con cui stava giocando, e in
+questo caso si parla di apprendimento *on-policy*; il Q-learning invece gioca
+in un modo e ne impara un altro. Ogni tanto, di proposito, sceglie un'azione a
+caso per esplorare, ma il bersaglio verso cui corregge la stima non usa il
+valore di quell'azione: usa il valore della *migliore* fra le azioni
+disponibili nello stato successivo.
 
 La policy che raccoglie i dati ($\varepsilon$-greedy) e quella di cui si
 stimano i valori (greedy) sono quindi due policy diverse, e si parla di
-apprendimento *off-policy*. È comodo, perché permette di imparare da qualunque
-partita, anche da una giocata male o da una giocata da altri molto tempo
-prima.
+apprendimento *off-policy*. L'apprendimento off-policy è comodo, perché
+permette di imparare da qualunque partita, anche se giocata male o giocata da
+altri molto tempo prima.
 
-L'instabilità non dipendeva dalla sfortuna né da un passo di apprendimento
-regolato male (il *learning rate*, cioè di quanto si spostano i pesi a ogni
-correzione). I due accorgimenti che hanno reso praticabile il metodo vengono
-dopo; il difetto da cui nasce l'instabilità, intanto, ha una descrizione
-sorprendentemente pulita.
+L'instabilità non dipendeva dalla sfortuna, né da un tasso di apprendimento
+regolato male (il *learning rate*, che stabilisce di quanto si spostano i pesi
+a ogni correzione). La sua causa si può descrivere con una precisione
+sorprendente, e va capita prima dei due accorgimenti con cui il metodo è
+diventato praticabile.
 
 `````{tab} Elementare
 
-Al cabinato c'è un tale col taccuino: guarda giocare e per ogni schermata
-segna quanto promette bene. Ha tre abitudini.
+Accanto al cabinato di un videogioco c'è un osservatore con un taccuino:
+guarda giocare e, per ogni schermata, annota un voto che dice quanto la
+situazione promette bene. Nel compilare il taccuino ha tre abitudini.
 
-Non tiene un foglio per ogni schermata, giudica a somiglianza: ci rimette in
-precisione sulla singola, e in cambio ha un voto anche per quelle che non ha
-mai visto. È l’approssimazione.
+La prima è che non tiene un foglio per ogni schermata, ma giudica per
+somiglianza: perde un po’ di precisione sulla singola schermata, e in cambio
+ha un voto anche per quelle che non ha mai visto. Questa abitudine è
+l’approssimazione.
 
-Non aspetta la fine della partita. Ad esempio, una mossa gli frutta $1$ punto,
-valuta $7$ la schermata in cui si ritrova, e scrive subito i due numeri messi
-insieme, il secondo contato per nove decimi: $7{,}3$, il bersaglio verso cui
-correggerà il voto di partenza. Aggiustare un voto con un altro voto si chiama
-bootstrapping, e separa le {doc}`differenze
-temporali </ReinforcementLearning/q-learning>`, il TD, dai metodi Monte Carlo,
-che aspettano il fischio finale per tirare le somme.
+La seconda è che non aspetta la fine della partita. Supponiamo che una mossa
+faccia guadagnare $1$ punto e che lui valuti $7$ la schermata a cui la mossa
+porta: scrive subito la somma dei due numeri, contando il secondo per nove
+decimi, e ottiene $7{,}3$. È il bersaglio verso cui correggerà il voto della
+schermata di partenza. Correggere un voto usando un altro voto si chiama
+bootstrapping, ed è ciò che distingue le {doc}`differenze temporali
+</ReinforcementLearning/q-learning>`, il TD, dai metodi Monte Carlo, che per
+calcolare il voto aspettano la fine della partita.
 
-Guarda partite giocate a casaccio e scrive i voti come se al posto di quel
-giocatore ci fosse un campione: si gioca da esploratore e si prendono appunti
-da campione. È l'off-policy.
+La terza è che osserva partite giocate a caso, da un esploratore, ma scrive i
+voti come se a giocare fosse un campione. Questa abitudine è l'apprendimento
+off-policy.
 
-Ciascuna abitudine è utile, e a coppie il taccuino si tiene in ordine. [Tutte e
-tre insieme, però, espongono a un rischio: i voti possono crescere senza
-fermarsi]{.pt-matita}. Non succede per forza, e ci sono taccuini più
-complicati, costruiti apposta, che lo evitano; ma il pericolo c'è, e Richard
-Sutton e Andrew Barto, autori del manuale classico della materia, chiamano
-**triade fatale** la combinazione dei tre.
+Ciascuna abitudine è utile, e con due sole di esse il taccuino si può tenere
+in ordine. [Tutte e tre insieme, però, espongono a un rischio: i voti possono
+crescere senza fermarsi]{.pt-matita}. Non succede per forza, ed esistono
+taccuini più complicati, costruiti apposta, che lo evitano. Il pericolo però
+c'è, e Richard Sutton e Andrew Barto, autori del manuale classico della
+materia, chiamano **triade fatale** la combinazione delle tre abitudini.
 
-Per vederla basta il gioco più facile possibile. Lo costruì Baird, e si chiama
-**controesempio di Baird**: sette schermate, e non si guadagna mai un punto.
-Zero dappertutto è la risposta giusta, e il taccuino potrebbe scriverla alla
-perfezione: basterebbe mettere a zero la manciata di numeri con cui calcola i
-voti. Quei numeri, invece di posarsi sullo zero, crescono e non smettono più.
+Per vedere la triade all'opera basta il gioco più semplice possibile,
+costruito da Baird e noto come **controesempio di Baird**: ha sette schermate,
+e in nessuna si guadagna mai un punto. La risposta giusta è quindi zero
+dappertutto, e il taccuino potrebbe scriverla alla perfezione: basterebbe
+mettere a zero i pochi numeri con cui calcola i voti. Quei numeri, invece di
+assestarsi sullo zero, continuano a crescere senza fine.
 
-Il tale ritocca il voto di una schermata, e per somiglianza si spostano anche
-quelli delle vicine, e di solito è un vantaggio. Il bersaglio da cui era
-partito, però, è il voto di una vicina, uno di quelli che ha appena mosso.
-Così ogni ritocco sposta il bersaglio che l'aveva deciso, e il ritocco
-seguente insegue un bersaglio già spostato: i voti si rimpallano fra loro.
+Quando l'osservatore corregge il voto di una schermata, per somiglianza si
+spostano anche i voti delle schermate vicine, e in genere è un vantaggio. Il
+bersaglio che aveva usato, però, è il voto di una schermata vicina, proprio
+uno di quelli che ha appena spostato. Così ogni correzione sposta il
+bersaglio che l'aveva decisa, e la correzione successiva insegue un bersaglio
+che si è già mosso: i voti si rincorrono a vicenda.
 
-Di solito quel rimpallo si spegne, e il motivo sta in quanto spesso il tale
-vede ciascuna schermata. Se le partite che guarda sono giocate come le
-giocherebbe lui, le schermate frequenti gli passano davanti spesso e quelle
-rare di rado, nelle proporzioni in cui contano davvero; e sono le frequenti a
-decidere come va a finire, così il rimpallo si smorza.
+Di solito, però, questa rincorsa si spegne, e la ragione sta nella frequenza
+con cui l'osservatore vede ciascuna schermata. Se le partite che guarda sono
+giocate come le giocherebbe lui, le schermate frequenti gli passano davanti
+spesso e quelle rare di rado, nelle stesse proporzioni in cui contano
+davvero. Sono allora le schermate frequenti a decidere come va a finire, e la
+rincorsa si smorza.
 
-Due studiosi, John Tsitsiklis e Benjamin Van Roy, hanno dimostrato nel 1997
-che va così, ma solo per il taccuino più semplice, quello in cui il voto di
-una schermata è una somma di pezzi, uno per ogni cosa che si vede (tanto per
-la pallina lì, tanto per la racchetta là). Con una rete a molti strati non
-c'è riuscito nessuno, e si conoscono casi in cui i voti scappano anche così.
+Nel 1997 due studiosi, John Tsitsiklis e Benjamin Van Roy, hanno dimostrato
+che le cose vanno così, ma soltanto per il taccuino più semplice: quello in
+cui il voto di una schermata è una somma di contributi, uno per ogni elemento
+che si vede (tanto per la pallina in quel punto, tanto per la racchetta in
+quell'altro). Per una rete a molti strati non è riuscito a dimostrarlo
+nessuno, e si conoscono anzi casi in cui i voti crescono senza fermarsi anche
+quando le partite sono giocate come le giocherebbe l'osservatore.
 
-La terza abitudine toglie questa protezione. Le partite del tale sono
-giocate in un altro modo, quindi certe schermate gli passano davanti molto più
-spesso di quanto capiterebbero nel suo gioco, altre quasi mai. Il tale
-corregge con forza dove non serve, il rimpallo non si smorza più, e i voti
-salgono invece di posarsi.
+La terza abitudine toglie questa protezione. Le partite che l'osservatore
+guarda sono giocate in un altro modo, e quindi certe schermate gli passano
+davanti molto più spesso di quanto capiterebbe se giocasse lui, altre quasi
+mai.
+L'osservatore corregge con insistenza dove non serve, la rincorsa non si
+smorza più, e i voti salgono invece di assestarsi.
 
 `````
 
 `````{tab} Superiore
 
-La **triade fatale** {cite}`sutton2018reinforcement` è la coesistenza di:
+La **triade fatale** (*deadly triad*) {cite}`sutton2018reinforcement` è la
+coesistenza dei tre elementi seguenti:
 
 1. approssimazione di funzione, cioè una rappresentazione parametrica che
    generalizza fra stati invece di trattarli come voci indipendenti;
@@ -182,80 +198,83 @@ La **triade fatale** {cite}`sutton2018reinforcement` è la coesistenza di:
 3. addestramento off-policy, cioè una distribuzione degli aggiornamenti
    diversa da quella indotta dalla policy che si sta valutando.
 
-Con due soli dei tre l'instabilità si può evitare. [Con tutti e tre il pericolo
-c'è]{.pt-matita}, e la divergenza si osserva già nel caso della sola
-predizione, senza controllo né miglioramento della policy. Non dipende nemmeno
-dall'incertezza sull'ambiente, poiché si manifesta identica nella
-programmazione dinamica, dove il modello è noto per intero.
+Con due soli dei tre elementi l'instabilità si può evitare. [Con tutti e tre
+il pericolo di divergenza c'è]{.pt-matita}, e la
+divergenza si osserva già nel problema della sola predizione, senza controllo
+né miglioramento della policy. Né dipende dall'incertezza sull'ambiente: si
+manifesta identica nella programmazione dinamica, dove il modello è noto per
+intero.
 
-La divergenza, tuttavia, non è inevitabile. I metodi *Gradient-TD*, che
-scendono lungo il gradiente dell'errore di Bellman proiettato a costo di un
-secondo vettore di parametri con il suo passo, e gli *Emphatic-TD*, che
-ripesano gli aggiornamenti, combinano tutti e tre gli elementi con garanzie di
-convergenza nel caso dell'approssimazione lineare
-{cite}`sutton2018reinforcement`.
+La divergenza, tuttavia, non è inevitabile. I metodi *Gradient-TD* e i metodi
+*Emphatic-TD* combinano tutti e tre gli elementi con garanzie di convergenza,
+nel caso dell'approssimazione lineare {cite}`sutton2018reinforcement`. I primi
+scendono lungo il gradiente dell'errore di Bellman proiettato, e per farlo
+richiedono un secondo vettore di parametri con il suo passo; i secondi
+riponderano gli aggiornamenti.
 
-Il controesempio di Baird esibisce la divergenza in forma minima: sette
-stati, due azioni, ricompensa sempre nulla, $\gamma = 0{,}99$, e una policy di
-comportamento che visita gli stati in modo uniforme mentre la policy bersaglio
-ne concentra tutta la massa su uno solo. La funzione valore vera è
-identicamente zero ed è
-esattamente rappresentabile dai parametri disponibili; il TD semi-gradiente,
-ciononostante, fa divergere i pesi. Il fattore decisivo è la distribuzione
-degli aggiornamenti, che è uniforme sugli stati, mentre la policy bersaglio li
-visiterebbe in proporzioni tutte diverse.
+Il controesempio di Baird mostra la divergenza nella sua forma minima. Il
+problema ha sette stati e due azioni, la ricompensa è sempre nulla e
+$\gamma = 0{,}99$; la policy di comportamento visita gli stati in modo
+uniforme, mentre la policy bersaglio concentra tutta la massa su uno solo di
+essi. La funzione valore vera è identicamente zero ed è rappresentabile
+esattamente con i parametri disponibili; ciononostante, il TD semi-gradiente
+fa divergere i pesi. Il fattore decisivo è la distribuzione degli
+aggiornamenti: è uniforme sugli stati, mentre la policy bersaglio visiterebbe
+gli stati in proporzioni del tutto diverse.
 
-Per spiegare la divergenza non basta osservare che l'aggiornamento
-semi-gradiente non è il gradiente di nessuna funzione obiettivo (si deriva
-rispetto alla stima ma non rispetto al bersaglio, che pure dipende dai
-parametri). Lo stesso aggiornamento, infatti, con approssimatore lineare e
-sotto la distribuzione on-policy converge, come dimostrarono Tsitsiklis e Van
-Roy nel 1997 {cite}`tsitsiklis1997analysis`. Le garanzie di convergenza note
-si fermano però a quel caso, lineare e on-policy; con approssimatori non
-lineari come le reti si conoscono controesempi di divergenza perfino
-on-policy.
+L'aggiornamento semi-gradiente non è il gradiente di alcuna funzione
+obiettivo, perché si deriva rispetto alla stima ma non rispetto al bersaglio,
+che pure dipende dai parametri. Questa osservazione, però, non basta a
+spiegare la divergenza: con un approssimatore lineare e sotto la distribuzione
+on-policy lo stesso aggiornamento converge, come dimostrarono Tsitsiklis e Van
+Roy nel 1997 {cite}`tsitsiklis1997analysis`. Per il TD semi-gradiente, le
+garanzie di convergenza note si fermano tuttavia a quel caso, lineare e
+on-policy; con approssimatori non lineari come le reti neurali si conoscono
+controesempi di divergenza perfino on-policy.
 
-Sutton e Barto passano poi in rassegna i tre elementi per vedere a quale si
-possa rinunciare. All’approssimazione no, perché senza di essa il metodo non
-scala. Al bootstrapping si può, usando Monte Carlo, a scapito dell'efficienza
-computazionale (bisogna conservare tutto fino alla fine dell'episodio) e
-dell'efficienza nei dati. All’off-policy si può, sostituendo il Q-learning con
-Sarsa, e si perde la possibilità di imparare da un archivio di esperienze
-altrui, che è però la premessa della memoria di replay.
+Sutton e Barto esaminano poi i tre elementi uno per uno, per stabilire a quale
+si possa rinunciare. All’approssimazione no, perché senza di essa il metodo
+non si estende ai problemi grandi. Al bootstrapping sì, usando Monte Carlo, a
+scapito dell'efficienza computazionale (bisogna conservare tutto fino alla
+fine dell'episodio) e dell'efficienza nell'uso dei dati. Anche all’off-policy
+si può rinunciare, sostituendo il Q-learning con SARSA; si perde però la
+possibilità di imparare da un archivio di esperienze raccolte da altri, che è
+la premessa della memoria di replay.
 
 `````
 
 ## Due accorgimenti per non far esplodere l'addestramento
 
-[DQN tiene tutti e tre gli elementi della triade, senza rinunciare a
-nessuno]{.pt-matita}, e ne rende praticabile la convivenza con due
-accorgimenti.
+[DQN conserva tutti e tre gli elementi della triade, senza rinunciare a
+nessuno]{.pt-matita}, e con due accorgimenti riesce a farli convivere.
 
 ### Experience replay
 
 `````{tab} Elementare
 
-Un agente che impara sui fotogrammi *nell'ordine in cui li vive* è come uno
-studente che rilegge cento volte la stessa pagina di seguito. I fotogrammi
-consecutivi, infatti, si somigliano troppo, e la rete finisce per "fissarsi".
+Un agente che impara dai fotogrammi *nell'ordine in cui li vive* è come uno
+studente che rilegge cento volte di seguito la stessa pagina: i fotogrammi
+consecutivi si somigliano troppo, e la rete finisce per fissarsi su ciò che ha
+appena visto.
 
-La **memoria di replay** è un grande quaderno degli appunti: ogni esperienza
-vissuta viene annotata e, per allenarsi, l'agente pesca a caso vecchie
-esperienze dal quaderno. Così [mescola situazioni lontane nel tempo e impara in
-modo più equilibrato]{.pt-matita}, e riutilizza ogni esperienza molte volte,
-non una sola.
+La **memoria di replay** è un grande quaderno di appunti: l'agente annota ogni
+esperienza che vive e, per allenarsi, pesca a caso fra quelle del quaderno,
+anche le più vecchie. Così [mescola situazioni lontane nel tempo e impara in
+modo più equilibrato]{.pt-matita}, e usa ogni esperienza molte volte invece di
+una sola.
 
 `````
 
 `````{tab} Superiore
 
-Ogni transizione $(s, a, r, s')$ viene salvata in un buffer $\mathcal{D}$
-(tipicamente un milione di transizioni). L'aggiornamento dei pesi avviene su
-*minibatch* campionati uniformemente da $\mathcal{D}$, e non sull'ultima
-transizione. In questo modo [si rompe la correlazione temporale tra campioni
-consecutivi]{.pt-matita} (che violerebbe l'ipotesi di indipendenza nella discesa
-stocastica del gradiente) e si aumenta enormemente l'efficienza nell'uso dei
-dati, riutilizzando ogni transizione in molti aggiornamenti.
+Ogni transizione $(s, a, r, s')$ viene salvata in un buffer $\mathcal{D}$, che
+tipicamente ne contiene un milione. I pesi si aggiornano su *minibatch*
+campionati uniformemente da $\mathcal{D}$, e non sull'ultima transizione. In
+questo modo [si rompe la correlazione temporale tra campioni
+consecutivi]{.pt-matita}, che violerebbe l'ipotesi di indipendenza su cui si
+basa la discesa stocastica del gradiente. Inoltre, poiché ogni transizione
+viene riusata in molti aggiornamenti, l'efficienza nell'uso dei dati aumenta
+enormemente.
 
 `````
 
@@ -263,21 +282,22 @@ dati, riutilizzando ogni transizione in molti aggiornamenti.
 
 `````{tab} Elementare
 
-C'è un secondo problema: la rete deve inseguire un bersaglio che lei stessa
-sposta a ogni passo, come cercare di colpire la propria ombra. La soluzione è
-tenere due copie della rete: una che impara di continuo e una "congelata"
-che fornisce il bersaglio e viene aggiornata solo ogni tanto. [Il bersaglio
-resta fermo abbastanza a lungo perché la rete che apprende riesca a
+Il secondo problema è che la rete insegue un bersaglio che lei stessa sposta a
+ogni passo, come chi cerca di colpire la propria ombra. Per questo si tengono
+due copie della rete: una impara di continuo, l'altra è "congelata", fornisce
+il bersaglio e viene aggiornata soltanto ogni tanto. Così [il bersaglio resta
+fermo abbastanza a lungo perché la rete che impara riesca a
 raggiungerlo]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Si mantiene una **rete-target** con parametri $\theta^{-}$, copia periodica
-dei parametri $\theta$ ogni $C$ passi. La rete con parametri $\theta$, detta
-**rete online**, sceglie le azioni e si aggiorna a ogni passo, minimizzando
-l'errore quadratico sull'equazione di Bellman:
+Si mantiene una **rete-target** (*target network*) con parametri $\theta^{-}$,
+che ogni $C$ passi vengono sostituiti da una copia dei parametri $\theta$. La
+rete con parametri $\theta$, detta **rete online**, sceglie le azioni e si
+aggiorna a ogni passo, minimizzando l'errore quadratico sull'equazione di
+Bellman:
 
 $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s,a,r,s',d)\sim U(\mathcal{D})}
@@ -286,35 +306,37 @@ $$
 $$
 
 Qui $r$ è la ricompensa immediata, $\gamma\in[0,1)$ il fattore di sconto,
-$d\in\{0,1\}$ vale $1$ quando $s'$ è terminale (e allora del futuro non resta
-niente), e il termine $y = r + \gamma\,(1-d)\max_{a'} Q(s', a'; \theta^{-})$ è
-il bersaglio, calcolato con i pesi congelati $\theta^{-}$. [Congelarli attenua
-il *feedback* instabile in cui il bersaglio si muove insieme alla
-stima]{.pt-matita}; con le parole del lavoro, divergenza e oscillazioni
+$d\in\{0,1\}$ vale $1$ quando $s'$ è terminale (e in tal caso non resta alcun
+valore futuro da aggiungere), e il termine
+$y = r + \gamma\,(1-d)\max_{a'} Q(s', a'; \theta^{-})$ è il bersaglio,
+calcolato con i pesi congelati $\theta^{-}$. [Congelare i pesi attenua la
+retroazione (*feedback*) instabile in cui il bersaglio si muove insieme alla
+stima]{.pt-matita}: secondo Mnih e colleghi, divergenza e oscillazioni
 diventano molto meno probabili.
 
-Due dettagli del lavoro su *Nature* {cite}`mnih2015human` cambiano questa
-perdita. Nel gradiente l'errore $\delta = y - Q(s,a;\theta)$ subisce il clipping in
-$[-1,1]$, il che equivale alla perdita di Huber, quadratica per $|\delta| \le
-1$ e lineare oltre; in questo modo un errore di cento contribuisce al
-gradiente quanto un errore di uno. E le ricompense subiscono il clipping a $-1$,
-$0$, $+1$, perché lo stesso passo valga su giochi con scale di punteggio
-diversissime, il che impedisce però di distinguere una ricompensa piccola da
-una grande.
+Due dettagli del lavoro su *Nature* modificano questa perdita
+{cite}`mnih2015human`. Il primo riguarda il gradiente, nel quale l'errore
+$\delta = y - Q(s,a;\theta)$ viene troncato all'intervallo $[-1,1]$
+(*clipping*). Il troncamento equivale a usare la perdita di Huber, quadratica
+per $|\delta| \le 1$ e lineare oltre, e fa sì che un errore di cento
+contribuisca al gradiente quanto un errore di uno. Il secondo riguarda le
+ricompense, troncate a $-1$, $0$, $+1$ perché lo stesso tasso di apprendimento
+vada bene su giochi con scale di punteggio diversissime; lo svantaggio è che
+non si distingue più una ricompensa piccola da una grande.
 
-Completano la procedura un $\varepsilon$ portato da $1$ a $0{,}1$ nel primo
-milione di fotogrammi e ogni azione ripetuta per quattro fotogrammi. Nel
-lavoro, quindi, un «fotogramma» è un passo dell'agente: i $50$ milioni
+Nel lavoro $\varepsilon$ scende da $1$ a $0{,}1$ nel primo milione di
+fotogrammi, e ogni azione viene ripetuta per quattro fotogrammi. Un
+«fotogramma» del lavoro è quindi un passo dell'agente: i $50$ milioni
 dell'addestramento sono $200$ milioni di fotogrammi dell'emulatore, circa $38$
-giorni di gioco a sessanta al secondo.
+giorni di gioco a sessanta fotogrammi al secondo.
 
 `````
 
-Sono due modi di rompere lo stesso legame, quello che tiene attaccate fra loro
-cose che si susseguono nel tempo. La memoria di replay lo spezza fra
-un'esperienza e la successiva, estraendo a caso invece che nell'ordine in cui
-le cose sono state vissute; la rete-target lo spezza fra la stima e il bersaglio
-che la guida, tenendo fermo il secondo mentre la prima si muove
+I due accorgimenti spezzano lo stesso tipo di legame, quello fra grandezze che
+si susseguono nel tempo. La memoria di replay lo spezza fra un'esperienza e la
+successiva, estraendo le esperienze a caso invece che nell'ordine in cui sono
+state vissute; la rete-target lo spezza fra la stima e il bersaglio che la
+guida, tenendo fermo il bersaglio mentre la stima si muove
 ({numref}`fig-dqn-stabilita`).
 
 ```{figure} ../figures/dqn-stabilita.svg
@@ -322,46 +344,49 @@ che la guida, tenendo fermo il secondo mentre la prima si muove
 :alt: "Animazione: a sinistra la memoria di replay, ventiquattro celle disposte in ordine di arrivo, di cui a ogni passo se ne accendono quattro pescate a caso, sparpagliate nella memoria invece che una di fila all'altra: sono il minibatch. A destra il valore Q di una stessa coppia stato-azione: la curva della rete che impara sale a ogni passo, mentre la scaletta della rete-target resta ferma per tre passi e poi scatta a raggiungerla."
 :width: 95%
 
-I due accorgimenti al lavoro sullo stesso addestramento. A sinistra la memoria
-di replay: le esperienze entrano in ordine, e la manciata su cui si studia (il
-*minibatch*) le pesca a caso. A destra lo stesso valore $Q$ calcolato dalla rete
-che impara, che si muove a ogni passo, e dalla rete-target, che resta ferma
-per un numero fisso di passi (nel disegno tre) e poi scatta a raggiungerla. La
-figura è in scala ridotta: in un addestramento vero le esperienze in memoria
-sono un milione e quelle pescate a ogni aggiornamento sono trentadue.
+I due accorgimenti all'opera nello stesso addestramento. A sinistra la memoria
+di replay: le esperienze vi entrano in ordine di arrivo, e il piccolo gruppo
+su cui la rete si aggiorna (il *minibatch*) viene estratto a caso. A destra lo
+stesso valore $Q$ calcolato dalla rete che impara, che si muove a ogni passo,
+e dalla rete-target, che resta ferma per un numero fisso di passi (nel disegno
+tre) e poi scatta a raggiungerla. La figura è in scala ridotta: in un
+addestramento vero le esperienze in memoria sono un milione, e quelle estratte
+a ogni aggiornamento sono trentadue.
 ```
 
-Vediamo ora, per ciascuno dei due accorgimenti, quale dei tre elementi della
-triade attenua; la risposta è meno simmetrica di quanto sembri. La rete-target
-attenua il bootstrapping, cioè il correggere una stima guardandone un'altra,
-perché quell'altra adesso sta ferma per un po’ e si fa raggiungere.
+Resta da vedere quale elemento della triade ciascuno dei due accorgimenti
+attenui, e la risposta è meno simmetrica di quanto sembri. La rete-target
+attenua il bootstrapping, cioè la correzione di una stima per mezzo di
+un'altra stima, perché ora quest'altra stima resta ferma per un po’ e si
+lascia raggiungere.
 
-La memoria di replay, invece, non ne attenua nessuno, e stabilizza per
-un'altra via: spezza il legame fra un'esperienza e la successiva, che non è
-uno dei tre elementi. Sull'off-policy, semmai, tira dall'altra parte, perché
-estrarre da un milione di esperienze memorizzate vuol dire allenarsi su
-partite giocate da versioni vecchie della policy, più lontane da quella di
-adesso. Anzi, la memoria di replay presuppone l'apprendimento off-policy:
-senza un bersaglio che valuti una policy diversa da quella che ha raccolto i
-dati, un'esperienza vecchia non si potrebbe riusare affatto.
+La memoria di replay, invece, non ne attenua nessuno, e stabilizza
+l'addestramento per un'altra via: spezza il legame fra un'esperienza e la
+successiva, che non è uno dei tre elementi. Sull'apprendimento off-policy
+agisce semmai nel verso opposto, perché estrarre da un milione di esperienze
+memorizzate vuol dire allenarsi su partite giocate da versioni vecchie della
+policy, più lontane da quella attuale. Anzi, lo presuppone: senza un
+bersaglio che valuti una policy diversa da quella che ha raccolto i dati,
+un'esperienza vecchia non si potrebbe riusare affatto.
 
-Il primo elemento, la rete al posto della tabella, resta intatto, ed è quello
-per cui si è fatto tutto il resto.
+Il primo elemento, la rete al posto della tabella, resta intatto: è proprio
+per poterlo usare che si è fatto tutto il resto.
 
-La rete, in PyTorch, si costruisce in poche righe. I fotogrammi arrivano
-ridotti a $84\times84$ pixel in scala di grigi e impilati a quattro a quattro,
-perché da una sola immagine ferma non si capisce dove stia andando la pallina.
+In PyTorch la rete si costruisce in poche righe. I fotogrammi arrivano ridotti
+a $84\times84$ pixel in scala di grigi e impilati quattro alla volta, perché
+da una sola immagine ferma non si capisce in che direzione si muova la
+pallina.
 
 I tre strati convoluzionali usano filtri $8\times8$ con stride $4$, $4\times4$
-con stride $2$ e $3\times3$ con stride $1$, senza bordo aggiunto. Un filtro
-$k\times k$ con stride $s$ porta un lato di $n$ pixel a $\lfloor
-(n-k)/s\rfloor + 1$, come nella {doc}`sezione sulle reti convoluzionali
-</DeepLearning/reti-convoluzionali>`, quindi il lato passa da $84$ a $20$, poi
-a $9$, poi a $7$. Restano così $7\times7$ posizioni per ciascuno dei $64$
-filtri dell'ultimo strato, ognuno un rivelatore di un tratto dell'immagine (un
-bordo verticale, la pallina, e così via). Da qui viene il `64 * 7 * 7` del
-primo strato denso, quello in cui ogni numero in entrata è collegato a ogni
-numero in uscita.
+con stride $2$ e $3\times3$ con stride $1$, senza padding. Come nella
+{doc}`sezione sulle reti convoluzionali </DeepLearning/reti-convoluzionali>`,
+un filtro $k\times k$ con stride $s$ riduce un lato di $n$ pixel a $\lfloor
+(n-k)/s\rfloor + 1$, e quindi il lato passa da $84$ a $20$, poi a $9$, poi a
+$7$. Restano così $7\times7$ posizioni per ciascuno dei $64$ filtri
+dell'ultimo strato, e ciascun filtro rileva un tratto dell'immagine (un bordo
+verticale, la pallina, e così via). Da qui viene il `64 * 7 * 7` del primo
+strato denso, quello in cui ogni numero in ingresso è collegato a
+ogni numero in uscita.
 
 ```python
 from torch import nn
@@ -389,9 +414,9 @@ print(f"pesi da imparare: {sum(p.numel() for p in rete_q.parameters())}")
 pesi da imparare: 1686180
 ```
 
-Il bersaglio si calcola con la rete-target, e quando la partita finisce lì (uno
-stato *terminale*, senza seguito e quindi senza ricompense future da
-aggiungere) si tiene la sola ricompensa:
+Il bersaglio si calcola con la rete-target. Quando la partita si chiude nello
+stato successivo (uno stato *terminale*), non ci sono ricompense future da
+aggiungere, e il bersaglio è la sola ricompensa:
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -410,83 +435,88 @@ bersaglio = r + gamma * q_next * (1 - fine)        # se finisce qui, resta solo 
 
 ## Atari: giocare partendo dai pixel
 
-[Il dettaglio storicamente rilevante è l'ingresso della rete: l'immagine, cioè
-i quattro fotogrammi impilati, e nient'altro]{.pt-matita}. Nessuna informazione
-sulle regole, e nessuna misura scelta e calcolata a mano da un programmatore
-(in gergo, nessuna *feature*, ad esempio la «distanza fra pallina e racchetta»
-o il «numero di mattoni rimasti»).
+[Dal punto di vista storico, l'aspetto più rilevante è ciò che la rete
+riceve in ingresso: l'immagine, cioè i quattro fotogrammi impilati, e
+nient'altro]{.pt-matita}.
+La rete non riceve alcuna informazione sulle regole del gioco, né alcuna
+grandezza scelta e calcolata a mano da un programmatore, quelle che in gergo
+si chiamano *feature* (ad esempio la «distanza fra pallina e racchetta» o il
+«numero di mattoni rimasti»).
 
-Inoltre, da un gioco all'altro non cambiava niente. Lo stesso algoritmo ha
-imparato i 49 titoli del confronto con il collaudatore umano raccontato
-nell’{doc}`apertura del capitolo <overview>`, con gli stessi *iperparametri*
-(i valori che si decidono prima e non si imparano), scelti una volta per tutte
-con qualche prova su cinque di quei giochi. Il lavoro lo presenta come il
-primo agente capace di eccellere in una gamma così ampia di compiti partendo
-da input sensoriali grezzi.
+Inoltre, da un gioco all'altro l'algoritmo non cambiava: lo stesso programma
+ha imparato i 49 titoli del confronto con il collaudatore umano, raccontato
+nell’{doc}`apertura del capitolo <overview>`. Gli *iperparametri* (i valori che
+si fissano prima dell'addestramento e non si imparano) erano gli stessi per
+tutti, scelti una sola volta con qualche prova su cinque di quei giochi. Il
+lavoro su *Nature* presenta DQN come il primo agente capace di eccellere in
+compiti così diversi partendo da dati sensoriali grezzi.
 
 ## Il massimo sovrastima i valori
 
-Nel bersaglio di DQN c'è un'operazione che sembra innocua e non lo è: prendere
-il valore più alto. Capire perché il massimo porta a sovrastimare i valori
-serve per due ragioni. Il fenomeno è controintuitivo (prendere il massimo è
-l'operazione che si vuole fare), e lo stesso difetto, con la stessa cura,
-torna identico nella {doc}`sezione sul controllo continuo
-<controllo-continuo>`.
+Nel bersaglio di DQN c'è un'operazione che sembra innocua e non lo è: il
+massimo sui valori delle azioni. Capire perché il massimo porti a sovrastimare
+i valori serve per due ragioni. La prima è che il fenomeno va contro
+l'intuizione, perché prendere il massimo è proprio l'operazione che si vuole
+fare; la seconda è che lo stesso difetto torna identico nella
+{doc}`sezione sul controllo continuo <controllo-continuo>`, con un rimedio
+simile.
 
 `````{tab} Elementare
 
-Otto mosse da cui scegliere, e per ciascuna un voto approssimativo: giusto *in
-media*, ma sporcato ogni volta da un errore in più o in meno. Tu prendi sempre
-il voto più alto. Il più alto degli otto, però, è di solito quello della mossa
-a cui l'errore ha dato la spinta verso l'alto più grande, non quello della
-mossa migliore. Fra otto misure sbagliate a caso, la più alta è quasi sempre
-una misura fortunata.
+Hai otto mosse fra cui scegliere, e per ciascuna un voto approssimativo:
+giusto *in media*, ma ogni volta alterato da un errore, in più o in meno. Tu
+scegli sempre il voto più alto. Il più alto degli otto, però, di solito non è
+quello della mossa migliore, ma quello della mossa a cui l'errore ha dato la
+spinta più grande verso l'alto.
 
-[Prendere il massimo di stime rumorose, insomma, non restituisce il massimo dei
-valori veri: restituisce qualcosa di sistematicamente più grande]{.pt-matita}.
+[Prendere il massimo di voti approssimativi, insomma, non dà il massimo dei
+valori veri: dà qualcosa di sistematicamente più grande]{.pt-matita}.
 
-Il conto si può anche fare. Supponiamo che le otto mosse valgano tutte $5$, e
-che ogni voto sbagli di una quantità qualsiasi fra $-1$ e $+1$, in su come in
-giù, senza preferenze. Fra otto errori pescati così, il più grande sta quasi
-sempre vicino al bordo alto, e un ragionamento col righello ne dà la misura.
+Di quanto sia più grande si può anche calcolare. Supponiamo che le otto mosse
+valgano tutte $5$, e che ogni voto sbagli di una quantità qualsiasi fra $-1$ e
+$+1$, con ogni valore dell'intervallo ugualmente probabile. Fra otto errori
+estratti in questo modo, il più grande sta quasi sempre vicino al bordo alto, e
+un ragionamento con il righello dice quanto vicino.
 
-Otto punti buttati a caso su un segmento lo tagliano, in media, in nove pezzi
-uguali, e il più alto lascia sopra di sé un pezzo solo, un nono del segmento.
-Qui il segmento va da $-1$ a $+1$ ed è lungo $2$, quindi il più alto degli
-otto errori sta in media a $2/9$ dal bordo, cioè a $1 - 2/9 = 7/9$, circa
-$+0{,}78$, invece che a $0$. È la formula $(8-1)/(8+1)$. Il voto più alto
-degli otto, in media, non vale dunque $5$: vale $5{,}78$.
+Otto punti gettati a caso su un segmento lo dividono, in media, in nove pezzi
+uguali, e il punto più alto lascia sopra di sé un solo pezzo, un nono del
+segmento. Qui il segmento va da $-1$ a $+1$ ed è lungo $2$, quindi il più alto
+degli otto errori sta in media a $2/9$ dal bordo, cioè a $1 - 2/9 = 7/9$,
+circa $+0{,}78$, invece che a $0$. La formula $(8-1)/(8+1)$ dà lo stesso
+valore. In media, quindi, il voto più alto degli otto non vale $5$, ma
+$5{,}78$.
 
-In generale, quanto si gonfia dipende da due cose: da quante sono le mosse fra
-cui si sceglie, e da quanto sono sballati i voti. Con due mosse sole, e gli
-stessi errori di prima, la gonfiatura scende a $1/3$; con otto mosse ma errori
-larghi il doppio, tutto raddoppia e sale a $1{,}56$. Il voto gonfiato diventa
-il bersaglio dell'aggiornamento successivo, quindi la gonfiatura non resta
-dov'era: si tramanda.
+In generale, di quanto il voto si gonfi dipende da due cose: dal numero di
+mosse fra cui si sceglie e dall'ampiezza degli errori. Con due mosse sole e gli
+stessi errori di prima, la gonfiatura scende a $1/3$; con otto mosse ed errori
+ampi il doppio, raddoppia e sale a $1{,}56$. Il voto gonfiato
+diventa poi il bersaglio dell'aggiornamento successivo, e così la gonfiatura
+non resta dov'era, ma si propaga da un voto all'altro.
 
-Il rimedio si chiama **Double DQN**, e divide in due un lavoro che prima faceva
-una rete sola. Prima: la stessa rete decide qual è la mossa migliore *e* dice
-quanto vale. Dopo: la rete che sta imparando dice quale mossa, e la rete-target
-dice quanto vale quella mossa. Che i due ruoli stiano su reti
-diverse è tutta la sostanza: l'errore che ha fatto *sembrare* buona quella
-mossa non è lo stesso errore che poi ne *misura* il valore, così la fortuna non
-viene contata due volte. I ruoli non sono intercambiabili, perché la rete-target
-deve dire *quanto vale*, altrimenti si perde il bersaglio fermo che
-serviva a non far esplodere l'addestramento.
+Il rimedio si chiama **Double DQN**, e divide fra due reti un lavoro che prima
+faceva una rete sola. In DQN la stessa rete decide qual è la mossa migliore
+*e* dice quanto vale; in Double DQN la rete che sta imparando dice quale mossa
+scegliere, e la rete-target dice quanto vale quella mossa. L'essenziale è che
+i due ruoli stiano su reti diverse: l'errore che ha fatto *sembrare* buona
+quella mossa non è lo stesso errore che poi ne *misura* il valore, e così la
+fortuna non viene contata due volte. I ruoli, però, non sono intercambiabili:
+a dire *quanto vale* deve essere la rete-target, altrimenti si perde il
+bersaglio fermo che serviva a impedire ai voti di crescere senza fermarsi.
 
-Attenua, però, non guarisce. Le due reti non sono estranee fra loro: una è la
-copia dell'altra di qualche passo prima, e quella parentela lascia passare buona
-parte della gonfiatura. Quando le mosse non valgono tutte uguali, il
-correttivo tende a esagerare dalla parte opposta, e i voti escono un filo
-bassi invece che alti.
+Double DQN attenua il difetto, ma non lo elimina. Le due reti non sono
+indipendenti: una è la copia dell'altra com'era qualche passo prima, e questa
+parentela lascia passare una parte della gonfiatura. E quando le mosse non
+valgono tutte allo stesso modo, la correzione tende a esagerare nel verso
+opposto, e i voti diventano leggermente più bassi del vero, invece che più
+alti.
 
 `````
 
 `````{tab} Superiore
 
-Le singole stime non sono distorte: a produrre la sovrastima del bersaglio è
-l'incontro fra il rumore e la convessità del massimo, che la disuguaglianza di
-Jensen descrive. Per stime $\hat Q$ non distorte,
+La sovrastima non richiede che le singole stime siano distorte: a produrla è
+l'incontro fra il rumore e la convessità del massimo, descritto dalla
+disuguaglianza di Jensen. Per stime $\hat Q$ non distorte vale infatti
 
 $$
 \mathbb{E}\big[\max_a \hat Q(s,a)\big] \;\ge\; \max_a \mathbb{E}\big[\hat Q(s,a)\big]
@@ -495,16 +525,16 @@ $$
 
 e il divario cresce con il numero di azioni e con la varianza dell'errore. In
 particolare, la disuguaglianza è stretta ogni volta che il rumore può cambiare
-quale azione risulti la migliore, e con stime esatte si ridurrebbe a
+l'azione che risulta migliore, mentre con stime esatte si ridurrebbe a
 un'uguaglianza. [Basta quindi un errore di stima a media nulla perché il
 bersaglio sia sistematicamente sovrastimato]{.pt-matita}, e il bootstrapping
-propaga la sovrastima all'indietro.
+propaga poi la sovrastima all'indietro, da uno stato a quelli che lo
+precedono.
 
-Consideriamo il caso più semplice, che si calcola per intero. Se gli $m$
-valori veri sono uguali
-e gli errori $\epsilon_a$ sono indipendenti e uniformi in $[-1,1]$, il loro
-massimo ha funzione di ripartizione $F(x) = \big((x+1)/2\big)^m$ su $[-1,1]$, e
-quindi
+Consideriamo il caso più semplice, che si può calcolare per intero. Siano
+uguali gli $m$ valori veri, e siano gli errori $\epsilon_a$ indipendenti e
+distribuiti uniformemente in $[-1,1]$. Il loro massimo ha allora funzione di
+ripartizione $F(x) = \big((x+1)/2\big)^m$ su $[-1,1]$, e quindi
 
 $$
 \mathbb{E}\Big[\max_a \epsilon_a\Big] = 1 - \int_{-1}^{1}
@@ -512,24 +542,24 @@ $$
 $$
 
 che vale $1/3$ con due azioni e $7/9 \approx 0{,}78$ con otto, e raddoppia se
-gli errori sono larghi il doppio. È il Teorema 2 di van Hasselt e colleghi,
-dimostrato nell'appendice della versione estesa del lavoro
-{cite}`vanhasselt2016deep`: la sovrastima cresce con il numero di azioni anche
-a errori fissati.
+gli errori hanno ampiezza doppia. È il Teorema 2 di van Hasselt e colleghi,
+dimostrato nell'appendice della versione estesa del loro lavoro
+{cite}`vanhasselt2016deep`, e mostra che la sovrastima cresce con il numero di
+azioni anche quando l'ampiezza degli errori è fissata.
 
-Il **Double DQN** {cite}`vanhasselt2016deep` disaccoppia i due ruoli. Il
-bersaglio di DQN usa $\theta^{-}$ sia per scegliere sia per valutare; quello di
-Double DQN fa scegliere alla rete online $\theta$ e valutare alla rete
-target $\theta^{-}$:
+Il **Double DQN** disaccoppia la scelta dell'azione dalla sua valutazione
+{cite}`vanhasselt2016deep`. Il bersaglio di DQN usa $\theta^{-}$ per
+entrambe; quello di Double DQN affida la scelta alla rete online $\theta$ e
+la valutazione alla rete-target $\theta^{-}$:
 
 $$
 y^{\text{Double}} = r + \gamma\, Q\Big(s',\;
 \arg\max_{a'} Q(s', a'; \theta);\ \theta^{-}\Big).
 $$
 
-Rispetto a $y = r + \gamma \max_{a'} Q(s',a';\theta^{-})$, la differenza sta
-tutta in quali parametri compaiono dentro l’$\arg\max$, e nel codice del
-bersaglio di DQN cambia soltanto il calcolo di `q_next`:
+Rispetto al bersaglio $y = r + \gamma \max_{a'} Q(s',a';\theta^{-})$ di DQN,
+la differenza sta tutta nei parametri che compaiono dentro l’$\arg\max$, e nel
+codice del bersaglio cambia quindi soltanto il calcolo di `q_next`:
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -541,25 +571,27 @@ with torch.no_grad():
 bersaglio = r + gamma * q_next * (1 - fine)
 ```
 
-L'ordine dei due ruoli non è però scambiabile a piacere: far scegliere
-a $\theta^{-}$ e valutare a $\theta$ conserverebbe il disaccoppiamento, e quindi
-una parte della correzione, ma rimetterebbe i pesi in aggiornamento dentro il
-bersaglio, buttando via il congelamento che era servito a stabilizzarlo.
+Le due reti, però, non si possono scambiare a piacere. Affidare la scelta a
+$\theta^{-}$ e la valutazione a $\theta$ conserverebbe il disaccoppiamento, e
+quindi una parte della correzione, ma rimetterebbe nel bersaglio i pesi che si
+stanno aggiornando, rinunciando al congelamento che era servito a
+stabilizzarlo.
 
 Gli autori sono prudenti sul risultato: l'algoritmo «riduce le sovrastime
-osservate», non le elimina. Il disaccoppiamento annullerebbe il bias solo con
-due stimatori indipendenti, e qui il secondo non lo è: la rete-target è una
-copia ritardata del primo, scelta perché è il candidato che c'era già, e il
-lavoro stesso avverte che il disaccoppiamento non è completo.
+osservate», ma non le elimina. Il disaccoppiamento annullerebbe il bias
+soltanto con due stimatori indipendenti, e qui il secondo non lo è. La
+rete-target è infatti una copia ritardata del primo, scelta perché era il
+candidato già disponibile, e il lavoro stesso avverte che il disaccoppiamento
+non è completo.
 
-Inoltre il correttivo non è neutro: quando i valori veri delle azioni non sono
-tutti uguali, lo stimatore doppio tende a sostituire la sovrastima con una
+Il correttivo, inoltre, non è neutro: quando i valori veri delle azioni non
+sono tutti uguali, lo stimatore doppio tende a sostituire la sovrastima con una
 lieve sottostima.
 
 `````
 
-Il calcolo delle otto mosse si rifà estraendo gli errori a caso, un milione di
-volte per ciascun caso, e facendo la media del massimo:
+Il calcolo delle otto mosse si può ripetere estraendo gli errori a caso, un
+milione di volte per ciascun caso, e prendendo la media del massimo:
 
 ```python
 import numpy as np
@@ -582,50 +614,52 @@ for mosse, ampiezza in ((8, 1), (2, 1), (8, 2)):
 
 ## Replay con priorità e dueling network
 
-A partire da DQN la ricerca ha sviluppato un'intera famiglia di migliorie.
-Due sono entrate nella pratica quasi quanto il Double DQN, e portano un'idea
-ciascuna: una cambia quali esperienze si estraggono più spesso dalla memoria
-di replay, l'altra come si scompone il valore di un'azione.
+A partire da DQN la ricerca ha sviluppato un'intera famiglia di migliorie. Due
+di queste sono entrate nell'uso quasi quanto il Double DQN, e ciascuna porta
+un'idea: la prima cambia quali esperienze si estraggono più spesso dalla
+memoria di replay, la seconda il modo in cui si scompone il valore di
+un'azione.
 
 `````{tab} Elementare
 
-Il quaderno degli appunti di prima si ripassa pescando a caso, e a caso vuol
-dire che un'esperienza banale vale quanto una sorprendente. Uno studente vero
-non fa così: ripassa più spesso le pagine dove l'ultimo compito è andato
-peggio. È il **replay con priorità**: ogni esperienza porta un segnalibro
-grande quanto l'errore che la rete ci ha fatto sopra l'ultima volta, e la pesca
-premia i segnalibri grandi. Una manopola regola quanto premiarli: portata a
-zero, si torna alla pesca a caso di prima. Le esperienze appena vissute entrano
-col segnalibro al massimo, così nessuna finisce nel dimenticatoio prima di un
-primo ripasso.
+Il quaderno degli appunti si ripassa pescando a caso, e pescare a caso vuol
+dire che un'esperienza banale conta quanto una sorprendente. Uno studente vero
+non fa così: ripassa più spesso le pagine su cui l'ultimo compito è andato
+peggio. È il **replay con priorità**: ogni esperienza porta un segnalibro, tanto
+più grande quanto più la rete ha sbagliato, l'ultima volta, nel valutarla, e
+la pesca favorisce i segnalibri grandi. Quanto favorirli si può regolare, e se
+la preferenza si azzera si torna alla pesca a caso. Le esperienze appena
+vissute entrano con il segnalibro più grande, così nessuna viene dimenticata
+senza essere mai stata ripassata.
 
-Chi ripassa quasi soltanto le pagine dove sbaglia, però, si fa un'idea storta
-del libro intero, e il rimedio è contare i ripassi pescati apposta un po’ meno
-di quelli che sarebbero usciti a caso.
+Chi ripassa quasi soltanto le pagine su cui sbaglia, però, si fa un'idea
+distorta del libro intero, e il rimedio è contare un po’ meno i ripassi pescati
+di proposito, rispetto a quelli che sarebbero usciti pescando a caso.
 
-L'altra idea spezza il voto in due domande: quanto è buona la situazione, e
-quanto aggiunge ciascuna mossa. Su un rettilineo vuoto, ad esempio, guidare
-bene non dipende dalla piccola correzione che dai al volante: conta che il
-rettilineo è tranquillo, e lo sarà per chiunque. La rete **a due rami** impara
-le due cose separatamente e le rimette insieme alla fine, sommandole.
+La seconda idea divide il voto in due domande: quanto è buona la situazione, e
+quanto aggiunge ciascuna mossa. Su un rettilineo vuoto, ad esempio, la
+situazione è buona qualunque piccola correzione tu dia al volante: conta che il
+rettilineo è tranquillo, e lo sarebbe per chiunque. La rete **a due rami**
+impara separatamente le due risposte e alla fine le somma.
 
-Sommare, però, lascia una libertà di troppo: "la strada vale 10 e la sterzata
-non aggiunge niente" e "la strada vale 7 e la sterzata aggiunge 3" fanno lo
-stesso voto, e niente dice quale delle due divisioni sia quella buona. Serve
-quindi un patto, e glielo si impone: i contributi delle mosse devono
-compensarsi fra loro, tanto in su quanto in giù, e quello che avanza è il
+La somma, però, lascia una libertà di troppo: "la strada vale 10 e la sterzata
+non aggiunge niente" e "la strada vale 7 e la sterzata aggiunge 3" danno lo
+stesso voto, e niente dice quale delle due divisioni sia quella giusta. Alla
+rete si impone quindi una regola: i contributi delle mosse devono compensarsi
+fra loro, tanto verso l'alto quanto verso il basso, e ciò che resta è il
 giudizio sulla situazione.
 
 Con i due rami separati, [quel giudizio si affina a ogni passaggio, anche
-quando sulle singole mosse non c'è niente da imparare]{.pt-matita}. Così è già
-pronto quando arriva la curva in cui le mosse tornano a contare.
+quando sulle singole mosse non c'è niente da imparare]{.pt-matita}, e così è
+già pronto quando arriva la curva in cui le mosse tornano a contare.
 
 `````
 
 `````{tab} Superiore
 
-Il **prioritized experience replay** {cite}`schaul2016prioritized` sostituisce
-il campionamento uniforme dal buffer con
+Il **replay con priorità** (*prioritized experience replay*)
+{cite}`schaul2016prioritized` sostituisce il campionamento uniforme dal buffer
+con la distribuzione
 
 $$
 P(i) = \frac{p_i^{\alpha}}{\sum_k p_k^{\alpha}},
@@ -633,104 +667,108 @@ P(i) = \frac{p_i^{\alpha}}{\sum_k p_k^{\alpha}},
 $$
 
 dove $\delta_i$ è l'ultimo errore TD misurato sulla transizione $i$, $\epsilon$
-è una costante piccola che impedisce a un errore sceso a zero di escludere per
-sempre quella transizione, e $\alpha \ge 0$ dosa l'effetto della priorità
-($\alpha = 0$ riporta all'uniforme); le transizioni nuove entrano con priorità
-massima.
+è una piccola costante che impedisce a un errore sceso a zero di escludere per
+sempre quella transizione, e $\alpha \ge 0$ regola l'intensità della priorità
+($\alpha = 0$ riporta al campionamento uniforme). Le transizioni nuove entrano
+nel buffer con priorità massima.
 
 Il campionamento non uniforme distorce però la distribuzione degli
-aggiornamenti, e la correzione è un peso di *importance sampling* $w_i =
-\big(N\, P(i)\big)^{-\beta}$, dove $N$ è il numero di transizioni in memoria;
-il peso si normalizza sul massimo del minibatch, e $\beta$ viene portato verso
-$1$ nel corso dell'addestramento, quando la correzione conta di più.
+aggiornamenti, e la si corregge con un peso di *importance sampling* $w_i =
+\big(N\, P(i)\big)^{-\beta}$, dove $N$ è il numero di transizioni in memoria.
+Il peso si normalizza rispetto al massimo del minibatch, e $\beta$ viene
+portato verso $1$ nel corso dell'addestramento, man mano che la correzione
+diventa più importante.
 
-La **dueling network** {cite}`wang2016dueling` spezza la testa della rete in
-due rami, il valore dello stato $V(s)$ e il vantaggio delle azioni $A(s,a)$,
-e li ricompone in
+La **dueling network** {cite}`wang2016dueling` divide la testa della rete in
+due rami, che stimano il valore dello stato $V(s)$ e il vantaggio delle azioni
+$A(s,a)$, e li ricompone in
 
 $$
 Q(s,a) \;=\; V(s) + \Big(A(s,a) - \tfrac{1}{|\mathcal{A}|}
 \sum_{a'} A(s,a')\Big),
 $$
 
-dove $|\mathcal{A}|$ è il numero di azioni e la sottrazione della media rende
-identificabile la scomposizione, perché senza di essa una costante potrebbe
-passare da $V$ ad $A$ lasciando $Q$ identica.
+dove $|\mathcal{A}|$ è il numero di azioni. La sottrazione della media rende
+identificabile la scomposizione: senza di essa una costante potrebbe passare
+da $V$ ad $A$ lasciando $Q$ invariata.
 
-Il guadagno è che [ogni aggiornamento allena $V$, qualunque azione contenga il
-minibatch]{.pt-matita}. In particolare, negli stati in cui le azioni più o meno si
-equivalgono, e in molti giochi sono tanti, la rete impara comunque qualcosa
-che servirà altrove.
+Il guadagno di questa scomposizione è che [ogni aggiornamento allena $V$,
+qualunque azione contenga il minibatch]{.pt-matita}. In particolare, negli
+stati in cui le azioni sono più o meno equivalenti, che in molti giochi sono
+numerosi, la rete impara comunque qualcosa che le servirà altrove.
 
-Con il Double DQN e altre tre migliorie (i ritorni a più passi, la stima di
-un'intera distribuzione di ritorni al posto della media, l'esplorazione
-tramite rumore nei pesi), questi due pezzi confluiscono in **Rainbow**
-{cite}`hessel2018rainbow`; l'ablazione di quel lavoro indica il replay con
-priorità e i ritorni a più passi come i componenti la cui rimozione penalizza di
-più l'insieme.
+Insieme al Double DQN e ad altre tre migliorie (i ritorni a più passi, la
+stima di un'intera distribuzione dei ritorni al posto della sola media,
+l'esplorazione tramite rumore nei pesi), queste due tecniche confluiscono in
+**Rainbow** {cite}`hessel2018rainbow`. Lo studio di ablazione di quel lavoro,
+che rimuove una miglioria alla volta, indica il replay con priorità e i
+ritorni a più passi come quelli la cui rimozione peggiora di più l'insieme.
 
 `````
 
 ## I limiti
 
-Oltre alla sovrastima del massimo, che il Double DQN attenua senza eliminarla,
-restano tre limiti principali, che hanno guidato la ricerca successiva.
+Oltre alla sovrastima dovuta al massimo, che il Double DQN attenua senza
+eliminarla, DQN ha tre limiti principali, che hanno orientato la ricerca
+successiva.
 
-- Fame di dati. La versione di *Nature* usa $50$ milioni di passi dell'agente
-  per gioco, circa $38$ giorni di gioco ininterrotto; il collaudatore umano con
-  cui è confrontata si era allenato circa due ore per gioco.
-- Le azioni devono essere poche e distinte (in gergo *discrete*, cioè
-  contabili una per una, come le voci di un menu). Prendere il massimo vuol
-  dire scorrerle tutte, e questo funziona con le poche scelte di un joystick,
-  ma non quando lo spazio delle azioni diventa continuo. Lì servono i metodi a
-  {doc}`gradiente di policy <policy-gradient>`, estesi poi al {doc}`controllo
-  continuo <controllo-continuo>`.
-- Ricompense rade. In certi giochi il punteggio arriva solo dopo lunghe
-  sequenze di mosse esatte, e lì DQN sostanzialmente fallisce, perché senza
-  segnale non c'è nulla da inseguire. Il caso più celebre, *Montezuma's
-  Revenge*, apre la
+- Il consumo di dati. La versione di *Nature* usa $50$ milioni di passi
+  dell'agente per ogni gioco, cioè circa $38$ giorni di gioco ininterrotto,
+  mentre il collaudatore umano con cui è confrontata si era allenato circa due
+  ore per gioco.
+- Le azioni devono essere poche e distinte, cioè *discrete*: si possono
+  contare una per una, come le voci di un menu. Prendere il massimo vuol dire
+  esaminarle tutte, e questo è possibile con le poche scelte di un joystick, ma
+  non quando lo spazio delle azioni diventa continuo. In quel caso servono i
+  metodi a {doc}`gradiente di policy <policy-gradient>`, estesi poi al
+  {doc}`controllo continuo <controllo-continuo>`.
+- Le ricompense rade. In certi giochi il punteggio arriva solo dopo lunghe
+  sequenze di mosse esatte, e lì DQN sostanzialmente fallisce, perché senza un
+  segnale di ricompensa non ha nulla verso cui orientarsi. Il caso più
+  celebre, *Montezuma's Revenge*, apre la
   {doc}`sezione sull'esplorazione <esplorazione-e-ricompensa>`.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- DQN butta via lo schedario che aveva un cartellino per ogni schermata e
-  ci mette una rete neurale: guarda i pixel e dice a colpo d'occhio quanto
+- DQN sostituisce lo schedario, che aveva un cartellino per ogni schermata,
+  con una rete neurale: la rete guarda i pixel e dice in un colpo solo quanto
   vale ciascuna mossa, anche su schermate mai viste prima.
-- Per anni un'idea così è stata instabile, e per una ragione precisa, la triade
-  fatale: una rete al posto della tabella, stime aggiornate a partire da altre
-  stime, e una strategia imparata mentre se ne gioca un'altra. Con due
-  qualunque dei tre l'instabilità si può evitare; con tutti e tre i valori
-  possono crescere senza fermarsi. Non succede per
-  forza (DQN li tiene tutti e tre), ma il pericolo c'è: il controesempio di
-  Baird lo mostra su sette stati in cui non si guadagna mai nulla; il sistema
+- Per anni un'idea così si è rivelata instabile, e per una ragione precisa, la
+  triade fatale: una rete al posto della tabella, stime corrette a partire da
+  altre stime, e una strategia imparata mentre se ne gioca un'altra. Con due
+  qualunque dei tre elementi l'instabilità si può evitare; con tutti e tre, i
+  valori possono crescere senza fermarsi. Non succede per forza (DQN li
+  conserva tutti e tre), ma il pericolo c'è: il controesempio di Baird lo
+  mostra su sette schermate in cui non si guadagna mai nulla, dove il sistema
   saprebbe rappresentare alla perfezione la risposta giusta ("tutto vale
-  zero"), e i numeri crescono lo stesso.
-- Due accorgimenti lo rendono stabile: il quaderno degli appunti, che si
-  chiama memoria di replay (ogni esperienza viene annotata e ripescata a
-  caso, così l'agente mescola situazioni lontane invece di rileggere cento volte
-  la stessa pagina) e la
-  rete-target, che tiene fermo il bersaglio abbastanza a
-  lungo perché lo si possa raggiungere. Nessuno dei tre ingredienti sparisce:
-  la rete-target addolcisce il bootstrapping (correggere una stima
-  guardandone un'altra), mentre il quaderno toglie un difetto che nella triade
-  non c'era, il rileggere la stessa pagina; sull'off-policy,
-  semmai, tira dall'altra parte, perché i ricordi vengono da partite giocate
-  in un altro modo e più vecchie.
-- Prendere sempre il voto più alto gonfia i voti: fra tante stime sporcate
-  da un errore, la più alta è quasi sempre una stima fortunata, non la mossa
-  migliore. Il Double DQN attenua il difetto facendo dire *quale mossa*
+  zero"), eppure i numeri crescono lo stesso.
+- Due accorgimenti rendono stabile DQN. Il primo è il quaderno degli appunti,
+  che si chiama memoria di replay: ogni esperienza viene annotata e poi
+  ripescata a caso, così l'agente mescola situazioni lontane invece di
+  rileggere cento volte la stessa pagina. Il secondo è la rete-target, che
+  tiene fermo il bersaglio abbastanza a lungo perché lo si possa raggiungere.
+  Nessuno dei tre elementi della triade sparisce: la rete-target attenua il
+  bootstrapping (correggere una stima guardandone un'altra), mentre il
+  quaderno toglie un difetto che nella triade non c'era, il rileggere la
+  stessa pagina. Sull'off-policy, semmai, il quaderno agisce nel verso
+  opposto, perché i ricordi vengono da partite più vecchie, giocate in un
+  altro modo.
+- Scegliere sempre il voto più alto gonfia i voti: fra tante stime alterate da
+  un errore, la più alta è quasi sempre una stima fortunata, non quella della
+  mossa migliore. Il Double DQN attenua il difetto facendo dire *quale mossa*
   alla rete che impara e *quanto vale* alla rete-target; non lo elimina,
-  perché le due reti sono parenti strette.
-- Due migliorie con un'idea ciascuna: si ripassa più spesso ciò che ha
-  sorpreso (contando un po’ meno i ripassi pescati apposta, per non farsi
-  un'idea storta), e si giudica la situazione separatamente dalle mosse,
-  così si impara anche dove le mosse non contano.
-- Il risultato storico del 2015: un solo programma, con le stesse manopole di
-  regolazione, arriva al livello di un collaudatore umano professionista su
-  molti giochi Atari partendo dai soli pixel. Restano i limiti: servono
-  quantità enormi di partite, le mosse devono essere poche e distinte, e dove
-  il punteggio arriva di rado l'agente resta senza nulla da inseguire.
+  perché una rete è la copia dell'altra di qualche passo prima.
+- Due migliorie portano un'idea ciascuna: si ripassa più spesso ciò che ha
+  sorpreso (contando un po’ meno i ripassi pescati di proposito, per non farsi
+  un'idea distorta), e si giudica la situazione separatamente dalle mosse,
+  così da imparare anche dove le mosse non contano.
+- Il risultato storico del 2015: un solo programma, con le stesse impostazioni
+  per tutti i giochi, raggiunge il livello di un collaudatore umano
+  professionista su molti giochi Atari partendo dai soli pixel. Restano i
+  limiti: servono quantità enormi di partite, le mosse devono essere poche e
+  distinte, e dove il punteggio arriva di rado l'agente non ha nulla verso cui
+  orientarsi.
 ```
 `````
 
@@ -738,33 +776,35 @@ restano tre limiti principali, che hanno guidato la ricerca successiva.
 ```{admonition} Da ricordare
 :class: important
 - DQN sostituisce la tabella $Q$ con una rete neurale $Q(s,a;\theta)$ che
-  mappa i pixel dello stato ai valori delle azioni.
-- Era instabile per una ragione precisa, la triade fatale: approssimazione,
-  bootstrapping e off-policy insieme possono far esplodere i valori. Con due
-  soli dei tre l'instabilità si può evitare; con tutti e tre il pericolo c'è,
-  e il controesempio di Baird lo mostra su sette stati con ricompense tutte
-  nulle, dove la soluzione esatta è rappresentabile e i pesi divergono lo
-  stesso. Non è una condanna: Gradient-TD ed Emphatic-TD li combinano con
-  garanzie nel caso lineare.
-- Due accorgimenti lo rendono stabile: l’experience replay (memoria di
-  transizioni campionate a caso) e la rete-target (bersaglio congelato).
-  Nessuno dei tre ingredienti sparisce, e uno solo viene attenuato: la
-  rete-target smorza il bootstrapping; il replay decorrela i campioni, e presuppone
-  l'off-policy invece di attenuarlo.
-- Il $\max$ nel bersaglio sovrastima perché il rumore incontra una funzione
-  convessa, non perché le stime siano distorte (Jensen; stretta solo se il
-  rumore può cambiare quale azione risulta la migliore, non su tutte le stime
-  aleatorie):
-  $\mathbb{E}[\max_a \hat Q] \ge \max_a \mathbb{E}[\hat Q]$. Il Double DQN
-  fa scegliere l'azione a $\theta$ e valutarla a $\theta^{-}$: *riduce* il bias,
-  non lo annulla, perché i due stimatori non sono indipendenti.
-- Il prioritized replay campiona con
+  associa ai pixel dello stato i valori delle azioni.
+- Il Q-learning con una rete era instabile per una ragione precisa, la triade
+  fatale: approssimazione di funzione, bootstrapping e apprendimento
+  off-policy, insieme, possono far divergere i valori. Con due soli dei tre
+  elementi l'instabilità si può evitare; con tutti e tre il pericolo c'è, e il
+  controesempio di Baird lo mostra su sette stati con ricompense tutte nulle,
+  dove la soluzione esatta è rappresentabile e i pesi divergono ugualmente. La
+  divergenza però non è inevitabile: Gradient-TD ed Emphatic-TD combinano i
+  tre elementi con garanzie di convergenza nel caso lineare.
+- Due accorgimenti rendono stabile DQN: la memoria di replay (*experience
+  replay*, un buffer di transizioni campionate a caso) e la rete-target (un
+  bersaglio congelato). Nessuno dei tre elementi della triade sparisce,
+  e uno solo viene attenuato: la rete-target attenua il bootstrapping; la
+  memoria di replay decorrela i campioni, e presuppone l'apprendimento
+  off-policy invece di attenuarlo.
+- Il $\max$ nel bersaglio produce una sovrastima perché il rumore incontra una
+  funzione convessa, non perché le stime siano distorte: per la disuguaglianza
+  di Jensen $\mathbb{E}[\max_a \hat Q] \ge \max_a \mathbb{E}[\hat Q]$, stretta
+  solo se il rumore può cambiare l'azione che risulta migliore, e non per
+  qualunque stima aleatoria. Il Double DQN fa scegliere l'azione a $\theta$ e
+  la fa valutare a $\theta^{-}$: *riduce* il bias ma non lo annulla, perché i
+  due stimatori non sono indipendenti.
+- Il replay con priorità campiona con
   $P(i)\propto(|\delta_i|+\epsilon)^{\alpha}$ e corregge il bias con pesi di
   importance sampling; la dueling network ricompone $Q = V + (A - \bar A)$ e
-  allena $V$ a ogni aggiornamento. Insieme a Double DQN e ad altre tre
-  migliorie, queste due soluzioni confluiscono in Rainbow.
-- Il risultato storico (Mnih et al., 2015): livello umano su molti giochi
-  Atari partendo dai soli pixel. Restano limiti di efficienza, azioni discrete
-  e ricompense rade.
+  allena $V$ a ogni aggiornamento. Insieme al Double DQN e ad altre tre
+  migliorie, queste due tecniche confluiscono in Rainbow.
+- Il risultato storico (Mnih et al., 2015): il livello umano su molti giochi
+  Atari, partendo dai soli pixel. Restano i limiti dell'efficienza nell'uso dei
+  dati, delle azioni discrete e delle ricompense rade.
 ```
 `````

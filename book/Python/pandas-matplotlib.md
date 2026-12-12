@@ -6,48 +6,49 @@ descrizione: "Come si preparano e si guardano i dati prima di addestrare un
 ---
 # Pandas e Matplotlib: dati e visualizzazione
 
-Prima di addestrare un modello c'è il lavoro sui dati, che nella pratica
-occupa gran parte del tempo di chi fa machine learning. Si tratta di prendere
-dati grezzi (l'esportazione degli ordini dal gestionale di un'azienda, uno
-storico di vendite, il registro di alcuni sensori) e di portarli in una forma
-pulita, ordinata, esplorabile. In Python gli strumenti quasi obbligati sono
-due: **Pandas** per manipolare le tabelle e **Matplotlib** per disegnarle.
-NumPy dà l'array; Pandas ci mette sopra le etichette e le colonne, come un
-foglio di calcolo programmabile; Matplotlib mostra i dati in un grafico.
+Prima di addestrare un modello bisogna lavorare sui dati, e nella pratica
+questa fase richiede gran parte del tempo di chi fa machine learning. I dati
+arrivano grezzi (l'esportazione degli ordini dal gestionale di un'azienda, uno
+storico delle vendite, le registrazioni di alcuni sensori) e vanno portati in
+una forma pulita e ordinata, che si possa esplorare. In Python gli strumenti
+che si usano quasi sempre sono due: **Pandas**, per manipolare le tabelle, e
+**Matplotlib**, per tradurle in grafici. Pandas si appoggia a NumPy: aggiunge
+all'array le etichette e le colonne, e ne fa una sorta di foglio di calcolo
+programmabile.
 
 ## Series e DataFrame: la tabella come oggetto
 
-Pandas ruota attorno a due strutture. Una **Series** è una colonna, cioè una
-sequenza di valori con un'etichetta ciascuno (l’**indice**). Un
-**DataFrame** è una tabella intera, formata da tante Series affiancate che
-condividono lo stesso indice di riga.
+Pandas si fonda su due strutture di dati. Una **Series** è una colonna, cioè
+una sequenza di valori, ciascuno con la propria etichetta; l'insieme delle
+etichette si chiama **indice**. Un **DataFrame** è una tabella intera, formata
+da più Series affiancate che condividono lo stesso indice di riga.
 
-Si noti che la parola *indice* cambia significato rispetto a NumPy. Là era il
-numero della posizione (`x[0]`, il primo); qui è un'etichetta attaccata alla
-riga, che può benissimo essere una data o un nome e che resta la stessa anche
-se le righe si riordinano.
+Si noti che la parola *indice* ha qui un significato diverso da quello che
+aveva in NumPy. In NumPy l'indice era il numero della posizione (`x[0]` è il
+primo elemento); in Pandas è un'etichetta associata alla riga, che può essere
+anche una data o un nome e che resta la stessa quando le righe si riordinano.
 
 ```{figure} ../figures/pandas-series-dataframe.svg
 :name: fig-series-dataframe
 :alt: "A sinistra un DataFrame con sei righe e quattro colonne: nome, eta, citta, spesa, per Ada, Bruno, Carla, Dario, Elena e Furio. Sul fianco sinistro, in terracotta, la fascia delle etichette di riga, 0, 1, 2, 3, 4, 5, che pandas ha messo da sé perché il file non ne portava. Due caselle sono NaN: l'età di Bruno e la spesa di Dario. Le età si leggono 34.0, 41.0, 36.0, 52.0, 23.0, in virgola mobile. La colonna della spesa è tinta di ocra. Una freccia etichettata «si estrae la colonna» e df tra quadre spesa la porta a destra, dove la stessa colonna compare da sola come Series: sei valori, 120.5, 89.0, 240.0, NaN, 310.0, 74.9, e accanto a ciascuno la stessa etichetta di riga che aveva nella tabella, da 0 a 5."
 :width: 94%
 
-Una colonna staccata da un DataFrame è una Series, e si porta dietro
-l'indice. È quell'indice condiviso a permettere di riallineare i dati senza
-badare all'ordine delle righe.
+Una colonna estratta da un DataFrame è una Series, e conserva l'indice della
+tabella. È l'indice condiviso a permettere di riallineare i dati senza
+preoccuparsi dell'ordine delle righe.
 ```
 
-La parte da fissare in {numref}`fig-series-dataframe` è la fascia di
-etichette sul fianco sinistro, che non è una colonna. L'indice fa da etichetta:
-pandas riconosce ogni riga da lì, e [quell'etichetta resta attaccata ai dati
+Nella {numref}`fig-series-dataframe` l'elemento da tenere a mente è la fascia
+di etichette sul lato sinistro: è l'indice, e non è una colonna. Pandas
+riconosce ogni riga dalla sua etichetta, e [l'etichetta resta associata ai dati
 quando si filtra, si ordina o si estrae una colonna]{.pt-matita}.
 
 `````{tab} Elementare
 
-Un DataFrame è un foglio Excel fatto di codice. Ogni colonna ha
-un'intestazione (`nome`, `eta`, `citta`, `spesa`, senza accenti, come si
-scrivono di solito i nomi delle colonne) e ogni riga è un cliente; solo che
-invece di cliccare con il mouse dai istruzioni per iscritto:
+Un DataFrame somiglia a un foglio Excel comandato dal codice. Ogni colonna ha
+un'intestazione (`nome`, `eta`, `citta`, `spesa`, scritte senza accenti, come
+si fa di solito con i nomi delle colonne) e ogni riga è un cliente. Invece di
+cliccare con il mouse, però, dai le istruzioni per iscritto:
 
 ```python
 import pandas as pd
@@ -60,24 +61,28 @@ df = pd.DataFrame({
 })
 ```
 
-Quello fra le graffe è un dizionario, lo stesso delle {doc}`basi del linguaggio
-</Python/basi>`: le chiavi diventano i nomi delle colonne, e il valore di
-ciascuna è la lista dei dati di quella colonna, dall'alto in basso. Ogni
-colonna è una Series, e tutte insieme formano la tabella.
+Il contenuto delle graffe è un dizionario, la struttura che hai già incontrato
+nelle {doc}`basi del linguaggio </Python/basi>`. Le sue chiavi diventano i nomi
+delle colonne, e a ciascuna chiave corrisponde la lista dei dati di quella
+colonna, dall'alto in basso. Ogni colonna è una Series, e le colonne insieme
+formano la tabella.
 
-Dentro una colonna i valori sono di norma tutti della stessa specie, numeri
-con numeri e testo con testo: è la stessa regola dell'array di NumPy,
-applicata una colonna per volta, e permette a Pandas di affidare i calcoli a
-NumPy. Il vantaggio rispetto a Excel è che ogni operazione è ripetibile e
-documentata: la scrivi una volta e la riesegui su un milione di righe senza
+All'interno di una colonna i valori sono di norma tutti dello stesso tipo,
+numeri con numeri e testo con testo. È la stessa regola dell'array di NumPy,
+applicata a una colonna alla volta, ed è ciò che permette a Pandas di affidare
+i calcoli a NumPy.
+
+Rispetto a Excel, il vantaggio è che ogni operazione resta scritta e si può
+ripetere: la scrivi una volta e la riesegui su un milione di righe senza
 cambiare nulla.
 
-L'altra differenza da Excel sta nelle etichette di riga. Pandas ragiona con
-quelle: se accosti due elenchi di clienti scritti in ordine diverso, le righe
-si appaiano per etichetta, come quando si confrontano due registri cercando lo
-stesso nome su entrambi. Se un nome compare in un registro solo, nella
-casella accanto resta un buco, non il dato di un altro cliente. Un buco,
-infatti, si vede subito, uno scambio di persona no.
+Un'altra differenza da Excel riguarda le etichette di riga, che Pandas usa per
+mettere in corrispondenza i dati. Se accosti due elenchi di clienti scritti in
+ordine diverso, le righe si appaiano per etichetta, come quando si confrontano
+due registri cercando lo stesso nome in entrambi. Se un nome compare in un
+registro solo, la casella accanto a quel nome resta vuota, e non riceve il dato
+di un altro cliente. Ed è meglio così, perché una casella vuota si nota subito,
+mentre uno scambio di persona no.
 
 `````
 
@@ -85,43 +90,45 @@ infatti, si vede subito, uno scambio di persona no.
 
 Un `DataFrame` è una collezione di `Series` allineate su un `Index` comune. Ogni
 colonna ha un proprio `dtype` omogeneo (`int64`, `float64`, `str`, `category`,
-`datetime64`), il che permette a Pandas di appoggiarsi a NumPy per le operazioni
-vettoriali colonna per colonna.
+`datetime64`), e questa omogeneità permette a Pandas di eseguire le operazioni
+vettoriali colonna per colonna appoggiandosi a NumPy.
 
-Il dtype del testo, in particolare, è cambiato di recente, e la rete è piena di
-materiale che descrive ancora quello vecchio. Da pandas 3.0 una colonna di
-testo ha dtype `str`, che con `pyarrow` installato è sostenuto da Arrow ed è
-molto più compatto e veloce del vecchio `object`, in cui ogni cella era un
-oggetto Python a sé. Senza `pyarrow` il dtype è lo stesso, ma i dati restano
-oggetti Python. Il dtype `object` esiste ancora e resta quello delle colonne
-che mescolano tipi, ma non è più quello del testo.
+In particolare, il dtype del testo è cambiato di recente, e in rete si trova
+molto materiale che descrive ancora quello vecchio. Da Pandas 3.0 una colonna
+di testo ha dtype `str`. Se è installato `pyarrow`, i suoi dati sono
+memorizzati in formato Arrow, molto più compatto e veloce del vecchio `object`,
+in cui ogni cella era un oggetto Python a sé; senza `pyarrow` il dtype è lo
+stesso, ma i dati restano oggetti Python. Il dtype `object` esiste ancora per
+le colonne che mescolano tipi diversi, ma non è più quello del testo.
 
-L'indice è una struttura etichettata (anche gerarchica, `MultiIndex`) usata
-per l'allineamento automatico, e il numero di riga ne è solo il caso più
-semplice. Quando sommi due Series, ad esempio, Pandas non allinea per
-posizione ma per etichetta, e inserisce `NaN` dove le etichette non
-combaciano. In questo modo evita i disallineamenti tipici degli array grezzi,
-dove due vettori si sommano per posizione anche quando le righe non si
-corrispondono.
+L'indice è una struttura di etichette, eventualmente gerarchica (`MultiIndex`),
+che Pandas usa per l'allineamento automatico; il numero di riga ne è soltanto
+il caso più semplice. Nella somma di due Series, ad esempio, gli elementi si
+appaiano per etichetta e non per posizione, e dove le etichette non combaciano
+il risultato è `NaN`. Si evitano così i disallineamenti tipici degli array
+grezzi, nei quali due vettori si sommano per posizione anche quando le righe
+non si corrispondono.
 
 `````
 
 ## Caricare e ispezionare i dati
 
-Nella realtà non digiti i dati a mano: li carichi. Il formato più comune è il
-**CSV** (un semplice file di testo con i valori separati da virgole, il formato
-in cui quasi ogni programma sa esportare una tabella), e la funzione
-`read_csv` lo legge in una riga, riconoscendo tipi e intestazioni.
+Nel lavoro reale non digiti i dati a mano, ma li carichi da un file. Il formato
+più comune è il **CSV** (*comma-separated values*), un semplice file di testo
+in cui i valori sono separati da virgole; quasi ogni programma sa esportare una
+tabella in questo formato. La funzione `read_csv` lo legge con una sola riga di
+codice, e riconosce da sé i tipi delle colonne e le intestazioni.
 
-Il CSV che Excel produce in Italia, però, usa spesso il punto e virgola
-come separatore e la virgola per i decimali; in questo caso lo si legge
-dichiarandolo, `read_csv("file.csv", sep=";", decimal=",")`. Se il file ha
-lettere accentate ed è stato salvato come «CSV» semplice (non «CSV UTF-8»), è
-in codifica Windows, e serve anche `encoding="cp1252"`; senza questa opzione
-`read_csv` si ferma con un `UnicodeDecodeError`.
+Il CSV che Excel produce in Italia, però, usa spesso il punto e virgola come
+separatore e la virgola per i decimali. In questo caso separatore e decimali
+vanno dichiarati: `read_csv("file.csv", sep=";", decimal=",")`. Se poi il file
+contiene lettere accentate ed è stato salvato come «CSV» semplice (e non come
+«CSV UTF-8»), la sua codifica è quella di Windows, e serve anche l'opzione
+`encoding="cp1252"`; senza di essa `read_csv` si ferma con un
+`UnicodeDecodeError`.
 
-Fabbrichiamo al volo un file su cui provare, così ogni numero che segue
-si può rifare:
+Per provare i comandi creiamo un file di esempio, così che tutti i numeri che
+seguono si possano riprodurre:
 
 ```python
 import pandas as pd
@@ -136,14 +143,14 @@ pd.DataFrame({
                                        # servono
 ```
 
-Da questo punto in avanti `df` è la tabella caricata dal file, non più quella
-scritta a mano. Il nome resta lo stesso perché `df` (da *dataframe*) è la
-sigla convenzionale per la tabella su cui si sta lavorando. La tabella usata
-negli esempi ha sei clienti e quattro colonne (`nome`, `eta`, `citta`,
-`spesa`), con un paio di caselle lasciate vuote di proposito, perché i dati
-veri sono quasi sempre così.
+Da questo punto in avanti `df` indica la tabella caricata dal file, e non più
+quella scritta a mano. Il nome resta lo stesso perché `df` (da *dataframe*) è
+la sigla convenzionale della tabella su cui si sta lavorando. La tabella degli
+esempi ha sei clienti e quattro colonne (`nome`, `eta`, `citta`, `spesa`), con
+un paio di caselle lasciate vuote di proposito, perché nei dati reali qualche
+casella vuota c'è quasi sempre.
 
-Tre comandi bastano per il primo sguardo, a cominciare da `head()`.
+Per un primo sguardo ai dati bastano tre comandi, e il primo è `head()`.
 
 ```python
 df = pd.read_csv("vendite.csv")   # il file va cercato dove sta girando il
@@ -162,17 +169,16 @@ print(df.head())   # prime 5 righe: uno sguardo veloce
 4  Elena  52.0  Milano  310.0
 ```
 
-Oltre ai dati, osserviamo due cose. La colonna senza intestazione a sinistra,
-con 0, 1, 2, 3, 4, è l’indice, cioè le etichette di riga che pandas ha
-inserito perché il file non ne aveva. I due `NaN` sono le caselle vuote, e
-sono anche il motivo per cui l'età compare come 34.0 invece che come 34. Una
-casella vuota, infatti, non è un numero intero, e per tenerla in colonna
-insieme agli altri pandas converte l'intera colonna in numeri con la virgola.
+Oltre ai dati, nell'uscita osserviamo due cose. La prima è la colonna senza
+intestazione a sinistra, con 0, 1, 2, 3, 4: è l'indice, cioè le etichette di
+riga che Pandas ha inserito da sé perché il file non ne conteneva. La seconda
+riguarda i due `NaN`, cioè le caselle vuote, che spiegano anche perché l'età
+compare come 34.0 invece che come 34. Una casella vuota non è un numero intero,
+e per tenerla nella stessa colonna degli altri valori Pandas converte l'intera
+colonna in numeri con la virgola.
 
-Gli altri due comandi riassumono la tabella: `info()` elenca le colonne con il
-loro tipo e quante caselle sono piene, mentre `describe()` calcola le
-statistiche delle colonne numeriche. Il tipo di ogni colonna si può anche
-leggere a parte:
+Gli altri due comandi, `info()` e `describe()`, riassumono la tabella intera.
+Una parte del riassunto, il tipo di ogni colonna, si può anche leggere da sola:
 
 ```python
 print(df.dtypes)
@@ -186,7 +192,7 @@ spesa    float64
 dtype: object
 ```
 
-Con `info()` e `describe()` il primo sguardo è completo:
+Con `info()` e `describe()` il primo sguardo si completa:
 
 ```python
 df.info()        # colonne, tipo, quante caselle sono piene, memoria
@@ -194,20 +200,20 @@ df.describe()    # media, deviazione standard, minimo, massimo e quartili
 ```
 
 Questi tre metodi aprono quasi ogni analisi. `head()` mostra che aspetto hanno
-i dati; `info()` dice quanti sono e dove ci sono buchi, cioè valori mancanti;
-`describe()` dà, per ogni colonna numerica, il conteggio, la media, la
-deviazione standard (quanto i valori si sparpagliano attorno alla media), il
-minimo, il massimo e i quartili (i valori che dividono i dati in quattro fette
-uguali). Prima di costruire un modello, quindi, bastano a scoprire colonne
-vuote, tipi sbagliati e valori impossibili.
+i dati; `info()` dice quanti sono e dove mancano dei valori; `describe()`
+riporta, per ogni colonna numerica, il conteggio, la media, la deviazione
+standard (quanto i valori si disperdono attorno alla media), il minimo, il
+massimo e i quartili (i valori che dividono i dati in quattro parti uguali).
+Insieme bastano a scoprire, prima di costruire un modello, colonne vuote, tipi
+sbagliati e valori impossibili.
 
 ## Selezionare, filtrare, creare colonne
 
-Una volta caricata la tabella, la si interroga. Le operazioni che si ripetono
-di continuo sono tre: selezionare una colonna, tenere solo le righe che
-soddisfano una condizione e calcolare una nuova colonna a partire dalle altre.
-Nell'esempio la colonna nuova è la spesa con l'IVA, l'imposta del 22 per
-cento, che si aggiunge moltiplicando per 1,22.
+Caricata la tabella, la si interroga. Tre operazioni ricorrono di continuo:
+selezionare una colonna, tenere soltanto le righe che soddisfano una condizione
+e calcolare una colonna nuova a partire dalle altre. Nell'esempio la colonna
+nuova è la spesa comprensiva di IVA: l'imposta è del 22 per cento, e per
+aggiungerla si moltiplica la spesa per 1,22.
 
 ```python
 df["spesa"]                    # una colonna (Series)
@@ -217,101 +223,105 @@ df["spesa_iva"] = df["spesa"] * 1.22   # nuova colonna calcolata
 
 `````{tab} Elementare
 
-Il filtro è l'operazione più importante delle tre. `df["eta"] > 30` non
-restituisce un numero: restituisce una colonna di `True`/`False`, una per riga.
-Mettendola tra parentesi quadre, chiedi a Pandas di tenere solo le righe in cui
-il valore è `True`. È come applicare un colino: la condizione decide cosa passa
-e cosa resta fuori.
+Delle tre operazioni, la più importante è il filtro. L'espressione
+`df["eta"] > 30` non restituisce un numero, ma una colonna di valori
+`True`/`False`, uno per riga. Se la metti fra le parentesi quadre del
+DataFrame, chiedi a Pandas di tenere soltanto le righe in cui il valore è
+`True`. Il filtro funziona come un colino: la condizione decide che cosa passa
+e che cosa resta fuori.
 
-Puoi combinarne più d'una con `&` («e») e `|` («o»), e ogni condizione va
-chiusa fra parentesi sue, altrimenti Python legge la riga in un altro modo e
-risponde con un errore:
+Puoi combinare più condizioni con `&` («e») e `|` («o»), e ciascuna va
+racchiusa fra parentesi tonde proprie, altrimenti Python legge la riga in un
+altro modo e risponde con un errore:
 
 ```python
 df[(df["eta"] > 30) & (df["citta"] == "Milano")]
 ```
 
-Quello che passa dal colino finisce in una ciotola a parte, e la ciotola non è
-la pentola. Il filtro fa lo stesso: [la tabella filtrata è una
-copia]{.pt-matita}. Se scrivi lì dentro, la tabella di partenza resta com'era,
-il programma non si ferma, e la correzione riesce sul recipiente sbagliato. La
-riga che produce questo errore è
+La tabella di partenza è la pentola: quello che versi attraverso il colino
+finisce in una ciotola a parte, che è un recipiente diverso. Lo stesso accade
+con il filtro: [la tabella filtrata è una copia]{.pt-matita}. Se scrivi un
+valore nella copia, la tabella di partenza resta com'era; il programma non si
+ferma, e la modifica va a buon fine, ma nel recipiente sbagliato. Questa è la
+riga che produce l'errore:
 
 ```python
 df[df["eta"] > 30]["spesa"] = 0       # scrive sulla ciotola, non sulla pentola
 ```
 
 In NumPy la riga `x[x > 25] = 0`, con una sola coppia di quadre, scriveva
-sull'originale; qui le coppie di quadre sono due, una dopo l'altra: la prima
-fabbrica la ciotola, la seconda ci scrive dentro. Pandas segnala il problema
-con un avviso che, in mezzo a mille righe di uscita, non legge nessuno.
+sull'array originale. Qui le coppie di quadre sono due, una dopo l'altra: la
+prima prepara la ciotola, la seconda ci scrive dentro. Pandas segnala il
+problema con un avviso, ma in mezzo a mille righe di uscita nessuno lo legge.
 
-Per scrivere sulla tabella originale c'è uno strumento apposta, `.loc`, che
-sceglie le righe e le cambia lì dove stanno. Fra le sue quadre si scrive prima
-la condizione sulle righe e poi il nome della colonna. Ad esempio,
-`df.loc[df["eta"] > 30, "spesa"] = 0` azzera la spesa di chi ha più di
-trent'anni sulla tabella vera, e non su una ciotola a parte.
+Per scrivere sulla tabella originale esiste uno strumento apposito, `.loc`, che
+seleziona le righe e le modifica nel punto in cui si trovano. Fra le sue quadre
+si scrive prima la condizione sulle righe e poi il nome della colonna. Ad
+esempio, `df.loc[df["eta"] > 30, "spesa"] = 0` azzera la spesa di chi ha più di
+trent'anni nella tabella vera, e non in una ciotola a parte.
 
 `````
 
 `````{tab} Superiore
 
-Il filtro booleano è il cosiddetto *boolean masking*, in cui la Series di
-condizione è un vettore di `bool` che indicizza il DataFrame, come in NumPy.
-Le condizioni si combinano con gli operatori bit a bit `&`, `|`, `~` (non con
-`and`/`or` di Python, che non sono vettorizzati), e le parentesi sono
-obbligatorie per via della precedenza degli operatori.
+Il filtro booleano è il cosiddetto *boolean masking*: la Series di condizione è
+un vettore di `bool` che indicizza il DataFrame, come in NumPy. Le condizioni
+si combinano con gli operatori bit a bit `&`, `|`, `~`, e non con `and`/`or` di
+Python, che non sono vettorizzati; le parentesi sono obbligatorie a causa della
+precedenza degli operatori.
 
-Per selezionare per etichetta o per posizione esistono gli accessor
-`.loc[righe, colonne]` (per etichetta) e `.iloc[...]` (per posizione intera),
-due strade distinte (non si mescolano nella stessa selezione), che restano il
-modo canonico e non ambiguo di indicizzare. Si noti, però, una
-differenza rispetto alle fette di Python e NumPy: nelle fette per etichetta di
-`.loc` il secondo estremo è incluso (`df.loc[0:2]` restituisce tre righe),
-mentre `.iloc[0:2]`, per posizione, ne restituisce due.
+Per selezionare si usano gli accessor `.loc[righe, colonne]`, che opera per
+etichetta, e `.iloc[...]`, che opera per posizione intera. Sono due accessor
+distinti, che non si mescolano nella stessa selezione e restano il modo
+canonico e non ambiguo di indicizzare. Rispetto alle fette di Python e NumPy
+c'è però una differenza: nelle fette per etichetta di `.loc` il secondo estremo
+è incluso (`df.loc[0:2]` restituisce tre righe), mentre `.iloc[0:2]`, per
+posizione, ne restituisce due.
 
-Da qui la regola che evita l'errore più frequente: per *leggere* va bene
-qualunque forma, per scrivere si usa `.loc`. Infatti `df[df["eta"] > 30]` è un
-oggetto nuovo, quindi `df[df["eta"] > 30]["spesa"] = 0` modifica quello e
-lascia `df` com'era. Pandas 3 lo segnala con un `ChainedAssignmentError` che,
-malgrado il nome, viene *emesso* come avviso e non *sollevato* come errore: il
-programma non si ferma, e la modifica che credevi di aver fatto non c'è. In
-uno script che filtra gli avvisi, o in un notebook con mille righe di output,
-l'assegnazione sbagliata passa in silenzio.
+Una regola evita l'errore più frequente: per *leggere* va bene
+qualunque forma, per scrivere si usa `.loc`. L'espressione `df[df["eta"] > 30]`
+produce infatti un oggetto nuovo, e `df[df["eta"] > 30]["spesa"] = 0` modifica
+quell'oggetto, lasciando `df` com'era. Pandas 3 segnala l'assegnazione con un
+`ChainedAssignmentError` che, malgrado il nome, viene *emesso* come avviso e
+non *sollevato* come errore: il programma non si ferma, e la modifica che si
+credeva di aver fatto non c'è. In uno script che filtra gli avvisi, o in un
+notebook con mille righe di output, l'assegnazione sbagliata passa inosservata.
 
-Chi vuole che il programma si fermi può promuovere l'avviso a errore vero con
-`warnings.simplefilter("error", pd.errors.ChainedAssignmentError)`, che è una
-riga da mettere in cima a uno script che tratta dati veri. [La forma che
-funziona è una sola, `df.loc[df["eta"] > 30, "spesa"] = 0`, perché seleziona
-e assegna in un passo solo]{.pt-matita}.
+Per fermare il programma si può trasformare l'avviso in un errore vero
+con `warnings.simplefilter("error", pd.errors.ChainedAssignmentError)`,
+una riga da mettere in cima a uno script che lavora su dati reali. [La forma
+che funziona è una sola, `df.loc[df["eta"] > 30, "spesa"] = 0`, perché
+seleziona e assegna in un unico passo]{.pt-matita}.
 
-Nota per chi cerca in rete: con il Copy-on-Write, predefinito da pandas 3, il
-vecchio `SettingWithCopyWarning` non esiste più e la copia non scrive mai
-sull'originale, quindi il classico «a volte funziona» dei tutorial di due anni
-fa non descrive più niente. Con il Copy-on-Write ogni oggetto derivato si
-comporta come una copia indipendente, e i dati si copiano solo quando
-qualcuno scrive. Per lo stesso motivo i metodi di Pandas restituiscono un
-oggetto nuovo e lasciano quello di partenza com'è; ad esempio, `df.dropna()` e
-`df["eta"].fillna(...)` non cambiano `df` finché il risultato non viene
-assegnato (`df = df.dropna()`).
+Da Pandas 3 il comportamento predefinito è il Copy-on-Write: ogni oggetto
+derivato si comporta come una copia indipendente, e i dati vengono copiati
+soltanto quando qualcuno vi scrive. Una copia, quindi, non scrive mai
+sull'originale, e il vecchio `SettingWithCopyWarning` non esiste più. Chi
+consulta materiale in rete tenga presente che il classico «a volte funziona»
+dei tutorial di due anni fa non descrive più il comportamento attuale.
+
+Indipendentemente dal Copy-on-Write, i metodi di Pandas di norma
+restituiscono un oggetto nuovo e lasciano invariato quello di partenza. Ad
+esempio, `df.dropna()` e `df["eta"].fillna(...)` non modificano `df` finché
+il risultato non viene assegnato (`df = df.dropna()`).
 
 `````
 
 ## Raggruppare e aggregare
 
-La domanda che quasi ogni analisi finisce per porsi è: *quanto vale questa
-grandezza, suddivisa per categoria?* Si pensi, ad esempio, alla spesa media per
-città, al numero di ordini per mese, all'errore medio per classe. È il pattern
-**split-apply-combine**: dividi i dati in gruppi, applichi una funzione a
-ciascuno, ricomponi il risultato.
+Quasi ogni analisi, prima o poi, arriva alla stessa domanda: *quanto vale
+questa grandezza, suddivisa per categoria?* Ne sono esempi la spesa media per
+città, il numero di ordini per mese, l'errore medio per classe. Per rispondere
+si segue lo schema **split-apply-combine**: si dividono i dati in gruppi, si
+applica una funzione a ciascun gruppo e si ricompone il risultato.
 
 ```{figure} ../figures/pandas-selezione-filtri-groupby.svg
 :name: fig-split-apply-combine
 :alt: "Le tre mosse in fila, da sinistra a destra. A sinistra la tabella di sei clienti, una riga per ciascuno, con la città e la spesa: Milano 120.5, Torino 89.0, Milano 240.0, Napoli NaN, Milano 310.0, Torino 74.9, e ogni riga tinta del colore della sua città. Tre frecce la dividono in tre gruppi: Milano con tre righe, Napoli con una sola, che porta NaN, Torino con due. Su ogni gruppo una freccia etichettata «la media» lo riduce a un numero: 223.50 per Milano, NaN per Napoli, 81.95 per Torino. Tre frecce ricompongono i tre numeri in una tabella finale di tre righe, dove la città non è più una colonna ma l'etichetta di riga."
 :width: 100%
 
-Le tre mosse in fila. La tabella finale ha una riga per gruppo, e la colonna
-su cui si è diviso è diventata il suo indice.
+I tre passi uno dopo l'altro: la tabella finale ha una riga per gruppo, e la
+colonna secondo cui si sono divisi i dati è diventata il suo indice.
 ```
 
 ```python
@@ -333,85 +343,91 @@ df.groupby("citta").agg(
 )
 ```
 
-La riga del primo esempio è una catena di punti e quadre, e si legge da
-sinistra a destra come una frase, un pezzo per volta: «prendi
-`df`, raggruppalo per città, di quel che esce tieni la colonna `spesa`, e di
-quella fai la media». Ogni pezzo lavora su ciò che ha prodotto il pezzo
-precedente, e questo modo di incatenare le operazioni è lo stile normale di
-pandas.
+La riga del primo esempio è una catena di punti e di quadre, e si legge da
+sinistra a destra come una frase, un pezzo alla volta: «prendi `df`,
+raggruppalo per città, del risultato tieni la colonna `spesa`, e di quella
+calcola la media». Ogni pezzo lavora su ciò che ha prodotto il pezzo
+precedente, e questo modo di concatenare le operazioni è lo stile abituale di
+Pandas.
 
-Il secondo esempio calcola due riassunti in una volta e dà a ciascuno il nome
-che si vuole: a sinistra dell'uguale il nome della colonna che uscirà, a destra
-la coppia «da quale colonna prendere i valori, quale calcolo applicare».
+Il secondo esempio calcola due riassunti in una volta sola e dà a ciascuno il
+nome che si preferisce. A sinistra dell'uguale si scrive il nome della colonna
+del risultato, a destra la coppia «da quale colonna prendere i valori, quale
+calcolo applicare».
 
-Si noti che le tre città escono in ordine alfabetico, e non nell'ordine in cui
-compaiono nel file, perché `groupby` ordina le chiavi, a meno che non gli si
-dica `sort=False`.
+Le tre città compaiono nel risultato in ordine alfabetico, e non nell'ordine
+del file, perché `groupby` ordina le chiavi, a meno che non gli si passi
+`sort=False`.
 
-Napoli risponde `NaN`. Le funzioni di riassunto di pandas saltano le caselle
-vuote, per cui una colonna con due numeri e un buco fa la media dei due. Ma
-l'unico cliente di Napoli ha la spesa mancante, e una media senza nemmeno un
-valore da mediare non esiste.
+Per Napoli il risultato è `NaN`, anche se le funzioni di riassunto di Pandas
+saltano le caselle vuote: in una colonna con due numeri e una casella vuota,
+la media si calcola sui due numeri. L'unico cliente di Napoli, però, ha la
+spesa mancante, e senza nemmeno un valore da mediare la media non esiste.
 
-L'ultimo passaggio di {numref}`fig-split-apply-combine` si tende a dimenticare:
-[dopo un `groupby` la colonna di raggruppamento diventa l'indice, e smette di
-essere una colonna]{.pt-matita}. Da lì in poi, quindi, una riga si chiama con
-la sua etichetta, non con il valore di una colonna.
+L'ultimo passaggio della {numref}`fig-split-apply-combine` è quello che si
+tende a dimenticare: [dopo un `groupby` la colonna di raggruppamento diventa
+l'indice, e smette di essere una colonna]{.pt-matita}. Da quel momento una riga
+del risultato si individua con la sua etichetta, e non con il valore di una
+colonna.
 
-Questo spiega gran parte dei `KeyError` che arrivano dopo un raggruppamento
-(`KeyError` è l'errore con cui Python dice «questo nome qui dentro non c'è»).
-Chiedere la colonna `"citta"` al risultato di un raggruppamento per città, ad
-esempio, è il modo più rapido di provocarlo; sulla tabella di partenza, che il
-raggruppamento non tocca, quella colonna c'è ancora. Per tenere la città come
-colonna nel risultato si chiede `as_index=False`
-(`df.groupby("citta", as_index=False)["spesa"].mean()`), oppure si richiama
+Da qui nasce gran parte dei `KeyError` che compaiono dopo un raggruppamento
+(`KeyError` è l'errore con cui Python segnala «questo nome qui dentro non
+c'è»). Il modo più rapido di provocarlo è chiedere la colonna `"citta"` al
+risultato di un raggruppamento per città; nella tabella di partenza, che il
+raggruppamento non modifica, quella colonna c'è ancora. Per conservare la città
+come colonna nel risultato si passa l'opzione `as_index=False`
+(`df.groupby("citta", as_index=False)["spesa"].mean()`), oppure si chiama
 `.reset_index()` sul risultato.
 
 `````{tab} Elementare
 
 `groupby("citta")` mette in scatole separate tutte le righe di Milano, tutte
-quelle di Torino, e così via. Poi `.mean()` calcola la media dentro ogni
-scatola. Il risultato è una tabellina con una riga per città, cioè il
-riassunto che cercavi. In Excel la stessa cosa si fa con le *tabelle pivot*,
-trascinando colonne con il mouse; qui è una riga di codice, che si rilegge e
-si riesegue.
+quelle di Torino e così via; poi `.mean()` calcola la media dentro ogni
+scatola. Il risultato è una piccola tabella con una riga per città, cioè il
+riassunto che cercavi. In Excel lo stesso risultato si ottiene con le *tabelle
+pivot*, trascinando le colonne con il mouse; qui basta una riga di codice, che
+si può rileggere e rieseguire.
 
 `````
 
 `````{tab} Superiore
 
-Concettualmente `groupby` partiziona le righe secondo una o più chiavi e
-applica a ogni gruppo $g$ una funzione di aggregazione. Per la media, ad
-esempio, sul gruppo con valori $\{x_1,\dots,x_{n_g}\}$:
+Formalmente, `groupby` partiziona le righe secondo una o più chiavi e applica a
+ogni gruppo $g$ una funzione di aggregazione. Ad esempio, la media del gruppo
+con valori $\{x_1,\dots,x_{n_g}\}$ è
 
 $$
 \bar{x}_g = \frac{1}{n_g}\sum_{i=1}^{n_g} x_i ,
 $$
 
-dove $n_g$ conta i valori presenti nel gruppo, e non le sue righe, poiché con
-`skipna=True`, che è il default, `mean` scarta i mancanti prima di sommare e
-prima di dividere. Così, su un gruppo che non ha nemmeno un valore, la somma
-vale zero e il divisore pure, e quello zero diviso zero dà il `NaN` di Napoli.
+dove $n_g$ è il numero dei valori presenti nel gruppo, e non quello delle sue
+righe: con `skipna=True`, che è il comportamento predefinito, `mean` scarta i
+valori mancanti prima di sommare e prima di dividere. Ne segue che su un gruppo
+privo di valori la somma vale zero e il divisore anche, e il rapporto zero su
+zero dà il `NaN` di Napoli.
 
-Oltre a `mean` sono disponibili `sum`, `count`, `std`, `min`, `max`, `median`
-e funzioni arbitrarie via `agg`/`apply`. In particolare, `std` di pandas divide
-per $n_g - 1$ (`ddof=1`, come `describe()`), mentre `np.std` divide per $n_g$
-(`ddof=0`); di conseguenza le due non coincidono sugli stessi dati.
+Oltre a `mean` sono disponibili `sum`, `count`, `std`, `min`, `max`, `median` e
+funzioni arbitrarie tramite `agg`/`apply`. In particolare, `std` di Pandas
+divide per $n_g - 1$ (`ddof=1`, come `describe()`), mentre `np.std` divide per
+$n_g$ (`ddof=0`): sugli stessi dati le due funzioni danno quindi risultati
+diversi.
 
-Le aggregazioni nominate con una stringa (`"mean"`, `"sum"`) girano in codice
-compilato, mentre una funzione Python passata ad `apply` viene chiamata una
-volta per gruppo, o per riga con `axis=1`, e rimette nel ciclo l'interprete
-che la vettorizzazione aveva tolto. Il metodo `agg` con argomenti nominati
-(*named aggregation*) produce colonne dal nome esplicito, rendendo il
-risultato pronto per un report o per un incrocio con un'altra tabella (il
-`merge`, l'equivalente pandas della `JOIN` dei database).
+Le aggregazioni indicate con una stringa (`"mean"`, `"sum"`) vengono eseguite
+in codice compilato. Una funzione Python passata ad `apply`, invece, viene
+chiamata una volta per gruppo, o per riga con `axis=1`, e reintroduce nel ciclo
+l'interprete, che la vettorizzazione aveva tolto.
+
+Il metodo `agg` con argomenti nominati (*named aggregation*) produce colonne con
+un nome esplicito, e rende così il risultato pronto per un report o per un
+incrocio con un'altra tabella (il `merge`, l'equivalente Pandas della `JOIN`
+dei database).
 
 L'incrocio appaia le righe di due tabelle che hanno lo stesso valore in una
-colonna, e il parametro `how` decide che cosa fare di quelle senza
-corrispondenza: `inner` le scarta da tutte e due le parti, `left` tiene tutte
-le righe della tabella di sinistra e riempie con `NaN` le colonne dell'altra,
-`right` fa il contrario, `outer` tiene tutto. Consideriamo una tabella di
-regioni che non conosce Napoli e conosce Roma:
+colonna, e il parametro `how` stabilisce che cosa fare delle righe senza
+corrispondenza: `inner` le scarta da tutte e due le parti; `left` tiene tutte
+le righe della tabella di sinistra e riempie con `NaN` le colonne dell'altra;
+`right` fa il contrario; `outer` le tiene tutte. Consideriamo una tabella di
+regioni in cui manca Napoli e compare Roma:
 
 ```python
 regioni = pd.DataFrame({"citta": ["Milano", "Torino", "Roma"],
@@ -428,51 +444,54 @@ right 6
 outer 7
 ```
 
-Con `inner` Dario, di Napoli, sparisce; con `left` resta, con la regione a
-`NaN`; con `right` entra Roma, con il nome del cliente a `NaN`; `outer` ha sia
-l'uno sia l'altro.
+Con `inner` scompare Dario, il cliente di Napoli, e restano 5 righe. Con `left`
+Dario resta, con la regione pari a `NaN`, e le righe sono 6, una per cliente.
+Con `right` entra Roma, con il nome del cliente pari a `NaN`, mentre Dario
+scompare di nuovo: anche qui le righe sono 6. Con `outer` ci sono sia Dario sia
+Roma, e le righe diventano 7.
 
-Se il valore si ripete in entrambe le tabelle le righe si moltiplicano (tre
-righe di Milano per due righe di Milano ne fanno sei), e
-`validate="many_to_one"` ferma l'incrocio quando la tabella di destra ha chiavi
-doppie.
+Se un valore si ripete in entrambe le tabelle, le righe si moltiplicano: tre
+righe di Milano incrociate con due righe di Milano ne producono sei. Per
+intercettare questo caso, l'opzione `validate="many_to_one"` interrompe
+l'incrocio quando la tabella di destra ha chiavi ripetute.
 
 `````
 
 ## I valori mancanti
 
 I dati reali sono quasi sempre incompleti: un campo non compilato, un sensore
-spento, una risposta saltata. Pandas rappresenta questi buchi con `NaN` (*Not a
-Number*), e non si possono ignorare. Le funzioni di riassunto di pandas
-saltano le caselle vuote, ma un calcolo fatto casella per casella (sommare
-due colonne, moltiplicare per un prezzo) si porta dietro il buco. In altri
-termini, dove c'era una casella vuota il risultato è di nuovo vuoto, e ogni
-colonna che nasce da quella si ritrova lo stesso buco.
+spento, una risposta saltata. Pandas rappresenta i valori mancanti con `NaN`
+(*Not a Number*), e questi valori non si possono ignorare. Le funzioni di
+riassunto di Pandas saltano le caselle vuote, ma un calcolo eseguito casella
+per casella (sommare due colonne, moltiplicare per un prezzo) propaga il valore
+mancante: il risultato è vuoto nella stessa riga, e lo resta in ogni colonna
+calcolata a partire da quella.
 
 ```{figure} ../figures/gestire-dati-mancanti.svg
 :name: fig-dati-mancanti
 :alt: "La stessa tabella di cinque righe e tre colonne (eta, acquisti, spesa), con due caselle vuote, gli acquisti della seconda riga e la spesa della terza, trattata in tre modi affiancati. Nel primo le due righe incomplete sono barrate: con loro se ne vanno 4 numeri buoni e restano tre righe su cinque. Nel secondo i due buchi sono riempiti con la media della loro colonna, 4,75 acquisti e 159,25 di spesa, uguale per chiunque. Nel terzo il valore si ricostruisce dalle altre colonne della stessa riga, e due frecce tratteggiate orizzontali entrano in ciascun buco partendo dalle celle che gli stanno accanto: chi ha fatto nove acquisti prende 347 di spesa invece di 159,25, e chi ha speso 240 prende 6,2 acquisti invece di 4,75. In fondo, la regola d'oro: il valore con cui si riempie si calcola solo sui dati con cui il modello impara."
 :width: 100%
 
-Tre modi di rispondere alla stessa cella vuota, su una tabella che accanto
-alla spesa ha il numero di acquisti. Nessuno è neutro: il primo,
-per due caselle mancanti, butta via anche quattro numeri buoni; il secondo
-mette lo stesso valore in ogni buco, e la colonna si sparpaglia meno di prima;
-il terzo guarda le altre colonne della stessa riga, e a chi ha fatto nove
-acquisti dà 347 di spesa invece dei 159,25 della media.
+Tre modi di trattare la stessa casella vuota, su una tabella che accanto alla
+spesa ha il numero di acquisti. Nessuno è neutro: il primo, per due caselle
+mancanti, scarta anche quattro numeri validi; il secondo mette lo stesso valore
+in ogni casella vuota, e la colonna si disperde meno di prima; il terzo stima
+il valore dalle altre colonne della stessa riga, e a chi ha fatto nove acquisti
+assegna 347 di spesa invece dei 159,25 della media.
 ```
 
-Nei tre modi di {numref}`fig-dati-mancanti` resta fuori una cosa: che [una
-casella vuota è essa stessa un'informazione]{.pt-matita}. Se manca perché il
-sensore era spento, ad esempio, è un caso; se manca perché la domanda era
-imbarazzante, il fatto che manchi dice qualcosa, e riempirla con la media
-cancella proprio quel qualcosa.
+I tre modi della {numref}`fig-dati-mancanti` trascurano un fatto: [una casella
+vuota è essa stessa un'informazione]{.pt-matita}. Se il valore manca perché il
+sensore era spento, ad esempio, la mancanza è casuale; se manca perché la
+domanda era imbarazzante, il fatto stesso che manchi dice qualcosa, e riempire
+la casella con la media cancella proprio quell'informazione.
 
 `````{tab} Elementare
 
-Hai due strade. Puoi buttare via le righe incomplete, oppure riempirle
-con un valore ragionevole, la media della colonna o la sua **mediana** (il
-valore che sta in mezzo quando li si mette in fila):
+Davanti a una casella vuota hai due strade: puoi buttare via le righe
+incomplete, oppure riempire le caselle vuote con un valore ragionevole, come la
+media della colonna o la sua **mediana** (il valore che sta nel mezzo quando i
+valori si mettono in fila):
 
 ```python
 df.isna().sum()              # quanti buchi per colonna?
@@ -480,86 +499,91 @@ df.dropna()                  # elimina le righe con valori mancanti
 df["eta"].fillna(df["eta"].median())   # riempi con la mediana
 ```
 
-Quale delle due strade prendere dipende da *perché* quel dato manca, e non
-esiste una risposta valida sempre. La quantità dà solo un'indicazione grossa.
-Con il 2% dei dati mancante, ad esempio, scartare le righe costa poco, mentre
-con il 40% di una colonna mancante buttarla via distruggerebbe informazione.
-Ma è la ragione della mancanza a decidere.
+Quale delle due strade scegliere dipende da *perché* quel dato manca, e non
+esiste una risposta valida in ogni caso. Anche la quantità di dati mancanti dà
+un'indicazione, ma soltanto di massima: se manca il 2% dei dati, ad esempio,
+scartare le righe costa poco, mentre se di una colonna manca il 40%, buttarla
+via farebbe perdere informazione.
 
-Riempire ha comunque un limite: mettere in tanti buchi lo stesso numero rende
-i dati più uniformi del vero. In una classe dove agli assenti di un compito si
-assegna il voto medio dei presenti, la media non cambia, ma i voti sembrano
-più simili fra loro di quanto siano.
+Riempire, d'altra parte, ha un limite: mettere lo stesso numero in molte
+caselle vuote rende i dati più uniformi della realtà. Se in una classe si
+assegna agli assenti di un compito il voto medio dei presenti, la media della
+classe non cambia, ma i voti sembrano più simili fra loro di quanto siano.
 
-Il terzo pannello di {numref}`fig-dati-mancanti` mostra una via più raffinata.
-Invece di mettere lo stesso valore dappertutto, si *indovina* quello che manca
-guardando le altre colonne della stessa riga. Conoscendo età e città di un
-cliente, ad esempio, si può stimare quanto avrebbe speso. Il procedimento è
-più laborioso e si fa con un modello; dove collocare questo passaggio nel
-lavoro lo spiega la {doc}`sezione su overfitting e validazione
-</MachineLearning/overfitting-validazione>`.
+Il terzo pannello della {numref}`fig-dati-mancanti` mostra una strada più
+raffinata: invece di mettere lo stesso valore in ogni casella vuota, si
+*indovina* il valore mancante a partire dalle altre colonne della stessa riga.
+Conoscendo l'età e la città di un cliente, ad esempio, si può stimare quanto
+avrebbe speso. Il procedimento è più laborioso e richiede un modello; la
+{doc}`sezione su overfitting e validazione
+</MachineLearning/overfitting-validazione>` spiega in quale punto del lavoro
+collocarlo.
 
-C'è però una cautela, che riguarda il *quando* e non il *come*. Quando si
-costruisce un modello, i dati si dividono in due mucchi: uno con cui il
-modello impara (*training set*) e uno, tenuto da parte e mai guardato, con cui
-alla fine lo si giudica (*test set*). È l'unico modo di sapere se il modello
-ha imparato o se ha soltanto memorizzato gli esempi che gli abbiamo dato.
+Qualunque strada si scelga, resta una cautela, che dipende da come si
+costruisce un modello. I dati si dividono in due gruppi: uno con
+cui il modello impara (*training set*) e uno, tenuto da parte e mai guardato,
+con cui alla fine lo si giudica (*test set*). È l'unico modo per sapere se il
+modello ha imparato o se ha soltanto memorizzato gli esempi che gli abbiamo
+dato.
 
-Anche la mediana con cui riempi i buchi, quindi, va calcolata solo sul primo
-mucchio. Se la calcoli su tutti i dati, un pezzetto di quello che il
-modello dovrà indovinare gli è già passato sotto gli occhi, e il voto d'esame
-diventa più alto di quanto meriti. Questo errore si chiama *data leakage*.
+Per questo anche la mediana con cui riempi le caselle vuote va calcolata
+soltanto sul primo gruppo. Se la calcoli su tutti i dati, una piccola parte di
+ciò che il modello dovrà indovinare gli è già passata sotto gli occhi, e il
+voto d'esame diventa più alto di quanto il modello meriti. Questo errore si
+chiama *data leakage*.
 
 `````
 
 `````{tab} Superiore
 
-`NaN` è la rappresentazione dei mancanti
-per i `float` (e un solo `NaN` forza a `float64` una colonna di interi, come
-si nota da `df.dtypes`); le colonne di date usano `NaT`, i dtype *nullable* di
-Pandas usano `pd.NA`, e il nuovo dtype `str` di pandas 3 continua a usare
-`nan`, così `isna()` risponde come sempre.
+`NaN` rappresenta i valori mancanti nei `float`, e un solo `NaN` converte in
+`float64` una colonna di interi, come si vede da `df.dtypes`. Le colonne di
+date usano invece `NaT`, i dtype *nullable* di Pandas usano `pd.NA`, e il nuovo
+dtype `str` di Pandas 3 continua a usare `nan`, così che `isna()` risponde come
+sempre.
 
-La strategia dipende dal **meccanismo di mancanza** (MCAR, MAR, MNAR, nella
-tradizione che nasce con Rubin {cite}`rubin1976inference` e prende questa
-forma a tre nei lavori successivi), cioè da che cosa determina la probabilità
-che un valore manchi. In MCAR (*missing completely at random*) la probabilità
-non dipende né dai valori osservati né da quelli mancanti; è il caso di un
-sensore che salta qualche lettura per un guasto casuale. In MAR (*missing at
-random*) dipende solo da quanto è stato osservato; ad esempio, i sensori più
-vecchi, di cui l'età è registrata, saltano più letture. In MNAR (*missing not
-at random*) dipende dal valore mancante stesso, come quando chi guadagna di
-più dichiara meno spesso il reddito.
+La strategia da adottare dipende dal **meccanismo di mancanza** (*missingness
+mechanism*), cioè da ciò che determina la probabilità che un valore manchi. La
+classificazione in tre casi, MCAR, MAR e MNAR, appartiene alla tradizione che
+nasce con Rubin {cite}`rubin1976inference` e prende questa forma nei lavori
+successivi. Nel caso MCAR (*missing completely at random*) la probabilità non
+dipende né dai valori osservati né da quelli mancanti, come per un sensore che
+salta qualche lettura per un guasto casuale. Nel caso MAR (*missing at
+random*) dipende soltanto dai valori osservati; ad esempio, i sensori più
+vecchi, di cui l'età è registrata, saltano più letture. Nel caso MNAR
+(*missing not at random*) dipende dal valore mancante stesso, come quando chi
+guadagna di più dichiara meno spesso il reddito.
 
-Se i dati sono MCAR è garantito che eliminare le righe incomplete non introduca
-distorsioni (a costo di perdere informazione), e in una regressione
-l'eliminazione resta lecita anche quando la mancanza dipende solo dalle
-covariate e non dalla risposta, purché il modello della risposta date le
-covariate sia specificato correttamente. Con MAR l'eliminazione può distorcere
-le stime, mentre l'imputazione multipla e i metodi di massima verosimiglianza,
-se il modello è scritto bene, restano validi. Con MNAR, infine, servono ipotesi
-esplicite sul meccanismo, perché i dati da soli non lo rivelano.
+Se i dati sono MCAR, è garantito che eliminare le righe incomplete non
+introduca distorsioni (a costo di perdere informazione). In una regressione
+l'eliminazione resta lecita anche quando la mancanza dipende soltanto dalle
+covariate e non dalla risposta, purché il modello della risposta condizionato
+alle covariate sia specificato correttamente. Con dati MAR l'eliminazione può
+distorcere le stime, mentre l'imputazione multipla e i metodi di massima
+verosimiglianza restano validi, se il modello è specificato bene. Con dati
+MNAR, infine, servono ipotesi esplicite sul meccanismo, perché i dati da soli
+non lo rivelano.
 
-L'imputazione con media o mediana è semplice, ma comprime la varianza e
-ignora le correlazioni tra variabili; alternative più fedeli sono
-l'imputazione tramite modello (ad esempio $k$-NN o regressione,
-`sklearn.impute.KNNImputer`) o l'imputazione multipla. In ogni caso vale la
-regola d'oro: qualsiasi imputazione va stimata solo sul training set e poi
+L'imputazione con la media o la mediana è semplice, ma comprime la varianza e
+ignora le correlazioni tra le variabili. Alternative più fedeli sono
+l'imputazione tramite un modello (ad esempio $k$-NN o regressione,
+`sklearn.impute.KNNImputer`) e l'imputazione multipla. In ogni caso vale la
+regola d'oro: qualsiasi imputazione va stimata soltanto sul training set e poi
 applicata al test set, per non far trapelare informazione (*data leakage*).
 
 `````
 
 ## Perché guardare i dati prima di modellare
 
-Verrebbe la tentazione di saltare direttamente al modello, ma un esempio
-famoso spiega perché sia una cattiva idea. Nel 1973 lo statistico Francis
-Anscombe mise insieme quattro piccole raccolte di undici punti ciascuna, e le
-costruì apposta perché, misurate, risultassero gemelle: le medie e le
+Si potrebbe essere tentati di passare subito al modello, ma un esempio famoso
+mostra perché sia una cattiva idea. Nel 1973 lo statistico Francis Anscombe
+costruì quattro piccoli insiemi di dati, di undici punti ciascuno, scelti in
+modo che le loro statistiche fossero quasi uguali: le medie e le
 varianze di $x$ coincidono, le altre misure a meno di qualche millesimo.
 
-Le misure su cui risultano gemelle sono le stesse che si prendono davanti a
-qualunque tabella nuova, e si rifanno in poche righe con i dati pubblicati da
-Anscombe nel 1973:
+Queste misure sono le stesse che si calcolano davanti a qualunque tabella
+nuova, e si possono rifare in poche righe con i dati pubblicati da Anscombe nel
+1973:
 
 ```python
 import numpy as np
@@ -591,96 +615,98 @@ III     9.00  11.00   7.5000  4.1226  0.8163   y = 3.002 + 0.500 x
 ```
 
 La **media** è il valore attorno a cui i numeri si dispongono, e si ottiene
-sommandoli e dividendo per quanti sono. In orizzontale ($x$) vale $9$ in tutte
-e quattro le raccolte; in verticale ($y$) vale $7{,}50$, e a separarle è il
-quarto decimale.
+sommandoli e dividendo la somma per il loro numero. Sull'asse orizzontale ($x$)
+vale $9$ in tutti e quattro gli insiemi; su quello verticale ($y$) vale
+$7{,}50$, e gli insiemi differiscono soltanto al quarto decimale.
 
-La **varianza** misura lo sparpagliamento attorno a quella media, ed è piccola
-se i valori stanno tutti lì vicino, grande se sono sparsi ai due estremi. Si
-calcola come la media dei quadrati delle distanze dalla media, dividendo però
-per $n-1$ invece che per $n$, perché la media è stata calcolata sugli stessi
-dati e li fa sembrare un po’ meno sparsi di quanto siano (è il `ddof=1` del
-codice). In orizzontale è identica in tutte e quattro; in verticale le quattro
-differiscono al terzo decimale, che è già più in là di dove si guarda.
+La **varianza** misura la dispersione dei valori attorno alla media: è piccola
+quando i valori stanno tutti vicino alla media, grande quando sono sparsi verso
+i due estremi. Si calcola come la media dei quadrati delle distanze dalla media,
+dividendo però per $n-1$ invece che per $n$. La correzione serve perché le
+distanze si misurano da una media calcolata sugli stessi dati, e questo li fa
+sembrare un po’ meno dispersi di quanto siano (è il `ddof=1` del codice).
+Sull'asse orizzontale la varianza è identica nei quattro insiemi; su quello
+verticale le quattro varianze differiscono al terzo decimale, una cifra oltre
+quelle che di solito si guardano.
 
-La **correlazione** (di Pearson) è un numero fra $-1$ e $1$ che misura quanto
-le due grandezze crescono insieme lungo una retta; vale $0$ quando non c'è
-nessuna tendenza lineare, il che non esclude legami di altra forma, e i
-quattro disegni stanno per mostrarlo. Nelle quattro raccolte vale $0{,}816$
-fino alla terza cifra decimale.
+La **correlazione** (di Pearson) è un numero compreso fra $-1$ e $1$ che misura
+quanto due grandezze crescono insieme lungo una retta. Vale $0$ quando non c'è
+alcuna tendenza lineare, ma questo non esclude legami di altra forma, come i
+quattro grafici mostreranno fra poco. Nei quattro insiemi vale $0{,}816$ fino
+alla terza cifra decimale.
 
-La **retta di regressione**, infine, è quella che passa più vicino possibile a
-tutti i punti insieme, nel senso dei minimi quadrati, cioè rende minima la
-somma dei quadrati delle distanze verticali fra i punti e la retta. In tutte e
-quattro è la stessa:
+La **retta di regressione**, infine, è la retta che passa il più vicino
+possibile a tutti i punti insieme, nel senso dei minimi quadrati: fra tutte le
+rette, è quella che rende minima la somma dei quadrati delle distanze verticali
+fra i punti e la retta. Nei quattro insiemi la retta è la stessa:
 
 $$
 \hat{y} = 3 + 0{,}5\,x .
 $$
 
-Il cappuccio sopra la $y$ vuol dire «valore *previsto* dalla retta», da tenere
-distinto dal valore misurato; la distinzione fra i due, infatti, è quella su
-cui si misura ogni modello supervisionato.
+Il cappello sopra la $y$ indica il valore *previsto* dalla retta, che va
+tenuto distinto dal valore misurato, ed è sulla differenza fra i due che si
+valuta ogni modello supervisionato.
 
-Per fissare l'idea consideriamo il primo insieme. Dove $x$ vale $10$, la retta
-prevede $\hat{y} = 3 + 0{,}5 \cdot 10 = 8$, mentre il punto misurato per
-quella $x$ vale $8{,}04$. La differenza fra i due, qui quattro centesimi, è
+Per fissare le idee consideriamo il primo insieme. Dove $x$ vale $10$ la retta
+prevede $\hat{y} = 3 + 0{,}5 \cdot 10 = 8$, mentre il punto misurato per quella
+$x$ vale $8{,}04$. La differenza fra i due valori, qui di quattro centesimi, è
 l’**errore** su quel punto, cioè la quantità che ogni modello cercherà di
 rendere piccola.
 
 Costruire quattro insiemi di dati che coincidono su tutte e quattro queste
-misure è un lavoro di precisione. Quelli di Anscombe, infatti, sono fabbricati
-apposta {cite}`anscombe1973graphs`, e sulla carta restano indistinguibili.
-Ma basta disegnarli ({numref}`fig-anscombe`) per scoprire che raccontano
-quattro storie completamente diverse.
+misure richiede un lavoro di precisione, ed è il lavoro che ha fatto Anscombe
+{cite}`anscombe1973graphs`: a giudicarli dai numeri, i quattro insiemi sono
+indistinguibili. Basta però disegnarli ({numref}`fig-anscombe`) per
+scoprire che raccontano quattro storie completamente diverse.
 
 ```{figure} ../figures/quartetto-anscombe.svg
 :name: fig-anscombe
 :alt: "Quattro grafici a dispersione con la stessa retta di regressione ma nubi di punti molto diverse: una relazione lineare, una curva, una lineare con un valore anomalo, e una con i punti allineati verticalmente più un punto isolato."
 :width: 90%
 
-Il quartetto di Anscombe. Le stesse statistiche a meno di qualche millesimo,
-la stessa
-retta: solo il grafico rivela che i quattro insiemi di dati non hanno nulla in
-comune.
+Il quartetto di Anscombe: quattro insiemi di dati con le stesse statistiche, a
+meno di qualche millesimo, e la stessa retta di regressione. Solo il grafico
+rivela che non hanno nulla in comune.
 ```
 
-Il primo è lineare; il secondo è una curva che una retta descrive
-male; il terzo è una retta rovinata da un solo valore anomalo (un *outlier*);
-il quarto ha tutti i punti su una verticale, tranne uno che da solo determina
-la pendenza. Nessuna di queste patologie emerge quindi dai numeri riassuntivi:
-[solo l'occhio le coglie]{.pt-matita}.
+Nel primo insieme la relazione è lineare; nel secondo i punti seguono una
+curva, che una retta descrive male; nel terzo i punti stanno su una retta,
+tranne un solo valore anomalo (un *outlier*) che sposta la retta di
+regressione; nel quarto stanno tutti su una verticale, tranne uno che da solo
+determina la pendenza. Nessuna di queste situazioni emerge dai numeri
+riassuntivi: [solo l'occhio le coglie]{.pt-matita}.
 
 ## Matplotlib: tre grafici per guardare i dati
 
-Per disegnare i dati serve Matplotlib. Tre grafici bastano per l'esplorazione
-iniziale: la dispersione per due variabili, l’istogramma per la
-distribuzione di una, la linea per un andamento nel tempo. Si noti che qui
-«variabile» non è la variabile di Python: in statistica è una grandezza
-misurata, cioè una colonna della tabella.
+I dati si disegnano con Matplotlib. Per l'esplorazione iniziale bastano tre
+grafici: il **grafico a dispersione** (*scatter plot*) per due variabili,
+l’**istogramma** per la distribuzione di una variabile, il **grafico a linee**
+per un andamento nel tempo. La parola «variabile» ha qui il significato che ha
+in statistica, e non quello di Python: è una grandezza misurata, cioè una
+colonna della tabella.
 
 ```{figure} ../figures/matplotlib-anatomia-figura.svg
 :name: fig-anatomia-figura
 :alt: "Un grafico Matplotlib annotato con i nomi delle sue parti. Il grafico disegna il fatturato dei primi sei mesi, da gennaio a giugno, con una linea che sale, scende a marzo e risale fino a maggio. Un riquadro tratteggiato che racchiude tutto è la Figure, cioè il foglio; il riquadro pieno delimitato dai due assi sono gli Axes, cioè l'area di disegno. Cinque didascalie collegate da tratteggi indicano il titolo (ax.set_title), la legenda (ax.legend), la linea dei dati (ax.plot), le tacche degli assi con i loro numeri, e le etichette degli assi (ax.set_xlabel e ax.set_ylabel). In fondo: una Figure può contenere più Axes, e quasi tutti i metodi appartengono agli Axes."
 :width: 96%
 
-I nomi delle parti di un grafico, sull'esempio del fatturato dei primi sei
-mesi.
-La distinzione che serve subito è fra la Figure, cioè
-il foglio, e gli Axes, cioè il riquadro dove si disegna: quasi tutti i
-metodi appartengono ai secondi.
+Le parti di un grafico con i loro nomi, sull'esempio del fatturato dei primi
+sei mesi. La distinzione che serve subito è quella fra la Figure, cioè il
+foglio, e gli Axes, cioè il riquadro in cui si disegna: quasi tutti i metodi
+appartengono agli Axes.
 ```
 
-I nomi di {numref}`fig-anatomia-figura` si imparano prima di scrivere il primo
-grafico, dato che la documentazione di Matplotlib li dà per noti. Un errore
-tipico dei primi tempi (chiamare un metodo sulla Figure anziché sugli Axes)
-diventa evidente appena si capisce che sono due oggetti distinti.
+I nomi della {numref}`fig-anatomia-figura` vanno imparati prima di scrivere il
+primo grafico, perché la documentazione di Matplotlib li dà per noti. Un errore
+tipico dei primi tempi è chiamare un metodo sulla Figure anziché sugli Axes, e
+diventa evidente non appena si capisce che sono due oggetti distinti.
 
-Nelle righe `plt.qualcosa` non compaiono né l'una né gli altri, per scelta:
-quelle funzioni lavorano sulla figura *corrente*, quella aperta in quel
-momento, e per un grafico veloce va benissimo. Quando però i grafici
-diventano due o più, o quando li si vuole affiancare, si prendono i due
-oggetti per nome e si chiamano i metodi su `ax`.
+Nelle righe della forma `plt.qualcosa` la Figure e gli Axes non compaiono, e la
+scelta è voluta: quelle funzioni lavorano sulla figura *corrente*, cioè quella
+aperta in quel momento, e per un grafico veloce questo va benissimo. Quando
+però i grafici diventano due o più, o quando li si vuole affiancare, si assegna
+un nome ai due oggetti e si chiamano i metodi su `ax`.
 
 ```python
 import matplotlib.pyplot as plt
@@ -708,22 +734,22 @@ plt.show()
 
 `plt.figure()` e `plt.show()` hanno compiti diversi. `plt.figure()` apre un
 foglio nuovo. In questo esempio non sarebbe indispensabile, perché in uno
-script `plt.show()` chiude i fogli che ha appena mostrato, ma serve ogni volta
-che si preparano più grafici prima di mostrarli, altrimenti i disegni finiscono
-tutti sullo stesso foglio.
+script `plt.show()` chiude i fogli che ha appena mostrato; serve però ogni
+volta che si preparano più grafici prima di mostrarli, altrimenti i disegni
+finiscono tutti sullo stesso foglio.
 
 `plt.show()` mostra i fogli aperti: in uno script fa comparire la finestra,
-mentre in un notebook la cella mostra il grafico da sola. La riga si scrive lo
-stesso, sia per abitudine sia perché in un file `.py`, senza, non si vedrebbe
-niente.
+mentre in un notebook la cella mostra il grafico da sola. La riga si scrive
+comunque, sia per abitudine sia perché in un file `.py`, senza di essa, non si
+vedrebbe niente.
 
-I **bins** dell'istogramma sono le barre in cui l'intervallo dei valori viene
-diviso. Cambiarne il numero cambia il disegno, e vale la prova di due o
-tre valori diversi, perché troppo poche barre nascondono la forma e troppe la
-sbriciolano.
+I **bins** dell'istogramma sono le barre, cioè gli intervalli in cui si divide
+l'insieme dei valori. Il loro numero cambia il disegno, ed è bene provare due o
+tre valori diversi: con troppo poche barre la forma della distribuzione non si
+vede, con troppe si frammenta.
 
-Ecco infine la forma con gli oggetti presi per nome, quella che troverai
-nella documentazione e nel codice altrui. Fa lo stesso lavoro delle
+Resta la forma in cui la Figure e gli Axes hanno un nome, quella che troverai
+nella documentazione e nel codice scritto da altri. Fa lo stesso lavoro delle
 quattro righe dello scatter:
 
 ```python
@@ -737,39 +763,41 @@ ax.set_ylabel("spesa")
 plt.show()
 ```
 
-Lo scatter rivela relazioni e valori anomali; l'istogramma mostra se una
-variabile è simmetrica, asimmetrica o bimodale (con due "gobbe" invece di
-una): cose che una media da sola nasconde.
+Il grafico a dispersione rivela relazioni e valori anomali; l'istogramma
+mostra se la distribuzione di una variabile è simmetrica, asimmetrica o
+bimodale (con due "gobbe" invece di una). Sono tutte cose che una media, da
+sola, nasconde.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
 - Il DataFrame è il foglio di calcolo programmabile di Pandas: ogni colonna
-  tiene di norma valori di un solo tipo, e tutte le colonne condividono le
+  contiene di norma valori di un solo tipo, e tutte le colonne condividono le
   stesse etichette di riga.
-- L'ordine di lavoro è sempre lo stesso: carichi (`read_csv`), guardi
-  (`head`, `info`, `describe`), filtri con il colino di una condizione e
-  aggiungi colonne calcolate, raggruppi (`groupby`) per avere un riassunto
-  per categoria.
-- Il colino restituisce una copia. Per cambiare i valori nella tabella vera
-  c'è `.loc`, e fra le sue quadre si scrive prima la condizione sulle righe e
-  poi il nome della colonna: `df.loc[df["eta"] > 30, "spesa"] = 0`. Senza, il
-  programma non protesta e la modifica finisce nella ciotola sbagliata.
-- Una casella vuota (`NaN`) è essa stessa un'informazione: prima di buttarla o
-  di riempirla, chiediti *perché* manca. Se la riempi con un valore inventato
-  a partire dai dati, quel valore va calcolato solo sui dati con cui il modello
-  impara, mai su quelli con cui lo si giudica: altrimenti stai facendo copiare
-  il modello durante l'esame.
-- Per guardare i dati bastano tre grafici: la dispersione per due grandezze
-  insieme, l’istogramma per la forma di una sola, la linea per un
-  andamento nel tempo. Il foglio (`Figure`) e il riquadro in cui si disegna
-  (`Axes`) sono due oggetti distinti, e quasi tutti i metodi appartengono al
-  secondo: da lì nasce un errore frequente dei primi tempi.
-- Guarda i dati prima di modellare: il quartetto di Anscombe mostra che
-  quattro insiemi di dati con gli stessi numeri riassuntivi, a meno di qualche
-  millesimo, possono essere completamente diversi, e che a vederlo è l'occhio,
-  non la media.
+- Il lavoro segue sempre lo stesso ordine: carichi i dati (`read_csv`), li
+  guardi (`head`, `info`, `describe`), li filtri con il colino di una
+  condizione e aggiungi colonne calcolate, li raggruppi (`groupby`) per
+  ottenere un riassunto per categoria.
+- Il colino restituisce una copia. Per cambiare i valori nella tabella vera si
+  usa `.loc`, e fra le sue quadre si scrive prima la condizione sulle righe e
+  poi il nome della colonna: `df.loc[df["eta"] > 30, "spesa"] = 0`. Se non lo
+  usi, il programma non si ferma, e la modifica finisce nella ciotola invece
+  che nella pentola.
+- Una casella vuota (`NaN`) è essa stessa un'informazione: prima di scartarla o
+  di riempirla, chiediti *perché* manca. Se la riempi con un valore ricavato
+  dai dati, quel valore va calcolato soltanto sui dati con cui il modello
+  impara, mai su quelli con cui lo si giudica: altrimenti è come lasciar
+  copiare il modello durante l'esame.
+- Per guardare i dati bastano tre grafici: il grafico a dispersione per due
+  grandezze insieme, l’istogramma per la forma di una sola, il grafico a linee
+  per un andamento nel tempo. Il foglio (`Figure`) e il riquadro in cui si
+  disegna (`Axes`) sono due oggetti distinti, e quasi tutti i metodi
+  appartengono al secondo: confonderli è un errore frequente dei primi tempi.
+- Guarda i dati prima di costruire un modello: il quartetto di Anscombe mostra
+  che quattro insiemi di dati con gli stessi numeri riassuntivi, a meno di
+  qualche millesimo, possono essere completamente diversi, e che a vederlo è
+  l'occhio, non la media.
 ```
 
 `````
@@ -784,7 +812,7 @@ una): cose che una media da sola nasconde.
   `describe`) → filtra e trasforma (maschere booleane, nuove colonne) →
   aggrega (`groupby`).
 - Per leggere va bene qualunque forma, per scrivere si usa `.loc`:
-  `df[maschera]["col"] = 0` assegna a una copia, e pandas 3 lo segnala con un
+  `df[maschera]["col"] = 0` assegna a una copia, e Pandas 3 lo segnala con un
   `ChainedAssignmentError` che, malgrado il nome, è un avviso e lascia
   proseguire il programma.
 - I valori mancanti (`NaN`) vanno gestiti secondo il meccanismo di mancanza
@@ -799,10 +827,9 @@ una): cose che una media da sola nasconde.
 
 `````
 
-Adesso i numeri stanno in un array di NumPy, le tabelle in un DataFrame di
-Pandas, e prima di fidarsene li si guarda in un grafico. Il
-{doc}`capitolo di matematica </Matematica/overview>` dà a queste stesse cose
+A questo punto i numeri stanno in un array di NumPy e le tabelle in un
+DataFrame di Pandas, e prima di fidarsi dei dati li si guarda in un grafico. Il
+{doc}`capitolo di matematica </Matematica/overview>` dà a questi stessi oggetti
 il loro nome matematico: una lista di numeri diventa un vettore, una tabella
-una matrice, e la domanda «questa media dice la verità?» una domanda di
-statistica. Il codice per cominciare c'è già; adesso bisogna sapere che cosa
-fargli calcolare.
+diventa una matrice, e la domanda «questa media dice la verità?» diventa una
+domanda di statistica.

@@ -6,92 +6,104 @@ descrizione: "Come funzionano i normalizing flow: il cambio di variabile per le
 ---
 # Il flusso che si può invertire
 
-{doc}`Un pixel alla volta <pixel-per-pixel>` ha ottenuto la probabilità esatta
-scomponendo il dato in fattori condizionali, un valore alla volta. Qui la si
-ottiene senza scomporre niente, con il cambio di variabile per le densità.
+La sezione {doc}`Un pixel alla volta <pixel-per-pixel>` ha ottenuto la
+probabilità esatta di un dato scrivendola come prodotto di probabilità
+condizionate, un valore alla volta. La stessa probabilità si può ottenere
+senza scomporre niente, con il cambio di variabile per le densità.
 
-L'idea è questa. Invece di descrivere la distribuzione dei dati, che è
-complicatissima, si cerca una funzione invertibile $f$ che porti i dati su una
-distribuzione di base semplice, di solito una gaussiana standard, di cui si
-conosce la densità $p_Z$.
+Invece di descrivere direttamente la distribuzione dei dati, che è molto
+complicata, si cerca una funzione invertibile $f$ che porti i dati su una
+distribuzione semplice, detta distribuzione di base, di cui si conosce la
+densità $p_Z$: di solito una gaussiana standard.
 
-Una $f$ così serve a due cose. Anzitutto, per valutare un dato
-$\mathbf{x}$ si calcola $\mathbf{z} = f(\mathbf{x})$, si legge
-$p_Z(\mathbf{z})$ e si corregge per quanto $f$ ha dilatato o contratto lo
-spazio attorno a $\mathbf{x}$. In secondo luogo, per generare si estrae
-$\mathbf{z}$ dalla gaussiana e si calcola $f^{-1}(\mathbf{z})$, e il risultato
-è un dato nuovo. Questa famiglia si chiama dei **flussi normalizzanti**.
+Una $f$ con queste proprietà serve a due scopi. Il primo è assegnare una
+densità a un dato $\mathbf{x}$: si calcola $\mathbf{z} = f(\mathbf{x})$, si
+valuta $p_Z(\mathbf{z})$ e si corregge il valore per tenere conto di quanto
+$f$ ha dilatato o contratto lo spazio attorno a $\mathbf{x}$. Il secondo scopo
+è generare: si estrae $\mathbf{z}$ dalla gaussiana e si calcola
+$f^{-1}(\mathbf{z})$, che è un dato nuovo. I modelli costruiti in questo modo
+si chiamano **flussi normalizzanti** (*normalizing flows*).
 
-La parola «flusso» è la stessa del *flusso rettificato* con cui genera immagini
-il {doc}`capitolo sui modelli di diffusione </ModelliDiffusione/overview>`.
-Nella {doc}`sezione sul flow matching
+La parola «flusso» compare anche nel {doc}`capitolo sui modelli di diffusione
+</ModelliDiffusione/overview>`, dove il *flusso rettificato* genera le
+immagini. Nella {doc}`sezione sul flow matching
 </ModelliDiffusione/flow-matching>` un flusso è la mappa con cui un campo di
-velocità trasporta i punti dello spazio, e la parentela con le trasformazioni
-invertibili dei flussi normalizzanti è più stretta di quanto il vocabolario
-lasci pensare, e la ricostruisce la sezione {doc}`A che serve saperlo
-<a-che-serve>`.
+velocità trasporta i punti dello spazio. La parentela fra quei flussi e le
+trasformazioni invertibili dei flussi normalizzanti è più stretta di quanto il
+nome condiviso lasci pensare, e la ricostruisce la sezione {doc}`A che serve
+saperlo <a-che-serve>`.
 
 ## Il fattore che nessuno si aspetta
 
-La matematica sta in una formula, e si capisce in una dimensione. Sia $z$
-distribuita in modo uniforme fra 0 e 1: la sua densità vale 1 dappertutto lì
-dentro, e l'area sotto la curva fa 1, come deve.
+Tutta la matematica dei flussi sta in una formula, e per capirla basta il caso
+in una dimensione. Sia $z$ una variabile distribuita in modo uniforme fra 0
+e 1: la sua densità vale 1 in tutto l'intervallo, e l'area sotto la curva
+vale 1, come deve essere per ogni densità.
 
-Densità e probabilità non sono sinonimi, e conviene tenerle separate da subito:
-la densità è l'altezza della curva in un punto, la probabilità è l'area sotto la
-curva in un tratto. La trasformazione $x = 3z + 1$ manda l'intervallo $[0, 1]$
-in $[1, 4]$, tre volte più lungo, con la stessa probabilità totale, quindi la
-densità di $x$ vale $1/3$. In altri termini, stirando, la densità si divide per
-lo stiramento.
+Densità e probabilità sono due cose diverse: la densità è l'altezza della
+curva in un punto, la probabilità è l'area sotto la curva in un tratto.
+Consideriamo ora la trasformazione $x = 3z + 1$, che manda l'intervallo
+$[0, 1]$ nell'intervallo $[1, 4]$, tre volte più lungo. La probabilità totale
+resta la stessa, ma si distribuisce su un tratto più lungo, e quindi la
+densità di $x$ vale $1/3$. In altri termini, quando una trasformazione stira
+lo spazio, la densità si divide per lo stiramento.
 
-Un flusso pone la domanda nel verso opposto, e lì sta la trappola. La sua $f$ va
-dai dati alla base, e la densità che si conosce è quella d'arrivo, $p_Z$.
-Nell'esempio il dato è $x$, e la funzione che lo riporta sull'uniforme è
-$f(x) = (x - 1)/3$, che contrae di tre volte. La densità di $x$ è quindi quella
-della base nel punto d'arrivo, 1, moltiplicata per
-$\lvert f'(x) \rvert = 1/3$. In generale, per una $f$ invertibile e derivabile
-con continuità,
+Un flusso fa lo stesso calcolo nel verso opposto, ed è in questo passaggio che
+è facile sbagliare. La sua funzione $f$ va dai dati alla base, e la densità
+nota è quella del punto d'arrivo, $p_Z$. Nell'esempio il dato è $x$, e la
+funzione che lo riporta sulla distribuzione uniforme è $f(x) = (x - 1)/3$, che
+contrae lo spazio di un fattore tre. La densità di $x$ è quindi la densità
+della base nel punto d'arrivo, cioè 1, moltiplicata per
+$\lvert f'(x) \rvert = 1/3$: si ritrova il valore di prima, ma il fattore ora
+compare come moltiplicatore.
+In generale, per una $f$ invertibile e derivabile con continuità,
 
 $$
 p_X(\mathbf{x}) = p_Z\big(f(\mathbf{x})\big)\,
 \left\lvert \det \mathbf{J}_f(\mathbf{x}) \right\rvert ,
 $$
 
-dove $\mathbf{J}_f$ è la jacobiana di $f$, la matrice delle derivate
-parziali $\partial f_i / \partial x_j$, che dice di quanto si sposta ogni
-coordinata d'uscita quando si sposta di poco ogni coordinata d'ingresso; il
-valore assoluto del suo determinante dice di quante volte cambia il volume
-attorno al punto.
+dove $\mathbf{J}_f$ è la jacobiana di $f$, cioè la matrice delle derivate
+parziali $\partial f_i / \partial x_j$. Ciascuna derivata misura di quanto si
+sposta una coordinata d'uscita quando una coordinata d'ingresso si sposta di
+poco. Il valore assoluto del determinante della jacobiana indica di quante
+volte cambia il volume attorno al punto.
 
-A differenza del caso lineare, il fattore dipende dal punto: $f$ può
-dilatare in una direzione e contrarre in un'altra, e farlo in modo diverso da
-un punto all'altro. Senza il fattore l'area sotto la curva non fa
-più uno, e una funzione la cui area non fa uno non è una densità di
+Nell'esempio la trasformazione era affine, una moltiplicazione seguita da uno
+spostamento, e il fattore era lo stesso in ogni punto. Nel caso generale, al
+contrario, dipende dal punto: $f$ può dilatare lo spazio in una direzione e
+contrarlo in un'altra, e farlo in modo diverso da un punto all'altro. In ogni
+caso il fattore non si può omettere: senza di esso l'area sotto la curva non
+vale più uno, e una funzione la cui area non vale uno non è una densità di
 probabilità.
 
-Il nome della famiglia viene da qui, e l'aggettivo circola con due letture.
-Danilo Rezende e Shakir Mohamed {cite}`rezende2015variational`, che l'hanno
-reso popolare, definiscono il flusso come «una densità iniziale semplice
-trasformata in una più complessa applicando una successione di trasformazioni
-invertibili finché non si raggiunge la complessità desiderata», cioè nel senso
-della generazione, e spiegano il nome con il risultato: in fondo alla catena si
-ottiene ancora una densità normalizzata, la cui area fa uno, grazie al fattore.
+Di qui viene il nome della famiglia, anche se l'aggettivo «normalizzante» si
+intende in due modi diversi. Danilo Rezende e Shakir Mohamed
+{cite}`rezende2015variational`, che hanno reso popolare il nome, definiscono il
+flusso come «una densità iniziale semplice trasformata in una più complessa
+applicando una successione di trasformazioni invertibili finché non si
+raggiunge la complessità desiderata». La loro definizione segue il verso della
+generazione, e il nome si spiega con il risultato: grazie al fattore, in fondo
+alla catena di trasformazioni si ottiene ancora una densità normalizzata, cioè
+una densità la cui area vale uno.
 
-Nei lavori di Esteban Tabak e colleghi sulla stima di densità
-{cite}`tabak2010density,tabak2013family`, da cui il principio viene e che
-Rezende e Mohamed citano quando lo introducono, «normalizzare» indica invece
-portare i dati verso la normale, cioè verso la gaussiana. È il senso opposto,
-quello che si percorre per calcolare la probabilità.
+Il principio viene dai lavori di Esteban Tabak e colleghi sulla stima di
+densità {cite}`tabak2010density,tabak2013family`, che Rezende e Mohamed citano
+quando lo introducono. In quei lavori «normalizzare» vuol dire invece portare i
+dati verso la normale, cioè verso la gaussiana: è il verso opposto, quello che
+si percorre per calcolare la probabilità.
 
-Quanto a «flusso», è il paragone con un fluido, perché la nuvola dei dati non
-salta da una forma all'altra, si sposta un poco alla volta, una trasformazione
-dopo l'altra.
+La parola «flusso», infine, viene dal paragone con un fluido: la nuvola dei dati
+non salta da una forma all'altra, ma si sposta un poco alla volta, una
+trasformazione dopo l'altra.
 
-Con l'uniforme il calcolo si fa a mente. Su una curva che non è piatta il
-controllo si fa numericamente. Si stira di tre volte una gaussiana,
-se ne misura la densità contando i punti e la si confronta con due candidate,
-cioè la densità della base nel punto $f(x) = (x - 1)/3$ in cui $f$ porta $x$,
-con il fattore $1/3$ e senza.
+Con la distribuzione uniforme il calcolo si fa a mente, mentre su una curva che
+non è piatta lo si verifica numericamente. Si prende una gaussiana, la si stira
+di un fattore tre e se ne misura la densità contando quanti punti cadono in
+ciascun intervallo. La densità misurata si confronta poi con due candidate,
+che partono entrambe dalla densità della base nel punto in cui $f$ porta $x$,
+cioè in $f(x) = (x - 1)/3$: la prima la moltiplica per il fattore $1/3$, la
+seconda no.
 
 ```python
 import numpy as np
@@ -138,87 +150,96 @@ area sotto la candidata senza il fattore: 3.000
 area sotto la candidata con il fattore:   1.000
 ```
 
-Senza il fattore la candidata ha la forma giusta ma l'altezza sbagliata. Si
-scosta dalla curva misurata fino a 0,27, e la sua area fa 3. Con il fattore,
-invece, lo scarto scende a 0,002, che è il rumore di un conteggio su due
-milioni di punti, e l'area fa 1. In definitiva, [è il fattore a fare della
+Senza il fattore la candidata ha la forma giusta ma l'altezza sbagliata: si
+scosta dalla curva misurata fino a 0,27, e la sua area vale 3. Con il fattore,
+invece, lo scarto scende a 0,002, che è il rumore dovuto al conteggio su due
+milioni di punti, e l'area vale 1. In definitiva, [è il fattore a fare della
 formula una densità]{.pt-matita}.
 
 `````{tab} Elementare
 
-Una grandezza che sta fra 0 e 1, sparsa in modo uniforme, è come un velo
-d'acqua alto un centimetro steso su un tavolo lungo un metro. La si stira: la
-si moltiplica per tre e le si aggiunge uno, così finisce fra 1 e 4. L'acqua è
-la stessa, non se n'è persa né aggiunta una goccia; il tavolo è diventato
-tre volte più lungo, e la stessa acqua su un tavolo tre volte più lungo sta
-tre volte più bassa, cioè a un terzo di centimetro.
+Una grandezza che sta fra 0 e 1, distribuita in modo uniforme, è come un velo
+d'acqua alto un centimetro, steso su un tavolo lungo un metro. Ora la si stira:
+la si moltiplica per tre e le si aggiunge uno, così che finisce fra 1 e 4.
+L'acqua è la stessa, perché non se n'è persa né aggiunta una goccia, ma il
+tavolo è diventato tre volte più lungo: per questo l'acqua sta tre volte più
+bassa, cioè a un terzo di centimetro.
 
-L'altezza dell'acqua in un punto è la densità; l'acqua che sta sopra un tratto
-di tavolo è la probabilità di quel tratto, e in tutto fa sempre uno.
+L'altezza dell'acqua in un punto è la densità. La quantità d'acqua che sta
+sopra un tratto di tavolo è la probabilità di quel tratto, e l'acqua di tutto
+il tavolo, sommata, fa sempre uno.
 
-Un flusso fa la domanda nel verso opposto. Conosce l'altezza dell'acqua sul
-tavolo d'arrivo, la nuvola semplice, e vuole quella sul tavolo di partenza,
-dove stanno le fotografie. La regola si legge allora in italiano, senza
-formule: *la densità di una fotografia è la densità del punto dove la
-fotografia finisce, moltiplicata per quanto la macchina ha stirato lo spazio lì
-attorno*. Il «moltiplicata» sorprende, e su quel punto tutti sbagliano.
+Un flusso è una macchina che porta le fotografie su una nuvola di forma
+semplice, e fa lo stesso ragionamento nel verso opposto. Conosce l'altezza
+dell'acqua sulla nuvola, che è il tavolo d'arrivo, e vuole sapere quella sul
+tavolo di partenza, dove stanno le fotografie. Detta a parole, la regola è
+questa: *la densità di una fotografia è la densità del punto in cui la
+fotografia arriva, moltiplicata per quanto la macchina ha stirato lo spazio lì
+attorno*. La parola «moltiplicata» sorprende, ed è lì che sbagliano tutti.
 
-Se la macchina prende un pezzetto piccolo di fotografie e lo stira
-su una zona grande della nuvola, quel pezzetto si porta a casa tutta l'acqua di
-quella zona e la tiene in poco posto: lì l'acqua è alta, e quelle fotografie
-sono probabili. Se invece lo schiaccia in un puntino, si accontenta dell'acqua
-di un puntino, e lì le fotografie sono rare. Nel verso della generazione la
-macchina lavora all'inverso, e la regola si capovolge con lei: si divide, come
-sul tavolo allungato.
+Se la macchina prende un piccolo tratto del tavolo delle fotografie e lo stira
+su una zona grande della nuvola, quel piccolo tratto riceve tutta l'acqua della
+zona grande e la raccoglie in poco spazio: lì l'acqua è alta, e quelle
+fotografie sono probabili. Se invece la macchina schiaccia il tratto in un
+puntino, il tratto riceve soltanto l'acqua di un puntino, e le fotografie che vi
+stanno sono rare. Nel verso della generazione la macchina lavora all'inverso, e
+la regola si capovolge con lei: la densità si divide per lo stiramento, come sul
+tavolo allungato.
 
-Quanto la macchina ha stirato lo dice il determinante, che abbiamo già
+Di quanto la macchina ha stirato lo spazio lo misura il determinante, già
 incontrato nei {doc}`richiami di matematica
-</Matematica/determinante-e-volume>`, cioè di quante volte una trasformazione
-cambia l'area di un quadratino, il volume di un cubetto, e in mille dimensioni
-la stessa cosa senza più niente da disegnare.
+</Matematica/determinante-e-volume>`: è il numero che indica di quante volte
+una trasformazione cambia l'area di un quadratino, o il volume di un cubetto.
+In mille dimensioni il determinante ha lo stesso significato, anche se non c'è
+più niente da disegnare.
 
-Lo si calcola da una tabella con una riga per ogni numero che esce dalla
-macchina e una colonna per ogni numero che entra, che in ogni casella dice di
-quanto si sposta quel numero d'uscita se si sposta di pochissimo quel numero
-d'ingresso: è la jacobiana. Passando per due trasformazioni in successione le
-variazioni si moltiplicano: un'area che triplica e poi raddoppia è cresciuta sei
-volte.
+Il determinante si calcola da una tabella, la jacobiana, che ha una riga per
+ogni numero che esce dalla macchina e una colonna per ogni numero che entra.
+Ogni casella riporta di quanto si sposta il numero d'uscita della sua riga
+quando il numero d'ingresso della sua colonna si sposta di pochissimo. Se la
+macchina applica due trasformazioni una dopo l'altra, i loro stiramenti si
+moltiplicano: un'area che triplica e poi raddoppia diventa sei volte più
+grande.
 
-Rispetto ai richiami cambia un aspetto. Là il quadretto poteva stare
-dovunque sul foglio e il numero era sempre quello, perché lo stiramento era lo
-stesso dappertutto. Una macchina che raddrizza le fotografie schiaccia in un
-punto e allarga in quello a fianco, quindi il numero è quello del punto in cui
-si sta guardando, e cambia se ci si sposta. Per addestrarla la si regola
-finché le fotografie vere, portate sulla nuvola e corrette per lo stiramento,
-finiscono dove l'acqua è più alta.
+Rispetto ai richiami c'è però una differenza. Là il quadratino poteva stare in
+qualunque punto del foglio e il determinante era sempre lo stesso, perché lo
+stiramento era uguale dappertutto. Una macchina che raddrizza le fotografie
+schiaccia lo spazio in un punto e lo allarga nel punto accanto: il
+determinante va calcolato nel punto che si sta guardando, e cambia se ci si
+sposta.
 
-Due cose, poi, una macchina così non le può fare. La prima è buttare via: se
-all'andata lasciasse per strada anche un solo numero, al ritorno dovrebbe
-inventarselo, e quella che esce non sarebbe più la fotografia che era entrata.
-Per questo un flusso esce con tanti numeri quanti ne sono entrati.
+Per addestrare la macchina la si regola finché le fotografie vere, portate
+sulla nuvola e corrette per lo stiramento, finiscono dove l'acqua è più alta.
 
-La seconda è schiacciare fino a zero, anche in un punto solo. Elevare al cubo,
-per esempio, vicino allo zero schiaccia sempre di più. Il tratto fra 0 e 0,1
-finisce fra 0 e 0,001, cento volte più corto, e le fotografie di quel tratto
-raccolgono l'acqua di un tratto cento volte più corto. Proprio nello zero lo
-stiramento vale zero, per cui una fotografia che cade lì non raccoglie acqua
-per niente, e per riportarla indietro la macchina dovrebbe stirare
-all'infinito.
+Ci sono poi due cose che una macchina così non può fare. La prima è scartare
+dei numeri: se all'andata ne perdesse anche uno solo, al ritorno dovrebbe
+inventarlo, e quella che esce non sarebbe più la fotografia che era entrata.
+Per questo un flusso restituisce tanti numeri quanti ne ha ricevuti.
 
-Il determinante è caro da calcolare: con il metodo generale servono
-all'incirca tante operazioni quanto è il cubo del lato della tabella. La
-tabella ha una riga e una colonna per ogni numero dell'immagine, e una figurina
-in bianco e nero di 32 pixel per lato ne ha già più di mille: mille per mille
-per mille fa un miliardo di operazioni, da rifare per ogni immagine e a ogni
-passo dell'addestramento. Su una fotografia vera non se ne parla nemmeno.
+La seconda è schiacciare lo spazio fino a zero, anche in un solo punto.
+L'elevamento al cubo, per esempio, schiaccia sempre di più man mano che ci si
+avvicina allo zero: il tratto fra 0 e 0,1 finisce fra 0 e 0,001, cioè diventa
+cento volte più corto, e le fotografie di quel tratto raccolgono soltanto
+l'acqua del tratto accorciato. Nello zero lo stiramento vale proprio zero: una
+fotografia che cade lì non raccoglie acqua, e per riportarla indietro la
+macchina dovrebbe stirare all'infinito.
+
+Il determinante, infine, richiede molti calcoli: con il metodo generale il
+numero di operazioni è all'incirca il cubo del numero di righe della tabella.
+La tabella ha una riga e una colonna per ogni numero dell'immagine, e una
+figurina in bianco e nero di 32 pixel per lato ha già più di mille numeri:
+mille per mille per mille fa un miliardo di operazioni, da ripetere per ogni
+immagine e a ogni passo dell'addestramento. Su una fotografia vera il calcolo è
+del tutto impraticabile.
 
 `````
 
 `````{tab} Superiore
 
-Sia $f: \mathbb{R}^D \to \mathbb{R}^D$ un diffeomorfismo, cioè invertibile, di
-classe $C^1$ e con inversa di classe $C^1$, e $\mathbf{z} = f(\mathbf{x})$. In
-forma logaritmica, che è quella che si usa, il cambio di variabile è
+Sia $f: \mathbb{R}^D \to \mathbb{R}^D$ un diffeomorfismo, cioè una funzione
+invertibile, di classe $C^1$ e con inversa di classe $C^1$, e sia
+$\mathbf{z} = f(\mathbf{x})$. Nella forma logaritmica, che è quella usata in
+pratica, il cambio di variabile si scrive
 
 $$
 \log p_X(\mathbf{x}) = \log p_Z\big(f(\mathbf{x})\big)
@@ -227,25 +248,27 @@ $$
 \big(\mathbf{J}_f\big)_{ij} = \frac{\partial f_i}{\partial x_j} .
 $$
 
-È la formula dei {doc}`richiami su determinante e volume
-</Matematica/determinante-e-volume>` letta nell'altro verso. Là $\mathbf{y} =
-\mathbf{f}(\mathbf{x})$ è l'immagine e la sua densità si ottiene dividendo per
-$\lvert\det\mathbf{J}_{\mathbf{f}}\rvert$; qui si conosce la densità del punto
-d'arrivo $\mathbf{z}$ e si risale a quella di partenza, quindi si moltiplica.
-Le due sono la stessa identità, perché $\mathbf{J}_{f^{-1}}(\mathbf{z}) =
-\mathbf{J}_f(\mathbf{x})^{-1}$, e scritta nel verso della generazione lo stesso
-termine cambia segno.
+Si tratta della formula dei {doc}`richiami su determinante e volume
+</Matematica/determinante-e-volume>`, letta nel verso opposto. Nei richiami
+$\mathbf{y} = \mathbf{f}(\mathbf{x})$ è l'immagine, e la sua densità si ottiene
+dividendo per $\lvert\det\mathbf{J}_{\mathbf{f}}\rvert$; qui si conosce la
+densità nel punto d'arrivo $\mathbf{z}$ e si risale a quella nel punto di
+partenza, e per questo si moltiplica. Le due formule esprimono la stessa
+identità, perché $\mathbf{J}_{f^{-1}}(\mathbf{z}) =
+\mathbf{J}_f(\mathbf{x})^{-1}$; scritta nel verso della generazione, la
+formula contiene il termine del determinante con il segno cambiato.
 
-Per una $f$ invertibile e $C^1$ l'ipotesi sull'inversa equivale a
-$\det\mathbf{J}_f \neq 0$ ovunque. Ad esempio, $x \mapsto x^3$ la viola in $0$,
-dove la densità del modello si annulla e la jacobiana dell'inversa diverge. Il
-valore assoluto serve perché il determinante è con segno (dice anche se la
-trasformazione ribalta l'orientamento), mentre interessa solo il rapporto fra i
-volumi.
+Per una $f$ invertibile e di classe $C^1$, l'ipotesi sull'inversa equivale a
+richiedere $\det\mathbf{J}_f \neq 0$ in ogni punto. La funzione
+$x \mapsto x^3$, ad esempio, viola questa condizione in $0$: lì la densità del
+modello si annulla e la jacobiana dell'inversa diverge. Il valore assoluto è
+necessario perché il determinante ha un segno, che indica anche se la
+trasformazione inverte l'orientamento, mentre alla formula interessa soltanto
+il rapporto fra i volumi.
 
-Componendo più trasformazioni i logaritmi si sommano, per cui in pratica si
-scrive tutto in scala logaritmica. Una successione $f =
-f_K \circ \dots \circ f_1$ dà
+Quando si compongono più trasformazioni i determinanti si moltiplicano e i loro
+logaritmi si sommano: per questo in pratica si lavora sempre in scala
+logaritmica. Per una successione $f = f_K \circ \dots \circ f_1$ si ha
 
 $$
 \log\lvert\det \mathbf{J}_f(\mathbf{x})\rvert
@@ -253,101 +276,113 @@ $$
 \qquad \mathbf{h}_0 = \mathbf{x}, \quad \mathbf{h}_k = f_k(\mathbf{h}_{k-1}),
 $$
 
-dove ogni jacobiana si valuta nel punto in cui quel passo lavora, e non in
-$\mathbf{x}$: è la stessa dipendenza dal punto che ha la formula a un passo
-solo, scritta per una composizione.
+dove ogni jacobiana è valutata nel punto su cui opera il passo corrispondente,
+e non in $\mathbf{x}$. È la stessa dipendenza dal punto che compare nella
+formula per una sola trasformazione, estesa a una composizione.
 
-Si addestra per massima verosimiglianza. Minimizzare la log-verosimiglianza
-negativa media su $m$ esempi, $\mathcal{L} = -\frac{1}{m}\sum_{i=1}^{m} \log
-p_X(\mathbf{x}^{(i)})$, equivale nel limite di molti dati a minimizzare
-$D_{\mathrm{KL}}(p_{\text{dati}}\,\|\,p_X)$, perché le due quantità differiscono
-per l'entropia dei dati, che non dipende dai parametri.
+Il modello si addestra per massima verosimiglianza, cioè minimizzando la
+log-verosimiglianza negativa media su $m$ esempi,
+$\mathcal{L} = -\frac{1}{m}\sum_{i=1}^{m} \log p_X(\mathbf{x}^{(i)})$. Nel
+limite di molti dati questo equivale a minimizzare
+$D_{\mathrm{KL}}(p_{\text{dati}}\,\|\,p_X)$, perché le due quantità
+differiscono per l'entropia dei dati, che non dipende dai parametri.
 
-Si noti che con una base gaussiana standard il latente è definito a meno di una
-rotazione. Per $\mathbf{R}$ ortogonale, $\mathbf{R} f$ è un flusso con la
+Si noti che, con una base gaussiana standard, il latente è definito a meno di
+una rotazione: per $\mathbf{R}$ ortogonale, $\mathbf{R} f$ è un flusso con la
 stessa verosimiglianza, perché $p_Z$ è invariante per rotazioni e
-$\lvert\det\mathbf{R}\rvert = 1$. È la stessa non identificabilità già
-incontrata nei {doc}`modelli latenti
-</ModelliLatenti/il-latente-che-si-usa>`.
+$\lvert\det\mathbf{R}\rvert = 1$. Si ritrova così la non identificabilità già
+incontrata nei {doc}`modelli latenti </ModelliLatenti/il-latente-che-si-usa>`.
 
-Due vincoli discendono da qui, ed entrambi pesano. Il primo è che $f$
-dev'essere invertibile, quindi in particolare $D_{\text{ingresso}} =
-D_{\text{uscita}}$: un flusso non riduce la dimensione, mai. Il secondo è il
-costo: il determinante di una matrice $D \times D$ costa $\mathcal{O}(D^3)$ con i
-metodi generali, e $D$ qui è il numero di pixel per canali.
-Per $32 \times 32$ in scala di grigi, $D = 1024$ e servono
-$1024^3 \approx 10^9$ operazioni per ogni immagine e a ogni passo di
-addestramento, con l'aggravante che serve anche il gradiente di quel
-determinante: il calcolo è impraticabile.
+Dal cambio di variabile discendono due vincoli, entrambi gravosi. Il primo è
+che $f$ deve essere invertibile, e quindi in particolare $D_{\text{ingresso}} =
+D_{\text{uscita}}$: un flusso non riduce mai la dimensione. Il secondo riguarda
+il costo computazionale: con i metodi generali il determinante di una matrice
+$D \times D$ richiede $\mathcal{O}(D^3)$ operazioni, e qui $D$ è il numero di
+pixel moltiplicato per il numero di canali. Per un'immagine $32 \times 32$ in
+scala di grigi si ha $D = 1024$, e servono $1024^3 \approx 10^9$ operazioni per
+ogni immagine e a ogni passo di addestramento. A questo si aggiunge il
+gradiente del determinante, che serve anch'esso all'addestramento: il calcolo è
+impraticabile.
 
 `````
 
 ## Gli strati di accoppiamento
 
-La via d'uscita è cambiare la domanda. Invece di calcolare in fretta il
-determinante di una matrice qualunque, [si costruisce $f$ in modo che la sua
-jacobiana sia triangolare, e il determinante si legga sulla diagonale]{.pt-matita}.
+Per superare la difficoltà si cambia impostazione: invece di cercare un modo
+rapido di calcolare il determinante di una matrice qualunque, [si costruisce $f$
+in modo che la sua jacobiana sia triangolare, e il determinante si legga sulla
+diagonale]{.pt-matita}. Il determinante di una matrice triangolare, infatti, è
+il prodotto degli elementi sulla diagonale.
 
-La costruzione si chiama **strato di accoppiamento** (*coupling layer*). Si
-dividono le coordinate, cioè i numeri della fotografia, in due gruppi,
-$\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$, non per forza metà e metà. Il
-primo gruppo passa invariato.
+La costruzione si chiama **strato di accoppiamento** (*coupling layer*). Le
+coordinate, cioè i numeri che compongono l'immagine, si dividono in due gruppi,
+$\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$, non necessariamente di uguale
+grandezza. Il primo gruppo passa invariato.
 
-Il secondo viene scalato e traslato, cioè moltiplicato per un numero e spostato
-di un altro, coordinata per coordinata, e quei numeri li calcola una rete che
-legge il primo gruppo. Da uno strato al successivo i ruoli si alternano, così
-che ogni coordinata prima o poi venga trasformata e prima o poi faccia da guida.
+Il secondo gruppo viene scalato e traslato coordinata per coordinata: ogni
+coordinata è moltiplicata per un numero e poi spostata di un altro. Una rete
+che legge il primo gruppo calcola, per ogni coordinata, questi due numeri. Da
+uno strato al successivo i due gruppi si scambiano i ruoli, così che ogni
+coordinata prima o poi venga trasformata e prima o poi serva a guidare la
+trasformazione delle altre.
 
-L'idea è del 2014, di NICE {cite}`dinh2015nice`, dove però il secondo gruppo
-veniva soltanto traslato e non scalato. Una traslazione non cambia i volumi,
-quindi quegli strati non toccavano affatto il fattore, e a cambiarlo restava
-un solo strato di scala in cima alla pila. La scala, che fa variare il
-fattore, arriva con RealNVP {cite}`dinh2017density`, e il flusso sulle due lune
-usa questa forma.
+L'idea risale al 2014, al modello NICE {cite}`dinh2015nice`, nel quale però il
+secondo gruppo veniva soltanto traslato, senza essere scalato. Una traslazione
+non cambia i volumi, per cui quegli strati non modificavano affatto il fattore,
+e a modificarlo restava un solo strato di scala in cima alla pila. La scala,
+che fa variare il fattore, arriva con RealNVP {cite}`dinh2017density`, ed è
+questa la forma usata dal flusso sulle due lune.
 
-Tre proprietà discendono tutte insieme: si torna indietro senza invertire la
-rete, il fattore di stiramento si legge sulle scale, e la rete che le decide può
-essere complicata quanto si vuole. È per questo che l'accoppiamento è diventato
-la soluzione più usata per un determinante a buon mercato, anche se non l'unica:
-i flussi autoregressivi e quelli continui sono altre due.
+Da questa costruzione discendono tre proprietà. Per tornare indietro non
+occorre invertire la rete; il fattore di stiramento si legge direttamente sulle
+scale; la rete che calcola scale e traslazioni può essere complicata quanto si
+vuole. Per queste ragioni l'accoppiamento è diventato la soluzione più usata
+per ottenere un determinante poco costoso da calcolare, anche se non è l'unica:
+i flussi autoregressivi e quelli continui sono altre due soluzioni.
 
 `````{tab} Elementare
 
-Una fotografia è una fila di numeri, uno per pixel, e la macchina la taglia in
-due parti, qui a metà. La prima passa com'è. Una rete la guarda e decide, per
-ogni numero dell'altra metà, di quanto moltiplicarlo e di quanto spostarlo. Ad
-esempio, se per un pixel dice «per 2, più 3», un 4 diventa 11.
+Una fotografia è una fila di numeri, uno per pixel. La macchina divide la fila
+in due parti, qui a metà, e lascia passare la prima così com'è. Una rete
+esamina la prima metà e decide, per ogni numero dell'altra, per quanto
+moltiplicarlo e di quanto spostarlo. Ad esempio, se per un certo pixel la rete
+dice «per 2, più 3», un 4 diventa 11.
 
-Il moltiplicatore non può mai essere zero, perché al ritorno si dovrebbe
-dividere per zero: la rete non lo sceglie direttamente, ne sceglie l'esponente,
-e il moltiplicatore che ne esce è sempre positivo.
+Il moltiplicatore non può mai essere zero, perché al ritorno bisognerebbe
+dividere per zero. Per questo la rete non sceglie direttamente il
+moltiplicatore, ma l'esponente da dare a un numero fisso e positivo: il
+moltiplicatore che ne risulta è sempre positivo, e quindi mai zero.
 
-Per tornare indietro non serve capire la rete. La prima metà è arrivata intatta,
-quindi la si rilegge, si chiede di nuovo alla rete i suoi due numeri, che sono
-gli stessi dell'andata, e si disfa l'operazione: 11 meno 3 fa 8, diviso 2 fa 4.
-Per questo la rete non deve saper andare al contrario e può essere complicata
-quanto si vuole: la macchina si rovescia per come i pezzi sono montati, non per
-il pezzo che impara.
+Per tornare indietro non serve capire come ragiona la rete. La prima metà è
+arrivata intatta: la si rilegge, si chiedono di nuovo alla rete i suoi due
+numeri, che sono gli stessi dell'andata, e si annulla l'operazione. Nell'esempio
+11 meno 3 fa 8, diviso 2 fa 4. Per questo la rete non deve saper lavorare al
+contrario e può essere complicata quanto si vuole: la macchina si inverte
+grazie al modo in cui i pezzi sono montati, non grazie al pezzo che impara.
 
-Il fattore di stiramento, che si calcolava con un miliardo di operazioni, qui si
-ricava subito. Torniamo al tavolo e all'acqua. Lungo la prima metà il tavolo
-non si allarga, perché quei numeri non si muovono. Lungo l'altra si allarga di
-quanto dice la moltiplicazione. Un pixel moltiplicato per 2
-raddoppia il suo pezzo di tavolo, mentre lo spostamento non allarga niente,
-come spingere il tavolo senza cambiarne la misura.
+Il fattore di stiramento, che prima richiedeva un miliardo di operazioni, qui
+si ricava subito. Tornando al tavolo e all'acqua, lungo la prima metà il tavolo
+non si allarga, perché quei numeri non si muovono, mentre lungo l'altra si
+allarga di quanto dice la moltiplicazione. Un pixel moltiplicato per 2 raddoppia
+il suo tratto di tavolo, e lo spostamento non allarga niente, come
+quando si spinge il tavolo senza cambiarne la lunghezza.
 
-L'acqua si abbassa soltanto per le moltiplicazioni, e il fattore è quindi il
-loro prodotto: un pixel moltiplicato per 2 e un altro per 3 allargano il tavolo
-di 2 per 3, cioè 6 volte. Sono numeri che la rete ha appena dato,
-comunque complicato sia il modo in cui li ha calcolati, e sulla figurina di 32
-pixel per lato fanno cinquecentododici moltiplicazioni invece di un miliardo.
+L'acqua si abbassa soltanto a causa delle moltiplicazioni, e il fattore è
+quindi il prodotto dei moltiplicatori: un pixel moltiplicato per 2 e un altro
+moltiplicato per 3 rendono il tavolo 2 per 3, cioè 6 volte, più grande. I
+moltiplicatori sono già pronti, perché li ha appena forniti la rete, per quanto
+complicato sia il modo in cui li ha calcolati. Sulla figurina di 32 pixel per
+lato basta quindi moltiplicare fra loro cinquecentododici numeri, invece di
+fare un miliardo di operazioni.
 
 `````
 
 `````{tab} Superiore
 
-Con $\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$ e $\mathbf{s}, \mathbf{t}$ due
-reti qualsiasi che leggono $\mathbf{x}_a$ (non serve che siano invertibili):
+Siano $\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$ la partizione delle
+coordinate e $\mathbf{s}, \mathbf{t}$ due reti qualsiasi che ricevono in
+ingresso $\mathbf{x}_a$, non necessariamente invertibili. Lo strato di
+accoppiamento e la sua jacobiana sono
 
 $$
 \mathbf{z}_a = \mathbf{x}_a, \qquad
@@ -359,59 +394,64 @@ $$
   & \operatorname{diag}\big(\exp \mathbf{s}(\mathbf{x}_a)\big) \end{pmatrix},
 $$
 
-dove $\odot$ è il prodotto elemento per elemento e $\mathbf{J}$ la jacobiana,
-triangolare a blocchi. Il blocco in basso a sinistra, l'unico che contiene le
-derivate delle reti, non entra nel determinante, quindi
-$\log\lvert\det\mathbf{J}\rvert = \sum_j s_j(\mathbf{x}_a)$; e l'inversa,
+dove $\odot$ è il prodotto elemento per elemento e $\mathbf{J}$ è la jacobiana,
+triangolare a blocchi. Il blocco in basso a sinistra è l'unico che contiene le
+derivate delle reti, e non entra nel determinante, che per una matrice
+triangolare a blocchi è il prodotto dei determinanti dei blocchi diagonali; ne
+segue che
+$\log\lvert\det\mathbf{J}\rvert = \sum_j s_j(\mathbf{x}_a)$. L'inversa,
 $\mathbf{x}_b = \big(\mathbf{z}_b - \mathbf{t}(\mathbf{z}_a)\big) \odot
-\exp\big(-\mathbf{s}(\mathbf{z}_a)\big)$, costa quanto l'andata.
+\exp\big(-\mathbf{s}(\mathbf{z}_a)\big)$, ha lo stesso costo della
+trasformazione diretta.
 
-RealNVP {cite}`dinh2017density` alterna partizioni a scacchiera e per canali,
-e a ogni
-scala fa uscire metà delle coordinate verso il latente (l'architettura
-*multi-scala*), così che gli strati più profondi lavorano su tensori più
-piccoli.
+RealNVP {cite}`dinh2017density` alterna partizioni a scacchiera e partizioni
+per canali. Inoltre, a ogni scala, fa uscire metà delle coordinate direttamente
+verso il latente, secondo un'architettura detta *multi-scala*, così che gli
+strati più profondi operano su tensori più piccoli.
 
-La scala $\exp(\mathbf{s})$ è sempre positiva, quindi lo strato è sempre
-invertibile, ma non ha limiti: su dati veri una $\mathbf{s}$ che cresce senza
-freno può destabilizzare l'addestramento, e le implementazioni la vincolano. Ad
-esempio, il codice sulle due lune la passa per una $\tanh$, che tiene ogni scala
-fra $e^{-1}$ ed $e$; l'implementazione di Glow usa una sigmoide, che permette al
-volume soltanto di diminuire {cite}`nalisnick2019do`.
+La scala $\exp(\mathbf{s})$ è sempre positiva, e quindi lo strato è sempre
+invertibile, ma non è limitata: su dati reali una $\mathbf{s}$ che cresce senza
+controllo può destabilizzare l'addestramento, e per questo le implementazioni
+la vincolano. Il codice sulle due lune, ad esempio, la fa passare per una
+$\tanh$, che mantiene ogni scala fra $e^{-1}$ ed $e$; l'implementazione di Glow
+usa una sigmoide, che consente al volume soltanto di diminuire
+{cite}`nalisnick2019do`.
 
-Né la forma affine è l'unica possibile: le spline
-razionali-quadratiche monotone {cite}`durkan2019neural` danno trasformazioni
-coordinata per coordinata più flessibili, invertibili in forma chiusa, con la
-stessa jacobiana triangolare.
+La forma affine, del resto, non è l'unica possibile: le spline
+razionali-quadratiche monotone {cite}`durkan2019neural` definiscono
+trasformazioni coordinata per coordinata più flessibili, invertibili in forma
+chiusa e con la stessa jacobiana triangolare.
 
-Uno strato di accoppiamento è poi un caso particolare di una famiglia più
-larga, i **flussi autoregressivi**. Se ogni coordinata è scalata e traslata in
-funzione di tutte quelle che la precedono,
-$z_i = x_i\,e^{s_i(\mathbf{x}_{<i})} + t_i(\mathbf{x}_{<i})$, la jacobiana è
-triangolare e il determinante resta il prodotto delle scale.
-L'accoppiamento è il caso in cui le coordinate del secondo gruppo dipendono
-soltanto da quelle del primo, e fra loro no. È la fattorizzazione di
-{doc}`un pixel alla volta <pixel-per-pixel>` riletta come flusso (il MAF di
-Papamakarios e colleghi {cite}`papamakarios2017masked`): valutare costa un
-passaggio, generare ne costa $D$, il numero di coordinate.
+Uno strato di accoppiamento appartiene a una famiglia più ampia, quella dei
+**flussi autoregressivi** (*autoregressive flows*). Se
+ogni coordinata è scalata e traslata in funzione di tutte quelle che la
+precedono, $z_i = x_i\,e^{s_i(\mathbf{x}_{<i})} + t_i(\mathbf{x}_{<i})$, la
+jacobiana è triangolare e il determinante è ancora il prodotto delle scale.
+L'accoppiamento è il caso particolare in cui le coordinate del secondo gruppo
+dipendono soltanto da quelle del primo, e non le une dalle altre. Un flusso
+autoregressivo è la fattorizzazione di {doc}`un pixel alla volta
+<pixel-per-pixel>` riletta come flusso (il MAF di Papamakarios e colleghi
+{cite}`papamakarios2017masked`): la valutazione richiede un passaggio, la
+generazione ne richiede $D$, quante sono le coordinate.
 
 L'IAF {cite}`kingma2016improved` scambia i due costi, ma solo per i propri
-campioni: genera in un passaggio, valuta in un passaggio la densità dei punti
-che ha appena generato (di cui conosce già la $\mathbf{z}$), e su un dato
-qualsiasi ne spende $D$. Per questo si usa come distribuzione approssimante
-nell'inferenza variazionale, dove servono i propri campioni e le loro densità,
-più che come stimatore di densità.
+campioni: genera in un passaggio e valuta in un passaggio la densità dei punti
+che ha appena generato, di cui conosce già la $\mathbf{z}$, mentre su un dato
+qualsiasi richiede $D$ passaggi. Per questo si usa come distribuzione
+approssimante nell'inferenza variazionale, dove servono i campioni del
+modello e le loro densità, più che come stimatore di densità.
 
 `````
 
 ## Un flusso vero, sulle due lune
 
-Mettiamolo alla prova su due lune, il banco di prova della {doc}`sezione sulle
-SVM a kernel </MachineLearning/svm-kernel>`: due archi intrecciati, una forma
-che nessuna retta separa e nessuna gaussiana descrive. Addestriamo un flusso a
-raddrizzarli, con una loss sola, la verosimiglianza. Poi poniamo tre
-domande: la trasformazione si inverte? La densità ha integrale uno? Il modello
-distingue le lune dal resto del piano?
+Un flusso fatto di strati di accoppiamento si può osservare all'opera sulle due
+lune, il banco di prova della {doc}`sezione sulle SVM a kernel
+</MachineLearning/svm-kernel>`: due archi intrecciati, una forma che nessuna
+retta separa e nessuna gaussiana descrive. Addestriamo il flusso a raddrizzare
+gli archi con un solo obiettivo, la verosimiglianza, e al modello addestrato
+poniamo poi tre domande: la trasformazione si inverte? La densità ha integrale
+uno? Il modello distingue le lune dal resto del piano?
 
 ```python
 import math
@@ -533,46 +573,47 @@ log-densita' media sulle lune:  -1.31
 log-densita' media a caso:      -169.04
 ```
 
-Le cinque misure dicono cinque cose diverse.
+Le cinque righe stampate rispondono alle tre domande. La prima mostra che la
+trasformazione si inverte davvero: un'andata seguita da un ritorno riporta ogni
+punto alla posizione di partenza, con un errore di poco più di un milionesimo.
+L'errore viene dall'arrotondamento dei numeri a trentadue bit, non da
+un'approssimazione del metodo.
 
-La prima mostra che la trasformazione si inverte: andata e ritorno riportano al
-punto di partenza con un errore di poco più di un milionesimo, che è il rumore
-dei numeri a trentadue bit e non un'approssimazione del metodo.
+La seconda e la terza misura riguardano direttamente la verosimiglianza
+esatta, e vanno lette insieme. L'integrale della densità del modello, calcolato
+numericamente su una griglia che la copre tutta, vale uno, senza che nessuno
+abbia normalizzato la densità a mano. [Vale uno perché il cambio di variabile
+lo garantisce]{.pt-matita}, e la terza misura lo conferma togliendo il fattore
+e lasciando identici i pesi: senza il fattore l'integrale scende a 0,24, e la
+funzione non è più una densità di probabilità.
 
-La seconda e la terza sono quelle che importano alla verosimiglianza esatta, e
-vanno lette insieme. La densità del modello, integrata numericamente su una
-griglia che la copre tutta, fa uno, e non perché qualcuno l'abbia normalizzata
-a mano. [Fa uno perché il cambio di variabile lo garantisce]{.pt-matita}, e la
-terza misura lo mostra togliendo il fattore dagli stessi identici pesi: senza,
-l'area scende a 0,24, e una curva la cui area non fa uno non è una densità di
-probabilità.
+Il valore 0,24 in sé non ha un significato, perché dipende dal flusso prodotto
+da questo addestramento: conta soltanto che sia diverso da uno. Un integrale
+pari a uno distingue questa famiglia da quella del {doc}`capitolo sui modelli a
+energia </ModelliEnergia/overview>`, dove l'integrale non si può calcolare e
+tutto il capitolo ruota attorno al modo di evitarlo.
 
-Nel valore 0,24 non c'è niente da leggere, dipende dal flusso che è uscito da
-questo addestramento; l'unica cosa che conta è che non faccia uno. Fare uno
-distingue questa famiglia da quella del {doc}`capitolo sui modelli a energia
-</ModelliEnergia/overview>`, dove quel calcolo non si può fare e tutto il
-capitolo gira attorno a come evitarlo.
+Le ultime due misure mostrano che il modello ha imparato dove stanno i dati: ai
+punti delle lune assegna una log-densità media di circa $-1{,}3$, a punti presi
+a caso nel quadrato fra $-4$ e $4$ su ciascun asse, circa $-169$. La
+differenza, quasi 168, è espressa in nat, l'unità del logaritmo naturale. Una
+differenza di un nat corrisponde a un fattore $e \approx 2{,}7$, e una di 168
+nat a un fattore $e^{168}$: tolto il logaritmo, la densità tipica sulle lune
+supera quindi di più di settanta ordini di grandezza quella di un punto preso a
+caso.
 
-Le ultime due misure dicono che il modello ha imparato dove stanno i dati: sulle
-lune assegna una log-densità media di circa $-1{,}3$, a punti presi a caso nel
-quadrato circa $-169$. La differenza, quasi 168, è in nat, l'unità del
-logaritmo naturale. Un nat è un fattore $e \approx 2{,}7$, e 168 nat sono un
-fattore $e^{168}$, che in base dieci ha più di settanta zeri. In scala normale,
-cioè, la densità tipica sulle lune sta più di settanta ordini di grandezza
-sopra quella di un punto preso a caso.
+La {numref}`fig-flusso-lune` mostra l'esperimento mentre si svolge: segue gli
+stessi punti attraverso i sei accoppiamenti, e rende visibile un fatto che dai
+numeri stampati non si vede. A ogni passo si muove una sola delle due
+coordinate, mentre l'altra resta dov'è, ed è questo il vincolo che rende
+immediato il calcolo del determinante. A metà del percorso la nuvola si allarga
+a più del doppio, e poi si richiude sulla gaussiana.
 
-I numeri si possono anche guardare. La {numref}`fig-flusso-lune` segue gli
-stessi punti mentre attraversano i sei accoppiamenti e mostra un fatto che i
-numeri stampati non rendono visibile. A ogni passo si muove una sola delle due
-coordinate e l'altra resta dov'è, ed è il vincolo da cui il determinante viene
-gratis. Nel mezzo la nuvola si allarga a più del doppio e poi si richiude sulla
-gaussiana.
-
-La figura guarda dall'alto la gaussiana d'arrivo e la disegna con i punti che
-ci finiscono dentro: una macchia tonda attorno all'origine, fitta al centro e
-sempre più rada verso i bordi. La campana che ci si aspetterebbe sta nella
-dimensione che il disegno non ha, l'altezza della densità sopra il piano,
-massima nell'origine, dove i punti si affollano.
+Nella figura la gaussiana d'arrivo è vista dall'alto, disegnata con i punti che
+vi finiscono: una macchia tonda attorno all'origine, fitta al centro e sempre
+più rada verso i bordi. La forma a campana che ci si aspetterebbe sta nella
+dimensione che il disegno non ha, cioè nell'altezza della densità sopra il
+piano, che è massima nell'origine, dove i punti si addensano.
 
 ```{figure} ../figures/lune-si-raddrizzano.svg
 :name: fig-flusso-lune
@@ -587,94 +628,104 @@ alla fine torna a uno su tutti e due gli assi.
 
 ## Glow, e il prezzo dell'invertibilità
 
-Fra RealNVP e i flussi che hanno fatto notizia c'è un passo, e lo fa **Glow**
-{cite}`kingma2018glow`. Cambia il modo in cui le coordinate si rimescolano fra
-uno strato di accoppiamento e il successivo. In RealNVP la divisione in due
-gruppi è fissa (a scacchiera o per canali) e i gruppi si scambiano a turni
-alterni; è una scelta decisa da chi progetta, uguale per tutti i dati, che ai
-dati non si adatta.
+Un passo successivo a RealNVP è **Glow** {cite}`kingma2018glow`, che cambia il
+modo in cui le coordinate si rimescolano fra uno strato di accoppiamento e il
+successivo. In RealNVP la divisione in due gruppi è fissa (a scacchiera o per
+canali), e i gruppi si scambiano i ruoli a turni alterni: è una scelta fatta da
+chi progetta il modello, uguale per tutti i dati e non adattata a essi.
 
-Glow mette fra uno strato e l'altro una **convoluzione invertibile
+Glow inserisce fra uno strato e l'altro una **convoluzione invertibile
 $1 \times 1$**, cioè una matrice $\mathbf{W}$ di $c \times c$ pesi applicata ai
-$c$ canali di ogni pixel, che generalizza la permutazione e si impara insieme al
-resto.
+$c$ canali di ogni pixel. Questa matrice generalizza lo scambio fisso fra i
+gruppi, che è una permutazione, e si apprende insieme al resto del modello.
 
 Gli autori misurano il guadagno confrontando i due modelli interi. Su CIFAR-10,
-una raccolta di piccole fotografie a colori, il costo passa dai $3{,}49$ bit per
-dimensione di RealNVP (quanti bit servono in media per scrivere ciascun numero
-dell'immagine: meno è meglio) ai $3{,}35$ di Glow, che però cambia anche la
-normalizzazione interna e divide le coordinate soltanto per canali. Il
-miglioramento fra i due modelli interi, quindi, non va attribuito alla sola
-convoluzione, il cui effetto gli autori misurano a parte, a parità del resto.
+una raccolta di piccole fotografie a colori, si passa dai $3{,}49$ bit per
+dimensione di RealNVP ai $3{,}35$ di Glow. I bit per dimensione sono i bit
+che servono in media per scrivere ciascun numero dell'immagine, e un valore più
+basso indica un modello migliore. Glow, però, cambia anche la normalizzazione
+interna e divide le coordinate soltanto per canali: il miglioramento fra i due
+modelli interi non va quindi attribuito alla sola convoluzione, il cui effetto
+gli autori misurano a parte, a parità del resto.
 
-Con la stessa architettura escono i volti a $256 \times 256$ del 2018,
-addestrati su immagini ridotte a 5 bit per canale, quelli che si trasformano
-l'uno nell'altro tirando una riga nello spazio latente.
+La stessa architettura ha generato nel 2018 volti a $256 \times 256$ pixel, con
+un modello addestrato su immagini ridotte a 5 bit per canale. Se ci si sposta
+lungo una linea retta nel suo spazio latente, un volto si trasforma in un
+altro.
 
 Sulle immagini, però, i flussi sono rimasti per anni dietro la diffusione nella
-qualità dei campioni, e il vincolo di partenza lo spiega meno di quanto sembri.
-Una trasformazione invertibile conserva la dimensione, quindi un flusso sui
-pixel di una fotografia di $512 \times 512$ a colori lavora su 786.432 numeri,
-senza poterne buttare via uno.
+qualità dei campioni, e il vincolo dell'invertibilità spiega questo ritardo
+meno di quanto sembri. Una trasformazione invertibile conserva la dimensione:
+un flusso che lavora sui pixel di una fotografia a colori di $512 \times 512$
+opera su 786.432 numeri, senza poterne scartare nemmeno uno.
 
-Anche la diffusione, però, conserva la dimensione: il latente rumoroso ha la
-forma di quello pulito, e i 16.384 numeri della diffusione latente (quarantotto
-volte meno, il fattore già contato nella
-{doc}`sezione su Stable Diffusion </ModelliDiffusione/stable-diffusion>`) li
-ottiene l'autoencoder, la rete che comprime e ricostruisce, messo davanti.
-Lo stesso autoencoder si può mettere davanti a un flusso, e la
-verosimiglianza vale allora per il latente e non più per l'immagine, come nel
-trasloco sui token di {doc}`un pixel alla volta <pixel-per-pixel>`.
+Anche la diffusione, d'altra parte, conserva la dimensione, perché il latente
+rumoroso ha la stessa forma di quello pulito. La diffusione latente lavora su
+16.384 numeri, quarantotto volte meno di quelli dell'immagine (il fattore già
+calcolato nella {doc}`sezione su Stable Diffusion
+</ModelliDiffusione/stable-diffusion>`). Ci riesce perché davanti al modello
+c'è un autoencoder, la rete che comprime l'immagine e poi la ricostruisce. Lo
+stesso autoencoder si può mettere davanti a un flusso, e allora la
+verosimiglianza vale per il latente e non più per l'immagine, come quando,
+nella sezione {doc}`un pixel alla volta <pixel-per-pixel>`, l'autoregressione
+passa dai pixel ai token.
 
-[Il costo vero del vincolo è l'espressività di ogni strato]{.pt-matita}. Un
-accoppiamento, invertibile e con un determinante che si legge, deforma poco, e
-per piegare una gaussiana in una distribuzione di fotografie ne servono pile
-lunghe e costose. Il divario era quindi di architettura più che di famiglia, e
-lo mostrano due lavori del 2025 dello stesso gruppo.
+[Il vincolo pesa invece sull'espressività di ciascuno strato]{.pt-matita}. Uno
+strato di accoppiamento, che deve essere invertibile e
+avere un determinante facile da leggere, deforma poco lo spazio, e per
+trasformare una gaussiana in una distribuzione di fotografie servono pile di
+strati lunghe e costose. Il divario dipendeva quindi dall'architettura più che
+dalla famiglia di modelli, come mostrano due lavori del 2025 dello stesso
+gruppo di ricerca.
 
 TarFlow {cite}`zhai2025tarflow` sostituisce gli accoppiamenti con strati
-autoregressivi fatti di blocchi Transformer, lavora direttamente sui pixel e
-riporta $2{,}99$ bit per dimensione su ImageNet a $64 \times 64$, meno di tutti
-i modelli di diffusione e autoregressivi con cui si confronta; addestrato con
-rumore gaussiano sui pixel e ripulito alla fine, produce campioni che gli autori
-giudicano di qualità paragonabile a quella della diffusione.
+autoregressivi composti da blocchi Transformer e lavora direttamente sui pixel.
+Su ImageNet a $64 \times 64$ ottiene $2{,}99$ bit per dimensione, meno di tutti
+i modelli di diffusione e autoregressivi con cui si confronta. Addestrato con
+rumore gaussiano aggiunto ai pixel, e con i campioni ripuliti dal rumore alla
+fine, produce immagini che gli autori giudicano di qualità paragonabile a
+quella della diffusione.
 
 STARFlow {cite}`gu2025starflow` porta la stessa idea nel latente di un
-autoencoder. Il prezzo si sposta, perché uno strato autoregressivo si valuta in
-un passaggio ma si inverte una posizione alla volta, e la generazione torna
-sequenziale. È il prezzo dell'esattezza, e si paga in profondità o in tempo di
-generazione, più che in dimensione.
+autoencoder. La generazione, però, torna sequenziale: uno strato
+autoregressivo si valuta in un passaggio ma si inverte una posizione alla
+volta. L'esattezza della verosimiglianza ha comunque un costo, che si manifesta
+nella profondità della rete o nel tempo di generazione più che nella
+dimensione.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un flusso non prova a descrivere i dati: costruisce una macchina che li
-  raddrizza, portandoli su una nuvola semplice di cui sappiamo tutto. Se la
-  macchina si usa nei due sensi, generare è pescare un punto nella nuvola e
-  farlo tornare indietro.
-- Chi deforma lo spazio deve pagare un fattore di correzione: la stessa
-  acqua su un tavolo tre volte più largo sta tre volte più bassa, e un flusso,
-  che fa la domanda al contrario, il fattore lo moltiplica. Senza quel fattore
-  l'area sotto la curva non fa più uno, e una curva la cui area non fa uno non
-  è una probabilità. Il conto su una campana stirata di tre volte lo mostra: con
-  il fattore la curva calcolata coincide con quella misurata e la sua area fa
-  1, senza è tre volte troppo alta e l'area fa 3.
-- Il fattore, in molte dimensioni, costa già un miliardo di operazioni
-  su una figurina. Il trucco è costruire la macchina in modo che sia già
-  scritto: una parte delle coordinate passa intatta, l'altra viene scalata e
-  traslata in base alla prima. Il pezzo che decide come, cioè la rete che
-  impara, non ha vincoli: l'invertibilità sta nel montaggio, non nel motore.
-- Il prezzo si paga in profondità. Una macchina che si usa nei due sensi
-  non può buttare via niente, ma questo, di per sé, non la condanna: anche la
-  diffusione esce con tanti numeri quanti ne sono entrati, e a tutte e due si
-  può mettere davanti un compressore. Pesa invece il fatto che ogni passo, per
-  restare invertibile e con il fattore già scritto, deforma lo spazio di poco,
-  e per arrivare da una nuvola a una fotografia ne servono pile lunghissime.
-  Sulle fotografie questa famiglia è rimasta per anni dietro la diffusione,
-  finché nel 2025 macchine con pezzi più potenti, che però generano una
-  posizione alla volta, l'hanno quasi raggiunta. Il numero esatto che
-  restituisce, intanto, è sempre servito.
+- Un flusso non descrive direttamente i dati: costruisce una macchina che li
+  raddrizza, portandoli su una nuvola semplice di cui si sa tutto. Siccome la
+  macchina si usa nei due sensi, generare vuol dire estrarre un punto dalla
+  nuvola e farlo tornare indietro.
+- Una macchina che deforma lo spazio richiede un fattore di correzione: la
+  stessa acqua su un tavolo tre volte più lungo sta tre volte più bassa, e un
+  flusso, che ragiona nel verso opposto, moltiplica per quel fattore. Senza il
+  fattore l'area sotto la curva non vale più uno, e una curva la cui area non
+  vale uno non è una probabilità. Il calcolo su una campana resa tre volte più
+  larga lo mostra: con il fattore la curva calcolata coincide con quella
+  misurata e la sua area vale 1; senza, la curva è tre volte troppo alta e
+  l'area vale 3.
+- In molte dimensioni il calcolo del fattore richiede già un miliardo di
+  operazioni su una figurina. La soluzione è costruire la macchina in modo che
+  il fattore si legga direttamente: una parte delle coordinate passa intatta,
+  l'altra viene scalata e traslata in base alla prima. La rete che decide come,
+  cioè il pezzo che impara, non ha vincoli, perché l'invertibilità dipende dal
+  modo in cui i pezzi sono montati e non da quel pezzo.
+- Il costo di questa costruzione sta nella profondità. Una macchina che si usa
+  nei due sensi non può scartare niente, ma questo, di per sé, non la
+  penalizza: anche la diffusione restituisce tanti numeri quanti ne riceve, e a
+  tutte e due si può mettere davanti un compressore. Conta invece il fatto che
+  ogni passo, per restare invertibile e con il fattore leggibile senza calcoli
+  costosi, deforma poco lo spazio, e per passare da una nuvola a una
+  fotografia servono pile di passi lunghissime. Sulle fotografie questa
+  famiglia è rimasta per anni dietro la diffusione, finché nel 2025 macchine
+  con pezzi più potenti, che però generano una posizione alla volta, l'hanno
+  quasi raggiunta. Nel frattempo i flussi sono rimasti in uso dove serve il
+  numero esatto che restituiscono.
 ```
 
 `````
@@ -684,9 +735,9 @@ generazione, più che in dimensione.
 ```{admonition} Da ricordare
 :class: important
 - Cambio di variabile: $\log p_X(\mathbf{x}) = \log p_Z(f(\mathbf{x})) +
-  \log\lvert\det \mathbf{J}_f(\mathbf{x})\rvert$, con $f$ diffeomorfa e
-  scritta nel verso che porta i dati al latente; scritta nel verso opposto lo
-  stesso termine cambia segno. I logaritmi dei determinanti si sommano lungo
+  \log\lvert\det \mathbf{J}_f(\mathbf{x})\rvert$, con $f$ diffeomorfa che
+  porta i dati al latente; nel verso opposto il termine del determinante
+  cambia segno. I logaritmi dei determinanti si sommano lungo
   la composizione, ciascuno valutato nel punto in cui il suo passo lavora. Si
   addestra per massima verosimiglianza, cioè minimizzando
   $D_{\mathrm{KL}}(p_{\text{dati}}\,\|\,p_X)$.
@@ -710,24 +761,24 @@ generazione, più che in dimensione.
   \log\lvert\det\mathbf{W}\rvert$ al logaritmo del determinante, e
   $\det\mathbf{W}$ costa $\mathcal{O}(c^3)$ nei soli canali, $\mathcal{O}(c)$
   con la parametrizzazione LU.
-- $f$ conserva la dimensione: su $512\times512\times3$ sono $786.432$
-  dimensioni anche in uscita. Non è questo a separare i flussi dalla
-  diffusione, che la conserva anch'essa e lavora sulle $16.384$ del latente di
-  Stable Diffusion (il fattore 48) grazie
-  all'autoencoder messo davanti; lo stesso si fa con un flusso
-  {cite}`gu2025starflow`, e la verosimiglianza vale allora per il latente. Il
-  limite strutturale è l'espressività di ciascuno strato invertibile con un
-  determinante trattabile, che si paga in profondità: è la ragione per cui la
-  famiglia è rimasta a lungo marginale nella generazione di immagini. I flussi
-  autoregressivi a Transformer ne hanno chiuso buona parte del divario
-  (TarFlow {cite}`zhai2025tarflow`, 2025: $2{,}99$ bit per dimensione su
-  ImageNet $64 \times 64$), pagando in campionamento sequenziale. La famiglia
-  resta viva nella stima di densità, nell'inferenza variazionale e come base
-  teorica dei metodi continui.
+- $f$ conserva la dimensione: su $512\times512\times3$ le dimensioni sono
+  $786.432$ anche in uscita. Non è questo vincolo a separare i flussi dalla
+  diffusione, che conserva anch'essa la dimensione e lavora sulle $16.384$ del
+  latente di Stable Diffusion (il fattore 48) grazie all'autoencoder posto
+  davanti; lo stesso si fa con un flusso {cite}`gu2025starflow`, e la
+  verosimiglianza vale allora per il latente. Il limite strutturale è
+  l'espressività di ciascuno strato invertibile con un determinante trattabile,
+  che va compensata impilando molti strati: è la ragione per cui la famiglia è
+  rimasta a lungo marginale nella generazione di immagini. I flussi
+  autoregressivi a Transformer hanno colmato buona parte del divario (TarFlow
+  {cite}`zhai2025tarflow`, 2025: $2{,}99$ bit per dimensione su ImageNet
+  $64 \times 64$), a costo di un campionamento sequenziale. La famiglia resta in
+  uso nella stima di densità, nell'inferenza variazionale e come base teorica
+  dei metodi continui.
 ```
 
 `````
 
-Il prezzo è alto, e pagarlo ha senso solo se il numero esatto serve a qualcosa.
-La sezione {doc}`A che serve saperlo <a-che-serve>` chiede a che cosa, e dove
-la verosimiglianza, usata come misura, non basta.
+I vincoli dei flussi sono pesanti, e accettarli ha senso solo se il numero
+esatto serve a qualcosa. La sezione {doc}`A che serve saperlo <a-che-serve>`
+mostra anche in quali casi la verosimiglianza, usata come misura, non basta.

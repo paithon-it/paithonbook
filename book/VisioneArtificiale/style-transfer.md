@@ -6,22 +6,25 @@ descrizione: "Come si ridipinge una foto nello stile di un quadro: contenuto e
 ---
 # Neural style transfer: la tua foto dipinta da van Gogh
 
-Nell'estate del 2015 tre ricercatori dell'Università di Tubinga (Leon Gatys,
-Alexander Ecker e Matthias Bethge) misero online una manciata di immagini
-destinate a fare il giro del mondo: la Neckarfront, la fila di case sul fiume
-che è la cartolina della loro città, ridipinta nello stile della *Notte
-stellata* di van Gogh, dell’*Urlo* di Munch, di una composizione di Kandinsky
-{cite}`gatys2016image`. Nessun pittore e nessun filtro fotografico: solo una
-rete convoluzionale e la solita correzione a piccoli passi.
+Nell'estate del 2015 tre ricercatori dell'Università di Tubinga, Leon Gatys,
+Alexander Ecker e Matthias Bethge, misero online una manciata di immagini
+destinate a fare il giro del mondo. Mostravano la Neckarfront, la fila di case
+lungo il fiume che è la cartolina della loro città, ridipinta nello stile della
+*Notte stellata* di van Gogh, dell’*Urlo* di Munch, di una composizione di
+Kandinsky {cite}`gatys2016image`. Per ottenerle erano bastate una rete
+convoluzionale e la solita correzione a piccoli passi, senza nessun pittore e
+senza filtri fotografici.
 
-Il metodo aveva un difetto (minuti di calcolo per una singola immagine), ma
-l'idea era irresistibile, e l'anno dopo scappò dal laboratorio: nel giugno 2016
-l'app **Prisma** la portò in tasca a milioni di persone nel giro di poche
-settimane. Per un'estate i social si riempirono di gatti dipinti alla van Gogh.
+Il metodo era lento, perché richiedeva minuti di calcolo per una singola
+immagine, ma l'idea era irresistibile, e l'anno dopo uscì dal laboratorio. Nel
+giugno 2016 l'app **Prisma** la portò sul telefono di milioni di persone nel
+giro di poche settimane, e per un'estate i social si riempirono di gatti
+dipinti alla maniera di van Gogh.
 
-Dietro il giocattolo c'è una domanda seria: che cosa sono, per una rete
-neurale, il *contenuto* di un'immagine e il suo *stile*? E si possono
-separare? Lo schema della risposta è in {numref}`fig-style-transfer`.
+Dietro quel gioco c'è una domanda seria: che cosa sono, per una rete neurale,
+il *contenuto* di un'immagine e il suo *stile*, e si possono separare l'uno
+dall'altro? Lo schema della risposta è riassunto nella
+{numref}`fig-style-transfer`.
 
 ```{figure} ../figures/style-transfer.svg
 :name: fig-style-transfer
@@ -34,143 +37,146 @@ Il neural style transfer combina il *contenuto* di una foto (cosa c'è) con lo
 
 ## L'idea capovolta: si ottimizza l'immagine, non la rete
 
-Fin qui "addestrare" ha avuto un solo significato: si correggono a piccoli
-passi i pesi della rete, cioè i numeri interni che decidono come si comporta,
-finché le sue risposte non migliorano. Il neural style transfer capovolge lo
-schema.
-
-La rete è una VGG (il nome viene dal laboratorio di Oxford che la costruì), già
-addestrata a riconoscere oggetti sul grande archivio di foto etichettate
-ImageNet {cite}`simonyan2015very`, e non impara nulla: i suoi pesi restano
-congelati. [A muoversi, un piccolo passo alla volta, sono i pixel
-dell'immagine]{.pt-matita}.
+Finora "addestrare" ha avuto un solo significato: si correggono a piccoli passi
+i pesi della rete, cioè i numeri interni che ne determinano il comportamento,
+finché le sue risposte non migliorano. Il neural style transfer rovescia questo
+schema. Usa una rete già addestrata a riconoscere oggetti su ImageNet, il
+grande archivio di foto etichettate: la VGG, che prende il nome dal laboratorio
+di Oxford che la costruì {cite}`simonyan2015very`. Durante il procedimento la
+rete non impara nulla, perché i suoi pesi restano congelati. [A muoversi, un
+piccolo passo alla volta, sono i pixel dell'immagine]{.pt-matita}.
 
 `````{tab} Elementare
 
-Un critico d'arte dal giudizio infallibile ma immobile: non cambia mai idea, sa
-solo valutare. Gli mostri una tela e lui ti dice due cose: quanto la scena
-somiglia ancora alla tua foto, e quanto la pennellata somiglia a quella del
-quadro che vuoi imitare. Non si ferma ai due voti, ma per ogni puntino della
-tela sa dirti anche se, per migliorarli, conviene schiarirlo o scurirlo, e di
-quanto. Tu ritocchi la tela un pochino in quella direzione, gliela rimostri,
-ritocchi ancora, e così via per centinaia di volte. Alla fine la tela è la tua
-foto, ma dipinta.
+C'è un critico d'arte infallibile, che però non cambia mai idea e sa soltanto
+valutare. Gli mostri una tela e lui ti dice due cose: quanto la scena somiglia
+ancora alla tua foto, e quanto la pennellata somiglia a quella del quadro che
+vuoi imitare. Oltre ai due voti, per ogni puntino della tela sa dirti se, per
+migliorarli, conviene schiarirlo o scurirlo, e di quanto. Tu ritocchi la tela
+un poco in quella direzione e gliela mostri di nuovo; poi ritocchi ancora, e
+così via per centinaia di volte. Alla fine sulla tela c'è la tua foto, ma
+dipinta.
 
-Da che cosa si parte, la prima volta? La scelta conta meno di quanto si creda.
-Partire dalla foto stessa dà al critico metà del lavoro già fatto, e il
-risultato si piega un poco verso la disposizione della foto. Partire da una
-tela di puntini a caso (il cosiddetto rumore, come uno schermo televisivo senza
-segnale) chiede più pazienza. Alla fine le tele si somigliano, con una
-differenza: da una partenza sempre uguale esce sempre lo stesso quadro, mentre
-da puntini diversi escono quadri diversi.
+Da che cosa si parte, la prima volta? La scelta conta meno di quanto si potrebbe
+credere. Se si parte dalla foto stessa, metà del lavoro è già fatta, e il
+risultato pende un poco verso la disposizione della foto. Se si parte da una
+tela di puntini a caso, il cosiddetto rumore, simile allo schermo di un
+televisore senza segnale, servono più ritocchi. Alla fine le tele ottenute nei
+due modi si somigliano, con una differenza: partendo sempre dalla stessa tela
+si ottiene sempre lo stesso quadro, mentre da puntini diversi si ottengono
+quadri diversi.
 
-Il critico è la rete convoluzionale: ha già imparato a "vedere" su milioni di
-immagini e qui non deve imparare altro. Ciò che cambia, ritocco dopo ritocco,
-è soltanto l'immagine.
+Il critico è la rete convoluzionale, che ha già imparato a "vedere" su milioni
+di immagini e qui non deve imparare nient'altro. Ritocco dopo ritocco, cambia
+soltanto l'immagine.
 
 `````
 
 `````{tab} Superiore
 
-Formalmente è lo stesso problema di ottimizzazione, con le variabili
-scambiate. L'addestramento classico cerca i parametri migliori a dati fissati,
+Dal punto di vista formale il problema di ottimizzazione è lo stesso, con i
+ruoli delle variabili scambiati. L'addestramento classico cerca i parametri
+migliori a dati fissati,
 
 $$
 \hat{\theta} = \arg\min_{\theta} \; \mathcal{L}(\theta;\, \mathbf{X}) ;
 $$
 
-qui cerchiamo l’immagine migliore a parametri fissati:
+nel neural style transfer cerchiamo invece l’immagine migliore a parametri
+fissati:
 
 $$
 \hat{\mathbf{X}} = \arg\min_{\mathbf{X}} \; \mathcal{L}(\mathbf{X};\, \theta),
 $$
 
-dove $\mathbf{X}$ è il tensore-immagine che stiamo generando e $\theta$ sono i
-pesi (congelati) della VGG. Per autograd non fa differenza: basta dichiarare
-$\mathbf{X}$ come foglia con `requires_grad_(True)` e la backpropagation
-restituisce $\partial \mathcal{L} / \partial \mathbf{X}$, il gradiente della
-loss rispetto ai pixel. È lo stesso meccanismo che rende possibili gli *esempi
-avversari* (immagini ritoccate in modo impercettibile apposta per ingannare una
-rete), qui usato a uno scopo diverso.
+dove $\mathbf{X}$ è il tensore dell'immagine che stiamo generando e $\theta$
+sono i pesi della VGG, che restano congelati. Per autograd i due problemi non
+sono diversi: basta dichiarare $\mathbf{X}$ come foglia con
+`requires_grad_(True)`, e la backpropagation restituisce
+$\partial \mathcal{L} / \partial \mathbf{X}$, il gradiente della loss
+rispetto ai pixel. Lo stesso meccanismo rende possibili gli *esempi avversari*,
+immagini ritoccate in modo impercettibile allo scopo di ingannare una rete; qui
+lo si usa per un fine diverso.
 
 `````
 
-Perché una rete già addestrata? Perché i suoi strati formano una
-gerarchia, come abbiamo visto nel {doc}`capitolo sul Deep Learning
-</DeepLearning/overview>` e ritrovato nella sezione sul transfer learning: i
-canali dei primi strati rispondono a bordi, colori e piccole trame, quelli
-profondi a parti di oggetti e a oggetti interi, poiché a ogni strato cresce il
-campo recettivo, la porzione d'immagine che ciascun canale vede
+Serve una rete già addestrata perché i suoi strati formano una gerarchia, come
+si è visto nel {doc}`capitolo sul Deep Learning </DeepLearning/overview>` e poi
+nella sezione sul transfer learning. I canali dei primi strati rispondono a
+bordi, colori e piccole trame, quelli degli strati profondi a parti di oggetti e
+a oggetti interi. La ragione è che a ogni strato cresce il **campo recettivo**
+(*receptive field*), cioè la porzione d'immagine che ciascun canale vede
 {cite}`zeiler2014visualizing`.
 
-Questa gerarchia serve perché una pennellata e un campanile stanno a due scale
-diversissime, e qui vanno giudicati tutti e due, dalla stessa rete, nello
-stesso momento. In particolare, il contenuto si legge in uno strato profondo,
-lo stile in strati di ogni profondità, dai granelli di colore alle volute
-larghe.
+Una pennellata e un campanile appartengono a scale molto diverse, e qui la
+stessa rete deve giudicarli entrambi nello stesso momento: per questo la
+gerarchia è necessaria. Il contenuto si legge in uno strato profondo, mentre
+lo stile si legge in strati di ogni profondità, dai granelli di colore alle
+volute larghe.
 
 ## Contenuto e stile: cosa c'è, come è dipinto
 
-La scoperta di Gatys e colleghi è che dentro questa gerarchia contenuto e stile
-si lasciano in buona parte separare e ricombinare. Non del tutto: di solito non
-esiste un'immagine che soddisfi alla perfezione insieme il contenuto di una foto
-e lo stile di un quadro. Per questo la loss sarà un
+Gatys e colleghi scoprirono che dentro questa gerarchia contenuto e stile si
+possono in buona parte separare e poi ricombinare. La separazione però non è
+completa: di solito non esiste un'immagine che rispetti alla perfezione sia il
+contenuto di una foto sia lo stile di un quadro, e per questo la loss sarà un
 compromesso fra due termini.
 
 `````{tab} Elementare
 
 In un quadro ci sono due cose sovrapposte: il **soggetto** (una notte, un paese,
 un cipresso) e la **mano del pittore** (la tavolozza dei colori, lo spessore e
-la direzione delle pennellate, il ritmo delle trame). Riconosci un van Gogh, ad
-esempio, da tre centimetri quadrati di cielo, senza sapere cosa rappresenta il
-quadro: quella è la mano, non il soggetto. È come la grafia di un amico, che
-riconosci su qualunque parola perché non dipende da *cosa* scrive ma da *come*
-scrive.
+la direzione delle pennellate, il ritmo delle trame). Un van Gogh, ad esempio,
+si riconosce da tre centimetri quadrati di cielo, anche senza sapere che cosa
+rappresenta il quadro, perché in quel frammento si vede già la mano del pittore.
+Allo stesso modo riconosci la grafia di un amico qualunque parola scriva: la
+grafia non dipende da *cosa* scrive ma da *come* scrive.
 
-Nella rete succede lo stesso. Il "cosa c'è" abita negli strati profondi, quelli
-che si accendono sugli oggetti e sulla loro disposizione. Lassù la rete
-registra che c'è una casa con un albero a destra, e non di che colore sia ogni
-singolo puntino. Due tele, quindi, possono avere un colore diverso in ogni
-punto e accendere gli stessi filtri profondi. Sul contenuto il critico si
-accontenta di quella somiglianza, e così una foto si può ridipingere da cima a
-fondo senza che la scena vada perduta.
+Nella rete succede la stessa cosa. Il "cosa c'è" si trova negli strati profondi,
+quelli che si accendono sugli oggetti e sulla loro disposizione. In quegli
+strati la rete registra che c'è una casa con un albero a destra, ma non il
+colore di ogni singolo puntino. Per questo due tele possono avere un colore
+diverso in ogni punto e accendere comunque allo stesso modo gli strati
+profondi. Sul contenuto il critico si accontenta di questa somiglianza, e così
+una foto si può ridipingere da cima a fondo senza che la scena vada perduta.
 
-Il "come è dipinto" abita invece in una domanda diversa. Prendi uno dei primi
-strati: dentro ci sono qualche decina o centinaio di filtri, le lenti piccole
-che scorrono sull'immagine, e ciascuno si accende su un motivo diverso, uno
-sulle righe oblique, uno sul giallo acceso, uno sulle curve strette, uno sul
-blu scuro. Quelli sono i motivi elementari: non li ha scelti nessuno, se li è
-costruiti la rete addestrandosi su ImageNet, e sono gli stessi qualunque quadro
-le si metta davanti.
+Per capire il "come è dipinto", invece, bisogna guardare dentro uno strato.
+Prendi uno dei primi: contiene qualche decina o qualche centinaio di filtri,
+piccole lenti che scorrono sull'immagine. Ogni filtro si accende su un motivo
+diverso, uno sulle righe oblique, uno sul giallo acceso, uno sulle curve
+strette, uno sul blu scuro. Sono i motivi elementari della rete. Nessuno li ha
+scelti, perché la rete li ha costruiti da sé durante l'addestramento su
+ImageNet, e restano gli stessi qualunque quadro le si mostri.
 
-Adesso la domanda: *quali di questi filtri si accendono insieme, negli stessi
-punti del quadro?* Nella *Notte stellata* «curva stretta» e «blu scuro» si
-accendono quasi sempre nello stesso posto, perché van Gogh disegna le spirali
-col blu; «riga obliqua» e «giallo» pure. Si prendono allora tutte le coppie
-possibili di filtri e si conta, per ciascuna, quanto spesso e con quanta forza i
-due si accendono insieme, senza segnarsi dove.
+Lo stile si ricava da una domanda su questi motivi: *quali di questi filtri si
+accendono insieme, negli stessi punti del quadro?* Nella *Notte stellata*
+«curva stretta» e «blu scuro» si accendono quasi sempre nello stesso posto,
+perché van Gogh disegna le spirali col blu, e lo stesso vale per «riga obliqua»
+e «giallo». Si prendono allora tutte le coppie possibili di filtri e, per
+ciascuna, si conta quanto spesso e con quanta forza i due filtri si accendono
+insieme, senza annotare in quale punto.
 
-[Quella tabella di conteggi è la carta d'identità della mano del
-pittore]{.pt-matita}: dice quali ingredienti vanno assieme e non dice niente su
-dove stiano. Per questo si può appiccicare a un'altra scena. Con la sola
-tabella, senza nessuna foto da rispettare, si può perfino fabbricare una
-superficie nuova con la stessa mano: una stoffa, una corteccia, un cielo a
-spirali.
+I conteggi di tutte le coppie formano una tabella, e [questa tabella è la carta
+d'identità della mano del pittore]{.pt-matita}: dice quali motivi compaiono
+insieme, ma non dice niente su dove si trovino, e per questo si può applicare a
+un'altra scena. Con la sola tabella, senza nessuna foto da rispettare, si può
+perfino creare una superficie nuova dipinta dalla stessa mano, come una stoffa,
+una corteccia o un cielo a spirali.
 
 `````
 
 `````{tab} Superiore
 
-Il **contenuto** è codificato dalle attivazioni di uno strato profondo (nel
-paper, `conv4_2` della VGG-19): due immagini con attivazioni profonde simili
-mostrano gli stessi oggetti nella stessa disposizione, anche se differiscono
-pixel per pixel.
+Il **contenuto** è codificato dalle attivazioni di uno strato profondo, che
+nell'articolo originale è `conv4_2` della VGG-19. Due immagini con attivazioni
+profonde simili mostrano gli stessi oggetti nella stessa disposizione, anche se
+differiscono pixel per pixel.
 
 Lo **stile** è codificato dalle correlazioni tra i canali di uno strato. Allo
-strato $l$ la rete produce $N_l$ mappe di attivazione, ciascuna di $M_l$
-posizioni (l'altezza per la larghezza della mappa); srotolando ogni mappa in una
-riga si ottiene la matrice $\mathbf{F}^{(l)} \in \mathbb{R}^{N_l \times M_l}$.
-La **matrice di Gram** è
+strato $l$ la rete produce $N_l$ mappe di attivazione, una per canale, ciascuna
+con $M_l$ posizioni, pari all'altezza per la larghezza della mappa. Disponendo
+ogni mappa su una riga si ottiene la matrice
+$\mathbf{F}^{(l)} \in \mathbb{R}^{N_l \times M_l}$, e la **matrice di Gram** è
 
 $$
 \mathbf{G}^{(l)} = \mathbf{F}^{(l)} \left( \mathbf{F}^{(l)} \right)^{\top}
@@ -179,130 +185,134 @@ $$
 
 dove l'elemento $G^{(l)}_{ij}$ è il prodotto scalare tra il canale $i$ e il
 canale $j$, e misura quanto i due filtri si attivano *insieme*, sommando su
-tutte le posizioni spaziali. Osserviamo che [in quella somma la geometria della
-scena sparisce, e resta solo la statistica delle co-occorrenze di texture e
+tutte le posizioni spaziali. Osserviamo che [nella somma la geometria della
+scena scompare, e resta solo la statistica delle co-occorrenze di texture e
 colori, cioè lo stile]{.pt-matita}. Per questo il risultato conserva la
 disposizione della foto ma non copia i cipressi di van Gogh: della *Notte
-stellata* sopravvivono solo le correlazioni.
+stellata* restano soltanto le correlazioni.
 
-L'idea viene da un lavoro degli stessi autori di pochi mesi prima, sulla
-sintesi di texture, in cui una texture è descritta dalle matrici di Gram di una
-rete convoluzionale e se ne generano di nuove cercando un'immagine che abbia le
-stesse Gram {cite}`gatys2015texture`. Il trasferimento di stile è quella
-sintesi con un vincolo in più, il contenuto di un'altra immagine da tenere
-fermo; così lo presentano gli autori stessi.
+L'idea viene da un lavoro sulla sintesi di texture che gli stessi autori avevano
+scritto pochi mesi prima. Lì una texture è descritta dalle matrici di Gram di
+una rete convoluzionale, e se ne generano di nuove cercando un'immagine che
+abbia le stesse matrici di Gram {cite}`gatys2015texture`. Nell'articolo sul
+trasferimento di stile presentano il nuovo metodo come quella stessa sintesi
+con un vincolo in più: il risultato deve conservare anche il contenuto di
+un'altra immagine.
 
 `````
 
 ## La loss composita: contenuto e stile in un solo numero
 
-Per fondere le due cose serve un numero che dica quanto l'immagine generata è
-ancora sbagliata, e che sommi le due misure, quella del contenuto e quella
-dello stile. Quel numero si chiama loss, come in ogni addestramento visto
-finora: più è alto, più c'è da correggere, e il gradiente serve appunto ad
-abbassarlo. Qui la loss, scritta $\mathcal{L}$, è la somma di due termini, uno
-per ciascuna misura:
+Per combinare contenuto e stile serve un numero che dica quanto l'immagine
+generata è ancora lontana dal risultato, tenendo conto di entrambe le misure.
+Questo numero è la loss, come in ogni addestramento: più è alta, più c'è da
+correggere, e il gradiente serve proprio ad abbassarla. Qui la loss, indicata
+con $\mathcal{L}$, è la somma di due termini, uno per ciascuna misura:
 
 $$
 \mathcal{L} = \alpha \, \mathcal{L}_{\text{contenuto}} + \beta \, \mathcal{L}_{\text{stile}},
 $$
 
 dove $\mathcal{L}_{\text{contenuto}}$ misura quanto l'immagine generata si è
-allontanata dalla foto di contenuto, $\mathcal{L}_{\text{stile}}$ quanto il suo
-stile è ancora diverso da quello del quadro, e $\alpha$ e $\beta$ sono i due
-coefficienti che decidono a quale dei due termini dare più importanza.
+allontanata dalla foto di contenuto, $\mathcal{L}_{\text{stile}}$ misura quanto
+il suo stile differisce ancora da quello del quadro, e i coefficienti $\alpha$
+e $\beta$ stabiliscono quanta importanza dare a ciascuno dei due termini.
 
 `````{tab} Elementare
 
-$\alpha$ e $\beta$ sono due manopole. Con $\alpha$ alto comanda il giudice del
-contenuto: la foto resta quasi intatta, con una leggera patina pittorica. Con
-$\beta$ alto comanda il giudice dello stile: le pennellate prendono il
-sopravvento, e oltre un certo punto della casa non resta niente di
-riconoscibile.
+$\alpha$ e $\beta$ funzionano come due manopole, che decidono quanto pesa
+ciascuno dei due voti del critico. Con $\alpha$ alto prevale il voto sul
+contenuto, e la foto resta quasi intatta, con una leggera patina pittorica. Con
+$\beta$ alto prevale il voto sullo stile: le pennellate prendono il sopravvento
+e, oltre un certo punto, della casa non resta niente di riconoscibile.
 
-Il giudice dello stile, poi, non è uno solo. Guardare una tela col naso
-attaccato o dall'altra parte della stanza, infatti, sono due esami diversi. Da
-vicino si vedono i granelli di colore, a un passo le singole pennellate, da
+Il voto sullo stile, inoltre, non nasce da un esame solo. Guardare una tela col
+naso attaccato, a un passo o dall'altra parte della stanza sono esami diversi:
+da vicino si vedono i granelli di colore, a un passo le singole pennellate, da
 lontano le volute larghe che attraversano il cielo.
 
-Si compila allora una tabella di conteggi per ciascuna di queste distanze, si
-confronta ognuna con la tabella corrispondente del quadro e si sommano gli
-scarti, dando a ogni distanza la sua importanza. Uno stile copiato a una
-distanza sola si riconosce subito, perché o le pennellate sono giuste e il
-ritmo grande del cielo non c'è, o il ritmo c'è e la materia resta liscia come
-una stampa.
+Si compila quindi una tabella di conteggi per ciascuna di queste distanze, si
+confronta ognuna con la tabella corrispondente del quadro e si sommano le
+differenze, dando a ogni distanza la sua importanza. Uno stile copiato a una
+distanza sola si riconosce subito, perché o le pennellate sono giuste ma manca
+il ritmo ampio del cielo, o il ritmo c'è ma la materia resta liscia come una
+stampa.
 
-I voti dei due giudici nascono di taglia diversa. Uno confronta scene, l'altro
-tabelle di conteggi, e i loro numeri stanno su scale lontane come metri e
-chilometri, quindi le manopole servono prima di tutto a rimetterli in pari. In
-pratica allo stile tocca il numero molto più grande, per esempio $\alpha = 1$
-contro $\beta = 1000$. Il voto dello stile arriva minuscolo, e quel mille lo
-rialza fino a farsi sentire accanto all'altro. Trovato l'ordine di grandezza,
-l'equilibrio fine è questione di gusto, letteralmente: si prova e si guarda il
-risultato.
+I due voti, poi, hanno ordini di grandezza diversi. Uno confronta scene e
+l'altro tabelle di conteggi, e i loro numeri stanno su scale lontane come i
+metri e i chilometri, quindi le manopole servono prima di tutto a riportarli
+alla pari. In pratica allo stile tocca il numero molto più grande, per esempio
+$\alpha = 1$ contro $\beta = 1000$. Il voto sullo stile arriva minuscolo, e
+moltiplicato per mille diventa confrontabile con l'altro. Trovato l'ordine di
+grandezza, l'equilibrio fine è questione di gusto, letteralmente: si prova e si
+guarda il risultato.
 
-Quel mille, però, non è un numero universale. Basta cambiare la ricetta con cui
-i due voti si calcolano e cambia anche il rapporto che li mette in pari, perché
-una normalizzazione che restituisce voti più piccoli chiede un $\beta$ molto
-più grande per arrivare allo stesso equilibrio. [Un numero del genere va sempre
-riletto insieme alla ricetta che lo accompagna, e mai copiato da solo]{.pt-matita}.
+Quel mille, però, non vale sempre. Se cambia il modo in cui si calcolano i due
+voti, cambia anche il rapporto che li mette alla pari: se il calcolo
+restituisce un voto sullo stile più piccolo, serve un $\beta$ molto più grande
+per arrivare allo stesso equilibrio. [Un numero del genere va sempre letto
+insieme al modo di calcolo che lo accompagna, e mai copiato da
+solo]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Il termine di contenuto confronta le attivazioni dello strato scelto $l$ tra
-immagine generata e foto:
+Il termine di contenuto confronta, nello strato scelto $l$, le attivazioni
+dell'immagine generata con quelle della foto:
 
 $$
 \mathcal{L}_{\text{contenuto}} = \frac{1}{2} \sum_{i,j} \left( F^{(l)}_{ij} - P^{(l)}_{ij} \right)^2 ,
 $$
 
-dove $\mathbf{F}^{(l)}$ e $\mathbf{P}^{(l)}$ sono le mappe di attivazione
-dell'immagine generata e della foto di contenuto. Si noti che qui $i$ è il
-canale e $j$ la posizione, mentre nella matrice di Gram erano canali tutti e
-due. Il termine di stile confronta le matrici di Gram su più strati (nel paper,
-il primo strato di ogni blocco: `conv1_1`, `conv2_1`, `conv3_1`, `conv4_1`,
-`conv5_1`):
+dove $\mathbf{F}^{(l)}$ e $\mathbf{P}^{(l)}$ sono le mappe di attivazione,
+rispettivamente, dell'immagine generata e della foto di contenuto. Si noti che
+qui $i$ è il canale e $j$ la posizione, mentre nella matrice di Gram tutti e due
+gli indici erano canali. Il termine di stile confronta le matrici di Gram su più
+strati, che nell'articolo originale sono il primo strato di ogni blocco
+(`conv1_1`, `conv2_1`, `conv3_1`, `conv4_1`, `conv5_1`):
 
 $$
 \mathcal{L}_{\text{stile}} = \sum_{l} \frac{w_l}{4 N_l^2 M_l^2} \sum_{i,j} \left( G^{(l)}_{ij} - A^{(l)}_{ij} \right)^2 ,
 $$
 
-dove $\mathbf{G}^{(l)}$ e $\mathbf{A}^{(l)}$ sono le Gram dell'immagine generata
-e del quadro di stile allo strato $l$, $w_l$ è il peso dello strato (nel paper
-$1/5$ per ciascuno dei cinque) e il fattore $1/(4 N_l^2 M_l^2)$ rende
-confrontabili strati di taglia diversa. Ogni entrata della Gram, infatti, è una
-somma su $M_l$ posizioni, quindi il suo scarto al quadrato cresce come $M_l^2$,
-e le entrate sono $N_l^2$.
+dove $\mathbf{G}^{(l)}$ e $\mathbf{A}^{(l)}$ sono le matrici di Gram
+dell'immagine generata e del quadro di stile allo strato $l$, $w_l$ è il peso
+dello strato (nell'articolo originale $1/5$ per ciascuno dei cinque) e il
+fattore $1/(4 N_l^2 M_l^2)$ rende confrontabili strati di dimensioni diverse.
+Ogni elemento della matrice di Gram, infatti, è una somma su $M_l$ posizioni,
+quindi il suo scarto al quadrato cresce come $M_l^2$; e gli elementi su cui si
+somma sono $N_l^2$.
 
-La scelta della Gram ha una lettura precisa. Consideriamo le $M_l$ colonne di
-$\mathbf{F}^{(l)}$ come campioni di una distribuzione di feature. Allora
-$\mathbf{G}^{(l)}/M_l$ ne è il momento secondo non centrato e, se le due
-immagini hanno la stessa taglia, il termine di stile di uno strato è, a meno
-della costante $1/(4N_l^2)$, la *maximum mean discrepancy* al quadrato fra le
-feature dell'immagine generata e quelle del quadro, con il nucleo polinomiale
-$k(\mathbf{a}, \mathbf{b}) = (\mathbf{a}^\top \mathbf{b})^2$
-{cite}`li2017demystifying`. Lo stile, in questo senso, è una distribuzione di
-feature a cui si è tolta la posizione, confrontata sui soli momenti del secondo
-ordine.
+La scelta della matrice di Gram ha un'interpretazione statistica precisa.
+Consideriamo le $M_l$ colonne di $\mathbf{F}^{(l)}$ come campioni di una
+distribuzione di feature: allora $\mathbf{G}^{(l)}/M_l$ è il momento secondo
+non centrato di questa distribuzione. Se inoltre le due immagini hanno le
+stesse dimensioni in pixel, il termine di stile di uno strato coincide, a meno
+della costante $1/(4N_l^2)$, con il quadrato della *maximum mean discrepancy*
+fra le feature dell'immagine generata e quelle del quadro, calcolata con il
+nucleo polinomiale $k(\mathbf{a}, \mathbf{b}) = (\mathbf{a}^\top \mathbf{b})^2$
+{cite}`li2017demystifying`. In questo senso lo stile è una distribuzione di
+feature privata della posizione, e confrontata soltanto attraverso i momenti del
+secondo ordine.
 
-Usare più strati cattura lo stile a più scale, dai granelli di colore alle
-volute larghe. Nel paper il rapporto $\alpha/\beta$ è dell'ordine di
-$10^{-3}$–$10^{-4}$, ma [quel numero dipende dalla normalizzazione scelta per
-il termine di stile]{.pt-matita}: cambiandola cambia il rapporto utile, e
-un'implementazione che normalizza le Gram in un altro modo chiede un $\beta$ di
-tutt'altra taglia.
+Usando più strati si cattura lo stile a più scale, dai granelli di colore alle
+volute larghe. Nell'articolo originale il rapporto $\alpha/\beta$ è dell'ordine
+di $10^{-3}$–$10^{-4}$, ma [questo valore dipende dalla normalizzazione scelta
+per il termine di stile]{.pt-matita}. Un'implementazione che normalizza le
+matrici di Gram in un altro modo richiede quindi un $\beta$ di ordine di
+grandezza del tutto diverso.
 
 `````
 
 ## In pratica, con PyTorch
 
-Bastano poche decine di righe: una VGG-19 congelata da cui leggere le
-attivazioni, un'immagine dichiarata "ottimizzabile" e il solito loop, con
-l'ottimizzatore che riceve i pixel al posto dei pesi. Contenuto e stile, qui,
-sono due fotografie che scikit-learn porta con sé, un tempio e un fiore, ridotte
-a 128 pixel di lato perché l'esecuzione resti breve anche senza una GPU.
+L'implementazione richiede poche decine di righe: una VGG-19 congelata da cui
+leggere le attivazioni, un'immagine dichiarata "ottimizzabile" e il solito
+ciclo di addestramento, in cui l'ottimizzatore riceve i pixel al posto dei
+pesi. Il contenuto e lo stile sono due fotografie incluse in scikit-learn, un
+tempio e un fiore, ridotte a 128 pixel di lato perché l'esecuzione resti breve
+anche senza una GPU.
 
 ```{code-block} python
 :class: pt-lento
@@ -386,116 +396,128 @@ for passo in range(300):
 200 15.8
 ```
 
-Quattro dettagli pratici separano questo codice dall'articolo originale di
-Gatys, oltre alla normalizzazione della Gram già segnalata nei commenti.
+Oltre alla normalizzazione della matrice di Gram, già segnalata nei commenti, il
+codice si discosta dall'articolo originale di Gatys per quattro dettagli
+pratici.
 
-**Il punto di partenza.** Qui si parte dalla foto, mentre nell'articolo si
-partiva da rumore casuale. Partire dalla foto fa arrivare al risultato in meno
-passi e piega un po’ l'esito verso la struttura della foto, ma non lo rende
-«più fedele» in generale. Gli autori, infatti, osservano che il punto di
-partenza incide poco sull'esito finale. Si rinuncia invece alla varietà, perché
-da una partenza sempre uguale esce sempre la stessa immagine, mentre dal rumore
-se ne possono generare quante se ne vuole.
+**Il punto di partenza.** Il codice parte dalla foto, mentre nell'articolo si
+partiva da rumore casuale. In questo modo si arriva al risultato in meno passi e
+l'esito si sposta leggermente verso la struttura della foto, ma non diventa «più
+fedele» in generale: gli autori, infatti, osservano che il punto di partenza
+incide poco sull'esito finale. Si rinuncia invece alla varietà, perché dalla
+stessa partenza si ottiene sempre la stessa immagine, mentre dal rumore se ne
+possono generare quante se ne vuole.
 
-**L'ottimizzatore.** L'aggiornamento dei pixel è affidato a un ottimizzatore,
-cioè al pezzo di codice che, calcolato l'errore, decide come muoverli. Gli
-autori usavano L-BFGS, un metodo che oltre al gradiente stima anche quanto la
-loss si incurva, e che su un problema come questo arriva in meno passi ma va
-richiamato in un modo tutto suo; noi usiamo Adam, che è lo stesso del
-{doc}`ciclo di addestramento </PyTorch/addestramento>` già visto, e funziona
-benissimo.
+**L'ottimizzatore.** Ad aggiornare i pixel è un ottimizzatore, la parte del
+codice che, calcolato l'errore, decide come modificarli. Gli autori usavano
+L-BFGS, un metodo che oltre al gradiente stima anche la curvatura della loss. Su
+un problema come questo L-BFGS arriva al risultato in meno passi, ma richiede
+una chiamata particolare; qui usiamo invece Adam, lo stesso ottimizzatore del
+{doc}`ciclo di addestramento </PyTorch/addestramento>`, che funziona benissimo.
 
-**Il pooling.** La VGG tiene solo il valore più grande di ogni finestra, mentre
-gli autori preferivano tenerne la media (`MaxPool2d` sostituito da
-`nn.AvgPool2d(2, 2)`), che a loro dire dà risultati leggermente più gradevoli,
-e le immagini famose sono fatte così. Qui usiamo la `vgg19` di torchvision
-com'è, come fa anche il tutorial ufficiale di PyTorch.
+**Il pooling.** Negli strati di pooling la VGG tiene solo il valore più grande
+di ogni finestra, mentre gli autori preferivano tenerne la media, sostituendo
+`MaxPool2d` con `nn.AvgPool2d(2, 2)`. A loro dire così i risultati sono
+leggermente più gradevoli, e le immagini famose sono state ottenute in questo
+modo. Qui usiamo la `vgg19` di torchvision così com'è, come fa anche il
+tutorial ufficiale di PyTorch.
 
-**La riscalatura dei pesi.** Gli autori riscalavano i pesi della VGG in modo
-che l'attivazione media di ogni filtro, su immagini e posizioni, valesse uno.
-In una rete che ha solo ReLU e nessuna normalizzazione questo non cambia
-l'uscita, ma cambia la taglia dei numeri da cui escono i due termini della loss
-{cite}`gatys2016image`. Qui la rete non è riscalata, e anche per questo il
-rapporto fra $\alpha$ e $\beta$ non si copia da un'implementazione all'altra.
+**La riscalatura dei pesi.** Gli autori riscalavano i pesi della VGG in modo che
+l'attivazione media di ogni filtro, calcolata su immagini e posizioni, valesse
+uno. In una rete che ha solo ReLU e nessuna normalizzazione questa operazione
+non cambia l'uscita, ma cambia l'ordine di grandezza dei numeri da cui si
+calcolano i due termini della loss {cite}`gatys2016image`. Qui la rete non è
+riscalata, e anche per questo il rapporto fra $\alpha$ e $\beta$ non si può
+copiare da un'implementazione all'altra.
 
 ## L'eredità: da minuti a millisecondi
 
-Il limite del metodo di Gatys è strutturale: ogni immagine è un problema di
-ottimizzazione a sé, centinaia di passi di gradiente ogni volta. Johnson, Alahi
-e Fei-Fei {cite}`johnson2016perceptual` lo aggirarono usando la loss di Gatys
-non per generare un'immagine ma per addestrare una rete che trasforma qualunque
-foto in quello stile con una passata sola, senza iterazioni successive (in
-gergo, una rete *feed-forward*).
+Il limite del metodo di Gatys sta nella sua struttura: ogni immagine è un
+problema di ottimizzazione a sé, che richiede ogni volta centinaia di passi di
+gradiente. Johnson, Alahi e Fei-Fei {cite}`johnson2016perceptual` aggirarono il
+limite usando la loss di Gatys in un altro modo: non per generare un'immagine,
+ma per addestrare una rete che trasforma qualunque foto in quello stile. Una
+rete di questo tipo, che produce il risultato con una passata sola e senza
+iterazioni successive, si dice *feed-forward*.
 
-[L'ottimizzazione costosa si paga così una volta sola, in fase di
-addestramento]{.pt-matita}; dopo, applicare lo stile è circa mille volte più
-rapido (tre ordini di grandezza), abbastanza per un video in tempo reale. È la
-famiglia di tecniche che rende pratiche le app di stile sul telefono, con il
-compromesso di una rete da addestrare *per ciascuno stile*.
+[In questo modo l'ottimizzazione costosa si esegue una volta sola, durante
+l'addestramento]{.pt-matita}. Dopo, applicare lo stile è circa mille volte più
+rapido (tre ordini di grandezza), abbastanza per elaborare un video in tempo
+reale. Questa famiglia di tecniche è quella che rende utilizzabili sul telefono
+le app di stile, con un compromesso: bisogna addestrare una rete *per ciascuno
+stile*.
 
-Il compromesso è durato poco: già nel 2016 c'erano reti capaci di più stili, e
-la forma rimasta è quella di Huang e Belongie {cite}`huang2017arbitrary`. Per
-trasferire uno stile qualunque basta allineare, canale per canale, media e
-deviazione standard delle attivazioni del contenuto a quelle dello stile; in
-altri termini, ogni canale si accende sulla foto, in media, quanto sul quadro,
-e con la stessa variabilità:
+Questo compromesso è durato poco: già nel 2016 esistevano reti capaci di più
+stili. La soluzione rimasta in uso è quella di Huang e Belongie
+{cite}`huang2017arbitrary`: per trasferire uno stile qualunque basta allineare,
+canale per canale, la media e la deviazione standard delle attivazioni del
+contenuto a quelle dello stile. In altri termini, dopo l'allineamento ogni
+canale si accende sulla foto, in media, quanto sul quadro, e con la stessa
+variabilità. L'operazione, detta AdaIN, si scrive così:
 
 $$
 \mathrm{AdaIN}(\mathbf{x}, \mathbf{s}) = \sigma(\mathbf{s})\,
 \frac{\mathbf{x} - \mu(\mathbf{x})}{\sigma(\mathbf{x})} + \mu(\mathbf{s}),
 $$
 
-dove $\mu$ e $\sigma$ si calcolano per canale sulle posizioni. In questo modo
-una rete sola trasferisce lo stile di un quadro qualunque, in una passata.
+dove $\mu$ e $\sigma$ si calcolano per ciascun canale, sulle posizioni. In
+questo modo una rete unica trasferisce lo stile di qualunque quadro, in una
+passata.
 
-Questo allineamento è una versione ridotta della matrice di Gram, la tabella
-dei conteggi: invece di misurare quanto ogni coppia di canali si accende
-insieme, confronta soltanto la media e l'ampiezza di ciascun canale, e lascia
-cadere le correlazioni fra canali. È anche l'operazione che StyleGAN porterà
-dentro il suo generatore di volti, livello per livello, nella {doc}`sezione
-sulle evoluzioni delle GAN
+Rispetto alla matrice di Gram, questo allineamento usa una statistica ridotta:
+invece di misurare quanto ogni coppia di canali si accende insieme, confronta
+soltanto la media e la deviazione standard di ciascun canale, e trascura le
+correlazioni fra canali. È anche l'operazione che StyleGAN inserirà nel suo
+generatore di volti, livello per livello, come racconta la {doc}`sezione sulle
+evoluzioni delle GAN
 </GAN/applicazioni-evoluzioni>` (GAN sta per *generative adversarial network*,
 le «reti generative avversarie»).
 
-La storia poi è proseguita altrove. Per insegnare a un programma a tradurre una
-foto in un quadro il modo ovvio sarebbe mostrargli tante coppie, la stessa
-identica scena fotografata e dipinta, ma nessuno le ha: Monet è morto e non
-torna a dipingere su commissione. CycleGAN {cite}`zhu2017unpaired` ha risolto
-il problema imparando senza coppie, da due raccolte separate e non
-corrispondenti, tante foto da una parte e tanti Monet dall'altra.
+La storia è poi proseguita in altre direzioni, e una di queste è imparare lo
+stile di un pittore, per esempio Monet, da molti suoi quadri e non da uno
+solo. Per insegnare a un programma a tradurre una foto in un quadro, il modo
+più diretto sarebbe mostrargli molte coppie, ciascuna formata dalla stessa
+identica scena fotografata e dipinta. Ma nessuno possiede coppie del genere,
+perché Monet è morto e non può tornare a dipingere su commissione. CycleGAN
+{cite}`zhu2017unpaired` ha risolto il problema imparando senza coppie, da due
+raccolte separate e non corrispondenti: da una parte molte foto, dall'altra
+molti quadri di Monet.
 
-Oggi il trasferimento di stile è una delle tante abilità dei modelli di
+Oggi il trasferimento di stile è una delle tante capacità dei modelli di
 diffusione, i generatori di immagini che partono dal rumore e lo ripuliscono un
-passo alla volta {cite}`rombach2022high`. Partendo da una fotografia e da
-un'istruzione scritta, la ridipingono nello stile richiesto
+passo alla volta {cite}`rombach2022high`. Quando ricevono una fotografia
+insieme a un'istruzione scritta, questi modelli la ridipingono nello stile
+richiesto
 {cite}`brooks2023instructpix2pix`. La {doc}`sezione sulle evoluzioni delle GAN
-</GAN/applicazioni-evoluzioni>` racconta CycleGAN e il passaggio di testimone
-alla diffusione. L'idea di fondo, contenuto e stile come due conteggi diversi
-dentro una stessa rete, nasce comunque qui, da una passeggiata sul Neckar.
+</GAN/applicazioni-evoluzioni>` racconta CycleGAN e il passaggio dalle GAN ai
+modelli di diffusione. L'idea di fondo, misurare contenuto e stile con due
+grandezze diverse ricavate dalla stessa rete, nasce comunque con le immagini
+della Neckarfront.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Qui non si addestra la rete: il critico d'arte (una rete che ha già
-  imparato a vedere) non cambia mai idea, e a essere ritoccata centinaia di
-  volte è la tela, cioè l'immagine stessa.
+- Qui non si addestra la rete: il critico d'arte (una rete che ha già imparato
+  a vedere) non cambia mai idea, e a essere ritoccata centinaia di volte è la
+  tela, cioè l'immagine stessa.
 - Il contenuto (*cosa* c'è: la casa, il cipresso) si legge negli strati
-  profondi della rete; lo stile (*come* è dipinto) sta in quali motivi
+  profondi della rete. Lo stile (*come* è dipinto) si riconosce da quali motivi
   elementari si accendono insieme, e con quanta forza: è la carta d'identità
-  della mano del pittore, e non dipende da dove quei motivi si trovino
+  della mano del pittore, e non dipende da dove quei motivi si trovano
   nell'immagine.
-- Il giudizio da migliorare somma due voci, fedeltà al soggetto e fedeltà alla
-  pennellata, pesate da due manopole: alzando quella dello stile le pennellate
-  prendono il sopravvento, alzando quella del contenuto la foto resta quasi
-  intatta. Una tela che accontenti tutte e due alla perfezione di solito non
-  esiste: è un compromesso.
-- Chi ha fretta fa la fatica una volta sola: invece di ritoccare la tela
-  per ogni foto, addestra una rete apposta per un solo stile, e da quel momento
-  dipingere una foto qualunque è questione di un istante, abbastanza da stare
-  dietro anche a un video. Nelle prime versioni serviva una rete per ogni
-  stile; dal 2017 ne basta una, che del quadro prende soltanto la media e
-  l'ampiezza di ogni motivo.
+- Il giudizio del critico, che i ritocchi devono migliorare, somma due voti, la
+  fedeltà al soggetto e la fedeltà alla pennellata, pesati da due manopole:
+  alzando quella dello stile le pennellate prendono il sopravvento, alzando
+  quella del contenuto la foto resta quasi intatta. Di solito non esiste una
+  tela che soddisfi alla perfezione entrambi i voti, e il risultato è un
+  compromesso.
+- La fatica si può fare una volta sola: invece di ritoccare la tela per ogni
+  foto, si addestra una rete apposta per un solo stile, e da quel momento
+  dipingere una foto qualunque richiede un istante, abbastanza per seguire
+  anche un video. Nelle prime versioni serviva una rete per ogni stile; dal 2017
+  ne basta una per qualunque quadro, perché del quadro prende soltanto, per
+  ogni motivo, quanto si accende in media e con quanta variabilità.
 ```
 
 `````
@@ -504,29 +526,31 @@ dentro una stessa rete, nasce comunque qui, da una passeggiata sul Neckar.
 
 ```{admonition} Da ricordare
 :class: important
-- Nel neural style transfer non si addestra la rete: i pesi della VGG
-  restano congelati e il gradiente scende sui pixel dell'immagine.
-- Il contenuto vive nelle attivazioni degli strati profondi (*cosa* c'è);
-  lo stile nelle correlazioni tra canali, riassunte dalla matrice di
-  Gram $\mathbf{G} = \mathbf{F}\mathbf{F}^{\top}$ (*come* è dipinto), la
-  stessa statistica della sintesi di texture. I due si separano solo in
-  parte, e la loss è un compromesso.
+- Nel neural style transfer non si addestra la rete: i pesi della VGG restano
+  congelati, e il gradiente della loss guida l'aggiornamento dei pixel
+  dell'immagine.
+- Il contenuto (*cosa* c'è) è codificato dalle attivazioni degli strati
+  profondi; lo stile (*come* è dipinto) dalle correlazioni tra canali,
+  riassunte dalla matrice di Gram $\mathbf{G} = \mathbf{F}\mathbf{F}^{\top}$,
+  la stessa statistica usata nella sintesi di texture. I due si separano solo in
+  parte, e per questo la loss è un compromesso.
 - La loss è composita:
   $\mathcal{L} = \alpha\,\mathcal{L}_{\text{contenuto}} + \beta\,\mathcal{L}_{\text{stile}}$,
   con $\alpha$ e $\beta$ a bilanciare contenuto e stile.
-- Il fast style transfer sposta il costo nell'addestramento di una rete
-  feed-forward: stile applicato in una sola passata, in tempo reale. Con
-  AdaIN basta una rete per qualunque stile, allineando media e deviazione
-  standard di ogni canale.
+- La versione veloce del metodo (*fast style transfer*) sposta il costo
+  nell'addestramento di una rete feed-forward, che poi applica lo stile in una
+  sola passata, in tempo reale. Con AdaIN basta una sola rete per qualunque
+  stile, perché si allineano la media e la deviazione standard di ogni canale.
 ```
 
 `````
 
-In tutto il capitolo, da qualche parte, c'era sempre un bersaglio già scritto,
+In tutto il capitolo c'era sempre, da qualche parte, un bersaglio già scritto,
 la risposta giusta con cui confrontare quella della rete: l'etichetta della
 foto, il riquadro intorno all'oggetto, la maschera dei pixel, le fotografie
-vere che una scena ricostruita doveva rifare, e perfino qui, dove il bersaglio
-era un quadro appeso in un museo. Quando il bersaglio mancava, la rete se lo
-fabbricava da sé, confrontando due viste della stessa foto oppure nascondendone
-un pezzo e provando a indovinarlo. Nel capitolo su {doc}`ricerca e
-pianificazione </Ricerca/overview>` il bersaglio sparisce del tutto.
+vere che una scena ricostruita doveva riprodurre. Nel trasferimento di stile il
+bersaglio era perfino un quadro appeso in un museo. Quando il bersaglio
+mancava, la rete se lo costruiva da sé, confrontando due viste della stessa
+foto oppure nascondendone una parte e cercando di indovinarla. Nel capitolo su
+{doc}`ricerca e pianificazione </Ricerca/overview>` il bersaglio sparisce del
+tutto.

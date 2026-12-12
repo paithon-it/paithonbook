@@ -19,176 +19,188 @@ descrizione: "Che cosa ha in più una canzone rispetto a un brano strumentale:
 :alt: Un microfono da studio d'epoca: da un lato entra un pentagramma con qualche nota, dall'altro esce un'onda sonora.
 ```
 
-Hatsune Miku è un programma. La Crypton Future Media, un'azienda giapponese, lo
-mette in commercio il 31 agosto 2007 e lo descrive come uno strumento con cui
-chiunque può generare una voce cantata scrivendo un testo e una melodia. La
-voce è quella di Saki Fujita, e a produrla è Vocaloid 2, il motore di Yamaha
-del 2007.
+Hatsune Miku è un programma per computer: la Crypton Future Media, un'azienda
+giapponese, lo mette in commercio il 31 agosto 2007 e lo presenta come uno
+strumento con cui chiunque può generare una voce cantata, scrivendo un testo e
+una melodia. La voce è quella di Saki Fujita, e a produrla è Vocaloid 2, il
+motore di sintesi di Yamaha uscito nel 2007.
 
-In Vocaloid 2 non c'è nessuna rete neurale: nessuna sua parte ha imparato a
-cantare ascoltando esempi. Una voce è una libreria di frammenti estratti dal
-canto di una persona vera, e per una voce inglese i frammenti sono circa
-duemila per ogni altezza {cite}`kenmochi2007vocaloid`. Quando scrivi le note e
-le parole, il motore sceglie i frammenti giusti, li porta all'altezza richiesta
-e li cuce, smussando il timbro nei punti di giunzione. A cantare è sempre Saki
-Fujita, a pezzi.
+Vocaloid 2 non contiene nessuna rete neurale, e nessuna sua parte ha imparato
+a cantare ascoltando degli esempi. Ogni voce è una libreria di frammenti
+estratti dal canto di una persona reale: per una voce inglese i frammenti sono
+circa duemila per ciascuna altezza {cite}`kenmochi2007vocaloid`. Quando scrivi
+le note e le parole, il motore sceglie i frammenti corrispondenti, li porta
+all'altezza richiesta e li concatena, smussando il timbro nei punti di
+giunzione. La voce che si ascolta è quindi sempre quella di Saki Fujita,
+ricomposta a frammenti.
 
-All'epoca Yamaha non vendeva Vocaloid come prodotto proprio. Ne concedeva la
-tecnologia e il programma ad aziende terze, come la Crypton, che sviluppavano
-le proprie librerie di voci e le vendevano insieme al motore
+All'epoca Yamaha non vendeva Vocaloid come prodotto proprio: ne concedeva in
+licenza la tecnologia e il programma ad aziende terze, come la Crypton, che
+sviluppavano le proprie librerie di voci e le vendevano insieme al motore
 {cite}`kenmochi2007vocaloid`.
 
-Un sistema così non decide niente della musica: la melodia e la durata di ogni
-sillaba le scrive chi lo usa, e quello che ne esce è soltanto la voce, senza
-strumenti intorno. Fra questo e i modelli che, dati un testo e qualche
-indicazione di stile, producono la canzone intera c'è il passaggio dal cucire
-frammenti al generare il suono.
+Un sistema di questo tipo non prende nessuna decisione musicale: chi lo usa
+stabilisce la melodia e la durata di ogni sillaba, e il risultato è soltanto la
+voce, senza strumenti di accompagnamento. Altri modelli producono invece la
+canzone intera a partire da un testo e da qualche indicazione di stile. Fra un
+motore come Vocaloid e questi modelli c'è il passaggio dalla concatenazione di
+frammenti registrati alla generazione del suono.
 
-La musica generata è già materia della sezione {doc}`sulla generazione di suono
-e musica </Audio/generazione-audio>`, che segue due strade. Nella prima un
-{doc}`codec neurale </Audio/codec-neurali>` riscrive il suono come una fila di
-simboli, i *token*, e da una fila di token sa rifare il suono; un modello
-scrive la fila un token dopo l'altro, come un modello di linguaggio scrive le
-parole. Così MusicGen compone un brano a partire da una descrizione, e Jukebox
-arriva a minuti di canzone con la voce. Nella seconda strada, la diffusione, si
-parte dal rumore e lo si ripulisce a piccoli passi fino a ottenere il suono.
+La musica generata compare già nella sezione {doc}`sulla generazione di suono
+e musica </Audio/generazione-audio>`, che descrive due approcci. Nel primo un
+{doc}`codec neurale </Audio/codec-neurali>` rappresenta il suono come una
+sequenza di simboli, i *token*, e da una sequenza di token sa ricostruire il
+suono; un modello genera poi la sequenza un token alla volta, come un modello
+di linguaggio genera le parole. È così che MusicGen compone un brano a partire
+da una descrizione, e che Jukebox arriva a produrre minuti di canzone cantata.
+Il secondo approccio è la diffusione: si parte dal rumore e lo si ripulisce a
+piccoli passi, fino a ottenere il suono.
 
-Una canzone chiede in più il canto di un testo dato, un accompagnamento che sta
-nello stesso segnale della voce e una forma, fatta di strofe e ritornelli, che
-deve tenere per minuti.
+Rispetto a un brano strumentale, una canzone richiede in più una voce che canta
+un testo dato, un accompagnamento contenuto nello stesso segnale della voce e
+una forma, fatta di strofe e ritornelli, che deve restare coerente per minuti.
 
-Il guaio è il testo. Nella formulazione di Jukebox il compito di cantare un
-testo (*lyrics-to-singing*) parte dalle sole parole, senza informazioni sui
-tempi né su come vanno cantate; spesso le parti ripetute sono indicate soltanto
-da un rimando come «chorus», e alcuni pezzi del testo non corrispondono a ciò
-che si canta. Nelle registrazioni, poi, voce principale, cori e accompagnamento
-non sono separati. Per gli autori è questo a rendere il compito molto più
-difficile del corrispondente text-to-speech {cite}`dhariwal2020jukebox`.
+Le difficoltà cominciano dal testo. Gli autori di Jukebox formulano il compito
+di cantare un testo (*lyrics-to-singing*) a partire dalle sole parole, senza
+alcuna informazione sui tempi né sul modo in cui vanno cantate. Nei testi,
+spesso, le parti ripetute sono indicate soltanto da un rimando come «chorus»,
+e alcune parti non corrispondono a ciò che viene cantato. Nelle registrazioni,
+poi, la voce principale, i cori e l'accompagnamento non sono separati. Secondo
+gli autori sono queste caratteristiche a rendere il compito molto più difficile
+della corrispondente sintesi vocale (*text-to-speech*)
+{cite}`dhariwal2020jukebox`.
 
-Anche il text-to-speech deve trovare il momento di ogni suono, e la sezione
-{doc}`sulla sintesi vocale </SpeechRecognition/sintesi-vocale>` racconta come
-ci riesce. Un predittore di durate stima quanto dura ogni suono della frase, e
-le durate su cui impara si ricavano dalle registrazioni: con un allineatore
-esterno, oppure cercando durante l'addestramento l'allineamento più probabile
-fra quelli che avanzano nel testo senza mai tornare indietro (detti
-*monotoni*). Nel canto, però, le durate non vengono dalla lingua ma dalla
-musica, perché una sillaba dura quanto la nota che la porta, e il testo non lo
-dice. Dove cade ciascuna sillaba nel tempo è la domanda a cui ogni sistema di
-generazione di canzoni risponde a modo suo.
+Anche la sintesi vocale deve stabilire in quale istante cade ogni suono, e la
+sezione {doc}`sulla sintesi vocale </SpeechRecognition/sintesi-vocale>`
+descrive come ci riesce. Un predittore di durate stima quanto dura ciascun
+suono della frase. Le durate su cui viene addestrato si ricavano dalle
+registrazioni, in due modi: con un allineatore esterno, oppure cercando durante
+l'addestramento l'allineamento più probabile fra quelli che avanzano nel testo
+senza mai tornare indietro, detti *monotoni*. Nel canto, però, le durate non
+dipendono dalla lingua ma dalla musica: una sillaba dura quanto la nota su cui
+è cantata, e il testo non contiene questa informazione. In quale istante cada
+ciascuna sillaba è quindi la domanda a cui ogni sistema che genera canzoni
+risponde a modo suo.
 
-In questo capitolo seguiamo il passaggio dal cucire al generare. Si parte dalla
-partitura, con {doc}`la voce che canta </GenerazioneMusica/la-voce-che-canta>`,
-che racconta Vocaloid, la sintesi neurale di DiffSinger e ACE Studio. Poi
-{doc}`la canzone a token </GenerazioneMusica/la-canzone-come-linguaggio>` mette
-voce e accompagnamento in fila come le parole di un linguaggio (Jukebox, YuE),
-mentre {doc}`tutta la canzone
-insieme </GenerazioneMusica/tutta-la-canzone-insieme>` la genera per
-diffusione, tutta in una volta e rifinita a ogni passo (DiffRhythm, ACE-Step).
-Infine {doc}`prima il progetto </GenerazioneMusica/prima-il-progetto>` aggiunge
-un pianificatore che decide la struttura prima del suono, e il modo di misurare
-una canzone.
+In questo capitolo seguiamo il passaggio dalla concatenazione alla
+generazione. Il punto di partenza è la partitura: la sezione {doc}`la voce che
+canta </GenerazioneMusica/la-voce-che-canta>` presenta Vocaloid, la sintesi
+neurale di DiffSinger e ACE Studio. La sezione {doc}`la canzone a token
+</GenerazioneMusica/la-canzone-come-linguaggio>` descrive poi i modelli che
+mettono in sequenza voce e accompagnamento, come le parole di un linguaggio
+(Jukebox, YuE), e la sezione {doc}`tutta la canzone insieme
+</GenerazioneMusica/tutta-la-canzone-insieme>` quelli che generano la canzone
+per diffusione, tutta in una volta, rifinendola a ogni passo (DiffRhythm,
+ACE-Step). Infine la sezione {doc}`prima il progetto
+</GenerazioneMusica/prima-il-progetto>` introduce un pianificatore che decide
+la struttura prima del suono, e spiega come si valuta una canzone generata.
 
 ## Che cosa ha in più una canzone
 
-Per un computer un suono è una fila di numeri. Il segnale del microfono, che
-segue la pressione dell'aria, viene misurato a intervalli regolari, $f_s$
-volte al secondo (la *frequenza di campionamento*, 44.100 nella qualità di un
-CD), e ogni misura è un campione, come nella sezione {doc}`dal suono alle
-feature </Audio/dal-suono-alle-feature>`. Una canzone di $D$ secondi, stereo e
-campionata a $f_s$ Hz, è quindi una sequenza di $2 D f_s$ numeri, metà per il
-canale sinistro e metà per il destro.
+Per un computer un suono è una sequenza di numeri. Il segnale del microfono,
+che segue la pressione dell'aria, viene misurato a intervalli regolari, $f_s$
+volte al secondo, e ogni misura è un campione, come nella sezione {doc}`dal
+suono alle feature </Audio/dal-suono-alle-feature>`. Il numero di misure al
+secondo è la *frequenza di campionamento*, e per l'audio dei CD vale
+44.100. Una canzone stereo di $D$ secondi, campionata a $f_s$ Hz, è quindi
+una sequenza di $2 D f_s$ numeri, metà per il canale sinistro e metà per il
+destro.
 
-Una rappresentazione compressa dello stesso suono taglia il tempo in fettine
-uguali, i *frame*, e riassume ciascuna con molti meno numeri di quelli
-dell'onda: nei token di un codec ogni frame diventa uno o pochi simboli, nel
-latente di un {doc}`autoencoder </ModelliLatenti/comprimere-e-ricostruire>`
-(la versione ridotta del suono da cui l'autoencoder sa ricostruirlo) un
-piccolo gruppo di valori. Con $r$ frame al secondo, una canzone ne ha $n = rD$.
+Una rappresentazione compressa dello stesso suono divide il tempo in intervalli
+uguali, i *frame*, e descrive ciascuno con molti meno numeri di quelli
+dell'onda. Nella rappresentazione a token di un codec ogni frame diventa uno o
+pochi simboli; nel latente di un {doc}`autoencoder
+</ModelliLatenti/comprimere-e-ricostruire>` (la versione ridotta del suono da
+cui l'autoencoder sa ricostruirlo) diventa un piccolo gruppo di valori. Con $r$
+frame al secondo, una canzone ne contiene $n = rD$.
 
-Indichiamo con $\mathbf{x}$ la canzone (l'onda, o la sua rappresentazione a $n$
-frame) e con $\boldsymbol{\ell}$ il testo che la descrive. Generare una canzone
-vuol dire estrarre $\mathbf{x}$ dalla distribuzione condizionata
-$p(\mathbf{x} \mid \boldsymbol{\ell})$, cioè produrre una delle tante canzoni
-che quel testo ammette, più spesso quelle più plausibili. [Il testo occupa
-poche centinaia di caratteri, il suono milioni di numeri]{.pt-matita}, e il
-modello deve scegliere da sé quasi tutto ciò che il testo non fissa. In una
-canzone, però, il testo va pronunciato parola per parola dentro la musica,
-mentre per un brano strumentale basta una descrizione da rispettare a grandi
-linee.
+Indichiamo con $\mathbf{x}$ la canzone (l'onda, oppure la sua rappresentazione
+a $n$ frame) e con $\boldsymbol{\ell}$ il testo che la descrive. Generare una
+canzone vuol dire estrarre $\mathbf{x}$ dalla distribuzione condizionata
+$p(\mathbf{x} \mid \boldsymbol{\ell})$, cioè produrre una delle molte canzoni
+che quel testo ammette, scegliendo più spesso quelle più plausibili. [Il testo
+è lungo poche centinaia di caratteri, mentre il suono è fatto di milioni di
+numeri]{.pt-matita}, e il modello deve decidere da sé quasi tutto ciò che il
+testo lascia indeterminato. A differenza di un brano strumentale, per il quale
+basta rispettare a grandi linee una descrizione, in una canzone il testo deve
+essere pronunciato parola per parola dentro la musica.
 
 `````{tab} Elementare
 
-Ti consegnano il foglio con le parole di una canzone e ti chiedono di
-registrarla in un'unica traccia, voce e band insieme, senza spartito. Il foglio
-è una pagina, la registrazione sono quattro minuti di suono in cui ogni secondo
-è pieno di dettagli, e tutto quello che sul foglio manca lo devi mettere tu.
+Ti consegnano un foglio con le parole di una canzone e ti chiedono di
+registrarla in un'unica traccia, voce e band insieme, senza uno spartito. Il
+foglio occupa una pagina; la registrazione dura quattro minuti, e ogni secondo
+è pieno di dettagli. Tutto ciò che sul foglio manca devi aggiungerlo tu.
 
-Manca, per cominciare, il tempo. Sul foglio non è scritto in che istante parte
-ciascun verso né quanto dura: hai solo l'ordine delle parole.
+Per cominciare, sul foglio manca il tempo: c'è scritto soltanto l'ordine delle
+parole, e non in quale istante comincia ciascun verso né quanto dura.
 
-Poi ci sono le parole stesse. «Mare», detto in una frase, dura una frazione di
-secondo; cantato sulla nota lunga di un ritornello, la sua «a» può durare da
-sola più di un secondo, mentre la «m» e la «r» restano brevi. Le durate le
-decide la musica e non la parola, e se leggi il foglio come lo leggeresti ad
-alta voce ne esce una recita, non una canzone.
+Poi ci sono le parole stesse. La parola «mare», pronunciata in una frase, dura
+una frazione di secondo; cantata sulla nota lunga di un ritornello, la sua «a»
+può durare da sola più di un secondo, mentre la «m» e la «r» restano brevi. A
+stabilire le durate è la musica, non la parola: se canti il foglio con i tempi
+con cui lo leggeresti ad alta voce, ottieni una recita e non una canzone.
 
-Conta anche il modo in cui hai imparato. Tutto quello che sai sul cantare
-l'hai preso dai dischi, e in un disco la band e la voce stanno sullo stesso
-nastro: nessuno ti ha mai fatto sentire la voce da sola. Le parole le hai
-sempre sentite sotto la batteria, le chitarre e i cori, mescolate a suoni che
-con il testo non hanno niente a che fare.
+Conta anche il modo in cui hai imparato. Tutto ciò che sai sul canto viene dai
+dischi, e in un disco la band e la voce stanno sullo stesso nastro: nessuno ti
+ha mai fatto ascoltare la voce da sola. Le parole le hai sempre sentite sotto
+la batteria, le chitarre e i cori, mescolate a suoni che non hanno niente a che
+fare con il testo.
 
-E c'è il ritornello. Sul foglio sta una volta, o al suo posto c'è soltanto la
-parola «ritornello», e nella canzone torna tre volte, l'ultima a minuti di
-distanza dalla prima, sempre riconoscibile. Se ti sfugge, la canzone perde il
-filo.
+Infine c'è il ritornello. Sul foglio compare una volta sola, oppure al suo
+posto c'è soltanto la parola «ritornello», mentre nella canzone torna tre
+volte, l'ultima a minuti di distanza dalla prima, e deve restare sempre
+riconoscibile. Se te ne dimentichi prima della fine, il brano perde la sua
+forma.
 
 `````
 
 `````{tab} Superiore
 
 Il condizionamento $\boldsymbol{\ell}$ è molto più piccolo del segnale
-$\mathbf{x}$ da produrre, come già nel parlato e nella musica descritta a
-parole. Il confronto fra i numeri dell'onda e i caratteri del testo misura però
-le taglie, non l'informazione: gran parte dei $2 D f_s$ numeri è ridondante, e
-le rappresentazioni compresse riscrivono gli stessi minuti con molti meno
-valori. Quello che conta è
+$\mathbf{x}$ da produrre, come accade già nella sintesi vocale e nella
+musica generata da una descrizione. Il confronto fra i numeri dell'onda e i
+caratteri del testo misura però le dimensioni delle due rappresentazioni, non
+la quantità di informazione: gran parte dei $2 D f_s$ numeri è ridondante, e
+le rappresentazioni compresse descrivono gli stessi minuti con molti meno
+valori. La grandezza rilevante è
 l’{doc}`entropia condizionata </Matematica/teoria-informazione>`
-$H(\mathbf{x} \mid \boldsymbol{\ell})$, l'incertezza sul suono che resta dopo
-aver letto il testo, ed è grande: a uno stesso testo corrispondono moltissime
-canzoni, quindi $p(\mathbf{x} \mid \boldsymbol{\ell})$ è una distribuzione
-molto larga. Il canto aggiunge quattro difficoltà, che Jukebox e YuE mettono in
-luce.
+$H(\mathbf{x} \mid \boldsymbol{\ell})$, l'incertezza sul suono che resta
+dopo aver letto il testo. Questa incertezza è grande, perché a uno stesso testo
+corrispondono moltissime canzoni: $p(\mathbf{x} \mid \boldsymbol{\ell})$ è
+quindi una distribuzione molto larga. Rispetto al parlato, il canto introduce
+quattro difficoltà, che Jukebox e YuE mettono in luce.
 
-La prima è che $\boldsymbol{\ell}$ non contiene istanti. Nel text-to-speech il
-modello stima la durata di ogni fonema a partire dal testo; nel
-*lyrics-to-singing* la durata è vincolata dalla musica, che il modello genera
-insieme alla voce, e il testo non la dice {cite}`dhariwal2020jukebox`.
+La prima difficoltà è che $\boldsymbol{\ell}$ non specifica alcun istante.
+Nella sintesi vocale il modello stima la durata di ogni fonema a partire dal
+testo; nel *lyrics-to-singing* la durata è vincolata dalla musica, che
+il modello genera insieme alla voce, e il testo non la indica
+{cite}`dhariwal2020jukebox`.
 
 La seconda è che il canto altera fonemi, durate e prosodia in modo molto
 diverso dal parlato, e questo complica l'allineamento fra testo e melodia
-{cite}`yuan2025yue`. Una sillaba cantata ha l'altezza e la durata della nota
-che la porta, quindi le durate imparate sul parlato non dicono quanto dura una
-sillaba cantata.
+{cite}`yuan2025yue`. Una sillaba cantata assume l'altezza e la durata della
+nota su cui è cantata: di conseguenza le durate apprese sul parlato non
+permettono di stabilire quanto dura una sillaba cantata.
 
-La terza è che $\mathbf{x}$ è un mix. Nelle registrazioni non c'è separazione
-fra voce principale, cori e accompagnamento {cite}`dhariwal2020jukebox`. La
-voce, che è la sola parte a pronunciare $\boldsymbol{\ell}$, arriva sommata a
-strumenti e cori, e il modello impara la distribuzione della somma senza mai
-osservare gli addendi.
+La terza è che $\mathbf{x}$ è un mix: nelle registrazioni voce principale, cori
+e accompagnamento non sono separati {cite}`dhariwal2020jukebox`. La voce che
+pronuncia $\boldsymbol{\ell}$ è sommata agli strumenti e ai cori, e il modello
+apprende la distribuzione della somma senza mai osservare separatamente gli
+addendi.
 
 La quarta è che la corrispondenza fra $\boldsymbol{\ell}$ e $\mathbf{x}$ è a
-lungo raggio e non è uno a uno. Le parti ripetute compaiono nel testo una
-volta, o soltanto come rimando («chorus»), e si cantano più volte a minuti di
-distanza; alcune parti del testo non corrispondono a ciò che si canta
-{cite}`dhariwal2020jukebox`. YuE mette le dipendenze a lungo raggio, su
-strutture di diversi minuti, fra le difficoltà principali del compito
-{cite}`yuan2025yue`.
+lungo raggio e non è biunivoca. Le parti ripetute compaiono nel testo una volta
+sola, o soltanto come rimando («chorus»), e vengono cantate più volte a minuti
+di distanza; alcune parti del testo non corrispondono a ciò che si
+canta {cite}`dhariwal2020jukebox`. Gli autori di YuE contano le dipendenze a
+lungo raggio, su strutture lunghe diversi minuti, fra le difficoltà principali
+del compito {cite}`yuan2025yue`.
 
 `````
 
-Misuriamo la sproporzione su quattro minuti di canzone stereo a 44,1 kHz e sul
-testo di sei strofe di quattro versi.
+Misuriamo la sproporzione fra suono e testo su quattro minuti di canzone stereo
+campionata a 44,1 kHz e sul testo di sei strofe di quattro versi ciascuna.
 
 ```python
 # Quattro minuti di canzone stereo contro il testo che la descrive.
@@ -230,32 +242,33 @@ con 3.000 caratteri:        7.056
 ```
 
 La strofa è inventata, e le sei strofe sono un'ipotesi su quanto sia lungo il
-testo di una canzone. Con questa ipotesi il testo fa 576 caratteri e l'onda
-21.168.000 numeri, cioè 36.750 numeri per ogni carattere. Il rapporto cambia
-con il testo: con 200 caratteri sale a 105.840, con 3.000 scende a 7.056,
-quindi per un testo da qualche centinaio a qualche migliaio di caratteri sta
-fra qualche migliaio e qualche centinaio di migliaia di numeri per carattere. E
-cambia con il suono: una canzone più corta, o registrata su un canale solo, lo
-abbassa in proporzione. Il testo, oltre a essere piccolo, non contiene nessun
-istante: dice in che ordine vengono le sillabe, non quando.
+testo di una canzone. Con questa ipotesi il testo conta 576 caratteri e l'onda
+21.168.000 numeri, cioè 36.750 numeri per ogni carattere. Il rapporto dipende
+dalla lunghezza del testo: con 200 caratteri sale a 105.840, con 3.000 scende a
+7.056. Per un testo compreso fra qualche centinaio e qualche migliaio di
+caratteri, quindi, il rapporto va da circa centomila numeri per carattere, per
+i testi più corti, a qualche migliaio, per i più lunghi.
+Dipende anche dal suono: una canzone più corta, o registrata su un solo canale,
+lo abbassa in proporzione.
 
 ## L'allineamento fra testo e tempo
 
-Scriviamo il testo come la sequenza delle sue sillabe, $\boldsymbol{\ell} =
-(\ell_1, \dots, \ell_L)$. Come nel {doc}`riconoscimento
-vocale </SpeechRecognition/modelli-asr>`, si chiama allineamento la
-corrispondenza fra i pezzi del testo e i frame del suono. Qui, dati
+Scriviamo il testo come la sequenza delle sue sillabe,
+$\boldsymbol{\ell} = (\ell_1, \dots, \ell_L)$. Come nel {doc}`riconoscimento
+vocale </SpeechRecognition/modelli-asr>`, si chiama **allineamento** la
+corrispondenza fra le parti del testo e i frame del suono. In questo caso, dati
 $\boldsymbol{\ell}$ e una rappresentazione di $n$ frame, un allineamento
-assegna a ogni sillaba il frame in cui comincia, $\mathbf{a} = (a_1, \dots,
-a_L)$, con $a_j \in \{0, \dots, n-1\}$ (i frame si contano da 0) e
-$a_1 < a_2 < \dots < a_L$, perché le sillabe si cantano nell'ordine in cui sono
-scritte.
-{numref}`fig-musica-sillaba-nel-tempo` mostra la prima riga della strofa
-inventata, prima come fila di sillabe e poi distesa sul tempo di una melodia:
-ogni sillaba comincia su una nota, una vocale tenuta occupa una nota lunga, una
-pausa strumentale non porta nessuna sillaba. [Dove cade ciascuna sillaba è
-un'informazione che il testo non contiene]{.pt-matita}, e il modello deve
-procurarsela da qualche parte.
+assegna a ogni sillaba il frame in cui essa comincia. Lo si scrive
+$\mathbf{a} = (a_1, \dots, a_L)$, con $a_j \in \{0, \dots, n-1\}$ (i frame si
+contano a partire da 0) e $a_1 < a_2 < \dots < a_L$, perché le sillabe si
+cantano nell'ordine in cui sono scritte.
+
+La {numref}`fig-musica-sillaba-nel-tempo` mostra la prima riga della strofa
+inventata, prima come sequenza di sillabe e poi distesa sul tempo di una
+melodia. Ogni sillaba comincia su una nota, una vocale tenuta occupa una nota
+lunga, e durante una pausa strumentale non cade nessuna sillaba. [L'istante in
+cui cade ciascuna sillaba è un'informazione che il testo non
+contiene]{.pt-matita}, e il modello deve ricavarla da un'altra fonte.
 
 ```{figure} ../figures/musica-sillaba-nel-tempo.svg
 :name: fig-musica-sillaba-nel-tempo
@@ -270,65 +283,70 @@ in cui la sillaba comincia.
 
 `````{tab} Elementare
 
-Chi prepara i file del karaoke riceve il testo di una canzone come righe di
-sillabe, in ordine, e deve segnare l'istante in cui ciascuna comincia, perché
-l'evidenziatore sullo schermo salti da una sillaba alla successiva insieme al
-cantante. L'ordine non lo può toccare: la quinta sillaba non passa davanti alla
-quarta.
+Chi prepara i file del karaoke riceve il testo di una canzone in righe di
+sillabe, già in ordine, e deve segnare l'istante in cui comincia ciascuna,
+perché l'evidenziatore sullo schermo passi da una sillaba alla successiva
+insieme al cantante. Non può però cambiare l'ordine: la quinta sillaba non
+viene mai prima della quarta.
 
-Quanti allineamenti possibili ha davanti? Con due sillabe e quattro istanti,
-i modi si contano a mano. Se la prima sillaba parte al primo istante, la
-seconda può partire al secondo, al terzo o al quarto; se la prima parte al
-secondo, la seconda al terzo o al quarto; se parte al terzo, la seconda al
-quarto. Sono sei modi, e crescono in fretta a ogni sillaba e a ogni istante in
-più. Per una sola riga di otto sillabe in otto secondi, come quella di
+Quanti allineamenti possibili ha davanti? Con due sillabe e quattro istanti, i
+modi si possono contare a mano. Se la prima sillaba comincia al primo istante,
+la seconda può cominciare al secondo, al terzo o al quarto; se la prima
+comincia al secondo, per la seconda restano il terzo e il quarto; se la prima
+comincia al terzo, resta soltanto il quarto. I modi sono sei, e crescono in
+fretta a ogni sillaba e a ogni istante in più. Per una sola riga di otto
+sillabe in otto secondi, come quella della
 {numref}`fig-musica-sillaba-nel-tempo`, con cinquanta istanti possibili al
-secondo, sono circa quindici milioni di miliardi. Per una canzone intera di
-quattro minuti e duecentodieci sillabe il numero ha quattrocentocinquantotto
-cifre.
+secondo, i modi sono circa quindici milioni di miliardi. Per una canzone intera
+di quattro minuti e duecentodieci sillabe, il numero ha
+quattrocentocinquantotto cifre.
 
-E il conto è basso, perché segna solo dove ogni sillaba comincia. Quanto dura
-ciascuna, anche quando si allunga su più note di fila, e se dopo c'è un secondo
-e mezzo in cui la band suona da sola, sono altre scelte, che moltiplicano
-ancora le possibilità.
+Questi numeri, per di più, sono stime per difetto, perché contano soltanto
+l'istante in cui comincia ogni sillaba. Resta da scegliere quanto
+dura ciascuna sillaba, anche quando si allunga su più note di fila, e se dopo
+di essa c'è un secondo e mezzo in cui la band suona da sola: sono altre
+scelte, che moltiplicano ancora le possibilità.
 
-Nessun allineamento è scritto sul foglio. Chi prepara il karaoke trova quello
-giusto ascoltando la registrazione. Un programma che deve inventare la canzone
-non ha niente da ascoltare, e l'allineamento lo deve scegliere da sé, insieme
-alla musica che lo rende giusto.
+Sul foglio non è scritto nessun allineamento, e chi prepara il karaoke trova
+quello giusto ascoltando la registrazione. Un programma che deve inventare la
+canzone non ha niente da ascoltare: deve scegliere l'allineamento da sé,
+insieme alla musica che lo rende giusto.
 
-Se invece arriva un file con gli istanti già segnati, di allineamento ne resta
-uno solo e il lavoro diventa copiatura. È quello che fa uno spartito, che dice
-quando parte ogni nota. Se il file segna soltanto dove comincia ogni riga, le
-possibilità calano molto, ma dentro ogni riga resta da decidere.
+Se invece arriva un file con gli istanti già segnati, l'allineamento possibile
+è uno solo, e il lavoro si riduce a una copiatura: è ciò che fa uno spartito,
+che indica quando comincia ogni nota. Se il file segna soltanto l'istante in
+cui comincia ogni riga, le possibilità diminuiscono molto, ma dentro ciascuna
+riga la posizione delle sillabe resta da decidere.
 
-Il conto, però, vale finché ogni sillaba scritta si canta una volta. Il
-ritornello sta sul foglio una volta e il cantante lo ripete tre volte, quindi
-le sillabe da disporre sono quelle cantate, più numerose di quelle scritte, e
-quante volte il ritornello torni, e dove, il foglio non lo dice. E vale per una
-voce sola: in un duetto le sillabe dei due cantanti possono partire nello
-stesso istante, e nel file del karaoke ciascun cantante ha i suoi istanti, da
-segnare per conto suo.
+Questo conteggio vale però solo finché ogni sillaba scritta si canta una volta.
+Il ritornello compare sul foglio una volta, mentre il cantante lo ripete tre
+volte: le sillabe da disporre sono quindi quelle cantate, più numerose di
+quelle scritte, e il foglio non dice quante volte il ritornello torni né dove.
+Il conteggio presuppone anche che canti una voce sola. In un duetto le sillabe
+dei due cantanti possono cominciare nello stesso istante, e nel file del
+karaoke ciascun cantante ha i propri istanti, da segnare separatamente.
 
 `````
 
 `````{tab} Superiore
 
-Le sequenze $a_1 < \dots < a_L$ sono i sottoinsiemi di $L$ frame scelti fra
-$n$, quindi il loro numero è
+Le sequenze $a_1 < \dots < a_L$ corrispondono ai sottoinsiemi di $L$ frame
+scelti fra $n$, e il loro numero è quindi
 
 $$
 \#\{\mathbf{a}\} = \binom{n}{L}.
 $$
 
-Per $L = 2$ sillabe in $n = 4$ frame sono $\binom{4}{2} = 6$. Il conteggio
-considera solo gli istanti d'inizio, e aggiungendo la durata di ogni sillaba e
-le pause le possibilità crescono ancora. Lo stesso allineamento si scrive anche
-al contrario, come la funzione non decrescente che a ogni frame assegna
-l'indice dell'ultima sillaba cominciata, zero prima della prima; gli $a_j$ sono
-i frame in cui quella funzione sale di uno.
+Ad esempio, per $L = 2$ sillabe in $n = 4$ frame gli allineamenti sono
+$\binom{4}{2} = 6$. Il conteggio considera soltanto gli istanti d'inizio; se
+si aggiungono la durata di ogni sillaba e le pause, le possibilità crescono
+ancora. Lo stesso allineamento si può descrivere anche in modo inverso, come
+la funzione non decrescente che associa a ogni frame l'indice dell'ultima
+sillaba cominciata, e che vale zero prima della prima sillaba. Gli $a_j$ sono
+allora i frame in cui questa funzione aumenta di uno.
 
-Quando l'allineamento non viene dato, diventa una variabile nascosta,
+Quando l'allineamento non è dato in ingresso, diventa una variabile nascosta, e
+la distribuzione condizionata si scrive
 
 $$
 p(\mathbf{x} \mid \boldsymbol{\ell})
@@ -336,40 +354,43 @@ p(\mathbf{x} \mid \boldsymbol{\ell})
     p(\mathbf{a} \mid \boldsymbol{\ell}),
 $$
 
-dove $p(\mathbf{a} \mid \boldsymbol{\ell})$ dice quali allineamenti sono
+dove $p(\mathbf{a} \mid \boldsymbol{\ell})$ indica quali allineamenti sono
 plausibili per quel testo, $p(\mathbf{x} \mid \boldsymbol{\ell}, \mathbf{a})$
-quale suono ne realizza uno, e la somma corre sui $\binom{n}{L}$ allineamenti
-ammessi. Questa scrittura non viene dagli articoli citati: la usiamo per dare
-un nome all'incognita. Ha la struttura della CTC del riconoscimento vocale, che
-somma sugli allineamenti fra frame e lettere, con i ruoli di testo e suono
-scambiati; non descrive l'algoritmo di nessuno dei sistemi del capitolo.
+quale suono realizza un allineamento dato, e la somma si estende ai
+$\binom{n}{L}$ allineamenti ammessi. Questa scrittura non proviene dagli
+articoli citati: la introduciamo per dare un nome all'incognita. Ha la stessa
+struttura della CTC del riconoscimento vocale, che somma sugli allineamenti fra
+frame e lettere, ma con i ruoli di testo e suono scambiati; non descrive
+l'algoritmo di nessuno dei sistemi del capitolo.
 
-Quando $\mathbf{a}$ viene dato da fuori, come dalla partitura di un cantante
-sintetico, $p(\mathbf{a} \mid \boldsymbol{\ell})$ si concentra su un solo
-valore e la somma ha un termine solo. Quando ne viene data una parte, come gli
-istanti d'inizio delle frasi, la somma resta, ristretta agli allineamenti in
-cui la prima sillaba di ogni frase cade nel frame indicato.
+Quando $\mathbf{a}$ è fornito dall'esterno, come dalla partitura di un
+cantante sintetico, $p(\mathbf{a} \mid \boldsymbol{\ell})$ si concentra su un
+solo valore e la somma si riduce a un unico termine. Quando ne è fornita
+soltanto una parte, come gli istanti d'inizio delle frasi, la somma rimane, ma
+ristretta agli allineamenti in cui la prima sillaba di ogni frase cade nel
+frame indicato.
 
-Il modello vale finché ogni sillaba scritta è cantata una volta sola. Con i
-ritornelli e le ripetizioni $\mathbf{a}$ va definito sulle sillabe cantate, non
-su quelle scritte, e la sequenza cantata è un'espansione di $\boldsymbol{\ell}$
-che il testo non fornisce, ed è anch'essa un'incognita.
+Il modello vale finché ogni sillaba scritta è cantata una volta sola. In
+presenza di ritornelli e ripetizioni, $\mathbf{a}$ va definito sulle sillabe
+cantate e non su quelle scritte; la sequenza cantata è un'espansione di
+$\boldsymbol{\ell}$ che il testo non fornisce, ed è quindi anch'essa
+un'incognita.
 
-Vale inoltre per una voce sola. In un duetto, o in un coro che canta parole
+Vale inoltre per una voce sola. In un duetto, o quando un coro canta parole
 diverse da quelle della voce principale, due sillabe possono cominciare nello
 stesso frame, e una sola sequenza strettamente crescente non basta più: serve
-un allineamento per ciascuna voce. Il melisma, una sillaba distesa su più note,
-rientra invece nel modello, perché $\mathbf{a}$ segna soltanto il frame in cui
-la sillaba comincia; quante note occupi dopo è una delle scelte di durata che
-il conteggio lascia fuori.
+un allineamento per ciascuna voce. Il **melisma**, una sillaba distesa su più
+note, rientra invece nel modello, perché $\mathbf{a}$ indica
+soltanto il frame in cui la sillaba comincia; il numero di note che la sillaba
+occupa in seguito è una delle scelte di durata che il conteggio esclude.
 
 `````
 
-Contiamo gli allineamenti sulla strofa inventata, con i frame di un codec a
-cinquanta al secondo, la frequenza di quello di MusicGen. Le ipotesi sono tre:
-le strofe sono sei, ogni sillaba scritta si canta una volta, e le sillabe si
-contano una per una, senza fondere la vocale finale di una parola con quella
-iniziale della successiva (la sinalefe del verso italiano).
+Contiamo ora gli allineamenti sulla strofa inventata, con un codec a cinquanta
+frame al secondo, la stessa frequenza del codec di MusicGen. Le ipotesi
+sono tre: le strofe sono sei, ogni sillaba scritta si canta una volta, e le
+sillabe si contano una per una, senza fondere la vocale finale di una parola
+con quella iniziale della successiva (la sinalefe del verso italiano).
 
 ```python
 from itertools import combinations
@@ -419,81 +440,86 @@ sillabe della canzone: 210  frame: 12.000
 cifre del numero di allineamenti: 458
 ```
 
-Con quattro istanti le due sillabe si dispongono in sei modi, tutti elencati.
-Con 400 frame a disposizione, la prima riga ha 15.148.408.086.508.950
-allineamenti; la canzone da 210 sillabe in 12.000 frame ne ha un numero di 458
-cifre. Il conteggio tiene solo gli istanti d'inizio, quindi sottostima il
-problema, ma basta a mostrare che l'allineamento non si indovina per tentativi.
+Con quattro istanti, le due sillabe si possono disporre nei sei modi elencati.
+Con 400 frame a disposizione, la prima riga ammette 15.148.408.086.508.950
+allineamenti, e la canzone da 210 sillabe in 12.000 frame ne ammette un numero
+di 458 cifre. Il conteggio considera soltanto gli istanti d'inizio e quindi
+sottostima il problema, ma basta a mostrare che l'allineamento non si può
+trovare per tentativi.
 
 ## Cinque risposte alla stessa domanda
 
-La prima risposta è la partitura, dove chi compone scrive l'allineamento
-insieme alle note: ogni nota dice quando comincia e quanto dura. Nella sintesi
-del canto da uno spartito, testo, altezza e durata di ogni nota sono dati in
-ingresso {cite}`liu2022diffsinger`, e Vocaloid 2 fa cadere l'attacco della
-vocale di ogni sillaba sull'istante in cui la nota comincia
-{cite}`kenmochi2007vocaloid`. La racconta {doc}`la voce che
+La prima risposta è la partitura, nella quale chi compone scrive
+l'allineamento insieme alle note, perché ogni nota indica quando comincia e
+quanto dura. Nella sintesi del canto a partire da uno spartito, il testo,
+l'altezza e la durata di ogni nota sono dati in ingresso
+{cite}`liu2022diffsinger`, e Vocaloid 2 fa coincidere l'attacco della vocale
+di ogni sillaba con l'istante in cui comincia la nota
+{cite}`kenmochi2007vocaloid`. La descrive la sezione {doc}`la voce che
 canta </GenerazioneMusica/la-voce-che-canta>`.
 
-La seconda è un'attenzione che impara dove guardare.
-L’{doc}`attenzione </Transformers/attenzione>` è il meccanismo con cui una
-rete, a ogni passo, decide su quali parti dell'ingresso appoggiarsi. Qui
-l'ingresso è il testo, e ascoltando moltissime canzoni insieme alle loro parole
-il modello impara da solo a quale punto del testo corrisponde il suono che sta
-producendo.
+La seconda affida l'allineamento all'attenzione, che impara dove
+guardare. L’{doc}`attenzione </Transformers/attenzione>` è il meccanismo con
+cui una rete, a ogni passo, decide su quali parti dell'ingresso concentrarsi.
+In questo caso l'ingresso è il testo: addestrato su moltissime canzoni insieme
+alle loro parole, il modello impara da solo a quale punto del testo corrisponde
+il suono che sta producendo.
 
-Jukebox lo fa su pezzi di canzone di circa 24 secondi, ciascuno con il suo
-pezzo di testo, e in uno dei suoi strati i punti del testo su cui il modello si
-appoggia seguono le parole cantate {cite}`dhariwal2020jukebox`. ACE-Step v1 lo
-fa sull'intera canzone, senza ricevere nessun istante {cite}`gong2025acestep`.
-Raccontano le due strade {doc}`la canzone a
-token </GenerazioneMusica/la-canzone-come-linguaggio>` e {doc}`tutta la canzone
-insieme </GenerazioneMusica/tutta-la-canzone-insieme>`.
+Jukebox applica questa idea a segmenti di canzone di circa 24 secondi,
+ciascuno accompagnato dalla porzione di testo corrispondente. In uno dei suoi
+strati le posizioni del testo su cui il modello si concentra seguono le parole
+cantate {cite}`dhariwal2020jukebox`. ACE-Step v1 la applica all'intera
+canzone, senza ricevere nessun istante {cite}`gong2025acestep`. Le due strade
+sono l'argomento delle sezioni {doc}`la canzone a
+token </GenerazioneMusica/la-canzone-come-linguaggio>` e {doc}`tutta la
+canzone insieme </GenerazioneMusica/tutta-la-canzone-insieme>`.
 
-La terza è la struttura scritta sezione per sezione. In YuE un testo dato tutto
-all'inizio perde presa man mano che la canzone si allunga: secondo gli autori
-il modello comincia a seguirlo peggio dopo circa 3.000 token audio, una
-trentina di secondi se voce e accompagnamento stanno su due tracce, e oltre i
-6.000, circa un minuto, lo perde del tutto. Per questo YuE scrive davanti a
-ogni sezione della canzone (strofa, ritornello, ponte) il suo nome e le sue
-parole, così che l'allineamento resti da trovare soltanto dentro la sezione,
-con il testo che serve sempre vicino {cite}`yuan2025yue`.
+La terza è la struttura scritta sezione per sezione. In YuE, se il
+testo viene fornito tutto all'inizio, il modello lo segue sempre meno man mano
+che la canzone si allunga. Secondo gli autori la corrispondenza comincia a
+peggiorare dopo circa 3.000 token audio, una trentina di secondi se voce e
+accompagnamento occupano due tracce, e oltre i 6.000, circa un minuto, il
+modello perde il testo del tutto. Per questo YuE scrive prima di ogni sezione
+della canzone (strofa, ritornello, ponte) il suo nome e le sue parole:
+l'allineamento resta così da trovare soltanto all'interno della sezione, e il
+testo che serve è sempre vicino {cite}`yuan2025yue`.
 
-La quarta è l'utente, frase per frase. Gli autori di DiffRhythm, dando al
-modello il testo senza istanti, non ottengono un canto comprensibile, né con
-un'attenzione né affiancando il testo direttamente al suono. Il loro modello
-chiede quindi in che istante comincia ogni frase, e da quell'istante i fonemi
-della frase vengono messi in fila, uno per frame {cite}`ning2025diffrhythm`.
+La quarta affida all'utente l'inizio di ogni frase. Gli autori di
+DiffRhythm, fornendo al modello il testo senza istanti, non ottengono un canto
+comprensibile, né con un'attenzione né affiancando direttamente il testo al
+suono. Il loro modello chiede quindi in quale istante comincia ogni frase, e a
+partire da quell'istante i fonemi della frase si dispongono in sequenza, uno
+per frame {cite}`ning2025diffrhythm`.
 
-La quinta è un progetto scritto prima del suono. In ACE-Step 1.5 un modello di
-linguaggio scrive in anticipo i dati del brano (battiti al minuto, tonalità,
-durata, struttura) e poi uno schizzo della canzone, cinque simboli al secondo;
-da quello schizzo un modello di diffusione produce il suono. In addestramento,
-inoltre, il modello di diffusione viene premiato quando la sua attenzione
-scorre il testo sempre in avanti e senza saltarne pezzi
-{cite}`gong2026acestep`. Ne parla {doc}`prima il
-progetto </GenerazioneMusica/prima-il-progetto>`.
+La quinta è un progetto scritto prima del suono. In ACE-Step 1.5 un
+modello di linguaggio scrive in anticipo le caratteristiche del brano (battiti
+al minuto, tonalità, durata, struttura) e poi uno schizzo della canzone, a
+cinque simboli al secondo. A partire da questo schizzo un modello di diffusione
+produce il suono. Durante l'addestramento, inoltre, il modello di diffusione
+viene premiato quando la sua attenzione scorre il testo sempre in avanti,
+senza saltarne delle parti {cite}`gong2026acestep`. Ne parla la sezione
+{doc}`prima il progetto </GenerazioneMusica/prima-il-progetto>`.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Con Vocaloid 2, il motore del 2007, Hatsune Miku canta cucendo frammenti
-  registrati da una cantante vera, senza reti neurali e senza niente imparato
-  da esempi: la melodia e la durata di ogni sillaba le scrive chi usa il
+- Con Vocaloid 2, il motore del 2007, Hatsune Miku canta unendo frammenti
+  registrati da una cantante reale, senza reti neurali e senza aver imparato
+  niente da esempi: la melodia e la durata di ogni sillaba le scrive chi usa il
   programma.
-- Una canzone chiede più di un brano strumentale: una voce che pronuncia
-  parole date, un accompagnamento mescolato alla voce e una forma che regge per
-  minuti. Il testo che la descrive è un foglio, il suono sono milioni di
-  numeri.
-- Il foglio non dice quando cade ciascuna sillaba, e gli allineamenti possibili
-  sono moltissimi. Ogni sistema si procura quello giusto a modo suo: dalla
+- Una canzone richiede più di un brano strumentale: una voce che pronuncia
+  parole date, un accompagnamento mescolato alla voce e una forma che si
+  mantiene per minuti. Il testo che la descrive sta in un foglio, mentre il
+  suono è fatto di milioni di numeri.
+- Il foglio non dice in quale istante cade ciascuna sillaba, e gli allineamenti
+  possibili sono moltissimi. Ogni sistema ricava quello giusto a modo suo: dalla
   partitura, da un'attenzione che lo impara, dalla struttura scritta sezione
-  per sezione, dall'utente che segna l'inizio di ogni frase, da un progetto
-  scritto prima del suono.
-- Il conto vale se ogni sillaba scritta si canta una volta e se canta una voce
-  sola; il ritornello, scritto una volta e cantato più volte, allunga la fila
-  delle sillabe, e quante volte torni il foglio non lo dice.
+  per sezione, dall'utente che segna l'inizio di ogni frase, oppure da un
+  progetto scritto prima del suono.
+- Il conteggio vale se ogni sillaba scritta si canta una volta e se canta una
+  voce sola. Il ritornello, scritto una volta e cantato più volte, allunga la
+  sequenza delle sillabe, e il foglio non dice quante volte torna.
 ```
 
 `````
@@ -504,33 +530,36 @@ progetto </GenerazioneMusica/prima-il-progetto>`.
 :class: important
 - Vocaloid 2, il motore del 2007, sintetizza per concatenazione di frammenti
   registrati (per lo più difoni), senza apprendimento: i frammenti scelti sono
-  portati all'altezza richiesta e cuciti con il timbro smussato alle giunzioni
-  {cite}`kenmochi2007vocaloid`.
-- Generare una canzone è estrarre da $p(\mathbf{x} \mid \boldsymbol{\ell})$,
-  con $2 D f_s$ numeri nell'onda e $n = rD$ frame in una rappresentazione
-  compressa. Rispetto al parlato il canto aggiunge istanti assenti da
-  $\boldsymbol{\ell}$, fonemi e durate alterati, un mix non separato e una
-  corrispondenza a lungo raggio e non uno a uno.
-- L'allineamento è $\mathbf{a} = (a_1, \dots, a_L)$ con $a_1 < \dots < a_L$:
-  $\binom{n}{L}$ possibilità sui soli istanti d'inizio, 458 cifre con
-  $n = 12\,000$ e $L = 210$. Senza partitura è una variabile nascosta su cui
-  $p(\mathbf{x} \mid \boldsymbol{\ell})$ somma; la partitura riduce la somma a
-  un termine, gli inizi delle frasi la restringono.
+  portati all'altezza richiesta e concatenati, con il timbro smussato alle
+  giunzioni {cite}`kenmochi2007vocaloid`.
+- Generare una canzone vuol dire estrarre un campione da
+  $p(\mathbf{x} \mid \boldsymbol{\ell})$, con $2 D f_s$ numeri nell'onda e
+  $n = rD$ frame in una rappresentazione compressa. Rispetto al parlato il
+  canto aggiunge istanti assenti da $\boldsymbol{\ell}$, fonemi e durate
+  alterati, un mix non separato e una corrispondenza a lungo raggio e non
+  biunivoca.
+- L'allineamento è $\mathbf{a} = (a_1, \dots, a_L)$ con $a_1 < \dots < a_L$,
+  e sui soli istanti d'inizio le possibilità sono $\binom{n}{L}$: un numero di
+  458 cifre con $n = 12\,000$ e $L = 210$. Senza partitura l'allineamento è una
+  variabile nascosta su cui $p(\mathbf{x} \mid \boldsymbol{\ell})$ somma; la
+  partitura riduce la somma a un solo termine, gli istanti d'inizio delle frasi
+  la restringono.
 - Le cinque risposte sono la partitura (Vocaloid 2, DiffSinger), l'attenzione
-  che impara (Jukebox, ACE-Step v1), la struttura per sezioni (YuE),
-  gli inizi delle frasi dati dall'utente (DiffRhythm) e il pianificatore di
-  ACE-Step 1.5.
-- Il modello vale per sillabe cantate una volta sola e per una voce sola; con
+  che impara (Jukebox, ACE-Step v1), la struttura per sezioni (YuE), gli
+  istanti d'inizio delle frasi forniti dall'utente (DiffRhythm) e il
+  pianificatore di ACE-Step 1.5.
+- Il modello vale per sillabe cantate una volta sola e per una voce sola. Con
   ritornelli e ripetizioni $\mathbf{a}$ si definisce sulle sillabe cantate, e
-  la sequenza cantata è un'altra incognita; voci sovrapposte chiedono un
-  allineamento per voce.
+  la sequenza cantata è un'ulteriore incognita; voci sovrapposte richiedono un
+  allineamento per ciascuna voce.
 ```
 
 `````
 
-La risposta più semplice è la partitura, perché lì l'allineamento è dato e
-resta da produrre soltanto la voce. Da qui parte {doc}`la voce che
-canta </GenerazioneMusica/la-voce-che-canta>`: che cosa cambia nella sintesi
-quando la voce deve intonare e non solo parlare, e come si passa dal frammento
-cucito a una rete che produce lo spettrogramma, la fotografia del suono con il
-tempo in orizzontale e le altezze in verticale, da cui poi si ricava l'onda.
+La risposta più semplice è la partitura, e da qui comincia la sezione
+{doc}`la voce che canta </GenerazioneMusica/la-voce-che-canta>`. Descrive
+che cosa cambia nella sintesi quando la voce deve intonare le note e non
+soltanto parlare, e come si passa dai frammenti concatenati a una rete che
+produce lo spettrogramma, una rappresentazione del suono con il tempo sull'asse
+orizzontale e la frequenza su quello verticale; dallo spettrogramma si ricava
+poi l'onda.

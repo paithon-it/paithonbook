@@ -6,185 +6,201 @@ descrizione: "Perché i metodi auto-supervisionati rischiano di collassare, che
 ---
 # Perché non collassa, e come si fa a saperlo
 
-Un modello addestrato in modo supervisionato si controlla in un attimo: gli si
-danno degli esempi che non ha mai visto, si guarda quante volte azzecca, e quel
-numero è la risposta. Un modello auto-supervisionato no. Di ogni dato produce
-soltanto una rappresentazione, e [il suo punteggio (quanto bene ha risolto il
-pretesto) non dice se la rappresentazione sia utile]{.pt-matita}, perché il
-pretesto lo abbiamo inventato noi e a nessuno interessa.
+Un modello supervisionato si valuta in modo diretto: gli si presentano esempi
+che non ha mai visto, si conta quante volte risponde correttamente, e quel
+conteggio è già la valutazione. Con un modello auto-supervisionato non si può
+fare lo stesso, perché di ogni dato il modello produce soltanto una
+rappresentazione, e non una risposta da confrontare con quella giusta. Esiste un
+punteggio, che misura quanto bene il modello ha risolto il pretesto, ma [questo
+punteggio non dice se la rappresentazione sia utile]{.pt-matita}: il pretesto è
+un compito che abbiamo inventato noi, e risolverlo bene non è lo scopo
+dell'addestramento.
 
-Restano quindi due domande aperte. La prima: che cosa può andare storto senza
-che il punteggio se ne accorga. La seconda: con che cosa si sostituisce il
-punteggio.
+Restano quindi due domande. La prima è che cosa può andare storto senza che il
+punteggio del pretesto lo mostri; la seconda è con che cosa si può sostituire
+quel punteggio per valutare la rappresentazione.
 
 ## Il collasso non è uno solo
 
-Le {doc}`quattro famiglie </AutoSupervisione/famiglie>` hanno chiamato collasso
-la risposta vuota, cioè la stessa rappresentazione per ogni dato. È il
-**collasso completo**, e in quella forma è facile da riconoscere, perché se ne
-accorgerebbe chiunque guardasse due rappresentazioni. Ne esiste però una
-versione meno visibile, il **collasso dimensionale**, già intravista con la
-regola della varietà. In questo caso le rappresentazioni cambiano da un dato
+Studiando le {doc}`quattro famiglie </AutoSupervisione/famiglie>` abbiamo
+chiamato collasso la risposta vuota, cioè la stessa rappresentazione assegnata a
+ogni dato. Questa forma si chiama **collasso completo** (*complete collapse*),
+ed è facile da riconoscere, perché basta confrontare due rappresentazioni per
+accorgersene. Esiste però una forma meno visibile, il **collasso dimensionale**
+(*dimensional collapse*), che si è già intravista parlando della riduzione di
+ridondanza. Nel collasso dimensionale le rappresentazioni cambiano da un dato
 all'altro, ma [occupano soltanto poche delle direzioni disponibili, e il
-punteggio del pretesto non se ne accorge]{.pt-matita}.
+punteggio del pretesto non segnala il difetto]{.pt-matita}.
 
 `````{tab} Elementare
 
-Torniamo alla scheda con le otto caselle. Che tutte le fotografie ricevano la
-stessa scheda è il disastro visibile.
+Torniamo alla scheda di otto caselle con cui si descrive ogni fotografia. Se
+tutte le fotografie ricevono la stessa scheda, il guasto si vede subito.
 
-Il collasso dimensionale, che si può chiamare anche parziale, è più subdolo. Le
-schede sono diverse fra loro, quindi a prima vista tutto funziona; solo che,
-guardandole tutte insieme, ci si accorge che cambiano in pochi modi soltanto. È
-come avere otto manopole, sei delle quali sono incollate insieme in modo che,
-girandone una, girano tutte e sei.
+Il collasso dimensionale, che si può chiamare anche parziale, è più difficile da
+scoprire. Le schede sono diverse fra loro, e a prima vista tutto funziona;
+guardandole tutte insieme, però, ci si accorge che cambiano soltanto in pochi
+modi. È come avere otto manopole, sei delle quali sono incollate fra loro: se ne
+giri una, girano tutte e sei.
 
-Le manopole che si muovono in modo indipendente sono quindi tre (le due
-libere e il blocco delle sei incollate), e tre sono le **direzioni** in cui la
-scheda può cambiare: i modi indipendenti di cambiarla sono meno degli otto che
-hai pagato. Il modello non ti mente: ti dà meno di quanto sembra.
+Le manopole che si muovono in modo indipendente sono quindi tre, cioè le due
+libere e il blocco delle sei incollate. Tre sono anche le **direzioni** in cui
+la scheda può cambiare, cioè i modi indipendenti di cambiarla, e sono meno delle
+otto che la scheda prometteva. Il modello non ti inganna, perché le schede sono
+davvero diverse; ti dà però meno di quanto sembra.
 
-Per scoprirlo si contano, su tante schede insieme, le manopole che si muovono
-in modo indipendente. Contarle non basta: otto manopole libere che girano a
-caso, come un rumore, sono tutte indipendenti e non descrivono niente. Nemmeno
-i metodi che giocano con i rivali sono esenti dal collasso parziale.
+Per scoprire il difetto si prendono tante schede insieme e si contano le
+manopole che si muovono in modo indipendente. Il conto, però, da solo non basta:
+otto manopole libere che girano a caso, come un rumore, sono tutte indipendenti
+e non descrivono niente.
 
-È insidioso perché il punteggio del pretesto può essere ottimo lo stesso. Se il
-gioco che gli abbiamo dato si vince con tre direzioni, tre direzioni gli
-bastano, e non ha nessun motivo di produrne otto. Il difetto salta fuori solo
-dopo, quando quel riassunto lo si vuole usare per un compito diverso da quello
-per cui è stato addestrato, e le direzioni mancanti erano quelle che servivano.
+Il collasso parziale può colpire anche i metodi che giocano con i rivali, quelli
+che devono ritrovare il gemello in mezzo a molte foto diverse. È un difetto
+insidioso, perché il punteggio del pretesto può essere ottimo lo stesso. Se il
+gioco che abbiamo dato al modello si vince con tre direzioni, il modello non ha
+nessun motivo di usarne otto. Il collasso emerge solo più tardi, quando si vuole
+usare la scheda per un compito diverso da quello dell'addestramento, e si
+scopre che le direzioni mancanti erano proprio quelle che servivano.
 
-Contro il collasso dimensionale serve la regola della varietà, quella che
-chiede che le otto caselle dicano otto cose diverse; e va chiesta nel modo
-giusto. Pretendere che ogni casella si muova abbastanza da una foto all'altra
-non basta, perché due caselle incollate insieme si muovono tutte e due, e il
-controllo passa. Se ne accorge solo chi le guarda a due a due, e fa pagare ogni
-coppia che dice la stessa cosa.
+Contro il collasso dimensionale serve la regola della varietà, quella che chiede
+alle otto caselle di dire otto cose diverse, e la regola va formulata nel modo
+giusto. Non basta pretendere che ogni casella cambi abbastanza da una foto
+all'altra, perché due caselle incollate fra loro cambiano tutte e due, e
+superano il controllo. Per scoprirle serve un controllo diverso, che guardi le
+caselle a due a due e assegni una penalità a ogni coppia che dice la stessa
+cosa.
 
 `````
 
 `````{tab} Superiore
 
-Si distinguono due regimi.
+Si distinguono due regimi di collasso. Il primo, il collasso completo, è la
+soluzione costante $f_\theta(\mathbf{x}) = \mathbf{c}$ per ogni $\mathbf{x}$, in
+cui la rappresentazione non porta alcuna informazione sull'ingresso. È il minimo
+banale che i metodi delle quattro famiglie sono costruiti per escludere.
 
-Il collasso completo è la soluzione costante,
-$f_\theta(\mathbf{x}) = \mathbf{c}$ per ogni $\mathbf{x}$: la rappresentazione
-non porta alcuna informazione sull'ingresso. È il minimo banale che le quattro
-famiglie esistono per escludere.
+Il secondo, il collasso dimensionale, è più sottile: le rappresentazioni non
+sono costanti, ma occupano un sottospazio di dimensione $r \ll D$ dello spazio
+$\mathbb{R}^D$ a cui appartengono. La descrizione del fenomeno, e il nome, si
+devono a Tianyu Hua e colleghi, che lo osservano nei metodi senza negativi
+accanto al collasso completo {cite}`hua2021feature`. Il collasso dimensionale si
+diagnostica sullo spettro della matrice di covarianza delle rappresentazioni: se
+gli autovalori decadono bruscamente e solo $r$ di essi sono sensibilmente
+diversi da zero, le direzioni effettivamente usate sono $r$.
 
-Il collasso dimensionale è più fine: le rappresentazioni non sono costanti, ma
-occupano un sottospazio di dimensione $r \ll D$ dello spazio $\mathbb{R}^D$ in
-cui vivono. Il fenomeno, e il nome, si devono a Tianyu Hua e colleghi, che lo
-osservano nei metodi senza negativi accanto al collasso completo
-{cite}`hua2021feature`. Si diagnostica sullo spettro della matrice di
-covarianza delle rappresentazioni: se gli autovalori decadono bruscamente e
-solo $r$ di essi sono sensibilmente diversi da zero, le direzioni
-effettivamente usate sono $r$.
+Una misura riassuntiva del fenomeno è la **dimensione effettiva**, definita per
+esempio come $\big(\sum_i \lambda_i\big)^2 / \sum_i \lambda_i^2$, dove
+$\lambda_i$ sono gli autovalori. La dimensione effettiva vale $D$ se lo spettro
+è piatto, cioè se gli autovalori sono tutti uguali, e si riduce drasticamente se
+lo spettro è concentrato su pochi autovalori.
 
-Una misura riassuntiva comoda è la **dimensione
-effettiva**, per esempio $\big(\sum_i \lambda_i\big)^2 / \sum_i \lambda_i^2$ con
-$\lambda_i$ gli autovalori, che vale $D$ se lo spettro è piatto e crolla se è
-concentrato.
-
-Una variante entropica, il **rango effettivo**, è diventata uno
-strumento di selezione senza etichette: RankMe calcola
-$\exp\big(-\sum_k p_k \log p_k\big)$ con
+Una variante entropica, il **rango effettivo** (*effective rank*), è diventata
+uno strumento per selezionare i modelli senza ricorrere alle etichette. RankMe
+calcola $\exp\big(-\sum_k p_k \log p_k\big)$ con
 $p_k = \varsigma_k / \sum_l \varsigma_l + \varepsilon$, dove $\varsigma_k$ sono
-i valori singolari della matrice delle rappresentazioni e $\varepsilon$ una
-piccola costante, e mostra che, confrontando esecuzioni diverse dello stesso
-metodo a incorporamento congiunto, il valore segue da vicino la prestazione a
-valle, tanto da servire a scegliere gli iperparametri senza etichette
-{cite}`garrido2023rankme`.
+i valori singolari della matrice delle rappresentazioni e $\varepsilon$ è una
+piccola costante. Gli autori mostrano che, confrontando esecuzioni diverse dello
+stesso metodo a incorporamento congiunto, questo valore segue da vicino la
+prestazione a valle, tanto da poter servire a scegliere gli iperparametri senza
+etichette {cite}`garrido2023rankme`.
 
-Gli stessi autori ne segnalano i limiti: un rango alto
-è una condizione necessaria e non sufficiente (un rumore casuale ha rango
-pieno e non serve a niente), e il numero va usato solo fra esecuzioni dello
-stesso metodo, perché il rango non è l'unica cosa che decide la prestazione.
+Gli stessi autori ne indicano anche i limiti. Un rango alto è una condizione
+necessaria e non sufficiente perché la rappresentazione sia utile: un rumore
+casuale ha rango pieno e non serve a niente. Il valore, poi, va confrontato
+solo fra esecuzioni dello stesso metodo, perché il rango non è l'unico fattore
+che determina la prestazione.
 
-I due indici non si confrontano fra loro. Infatti, per una $\mathbf{Z}$
-centrata, gli autovalori della covarianza e i valori singolari sono legati da
-$\lambda_k = \varsigma_k^2/(N-1)$: la dimensione effettiva pesa lo spettro dei
-$\lambda_k$, RankMe quello delle loro radici, che è più piatto, e sullo stesso
-spettro il secondo dà sempre un numero almeno pari al primo.
+I due indici, d'altra parte, non vanno confrontati fra loro. Il motivo è che,
+per una matrice delle rappresentazioni $\mathbf{Z}$ centrata, gli autovalori
+della covarianza e i valori singolari sono legati dalla relazione
+$\lambda_k = \varsigma_k^2/(N-1)$. La dimensione effettiva si calcola quindi
+sullo spettro dei $\lambda_k$, mentre RankMe si calcola su quello delle loro
+radici, che è più piatto; sullo stesso spettro, RankMe dà sempre un numero
+almeno pari a quello della dimensione effettiva.
 
-Il collasso dimensionale, poi, non risparmia i metodi contrastivi: Li Jing e
-colleghi mostrano che lo producono anche lì, negativi o no, trasformazioni
-forti lungo alcune direzioni e la regolarizzazione implicita che spinge la
-discesa del gradiente verso soluzioni di rango basso
-{cite}`jing2022understanding`.
+Il collasso dimensionale colpisce anche i metodi contrastivi, nonostante i
+negativi. Li Jing e colleghi mostrano che anche in questi metodi il collasso
+nasce da due fattori: le trasformazioni forti lungo alcune direzioni e la
+regolarizzazione implicita che spinge la discesa del gradiente verso soluzioni
+di rango basso {cite}`jing2022understanding`.
 
-Il punto pratico è che la perdita del pretesto non lo vede: un obiettivo
-risolvibile in $r$ direzioni non ha alcun incentivo a usarne $D$. Per questo la
-famiglia della riduzione di ridondanza scrive più di un vincolo. Uno spettro
-concentrato non è altro che una covarianza di rango deficiente, cioè coordinate
-fortemente dipendenti fra loro, e una condizione coordinata per coordinata non
-basta a escluderlo: il termine di varianza di VICReg tiene la deviazione
-standard di ogni coordinata sopra una soglia, e due coordinate identiche la
-superano tutte e due pur portando una direzione sola.
+In pratica, la perdita del pretesto non rileva il collasso dimensionale, perché
+un obiettivo risolvibile in $r$ direzioni non ha alcun incentivo a usarne $D$.
+Per questo la famiglia della riduzione di ridondanza scrive nella perdita più di
+un vincolo. Uno spettro concentrato corrisponde a una covarianza di rango
+deficiente, cioè a coordinate fortemente dipendenti fra loro. Una condizione
+imposta coordinata per coordinata non basta a escluderlo: il termine di
+varianza di VICReg mantiene la deviazione standard di ogni coordinata sopra una
+soglia, ma due coordinate identiche la superano entrambe pur portando una
+direzione sola.
 
-Il regime dimensionale lo
-contrastano i termini che guardano le coppie, cioè gli elementi fuori dalla
-diagonale della cross-correlazione di Barlow Twins e il termine di covarianza
-di VICReg; il regime costante lo fermano gli altri due, la varianza e la
-diagonale. In sintesi, servono due tipi di vincolo per due collassi diversi.
+La riduzione di ridondanza usa quindi due tipi di vincolo, uno per ciascun
+collasso. I termini che considerano le coppie di coordinate contrastano il
+regime dimensionale: sono gli elementi fuori dalla diagonale della
+cross-correlazione di Barlow Twins e il termine di covarianza di VICReg. Gli
+altri due termini, la varianza e la diagonale, escludono il regime
+costante.
 
 `````
 
 ## Che cosa garantisce davvero il punteggio dei metodi contrastivi
 
-C'è una lettura elegante dei metodi contrastivi che circola molto, ma è vera
-solo a metà, e la metà mancante è la più istruttiva.
+Sui metodi contrastivi circola un'interpretazione elegante, che però è vera
+solo a metà.
 
-La perdita con cui si addestrano questi metodi si chiama
-**InfoNCE** {cite}`oord2018representation`, e il nome dice già dove vuole
-andare: la si lega all’**informazione mutua** fra le due viste, cioè a quanto,
-sapendo una delle due, si diventa meno incerti sull'altra. È la differenza fra
-l'incertezza che si aveva prima e quella che resta dopo, e si misura con
-l'entropia di
-{doc}`Teoria dell'informazione </Matematica/teoria-informazione>`. Rendere
-piccola quella perdita, si dice, equivale a rendere grande l'informazione
-mutua. Se fosse tutta la storia, avremmo una spiegazione limpida del perché
-quei metodi funzionano.
+La perdita con cui si addestrano questi metodi si chiama **InfoNCE**
+{cite}`oord2018representation`, e il suo nome dice già a quale grandezza la si
+vuole legare: all’**informazione mutua** (*mutual information*) fra le due
+viste, cioè a quanto diminuisce l'incertezza su una vista quando si conosce
+l'altra. L'informazione mutua è la differenza fra l'incertezza che si aveva
+prima e quella che resta dopo, e si misura con l'entropia, introdotta in
+{doc}`Teoria dell'informazione </Matematica/teoria-informazione>`. Secondo
+questa interpretazione, rendere piccola la perdita equivale a rendere grande
+l'informazione mutua; se le cose stessero soltanto così, avremmo una
+spiegazione limpida del perché questi metodi funzionano.
 
 `````{tab} Elementare
 
 Il legame fra la perdita e l'informazione mutua c'è, ma ha un tetto, e il tetto
-dipende da un fattore che non c'entra niente con quanto il modello ha capito:
-quanti rivali ci sono nel gruppo.
+dipende da un fattore che non ha niente a che vedere con quanto il modello ha
+capito: il numero dei rivali presenti nel gruppo.
 
-Il compito è ritrovare il gemello in mezzo a un gruppo di candidati. Anche
-riuscendoci sempre, abbiamo dimostrato soltanto di saper scegliere fra quei
-candidati: quanto basta per vincere quel gioco, non un briciolo di più. Ad
-esempio, se i candidati sono otto, il massimo che quel gioco può certificare è
-la capacità di distinguere fra otto, cioè tre domande da sì o no, tre bit; se
-il modello ne sapesse mille volte tanto, il gioco non se ne accorgerebbe,
-perché ha finito le domande da fare.
+Il compito è ritrovare il gemello in mezzo a un gruppo di candidati. Anche se il
+modello ci riesce sempre, ha dimostrato soltanto di saper scegliere fra quei
+candidati, cioè di sapere quanto basta per vincere quel gioco e niente di più.
+Se ad esempio i candidati sono otto, il massimo che il gioco può certificare è
+la capacità di distinguere fra otto possibilità, per la quale bastano tre
+domande a cui si risponde sì o no, cioè tre bit. Se il modello sapesse mille
+volte tanto, il gioco non se ne accorgerebbe, perché non ha altre domande da
+fare.
 
-Con un modello che indovina sempre, cioè al meglio delle sue possibilità, ciò
-che il gioco può certificare cresce col numero dei rivali e si ferma lì: otto
-candidati, tre bit; mille, una decina. Allargare il gruppo alza il tetto ma
-richiede più calcolo; per questo in questi metodi i gruppi sono enormi. Un
-tetto della stessa forma lo incontra chiunque voglia dimostrare quanto due cose
-dicono l'una dell'altra a partire da un numero limitato di esempi, non solo in
-questo gioco: cresce con gli esempi, e cresce piano.
+Con un modello che indovina sempre, cioè che gioca al meglio delle sue
+possibilità, ciò che il gioco può certificare cresce con il numero dei rivali,
+e oltre quel tetto non va: con mille candidati, invece di otto, si sale da tre
+bit a una decina. Allargare il gruppo alza il tetto ma richiede più calcolo. In
+questi metodi i gruppi sono davvero enormi, ma che servano così tanti rivali lo
+ha mostrato la pratica, e il tetto da solo non lo spiega. Un tetto della stessa
+forma non riguarda solo questo gioco. Lo incontra chiunque voglia dimostrare, a
+partire da un numero limitato di esempi, quanto due cose dicono l'una
+dell'altra, e anche quel tetto cresce con il numero degli esempi, ma
+lentamente.
 
-Se il segreto stesse nell'informazione, chi quel gioco non lo gioca affatto
-dovrebbe cavarsela male. Invece se la cava benissimo: far indovinare a una rete
-che cosa dice l'altra, o chiedere che le otto caselle dicano otto cose diverse,
-sono modi che di informazione non parlano mai, e i riassunti che ne escono sono
-ottimi. I metodi riusciti hanno in comune un'altra coppia di requisiti: la
-stessa risposta pretesa sulle due viste della stessa foto, e una regola che
-chiude la strada alla risposta vuota.
+Se il segreto stesse nell'informazione, i metodi che non giocano affatto a quel
+gioco dovrebbero dare risultati scadenti. Invece funzionano benissimo. Far
+indovinare a una rete che cosa dice l'altra, o chiedere che le otto caselle
+dicano otto cose diverse, sono metodi che non parlano mai di informazione,
+eppure le schede che producono sono ottime. Quello che i metodi riusciti hanno
+in comune è un'altra coppia di requisiti: la stessa risposta pretesa sulle due
+viste della stessa foto, e una regola che impedisce la risposta vuota.
 
 `````
 
 `````{tab} Superiore
 
 La perdita è una cross-entropia a $K$ classi in cui la classe giusta è il
-gemello. Con $\mathbf{y}_1$ il gemello di $\mathbf{x}$ e
-$\mathbf{y}_2, \dots, \mathbf{y}_K$ i rivali, estratti indipendentemente dalla
-distribuzione marginale,
+positivo. Indichiamo con $\mathbf{y}_1$ il positivo di $\mathbf{x}$ e con
+$\mathbf{y}_2, \dots, \mathbf{y}_K$ i negativi, estratti indipendentemente dalla
+distribuzione marginale. La perdita è allora
 
 $$
 \mathcal{L}_{\text{NCE}} \;=\; -\,\mathbb{E}\left[\log
@@ -192,63 +208,65 @@ $$
 \right],
 $$
 
-dove $f$ è il critico, cioè il punteggio di compatibilità fra due viste (nei
-metodi a due viste, la similarità coseno divisa per la temperatura). Qui $K$
-conta i candidati, come nell’{doc}`apertura </AutoSupervisione/overview>`
-contava le possibilità di una scelta; gli esempi del batch sono $N$, come nelle
-famiglie. La relazione con l'informazione mutua è un limite inferiore, che vale
-per qualunque critico:
+dove $f$ è il **critico** (*critic*), cioè il punteggio di compatibilità fra due
+viste (nei metodi a due viste, la similarità coseno divisa per la temperatura).
+Qui $K$ conta i candidati, come
+nell’{doc}`apertura </AutoSupervisione/overview>` contava le possibilità di una
+scelta, mentre gli esempi del batch sono $N$, come nella descrizione delle
+quattro famiglie. La relazione con l'informazione mutua
+è un limite inferiore, valido per qualunque critico:
 
 $$
 I(\mathbf{x}; \mathbf{y}) \;\ge\; \log K - \mathcal{L}_{\text{NCE}},
 $$
 
-come mostrano van den Oord e colleghi {cite}`oord2018representation`, e in
-forma rigorosa Ben Poole e colleghi {cite}`poole2019variational`. Il critico
-che lo rende più stretto è il logaritmo del rapporto di densità,
+come mostrano van den Oord e colleghi {cite}`oord2018representation` e, in
+forma rigorosa, Ben Poole e colleghi {cite}`poole2019variational`. Il critico
+che rende il limite più stretto è il logaritmo del rapporto di densità,
 $f^*(\mathbf{x}, \mathbf{y}) = \log\big(p(\mathbf{y} \mid \mathbf{x}) /
-p(\mathbf{y})\big)$, a meno di una funzione della sola $\mathbf{x}$, e con
-quello il limite tende a $I$ quando $K$ cresce.
+p(\mathbf{y})\big)$, a meno di una funzione della sola $\mathbf{x}$; con questo
+critico il limite tende a $I$ quando $K$ cresce.
 
-La disuguaglianza però è saturata da $\log K$: la
-perdita non è mai negativa, quindi anche con $\mathcal{L}_{\text{NCE}} = 0$ la
-quantità certificata non supera $\log K$. Finché $\log K$ sta sopra $I$ il
-limite stringe; se l'informazione mutua vera è molto maggiore (e fra due viste
-della stessa immagine ad alta risoluzione lo è di parecchio), il limite non
-dice più niente di interessante: è vero e inservibile. E tutto questo presume
-rivali indipendenti, perché con rivali che dipendono fra loro il legame con
-l'informazione mutua può svanire {cite}`tschannen2020mutual`.
+La disuguaglianza, però, è saturata da $\log K$. La perdita non è mai negativa,
+quindi anche con $\mathcal{L}_{\text{NCE}} = 0$ la quantità certificata non
+supera $\log K$. Finché $\log K$ resta sopra $I$, il limite può essere stretto;
+se invece l'informazione mutua vera è molto maggiore, come accade fra due viste
+della stessa immagine ad alta risoluzione, il limite resta vero ma non dice più
+niente di utile. Tutto questo, inoltre, presuppone negativi indipendenti: con
+negativi che dipendono fra loro, il legame con l'informazione mutua può svanire
+{cite}`tschannen2020mutual`.
 
-Ne seguono due conseguenze, da tenere separate. La prima è tecnica: il numero
-$K$ dei candidati, e con lui il batch da cui si pescano, entra nella
-*garanzia*, non solo nel costo; che in pratica servano molti candidati (batch
-enormi in SimCLR, una coda in MoCo) è però un dato empirico, che il limite da
-solo non spiega. La seconda riguarda l'interpretazione e pesa di più: la
-massimizzazione dell'informazione mutua non può essere la spiegazione del
-successo di questi metodi.
+Ne seguono due conseguenze distinte. La prima è tecnica: il numero $K$ dei
+candidati, e con esso il batch da cui si estraggono, entra nella *garanzia* e
+non solo nel costo. Che in pratica servano molti candidati (batch enormi in
+SimCLR, una coda in MoCo) resta però un dato empirico, che il limite da solo non
+spiega. La seconda conseguenza riguarda l'interpretazione, ed è la più
+importante: la massimizzazione dell'informazione mutua non può essere la
+spiegazione del successo di questi metodi.
 
-Due risultati lo mostrano direttamente. Michael Tschannen e colleghi prendono
-encoder invertibili, che per costruzione conservano tutta l'informazione mutua,
-e trovano che la qualità delle rappresentazioni cambia lo stesso, durante
-l'addestramento e al variare dell'architettura; e mostrano che limiti più
+Due risultati lo mostrano direttamente. Michael Tschannen e colleghi
+considerano encoder invertibili, che per costruzione conservano tutta
+l'informazione mutua, e osservano che la qualità delle rappresentazioni cambia
+comunque durante l'addestramento. Mostrano anche che, a parità di valore del
+limite, la qualità dipende dall'architettura dell'encoder, e che limiti più
 stretti, ottenuti con critici di capacità maggiore, possono dare
 rappresentazioni peggiori di limiti più larghi ottenuti con critici semplici
-{cite}`tschannen2020mutual`. David McAllester e Karl Stratos chiudono il lato
-teorico: nessun limite inferiore sull'informazione mutua che valga senza
-ipotesi sulla distribuzione, e con alta confidenza, può superare l'ordine di
+{cite}`tschannen2020mutual`. Sul piano teorico, David McAllester e Karl Stratos
+dimostrano che nessun limite inferiore sull'informazione mutua, valido con alta
+confidenza e senza ipotesi sulla distribuzione, può superare l'ordine di
 $\log M$ se lo si stima da $M$ campioni {cite}`mcallester2020formal`. Il
 risultato vale per qualunque stimatore: da $M$ esempi non si certifica più
 dell'ordine di $\log M$, e il tetto $\log K$ dell'InfoNCE, con $K \le M$, ne è
 un caso più stretto.
 
-La distillazione
-asimmetrica e la riduzione di ridondanza, che non stimano $I$ in nessun modo,
-completano il quadro. I metodi riusciti hanno in comune un'invarianza imposta
-più un meccanismo che vieta la risposta vuota, non una quantità informativa
-massimizzata. Per la perdita contrastiva questa coppia ha anche una forma
-esplicita: al crescere del numero dei rivali l'InfoNCE ottimizza due proprietà,
-l'allineamento delle viste di uno stesso dato e l'uniformità delle
-rappresentazioni normalizzate sulla sfera, e due misure costruite su queste
+Il quadro si completa con la distillazione asimmetrica e la riduzione di
+ridondanza, che funzionano senza stimare $I$ in alcun modo. I metodi riusciti
+hanno quindi in comune un'invarianza imposta, insieme a un meccanismo che vieta
+la risposta vuota, e non una quantità informativa massimizzata. Per la perdita
+contrastiva questa coppia ha anche una forma esplicita. Al crescere del numero
+dei negativi, l'InfoNCE ottimizza due proprietà: l’**allineamento**
+(*alignment*) delle viste di uno stesso dato e l’**uniformità** (*uniformity*)
+delle rappresentazioni normalizzate sulla sfera. Due misure costruite su queste
 proprietà seguono da vicino la prestazione a valle
 {cite}`wang2020understanding`.
 
@@ -292,150 +310,161 @@ for k in (8, 64, 512, 4096):
               4096     0.0000              12.00      12.00
 ```
 
-Le due colonne di destra coincidono riga per riga, perché con un giudice che
-riconosce sempre il gemello la perdita è nulla e il numero certificato è
-$\log_2 K$, dove $K$ sono i candidati.
+Le due colonne di destra coincidono riga per riga: con un critico perfetto, cioè
+un punteggio che riconosce sempre il positivo, la perdita è nulla e i bit
+certificati sono $\log_2 K$, dove $K$ è il numero dei candidati.
 
-In SimCLR {cite}`chen2020simple`, presentato in
-{doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`,
-un batch da $N = 4096$ immagini ne mette in campo $2N$ viste, e i candidati per
-ciascuna sono le altre $2N - 1$, cioè $K = 8191$. Il tetto è allora tredici bit
-(in SimCLR i rivali vengono a coppie dalla stessa immagine, quindi non sono
-indipendenti, e $8191$ dà l'ordine di grandezza del tetto più che il suo valore
-esatto). Nel lavoro originale un batch così richiede fino a centoventotto core
-di calcolo specializzati, e garantisce tredici bit contro i dieci di
-un'etichetta su mille classi, il caso del programma nell’{doc}`apertura del
-capitolo </AutoSupervisione/overview>`. Sono grandezze diverse, l'informazione
-fra due viste e quella di un bersaglio, ma dello stesso ordine; e che quei
-modelli imparino molto di più è fuori discussione. [Quel limite non spiega,
-dunque, che cosa imparano]{.pt-matita}.
+Applichiamo lo stesso calcolo a SimCLR {cite}`chen2020simple`, presentato in
+{doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`.
+Un batch da $N = 4096$ immagini produce $2N$ viste, e per ciascuna vista i
+candidati sono le altre $2N - 1$, cioè $K = 8191$. Il tetto è allora di tredici
+bit. In SimCLR, però, i negativi provengono a coppie dalla stessa immagine,
+quindi non sono indipendenti come il limite richiederebbe, e per questo $8191$
+dà l'ordine di grandezza del tetto più che il suo valore esatto.
+
+Nel lavoro originale un batch così grande richiede fino a centoventotto core di
+calcolo specializzati, e garantisce tredici bit, contro i dieci di un'etichetta
+scelta fra mille classi: è il primo dei casi calcolati nell’{doc}`apertura del
+capitolo </AutoSupervisione/overview>`. Le due grandezze sono diverse, perché la
+prima è l'informazione fra due viste e la seconda quella di un bersaglio, ma
+sono dello stesso ordine. Eppure è fuori discussione che quei modelli imparino
+molto più di quanto il limite garantisce. [Quel limite, dunque, non spiega che
+cosa imparano]{.pt-matita}.
 
 ## Con che cosa si sostituisce il punteggio
 
-Resta la seconda domanda: come si misura se la rappresentazione è buona.
+Resta la seconda domanda, cioè come si possa misurare se la rappresentazione è
+buona.
 
 Lo strumento standard, già presentato in {doc}`Imparare a vedere senza
 etichette </VisioneArtificiale/senza-etichette>`, è il sondaggio lineare: si
-congela l'encoder, gli si affianca un classificatore così semplice da non poter
-aggiungere niente di suo, e si guarda se passa l'esame. Se un giudice tanto
-sprovveduto ci riesce, il merito è della rappresentazione.
+congela l'encoder, gli si affianca un classificatore lineare, così semplice da
+non poter aggiungere niente di suo, e si misura l'accuratezza dell'insieme su un
+compito di classificazione. Se un classificatore così semplice ottiene buoni
+risultati, il merito è della rappresentazione.
 
-Lo strumento non vede tutto, e i suoi limiti sono il punto che si
+Il sondaggio lineare, però, non vede tutto, e i suoi limiti sono la cosa che si
 dimentica più spesso.
 
 `````{tab} Elementare
 
-Il sondaggio lineare promuove solo ciò che si separa con una linea dritta. Un
-riassunto potrebbe contenere tutto quello che serve, scritto però in una forma
-più contorta, e quell'esame lo boccerebbe lo stesso. È un metro, non un verdetto.
+Il sondaggio lineare è un esame: si blocca il modello e gli si affianca un
+giudice semplicissimo, che promuove solo ciò che si può separare con una linea
+dritta. Una scheda potrebbe contenere tutto quello che serve, ma scritto in una
+forma più contorta, e quell'esame la boccerebbe lo stesso: il suo esito, quindi,
+è una misura e non un giudizio definitivo.
 
-Poi c'è un difetto che non riguarda lo strumento ma il modo in cui lo si usa: si
-misura quasi sempre sulla stessa cosa, cioè «che oggetto c'è in questa foto». È
-una domanda sola, e un riassunto può essere bravissimo a rispondere a quella e
-inservibile per le altre. Conta poi come si fa l'esame: da quale punto della rete
-si prende il riassunto, quanti esempi corretti si danno al giudice per
-imparare. Due esami fatti in modo diverso non si confrontano.
+C'è poi un difetto che non riguarda lo strumento, ma il modo in cui lo si usa:
+l'esame si fa quasi sempre sulla stessa domanda, cioè «che oggetto c'è in questa
+foto». È una domanda sola, e una scheda può rispondere benissimo a quella ed
+essere inservibile per tutte le altre. Conta anche come si svolge l'esame, cioè
+da quale punto della rete si prende la scheda e quanti esempi con la risposta
+giusta si danno al giudice per imparare. Due esami svolti in modo diverso non si
+possono confrontare.
 
-Accanto a quell'esame ne stanno due, poco costosi, che dicono cose diverse fra
-loro. Uno non studia niente: guarda a quali riassunti già visti somiglia quello
-nuovo, e ripete la risposta dei vicini senza aggiustare un solo numero. L'altro
-non fa domande: conta quante caselle della scheda dicono qualcosa che le altre
-non dicono già, e se sono poche il difetto si vede lì, senza aspettare che a
-rivelarlo sia un compito vero.
+Accanto a quell'esame se ne usano altri due, poco costosi, che dicono cose
+diverse fra loro. Il primo non impara niente: cerca a quali schede già viste
+somiglia quella nuova e ripete la risposta delle sue vicine, senza aggiustare un
+solo numero. Il secondo non fa nessuna domanda: conta quante caselle della
+scheda dicono qualcosa che le altre non dicono già, e se sono poche il collasso
+si vede subito, senza aspettare che lo riveli un compito vero.
 
-La prova più importante è un'altra, e anche la più costosa: cambiare compito.
-Prendere quel riassunto e usarlo come base per qualcosa che non somiglia
-all'esame, per esempio per dire *dove* si trovano le cose invece che *che cosa*
-sono. Lì saltano fuori i riassunti che avevano imparato a rispondere bene a una
-domanda sola. È la prova giusta perché riproduce lo scopo di addestrare in
-anticipo: non risolvere il pretesto, ma avere un punto di partenza utile per
-compiti che, mentre ci addestravamo, non sapevamo nemmeno quali sarebbero
-stati.
+La prova più importante, e anche la più costosa, è un'altra: cambiare compito.
+Si prende la scheda e la si usa come base per un compito che non somiglia
+all'esame, come dire *dove* si trovano le cose invece che *che cosa* sono. È in
+questa prova che si scoprono i modelli che avevano imparato a rispondere bene a
+una domanda sola. La prova è quella giusta perché simula in anticipo l'uso per
+cui la scheda è stata costruita: non risolvere il pretesto, ma fare da punto di
+partenza utile per compiti che, durante l'addestramento, non si sapeva nemmeno
+quali sarebbero stati.
 
 `````
 
 `````{tab} Superiore
 
-Il sondaggio lineare misura la separabilità lineare delle classi nello
-spazio delle rappresentazioni, che è un'ipotesi su come la rappresentazione
-verrà consumata, non una misura dell'informazione che contiene. Da qui tre
-integrazioni consuete.
+Il sondaggio lineare misura la separabilità lineare delle classi nello spazio
+delle rappresentazioni. Questa grandezza presuppone un'ipotesi su come la
+rappresentazione verrà utilizzata, e non quantifica l'informazione che la
+rappresentazione contiene. Per questo la si integra di solito con altre tre
+valutazioni.
 
-La prima è la classificazione a $k$ vicini più prossimi, che non addestra
-alcun parametro e quindi non può nemmeno rimediare a una geometria scomoda: è
-una sonda ancora più spartana, e per questo informativa in modo diverso.
+La prima è la classificazione con i $k$ vicini più prossimi, che non addestra
+alcun parametro e quindi non può nemmeno compensare una geometria sfavorevole.
+È una sonda ancora più semplice del classificatore lineare, e proprio per
+questo fornisce un'informazione di tipo diverso.
 
-La seconda sono le misure che guardano la geometria invece della resa: lo
-spettro della covarianza e la dimensione effettiva, che diagnosticano il
-collasso dimensionale prima che si manifesti come perdita di prestazioni a
-valle.
+La seconda comprende le misure che esaminano la geometria delle
+rappresentazioni invece della prestazione: lo spettro della covarianza e la
+dimensione effettiva, che diagnosticano il collasso dimensionale prima che si
+manifesti come un calo delle prestazioni a valle.
 
 La terza, e la più severa, è il trasferimento a compiti strutturalmente
-diversi: rilevamento e segmentazione chiedono una rappresentazione che resti
-informativa zona per zona, mentre la classificazione premia un riassunto
-globale. Un encoder può eccellere sotto sonda lineare e cedere come dorsale di
-un rilevatore, e questo scarto è un dato, non un contrattempo: dice che il
-pretesto ha selezionato un tipo di informazione e non un altro. Le sonde
-possono perfino ordinare gli stessi metodi al contrario: il MAE sta sotto i
-contrastivi con la sonda lineare e sopra di loro dopo la rifinitura completa
-{cite}`he2022masked`.
+diversi. Il rilevamento e la segmentazione richiedono una rappresentazione che
+resti informativa regione per regione, mentre la classificazione premia un
+riassunto globale. Un encoder può quindi eccellere sotto sonda lineare e
+comportarsi male come dorsale di un rilevatore. Questo scarto non va trattato
+come un incidente, perché indica che il pretesto ha selezionato un tipo di
+informazione e non un altro. Le sonde possono perfino ordinare gli stessi
+metodi in modo opposto: il MAE sta sotto i metodi contrastivi con la sonda
+lineare e sopra di loro dopo la rifinitura completa {cite}`he2022masked`.
 
-Anche il protocollo della sonda fa parte del risultato: lo
-strato da cui si leggono le rappresentazioni (nei modelli generativi il
-migliore sta a metà rete, e le sonde di iGPT {cite}`chen2020generative` lo
-cercano strato per strato: scegliere l'ultimo strato fa perdere più di due
-punti su CIFAR-10), la regolarizzazione e le trasformazioni usate per
-addestrare la sonda, quanti esempi etichettati le si danno. Un confronto che
-non li dichiara non si può rifare.
+Anche il protocollo della sonda fa parte del risultato: lo strato da cui si
+leggono le rappresentazioni, la regolarizzazione e le trasformazioni usate per
+addestrare la sonda, il numero di esempi etichettati che le si forniscono.
+Quanto allo strato, nei modelli generativi il migliore sta a metà rete: le sonde
+di iGPT {cite}`chen2020generative` lo cercano strato per strato, e scegliere
+l'ultimo strato fa perdere più di due punti su CIFAR-10. Un confronto che non
+dichiara questi elementi non si può riprodurre.
 
-Vale infine la disciplina già enunciata in {doc}`Imparare a vedere senza
-etichette </VisioneArtificiale/senza-etichette>`: nessuna singola misura chiude
-la questione, e un confronto fra metodi condotto su una sola sonda e un solo
-dataset misura la sonda quanto i metodi.
+Vale infine la regola di metodo già enunciata in {doc}`Imparare a vedere senza
+etichette </VisioneArtificiale/senza-etichette>`: nessuna misura, da sola,
+risolve la questione, e un confronto fra metodi condotto con una sola sonda e
+su un solo dataset misura la sonda tanto quanto i metodi.
 
 `````
 
-Alle due domande, che cosa può andare storto e con che cosa si sostituisce il
-punteggio, la risposta è la stessa, e scomoda: [non esiste un punteggio
-unico]{.pt-matita}. Il collasso si vede dalla forma che prendono, tutte
-insieme, le rappresentazioni di un batch, non dal punteggio del pretesto; la
+Le due domande, che cosa può andare storto e con che cosa si sostituisce il
+punteggio, hanno la stessa risposta: [non esiste un punteggio
+unico]{.pt-matita}. Il collasso si riconosce dalla forma che assumono, tutte
+insieme, le rappresentazioni di un batch, e non dal punteggio del pretesto; la
 qualità di una rappresentazione si vede solo usandola per un compito diverso da
 quello dell'addestramento. Misure riassuntive come il rango effettivo aiutano a
-confrontare esecuzioni dello stesso metodo, ma nessuna sostituisce la prova su
-compiti a valle: il pretesto esiste perché il compito vero, quando si addestra,
-non lo si ha.
+confrontare esecuzioni dello stesso metodo, ma nessuna sostituisce la prova sui
+compiti a valle: il pretesto esiste proprio perché, durante l'addestramento, il
+compito vero non è disponibile.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Il collasso ha due forme. Quella completa, tutte le schede uguali, si vede
-  subito. Quella parziale, che si chiama dimensionale, è insidiosa: le schede
-  sono diverse, ma variano solo lungo poche direzioni, come otto manopole di
-  cui sei incollate insieme.
-  Il punteggio del gioco non se ne accorge, perché se il gioco si vince con tre
-  direzioni tre bastano.
-- Contro la seconda forma non basta chiedere che ogni casella si muova: due
-  caselle incollate insieme si muovono tutte e due e il controllo passa. Serve
-  una richiesta sulle coppie di caselle, che faccia pagare ogni coppia che
-  dice la stessa cosa.
-- Sull'idea che i metodi contrastivi funzionino perché «massimizzano
-  l'informazione»: il legame c'è ma ha un tetto, e il tetto dipende da quanti
-  rivali ci sono nel gruppo, non da quanto il modello ha capito. Con un modello
-  che indovina sempre, un gruppo di ottomila candidati certifica la capacità
-  di scegliere fra ottomila e nient'altro: sono tredici bit, appena più dei
-  dieci che porta una parola scelta fra mille.
-- Quindi quella non è la spiegazione: metodi che di informazione non parlano
-  affatto funzionano benissimo lo stesso.
-- Per misurare c'è il sondaggio lineare: si congela il riassunto e gli si
-  affianca un giudice troppo sprovveduto per aggiungerci qualcosa di suo, così
-  che il merito, se passa l'esame, sia del riassunto. Ma promuove solo ciò che
-  si separa con una linea dritta, e si fa quasi sempre sulla stessa domanda.
-- Accanto ce ne sono due, poco costosi: ripetere la risposta dei riassunti già
-  visti che somigliano a quello nuovo, senza studiare niente, e contare quante
-  caselle dicono qualcosa che le altre non dicono già. La prova più importante
-  è cambiare compito, che coincide con lo scopo dell'addestramento in anticipo.
-  Nessuna di queste prove, da sola, chiude la questione.
+- Il collasso ha due forme. Quella completa, in cui tutte le schede sono
+  uguali, si vede subito. Quella parziale, detta dimensionale, è insidiosa: le
+  schede sono diverse, ma variano solo lungo poche direzioni, come otto manopole
+  di cui sei incollate fra loro. Il punteggio del gioco non la rivela, perché se
+  il gioco si vince con tre direzioni, tre direzioni bastano.
+- Contro la seconda forma non basta chiedere che ogni casella si muova, perché
+  due caselle incollate fra loro si muovono tutte e due e superano il
+  controllo. Serve una richiesta sulle coppie di caselle, che assegni una
+  penalità a ogni coppia che dice la stessa cosa.
+- Si dice spesso che i metodi contrastivi funzionano perché «massimizzano
+  l'informazione». Il legame con l'informazione c'è, ma ha un tetto, e il tetto
+  dipende da quanti rivali ci sono nel gruppo, non da quanto il modello ha
+  capito. Con un modello che indovina sempre, un gruppo di ottomila candidati
+  certifica la capacità di scegliere fra ottomila possibilità e nient'altro:
+  sono tredici bit, appena più dei dieci che porta una parola scelta fra mille.
+- Per questo l'informazione non può essere la spiegazione: metodi che non
+  parlano affatto di informazione funzionano benissimo lo stesso.
+- Per misurare si usa il sondaggio lineare: si blocca il modello e gli si
+  affianca un giudice troppo semplice per aggiungere qualcosa di suo, così che,
+  se l'esame riesce, il merito sia delle schede. Il sondaggio, però, promuove
+  solo ciò che si separa con una linea dritta, e si fa quasi sempre sulla
+  stessa domanda.
+- Accanto al sondaggio lineare si usano due prove poco costose: ripetere la
+  risposta delle schede già viste che somigliano a quella nuova, senza
+  imparare niente, e contare quante caselle dicono qualcosa che le altre non
+  dicono già. La prova più importante è cambiare compito, perché simula in
+  anticipo l'uso per cui la scheda è stata costruita. Nessuna di queste prove,
+  da sola, risolve la questione.
 ```
 
 `````
@@ -446,44 +475,47 @@ non lo si ha.
 :class: important
 - Collasso completo: $f_\theta(\mathbf{x}) = \mathbf{c}$. Collasso
   dimensionale {cite}`hua2021feature`: le rappresentazioni occupano un
-  sottospazio di dimensione $r \ll D$, e capita anche nei metodi contrastivi
-  {cite}`jing2022understanding`. Il secondo si diagnostica sullo spettro della
-  covarianza (o con la dimensione effettiva
-  $(\sum_i \lambda_i)^2 / \sum_i \lambda_i^2$) e la perdita del pretesto non lo
-  vede, perché un obiettivo risolvibile in $r$ direzioni non ne richiede $D$.
-  RankMe {cite}`garrido2023rankme` è un rango effettivo entropico sui valori
-  singolari: condizione necessaria e non sufficiente, da usare solo fra
-  esecuzioni dello stesso metodo.
-- Il regime dimensionale lo contrastano i termini che guardano le coppie di
-  coordinate, la fuori diagonale della cross-correlazione di Barlow Twins e il
-  termine di covarianza di VICReg; il regime costante lo fermano la varianza e
-  la diagonale. Una condizione coordinata per coordinata non basta: due
-  coordinate identiche superano tutte e due la soglia sulla deviazione standard
-  e insieme portano una direzione sola.
+  sottospazio di dimensione $r \ll D$, e il fenomeno si presenta anche nei
+  metodi contrastivi {cite}`jing2022understanding`. Il collasso dimensionale si
+  diagnostica sullo spettro della covarianza (o con la dimensione effettiva
+  $(\sum_i \lambda_i)^2 / \sum_i \lambda_i^2$), e la perdita del pretesto non
+  lo rileva, perché un obiettivo risolvibile in $r$ direzioni non ne richiede
+  $D$. RankMe {cite}`garrido2023rankme` è un rango effettivo entropico
+  calcolato sui valori singolari: un rango alto è condizione necessaria e non
+  sufficiente, e il valore va usato solo fra esecuzioni dello stesso metodo.
+- I termini che considerano le coppie di coordinate, cioè gli elementi fuori
+  dalla diagonale della cross-correlazione di Barlow Twins e il termine di
+  covarianza di VICReg, contrastano il regime dimensionale; la varianza e la
+  diagonale escludono il regime costante. Una condizione imposta coordinata per
+  coordinata non basta: due coordinate identiche superano entrambe la soglia
+  sulla deviazione standard, ma insieme portano una direzione sola.
 - InfoNCE e informazione mutua: la perdita è una cross-entropia a $K$ classi
-  con il gemello come classe giusta, e con rivali indipendenti dalla marginale
-  vale $I(\mathbf{x};\mathbf{y}) \ge \log K - \mathcal{L}_{\text{NCE}}$ per
-  ogni critico {cite}`oord2018representation` {cite}`poole2019variational`,
-  quindi il limite è saturato da $\log K$, con $K$ il numero di candidati: in
-  SimCLR un batch da $N = 4096$ immagini dà $K = 2N-1 = 8191$ candidati per
-  vista, cioè circa $13$ bit con critico perfetto (i rivali non sono
-  indipendenti, quindi è un ordine di grandezza), mentre l'informazione vera
-  fra due viste è molto maggiore. Tredici bit sono appena più dei dieci di
-  un'etichetta su mille classi: la garanzia è debolissima. La dimensione del
-  batch entra nella garanzia, non solo nel costo, e nessun limite inferiore
-  senza ipotesi sulla distribuzione stimato da $M$ campioni supera l'ordine di
-  $\log M$ {cite}`mcallester2020formal`.
+  con il positivo come classe giusta, e con negativi estratti indipendentemente
+  dalla marginale vale
+  $I(\mathbf{x};\mathbf{y}) \ge \log K - \mathcal{L}_{\text{NCE}}$
+  per ogni critico {cite}`oord2018representation` {cite}`poole2019variational`.
+  Poiché la perdita non è negativa, il limite è saturato da $\log K$, dove $K$
+  è il numero di candidati. In SimCLR un batch da $N = 4096$ immagini dà
+  $K = 2N-1 = 8191$ candidati per vista, cioè circa $13$ bit con un critico
+  perfetto (i negativi non sono indipendenti, quindi il valore è un ordine di
+  grandezza), mentre l'informazione vera fra due viste è molto maggiore.
+  Tredici bit sono appena più dei dieci di un'etichetta su mille classi, e la
+  garanzia è quindi debolissima. La dimensione del batch entra nella garanzia,
+  non solo nel costo, e nessun limite inferiore senza ipotesi sulla
+  distribuzione, stimato da $M$ campioni, supera l'ordine di $\log M$
+  {cite}`mcallester2020formal`.
 - Conseguenza interpretativa: la massimizzazione dell'informazione mutua non
-  spiega il successo di questi metodi, visto che distillazione asimmetrica e
-  riduzione di ridondanza funzionano senza stimarla. Il denominatore comune è
-  invarianza imposta più divieto della soluzione degenere.
-- Valutazione: sondaggio lineare (misura la separabilità lineare, non
-  l'informazione), $k$-NN come sonda senza parametri, spettro della covarianza
-  per la geometria, e trasferimento a compiti strutturalmente diversi come
-  prova più severa, perché rilevamento e segmentazione chiedono informazione
-  localizzata dove la classificazione premia un riassunto globale. Il
-  protocollo della sonda (strato, regolarizzazione, trasformazioni, esempi
-  etichettati) fa parte del risultato.
+  spiega il successo di questi metodi, perché la distillazione asimmetrica e la
+  riduzione di ridondanza funzionano senza stimarla. Ciò che i metodi riusciti
+  hanno in comune è un'invarianza imposta insieme al divieto della soluzione
+  degenere.
+- Valutazione: il sondaggio lineare misura la separabilità lineare e non
+  l'informazione; il $k$-NN fa da sonda senza parametri; lo spettro della
+  covarianza descrive la geometria; il trasferimento a compiti strutturalmente
+  diversi è la prova più severa, perché rilevamento e segmentazione richiedono
+  informazione localizzata, mentre la classificazione premia un riassunto
+  globale. Il protocollo della sonda (strato, regolarizzazione, trasformazioni,
+  esempi etichettati) fa parte del risultato.
 ```
 
 `````

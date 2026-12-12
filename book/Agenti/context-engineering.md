@@ -6,84 +6,92 @@ descrizione: "Come si gestisce la finestra di un agente come un budget di token,
 # Il contesto è l'interfaccia: la finestra di un agente
 
 Due squadre costruiscono un assistente che risponde ai clienti di un negozio.
-Si rivolgono allo stesso identico modello, dallo stesso fornitore, con le
-stesse impostazioni. Una ottiene risposte precise e nel tono giusto; l'altra,
-risposte vaghe che inventano politiche di rimborso mai esistite. Nessuno ha
-addestrato niente: la differenza sta tutta in *cosa* le due squadre scrivono
-davanti al modello prima di premere invio, cioè quali istruzioni, quali
-esempi, quali documenti e in quale ordine. Il modello è lo stesso: cambia
-quello che gli si mette davanti.
+Usano lo stesso modello, dello stesso fornitore, con le stesse impostazioni.
+Eppure la prima ottiene risposte precise e nel tono giusto, mentre la seconda
+riceve risposte vaghe, che descrivono politiche di rimborso mai esistite.
+Nessuna delle due squadre ha addestrato il modello: la differenza sta tutta in
+*che cosa* ciascuna scrive davanti al modello prima di premere invio, cioè in
+quali istruzioni, quali esempi e quali documenti sceglie, e in quale ordine li
+dispone.
 
-Quello che sta «davanti al modello» è il *contesto*, e il suo contenitore è la
-finestra di contesto già incontrata nell’{doc}`anatomia di un agente
-</Agenti/overview>`: il numero massimo di token che il modello elabora in una
-volta, fissato da chi l'ha costruito (per esempio 128.000).
+Tutto ciò che sta «davanti al modello» si chiama *contesto*. Lo spazio che lo
+contiene è la finestra di contesto, già incontrata nell’{doc}`anatomia di un
+agente </Agenti/overview>`, e la sua ampiezza è il numero massimo di token che
+il modello elabora in una volta, fissato da chi lo ha costruito (per esempio
+128.000).
 
-Per chi usa un modello già addestrato senza riaddestrarlo, l'unica leva è il
-testo che gli si mette davanti. In altri termini, [il contesto è l'interfaccia
-del modello, il punto da cui passa ogni istruzione]{.pt-matita}. Nella sezione
-{doc}`sui grandi modelli linguistici
-</Transformers/llm>` questa proprietà ha un nome inglese, *in-context learning*,
-apprendimento dal contesto: si descrive il compito nel contesto, magari con due
-esempi, e il modello lo esegue senza che i suoi pesi cambino. È un modo di
-comandare un programma scrivendo in italiano invece che in codice, e come ogni
-comando è potente e fragile: una parola diversa cambia la risposta.
+Per chi usa un modello già addestrato senza riaddestrarlo, l'unico modo di
+guidarlo è il testo che gli si mette davanti. In altri termini, [il contesto è
+l'interfaccia del modello, il punto da cui passa ogni istruzione]{.pt-matita}.
+La capacità del modello di seguire ciò che trova nel contesto si chiama
+*in-context learning*, cioè apprendimento dal contesto, ed è presentata nella
+sezione {doc}`sui grandi modelli linguistici </Transformers/llm>`: si descrive
+il compito nel contesto, se serve con due esempi, e il modello lo esegue senza
+che i suoi pesi cambino. In questo modo si comanda un programma scrivendo in
+italiano invece che in codice. Questo comando, come ogni altro, è potente e
+fragile: basta una parola diversa perché la risposta cambi.
 
-Questa pratica si chiama **context engineering**, ingegneria del contesto:
-l'insieme delle strategie con cui si sceglie e si mantiene, a ogni passo, il
-testo che entra nella finestra (istruzioni, esempi, documenti recuperati,
-cronologia, risultati degli strumenti) {cite}`anthropic2025context`. La
-trattazione completa è nel {doc}`capitolo su prompt, contesto e loop
-</IngegneriaLLM/overview>`, e in particolare nella {doc}`sezione sul context
-engineering </IngegneriaLLM/context-engineering>`: come si progetta il contesto,
-come lo si monta entro un budget, quali operazioni lo governano e in quanti modi
-si degrada.
+Il lavoro di preparare il contesto si chiama **context engineering**, o
+ingegneria del contesto: è l'insieme delle strategie con cui si sceglie e si
+mantiene, a ogni passo, il testo che entra nella finestra (istruzioni, esempi,
+documenti recuperati, cronologia, risultati degli strumenti)
+{cite}`anthropic2025context`. La trattazione completa sta nel
+{doc}`capitolo su prompt, contesto e loop </IngegneriaLLM/overview>`. In
+particolare, la {doc}`sezione sul context engineering
+</IngegneriaLLM/context-engineering>` descrive come si progetta il contesto,
+come lo si compone entro un budget, quali operazioni lo governano e in quanti
+modi si degrada.
 
-Per un agente il problema è più acuto, perché il ciclo osserva → ragiona →
-agisci riempie il contesto da sé: ogni pensiero, ogni chiamata a uno strumento,
-ogni osservazione di ritorno è testo che si accumula nella *cronologia*, cioè
-l'elenco di tutto quel che si è detto e fatto finora. Ad esempio, con
-osservazioni di migliaia di token bastano poche decine di passi per occuparne
-buona parte. Anche prima del limite la qualità cala, perché la capacità del
-modello di ritrovare un'informazione nel contesto diminuisce al crescere dei
-token che contiene: Anthropic lo chiama *context rot*, il contesto che marcisce
-{cite}`anthropic2025context`. Decidere che cosa tenere e che cosa togliere fa
-quindi parte del progetto dell'agente.
+Per un agente la scelta è ancora più delicata, perché il ciclo osserva →
+ragiona → agisci riempie il contesto da solo. Ogni pensiero, ogni chiamata a
+uno strumento e ogni osservazione che ne ritorna è testo che si accumula nella
+*cronologia*, cioè nell'elenco di tutto ciò che è stato detto e fatto fino a
+quel momento. Se le osservazioni occupano migliaia di token, ad esempio,
+bastano poche decine di passi per riempire buona parte della finestra. La
+qualità delle risposte, inoltre, cala già prima del limite, perché la capacità
+del modello di ritrovare un'informazione nel contesto diminuisce al crescere
+dei token che il contesto contiene. Anthropic chiama questo fenomeno *context
+rot*, il contesto che marcisce {cite}`anthropic2025context`. Decidere che cosa
+tenere e che cosa togliere fa quindi parte del progetto dell'agente.
 
 ## La finestra come budget
 
-La finestra di contesto si misura in token, non in parole né in pagine. La
-lunghezza di un token dipende dalla lingua e dal tokenizzatore: in inglese vale
-grosso modo una parola, in italiano meno, e una parola ne consuma spesso più di
-uno. Ogni modello dichiara il numero massimo di token che riesce a leggere in
-una volta.
+La finestra di contesto si misura in token, non in parole né in pagine. Quanto
+testo stia in un token dipende dalla lingua e dal tokenizzatore: in inglese un
+token corrisponde grosso modo a una parola, mentre in italiano una parola ne
+richiede spesso più di uno.
 
-Riempire la finestra ha tre costi. Il primo è la memoria: per non ricalcolare a
-ogni passo ciò che ha già letto, il modello conserva le chiavi e i valori
-dell'attenzione di tutto il contesto, la KV cache, cioè il *taccuino* della
-{doc}`sezione sull'attenzione in pratica </Transformers/attenzione-in-pratica>`.
-Il taccuino cresce linearmente con i token: per il modello da sette miliardi di
-quella sezione, nella variante con tutte le teste (MHA), occupa 512 KiB a token.
-A 8.192 token sono già 4 GiB contro i 13 GiB dei pesi, e a 128.000 token lo
-spazio supera di diverse volte il modello stesso.
+Riempire la finestra comporta tre costi, e il primo riguarda la memoria. Per
+non ricalcolare a ogni passo ciò che ha già letto, il modello conserva le
+chiavi e i valori dell'attenzione di tutto il contesto in una struttura detta
+KV cache, il *taccuino* descritto nella {doc}`sezione sull'attenzione in pratica
+</Transformers/attenzione-in-pratica>`. La KV cache cresce linearmente con il
+numero di token. Prendiamo il modello da sette miliardi di parametri di quella
+sezione, nella variante in cui ogni testa ha le proprie chiavi e i propri
+valori (MHA): la sua KV cache occupa 512 KiB per token. Con 8.192 token arriva
+già a 4 GiB, contro i 13 GiB dei pesi; con 128.000 token supera di diverse
+volte lo spazio occupato dal modello stesso.
 
-Il secondo costo è il tempo, perché il contesto va elaborato per intero prima
-che compaia il primo token della risposta. Il terzo è il denaro, perché i
-fornitori fanno pagare ogni token in ingresso e in uscita: il *costo per token*,
-con uno sconto sulla parte già vista quando si usa la cache dei prefissi, è una
-delle voci che LLMOps tiene sotto controllo.
+Il secondo costo è il tempo, perché il modello deve elaborare l'intero
+contesto prima di produrre il primo token della risposta. Il terzo è il
+denaro, perché i fornitori fanno pagare ogni token in ingresso e in uscita. Il
+*costo per token* è una delle voci che LLMOps, la gestione operativa dei
+modelli linguistici, tiene sotto controllo. Quando si usa la cache dei
+prefissi, la parte del contesto che il modello ha già visto costa meno.
 
-Un contesto gonfio comporta dunque una spesa più alta e una risposta più lenta,
-e [riempire la finestra fino al limite «per sicurezza» è quasi sempre
-svantaggioso]{.pt-matita}.
+Un contesto più lungo del necessario comporta quindi una spesa più alta e una
+risposta più lenta, e per questo [riempire la finestra fino al limite «per
+sicurezza» è quasi sempre svantaggioso]{.pt-matita}.
 
-La {numref}`fig-context-window` mostra come la finestra si riempie in una
-giornata di lavoro, e due delle sue voci vanno definite. La prima è il *system
-prompt*: le istruzioni di fondo che il programma antepone a ogni richiesta, uguali
-per tutte, e che l'utente non vede né scrive. La seconda sono le *definizioni
-tool*, cioè il catalogo degli strumenti del {doc}`tool use
-</Agenti/agenti-e-tool-use>`, con nome, descrizione e argomenti di ciascuno: il
-modello lo legge come legge tutto il resto, e quindi lo si paga in token.
+La {numref}`fig-context-window` mostra come si riempie la finestra in una
+sessione di lavoro; per leggerla occorre prima definire due delle sue voci. La
+prima è il *system prompt*, cioè l'insieme delle istruzioni di fondo che il
+programma antepone a ogni richiesta: sono uguali per tutte le richieste, e
+l'utente non le vede né le scrive. La seconda sono le *definizioni tool*, cioè
+il catalogo degli strumenti del {doc}`tool use </Agenti/agenti-e-tool-use>`,
+con il nome, la descrizione e gli argomenti di ciascuno. Il modello legge il
+catalogo come legge il resto del contesto, e quindi anche il catalogo consuma
+token.
 
 ```{figure} ../figures/context-window.svg
 :name: fig-context-window
@@ -95,175 +103,193 @@ e l'ultimo (lo spazio per la risposta) è quello che si dimentica di contare
 finché il modello non la tronca a metà.
 ```
 
-La finestra va dunque trattata come un **budget**. I 128.000 token del disegno
-(grosso modo un romanzo) sembrano molti finché non li si ripartisce fra cinque
-voci in competizione: ogni token assegnato a una è tolto alle altre. Come ogni
-budget, si può spendere male: una descrizione di strumento troppo estesa, una
-cronologia che nessuno accorcia, dieci documenti recuperati dove ne bastavano
-tre. Nessuna di queste scelte è un errore in sé, ma insieme riducono lo spazio
-della risposta, l'unica voce che nessuno pensa a contare.
+La finestra va dunque trattata come un **budget**, cioè come una quantità
+fissa da ripartire. I 128.000 token della figura (grosso modo un romanzo)
+sembrano molti finché non li si divide fra cinque voci in competizione, perché
+ogni token assegnato a una voce è tolto alle altre. Come ogni budget, anche
+questo si può spendere male, ad esempio con una descrizione di strumento
+troppo lunga, con una cronologia che nessuno accorcia o con dieci documenti
+recuperati dove ne bastavano tre. Nessuna di queste scelte è un errore in sé,
+ma insieme riducono lo spazio per la risposta, l'unica voce che nessuno pensa
+a contare.
 
-Anche quando lo spazio c'è, riempirlo può danneggiare la risposta: i modelli
-usano meglio l'informazione all’inizio e alla fine del contesto e trascurano
-quella nel mezzo. L'effetto si chiama *lost in the middle*, dal titolo
-dell'articolo in cui Nelson Liu e colleghi lo hanno misurato
-{cite}`liu2024lost`. Per un agente la conseguenza è immediata, perché i passi
-vecchi della traccia finiscono nel mezzo, fra le istruzioni in testa e l'ultima
-osservazione in fondo. La {doc}`sezione sul context engineering
-</IngegneriaLLM/context-engineering>` racconta come è stato misurato e come se
-ne tiene conto nel montare il contesto.
+Anche quando lo spazio c'è, riempirlo può peggiorare la risposta, perché i
+modelli usano meglio l'informazione che sta all’inizio e alla fine del
+contesto e trascurano quella che sta nel mezzo. L'effetto si chiama *lost in
+the middle* (perso nel mezzo), dal titolo dell'articolo in cui Nelson Liu e
+colleghi lo hanno misurato {cite}`liu2024lost`. Per un agente la conseguenza è
+diretta: i passi più vecchi della cronologia finiscono nel mezzo, fra le
+istruzioni all'inizio del contesto e l'ultima osservazione alla fine. La
+{doc}`sezione sul context engineering </IngegneriaLLM/context-engineering>`
+descrive come l'effetto è stato misurato e come se ne tiene conto quando si
+compone il contesto.
 
 ## La memoria: oltre la finestra
 
-La finestra è la **memoria di lavoro** dell'agente: veloce da consultare,
-limitata, e scompare quando la conversazione finisce. Un agente deve però
-ricordare anche oltre il singolo scambio: chi è l'utente, che cosa si è detto
-ieri, che cosa contengono mille pagine di documentazione che non entrerebbero
-mai tutte insieme nella finestra. Serve una **memoria a lungo termine**, che sta
+La finestra è la **memoria di lavoro** dell'agente: si consulta rapidamente,
+ha uno spazio limitato e il suo contenuto si perde quando la conversazione
+finisce. Un agente però deve ricordare anche ciò che va oltre il singolo
+scambio: chi è l'utente, che cosa si è detto ieri, che cosa contengono mille
+pagine di documentazione che non entrerebbero mai tutte insieme nella
+finestra. Per questo serve una **memoria a lungo termine**, che sta
 necessariamente *fuori* dal contesto.
 
 `````{tab} Elementare
 
-A mente tieni giusto le poche cose che ti servono *ora*: è veloce, ma ci sta
-poco e svanisce. Su un'agenda invece finisce tutto quello che hai annotato nel
-tempo: non la leggi tutta insieme, la apri alla pagina giusta quando ti
-serve.
+A mente tieni soltanto le poche cose che ti servono *ora*: le ritrovi subito,
+ma lo spazio è poco e il ricordo svanisce. In un'agenda, invece, finisce tutto
+quello che hai annotato nel tempo. Non la rileggi tutta ogni volta: quando ti
+serve qualcosa, la apri alla pagina giusta.
 
-Un agente fa lo stesso. Nel breve termine usa un **foglio di brutta** dentro
-la finestra: ci scrive i risultati intermedi, i conti a metà, gli appunti del
-compito in corso. Nel lungo termine tiene uno **schedario** fuori, e la sua
-bravura sta nel pescarne solo la pagina che serve adesso, invece di tenere
-tutto aperto sul tavolo (dove non ci starebbe, e dove si perderebbe nel mezzo).
+Un agente si organizza allo stesso modo. Il suo tavolo di lavoro è la
+finestra: per il breve termine ci tiene sopra un **foglio di brutta**, su cui
+scrive i risultati intermedi, i conti lasciati a metà e gli appunti del
+compito in corso. Per il lungo termine tiene fuori dalla finestra uno
+**schedario**, e la sua abilità sta nell'estrarne solo la scheda che serve in
+quel momento, invece di rovesciare tutto sul tavolo: non ci starebbe, e le
+carte rimaste in mezzo al mucchio verrebbero trascurate.
 
-Nello schedario finiscono tre generi di cose, che si recuperano in modi
-diversi. Ci sono i **documenti**, che si vanno a cercare come abbiamo visto
-parlando di RAG. Ci sono poi i **riassunti** di quello che si è già detto:
-quando una conversazione si allunga troppo, invece di portarsela dietro parola
-per parola se ne tiene un sunto, che occupa una frazione dello spazio. Infine i
-**fatti sull'utente**, cioè le poche cose che valgono sempre (come si chiama,
-che lingua parla, cosa ha già chiesto tre volte), tenute a parte e rimesse
-davanti al modello quando c'entrano.
+Nello schedario finiscono tre tipi di materiale, che si recuperano in modi
+diversi. I primi sono i **documenti**, che si vanno a cercare come abbiamo
+visto parlando di RAG. Poi ci sono i **riassunti** di ciò che si è già detto:
+quando una conversazione diventa troppo lunga, invece di tenerla tutta parola
+per parola se ne conserva un sunto, che occupa una frazione dello spazio.
+Infine ci sono i **fatti sull'utente**, cioè le poche informazioni che valgono
+sempre (come si chiama, che lingua parla, che cosa ha già chiesto tre volte):
+si tengono a parte e si rimettono davanti al modello quando servono.
 
-Quando un lavoro è troppo grande per un tavolo solo, se ne passa un pezzo a
-un aiutante, che lo sbriga sul suo tavolo e riporta soltanto il risultato: sul
-tavolo dell'agente arriva una pagina, non tutte le carte che sono servite a
-scriverla.
+Quando un lavoro è troppo grande per un tavolo solo, l'agente ne affida una
+parte a un aiutante, che la svolge sul proprio tavolo e riporta soltanto il
+risultato: sul tavolo dell'agente arriva una pagina, non tutte le carte che
+sono servite a scriverla.
 
 `````
 
 `````{tab} Superiore
 
-La memoria a breve termine è lo *scratchpad*: uno spazio nel contesto in cui
-l'agente scrive i propri stati intermedi (la traccia ReAct del {doc}`ciclo
-dell'agente </Agenti/agenti-e-tool-use>` ne è un esempio) e che vive quanto
-vive la finestra. La memoria a lungo termine è esterna e persistente, e la
-letteratura la organizza a livelli, come la memoria virtuale di un sistema
-operativo: in MemGPT {cite}`packer2023memgpt` la finestra è la memoria
-principale, l'archivio esterno la secondaria, e il modello stesso decide che
+La memoria a breve termine è lo *scratchpad*, cioè uno spazio del contesto in
+cui l'agente scrive i propri stati intermedi; la traccia ReAct del
+{doc}`ciclo dell'agente </Agenti/agenti-e-tool-use>` ne è un esempio. La sua
+durata coincide con quella della finestra. La memoria a lungo termine è invece
+esterna e persistente, e la letteratura la organizza a livelli, sul modello
+della memoria virtuale di un sistema operativo. In MemGPT
+{cite}`packer2023memgpt` la finestra svolge il ruolo della memoria principale
+e l'archivio esterno quello della secondaria, e il modello stesso decide che
 cosa spostare fra le due.
 
-Della memoria esterna ricorrono tre forme. La prima è il **database
-vettoriale**: i ricordi (documenti, scambi passati) vengono codificati in
-embedding e recuperati per similarità quando servono; è il RAG dei Transformer,
-letto qui come un meccanismo di memoria, non solo di recupero. La seconda è il
-**riassunto progressivo**: quando la cronologia della conversazione si allunga,
-la si comprime in un sunto che ne conserva l'essenziale a costo di token molto
-minore, liberando finestra. La terza sono i **fatti strutturati** (preferenze,
-identità, vincoli dell'utente) tenuti a parte e reiniettati quando pertinenti.
+Le forme ricorrenti della memoria esterna sono tre. La prima è il **database
+vettoriale**: i ricordi (documenti, scambi passati) vengono codificati come
+embedding e recuperati per similarità quando servono. È la RAG incontrata con
+i Transformer, considerata però come un meccanismo di memoria e non soltanto
+di recupero. La seconda è il **riassunto progressivo**: quando la cronologia
+della conversazione si allunga, la si comprime in un sunto che ne conserva
+l'essenziale con un numero di token molto minore, e si libera così spazio
+nella finestra. La terza sono i **fatti strutturati** (preferenze, identità e
+vincoli dell'utente), conservati a parte e reinseriti nel contesto quando sono
+pertinenti.
 
 Nelle pratiche descritte da Anthropic nel 2025 {cite}`anthropic2025context` le
-stesse idee hanno nomi propri: la *compattazione* (riassumere la conversazione
-e ripartire con una finestra nuova), gli *appunti strutturati* tenuti fuori
-dalla finestra, e i *sotto-agenti*, ciascuno con una finestra sua, che
-restituiscono all'agente principale solo un riassunto del proprio lavoro. Il
-nodo difficile, però, sta a valle dell'archivio: la **politica di ammissione**,
-cioè che cosa di tutto quel materiale merita la finestra a questo passo.
+stesse idee hanno nomi propri: la *compattazione*, che riassume la
+conversazione e riparte con una finestra nuova; gli *appunti strutturati*,
+conservati fuori dalla finestra; i *sotto-agenti*, ciascuno con una propria
+finestra, che restituiscono all'agente principale soltanto un riassunto del
+loro lavoro. Il problema difficile, però, sta a valle dell'archivio: è la
+**politica di ammissione**, cioè il criterio che stabilisce quale parte di
+tutto quel materiale debba occupare la finestra al passo corrente.
 
 `````
 
 [La memoria esterna non ha il limite della finestra, ma ogni voce che rientra
-nel contesto ne consuma lo spazio]{.pt-matita}. Scrivere in memoria pone già
-problemi (che cosa conservare, come aggiornare un fatto che cambia, quando
-dimenticare), e a ogni passo se ne aggiunge un secondo: decidere quale parte
-del materiale occupa la finestra *adesso*. Ogni riga dedicata al ricordo
-sottrae spazio al ragionamento.
+nel contesto ne consuma lo spazio]{.pt-matita}. La gestione della memoria pone
+due problemi. Il primo riguarda la scrittura: che cosa conservare, come
+aggiornare un fatto che cambia, quando dimenticare. Il secondo si ripresenta a
+ogni passo, e consiste nel decidere quale parte del materiale debba occupare
+la finestra *adesso*. Ogni riga dedicata al ricordo, infatti, sottrae spazio
+al ragionamento.
 
 ## Pensare costa token: il ragionamento come context engineering
 
-Anche far «ragionare ad alta voce» l'agente prima di agire, cioè fargli scrivere
-i passaggi intermedi nel contesto prima della conclusione (la catena di
-ragionamento, la chain-of-thought {cite}`wei2022chain`), è ingegneria del
-contesto: si spende una parte del budget in token di «pensiero» per ottenere
-risposte migliori. Il ragionamento occupa finestra e allunga l'attesa, e il
-guadagno misurato si concentra sui compiti matematici e simbolici
-{cite}`sprague2025cot`; altrove spesso non ripaga il costo, e va speso dove
-serve.
+Anche far «ragionare ad alta voce» l'agente prima di agire è ingegneria del
+contesto. Al modello si chiede di scrivere nel contesto i passaggi intermedi
+prima della conclusione, cioè una catena di pensiero (*chain-of-thought*)
+{cite}`wei2022chain`. Si spende così una parte del budget in token di
+«pensiero» per ottenere risposte migliori. Il ragionamento, però, occupa
+spazio nella finestra e allunga l'attesa, mentre il guadagno misurato si
+concentra sui compiti matematici e simbolici {cite}`sprague2025cot`. Negli
+altri compiti il vantaggio spesso non compensa il costo, e per questo il
+ragionamento va riservato ai casi in cui serve.
 
-L'idea si può spingere oltre sui problemi che chiedono di pianificare. Invece
-di seguire un unico filo fino in fondo, si aprono più strade di ragionamento,
-si valuta dove portano e si torna indietro da quelle che non promettono: è il
-**Tree of Thoughts** («albero di pensieri») {cite}`yao2023tree`. Il suo banco
-di prova più citato è il gioco del 24: quattro numeri da combinare con le
-quattro operazioni, usandoli una volta ciascuno, per ottenere 24.
+Nei problemi che richiedono di pianificare, la stessa idea si può portare più
+lontano. Invece di seguire un unico filo di ragionamento fino in fondo, si
+aprono più strade, si valuta dove porta ciascuna e si torna indietro da quelle
+che non promettono bene: è il **Tree of Thoughts** («albero di pensieri»)
+{cite}`yao2023tree`. Il suo banco di prova più citato è il gioco del 24, in
+cui quattro numeri vanno combinati con le quattro operazioni, usando ciascuno
+una volta sola, per ottenere 24.
 
 `````{tab} Elementare
 
-Con 4, 9, 10 e 13 bisogna arrivare a 24. Chi va a colpo d'occhio scrive
-un'operazione dopo l'altra e spera; se al terzo passo i conti non tornano, il
-tentativo è sprecato, e si ricomincia da zero.
+Con 4, 9, 10 e 13 bisogna arrivare a 24. Chi procede a colpo d'occhio scrive
+un'operazione dopo l'altra e spera di arrivarci; se al terzo passo i conti non
+tornano, il tentativo è sprecato e si ricomincia da zero.
 
-Chi va con metodo fa un passo e si ferma a guardare. Prova 13 − 9 = 4, e scrive
-su un foglietto che cosa gli resta: 4, 4 e 10. Prova anche 10 − 4 = 6, e su un
-altro foglietto: 6, 9 e 13. Per ogni foglietto si chiede se da lì a 24 ci si
-arriva: «sicuro», «forse» o «impossibile» (con 1, 1 e 2, per dire, non ci si
-arriva in nessun modo). Butta gli impossibili, tiene i più promettenti e
-riparte da quelli, un passo per volta; se una strada si chiude, torna al
-foglietto di prima e prova un'altra mossa. Da 4, 4 e 10 si arriva a
-(10 − 4) × 4 = 24: era la strada buona.
+Chi procede con metodo, invece, fa un passo e si ferma a valutare. Prova
+13 − 9 = 4 e scrive su un foglietto i numeri che gli restano: 4, 4 e 10. Prova
+anche 10 − 4 = 6, e su un altro foglietto scrive 6, 9 e 13. Per ogni foglietto
+si chiede se da lì si può arrivare a 24, e risponde «sicuro», «forse» o
+«impossibile»: con 1, 1 e 2, ad esempio, non ci si arriva in nessun modo.
+Scarta i foglietti impossibili, tiene i più promettenti e riparte da quelli,
+un passo alla volta; se una strada si chiude, torna al foglietto precedente e
+prova un'altra operazione. Da 4, 4 e 10 si arriva a (10 − 4) × 4 = 24: era la
+strada giusta.
 
-Ogni foglietto in più costa carta e tempo, quindi il confronto va fatto a pari
-fatica. Un tentativo solo a colpo d'occhio, sui giochi difficili, va a segno
-quattro volte su cento; cento tentativi, contando il gioco come risolto se anche
-uno solo va a segno, circa la metà delle volte; il metodo dei foglietti,
-tenendone a ogni passo i cinque migliori e con una fatica paragonabile a quei
-cento tentativi, tre volte su quattro.
+Ogni foglietto in più costa carta e tempo, quindi i due modi di procedere
+vanno confrontati a parità di fatica. Sui giochi difficili un solo tentativo a
+colpo d'occhio va a segno quattro volte su cento. Con cento tentativi, contando
+il gioco come risolto se anche uno solo va a segno, si arriva a circa la metà
+delle volte. Il metodo dei foglietti, che a ogni passo ne tiene i cinque
+migliori e richiede una fatica paragonabile a quei cento tentativi, va a segno
+tre volte su quattro.
 
 `````
 
 `````{tab} Superiore
 
-Uno stato è $s = [x, z_1, \dots, z_i]$, il problema $x$ con i pensieri
-$z_1, \dots, z_i$ prodotti finora, e il metodo ha quattro pezzi
-{cite}`yao2023tree`. La *scomposizione* decide che cos'è un pensiero: nel
-gioco del 24 un'operazione con i numeri che restano, tre in tutto. Il
-*generatore* propone $k$ pensieri successivi a partire da $s$, campionandoli
-indipendentemente o, quando lo spazio è stretto, chiedendoli tutti in una
-volta con un prompt di proposta, così che non si ripetano. Il *valutatore*,
-lo stesso modello, stima quanto prometta ciascuno stato (nel gioco del 24, tre
-giudizi «sicuro / forse / impossibile» campionati per ogni stato). La
-*ricerca* decide quali stati espandere: in ampiezza (BFS, tenendo i $b$ stati
-migliori a ogni livello) o in profondità (DFS, potando lo stato giudicato
-senza speranza e risalendo al padre). È ciò che il filo unico non
-permette: abbandonare uno stato che non promette e riprendere da uno
-precedente.
+Definiamo stato la sequenza $s = [x, z_1, \dots, z_i]$, formata dal problema
+$x$ e dai pensieri $z_1, \dots, z_i$ prodotti fino a quel punto. Il metodo si
+compone di quattro elementi {cite}`yao2023tree`. La *scomposizione* stabilisce
+che cosa sia un pensiero: nel gioco del 24 è un'operazione con i numeri che
+restano, e ogni soluzione ne richiede tre. Il *generatore* propone $k$ pensieri
+successivi a partire da $s$, campionandoli in modo indipendente oppure, quando
+lo spazio dei pensieri è ristretto, chiedendoli tutti insieme con un prompt di
+proposta, in modo che non si ripetano. Il *valutatore*, che è lo stesso
+modello, stima quanto sia promettente ciascuno stato; nel gioco del 24
+campiona per ogni stato tre giudizi «sicuro / forse / impossibile». La
+*ricerca* stabilisce quali stati espandere: in ampiezza (BFS), conservando a
+ogni livello i $b$ stati migliori, oppure in profondità (DFS), potando lo
+stato giudicato senza speranza e risalendo al padre. È ciò che una singola
+catena di pensiero non consente: abbandonare uno stato poco promettente e
+riprendere da uno precedente.
 
-I numeri sono di GPT-4 (maggio 2023), su cento giochi difficili di una
-raccolta di 1.362. Una sola catena di pensiero ne risolve il 4%, l'albero il
-45% con $b = 1$ e il 74% con $b = 5$. Il confronto equo è a token generati
-simili: per gioco l'albero con $b = 5$ ne produce circa 5.500 e cento catene
-circa 6.700 (stime dell'articolo). Concedendo alla catena di pensiero cento
-tentativi e contando il gioco come risolto se almeno uno va a segno, cioè con un
-oracolo che sa riconoscere quello giusto, si arriva al 49%, contro il 74%
-dell'albero; con $b = 1$ l'albero (45%) sta poco sotto le cento catene, ma
-visita molti meno nodi. Il costo cresce in token, in tempo e in denaro.
+I risultati si riferiscono a GPT-4 (maggio 2023), su cento giochi difficili
+tratti da una raccolta di 1.362. Una sola catena di pensiero ne risolve il 4%,
+l'albero il 45% con $b = 1$ e il 74% con $b = 5$. Il confronto equo, però, va
+fatto con un numero simile di token generati: per ogni gioco l'albero con
+$b = 5$ ne produce circa 5.500 e cento catene circa 6.700 (stime
+dell'articolo). A parità di token, quindi, l'albero va confrontato con cento
+catene, contando il gioco come risolto se almeno una va a segno, il che
+presuppone un oracolo capace di riconoscere il tentativo giusto. Le cento
+catene arrivano così al 49%, contro il 74% dell'albero. Con $b = 1$ l'albero
+(45%) resta poco sotto le cento catene, ma visita molti meno nodi. Rispetto
+a una sola catena, l'albero costa molto di più in token, in tempo e in denaro.
 
 `````
 
 Il compromesso del context engineering è sempre lo stesso: la finestra è un
-budget, ogni elemento che vi entra (istruzioni, esempi, memoria recuperata, il
-pensiero stesso del modello) [ha un costo, e va collocato dove rende di
-più]{.pt-matita}. È la differenza fra le due squadre dell'apertura: che cosa
-mettere davanti al modello, e in quale ordine.
+budget, e ogni elemento che vi entra (istruzioni, esempi, memoria recuperata,
+il pensiero stesso del modello) [ha un costo, e va collocato dove rende di
+più]{.pt-matita}. Era questo a distinguere le due squadre dell'inizio: che
+cosa mettere davanti al modello, e in quale ordine.
 
 
 
@@ -271,29 +297,31 @@ mettere davanti al modello, e in quale ordine.
 
 ```{admonition} Da ricordare
 :class: important
-- Con un modello istruito, se non lo si riaddestra, non si programma scrivendo
-  codice, ma scrivendo il contesto: quello che gli metti davanti prima di
-  fargli la domanda è l'unico comando che hai. Riempire bene quello
-  spazio vale più di qualunque «frase magica».
-- La finestra è piccola e costosa: ogni parola che ci metti la paghi in
-  memoria, in attesa e in denaro, e gli strumenti e la traccia di un agente se
-  ne mangiano una parte a ogni passo. Il modello usa bene l'inizio e la fine
-  di quello che legge, e trascura il centro (in inglese *lost in the middle*
-  {cite}`liu2024lost`): lì finiscono i passi vecchi della traccia.
-- Memoria: a breve termine il foglio di brutta dentro la finestra, dove
-  l'agente scrive i conti a metà; a lungo termine uno schedario esterno da
-  cui pescare solo la pagina che serve adesso (i documenti recuperati, i
-  riassunti di quello che si è detto, i fatti sull'utente tenuti a parte), e
-  per i lavori grossi un aiutante che riporta solo il risultato. Il problema
-  difficile è decidere cosa lasciare fuori dalla finestra adesso: ogni riga
-  spesa a ricordare è una riga in meno per ragionare.
-- Anche pensare costa: far ragionare il modello a voce alta prima di
+- Un modello già addestrato, se non lo riaddestri, non si programma scrivendo
+  codice ma scrivendo il contesto: quello che gli metti davanti prima di fargli
+  la domanda è l'unico comando che hai. Riempire bene quello spazio conta più
+  di qualunque «frase magica».
+- La finestra è piccola e costosa: ogni parola che ci metti occupa memoria,
+  allunga l'attesa e si paga in denaro. Gli strumenti e la cronologia di un
+  agente ne occupano una parte che cresce a ogni passo. Il modello usa bene
+  l'inizio e la fine di ciò che legge e trascura il centro (in inglese si dice
+  *lost in the middle* {cite}`liu2024lost`), ed è lì che finiscono i passi
+  vecchi della cronologia.
+- La memoria a breve termine è il foglio di brutta dentro la finestra, dove
+  l'agente scrive i conti lasciati a metà. Quella a lungo termine è uno
+  schedario esterno, da cui si estrae solo la scheda che serve in quel momento
+  (i documenti recuperati, i riassunti di ciò che si è detto, i fatti
+  sull'utente tenuti a parte); per i lavori grandi, poi, c'è un aiutante che
+  riporta soltanto il risultato. Il problema difficile è decidere di volta in
+  volta che cosa lasciare fuori dalla finestra, perché ogni riga spesa per
+  ricordare è una riga in meno per ragionare.
+- Anche pensare ha un costo. Far ragionare il modello a voce alta prima di
   rispondere {cite}`wei2022chain`, o fargli provare più strade e tornare
-  indietro da quelle che non promettono (Tree of Thoughts
-  {cite}`yao2023tree`), compra qualità spendendo spazio nella finestra. Come
-  ogni spesa, va fatta dove rende: il ragionamento scritto aiuta soprattutto
-  nei conti e nella logica, e l'albero nei problemi da pianificare, dove batte
-  anche cento tentativi alla cieca.
+  indietro da quelle che non promettono bene (Tree of Thoughts
+  {cite}`yao2023tree`), migliora la qualità delle risposte ma occupa spazio
+  nella finestra. Per questo conviene usarli dove servono: il ragionamento
+  scritto aiuta soprattutto nei conti e nella logica, l'albero nei problemi da
+  pianificare, dove supera anche cento tentativi alla cieca.
 ```
 
 `````
@@ -302,31 +330,34 @@ mettere davanti al modello, e in quale ordine.
 
 ```{admonition} Da ricordare
 :class: important
-- Per chi usa un LLM istruito senza riaddestrarlo, ciò che si mette nella
-  finestra prima di chiedere è l'interfaccia. Il context engineering è
-  l'insieme delle strategie per scegliere e mantenere a ogni passo i token del
-  contesto {cite}`anthropic2025context`. Per un agente la cronologia cresce a
-  ogni passo, e la qualità cala con i token anche prima del limite (*context
-  rot*).
-- La finestra è finita e costosa: ogni token pesa sulla cache delle chiavi e
-  dei valori (lineare nella lunghezza, 512 KiB per token per un modello da
-  sette miliardi a 16 bit con tutte le teste), sull'attesa del primo token e
-  sul costo per token; le definizioni degli strumenti e la cronologia ne
-  occupano una parte che cresce a ogni passo. C'è anche il lost in the middle
-  {cite}`liu2024lost`: i modelli usano bene l'inizio e la fine del contesto,
-  male il centro, dove finiscono i passi vecchi della traccia.
-- Memoria: a breve termine lo *scratchpad* nella finestra; a lungo termine
-  una memoria esterna, a livelli come la memoria virtuale (MemGPT
-  {cite}`packer2023memgpt`), nelle forme del database vettoriale/RAG, dei
-  riassunti progressivi (la compattazione), dei fatti strutturati e dei
-  sotto-agenti. Il problema difficile sta a valle, nella politica di
-  ammissione: che cosa di quel materiale merita la finestra a questo passo.
-- Anche il ragionamento è context engineering: chain-of-thought
-  {cite}`wei2022chain` e la sua estensione ad albero, il Tree of Thoughts
-  {cite}`yao2023tree`, comprano qualità spendendo token di «pensiero». Il
-  guadagno della prima si concentra su matematica e logica
-  {cite}`sprague2025cot`; il secondo, nel gioco del 24, passa dal 4% al 74% con
-  $b = 5$, contro il 49% di cento catene giudicate da un oracolo.
+- Per chi usa un LLM istruito senza riaddestrarlo, l'interfaccia è ciò che si
+  mette nella finestra prima della richiesta. Il context engineering è
+  l'insieme delle strategie con cui si scelgono e si mantengono a ogni passo i
+  token del contesto {cite}`anthropic2025context`. In un agente la cronologia
+  cresce a ogni passo, e la qualità cala al crescere dei token anche prima del
+  limite (*context rot*).
+- La finestra è finita e costosa. Ogni token pesa sulla cache delle chiavi e
+  dei valori, sull'attesa del primo token e sul costo per token. La cache
+  cresce linearmente con la lunghezza (512 KiB per token per un modello da
+  sette miliardi a 16 bit con tutte le teste). Le definizioni degli strumenti
+  e la cronologia occupano una parte della finestra che cresce a ogni passo.
+  Si aggiunge l'effetto *lost in the middle* {cite}`liu2024lost`: i modelli
+  usano bene l'inizio e la fine del contesto e male il centro, dove finiscono
+  i passi più vecchi della traccia.
+- La memoria a breve termine è lo *scratchpad* nella finestra; quella a lungo
+  termine è una memoria esterna organizzata a livelli come la memoria virtuale
+  (MemGPT {cite}`packer2023memgpt`), nelle forme del database vettoriale (il
+  RAG), dei riassunti progressivi (la compattazione), dei fatti strutturati e
+  dei sotto-agenti. Il problema difficile sta a valle, nella politica di
+  ammissione: quale parte di quel materiale debba occupare la finestra al passo
+  corrente.
+- Anche il ragionamento è context engineering: la catena di pensiero
+  (*chain-of-thought*) {cite}`wei2022chain` e la sua estensione ad albero, il
+  Tree of Thoughts {cite}`yao2023tree`, migliorano la qualità delle risposte
+  spendendo token di «pensiero». Il guadagno della catena si concentra su
+  matematica e logica {cite}`sprague2025cot`; nel gioco del 24 l'albero con
+  $b = 5$ risolve il 74% dei giochi, contro il 4% di una sola catena e il 49%
+  di cento catene giudicate da un oracolo.
 ```
 
 `````

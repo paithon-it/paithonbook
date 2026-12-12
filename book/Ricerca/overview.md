@@ -18,105 +18,112 @@ descrizione: "Come una macchina sceglie le mosse esplorando un albero di futuri:
 :alt: Un re degli scacchi su un pezzo di scacchiera, da cui sale un albero di linee tratteggiate che si ramifica nelle mosse possibili.
 ```
 
-Una cassa di ingranaggi e contatti elettrici, in una sala di Parigi, nel 1914,
-gioca a scacchi da sola davanti al pubblico. Dentro non c’è nessuno, a
-differenza del famoso Turco, l’automa che più di un secolo prima aveva girato
-l’Europa con un giocatore in carne e ossa nascosto nel mobile. L’ha costruita
-due anni prima l’ingegnere spagnolo Leonardo Torres Quevedo. La macchina
-riconosce dove sono i pezzi, muove i propri e non ha bisogno di nessuno che le
-dica che cosa fare.
+Una cassa piena di ingranaggi e di contatti elettrici gioca a scacchi da sola
+davanti al pubblico, in una sala di Parigi, nel 1914. L’ha costruita due anni
+prima l’ingegnere spagnolo Leonardo Torres Quevedo, e dentro non c’è nessuno.
+In questo è diversa dal famoso Turco, l’automa che più di un secolo prima
+aveva girato l’Europa con un giocatore in carne e ossa nascosto nel mobile. La
+macchina di Torres Quevedo riconosce la posizione dei pezzi, muove i propri e
+non ha bisogno di nessuno che le dica che cosa fare.
 
-Gioca una situazione sola, e non è l’inizio della partita ma la sua coda,
-quella che negli scacchi si chiama **finale**: da una parte re e torre,
-dall’altra il re avversario e nient’altro. Lo gioca però contro chiunque, da
-qualunque posizione, e lo scacco matto (il re avversario attaccato, senza
-nessun modo di sottrarsi) lo dà sempre. Non sempre in fretta: ci mette più
-mosse del necessario, a volte più delle cinquanta senza catture né mosse di
-pedone oltre le quali il regolamento permette di chiedere la patta, cioè il
-pareggio. La macchina ignora il regolamento, e al matto arriva lo stesso.
+La macchina non gioca una partita intera, ma soltanto una sua fase, quella
+conclusiva, che negli scacchi si chiama **finale**: da una parte il re e la
+torre, dall’altra il solo re avversario. Gioca però questo finale contro
+chiunque e da qualunque posizione, e arriva sempre allo scacco matto, cioè al
+re avversario attaccato senza nessun modo di sottrarsi. Non sempre ci arriva in
+fretta: impiega più mosse del necessario, a volte più di quante il regolamento
+ne conceda. Dopo cinquanta mosse senza catture né mosse di pedone, infatti, si
+può chiedere la patta, cioè il pareggio. La macchina ignora il regolamento, e
+al matto arriva comunque.
 
-Ci riesce senza guardare avanti: non immagina le mosse dell’avversario, non
-prova continuazioni, non valuta niente. Legge la posizione dei tre pezzi e
-applica una regola fissa, scritta a mano dentro gli ingranaggi, del tipo «se il
-re nemico sta in questa fascia, porta la torre una riga più in là». Quella
-regola esiste perché re e torre contro re è un problema abbastanza piccolo da
-avere una ricetta: qualcuno l’ha trovata, l’ha scritta, e la macchina la
-esegue.
+Tutto questo avviene senza guardare avanti: la macchina non immagina le mosse
+dell’avversario, non esamina varianti e non valuta niente. Legge dove si trovano
+i tre pezzi e applica una regola fissa, scritta a mano dentro gli ingranaggi,
+del tipo «se il re nemico sta in questa fascia, porta la torre una riga più in
+là». Una regola del genere esiste perché il finale di re e torre contro re è un
+problema abbastanza piccolo da ammettere una procedura risolutiva: qualcuno l’ha
+trovata e l’ha scritta, e la macchina la esegue.
 
-Per la partita intera, di ricetta non ce n’è. Nessuno sa scrivere una
-regola che, guardando una posizione qualunque di scacchi, dica quale mossa
-fare. Bisogna allora immaginare, come fa un giocatore umano davanti alla
-scacchiera: se muovo qui lui risponde là, e allora io potrei…
+Per la partita intera una procedura del genere non esiste: nessuno sa scrivere
+una regola che, data una posizione qualunque, dica quale mossa fare. Bisogna
+allora immaginare il seguito, come fa un giocatore umano davanti alla
+scacchiera: se muovo qui, lui risponde là, e allora io potrei…
 
-Immaginare in modo ordinato è una delle idee fondanti dell’intelligenza
-artificiale, e prende il nome di **ricerca**. Un programma che cerca lavora
-senza bersaglio: non ha esempi da imitare, non impara niente, e tutta la sua
-forza sta nel guardare avanti fra le mosse possibili.
+Questo modo di immaginare, condotto con ordine, è una delle idee fondanti
+dell’intelligenza artificiale, e prende il nome di **ricerca** (*search*). Un
+programma di ricerca non ha un bersaglio né esempi da imitare, e non impara
+niente: tutta la sua forza sta nel guardare avanti, esaminando le mosse
+possibili prima di farle.
 
-Guardata dal lato del risultato, cioè una sequenza di mosse da eseguire poi
-nell’ordine, la stessa attività si chiama **pianificazione**. I
-pianificatori in senso stretto descrivono il problema in un linguaggio
-apposito, con i fatti che valgono in uno stato e le condizioni e gli effetti di
-ogni azione; il motore che hanno sotto, però, è la stessa ricerca.
+Quando ciò che si vuole dalla ricerca è una sequenza di mosse da eseguire poi
+nell’ordine, la stessa attività prende il nome di **pianificazione**
+(*planning*). I pianificatori in senso stretto descrivono il
+problema in un linguaggio apposito, che elenca i fatti veri in ciascuno stato e,
+per ogni azione, le condizioni che la rendono possibile e gli effetti che
+produce. Il procedimento su cui si basano, però, è la stessa ricerca.
 
 ## Gli stati, le mosse, e l’albero che ne esce
 
-Per immaginare in modo ordinato serve poco, e serve la stessa cosa per gli
-scacchi, per il navigatore satellitare e per quel rompicapo di plastica in cui
-si fanno scivolare delle tessere numerate dentro una cornice.
+Per condurre una ricerca servono pochi elementi, e sono gli stessi per gli
+scacchi, per il navigatore satellitare e per il rompicapo di plastica in cui si
+fanno scivolare delle tessere numerate dentro una cornice.
 
-Serve dire in che situazione ci si trova, e quella descrizione si chiama
-**stato**: negli scacchi la posizione di tutti i pezzi sulla scacchiera, per il
-navigatore l’incrocio raggiunto, nel rompicapo la disposizione delle tessere.
-Serve dire che cosa si può fare, cioè quali mosse sono ammesse in quello stato
-e in quale stato portano. E serve sapere quando si è arrivati, cioè
-riconoscere lo stato di fine.
+Il primo elemento è la descrizione della situazione in cui ci si trova, che si
+chiama **stato**: negli scacchi è la posizione di tutti i pezzi sulla
+scacchiera, per il navigatore l’incrocio raggiunto, nel rompicapo la
+disposizione delle tessere. Servono poi le mosse ammesse in ciascuno stato,
+insieme allo stato in cui porta ciascuna di esse. Infine bisogna saper
+riconoscere lo stato di arrivo, cioè quello in cui il problema è risolto.
 
-Da questi elementi nasce sempre lo stesso oggetto. Dallo stato di partenza si
-dipartono tante linee quante sono le mosse possibili; da ciascuno degli stati
-che ne escono, altrettante; e così via. È un albero, la stessa forma degli
-{doc}`alberi decisionali </MachineLearning/alberi-ensemble>`, e ogni punto che
-ci sta dentro è un nodo: uno stato, raggiunto per un cammino preciso.
+Da questi elementi nasce sempre lo stesso oggetto: dallo stato di partenza
+escono tante linee quante sono le mosse possibili, e ciascuna porta a uno
+stato; da ciascuno di questi escono a loro volta le linee delle mosse possibili
+in quello stato, e così via. La figura che si ottiene è un albero, la stessa
+forma degli {doc}`alberi decisionali </MachineLearning/alberi-ensemble>`, e
+ogni suo punto è un nodo: uno stato, raggiunto per un cammino preciso.
 
-Rispetto agli alberi veri, questo è capovolto. La radice sta in cima, e in
-fondo, alla punta di ogni ramo, ci sono le foglie, cioè i nodi da cui non si va
-più avanti (negli scacchi, le partite finite). Ogni cammino dalla radice a una
-foglia è un futuro possibile.
+Rispetto agli alberi della natura questo albero è capovolto: la radice sta in
+cima, e in fondo, all’estremità di ogni ramo, ci sono le foglie, cioè i nodi da
+cui non si può proseguire (negli scacchi, le posizioni in cui la partita è
+finita). Ogni cammino dalla radice a una foglia rappresenta un futuro possibile.
 
 `````{tab} Elementare
 
-Prendi il rompicapo con le tessere numerate che scorrono in una cornice, quello
-in cui c’è una casella vuota e bisogna rimettere i numeri in ordine facendo
-scivolare una tessera per volta nel buco.
+Prendi il rompicapo con le tessere numerate che scorrono in una cornice. Una
+delle caselle è vuota, e per rimettere i numeri in ordine si fa scivolare nel
+buco una tessera alla volta.
 
-Lo stato è come stanno adesso le tessere. Le mosse sono le tessere che
-in questo momento confinano con la casella vuota, e sono due, tre o quattro a
-seconda di dove il buco si trova. Ogni mossa si può scrivere come una regola
-con un prima e un dopo: ad esempio, se il buco sta accanto al 7, il 7 ci può
-scivolare dentro, e dopo il buco sta dove stava il 7. Lo stato di fine è
-quello con i numeri in ordine.
+Lo stato è la disposizione che le tessere hanno in questo momento. Le mosse
+possibili sono tante quante le tessere che confinano con la casella vuota: due,
+tre o quattro, a seconda di dove si trova il buco. Ogni mossa si può scrivere
+come una regola con un prima e un dopo: ad esempio, se il buco sta accanto al 7,
+il 7 ci può scivolare dentro, e dopo la mossa il buco sta dove prima c’era il 7.
+Lo stato di arrivo è quello con i numeri in ordine.
 
-Adesso disegna, su un foglio e senza toccare il rompicapo. Puoi farlo perché
-sai in anticipo come restano le tessere dopo una mossa, senza farla, e lo sai
-per tutte le mosse che vuoi. In cima metti la situazione di partenza. Sotto, un
-riquadro per ciascuna mossa che puoi fare: mettiamo che siano tre, e che
-restino tre a ogni riga. La riga dopo ne ha nove, quella dopo ancora
-ventisette, la quarta ottantuno. Dopo quattro righe hai disegnato centoventi
-riquadri e non sei arrivato da nessuna parte: la soluzione, per un rompicapo
-mescolato bene, sta una ventina di mosse più in basso.
+Adesso, senza toccare il rompicapo, disegna su un foglio le situazioni a cui
+portano le mosse. Puoi farlo perché sai come staranno le tessere dopo una
+mossa anche senza eseguirla, e lo sai per tutte le mosse che vuoi. In cima
+metti la situazione di partenza.
+Nella riga sotto va un riquadro per ciascuna mossa che puoi fare: supponiamo
+che siano tre, e che restino tre in ogni situazione. La riga successiva ha
+allora nove riquadri, quella dopo ventisette, la quarta ottantuno. Dopo quattro
+righe hai disegnato centoventi riquadri e non sei ancora arrivato da nessuna
+parte: in un rompicapo mescolato bene la soluzione sta una ventina di mosse più
+in basso.
 
-Parecchi di quei riquadri sono lo stesso rompicapo disegnato due volte. Fai
-scivolare il 7 nel buco, poi rimettilo dov’era: le tessere stanno come
-stavano. Sul foglio però sono due riquadri lontani fra loro, e sotto a
-ciascuno ricominci da capo a disegnare tutto quello che viene dopo.
+Molti di quei riquadri ripetono una disposizione delle tessere già disegnata
+altrove. Se fai scivolare il 7 nel buco e poi lo rimetti dov’era, le tessere
+tornano come stavano all’inizio. Sul foglio, però, la situazione di partenza e
+quella dopo le due mosse sono due riquadri lontani fra loro, e sotto ciascuno
+ricominci da capo a disegnare tutto quello che viene dopo.
 
-Le situazioni diverse in cui il rompicapo può trovarsi sono tante, ma sono un
-numero fisso. I riquadri sul foglio no: [ogni situazione ne prende uno per ogni
-strada che ci arriva]{.pt-matita}, e di strade se ne possono inventare quante
-si vuole.
+Le situazioni diverse in cui il rompicapo può trovarsi sono tante, ma il loro
+numero è fisso. Quello dei riquadri sul foglio non lo è, perché [ogni
+situazione occupa un riquadro per ogni strada che porta fin lì]{.pt-matita}, e
+di strade se ne possono inventare quante si vuole.
 
-Quel disegno è l’albero, e non lo si costruisce mai tutto. Se ne costruisce un
-pezzetto, si guarda, si decide da che parte continuare.
+Quel disegno è l’albero, e non lo si costruisce mai per intero: se ne costruisce
+un pezzetto, lo si guarda e si decide da che parte continuare.
 
 `````
 
@@ -124,60 +131,69 @@ pezzetto, si guarda, si decide da che parte continuare.
 
 **Definizione (problema di ricerca).** Un problema di ricerca è definito da
 cinque componenti: lo spazio degli stati $\mathcal{S}$; lo stato iniziale
-$s_0 \in \mathcal{S}$; l’insieme delle azioni ammesse $\mathcal{A}(s)$ per ogni
-stato; una funzione di transizione $\mathrm{ris}(s, a)$ che dice in quale stato
-si finisce; e un test di arrivo, che nei giochi si chiama test di terminazione.
-Se le azioni hanno costi diversi si aggiunge $c(s, a, s')$, il costo del passo.
-Una **soluzione** è una sequenza di azioni che porta da $s_0$ a uno stato che
-passa il test; il suo costo è la somma dei costi dei passi, e $C^*$ indica il
-costo minimo fra tutte le soluzioni.
+$s_0 \in \mathcal{S}$; l’insieme $\mathcal{A}(s)$ delle azioni ammesse in
+ciascuno stato; una funzione di transizione $\mathrm{ris}(s, a)$, che
+restituisce lo stato a cui porta un’azione eseguita in un dato stato; un test di
+arrivo, che nei giochi prende il nome di test di terminazione. Se le azioni
+hanno costi diversi si aggiunge la funzione $c(s, a, s')$, che assegna un costo
+a ciascun passo. Una **soluzione** è una sequenza di azioni che porta da $s_0$ a
+uno stato che supera il test; il suo costo è la somma dei costi dei passi, e
+$C^*$ indica il costo minimo fra tutte le soluzioni.
 
-Osserviamo che in questa definizione gli stati sono *atomici*: l’algoritmo li
-genera e li confronta, ma non ne guarda la struttura. La pianificazione in
-senso stretto li descrive invece in forma *fattorizzata*: uno stato è l’insieme
-dei fatti che vi sono veri, e un’azione ha **precondizioni** (i fatti che
-devono valere per eseguirla) ed **effetti** (i fatti che aggiunge e quelli che
-toglie). Il linguaggio di riferimento si chiama PDDL. Da quella descrizione il
-pianificatore ricava stime indipendenti dal dominio, per esempio contando i
-passi di un problema in cui le precondizioni si ignorano
-{cite}`russell2020artificial`, ma la ricerca che le usa è la stessa.
+Si noti che in questa definizione gli stati sono *atomici*: l’algoritmo li
+genera e li confronta, ma non ne esamina la struttura interna. La pianificazione
+in senso stretto li descrive invece in forma *fattorizzata*: uno stato è
+l’insieme dei fatti che vi sono veri, e un’azione è caratterizzata da
+**precondizioni** (i fatti che devono valere per poterla eseguire) e da
+**effetti** (i fatti che aggiunge e quelli che toglie). Il linguaggio di
+riferimento per questa descrizione si chiama PDDL. Dalla descrizione
+fattorizzata il pianificatore ricava stime indipendenti dal dominio, ad esempio
+contando i passi necessari a risolvere il problema quando si ignorano le
+precondizioni {cite}`russell2020artificial`; la ricerca che usa queste stime,
+però, resta la stessa.
 
-Dalla definizione di problema discende l’**albero di ricerca**, che non va
-confuso con lo spazio degli stati. Lo spazio degli stati è un grafo: uno stesso
-stato si può raggiungere per strade diverse, e la stessa posizione può
-ripresentarsi (è una trasposizione, approfondita nella {doc}`sezione sui giochi
-</Ricerca/giocare-contro-qualcuno>`). L’albero di ricerca è invece
-l’oggetto che l’algoritmo srotola. Un suo **nodo** contiene uno stato, il nodo
-da cui viene e il costo $g(n)$ del cammino fin lì, e due nodi diversi possono
-contenere lo stesso stato, [uno per ogni cammino che ci arriva]{.pt-matita}; se
-nello spazio ci sono cicli, l’albero è infinito.
+Dalla definizione di problema discende l’**albero di ricerca** (*search tree*),
+che non va confuso con lo spazio degli stati. Lo spazio degli stati è un grafo:
+uno stesso stato si può raggiungere per cammini diversi, e la stessa posizione
+può ripresentarsi (in questo caso si parla di trasposizione, approfondita nella
+{doc}`sezione sui giochi </Ricerca/giocare-contro-qualcuno>`). L’albero di
+ricerca è invece la struttura che l’algoritmo costruisce mentre esplora lo
+spazio degli stati. Ciascun suo **nodo** contiene uno stato, il nodo da cui
+proviene e il costo $g(n)$ del cammino che lo raggiunge. Due nodi diversi
+possono quindi contenere lo stesso stato, [uno per ogni cammino che vi
+arriva]{.pt-matita}, e se lo spazio degli stati contiene cicli l’albero è
+infinito.
 
-Anche il grafo cresce in modo esponenziale con la dimensione del problema. Il
-rompicapo delle otto tessere, ad esempio, ha 181.440 stati raggiungibili,
-quello delle quindici più di diecimila miliardi. L’albero lo supera di tanto
-quanto sono numerose le strade verso uno stesso stato.
+Già il grafo cresce in modo esponenziale con la dimensione del problema: il
+rompicapo delle otto tessere, ad esempio, ha 181.440 stati raggiungibili, quello
+delle quindici più di diecimila miliardi. L’albero di ricerca supera il grafo di
+un fattore tanto maggiore quanto più numerosi sono i cammini che portano a uno
+stesso stato.
 
-Le due misure che governano il costo sono il **fattore di ramificazione** $b$,
-cioè quante mosse ci sono in media in uno stato, e la **profondità**, che
-conviene distinguere in due: $d$ è quella a cui sta la soluzione, $m$ quella
-massima dell’albero. Un albero completo fino a profondità $d$ ha circa $b^d$
-nodi, perché il numero dei nodi si moltiplica a ogni livello, e non si somma.
+Il costo della ricerca dipende da due grandezze. La prima è il **fattore di
+ramificazione** $b$ (*branching factor*), cioè il numero medio di azioni ammesse
+in uno stato. La seconda è la **profondità**, di cui si distinguono due valori:
+$d$ è la profondità a cui si trova la soluzione, $m$ la profondità massima
+dell’albero. Un albero completo fino a profondità $d$ ha circa $b^d$ nodi,
+perché a ogni livello il numero dei nodi si moltiplica per il fattore di
+ramificazione, invece di aumentare di una quantità fissa.
 
 `````
 
 ## Perché l’albero esplode, e perché è il problema
 
-Qui i numeri decidono fra un problema difficile e un problema che non si
-affronta affatto.
+Sono i numeri a stabilire se un problema è soltanto difficile o se non si può
+affrontare affatto.
 
 Negli scacchi, in una posizione tipica, le mosse legali sono circa
-trentacinque {cite}`russell2020artificial`, e una partita dura in media
-un’ottantina di mosse contando quelle di tutti e due i giocatori. L’albero
-completo di una partita ha quindi qualcosa come trentacinque elevato a ottanta
-nodi.
+trentacinque, e una partita dura in media un’ottantina di mosse, contando quelle
+di entrambi i giocatori {cite}`russell2020artificial`. L’albero completo di una
+partita ha quindi un numero di nodi dell’ordine di trentacinque elevato a
+ottanta.
 
-Le cifre si contano in due righe, e accanto si mette la stima degli atomi
-dell’universo osservabile, attorno a un 1 seguito da ottanta zeri.
+Le cifre di questo numero si contano con due righe di codice. Per confronto si
+contano anche quelle della stima del numero di atomi dell’universo osservabile,
+che è attorno a un 1 seguito da ottanta zeri.
 
 ```python
 albero = 35 ** 80   # trentacinque mosse a posizione, per ottanta mosse
@@ -192,83 +208,88 @@ print(f"10^80 ne ha {cifre_atomi}: {cifre_albero - cifre_atomi} in meno")
 10^80 ne ha 81: 43 in meno
 ```
 
-Un 3 seguito da altre centoventitré cifre è un numero senza riscontro
-fisico: se ogni atomo dell’universo fosse un computer che esamina una
-posizione al secondo dal Big Bang a oggi, l’albero degli scacchi non sarebbe
-stato sfiorato.
+Un numero formato da un 3 seguito da altre centoventitré cifre non ha alcun
+riscontro nel mondo fisico: anche se ogni atomo dell’universo fosse un computer
+capace di esaminare una posizione al secondo, dal Big Bang a oggi l’albero degli
+scacchi non sarebbe stato nemmeno sfiorato.
 
-[Il problema, allora, è guardare pochissimo di quell’albero e decidere bene lo
-stesso]{.pt-matita}. Le strade sono due. La prima è guardare nel posto giusto,
-e per farlo serve una stima di quanto manca alla fine, quella che si chiama
-euristica. La seconda è smettere di guardare dove non serve, e per farlo basta
-accorgersi che un ramo è già peggio di uno che si conosce, cioè potarlo.
+[Il problema diventa allora decidere bene esaminando soltanto una parte
+piccolissima di quell’albero]{.pt-matita}, e le strade per riuscirci sono due.
+La prima è cercare nel posto giusto, e per farlo serve una stima di quanto manca
+alla fine, che si chiama euristica. La seconda è smettere di cercare dove non
+serve: quando ci si accorge che un ramo è già peggiore di un altro che si
+conosce, lo si abbandona senza esplorarlo oltre, e questa operazione si chiama
+potatura.
 
 ```{figure} ../figures/albero-dei-futuri.svg
 :name: fig-albero-futuri
 :alt: "Un albero disegnato con pallini e linee, la radice in alto e i rami che scendono. A sinistra, una etichetta per ciascuna riga: «adesso» accanto al pallino solo in cima, «dopo una mossa» accanto ai tre della riga sotto, «dopo due mosse» accanto ai nove della riga seguente, «dopo tre mosse» accanto ai ventisette dell’ultima, che sono più piccoli e collegati con linee tratteggiate. Sotto, la scritta «e così via». A destra una colonna intestata «quanti sono» riporta 1, 3, 9, 27 e la nota «per tre a ogni riga»; in fondo, in terracotta, «dopo venti mosse» e «3.486.784.401», e sotto, smorzata, «dieci cifre, con tre mosse sole»."
 :width: 92%
 
-Tre mosse per stato sono poche, e bastano. Il numero a destra non aumenta di
-tre a ogni riga: si moltiplica per tre, e dopo venti righe è un numero
-con dieci cifre. Con le trentacinque mosse degli scacchi e ottanta righe, le
-cifre diventano centoventiquattro.
+Anche con sole tre mosse per stato il numero a destra cresce molto in fretta: a
+ogni riga non aumenta di tre, ma si moltiplica per tre, e dopo venti righe ha
+dieci cifre. Con le trentacinque mosse degli scacchi e ottanta righe, le cifre
+diventano centoventiquattro.
 ```
 
-Il numero di destra in {numref}`fig-albero-futuri` è il motivo per cui nessun
-algoritmo di ricerca costruisce l’albero intero, salvo dove il gioco è
-abbastanza piccolo da permetterselo, come il tris; negli altri casi si sceglie
-quale pezzetto costruire.
+Il numero a destra nella {numref}`fig-albero-futuri` è il motivo per cui nessun
+algoritmo di ricerca costruisce l’albero intero, salvo quando il gioco è
+abbastanza piccolo da permetterlo, come nel caso del tris. In tutti gli altri
+casi l’algoritmo sceglie quale parte dell’albero costruire.
 
 ## Che cosa si sa del mondo
 
-Da qui in avanti una macchina non si limita a riconoscere quello che ha
-davanti: decide che cosa fare. Quello che può fare dipende da quanto sa del
-mondo e da quanto il mondo è grande, ed è la stessa domanda che separa la
+Con la ricerca una macchina non si limita più a riconoscere quello che ha
+davanti, ma decide che cosa fare. Ciò che può fare dipende da quanto sa del
+mondo e da quanto il mondo è grande, e sono queste due condizioni a separare la
 ricerca dal {doc}`reinforcement learning </ReinforcementLearning/overview>`,
 l’apprendimento per rinforzo.
 
-Il mondo è noto, ed è piccolo. Si sa dove porta ogni mossa e quale ricompensa
-dà, e questo sapere ha un nome, il *modello* del mondo. Allora si possono
-passare in rassegna tutti gli stati e calcolare per ciascuno il suo valore,
-cioè quanto ci si può aspettare di guadagnare da lì in avanti giocando bene. Se
-il mondo è un labirinto, ad esempio, si segna accanto a ogni casella quanto
-conviene trovarcisi. È la programmazione dinamica, e il reinforcement learning
-comincia da qui, nella sezione su
+Quando il mondo è noto ed è piccolo, si sa dove porta ogni mossa e quale
+ricompensa dà, e questa conoscenza prende il nome di *modello* del mondo. In
+questo caso si possono passare in rassegna tutti gli stati e calcolare il valore
+di ciascuno, cioè quanto ci si può aspettare di guadagnare da quello stato in
+avanti giocando bene. Se il mondo è un labirinto, ad esempio, accanto a ogni
+casella si annota quanto conviene trovarcisi. Questo metodo è la programmazione
+dinamica, e il reinforcement learning comincia proprio da qui, nella sezione su
 {doc}`MDP e funzioni valore </ReinforcementLearning/mdp-valore>`.
 
-Il mondo è noto, ed è enorme. Gli stati sono più di quanti se ne possano
-passare in rassegna, e allora si guarda in avanti dallo stato in cui ci si
-trova, lungo pochi rami scelti bene. Dove il fondo si raggiunge, come nel
-rompicapo delle tessere, ne esce il piano intero; dove non si raggiunge, come
-negli scacchi, ne esce la mossa da fare adesso, e alla mossa dopo si
-ricomincia. È il campo della ricerca in avanti.
+Se il mondo è noto ma enorme, gli stati sono più di quanti se ne possano passare
+in rassegna. Allora si guarda in avanti a partire dallo stato in cui ci si
+trova, lungo pochi rami scelti bene. Quando la ricerca arriva fino in fondo,
+come nel rompicapo delle tessere, ne risulta il piano intero; quando non ci
+arriva, come negli scacchi, ne risulta soltanto la mossa da fare subito, e alla
+mossa successiva si ricomincia. È il campo della ricerca in avanti.
 
-Il mondo non è noto. Nessuno dice dove porta una mossa né quale ricompensa dà,
-quindi bisogna provare e vedere come va. È il reinforcement learning senza
-modello, quello dei metodi Monte Carlo e delle differenze temporali, che nel
-capitolo sul reinforcement learning arriva dopo il caso a modello noto.
+Resta il caso in cui il mondo non è noto: nessuno dice dove porta una mossa né
+quale ricompensa dà, e quindi bisogna provare e osservare il risultato. È il
+reinforcement learning senza modello, quello dei metodi Monte Carlo e delle
+differenze temporali, che il capitolo sul reinforcement learning tratta dopo il
+caso a modello noto.
 
 ## Dall’albero dei futuri alle sue potature
 
-In questo capitolo si parte da un mondo senza avversari, dove l’unico nemico è
-la dimensione: si cerca a tentoni, si misura il costo, e si introduce la novità
-che cambia di più le proporzioni, una stima di quanto manca alla fine. Ne esce
-un algoritmo del 1968, A\* (si legge «a stella»), con la condizione precisa che
-la stima deve rispettare per non far sbagliare strada. È ancora oggi alla
-base della ricerca di percorsi, dai videogiochi ai navigatori, che lo
-affiancano a calcoli fatti in anticipo.
+In questo capitolo si parte da un mondo senza avversari, in cui l’unica
+difficoltà è la dimensione dello spazio da esplorare. Si comincia dalla ricerca
+a tentoni, se ne misura il costo, e poi si introduce la novità che riduce di più
+il lavoro: una stima di quanto manca alla fine. Da questa stima nasce A\* (si
+legge «a stella»), un algoritmo del 1968, e si vede quale condizione precisa la
+stima deve rispettare perché l’algoritmo non sbagli strada. A\* è ancora oggi
+alla base della ricerca di percorsi, dai videogiochi ai navigatori, e in questi
+ultimi lavora insieme a calcoli fatti in anticipo.
 
-Poi dall’altra parte del tavolo si siede un avversario. Ne escono il modo di
-ragionare sui giochi a due, che si chiama minimax, e la potatura che permette
-di ignorare interi rami senza guardarli. Ne esce anche il difetto di ogni
-ricerca che si ferma a una profondità fissa e lì deve giudicare la posizione a
-occhio, l’effetto orizzonte: il disastro che sta un passo oltre l’ultima mossa
-guardata. Segue un gioco di fiammiferi, il Nim, in cui quel difetto non
-esiste, perché chi vince si legge dalla posizione senza guardare avanti.
+Poi, dall’altra parte del tavolo, si siede un avversario. Si incontrano allora
+il modo di ragionare sui giochi a due, che si chiama minimax, e la potatura che
+permette di ignorare interi rami senza esaminarli. Compare anche il difetto di
+ogni ricerca che si ferma a una profondità fissa e lì deve giudicare la
+posizione a occhio: è l’effetto orizzonte, cioè il disastro che si trova un
+passo oltre l’ultima mossa esaminata. Segue un gioco di fiammiferi, il Nim, in
+cui questo difetto non esiste, perché basta la posizione per stabilire chi
+vince, senza guardare avanti.
 
-Alla fine si mettono in chiaro le ipotesi che la ricerca ha dato per scontate,
-e si tolgono una per volta: ognuna, mancando, porta a un metodo diverso, e la
-più grossa porta al reinforcement learning.
+Infine si rendono esplicite le ipotesi che la ricerca ha dato per scontate, e si
+tolgono una alla volta: quando ne manca una si arriva a un metodo diverso, e
+quando manca la più importante si arriva al reinforcement learning.
 
 `````{tab} Elementare
 
@@ -276,20 +297,21 @@ più grossa porta al reinforcement learning.
 :class: important
 - La macchina di Torres Quevedo, che nel 1914 giocava a scacchi da sola, non
   pensava affatto: seguiva una regola scritta a mano, e poteva farlo perché il
-  finale che giocava era abbastanza piccolo da avere una regola.
-- Per i problemi che una regola non ce l’hanno bisogna immaginare i futuri:
-  da dove sono adesso, che cosa succede se faccio questa mossa, e poi quella, e
-  poi quell’altra. I futuri immaginati formano un albero, in cui la stessa
-  situazione ricompare in tanti punti diversi, uno per ogni strada che ci
-  arriva.
-- L’albero esplode, e non per poco: guardando un passo più avanti il numero
-  di futuri non aumenta di un po’, si moltiplica. Per gli
-  scacchi si arriva a un numero di centoventiquattro cifre, quarantatré in più
-  di quante ne servano per contare gli atomi dell’universo.
-- Quindi l’albero, salvo nei giochi piccoli come il tris, non si costruisce
-  mai tutto: si sceglie il pezzetto da costruire, guardando nel posto giusto
-  con una stima di quanto manca (l’euristica) e smettendo di guardare dove non
-  serve (la potatura).
+  finale che giocava era un problema abbastanza piccolo da ammettere una regola
+  del genere.
+- Per i problemi che non hanno una regola del genere bisogna immaginare i
+  futuri possibili: partendo dalla situazione attuale, che cosa succede se
+  faccio questa mossa, e poi quella, e poi quell’altra. I futuri immaginati
+  formano un albero, in cui la stessa situazione ricompare in tanti punti
+  diversi, uno per ogni strada che porta fin lì.
+- L’albero cresce in modo esplosivo: a ogni passo in più che si guarda avanti,
+  il numero dei futuri non aumenta di poco, ma si moltiplica. Per gli scacchi
+  si arriva a un numero di centoventiquattro cifre, quarantatré in più di
+  quante ne servano per contare gli atomi dell’universo.
+- Per questo l’albero, salvo nei giochi piccoli come il tris, non si costruisce
+  mai per intero: se ne sceglie una parte da costruire, cercando nel posto
+  giusto grazie a una stima di quanto manca (l’euristica) e smettendo di
+  cercare dove non serve (la potatura).
 ```
 
 `````
@@ -298,28 +320,32 @@ più grossa porta al reinforcement learning.
 
 ```{admonition} Da ricordare
 :class: important
-- Un problema di ricerca è (stati, stato iniziale, azioni, transizione, test di
-  arrivo), più eventualmente i costi; una soluzione porta dallo stato iniziale
-  a uno che passa il test, e $C^*$ è il costo minimo. Da lì discende l’albero
-  di ricerca, quello che l’algoritmo srotola, i cui nodi sono stati raggiunti
-  per un cammino preciso. Va distinto dal grafo dello spazio degli stati, che
-  cresce già in modo esponenziale con la dimensione del problema: l’albero lo
-  supera di quanto sono numerose le strade verso uno stesso stato.
-- Le due grandezze che governano il costo sono il fattore di ramificazione $b$
-  e la profondità: un albero completo fino a $d$ ha $O(b^d)$ nodi. Per gli
-  scacchi $b \approx 35$ {cite}`russell2020artificial` e, se si assume una
-  partita media di ottanta mosse dei due giocatori insieme, $35^{80} \approx
-  3 \cdot 10^{123}$, un numero di centoventiquattro cifre (con le cinquanta
-  mosse per giocatore di quel testo si arriva a $35^{100} \approx 10^{154}$).
-- La ricerca è pianificazione a modello noto: si assume di poter
-  interrogare la funzione di transizione quante volte si vuole, a costo nullo.
-  È l’ipotesi che il {doc}`capitolo sul reinforcement learning
-  </ReinforcementLearning/overview>` toglierà.
-- Rispetto alla programmazione dinamica, che calcola il
-  valore di tutti gli stati, qui si guarda in avanti dal solo stato
-  corrente. Dove il fondo si raggiunge, come nel rompicapo, ne esce il piano
-  intero; dove non si raggiunge, come nei giochi, ne esce la sola mossa da fare
-  adesso, e il lavoro si rifà da capo alla mossa dopo.
+- Un problema di ricerca è definito da stati, stato iniziale, azioni, funzione
+  di transizione e test di arrivo, a cui si aggiungono eventualmente i costi
+  dei passi; una soluzione porta dallo stato iniziale a uno stato che supera il
+  test, e $C^*$ è il costo minimo. Dal problema discende l’albero di ricerca,
+  la struttura che l’algoritmo costruisce, in cui ogni nodo corrisponde a uno
+  stato raggiunto per un cammino preciso. L’albero va distinto dal grafo dello
+  spazio degli stati, che cresce già in modo esponenziale con la dimensione del
+  problema: l’albero supera il grafo di un fattore tanto maggiore quanto più
+  numerosi sono i cammini verso uno stesso stato.
+- Il costo dipende da due grandezze, il fattore di ramificazione $b$ e la
+  profondità: un albero completo fino a profondità $d$ ha $O(b^d)$ nodi. Per gli
+  scacchi $b \approx 35$ e una partita dura in media ottanta mosse contando
+  entrambi i giocatori {cite}`russell2020artificial`, quindi l’albero ha
+  $35^{80} \approx 3 \cdot 10^{123}$ nodi, un numero di centoventiquattro
+  cifre. La stima dipende dalla durata assunta: con cinquanta mosse per
+  giocatore si arriva a $35^{100} \approx 10^{154}$.
+- La ricerca è pianificazione a modello noto: si assume di poter interrogare la
+  funzione di transizione quante volte si vuole, a costo nullo. Il
+  {doc}`capitolo sul reinforcement learning </ReinforcementLearning/overview>`
+  toglie proprio questa ipotesi.
+- A differenza della programmazione dinamica, che calcola il valore di tutti gli
+  stati, la ricerca guarda in avanti a partire dal solo stato corrente. Quando
+  raggiunge uno stato che supera il test di arrivo, come nel rompicapo, ne
+  risulta il piano intero; quando non lo raggiunge, come nei giochi, ne risulta
+  soltanto la mossa da fare subito, e alla mossa successiva il lavoro ricomincia
+  da capo.
 ```
 
 `````

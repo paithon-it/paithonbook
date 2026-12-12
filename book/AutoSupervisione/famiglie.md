@@ -6,152 +6,173 @@ descrizione: "Le quattro famiglie dell'apprendimento auto-supervisionato
 ---
 # Quattro modi di fabbricare il segnale
 
-I nomi in circolazione sono decine e sembrano tutti diversi. Se si guarda che
-cosa fanno invece di come si chiamano, i metodi auto-supervisionati rispondono
-tutti alla stessa domanda, e la domanda nasce da una difficoltà sola.
+I metodi auto-supervisionati sono decine, e i loro nomi sembrano tutti diversi.
+Se però si guarda che cosa fanno, e non come si chiamano, si scopre che
+rispondono tutti alla stessa domanda, e che la domanda nasce da una sola
+difficoltà.
 
 Il pretesto, come l'ha definito l’{doc}`apertura del capitolo
 </AutoSupervisione/overview>`, è un compito la cui risposta sta già nei dati.
-Ma un compito costruito così ha un difetto di fabbrica: quasi sempre ammette
-una soluzione banale, che lo vince senza aver capito niente. Prendiamo ad
-esempio due **viste** della stessa foto, cioè due versioni trasformate della
-stessa immagine (un ritaglio e un altro, oppure la stessa scena con i colori
-spostati), e chiediamo che le loro rappresentazioni coincidano. La soluzione
-banale è dare a tutte le foto la stessa rappresentazione; l'accordo è perfetto,
-la perdita è nulla, e il modello non ha guardato niente. Questa soluzione
-costante, la risposta vuota, si chiama **collasso**, e i {doc}`modelli a
-energia </ModelliEnergia/energia-come-compatibilita>` l'hanno già
-incontrata come un'energia bassa dappertutto, che dà ragione a ogni coppia.
+Un compito costruito in questo modo ha però un difetto intrinseco: quasi sempre
+ammette una soluzione banale, che lo risolve senza che il modello abbia capito
+niente. Consideriamo ad esempio due **viste** della stessa foto, cioè due
+versioni trasformate della stessa immagine (due ritagli diversi, oppure la
+stessa scena con i colori alterati), e chiediamo che le loro rappresentazioni
+coincidano. La soluzione banale consiste nel dare a tutte le foto la stessa
+rappresentazione: l'accordo fra le viste è perfetto e la perdita è nulla, ma il
+modello non ha guardato niente. Questa soluzione costante è una risposta vuota,
+e si chiama **collasso** (*collapse*). La stessa soluzione compare
+nei {doc}`modelli a energia
+</ModelliEnergia/energia-come-compatibilita>`, sotto forma di un'energia bassa
+dappertutto, che giudica compatibile ogni coppia.
 
-[La domanda da porre non riguarda dunque il pretesto, ma che cosa impedisce la
-risposta vuota]{.pt-matita}. Le quattro famiglie sono quattro risposte, e si
-ricordano meglio di quattro elenchi di sigle.
+[La domanda da porsi, dunque, non riguarda il pretesto ma ciò che impedisce la
+risposta vuota]{.pt-matita}. Le quattro famiglie di metodi sono quattro modi di
+rispondere a questa domanda, e quattro risposte si ricordano più facilmente
+delle decine di sigle dei singoli metodi.
 
 ## La prima: respingere
 
-Al modello si dà una delle due viste. L'altra, il suo **gemello**, viene
-nascosta in mezzo a una folla di viste prese da foto tutte diverse, i
-**rivali**, e il compito è ritrovarla; nel gergo il gemello è il positivo e i
-rivali sono i negativi, le coppie sbagliate da respingere. Non si chiede
-soltanto di avvicinarsi al gemello, quindi, ma anche di allontanarsi dai
-rivali, e la risposta vuota diventa impossibile per costruzione: se tutte le
-foto hanno la stessa rappresentazione, il gemello non si distingue da nessun
-rivale, e la perdita sale al valore che avrebbe tirando a caso fra i $K$
+Al modello si dà una delle due viste. L'altra, la vista gemella, viene nascosta
+in mezzo a molte viste prese da foto diverse, e il compito è ritrovarla. Nel
+linguaggio tecnico la vista gemella si chiama **positivo**, mentre le altre si
+chiamano **negativi**, perché formano con la vista di partenza le coppie
+sbagliate da respingere. La rappresentazione della vista di partenza deve
+avvicinarsi a quella del positivo e allontanarsi da quelle dei negativi, e
+questo esclude la risposta vuota per costruzione. Se infatti tutte le foto
+hanno la stessa rappresentazione, il positivo non si distingue da nessun
+negativo, e la perdita sale al valore che avrebbe scegliendo a caso fra i $K$
 candidati, cioè $\log K$.
 
-È la famiglia **contrastiva**, già trattata per intero in
+Si tratta della famiglia **contrastiva**, descritta per intero in
 {doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`:
-la ricetta di base, il costo dei rivali, e la coda di rivali già elaborati che
-permette di averne molti senza doverli calcolare tutti insieme. Qui interessa
-solo il posto che occupa nello schema: [il collasso lo impedisce una forza che
-allontana]{.pt-matita}.
+lì si trovano lo schema di base, il costo dei negativi e la coda di negativi già
+elaborati, che permette di averne molti senza doverli calcolare tutti insieme.
+Qui interessa solo il posto che la famiglia occupa fra le quattro: [a
+impedire il collasso è una forza che allontana]{.pt-matita}.
 
-Il limite di questa famiglia sono i rivali. Perché la perdita renda bene ne
-servono migliaia, e ciascuno va elaborato dalla rete. Per questo la seconda e
-la terza famiglia hanno cercato un'altra strada. La quarta, quella che
-ricostruisce il pezzo coperto, ha un'origine indipendente: sul testo, con BERT,
-esisteva dal 2018, prima delle altre due.
+Il limite di questa famiglia sta proprio nei negativi: perché la perdita
+funzioni bene ne servono migliaia, e la rete deve elaborarli tutti. Per evitare
+questo costo la seconda e la terza famiglia hanno cercato un'altra strada. La
+quarta, quella che ricostruisce il pezzo coperto, ha invece un'origine
+indipendente: applicata al testo, esisteva già dal 2018 con BERT, prima delle
+altre due.
 
 ## La seconda: rendere le due reti diverse
 
-Si tolgono i rivali, e al loro posto si mettono due reti con ruoli diversi, che
-la letteratura chiama studente e insegnante. Guardano due viste della stessa
-foto, e lo studente deve indovinare che cosa produce l'insegnante. Niente
-allontana più niente; [a impedire il collasso è il fatto che
-le due reti non sono intercambiabili]{.pt-matita}. Solo lo studente si corregge. La
-correzione, cioè il gradiente della perdita, scorre lungo un ramo solo, mentre
-l'insegnante resta fermo per quel passo (in gergo, *stop-gradient*). Il modo di
-rompere la simmetria cambia da metodo a metodo. In BYOL l'insegnante è una
-copia lenta dello studente, i cui pesi inseguono quelli dello studente con una
-media mobile, e solo lo studente ha una testa di predizione, un passaggio in
-più prima del confronto. In SimSiam le due reti hanno gli stessi pesi, e
-servono insieme la testa di predizione su un ramo e lo stop-gradient
-sull'altro: tolta l'una o l'altro, il modello collassa. In DINO le architetture
-sono identiche, e servono la copia lenta e due ritocchi all'uscita
-dell'insegnante: la centratura, che sottrae la risposta media e gli impedisce
-di dire sempre la stessa cosa, e l'affilatura, che rende la risposta più netta
-e gli impedisce di dire un po’ di tutto.
+La seconda famiglia elimina i negativi, e al loro posto mette due reti con
+ruoli diversi, che la letteratura chiama studente e insegnante. Le due reti
+guardano due viste della stessa foto, e lo studente deve prevedere che cosa
+produce l'insegnante. Nessuna forza allontana più le rappresentazioni l'una
+dall'altra: [a impedire il collasso è il fatto che le due reti non sono
+intercambiabili]{.pt-matita}. Solo lo studente si corregge: la correzione,
+cioè il gradiente della perdita, scorre soltanto nella rete dello studente, uno
+dei due rami del modello, mentre l'insegnante resta fermo per quel passo.
+Questa interruzione del gradiente si chiama *stop-gradient*.
 
-È la famiglia della **distillazione**, perché una rete impara dall'uscita
-dell'altra; la tratta già {doc}`Imparare a vedere senza etichette
-</VisioneArtificiale/senza-etichette>`, con le formule di BYOL e la scena
-dell'allievo e dell'insegnante. Nello schema il collasso lo impedisce
-un'asimmetria, cioè una differenza costruttiva fra i due rami.
+Il modo di rompere la simmetria fra le due reti cambia da un metodo all'altro.
+In BYOL l'insegnante è una copia lenta dello studente: i suoi pesi sono una
+media mobile di quelli dello studente, e li seguono con ritardo; solo lo
+studente, poi, ha una testa di predizione, cioè un passaggio in più prima del
+confronto. In SimSiam le due reti hanno gli stessi pesi, e servono insieme la
+testa di predizione su un ramo e lo stop-gradient sull'altro: senza l'una o
+senza l'altro, il modello collassa. In DINO le architetture sono identiche, e
+servono la copia lenta e due modifiche all'uscita dell'insegnante. La prima è
+la centratura (*centering*), che sottrae la risposta media e impedisce
+all'insegnante di dire sempre la stessa cosa; la seconda è l'affilatura
+(*sharpening*), che rende la risposta più netta e gli impedisce di dire un po’
+di tutto.
 
-Il suo posto è diverso da quello delle altre tre famiglie, perché
-qui la perdita non vieta niente. In BYOL e in SimSiam la perdita è la distanza
-fra la predizione dello studente e l'uscita dell'insegnante, normalizzate, e
-sulla soluzione costante vale zero, cioè il suo minimo: il collasso è una
-soluzione perfetta, e a tenerlo lontano non è la funzione da minimizzare ma la
-strada che l'addestramento percorre per minimizzarla. Per questo è anche la
-famiglia di cui si capisce meno *perché* funzioni: funziona, e la spiegazione è
-arrivata dopo, un pezzo alla volta e su modelli semplificati
-{cite}`tian2021understanding`. La terza famiglia prende la strada opposta, e
-scrive l'anti-collasso dentro la perdita, dove si può leggere.
+Questa è la famiglia della **distillazione**, così chiamata perché una rete
+impara dall'uscita dell'altra. Anche di questa famiglia si occupa
+{doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`,
+con le formule di BYOL e la scena dell'allievo e dell'insegnante. Fra le
+quattro famiglie, la distillazione è quella che impedisce il collasso con
+un'asimmetria, cioè con una differenza nella costruzione dei due rami.
+
+Questa famiglia, però, ha anche una particolarità che le altre tre non hanno:
+la sua perdita non vieta il collasso. In BYOL e in SimSiam la perdita è la
+distanza fra la predizione dello studente e l'uscita dell'insegnante, entrambe
+normalizzate, e sulla soluzione costante vale zero, cioè il suo valore minimo.
+Per la perdita, il collasso è una soluzione
+perfetta, e a tenerlo lontano non è la funzione da minimizzare ma il percorso
+che l'addestramento segue per minimizzarla. Per lo stesso motivo è anche la
+famiglia di cui si capisce meno *perché* funzioni: i risultati sono arrivati
+prima, e la spiegazione dopo, un pezzo alla volta e su modelli semplificati
+{cite}`tian2021understanding`. La terza famiglia segue la strada opposta, e
+scrive in modo esplicito, dentro la perdita, il termine che impedisce il
+collasso.
 
 ## La terza: vincolare le statistiche
 
-Con la terza famiglia si entra in materia nuova. La rappresentazione che il
-modello produce per ogni foto è un vettore $\mathbf{z}$ di $D$ numeri, le sue
-coordinate. Invece di allontanare gli esempi gli uni dagli altri, o di
-affidarsi a un'asimmetria fra i rami, la perdita guarda le statistiche di
-ciascuna coordinata e di ogni coppia di coordinate, calcolate su un batch di
-esempi, e impone una condizione che la risposta vuota non può soddisfare. È la
-famiglia della **riduzione di ridondanza**, che LeCun chiama dei metodi
-*regolarizzati*.
+La terza famiglia si descrive meglio con un minimo di notazione. La
+rappresentazione che il modello produce per ogni foto è un vettore
+$\mathbf{z}$ di $D$ numeri, le sue coordinate. Questa famiglia non allontana
+gli esempi gli uni dagli altri e non si affida a un'asimmetria fra i rami. La
+sua perdita considera le statistiche di ciascuna coordinata e di ogni coppia di
+coordinate, calcolate su un batch di esempi, e impone su di esse una condizione
+che la risposta vuota non può soddisfare. È la famiglia della **riduzione di
+ridondanza** (*redundancy reduction*), che LeCun chiama famiglia dei
+metodi *regolarizzati*.
 
-L'idea non nasce nell'informatica. In un saggio raccolto nel volume *Sensory
+L'idea non è nata nell'informatica: in un saggio raccolto nel volume *Sensory
 Communication* del 1961 {cite}`barlow1961possible`, il neurofisiologo Horace
 Barlow propose che il compito dei primi stadi del sistema sensoriale fosse
-ridurre la ridondanza: ricodificare il segnale in modo che le sue componenti
-dicessero ciascuna una cosa propria, invece di ripetersi a vicenda. Sessant'anni
-dopo un metodo di apprendimento prende il nome da lui proprio per questo, e sono
-gli autori stessi a dichiararlo {cite}`zbontar2021barlow`.
+ridurre la ridondanza. Ridurla vuol dire ricodificare il segnale in modo che
+ciascuna delle sue componenti dica una cosa propria, invece di ripetere le
+altre. Sessant'anni dopo un metodo di apprendimento, Barlow Twins, ha preso il
+nome da lui proprio per questa ragione, come dichiarano gli stessi autori
+{cite}`zbontar2021barlow`.
 
 `````{tab} Elementare
 
-Ogni fotografia va descritta riempiendo una scheda con otto caselle. Le caselle
-non hanno un significato deciso da noi: è il modello a scoprire che cosa
-metterci.
+Ogni fotografia va descritta compilando una scheda di otto caselle, in ciascuna
+delle quali si scrive un numero. Non siamo noi a decidere il significato delle
+caselle: è il modello a scoprire che cosa scriverci.
 
-Perché la scheda sia buona devono valere due regole, e chiedono cose diverse.
+Perché la scheda sia buona devono valere due regole, la somiglianza e la
+varietà, che chiedono cose diverse.
 
-La somiglianza: se compilo la scheda guardando due ritagli diversi della stessa
-foto, le due schede devono venire uguali. Uguali, però, in un senso preciso,
-perché una casella che scrive sempre lo stesso numero è uguale su tutto e non
-dice niente. Per questo, prima di confrontare, si guarda che cosa ogni casella
-ha scritto sulle altre foto del mucchio. Se la casella 4 scrive 7 per un gatto,
-7 per una barca e 7 per una montagna, il fatto che scriva 7 anche sui due
-ritagli non prova niente: per la regola della somiglianza conta solo una
-casella che cambia da foto a foto, e cambia allo stesso modo sui due ritagli.
-Due schede identiche perché tutte le caselle sono bloccate, allora, per quella
-regola non si somigliano affatto.
+La prima regola è la somiglianza: se compili la scheda guardando due ritagli
+diversi della stessa foto, le due schede devono essere uguali. L'uguaglianza,
+però, va intesa in un senso preciso, perché una casella che scrive sempre lo
+stesso numero è uguale su tutte le foto e non dice niente. Per questo, prima di
+confrontare le due schede, si guarda che cosa ogni casella ha scritto su un
+mucchio di altre foto, esaminate insieme a quella. Se la casella 4 scrive 7 per
+un gatto, 7 per una barca e 7 per una montagna, il fatto che scriva 7 anche sui
+due ritagli non prova niente. Per la regola della somiglianza conta solo una
+casella che cambia da una foto all'altra, e che cambia allo stesso modo sui due
+ritagli. Così, per questa regola, due schede identiche soltanto perché tutte
+le caselle sono bloccate non si somigliano affatto.
 
-La varietà: le otto caselle devono dire otto cose diverse. Se la casella 3 dice
-sempre la stessa cosa della casella 5, ho una scheda da otto caselle che ne vale
-sette, e sto sprecando spazio. Quanto pesi la varietà rispetto alla somiglianza
-lo decidiamo noi, con una manopola.
+La seconda regola è la varietà: le otto caselle devono dire otto cose diverse.
+Se la casella 3 dice sempre la stessa cosa della casella 5, la tua scheda ha
+otto caselle ma ne vale sette, e una casella è sprecata. Siamo noi a decidere
+quanto debba contare la varietà rispetto alla somiglianza, con un numero che dà
+più peso all'una o all'altra.
 
-Per questo questa famiglia non ha bisogno né di rivali né di trucchi
-costruttivi: [le due regole fermano due modi diversi di sbagliare, e insieme li
-coprono]{.pt-matita}. La risposta vuota, cioè descrivere tutte le foto allo
-stesso modo, la ferma la somiglianza: caselle bloccate non si somigliano, non
-c'è niente da premiare, e quella regola resta insoddisfatta per intero. La
-varietà ferma il caso più educato, la scheda che cambia da foto a foto ma dice
-otto volte la stessa cosa: lì i due ritagli si somigliano quanto devono, e a
-pagare è lo spreco. In tutti e due i casi la penalità è scritta nel punteggio,
-e non arriva per vie traverse.
+Con queste regole la famiglia non ha bisogno né di esempi da respingere né di
+due reti rese diverse apposta: [le due regole fermano due modi diversi di
+sbagliare, e insieme li escludono entrambi]{.pt-matita}. La somiglianza ferma
+la risposta vuota, cioè la scheda che descrive tutte le foto allo stesso modo:
+le caselle bloccate non contano come somiglianti, non c'è niente da premiare e
+la regola resta insoddisfatta per intero. La varietà ferma invece un errore più
+sottile, la scheda che cambia da foto a foto ma dice otto volte la stessa cosa:
+in questo caso i due ritagli si somigliano quanto devono, e a essere punito è
+lo spreco delle caselle. In tutti e due i casi la penalità è scritta nel
+punteggio con cui si giudica la scheda, e non dipende dal percorso con cui il
+modello impara a compilarla.
 
-Un secondo metodo, VICReg, scrive le stesse pretese in un altro modo. La
-somiglianza diventa soltanto «le due schede vicine», senza il controllo sulle
-altre foto; la casella bloccata, invece di non contare, si paga: ogni casella
-deve variare almeno un tanto da una foto all'altra, e se varia meno scatta una
-multa. Resta la varietà, che fa pagare due caselle che dicono la stessa cosa.
-Sia la multa sia la varietà valutano ogni scheda separatamente, senza
-confrontarla con l'altra, e questo ha una conseguenza pratica: le due schede
-possono compilarle due persone che lavorano in modo diverso, o perfino su
-materiali diversi, perché nessuna delle due deve somigliare all'altra nel modo
-di scrivere, solo nel risultato.
+Un secondo metodo, VICReg, formula le stesse richieste in un altro modo. La
+somiglianza chiede soltanto che le due schede siano vicine, senza il controllo
+sulle altre foto. La casella bloccata, invece di non contare, riceve una multa:
+ogni casella deve variare almeno di una certa quantità da una foto all'altra, e
+se varia meno scatta la multa. La varietà resta, e punisce due caselle che
+dicono la stessa cosa. Sia la multa sia la varietà valutano ogni scheda
+separatamente, senza confrontarla con l'altra. Questo ha una conseguenza
+pratica: due persone diverse possono compilare le due schede, ciascuna con il
+proprio metodo e perfino guardando materiali diversi, perché le schede devono
+somigliarsi nel risultato e non nel modo in cui sono scritte.
 
 `````
 
@@ -159,7 +180,7 @@ di scrivere, solo nel risultato.
 
 Siano $\mathbf{Z}^A, \mathbf{Z}^B \in \mathbb{R}^{N \times D}$ le
 rappresentazioni di un batch di $N$ esempi nelle due viste, con $D$ coordinate,
-ciascuna standardizzata sul batch (media nulla, varianza unitaria). Si costruisce
+ciascuna standardizzata sul batch (media nulla e varianza unitaria). Definiamo
 la **matrice di cross-correlazione**
 
 $$
@@ -170,47 +191,53 @@ C_{ij} = \frac{1}{N} \sum_{n=1}^{N} Z^A_{ni} \, Z^B_{nj},
 $$
 
 dove $C_{ij}$ è la correlazione fra la coordinata $i$ della prima vista e la
-coordinata $j$ della seconda. **Barlow Twins** {cite}`zbontar2021barlow` chiede
-che $\mathbf{C}$ sia il più vicino possibile alla matrice identità:
+coordinata $j$ della seconda. Il metodo **Barlow Twins**
+{cite}`zbontar2021barlow` richiede che $\mathbf{C}$ sia il più vicino possibile
+alla matrice identità, e a questo scopo minimizza la perdita
 
 $$
 \mathcal{L} = \underbrace{\sum_{i=1}^{D} (1 - C_{ii})^2}_{\text{invarianza}}
 \; + \; \lambda \underbrace{\sum_{i=1}^{D} \sum_{j \neq i} C_{ij}^2}_{\text{riduzione di ridondanza}},
 $$
 
-con $\lambda > 0$ a pesare i due termini. La lettura è diretta: la diagonale
-a uno impone che ogni coordinata sia invariante alla vista; la fuori
-diagonale a zero impone che coordinate diverse siano scorrelate, cioè che non
-si ripetano. Nel lavoro originale $\lambda = 5 \cdot 10^{-3}$, il proiettore
-esce con $D = 8192$ coordinate e il batch è di $N = 2048$ esempi; gli autori
-riportano che la prestazione resta quasi la stessa fino a batch di $256$,
-dove SimCLR perde circa quattro punti. Con $N < D$, però, l'identità non
-è raggiungibile: le colonne di $\mathbf{Z}^A$ sono centrate sul batch, quindi
-$\mathbf{C}$ ha rango al più $N - 1$, e la perdita non è un vincolo da
-soddisfare ma una penalità da rendere piccola.
+dove il coefficiente $\lambda > 0$ stabilisce il peso del secondo termine
+rispetto al primo. L'interpretazione è immediata: portare la diagonale a uno
+impone che ogni coordinata sia invariante rispetto alla vista, mentre portare a
+zero gli elementi fuori diagonale impone che coordinate diverse siano
+scorrelate, cioè che non si ripetano. Nel lavoro
+originale $\lambda = 5 \cdot 10^{-3}$, il proiettore produce $D = 8192$
+coordinate e il batch contiene $N = 2048$ esempi. Gli autori osservano che la
+prestazione resta quasi invariata fino a batch di $256$ esempi, una dimensione
+alla quale SimCLR perde circa quattro punti. Con $N < D$, tuttavia, l'identità
+non è raggiungibile: poiché le colonne di $\mathbf{Z}^A$ sono centrate sul
+batch, $\mathbf{C}$ ha rango al più $N - 1$, e la perdita agisce come una
+penalità da rendere piccola, non come un vincolo da soddisfare.
 
-L'anti-collasso non è una proprietà emergente. Ciascuno dei due termini ferma
-un collasso diverso. Se l'uscita è costante, la standardizzazione ha numeratore
-e deviazione standard nulli, e con l’$\varepsilon$ che ogni implementazione
-tiene al denominatore manda a zero tutte le celle di $\mathbf{C}$: a pagare è
-allora il termine di invarianza, che vale $D$, mentre quello di ridondanza vale
-zero e non serve a niente. Se invece l'uscita varia ma tutte le coordinate
-portano lo stesso segnale, che è la forma più insidiosa del collasso, dopo la
-standardizzazione le colonne di $\mathbf{Z}^A$ sono identiche fra loro, e così
-quelle di $\mathbf{Z}^B$: ogni cella di $\mathbf{C}$ vale allora lo stesso
-numero $\rho$, quello che sta sulla diagonale, e il termine di ridondanza paga
-$\lambda \, D(D-1) \, \rho^2$, cioè $D(D-1)$ celle piene quanto la diagonale,
-mentre una rappresentazione con la stessa diagonale e coordinate scorrelate
-pagherebbe zero con $N > D$, e con $N < D$, dove il rango di $\mathbf{C}$ lo
-impedisce, comunque migliaia di volte meno. Non serve un argomento sulla
-dinamica dell'ottimizzazione: [la penalità si legge sul valore della perdita,
-perché è scritta nell'obiettivo]{.pt-matita}.
+Il meccanismo che impedisce il collasso non è una proprietà emergente: ciascuno
+dei due termini esclude un collasso diverso. Se l'uscita è costante, nella
+standardizzazione si annullano sia il numeratore sia la deviazione standard, e
+con la costante $\varepsilon$ che ogni implementazione aggiunge al denominatore
+tutti gli elementi di $\mathbf{C}$ diventano nulli. In questo caso la perdita è
+dovuta interamente al termine di invarianza, che vale $D$, mentre il termine di
+ridondanza vale zero. Se invece l'uscita varia ma tutte le coordinate portano
+lo stesso segnale, che è la forma più insidiosa del collasso, dopo la
+standardizzazione le colonne di $\mathbf{Z}^A$ sono identiche fra loro, e lo
+stesso vale per quelle di $\mathbf{Z}^B$. Ogni elemento di $\mathbf{C}$ assume
+allora lo stesso valore $\rho$ della diagonale, e il termine di ridondanza vale
+$\lambda \, D(D-1) \, \rho^2$: tutti i $D(D-1)$ elementi fuori diagonale sono
+grandi quanto quelli della diagonale. Una rappresentazione con la stessa
+diagonale e coordinate scorrelate darebbe invece un termine di ridondanza
+nullo se $N > D$; se $N < D$ il rango di $\mathbf{C}$ impedisce di annullarlo,
+ma alle dimensioni del lavoro originale il valore resta comunque migliaia di
+volte più piccolo. Non serve dunque un argomento sulla dinamica
+dell'ottimizzazione: [la penalità si legge direttamente sul valore della
+perdita, perché è scritta nell'obiettivo]{.pt-matita}.
 
-**VICReg** {cite}`bardes2022vicreg` arriva alla stessa meta con tre termini
-espliciti. Con $\mathbf{z}_n$ le righe di $\mathbf{Z}$,
+**VICReg** {cite}`bardes2022vicreg` raggiunge lo stesso scopo con tre termini
+espliciti. Siano $\mathbf{z}_n$ le righe di $\mathbf{Z}$,
 $\boldsymbol{\Sigma}(\mathbf{Z}) = \frac{1}{N-1}\sum_n (\mathbf{z}_n -
 \bar{\mathbf{z}})(\mathbf{z}_n - \bar{\mathbf{z}})^\top$
-la covarianza *di un solo ramo* e $\mathbf{z}^{j}$ la colonna $j$,
+la covarianza *di un solo ramo* e $\mathbf{z}^{j}$ la colonna $j$. La perdita è
 
 $$
 \mathcal{L} = \lambda_{\text{inv}} \frac{1}{N}\sum_{n}
@@ -227,23 +254,25 @@ c(\mathbf{Z}) = \frac{1}{D}\sum_{i \neq j} \Sigma_{ij}(\mathbf{Z})^2,
 $$
 
 con soglia $\gamma = 1$ e pesi $25$, $25$, $1$ nel lavoro originale. Rispetto a
-Barlow Twins cambiano due cose: la varianza è una hinge che paga solo sotto
-soglia, e la decorrelazione si impone dentro ciascun ramo, senza standardizzare
-e senza incrociare i rami. Gli autori lo scrivono come una critica alla seconda
-famiglia: il collasso, dicono, «è spesso evitato attraverso bias impliciti
-nell'architettura di apprendimento, che spesso mancano di una giustificazione o
-di un'interpretazione chiara», e VICReg «evita esplicitamente il problema del
-collasso» con un termine di regolarizzazione sulla varianza. Due conseguenze
-concrete: le due reti non hanno bisogno di condividere i pesi né di essere una
-la copia lenta dell'altra, e i due rami possono avere architetture diverse o
-perfino ingressi di natura diversa.
+Barlow Twins cambiano due aspetti. Il termine di varianza è una *hinge*, che
+penalizza una coordinata soltanto quando la sua deviazione standard scende sotto
+la soglia; la decorrelazione, inoltre, si impone all'interno di ciascun ramo,
+senza standardizzare e senza incrociare i rami. Gli autori presentano queste
+scelte come una critica alla seconda famiglia: il collasso, scrivono, «è spesso
+evitato attraverso bias impliciti nell'architettura di apprendimento, che spesso
+mancano di una giustificazione o di un'interpretazione chiara», mentre VICReg
+«evita esplicitamente il problema del collasso» con un termine di
+regolarizzazione sulla varianza. Ne seguono due conseguenze concrete: le due
+reti non devono condividere i pesi né essere l'una la copia lenta dell'altra, e
+i due rami possono avere architetture diverse o perfino ingressi di natura
+diversa.
 
-**SwAV** {cite}`caron2020swav` sta a cavallo fra questa famiglia e la prima. Non
-confronta le rappresentazioni a coppie: assegna ogni vista a un insieme di
-prototipi e predice l'assegnazione di una vista dalla rappresentazione
-dell'altra, con un vincolo di equipartizione fra i prototipi che è il pezzo
-anti-collasso. Con $J$ prototipi, le colonne di
-$\mathbf{M} \in \mathbb{R}^{D \times J}$, e le rappresentazioni del batch
+**SwAV** {cite}`caron2020swav` si colloca a metà fra questa famiglia e la
+prima. Non confronta le rappresentazioni a coppie: assegna ogni vista a un
+insieme di prototipi, e predice l'assegnazione di una vista a partire dalla
+rappresentazione dell'altra. A impedire il collasso è un vincolo di
+equipartizione fra i prototipi. Con $J$ prototipi, raccolti nelle colonne di
+$\mathbf{M} \in \mathbb{R}^{D \times J}$, e con le rappresentazioni del batch
 nelle righe di $\mathbf{Z}$, le assegnazioni
 $\mathbf{Q} \in \mathbb{R}_{+}^{J \times N}$ si cercano nell'insieme
 
@@ -252,39 +281,41 @@ $$
 \;\; \mathbf{Q}^\top \mathbf{1}_J = \tfrac{1}{N}\,\mathbf{1}_N \,\Big\},
 $$
 
-che dà a ogni prototipo la stessa quota del batch: mandare tutte le viste sullo
-stesso prototipo, che sarebbe la risposta vuota, è escluso per costruzione. La
-soluzione ha la forma $\mathbf{Q}^* = \operatorname{Diag}(\mathbf{u})\,
-\exp\!\big(\mathbf{M}^\top \mathbf{Z}^\top / \eta\big)\,
-\operatorname{Diag}(\mathbf{v})$, dove $\eta$ regola quanto le assegnazioni
-restano sfumate (gli autori lo chiamano $\varepsilon$ e lo fissano a $0{,}05$),
-e i vettori $\mathbf{u}$ e $\mathbf{v}$ si trovano con l'algoritmo di
-Sinkhorn-Knopp, di cui tre iterazioni bastano. Mathilde Caron firma come prima
-autrice anche il metodo di distillazione della famiglia precedente
-{cite}`caron2021emerging`, e l'equipartizione svolge qui la funzione che là
-svolge la centratura: impedire che una componente dell'uscita assorba tutta la
-massa. Là la sola centratura spinge verso l'uniformità, e per tirare dall'altra
-parte serve l'affilatura; qui l'equipartizione esclude il prototipo unico ma
-non l'assegnazione uniforme di ogni vista, e a tirare dall'altra parte è il
-valore piccolo di $\eta$.
+che assegna a ogni prototipo la stessa quota del batch: mandare tutte le viste
+sullo stesso prototipo, che sarebbe la risposta vuota, è escluso per
+costruzione. La soluzione ha la forma $\mathbf{Q}^* =
+\operatorname{Diag}(\mathbf{u})\, \exp\!\big(\mathbf{M}^\top \mathbf{Z}^\top /
+\eta\big)\, \operatorname{Diag}(\mathbf{v})$, dove $\eta$ regola quanto le
+assegnazioni restano sfumate (gli autori lo chiamano $\varepsilon$ e lo fissano
+a $0{,}05$), e i vettori $\mathbf{u}$ e $\mathbf{v}$ si calcolano con
+l'algoritmo di Sinkhorn-Knopp, per il quale bastano tre iterazioni. Mathilde
+Caron è prima autrice anche di DINO, il metodo di distillazione della seconda
+famiglia {cite}`caron2021emerging`. Nei due metodi l'equipartizione e la
+centratura svolgono la stessa funzione: impedire che una componente dell'uscita
+assorba tutta la massa. In DINO la sola centratura spinge verso l'uniformità, e
+a spingere nel verso opposto serve l'affilatura; in SwAV l'equipartizione
+esclude il prototipo unico ma non l'assegnazione uniforme di ogni vista, e nel
+verso opposto spinge il valore piccolo di $\eta$.
 
 `````
 
-Che chiedere «otto caselle, otto cose diverse» sia un'operazione e non una
-metafora si vede in una cinquantina di righe, senza dataset e senza addestrare
-niente di grosso. Partiamo apposta dal caso interessante, cioè da un modello
-ridondante: otto coordinate che all'inizio dicono quasi tutte la stessa
-cosa.
+Un programma di una cinquantina di righe, senza dataset e senza addestrare
+modelli di grandi dimensioni, mostra che chiedere a otto coordinate di dire otto
+cose diverse è un'operazione concreta, e non una metafora. Partiamo di
+proposito dal caso interessante, cioè da un modello ridondante: otto coordinate
+che all'inizio dicono quasi tutte la stessa cosa, e che lasciano al vincolo
+qualcosa da correggere.
 
-Il programma mette ogni coordinata della prima vista contro ogni coordinata
-della seconda, e ne esce una tabella quadrata di correlazioni, la
-$\mathbf{C}$ di Barlow Twins: sulla **diagonale** ciascuna coordinata sta di
-fronte a sé stessa, e lì si legge se le due viste hanno ricevuto la stessa
-descrizione; **fuori diagonale** ciascuna sta di fronte alle altre, e lì si
-legge quanto si ripetono. Le due viste sono lo stesso contenuto con un
-disturbo diverso, che il codice chiama rumore, e per questo la loro somiglianza
-non può arrivare al massimo: ha un tetto, che il programma calcola e stampa
-prima di cominciare.
+Il programma confronta ogni coordinata della prima vista con ogni coordinata
+della seconda, e ne ricava una tabella quadrata di correlazioni, la matrice
+$\mathbf{C}$ di Barlow Twins. Sulla **diagonale** ogni coordinata della prima
+vista è confrontata con la stessa coordinata della seconda, e lì si legge se le
+due viste hanno ricevuto la stessa descrizione; **fuori diagonale** ogni
+coordinata è confrontata con le altre, e lì si legge quanto le coordinate si
+ripetono. Le due viste hanno lo stesso
+contenuto ma un disturbo diverso, che il codice chiama rumore, e per questo la
+loro somiglianza non può raggiungere il massimo: ha un tetto, che il programma
+calcola e stampa prima di cominciare.
 
 ```python
 import torch
@@ -356,72 +387,75 @@ dopo 600       diagonale  0.93   fuori diagonale  0.01
 su dati nuovi  diagonale  0.92   fuori diagonale  0.03
 ```
 
-Le due colonne stampate raccontano due storie diverse. La fuori diagonale
-crolla da $0{,}70$ a $0{,}01$: le otto coordinate smettono di ripetersi e
-cominciano a dire otto cose distinte. La diagonale invece parte già in cima e
-ci resta, al tetto imposto dal rumore, $0{,}92$.
+Le due colonne stampate si comportano in modo molto diverso. Il valore fuori
+diagonale crolla da $0{,}70$ a $0{,}01$: le otto coordinate smettono di
+ripetersi e cominciano a dire otto cose distinte. La diagonale, invece, parte
+già dal tetto imposto dal rumore, $0{,}92$, e vi rimane.
 
 Dopo seicento passi la diagonale segna $0{,}93$, un centesimo sopra quel tetto.
-Il centesimo viene dal campione: il punteggio si calcola sulle
-cinquecentododici coppie che il modello ha davanti e non sulla sorgente da cui
-vengono, e su un campione finito un po’ di somiglianza in più si trova sempre.
-Che sia questo lo dice l'ultima riga, dove lo stesso proiettore descrive esempi
-che non ha mai visto: lì la diagonale torna a $0{,}92$, e la fuori diagonale
-sale appena, da $0{,}01$ a $0{,}03$.
+Il centesimo in più dipende dal campione: la correlazione si calcola sulle
+cinquecentododici coppie che il modello ha davanti, e non sulla distribuzione
+da cui provengono, e su un campione finito si trova sempre un po’ di
+somiglianza in più. Lo conferma l'ultima riga, in cui il proiettore, cioè lo
+strato lineare che produce le otto coordinate, descrive esempi che non ha mai
+visto: lì la diagonale torna a $0{,}92$, e il valore fuori diagonale sale
+appena, da $0{,}01$ a $0{,}03$.
 
-La diagonale non deve andare a uno per forza, anche se è l'errore che si fa più
-volentieri: deve salire quanto il rumore consente, e in una situazione reale
-quel tetto lo fissano le trasformazioni scelte da noi. In questo esempio
-l'ottimizzazione può guadagnare soltanto nell'altra colonna.
+L'errore più comune è aspettarsi che la diagonale arrivi a uno. La diagonale
+deve invece salire quanto il rumore consente, e in una situazione reale sono le
+trasformazioni scelte da noi a fissare quel tetto. In questo esempio il tetto
+è raggiunto fin dall'inizio, e l'ottimizzazione può quindi migliorare soltanto
+il valore fuori diagonale.
 
 ## La quarta: ricostruire
 
 L'ultima famiglia non chiede al modello di riconoscere né di confrontare: gli
-copre un pezzo di dato e gli chiede di rifarlo. La risposta vuota qui non
-paga: con la stessa rappresentazione per tutte le immagini, la ricostruzione
-migliore possibile è l'immagine media, la stessa per tutte, e la perdita resta
-alta quanto le immagini sono diverse fra loro. Ne segue che [il collasso completo
-non è un minimo di questa perdita]{.pt-matita}.
+copre un pezzo del dato e gli chiede di ricostruirlo. Qui la risposta vuota non
+conviene: se tutte le immagini hanno la stessa rappresentazione, la migliore
+ricostruzione possibile è l'immagine media, uguale per tutte, e la perdita
+resta grande quanto la dispersione delle immagini intorno a quella media. Ne
+segue che [il collasso completo non è un minimo di questa perdita]{.pt-matita}.
 
-È la famiglia **generativa mascherata**, già trattata due volte: sul testo, con
-l'esercizio di BERT, in {doc}`GPT, BERT, T5: tre esercizi di pre-addestramento
-</Transformers/multimodalita>`, e sulle immagini, con il MAE, in {doc}`Imparare
-a vedere senza etichette
-</VisioneArtificiale/senza-etichette>`. Nello schema il collasso lo impedisce il
-compito stesso, perché ricostruire un dato specifico richiede di averlo
-descritto in modo specifico. Resta però una scorciatoia di natura diversa: se si
-copre poco, il pezzo mancante si ricava dai vicini senza capire la scena, e per
-questo il MAE copre i tre quarti dell'immagine.
+La famiglia si chiama **generativa mascherata**, ed è già comparsa due
+volte: sul testo, con l'esercizio di BERT, in {doc}`GPT, BERT, T5: tre esercizi
+di pre-addestramento </Transformers/multimodalita>`, e sulle immagini, con il
+MAE, in {doc}`Imparare a vedere senza etichette
+</VisioneArtificiale/senza-etichette>`. A impedire il collasso, in questo caso,
+è il compito stesso, perché per ricostruire un dato specifico bisogna averlo
+descritto in modo specifico. Resta però una scorciatoia di natura diversa: se
+la parte coperta è piccola, la si ricava da ciò che le sta intorno senza capire
+la scena, e per questo il MAE copre i tre quarti dell'immagine.
 
-Il difetto, che le altre tre non hanno, è che la perdita si misura sul dato
-grezzo: ricostruire i pixel obbliga a spendere capacità anche sul granello di
-polvere e sul riflesso, cioè su dettagli che nessuno potrebbe indovinare e che
-a nessuno interessano. È l'obiezione da cui parte la JEPA di LeCun,
+Rispetto alle altre tre, la famiglia generativa ha anche un difetto: la perdita
+si misura sul dato grezzo. Ricostruire i pixel obbliga il modello a
+impiegare parte della sua capacità anche sul granello di polvere e sul
+riflesso, cioè su dettagli che nessuno potrebbe indovinare e che non
+interessano a nessuno. Da questa obiezione parte la JEPA di LeCun,
 un'architettura che invece dei pixel prova a prevedere la rappresentazione del
-pezzo coperto, e che {doc}`La via di LeCun </WorldModels/jepa>` racconta per
-esteso.
+pezzo coperto, descritta per esteso in {doc}`La via di
+LeCun </WorldModels/jepa>`.
 
 ## Una rinuncia annunciata, e chi l'ha firmata
 
 In {doc}`Le quattro rinunce </ModelliEnergia/paesaggi-di-oggi>` compare
-l'elenco che Yann LeCun ripete nelle sue conferenze, e una delle quattro dice:
-abbandonare i metodi contrastivi in favore di quelli regolarizzati. Nel lessico
-delle quattro famiglie vuol dire smettere di mostrare al modello dei
-controesempi da respingere, e costruirlo invece in modo che non possa dire di
-sì a tutto.
+l'elenco che Yann LeCun ripete nelle sue conferenze, e una delle quattro
+rinunce chiede di abbandonare i metodi contrastivi in favore di quelli
+regolarizzati. Nei termini delle quattro famiglie vuol dire smettere di
+mostrare al modello dei controesempi da respingere, e costruirlo invece in modo
+che non possa dire di sì a tutto.
 
-I metodi regolarizzati sono la terza famiglia, e Barlow Twins e VICReg hanno
-LeCun fra gli autori. Chi ha enunciato la rinuncia ne ha anche scritto
-l'attuazione, il che non la rende né più né meno vera, ma spiega perché quella
-riga della diapositiva non fosse una previsione generica.
+I metodi regolarizzati sono la terza famiglia, e LeCun è fra gli autori sia di
+Barlow Twins sia di VICReg. Chi ha enunciato la rinuncia ne ha quindi scritto
+anche l'attuazione: questo non la rende né più né meno fondata, ma spiega
+perché quella voce del suo elenco non fosse una previsione generica.
 
-Se la scommessa sia giusta resta una questione aperta. L'argomento di chi ci
-scommette è che al crescere della complessità del dato, e soprattutto sul
+La rinuncia è una scommessa, e se sia giusta resta una questione aperta. Chi la
+sostiene osserva che al crescere della complessità del dato, e soprattutto sul
 video, le risposte possibili diventano così tante che nessuna quantità di
-controesempi basterebbe a puntellare il modello; l'argomento di chi non ci
-scommette è che i metodi contrastivi hanno prodotto, nel frattempo,
-rappresentazioni che si usano ovunque, come quella che {doc}`CLIP
-</VisioneLinguaggio/allineare-due-spazi>` costruisce fra immagini e testo.
+controesempi basterebbe a vincolare il modello. Chi non la condivide ribatte che
+nel frattempo i metodi contrastivi hanno prodotto rappresentazioni che si usano
+ovunque, come quella che {doc}`CLIP </VisioneLinguaggio/allineare-due-spazi>`
+costruisce fra immagini e testo.
 
 ## Le quattro famiglie in una tabella
 
@@ -432,66 +466,74 @@ rappresentazioni che si usano ovunque, come quella che {doc}`CLIP
 | riduzione di ridondanza (vincolare le statistiche) | accordo fra due viste, coordinate scorrelate | un vincolo sulle coordinate scritto nella perdita | in quali statistiche si decide di vincolare |
 | generativa mascherata (ricostruire) | rifare il pezzo coperto | il compito stesso | in quanta informazione si toglie |
 
-L'ultima colonna dice che [fabbricare un pretesto è decidere dove mettere la
-difficoltà]{.pt-matita}, e che ognuna delle quattro famiglie la mette in un
-posto diverso: nelle nostre scelte a monte, nella forma dell'architettura, in
-una condizione scritta nella perdita, o nella dose di informazione nascosta.
-Non esiste una risposta migliore in assoluto, ma una che si adatta meglio al
-tipo di dato e a quanto siamo disposti a mettere di nostro dentro il compito.
+L'ultima colonna mostra che [costruire un pretesto vuol dire decidere dove
+mettere la difficoltà]{.pt-matita}, e che ognuna delle quattro famiglie la
+mette in un posto diverso: nella scelta delle trasformazioni, che spetta a noi,
+nella forma dell'architettura, in una condizione scritta nella perdita, oppure
+nella quantità di informazione nascosta. Nessuna di queste scelte è migliore in
+assoluto: ciascuna si adatta meglio a un certo tipo di dato, e a quanto siamo
+disposti a decidere noi nel costruire il compito.
 
 ## Un avvertimento sulle tassonomie
 
-Le famiglie si possono contare in più di un modo, e quale sia quello usato qui
-va detto. Il taglio adottato è che cosa impedisce la risposta vuota, la terza
-colonna della tabella; ne escono quattro famiglie. La colonna di destra, «dove
-sta la difficoltà», è invece l'asse che usa {doc}`Imparare a vedere senza
-etichette </VisioneArtificiale/senza-etichette>`. In {doc}`Tre famiglie per
-imparare senza etichette </WorldModels/jepa>` si taglia invece secondo dove
-avviene la previsione, cioè se il modello prova a rifare il dato (i pixel, i
-token) oppure la sua rappresentazione: da lì escono tre famiglie, e la terza,
-quella che predice nello spazio delle rappresentazioni, qui non compare affatto
+Le famiglie si possono contare in più di un modo. Il criterio adottato qui è
+ciò che impedisce la risposta vuota, cioè la terza colonna della tabella, e con
+questo criterio le famiglie sono quattro. La colonna di destra, «dove sta la
+difficoltà», è invece l'asse usato in {doc}`Imparare a vedere senza etichette
+</VisioneArtificiale/senza-etichette>`. In {doc}`Tre famiglie per imparare
+senza etichette </WorldModels/jepa>` il criterio è un altro ancora, cioè dove
+avviene la previsione: il modello può ricostruire il dato (i pixel, i token),
+avvicinare le rappresentazioni delle coppie compatibili allontanando le altre,
+oppure prevedere la rappresentazione del pezzo coperto. Con questo criterio le
+famiglie sono tre (generativa, contrastiva e predittiva), e la terza, quella
+che predice nello spazio delle rappresentazioni, qui non compare affatto,
 perché non è un modo diverso di evitare il collasso.
 
-Le due tassonomie non si contraddicono: [i due assi sono indipendenti, e un
-metodo ha una posizione su ciascuno dei due]{.pt-matita}. Una JEPA, per
-esempio, sull'asse del *dove* predice nello spazio delle rappresentazioni, e
-sull'asse del *come non collassa* si affida a un'asimmetria, oppure a un
-vincolo sulle statistiche. Quando si leggono due elenchi con due numeri
-diversi, quasi sempre non significa che uno dei due sbagli a contare: stanno
-guardando la stessa cosa da due lati.
+La tassonomia in quattro famiglie e quella in tre non si contraddicono,
+perché [i due assi sono indipendenti, e ogni metodo occupa una posizione su
+ciascuno dei due]{.pt-matita}. Una JEPA, ad esempio, sull'asse del *dove*
+predice nello spazio delle rappresentazioni, e sull'asse del *come non
+collassa* si affida a un'asimmetria oppure a un vincolo sulle statistiche.
+Quando due elenchi contano un numero diverso di famiglie, quasi sempre nessuno
+dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Ogni esercizio inventato ha un modo di essere vinto senza aver capito niente:
-  descrivere tutto allo stesso modo. È il collasso, e le famiglie di
-  metodi si distinguono per come lo impediscono, non per come si chiamano.
-- Respingere: si mettono in campo dei rivali, e descrivere tutto uguale fa
-  perdere. Funziona, ma servono migliaia di rivali, da elaborare uno per uno.
-- Rendere le due reti diverse: niente rivali, ma le due reti non sono
-  intercambiabili. Una impara, l'altra fa da insegnante e in quel giro non si
-  corregge. Qui il punteggio non vieta la risposta vuota, anzi la premierebbe:
-  a tenerla lontana è il modo in cui i due si correggono, uno sì e l'altro no.
-  Funziona, e la spiegazione del perché è arrivata dopo il risultato.
+- Quasi ogni esercizio inventato si può vincere senza aver capito niente,
+  descrivendo tutto allo stesso modo. Questa risposta vuota è il collasso, e le
+  famiglie di metodi si distinguono per il modo in cui lo impediscono, non per
+  il nome che portano.
+- Respingere: accanto alla risposta giusta si mettono molte risposte sbagliate,
+  i negativi, e chi descrive tutto allo stesso modo perde, perché non sa più
+  distinguere la giusta dalle sbagliate. Il metodo funziona, ma servono migliaia
+  di negativi, da elaborare uno per uno.
+- Rendere le due reti diverse: non ci sono negativi, ma le due reti non sono
+  intercambiabili. Una impara, mentre l'altra fa da insegnante e in quel passo
+  non si corregge. Qui il punteggio non vieta la risposta vuota, anzi la
+  premierebbe: a tenerla lontana è il modo in cui le due reti si correggono, una
+  sì e l'altra no. Anche questo metodo funziona, ma la spiegazione è arrivata
+  dopo il risultato.
 - Vincolare le statistiche: si compila una scheda con otto caselle e si
   chiedono due cose insieme, la somiglianza e la varietà. La somiglianza vuole
   che due ritagli della stessa foto diano la stessa scheda; la varietà vuole che
-  le otto caselle dicano otto cose diverse. Le due richieste fermano due
-  guasti diversi: la risposta vuota, dove ogni casella scrive sempre lo stesso
-  numero, la ferma la somiglianza, perché caselle bloccate non si somigliano; la
-  scheda che dice otto volte la stessa cosa la ferma la varietà. Nessuna delle
-  due arriva per vie traverse: è scritto nel punteggio. L'idea viene dalla
-  neurofisiologia degli anni Sessanta.
-- Ricostruire: si copre un pezzo e si chiede di rifarlo. Qui la risposta vuota
-  non serve nemmeno a niente, perché per rifare *quella* foto bisogna averla
-  descritta in modo suo. Bisogna però coprire molto, perché un buco piccolo si
-  riempie guardando i vicini, senza capire niente. Si paga però altrove: si
-  spreca fatica su dettagli che nessuno può indovinare.
-- Cinquanta righe di codice fanno vedere il vincolo all'opera: le caselle
-  smettono di ripetersi (il numero della ridondanza crolla da $0{,}70$ a
-  $0{,}01$) mentre la somiglianza fra le due schede resta dov'era, perché era
-  già al massimo che il disturbo consentiva.
+  le otto caselle dicano otto cose diverse. Le due richieste fermano due errori
+  diversi. La somiglianza ferma la risposta vuota, in cui ogni casella scrive
+  sempre lo stesso numero, perché caselle bloccate non contano come somiglianti;
+  la varietà ferma la scheda che dice otto volte la stessa cosa. In tutti e due
+  i casi la penalità è scritta nel punteggio. L'idea viene dalla neurofisiologia
+  degli anni Sessanta.
+- Ricostruire: si copre un pezzo del dato e si chiede di ricostruirlo. Qui la
+  risposta vuota non aiuta, perché per ricostruire *quella* foto bisogna averla
+  descritta in modo specifico. Bisogna però coprire molto, perché un buco
+  piccolo si riempie guardando ciò che gli sta intorno, senza capire niente. Il
+  difetto di questa famiglia è un altro: il modello spreca fatica su dettagli
+  che nessuno può indovinare.
+- Un programma di una cinquantina di righe mostra il vincolo all'opera: le
+  caselle smettono di ripetersi (il numero che misura la ridondanza crolla da
+  $0{,}70$ a $0{,}01$), mentre la somiglianza fra le due schede resta dov'era,
+  perché era già al massimo che il disturbo consentiva.
 ```
 
 `````
@@ -500,16 +542,16 @@ guardando la stessa cosa da due lati.
 
 ```{admonition} Da ricordare
 :class: important
-- Le famiglie auto-supervisionate si classificano meglio per come evitano il
-  collasso che per il pretesto: repulsione (contrastivi), asimmetria
-  architetturale (distillazione), vincolo esplicito sulle statistiche
+- Le famiglie auto-supervisionate si classificano meglio secondo il modo in cui
+  evitano il collasso che secondo il pretesto: repulsione (contrastivi),
+  asimmetria architetturale (distillazione), vincolo esplicito sulle statistiche
   dell'embedding (regolarizzati), specificità del bersaglio (generativi
-  mascherati). Si leggono sul valore della perdita nella soluzione costante:
-  $\log K$ per l'InfoNCE con $K$ candidati, cioè il caso; $0$ per BYOL e
-  SimSiam, cioè un minimo globale che solo la dinamica evita; $D$ per Barlow
-  Twins, pagato dall'invarianza; e per la ricostruzione la varianza del dato
-  (sul testo, l'entropia dei token presi da soli), perché la previsione
-  migliore diventa la media.
+  mascherati). Si riconoscono dal valore che la perdita assume sulla soluzione
+  costante: $\log K$ per l'InfoNCE con $K$ candidati, cioè quello della scelta a
+  caso; $0$ per BYOL e SimSiam, cioè un minimo globale che solo la dinamica
+  evita; $D$ per Barlow Twins, dovuto interamente al termine di invarianza; per
+  la ricostruzione, infine, la varianza del dato (sul testo, l'entropia dei
+  token presi singolarmente), perché la previsione migliore diventa la media.
 - Distillazione: stop-gradient sul ramo insegnante, testa di predizione sul
   solo ramo studente (BYOL e SimSiam; DINO non ne ha), insegnante come media
   mobile dello studente (BYOL, DINO; in SimSiam pesi condivisi), e in DINO
@@ -519,23 +561,25 @@ guardando la stessa cosa da due lati.
 - Barlow Twins {cite}`zbontar2021barlow`: si standardizzano le rappresentazioni
   sul batch, si costruisce la cross-correlazione $\mathbf{C} =
   \frac{1}{N}(\mathbf{Z}^A)^\top \mathbf{Z}^B$ e la si porta verso l'identità.
-  Diagonale a uno: invarianza. Fuori diagonale a zero: riduzione di ridondanza.
-  I due termini fermano due collassi diversi: l'uscita costante la ferma
-  l'invarianza (la standardizzazione manda $\mathbf{C}$ a zero e quel termine
-  vale $D$), mentre le coordinate tutte uguali le ferma la ridondanza, perché
-  allora ogni cella di $\mathbf{C}$ vale lo stesso numero $\rho$ della
-  diagonale e il termine paga $\lambda D(D-1)\rho^2$, cioè $D(D-1)$ celle piene
-  quanto la diagonale, e coordinate scorrelate pagherebbero zero con $N > D$, e
-  con $N < D$ comunque migliaia di volte meno. Nel lavoro originale $\lambda =
+  La diagonale a uno esprime l'invarianza, la fuori diagonale a zero la
+  riduzione di ridondanza. I due termini escludono due collassi diversi.
+  L'invarianza esclude l'uscita costante: la standardizzazione manda
+  $\mathbf{C}$ a zero, e quel termine vale $D$. La ridondanza esclude le
+  coordinate tutte uguali: ogni elemento di $\mathbf{C}$ vale allora lo stesso
+  numero $\rho$ della diagonale, e il termine vale $\lambda D(D-1)\rho^2$, cioè
+  $D(D-1)$ elementi grandi quanto quelli della diagonale, mentre coordinate
+  scorrelate darebbero zero con $N > D$, e con $N < D$, alle dimensioni usate
+  dagli autori, un valore comunque migliaia di volte più piccolo. Nel lavoro
+  originale $\lambda =
   5 \cdot 10^{-3}$, $D = 8192$ e $N = 2048$: con $N < D$ la matrice
   $\mathbf{C}$ ha rango al più $N - 1$, l'identità non è raggiungibile e la
-  perdita fa da penalità.
+  perdita agisce da penalità.
 - VICReg {cite}`bardes2022vicreg`: varianza, invarianza, covarianza. Il
-  termine di varianza tiene la deviazione standard di ogni coordinata sopra
-  una soglia, con una hinge che paga solo sotto, quindi l'anti-collasso è
-  esplicito e non un bias implicito dell'architettura. I due rami non devono
-  condividere i pesi né essere l'uno la media mobile dell'altro, e possono avere
-  architetture o ingressi diversi.
+  termine di varianza mantiene la deviazione standard di ogni coordinata sopra
+  una soglia, con una *hinge* che penalizza solo i valori sotto la soglia;
+  il meccanismo anti-collasso è quindi esplicito, e non un bias implicito
+  dell'architettura. I due rami non devono condividere i pesi né essere l'uno
+  la media mobile dell'altro, e possono avere architetture o ingressi diversi.
 - SwAV {cite}`caron2020swav`: si predice l'assegnazione a prototipi di una
   vista dalla rappresentazione dell'altra, con equipartizione fra i prototipi
   come vincolo anti-collasso
@@ -543,19 +587,19 @@ guardando la stessa cosa da due lati.
   $\mathbf{Q}^\top\mathbf{1}_J = \tfrac{1}{N}\mathbf{1}_N$, risolto con
   Sinkhorn-Knopp). Sta a cavallo fra i contrastivi e i metodi che
   vincolano le statistiche.
-- Nell'esperimento con otto coordinate ridondanti la fuori diagonale scende da
-  $0{,}70$ a $0{,}01$ mentre la diagonale parte già al tetto imposto dal
-  rumore delle viste, $1/(1+\sigma^2) = 0{,}92$ con $\sigma = 0{,}3$, che non è
-  un limite dell'ottimizzazione. Il $0{,}93$ che si legge dopo seicento passi
-  sta un centesimo sopra quel tetto, perché la perdita si calcola sulla
-  correlazione empirica del batch: lo stesso proiettore su esempi nuovi torna a
-  $0{,}92$. La diagonale non deve tendere a uno in assoluto, ma al massimo che
-  le trasformazioni consentono.
-- I metodi regolarizzati sono la rinuncia ai contrastivi dell'elenco di
-  LeCun discusso in
-  {doc}`Le quattro rinunce </ModelliEnergia/paesaggi-di-oggi>`, e Barlow Twins
-  e VICReg hanno LeCun fra gli autori. La scommessa è che sul video nessuna
-  quantità di negativi basti; la questione è aperta.
+- Nell'esperimento con otto coordinate ridondanti la parte fuori diagonale
+  scende da $0{,}70$ a $0{,}01$, mentre la diagonale parte già dal tetto imposto
+  dal rumore delle viste, $1/(1+\sigma^2) = 0{,}92$ con $\sigma = 0{,}3$, che
+  non è un limite dell'ottimizzazione. Il valore $0{,}93$ raggiunto dopo
+  seicento passi supera quel tetto di un centesimo, perché la perdita si calcola
+  sulla correlazione empirica del batch: applicato a esempi nuovi, lo stesso
+  proiettore torna a $0{,}92$. La diagonale non deve tendere a uno in assoluto,
+  ma al massimo che le trasformazioni consentono.
+- I metodi regolarizzati attuano la rinuncia ai metodi contrastivi che compare
+  nell'elenco di LeCun discusso in
+  {doc}`Le quattro rinunce </ModelliEnergia/paesaggi-di-oggi>`, e LeCun è fra
+  gli autori di Barlow Twins e di VICReg. La scommessa è che sul video nessuna
+  quantità di negativi basti; la questione resta aperta.
 ```
 
 `````

@@ -5,27 +5,27 @@ descrizione: "Come caricare i propri dati in PyTorch: scrivere un Dataset a
 ---
 # Dati su misura: `Dataset`, `DataLoader` e trasformazioni
 
-Nei manuali il dataset arriva sempre pronto. Ad esempio MNIST, la raccolta di
-cifre scritte a mano su cui hai addestrato la tua prima rete, si scarica con
-una riga di codice, e le immagini sono già quadrate, già etichettate e già
-divise in addestramento e test.
+Negli esempi dei manuali il dataset arriva sempre pronto all'uso. MNIST, la
+raccolta di cifre scritte a mano su cui hai addestrato la tua prima rete, si
+scarica con una sola riga di codice, e le sue immagini sono già quadrate, già
+etichettate e già divise in una parte per l'addestramento e una per il test.
 
-Nella vita reale il primo giorno di un progetto assomiglia piuttosto a questo:
-una cartella con quattromila fotografie, i nomi dei file scritti da tre
-persone diverse, due immagini corrotte, una classe con dodici esempi e
-un'altra con duemila. Prima di poter scrivere un `nn.Module` bisogna quindi
-costruire il tubo che porta quei file dentro la rete, e in PyTorch quel tubo
-si costruisce con due pezzi soltanto, sempre gli stessi.
+Nei progetti reali il primo giorno somiglia piuttosto a questo: una cartella
+con quattromila fotografie, i nomi dei file scritti da tre persone diverse, due
+immagini corrotte, una classe con dodici esempi e un'altra con duemila. Prima di
+definire un `nn.Module` bisogna quindi scrivere la parte del programma che legge
+quei file e li consegna alla rete, e in PyTorch questa parte si costruisce con
+due soli componenti, sempre gli stessi.
 
-Li hai già visti di sfuggita nella sezione
-[sull'addestramento](addestramento.md): `Dataset` sa consegnare l'esempio
-numero $i$, mentre `DataLoader` li impila in mini-batch. Adesso li costruisci
-tu, sui tuoi dati.
+Li hai già incontrati brevemente nella sezione
+[sull'addestramento](addestramento.md): il `Dataset` sa consegnare l'esempio
+numero $i$, e il `DataLoader` raccoglie gli esempi e li impila in mini-batch.
+Adesso li costruisci tu, partendo dai tuoi dati.
 
 ## La convenzione delle cartelle
 
-Per le immagini esiste una convenzione che risparmia il lavoro: [una cartella
-per classe, e il nome della cartella è l'etichetta]{.pt-matita}.
+Per le immagini esiste una convenzione che semplifica il lavoro: [si crea una
+cartella per ogni classe, e il nome della cartella è l'etichetta]{.pt-matita}.
 
 ```text
 dati/
@@ -39,7 +39,7 @@ dati/
     └── sushi/      ...
 ```
 
-Con questa disposizione, `torchvision` fa il resto:
+Con i file disposti in questo modo, `torchvision` si occupa di tutto il resto:
 
 ```python
 from torchvision import datasets, transforms
@@ -62,47 +62,48 @@ immagine, etichetta = dati_train[0]
 print(immagine.shape, etichetta)  # torch.Size([3, 224, 224]) 0
 ```
 
-L'indice di ogni classe segue l'ordine delle cartelle per codice del carattere
-(il numero con cui il computer registra ogni lettera), e non l'ordine in cui le
-hai in testa. In particolare, le maiuscole vengono prima di tutte le minuscole,
-e le lettere accentate vanno in fondo, dopo la zeta. Per tradurre una
-predizione in una parola si usa quindi `dati_train.classes[indice]`, l'unico
-modo che non riscrive quell'ordine: una lista di nomi scritta a mano in un
-altro ordine produce un modello che sembra sbagliare tutto mentre funziona
-benissimo.
+Gli indici delle classi seguono l'ordine dei nomi delle cartelle, confrontati
+secondo il codice dei loro caratteri (il numero con cui il computer registra
+ogni lettera), e non l'ordine che hai in mente. Per questo le maiuscole vengono
+prima di tutte le minuscole, e le lettere accentate finiscono in fondo, dopo la
+zeta. Per tradurre una predizione nel nome della classe si usa quindi
+`dati_train.classes[indice]`, l'unico modo che rispetta quell'ordine senza
+riscriverlo. Se invece si scrive a mano una lista di nomi in un ordine diverso,
+il modello sembra sbagliare tutto anche quando funziona benissimo.
 
 ## Scrivere un `Dataset` a mano
 
-`ImageFolder` copre il caso fortunato. Appena i dati stanno in un CSV, in un
-database, in file audio con le etichette in un foglio a parte (o appena
-servono più informazioni della sola classe), bisogna scriversi la propria
-classe. È meno lavoro di quanto sembri, perché i metodi sono tre: il
-costruttore `__init__` e le due domande che PyTorch verrà a fare, `__len__` e
-`__getitem__`.
+`ImageFolder` risolve il caso più favorevole. Quando i dati stanno in un file
+CSV, in un database o in file audio con le etichette in un foglio a parte,
+oppure quando serve più informazione della sola classe, bisogna scrivere una
+classe propria. Il lavoro è minore di quanto sembri, perché i metodi da scrivere
+sono tre: il costruttore `__init__`, più `__len__` e `__getitem__`, che
+rispondono alle due domande che PyTorch rivolgerà alla classe.
 
 ```{figure} ../figures/ereditarieta-polimorfismo.svg
 :name: fig-ereditarieta-dataset
 :alt: "Gerarchia di classi: in cima Dataset, con i due metodi __len__ e __getitem__; sotto, tre sottoclassi che li scrivono ciascuna a modo proprio, una che apre file .jpg, una che legge una riga di CSV, una che apre file .wav. In basso il DataLoader, collegato a tutte e tre, che chiede sempre le stesse due cose senza sapere quale delle tre ha davanti."
 :width: 92%
 
-Uno stampo di partenza, tre versioni specializzate. Chi consuma i dati non sa
-da dove vengano: chiede sempre le stesse due cose, e ognuna delle tre versioni
+Una classe base e tre sottoclassi specializzate. Chi usa i dati non sa da dove
+vengano: chiede sempre le stesse due cose, e ognuna delle tre sottoclassi
 risponde a modo suo, leggendo immagini, un foglio di calcolo o dei file audio.
 ```
 
 La {numref}`fig-ereditarieta-dataset` mostra il meccanismo che permette al
-`DataLoader` di funzionare con qualunque `Dataset` senza saperne nulla, cioè
-l'ereditarietà incontrata nella sezione sui [moduli](moduli.md), usata qui per
-un altro scopo. In cima c'è la classe base `Dataset`, lo stampo di partenza,
-che non contiene quasi niente: fissa soltanto le due domande che si possono
-fare. Sotto ci sono le classi che scrivi tu, una per tipo di dato, e
-ciascuna risponde a quelle due domande a modo suo.
+`DataLoader` di funzionare con qualunque `Dataset`. È l'ereditarietà, già
+incontrata nella sezione sui [moduli](moduli.md), che qui serve a un altro
+scopo. In cima c'è la classe base `Dataset`, che non contiene quasi niente:
+stabilisce soltanto le due domande che le si possono rivolgere. Sotto ci sono
+le classi che scrivi tu, una per ogni tipo di dato, e ciascuna risponde a
+quelle domande a modo suo.
 
-[Il guadagno è che il `DataLoader` non deve conoscere queste classi: gli basta
-che l'oggetto risponda alle due domande]{.pt-matita} (funziona perfino con una
-lista Python, che ce l'ha già). Finché la tua classe le rispetta, per il resto
-di PyTorch è indistinguibile da `ImageFolder`, anche se legge un tipo di dato
-che chi ha scritto la libreria non aveva previsto.
+[Il vantaggio è che il `DataLoader` non deve conoscere queste classi: gli basta
+che l'oggetto risponda alle due domande]{.pt-matita}, e per questo funziona
+perfino con una lista Python, che sa già rispondere a entrambe. Finché la tua
+classe fa altrettanto, per il resto di PyTorch è indistinguibile da
+`ImageFolder`, anche se legge un tipo di dato che gli autori della libreria non
+avevano previsto.
 
 ```python
 import pathlib
@@ -138,68 +139,68 @@ class DatasetImmagini(Dataset):
 ```
 
 `````{tab} Elementare
-Sono tre metodi, ma le domande sono due, come disegna la
-{numref}`fig-ereditarieta-dataset`. Le due domande che il `DataLoader` farà per
-tutto l'addestramento sono *quanti esempi hai?* (`__len__`) e *dammi il numero
-137* (`__getitem__`). Per rispondere alla seconda si fa il lavoro di un esempio
-solo (si apre il suo file e lo si prepara), e questo codice verrà eseguito
-milioni di volte. Il terzo metodo, `__init__`, nessuno te lo chiede: è la tua
-preparazione, quella che avviene una volta sola prima di cominciare, dove si
-elencano i file o si legge il foglio con le etichette.
+I metodi sono tre, ma le domande sono due, come mostra la
+{numref}`fig-ereditarieta-dataset`, e il `DataLoader` le farà per tutto
+l'addestramento: *quanti esempi hai?* (`__len__`) e *dammi il numero 137*
+(`__getitem__`). Per rispondere alla seconda basta il lavoro di un esempio
+solo, cioè aprire il suo file e prepararlo, ma questo codice verrà eseguito
+milioni di volte. Il terzo metodo, `__init__`, non risponde a nessuna domanda:
+è la tua preparazione, che avviene una volta sola prima di cominciare.
 
-La seconda domanda chiede un numero preciso, e questo apre una possibilità. Un
-magazzino con gli scaffali numerati consegna il 137 senza toccare i
-centotrentasei che vengono prima, così i pezzi si possono chiedere nell'ordine
-che si vuole, per esempio in un ordine casuale rifatto daccapo a ogni epoca:
-in questo modo i dati vengono mescolati.
+La seconda domanda indica un esempio preciso, e questo permette di chiedere gli
+esempi in qualunque ordine. Un magazzino con gli scaffali numerati consegna il
+pezzo 137 senza toccare i centotrentasei che vengono prima; allo stesso modo il
+`DataLoader` può chiedere gli esempi in un ordine casuale, estratto di nuovo a
+ogni epoca, ed è così che i dati vengono mescolati.
 
-Certi dati però non stanno su uno scaffale: arrivano come un nastro che
-scorre, e da un nastro si prende il pezzo che passa. Chiedere il 137, in
-questo caso, non significa niente, perché per arrivarci bisogna aver lasciato
-passare tutti quelli davanti. Chi lavora così mescola come può, tenendo da
-parte un cesto di qualche centinaio di pezzi e pescando lì dentro, e almeno
-dentro il cesto l'ordine si mescola. Se poi a prendere dal nastro sono due
-aiutanti, il nastro va diviso fra loro: altrimenti ciascuno porta tutto, e
-ogni pezzo arriva due volte.
+Certi dati, però, non stanno su uno scaffale: arrivano su un nastro che scorre,
+e dal nastro si può prendere soltanto il pezzo che sta passando. In questo caso
+chiedere il 137 non ha senso, perché per arrivarci bisogna lasciar passare
+tutti i pezzi che lo precedono. Chi lavora così mescola come può: mette da parte
+in un cesto qualche centinaio di pezzi e pesca a caso lì dentro, così almeno
+all'interno del cesto l'ordine si mescola. Se poi a prendere dal nastro sono due
+aiutanti, il nastro va diviso fra loro, perché altrimenti ciascuno consegna
+tutti i pezzi, e ogni pezzo arriva due volte.
 
-La regola pratica sta tutta in questa divisione del lavoro: in `__init__` ciò
-che vale per tutto l'insieme e si fa una volta sola (elencare i file, leggere
-il foglio delle etichette), in `__getitem__` ciò che riguarda un esempio solo
-(aprire quel file, applicare le trasformazioni), senza rifare niente che sia
-uguale per tutti.
+Per dividere il lavoro fra i tre metodi c'è una regola pratica. In `__init__`
+va ciò che vale per tutto l'insieme e si fa una volta sola, come elencare i file
+o leggere il foglio delle etichette. In `__getitem__` va ciò che riguarda un
+esempio solo, come aprire il suo file e applicare le trasformazioni, e niente
+che sia uguale per tutti gli esempi.
 
-Ad esempio, se in `__init__` carichi in memoria tutte le immagini, un dataset
-da 200 GB non parte nemmeno; se in `__getitem__` riapri un file CSV di 300 MB
-per leggere una riga, l'addestramento diventa lentissimo, e la GPU, che
-aspetta i dati, resta ferma a girarsi i pollici.
+Ad esempio, se in `__init__` carichi in memoria tutte le immagini, con un
+dataset da 200 GB il programma non riesce nemmeno a partire; se invece in
+`__getitem__` riapri un file CSV di 300 MB per leggerne una sola riga,
+l'addestramento diventa lentissimo, e la GPU resta ferma ad aspettare i dati.
 
-Una cosa in `__init__` non ci va comunque: un file già aperto, o un
-collegamento già avviato con un archivio di dati che sta su un altro computer.
-Il motivo è che la preparazione la fa una persona sola, e le richieste vengono
-poi smistate a degli aiutanti, cioè a più processi che leggono i dati in
-parallelo (li accende il `DataLoader`, e quanti lo decide un suo argomento,
-`num_workers`).
+C'è però una cosa che in `__init__` non va messa in nessun caso: un file già
+aperto, o un collegamento già avviato con un archivio di dati che sta su un
+altro computer. Il motivo è che della preparazione si occupa una persona sola,
+mentre le richieste vengono poi distribuite fra più aiutanti, cioè fra più
+processi che leggono i dati in parallelo. È il `DataLoader` ad avviarli, e un
+suo argomento, `num_workers`, ne stabilisce il numero.
 
-Ogni aiutante riceve una copia di tutti gli oggetti messi da parte dalla
-preparazione, e copiare un collegamento già avviato è come passare una
-telefonata in corso a quattro persone insieme: parlano tutte sulla stessa
-linea, e nessuno capisce più niente. Il lavoro muore con un errore che sembra
-venire da tutt'altra parte. Per questo il collegamento si apre alla prima
-richiesta, e lo apre l'aiutante che sta servendo quella richiesta.
+Ogni aiutante riceve una copia di tutti gli oggetti messi da parte durante la
+preparazione. Copiare un collegamento già avviato, però, è come passare una
+telefonata in corso a quattro persone insieme: parlano tutte sulla stessa linea,
+e nessuno capisce più niente. Il programma si interrompe allora con un errore
+che sembra venire da tutt'altra parte. Per questo il collegamento si apre alla
+prima richiesta, e lo apre l'aiutante che sta rispondendo a quella richiesta.
 `````
 
 `````{tab} Superiore
-Un `Dataset` con `__getitem__` segue il protocollo **map-style**: una mappa da
-indice a esempio, che consente campionamento casuale e quindi `shuffle`. Nella
-classe base è obbligatorio il solo `__getitem__`; `__len__` è facoltativo, ma
-lo pretendono il `DataLoader` con il campionamento di default e quasi tutti i
-*sampler*, per cui in pratica il contratto è a due.
+Un `Dataset` che definisce `__getitem__` segue il protocollo **map-style**: è
+una mappa da indice a esempio, e per questo consente il campionamento casuale e
+quindi `shuffle`. Nella classe base è obbligatorio soltanto `__getitem__`;
+`__len__` è facoltativo, ma lo richiedono il `DataLoader` con il campionamento
+predefinito e quasi tutti i *sampler*, per cui in pratica i metodi da definire
+sono due.
 
-L'alternativa è `IterableDataset` (`__iter__`), pensata per gli stream (file
-compressi letti in sequenza, code di messaggi, dataset che non stanno su
-disco), dove il campionamento casuale non è possibile e lo shuffling si
-approssima con un buffer. Con `num_workers > 0` ogni worker riceve una copia
-dello stream, e se `__iter__` non divide il lavoro in base a
+L'alternativa è `IterableDataset`, che definisce `__iter__` ed è pensato per
+gli stream: file compressi letti in sequenza, code di messaggi, dataset che non
+stanno su disco. Su uno stream il campionamento casuale non è possibile, e lo
+shuffling si approssima con un buffer. Con `num_workers > 0` ogni worker riceve
+una copia dello stream, e se `__iter__` non divide il lavoro in base a
 `torch.utils.data.get_worker_info()`, ogni esempio compare tante volte quanti
 sono i worker. Con due worker, ad esempio, uno stream di otto esempi ne
 consegna sedici.
@@ -218,29 +219,31 @@ class Flusso(IterableDataset):
 ```
 
 Con `num_workers > 0` il metodo `__getitem__` viene eseguito nei **processi
-worker**, non in quello principale (col default, `num_workers=0`, tutto resta
-nel processo principale). Ai worker viene passato l'oggetto `Dataset` stesso,
-che dove i worker nascono per *spawn* o *forkserver* (Windows e macOS, e da
-Python 3.14 anche Linux) deve quindi essere serializzabile (`pickle`). Un
-handle già aperto in `__init__` e usato nel `__getitem__` (un connettore a
-database, un file HDF5) è la causa classica dei crash con `num_workers > 0`,
-qualunque sia il modo di avvio. Per questo lo si apre *pigramente*, al primo
-accesso, dentro il worker.
+worker** e non nel processo principale; con il valore predefinito,
+`num_workers=0`, tutto resta nel processo principale. Ai worker viene passato
+l'oggetto `Dataset` stesso. Dove i worker nascono per *spawn* o *forkserver*
+(Windows e macOS, e da Python 3.14 anche Linux), l'oggetto deve quindi essere
+serializzabile con `pickle`. Un handle già aperto in `__init__` e usato in
+`__getitem__`, come un connettore a un database o un file HDF5, è la causa
+tipica dei crash con `num_workers > 0`, qualunque sia il metodo di avvio.
+Per questo lo si apre in modo *pigro* (*lazy*), al primo accesso, all'interno
+del worker.
 
-Inoltre `__getitem__` deve restituire tensori (o tipi che il *collate* di
-default sa impilare). Il default gestisce tensori, numeri, stringhe, dizionari
-e tuple annidate, ma pretende che tutti gli elementi del batch abbiano la
-stessa forma.
+Infine `__getitem__` deve restituire tensori, o tipi che la funzione di
+*collate* predefinita sa impilare. La funzione predefinita gestisce tensori,
+numeri, stringhe, dizionari e tuple annidate, ma richiede che tutti gli
+elementi del batch abbiano la stessa forma.
 `````
 
 ## Le trasformazioni: preparare, e moltiplicare
 
 Una `transform` è una funzione che riceve un esempio e ne restituisce una
-versione modificata. Serve a due scopi diversi, che è bene non confondere:
-**preparare** (portare tutto alla stessa misura, allo stesso intervallo di
-valori) e **moltiplicare** (generare varianti plausibili per rendere il
-modello più robusto; la *data augmentation*, trattata in profondità nella
-[sezione sulla data augmentation](../VisioneArtificiale/data-augmentation.md)).
+versione modificata. Le trasformazioni servono a due scopi diversi, che non
+vanno confusi. Il primo è **preparare** i dati, cioè portarli tutti alla stessa
+misura e allo stesso intervallo di valori. Il secondo è **moltiplicare** gli
+esempi, cioè generarne varianti plausibili per rendere il modello più robusto:
+è la *data augmentation*, trattata per esteso nella
+[sezione sulla data augmentation](../VisioneArtificiale/data-augmentation.md).
 
 ```python
 from torchvision import transforms
@@ -268,134 +271,146 @@ test_tf = transforms.Compose([
 ```
 
 `````{tab} Elementare
-All'esame le domande sono uguali per tutti. Specchiare le fotografie,
-schiarirle, ritagliarle ogni volta in un punto diverso serve mentre si studia,
-e insegna al modello che un gatto rivolto a sinistra è lo stesso gatto rivolto
-a destra. Farlo durante la prova vorrebbe dire sorteggiare
-domande diverse per ogni studente, e un voto così non si confronta con niente,
-né con quello di ieri né con quello di un altro.
+Il modello studia durante l'addestramento e sostiene l'esame nella valutazione.
+Specchiare le fotografie, schiarirle e ritagliarle ogni volta in un punto
+diverso serve mentre si studia, e insegna al modello che un gatto rivolto a
+sinistra è lo stesso gatto rivolto a destra. All'esame, invece, le domande sono
+uguali per tutti: deformare le foto anche lì vorrebbe dire estrarre a sorte
+domande diverse per ogni studente, e un voto ottenuto così non si può
+confrontare con niente, né con quello di ieri né con quello di un compagno.
 
 Prima di tutto, però, le foto vanno portate alla stessa misura, perché la rete
-le riceve a mazzetti, e un mazzetto si impila bene solo con fogli della stessa
-misura. C'è un modo sbrigativo di farlo: schiacciarle a forza dentro un
-quadrato, che in una foto larga fa di una pizza tonda un ovale.
+le riceve a mazzetti, e i fogli di un mazzetto si impilano bene solo se hanno
+tutti le stesse dimensioni. Il modo più sbrigativo è schiacciare ogni foto
+dentro un quadrato, ma in una foto più larga che alta questo trasforma una
+pizza tonda in un ovale.
 
-Il modo giusto porta il lato più corto a 256 pixel (i puntini di cui è fatta
-un'immagine) e cambia l'altro nella stessa proporzione: una foto di 400 per
-300, ad esempio, diventa di circa 341 per 256. Poi ritaglia il quadrato di 224
-che la rete si aspetta. Si perde un po’ di bordo, ma le proporzioni restano
-quelle vere. Il primo passo è identico mentre si studia e all'esame. Il
-quadrato invece si ritaglia ogni volta in un punto diverso mentre si studia, e
-il margine fra 256 e 224 serve a lasciargli spazio per spostarsi, mentre
-all'esame si ritaglia sempre al centro.
+Il modo giusto procede in due passi. Il primo porta il lato più corto a 256
+pixel (i puntini di cui è fatta un'immagine) e adatta l'altro nella stessa
+proporzione: una foto di 400 per 300, ad esempio, diventa di circa 341 per 256.
+Il secondo ritaglia il quadrato di 224 pixel che la rete si aspetta. Si perde
+un po’ di bordo, ma le proporzioni restano quelle vere. Il primo passo è
+identico durante lo studio e all'esame. Il secondo no: mentre si studia il
+quadrato si ritaglia ogni volta in un punto diverso, e il margine fra 256 e 224
+gli lascia lo spazio per spostarsi; all'esame si ritaglia sempre al centro.
 
-[Chi studia su pizze ovali e poi le trova tonde alla prova ha imparato a
-riconoscere una forma che all'esame non c'è]{.pt-matita}. Schiacciare in tutte
-e due le occasioni, d'altra parte, non basta a rimediare quando si parte da un
-modello che ha già studiato altrove, come si fa quasi sempre: quello le pizze
-le ha viste tonde.
+[Chi studia su pizze ovali e poi alla prova le trova tonde ha imparato a
+riconoscere una forma che all'esame non c'è]{.pt-matita}. Né basta schiacciare
+le foto in tutte e due le occasioni, quando si parte da un modello che ha già
+studiato altrove, come succede quasi sempre: quel modello ha visto pizze tonde.
 
-Un professore che racconta com'è andata la verifica non elenca ventidue voti,
-dice «due sopra la media» e «uno sotto». In questo modo i numeri diventano
-piccoli, e la differenza fra un compagno e l'altro si vede a colpo d'occhio
-invece di restare nascosta dentro cifre che si somigliano tutte. `Normalize`
-fa lo stesso ai colori.
+Data a tutte le foto la stessa misura, restano da portare su una scala comune i
+numeri dei colori. Un professore che racconta com'è andata una verifica non
+elenca ventidue voti, ma dice di ciascuno studente «due sopra la media» o «uno
+sotto». Così i numeri diventano piccoli, e
+la differenza fra uno studente e l'altro si vede subito, invece di restare
+nascosta in cifre che si somigliano tutte. `Normalize` fa la stessa cosa con i
+colori.
 
-La media da sola non basta, e lo si vede con due materie. In italiano i voti
-stanno quasi tutti fra 5 e 7, in matematica vanno dal 2 al 10, e un 8 nella
-prima non è la stessa impresa di un 8 nella seconda. Allora lo scarto dalla
-media si divide per quanto quei voti si sparpagliano di solito, e lo
-sparpagliamento si chiama deviazione standard. Con media 6 e sparpagliamento 1
-quell'8, che sta due punti sopra la media, diventa 2; con media 6 e
-sparpagliamento 4 diventa 0,5, cioè quei due punti divisi per quattro.
+Togliere la media, però, non basta, e lo mostrano due materie. In italiano i
+voti stanno quasi tutti fra 5 e 7, in matematica vanno dal 2 al 10, e un 8 in
+italiano non ha lo stesso valore di un 8 in matematica. Per questo la distanza
+dalla media si divide per quanto quei voti sono sparpagliati di solito, e questa
+misura dello sparpagliamento si chiama deviazione standard. Con media 6 e
+deviazione standard 1, l’8, che sta due punti sopra la media, diventa 2; con
+media 6 e deviazione standard 4 diventa 0,5, cioè quei due punti divisi per
+quattro.
 
-Le materie di `Normalize` sono i colori. Per il rosso, il verde e il blu tiene
-una media e uno sparpagliamento a testa, ed ecco perché i numeri della riga
-sono sei, due per colore. Al rosso più acceso, che dopo la conversione vale 1,
-toglie la media, 0,485, e divide il resto per lo sparpagliamento, 0,229: viene
-circa 2,2. Al nero, che vale 0, toglie la stessa media e divide per lo stesso
-numero, e viene circa 2,1 sotto zero. Il rosso prima andava da 0 a 1, e adesso
-si distende da 2,1 sotto zero a 2,2 sopra.
+Le materie di `Normalize` sono i colori: il rosso, il verde e il blu. Per
+ciascun colore questa trasformazione tiene una media e una deviazione standard,
+ed è per questo che nella riga di codice i numeri sono sei, due per colore. Il
+rosso più acceso, che dopo la conversione in numeri vale 1, diventa circa 2,2:
+gli si toglie la media, 0,485, e si divide il risultato per la deviazione
+standard, 0,229. Il nero, che vale 0, con la stessa media e la stessa
+deviazione standard diventa circa 2,1 sotto zero. Prima il rosso andava da 0 a
+1, e adesso va da 2,1 sotto zero a 2,2 sopra.
 
-La media di classe si fa sui voti, non sui compiti. Finché sono fogli si
-possono ricopiare, accorciare, riscrivere, ma nessuno ne fa la media. Allo
-stesso modo, ruotare, ritagliare e schiarire si possono fare tanto alla
-fotografia quanto ai numeri che ne escono, mentre togliere una media e
-dividere per un numero si fanno soltanto ai numeri. Ecco perché l'ordine è
-quello: prima la foto, poi la conversione in numeri, e solo dopo la
-sottrazione. Scambiando le ultime due il programma si ferma.
+Un professore fa la media dei voti, non dei compiti: un compito, finché
+è un foglio, si può ricopiare, accorciare o riscrivere, ma non se ne può fare la
+media. Allo stesso modo, ruotare, ritagliare e schiarire si possono fare sia
+sulla fotografia sia sui numeri che se ne ricavano, mentre togliere una media e
+dividere per un numero si possono fare soltanto sui numeri. Per questo l'ordine
+è quello del codice: prima le operazioni sulla foto, poi la conversione in
+numeri, e solo alla fine la sottrazione della media. Scambiando le ultime due,
+il programma si ferma.
 
 I sei numeri vengono da **ImageNet**, la grande raccolta pubblica di fotografie
-etichettate su cui, dal 2012 in poi, si è misurata la visione artificiale.
-La scala di ImageNet si usa anche su foto di pizza perché quasi nessuno parte
-da zero: si prende un modello che ha già studiato là, e lui quella scala se
-l'aspetta. È come uno studente abituato ai voti in decimi, che davanti a un
-giudizio a lettere non saprebbe più dire quanto è andato bene. Chi parte
-davvero da zero i sei numeri se li calcola sulle proprie foto, la prima volta
-che le scorre tutte.
+etichettate su cui, dal 2012 in poi, si sono misurati i metodi di visione
+artificiale. La scala di ImageNet si usa anche su foto di pizze perché quasi
+nessuno parte da zero: di solito si prende un modello che ha già studiato su
+ImageNet, e quel modello si aspetta i numeri su quella scala. È come uno
+studente abituato ai voti in decimi, che davanti a un giudizio espresso in
+lettere non saprebbe più dire quanto è andato bene. Chi invece parte davvero da
+zero calcola i sei numeri sulle proprie foto, la prima volta che le scorre
+tutte.
 `````
 
 `````{tab} Superiore
-`ToTensor()` converte una `PIL.Image` in un tensore `float32` con layout $(C,
-H, W)$ e valori riscalati in $[0,1]$; `Normalize`, date media $\mu$ e
-deviazione standard $\sigma$, applica $x' = (x - \mu)/\sigma$ canale per
-canale. La normalizzazione serve all'ottimizzazione: con ingressi centrati e
-della stessa scala, un passo di gradiente della stessa misura sposta allo
-stesso modo i pesi collegati a ogni canale. Con scale diverse, invece, lo
-stesso passo è enorme per uno e trascurabile per un altro, e la discesa procede
-a zig-zag in una valle mal condizionata {cite}`lecun1998efficient`.
+`ToTensor()` converte una `PIL.Image` in un tensore `float32` con layout
+$(C, H, W)$ e valori riscalati in $[0,1]$. `Normalize`, date la media $\mu$ e
+la deviazione standard $\sigma$, applica canale per canale la trasformazione
+$x' = (x - \mu)/\sigma$. La normalizzazione serve all'ottimizzazione: se gli
+ingressi sono centrati e hanno la stessa scala, un passo di gradiente di una
+data ampiezza sposta allo stesso modo i pesi collegati a ciascun canale. Se le
+scale sono diverse, invece, lo stesso passo è enorme per un canale e
+trascurabile per un altro, e la discesa procede a zig-zag in una valle mal
+condizionata {cite}`lecun1998efficient`.
 
-Anche l'ordine delle trasformazioni conta. La normalizzazione lavora su
-tensori, quindi va dopo `ToTensor()`, mentre le trasformazioni geometriche e
-fotometriche lavorano tradizionalmente su PIL e vanno prima.
+Conta anche l'ordine delle trasformazioni. La normalizzazione opera su tensori
+e va quindi applicata dopo `ToTensor()`, mentre le trasformazioni geometriche e
+fotometriche operano tradizionalmente su immagini PIL e vanno applicate prima.
 
-`Resize(256)`, con un intero, scala l'immagine in modo che il lato corto misuri
-256 pixel e conserva il rapporto d'aspetto; `Resize((256, 256))`, con una
-coppia, impone la risoluzione e deforma ogni immagine non quadrata. Il ritaglio
-successivo (`CenterCrop` in valutazione, `RandomCrop` in addestramento) porta
-al quadrato che la rete si aspetta sacrificando una fascia di bordo su ogni
-lato, più larga lungo il lato lungo.
+Con un intero come argomento, `Resize(256)` scala l'immagine in modo che il lato
+corto misuri 256 pixel, e ne conserva il rapporto d'aspetto; con una coppia,
+`Resize((256, 256))` impone la risoluzione e deforma ogni immagine non quadrata.
+Il ritaglio successivo, `CenterCrop` in valutazione e `RandomCrop` in
+addestramento, porta l'immagine al quadrato che la rete si aspetta e ne scarta
+una fascia di bordo, più larga nella direzione del lato lungo.
 
-`RandomResizedCrop` è un'altra cosa. Sceglie a caso, sull'immagine originale,
-un ritaglio di area (dall’8% al 100%) e di rapporto d'aspetto (da 3/4 a 4/3),
-e lo riporta alla misura richiesta. In altri termini, esegue ridimensionamento
-e ritaglio in un solo passo, e si usa al posto di tutti e due, non dopo un
-`Resize`. La deformazione delle proporzioni che introduce è casuale e cambia
-verso da un ritaglio all'altro. L'ingrandimento invece ha un verso solo,
-perché un ritaglio più piccolo dell'immagine, riportato a 224, mostra gli
-oggetti più grandi di quanto faccia la pipeline di valutazione. Con i valori
-di default, secondo il calcolo di Touvron e colleghi, un oggetto visto in
-valutazione è in media l’80% di come lo si vede in addestramento, e quindi
-valutare a una risoluzione più alta recupera accuratezza
+`RandomResizedCrop` funziona in modo diverso. Sceglie a caso, sull'immagine
+originale, un ritaglio con area compresa fra l’8% e il 100% di quella
+dell'immagine e rapporto d'aspetto compreso fra 3/4 e 4/3, e lo riporta alla
+misura richiesta. Esegue cioè ridimensionamento e ritaglio in un solo passo, e
+si usa al posto di entrambi, non dopo un `Resize`. La deformazione delle
+proporzioni che introduce è casuale e cambia verso da un ritaglio all'altro.
+L'ingrandimento, invece, in media non si compensa: un ritaglio piccolo,
+riportato a 224, mostra gli oggetti più grandi di quanto li mostri la pipeline
+di valutazione, e solo i ritagli che coprono quasi tutta l'immagine li
+mostrano più piccoli. Secondo il calcolo di Touvron e colleghi,
+con i valori predefiniti un oggetto visto in valutazione ha in media una
+dimensione apparente pari all’80% di quella che ha in addestramento, e per
+questo valutare a una risoluzione più alta recupera accuratezza
 {cite}`touvron2019fixing`.
 
-[Le due pipeline devono quindi condividere la geometria, o sapere dove non la
-condividono]{.pt-matita}. Una deformazione presente solo in addestramento,
-infatti, è uno spostamento sistematico fra la distribuzione su cui si addestra
-e quella su cui si valuta, introdotto da chi prepara i dati. Anche una
-deformazione simmetrica ha un costo quando si parte da pesi pre-addestrati, che
-hanno visto le proporzioni vere, perché lo stesso spostamento cade allora fra i
-dati del pre-addestramento e i propri.
+[Le due pipeline devono quindi condividere la geometria, oppure si deve sapere
+in quali punti non la condividono]{.pt-matita}. Una deformazione presente
+soltanto in addestramento introduce infatti uno spostamento sistematico fra la
+distribuzione su cui si addestra e quella su cui si valuta, e a introdurlo è
+chi prepara i dati. Anche una deformazione simmetrica, presente in entrambe le
+pipeline, non è innocua quando si parte da pesi pre-addestrati, che hanno visto
+le proporzioni vere: in quel caso lo stesso spostamento si colloca fra i dati
+del pre-addestramento e i propri.
 
-Le statistiche giuste sono quelle del dataset su cui il modello è stato
-addestrato. In particolare, se si fa transfer learning da pesi ImageNet si
-usano quelle di ImageNet, e la scorciatoia più sicura è chiederle direttamente
-ai pesi. `torchvision.models.EfficientNet_B0_Weights.DEFAULT.transforms()`,
-ad esempio, restituisce la pipeline di valutazione con cui quei pesi sono
-stati misurati (lato corto a 256 con interpolazione bicubica, ritaglio
-centrale a 224, le statistiche di ImageNet), che è quella da replicare quando
-li si usa.
+Le statistiche da usare sono quelle del dataset su cui il modello è stato
+addestrato. In particolare, nel transfer learning da pesi ImageNet si usano le
+statistiche di ImageNet, e il modo più sicuro di ottenerle è ricavarle
+direttamente dai pesi. Ad esempio,
+`torchvision.models.EfficientNet_B0_Weights.DEFAULT.transforms()` restituisce
+la pipeline di valutazione con cui quei pesi sono stati misurati (lato corto a
+256 con interpolazione bicubica, ritaglio centrale a 224, statistiche di
+ImageNet), ed è questa la pipeline da replicare quando li si usa.
 
-Da `torchvision` 0.15 esiste `torchvision.transforms.v2`, che accetta anche
-box, maschere e video insieme all'immagine (necessario per detection e
-segmentazione, dove la trasformazione geometrica va applicata *coerentemente*
-a immagine ed etichetta) ed è più veloce sui batch. L'API è retrocompatibile.
+Dalla versione 0.15 di `torchvision` esiste `torchvision.transforms.v2`, che
+accetta insieme all'immagine anche box, maschere e video, ed è più veloce sui
+batch. La prima proprietà è necessaria per la detection e la segmentazione,
+dove la trasformazione geometrica va applicata *coerentemente* all'immagine e
+all'etichetta. L'API è retrocompatibile.
 `````
 
 ## Il `DataLoader` sul serio
 
-Con un `Dataset` in mano, il `DataLoader` aggiunge il resto: batch,
-mescolamento, parallelismo.
+Una volta scritto il `Dataset`, il `DataLoader` aggiunge tutto il resto: la
+formazione dei batch, il mescolamento e il caricamento in parallelo.
 
 ```python
 import os
@@ -416,135 +431,145 @@ test_loader = DataLoader(dati_test, batch_size=64, shuffle=False,
                          num_workers=os.cpu_count(), pin_memory=True)
 ```
 
-Ognuno di questi argomenti incide sul tempo che porta via il caricamento dei
-dati, e con modelli piccoli o medi quel tempo occupa spesso la maggior parte
+Ognuno di questi argomenti incide sul tempo richiesto dal caricamento dei dati,
+e con modelli piccoli o medi questo tempo occupa spesso la parte maggiore
 dell'addestramento.
 
 `````{tab} Elementare
-Durante l'addestramento la scheda grafica cucina un vassoio mentre qualcuno
-prepara il successivo. Se a prepararli è il solo processo principale, la
-scheda finisce, aspetta, riceve il vassoio nuovo e finisce di nuovo. Così
-la parte più cara della macchina resta ferma metà del tempo.
+Durante l'addestramento la scheda grafica cucina il contenuto di un vassoio
+(un batch di esempi), e intanto qualcuno dovrebbe preparare il vassoio
+successivo. Se a preparare i
+vassoi è soltanto il processo principale, la scheda finisce, aspetta, riceve il
+vassoio nuovo, lo finisce e aspetta di nuovo. In questo modo la parte più
+costosa del computer resta ferma per metà del tempo.
 
 Il rimedio è assumere degli aiutanti che preparino i vassoi in anticipo, e
-quanti se ne assumono lo dice `num_workers`: con quattro o otto aiutanti i
-vassoi successivi sono già pronti quando servono. Oltre un certo numero, però,
-non conviene più, perché ogni aiutante è un processo vero, con la sua memoria,
-e oltre il numero di core della macchina si litiga soltanto. Il modo di
-scegliere è misurare, non indovinare.
+`num_workers` stabilisce quanti assumerne: con quattro o otto aiutanti
+i vassoi successivi sono già pronti quando servono. Oltre un certo numero,
+però, aggiungere aiutanti non serve più, perché ogni aiutante è un processo
+vero, con la sua memoria, e quando gli aiutanti sono più dei core del computer
+si contendono i core invece di lavorare. Il numero giusto si trova misurando.
 
-Ogni aiutante tiene pronti due vassoi, se non si dice altro (lo regola
-`prefetch_factor`). Con otto aiutanti sono sedici vassoi apparecchiati in giro
-per la cucina, più quello in uso, e se i vassoi sono grandi il piano di lavoro
-si riempie prima che la scheda li chieda: la macchina resta senza memoria per
-una ragione che con la scheda grafica non c'entra niente.
+Se non si indica altro, ogni aiutante tiene pronti due vassoi, e il numero si
+regola con `prefetch_factor`. Con otto aiutanti ci sono sedici vassoi pronti
+sparsi per la cucina, più quello in uso, e se i vassoi sono grandi il piano di
+lavoro si riempie prima che la scheda li chieda. Il computer resta allora senza
+memoria per una ragione che non ha niente a che fare con la scheda grafica.
 
-Il passaggio dei vassoi alla scheda ha il suo punto stretto, il passavivande.
-Mettere i dati su un piano d'appoggio accanto al passavivande (è `pin_memory`)
-li rende prelevabili dalla scheda senza passaggi intermedi, premessa perché la
-copia avvenga mentre il resto del lavoro va avanti. Non basta, però, perché la
-sovrapposizione va chiesta con un secondo argomento, quando i dati si passano
-alla scheda grafica.
+Anche il passaggio dei vassoi alla scheda ha il suo collo di bottiglia, il
+passavivande. Mettere i dati su un piano d'appoggio accanto al passavivande,
+che è ciò che fa `pin_memory`, permette alla scheda di prenderli senza passaggi
+intermedi. È la condizione perché il passaggio avvenga mentre il resto del
+lavoro va avanti, ma da sola non basta: questa sovrapposizione va chiesta con
+un secondo argomento, nel momento in cui i dati si passano alla scheda
+grafica.
 
 Alla fine di ogni epoca l'ultimo vassoio può restare mezzo vuoto: con duemila
-esempi e vassoi da 32, l'ultimo ne ha 16. Di solito non crea problemi. Ci sono
-però pezzi della rete che rimettono in scala i numeri usando le medie del
-vassoio (la batch norm della sezione sul
-[training loop](addestramento.md)), e su metà vassoio quelle medie restano
-giuste e diventano soltanto più ballerine.
+esempi e vassoi da 32, l'ultimo ne contiene 16. Di solito questo non crea
+problemi. Alcuni strati della rete, però, riportano i numeri su una scala
+comune usando le medie calcolate sul vassoio: è la batch norm della sezione sul
+[training loop](addestramento.md). Su mezzo vassoio quelle medie restano giuste,
+e diventano soltanto più variabili da un vassoio all'altro.
 
-Con 2049 esempi, però, dopo sessantaquattro vassoi pieni l'ultimo ne avrebbe
-uno solo, e da un numero solo la media si fa ma la misura di quanto i numeri si
-sparpagliano no. Quando quei pezzi ricevono dal vassoio un solo numero per ogni
-esempio, un vassoio da uno li ferma con un errore. Su una fotografia questo non
-succede, perché lì i numeri su cui calcolano sono i pixel, e restano tanti
-anche con una foto sola. Per non pensarci si butta via l'ultimo vassoio quando
-è incompleto: è `drop_last`.
+Con 2049 esempi, invece, dopo sessantaquattro vassoi pieni l'ultimo ne
+conterrebbe uno solo. Su un numero solo si può calcolare la media, ma non
+quanto i numeri sono sparpagliati. Se quegli strati ricevono dal vassoio un
+solo numero per ogni esempio, un vassoio con un esempio solo li ferma con un
+errore. Con le fotografie questo non succede, perché lì i numeri su cui
+calcolano sono i pixel, che restano tanti anche con una foto sola. Per evitare
+il problema si scarta l'ultimo vassoio quando è incompleto, ed è ciò che fa
+`drop_last`.
 
-Alla fine di ogni epoca, poi, gli aiutanti vengono licenziati e riassunti
-subito dopo. Se prepararsi richiede loro qualche secondo, quei secondi si
-pagano ogni volta: `persistent_workers` li tiene in servizio.
+Fra un'epoca e l'altra, inoltre, gli aiutanti vengono licenziati e subito
+riassunti. Se hanno bisogno di qualche secondo per prepararsi, quei secondi si
+perdono a ogni epoca; `persistent_workers` invece li tiene in servizio.
 
-Prima di ogni epoca il mazzo si mescola, così la rete non impara l'ordine
-(`shuffle=True`). Chi preferisce pescare a modo suo, per esempio dando più
-probabilità agli esempi rari, passa il suo modo di pescare e toglie `shuffle`:
-o l'uno o l'altro, e chiedendoli tutti e due si ottiene subito un errore.
+Prima di ogni epoca il mazzo degli esempi si mescola, così la rete non impara
+il loro ordine (`shuffle=True`). Chi preferisce pescare con un criterio suo, ad
+esempio dando più probabilità agli esempi rari, passa quel criterio e toglie
+`shuffle`: si usa l'uno o l'altro, e chiedendoli tutti e due si ottiene
+subito un errore.
 
-Resta un tranello, che colpisce dove ogni aiutante appena assunto rilegge da
-capo il foglio delle istruzioni: su Windows e macOS, e da Python 3.14 anche su
-Linux. Se sul foglio, in mezzo alle altre righe, c'è scritto «assumi otto
-aiutanti», ognuno proverebbe ad assumerne altri otto, e la catena non finirebbe
-più: Python se ne accorge sulla porta e ferma tutto con un errore.
+Resta un'insidia, che riguarda i sistemi in cui ogni aiutante appena assunto
+rilegge da capo il foglio delle istruzioni (il file del programma): Windows
+e macOS, e da Python 3.14 anche Linux. Se sul foglio, in mezzo alle altre
+righe, c'è scritto «assumi otto aiutanti», ogni nuovo aiutante proverebbe ad
+assumerne altri otto, e la catena non finirebbe più. Python se ne accorge non
+appena l'aiutante entra, e ferma tutto con un errore.
 
 Il rimedio è mettere le righe che avviano il lavoro sotto
-`if __name__ == "__main__":`, che è il modo di dire «questo pezzo lo esegue
-soltanto chi ha lanciato il programma, non chi arriva dopo».
+`if __name__ == "__main__":`, che in Python vuol dire «esegui queste righe solo
+se sei tu ad aver lanciato il programma, e non un aiutante arrivato dopo».
 `````
 
 `````{tab} Superiore
-`num_workers=k` avvia $k$ processi che eseguono `__getitem__` e il *collate* in
-parallelo, riempiendo una coda da cui il processo principale preleva. Si usano
-processi e non thread perché il GIL, spiegato fra le {doc}`basi di Python
-</Python/basi>`, serializzerebbe il codice Python puro del
-*preprocessing*, che è il lavoro da parallelizzare qui.
+`num_workers=k` avvia $k$ processi che eseguono in parallelo `__getitem__` e la
+funzione di *collate* e riempiono una coda, da cui il processo principale
+preleva i batch. Si usano processi e non thread perché il GIL, descritto fra le
+{doc}`basi di Python </Python/basi>`, serializzerebbe l'esecuzione del codice
+Python puro del *preprocessing*, cioè proprio il lavoro da parallelizzare.
 
-`prefetch_factor` (default 2) regola quanti batch ogni worker tiene pronti in
-anticipo, quindi la memoria occupata cresce come
-$k \times \text{prefetch\_factor} \times \text{dimensione batch}$, e su
-macchine con poca RAM è la prima causa di *out of memory* che non riguarda la
-GPU.
+`prefetch_factor`, che vale 2 per impostazione predefinita, stabilisce quanti
+batch ciascun worker tiene pronti in anticipo. La memoria occupata cresce
+quindi come $k \times \text{prefetch\_factor} \times \text{dimensione batch}$,
+e sulle macchine con poca RAM questa è la causa più frequente degli errori di
+*out of memory* che non riguardano la GPU.
 
 `persistent_workers=True` evita il costo di riavviare i worker a ogni epoca.
-Quel costo non è `__init__`, che gira una volta sola nel processo principale e
-ai worker arriva già fatto: è l'avvio dei processi e, dove nascono per *spawn*
-o *forkserver*, il re-import del modulo e la deserializzazione dell'oggetto
-`Dataset`, cioè la sua dimensione.
+Il costo evitato non è quello di `__init__`, che viene eseguito una volta sola
+nel processo principale e arriva ai worker già completato. È l'avvio dei
+processi e, dove i worker nascono per *spawn* o *forkserver*, il re-import del
+modulo e la deserializzazione dell'oggetto `Dataset`, che cresce con la sua
+dimensione.
 
 `pin_memory=True` alloca i batch in memoria *page-locked*, che consente il
-trasferimento DMA asincrono verso la GPU; combinato con
-`tensore.to(device, non_blocking=True)` permette di sovrapporre copia e
-calcolo.
+trasferimento DMA asincrono verso la GPU; insieme a
+`tensore.to(device, non_blocking=True)` permette di sovrapporre la copia dei
+dati e il calcolo.
 
 Su Windows e macOS i worker nascono per *spawn*; su Linux, da Python 3.14, il
 metodo di avvio predefinito di `multiprocessing` non è più *fork* ma
-*forkserver*. In tutti questi casi il codice che li avvia deve stare sotto
-`if __name__ == "__main__":`, perché altrimenti ogni worker rilegge il modulo
-principale e prova a far ripartire il programma, e Python lo ferma sul nascere
+*forkserver*. In tutti questi casi il codice che avvia i worker deve stare sotto
+`if __name__ == "__main__":`. Altrimenti ogni worker, rileggendo il modulo
+principale, prova a far ripartire il programma, e Python lo interrompe subito
 con un `RuntimeError`.
 
-`drop_last=True` scarta l'ultimo batch quando non è pieno. Su un batch corto la
-media per canale della `BatchNorm` resta non distorta e diventa solo più
-dispersa; la varianza no, perché in addestramento la normalizzazione usa lo
-stimatore distorto, che divide per il numero $n$ di valori per canale e non per
-$n-1$, e il cui valore atteso è $\frac{n-1}{n}\sigma^2$. In una `BatchNorm1d`
-su vettori, $n$ coincide con la taglia del batch $B$: il valore atteso è il
-$6\%$ sotto quello vero con $16$ esempi, e il $3\%$ sotto con $32$.
+`drop_last=True` scarta l'ultimo batch quando non è completo. Su un batch corto
+la media per canale calcolata dalla `BatchNorm` resta non distorta e diventa
+soltanto più dispersa. Per la varianza non è così. In addestramento la
+normalizzazione usa lo stimatore distorto, che divide per il numero $n$ di
+valori per canale e non per $n-1$: il suo valore atteso è
+$\frac{n-1}{n}\sigma^2$. In una `BatchNorm1d` applicata a vettori, $n$ coincide
+con la dimensione del batch $B$: il valore atteso è il $6\%$ sotto quello vero
+con $16$ esempi, e il $3\%$ sotto con $32$.
 
-Poiché l'uscita di ogni batch viene normalizzata per avere varianza distorta
-$1$, la sua varianza non distorta vale $n/(n-1)$, quindi l'ultimo batch corto
-esce un po’ più disperso degli altri. In una `BatchNorm2d`, invece, $n$ è la
-taglia del batch per $H\,W$, un valore per pixel di ogni esempio, e la
-distorsione si perde nel rumore.
+Poiché l'uscita di ogni batch viene normalizzata in modo da avere varianza
+distorta $1$, la sua varianza non distorta vale $n/(n-1)$, e quindi l'ultimo
+batch, più corto, esce un po’ più disperso degli altri. In una `BatchNorm2d`,
+invece, $n$ è il prodotto della dimensione del batch per $H\,W$, perché ogni
+esempio fornisce un valore per pixel, e la distorsione diventa trascurabile
+rispetto al rumore.
 
-Il caso netto è il batch da un elemento, su cui la varianza campionaria
-non esiste e `nn.BatchNorm1d` in `train()` alza `ValueError: Expected more than
-1 value per channel`. Con $m$ esempi e batch $B$ succede quando $m \bmod B =
-1$, che capita più spesso di quanto sembri.
+Il caso estremo è il batch di un solo elemento, su cui la varianza campionaria
+non è definita: in modalità `train()` una `nn.BatchNorm1d` solleva allora
+`ValueError: Expected more than 1 value per channel`. Con $m$ esempi e batch di
+dimensione $B$ questo accade quando $m \bmod B = 1$, un caso meno raro di
+quanto sembri.
 
-Infine `shuffle=True` e l'argomento `sampler` sono mutuamente esclusivi:
-`shuffle` è di fatto una scorciatoia per `RandomSampler`. Chi passa un sampler
-personalizzato deve togliere `shuffle`.
+Infine, `shuffle=True` e l'argomento `sampler` si escludono a vicenda, perché
+`shuffle` equivale in pratica a passare un `RandomSampler`. Chi fornisce un
+sampler personalizzato deve quindi togliere `shuffle`.
 `````
 
 ## Quando gli esempi non hanno la stessa forma: `collate_fn`
 
-La funzione che impila gli esempi in un batch pretende che abbiano tutti la
-stessa forma. Si chiama **collate** (in inglese indica l'atto di «mettere in
-ordine dei fogli sciolti») e nel codice compare come `collate_fn`. Con le
-immagini ridimensionate la stessa forma è vera per costruzione; con il testo,
-l'audio o le serie temporali non lo è quasi mai, perché una frase è lunga
-sette parole e la successiva quarantatré. In questi casi la soluzione è
-sostituire quel meccanismo con uno scritto da noi.
+La funzione che impila gli esempi in un batch richiede che abbiano tutti la
+stessa forma. Si chiama **collate**, un verbo inglese che indica l'atto di
+«mettere in ordine dei fogli sciolti», e nel codice compare come `collate_fn`.
+Le immagini hanno tutte la stessa forma, perché il ridimensionamento le porta
+alla stessa misura. Il testo, l'audio e le serie temporali invece quasi mai:
+una frase può essere lunga sette parole e la successiva quarantatré. In questi
+casi si sostituisce la funzione predefinita con una scritta apposta.
 
 ```python
 import torch
@@ -589,41 +614,42 @@ torch.Size([32, 37]) torch.Size([32]) torch.Size([32])
 ```
 
 I numeri cambiano da un batch all'altro, perché le frasi sono estratte a caso,
-e cambia con loro la larghezza del batch, che è la lunghezza della frase più
-lunga capitata dentro. Le tre forme non cambiano: trentadue righe, trentadue
-lunghezze, trentadue etichette.
+e con loro cambia la larghezza del batch, cioè la lunghezza della frase più
+lunga che vi è capitata dentro. La prima dimensione, invece, è la stessa
+nelle tre uscite: trentadue righe, trentadue lunghezze, trentadue etichette.
 
-In questo batch la frase più lunga misura trentasette, e tutte le altre sono
-portate a quella larghezza; accanto ci sono le trentadue lunghezze vere, una
-per frase (la stampa mostra le prime otto). La frase che ne aveva cinque, ad
-esempio, è arrivata a trentasette con trentadue zeri in coda. Gli zeri
-aggiunti sono l’**imbottitura** (in inglese *padding*).
+In questo batch la frase più lunga ha trentasette elementi, e tutte le altre
+vengono portate alla stessa larghezza; accanto ci sono le trentadue lunghezze
+vere, una per frase, di cui la stampa mostra le prime otto. La frase che ne
+aveva cinque, ad esempio, è arrivata a trentasette con trentadue zeri in coda.
+Gli zeri aggiunti si chiamano **imbottitura** (in inglese *padding*).
 
-Le lunghezze vanno restituite insieme ai dati perché, dopo l'imbottitura, tutte
+Le lunghezze vanno restituite insieme ai dati perché dopo l'imbottitura tutte
 le frasi del batch hanno la stessa larghezza, e [gli zeri aggiunti in coda, se
-nessuno li esclude, entrano nei calcoli come le parole vere]{.pt-matita}. Di
-conseguenza, senza sapere dove finisce la frase, una rete ricorrente o una
-media sulle posizioni li elaborerebbe come il resto, e il modello passerebbe
-metà del suo tempo a studiare l'imbottitura.
+nessuno li esclude, entrano nei calcoli come se fossero parole
+vere]{.pt-matita}. Una rete ricorrente o una media sulle posizioni, se non
+sapessero dove finisce ogni frase, elaborerebbero gli zeri come il resto, e il
+modello passerebbe metà del suo tempo a studiare l'imbottitura.
 
-Le lunghezze sono l'informazione che permette di dire «da qui in poi non
-guardare», e si usano in due modi. La {doc}`sezione
+Le lunghezze sono l'informazione che permette di dire al modello «da qui in poi
+non guardare», e si usano in due modi. Nella {doc}`sezione
 sull'etichettare le sequenze
-</NaturalLanguageProcessing/etichettare-sequenze>` marca le caselle di
-imbottitura perché non contribuiscano all'errore, che è lo stesso lavoro
-fatto sulle etichette invece che sui dati. Nei
-{doc}`Transformer </Transformers/architettura>` quella stessa riga di «fin qui
-sì, da qui no» diventa un ingrediente dell'architettura e prende il nome di
-*maschera*; serve anche a un secondo scopo, cioè vietare a una parola di
-guardare quelle che vengono dopo. Per ora basta avere in mano le lunghezze.
+</NaturalLanguageProcessing/etichettare-sequenze>` le posizioni di imbottitura
+si marcano perché non contribuiscano all'errore: è lo stesso lavoro, fatto
+sulle etichette invece che sui dati. Nei
+{doc}`Transformer </Transformers/architettura>` la stessa separazione fra le
+posizioni da considerare e quelle da ignorare diventa un componente
+dell'architettura e prende il nome di *maschera*. La maschera serve anche a
+impedire a una parola di guardare quelle che vengono dopo.
+Per ora basta che il batch porti con sé le lunghezze.
 
 ## Classi sbilanciate: campionare con criterio
 
-Se una classe ha duemila esempi e un'altra dodici, il mescolamento uniforme
-mostrerà la classe rara di rado, e [il modello tende a ignorarla, perché
-rispondere sempre con la classe frequente è la strada che abbassa di più la
-loss media]{.pt-matita}. Un rimedio è cambiare il modo in cui si estraggono gli
-esempi.
+Se una classe ha duemila esempi e un'altra dodici, con il mescolamento uniforme
+il modello vede la classe rara di rado, e [tende a ignorarla, perché rispondere
+sempre con la classe frequente è la scelta che abbassa di più la loss
+media]{.pt-matita}. Un rimedio consiste nel cambiare il modo in cui si
+estraggono gli esempi.
 
 ```python
 from torch.utils.data import WeightedRandomSampler
@@ -646,23 +672,23 @@ campionatore = WeightedRandomSampler(weights=pesi,
 loader = DataLoader(dati_train, batch_size=32, sampler=campionatore)
 ```
 
-Il **campionamento pesato** interviene sui dati, cioè sull'ultima delle quattro
-leve contro lo sbilanciamento. Prima vengono la metrica, la soglia e il peso
-delle classi (`weight` in `CrossEntropyLoss`), e la {doc}`sezione sulle classi
-sbilanciate </MachineLearning/metriche>` le ordina dalla più economica alla
-più invasiva.
+Il **campionamento pesato** agisce sui dati, ed è l'ultimo dei quattro rimedi
+contro lo sbilanciamento. Prima vengono la metrica, la soglia e il peso delle
+classi (`weight` in `CrossEntropyLoss`), e la {doc}`sezione sulle classi
+sbilanciate </MachineLearning/metriche>` li ordina dal meno al più invasivo.
 
-Quella stessa sezione spiega perché, quando le classi sono sbilanciate così,
-l'accuratezza smette di dire la verità. Ad esempio, se su duemila foto
-millenovecento sono pizza, un modello che risponde «pizza» a occhi chiusi,
-sempre, prende novantacinque su cento e non ha imparato niente. Servono quindi
-misure che guardino anche le classi rare, e sono precisione, richiamo e F1.
+La stessa sezione spiega perché, con classi così sbilanciate, l'accuratezza
+diventa ingannevole. Se su duemila foto millenovecento sono pizze, un modello
+che risponde «pizza» qualunque immagine riceva ottiene novantacinque risposte
+giuste su cento, e non ha imparato niente. Servono quindi misure che tengano
+conto anche delle classi rare: la precisione, il richiamo e l'F1.
 
 ## Dividere i dati senza barare
 
-Dividere in addestramento e test sembra un passaggio meccanico, ma è il punto
-in cui nasce la **fuga di informazione dal test** (*data leakage*): un danno
-che non dà nessun errore e fa sembrare il modello migliore di com'è.
+Dividere i dati fra addestramento e test sembra un passaggio meccanico, ma è il
+punto in cui nasce la **fuga di informazione dal test** (*data leakage*): un
+difetto che non produce nessun messaggio d'errore e fa sembrare il modello
+migliore di quanto sia.
 
 ```python
 import torch
@@ -676,41 +702,43 @@ sotto_train, sotto_val = random_split(dati_train, [n_train, n_val],
 ```
 
 `````{tab} Elementare
-La divisione a caso funziona solo se gli esempi sono davvero indipendenti. Non
-lo sono, per esempio, se il dataset contiene dieci fotografie dello stesso
-paziente, o dieci fotogrammi consecutivi dello stesso video. Dividendo a caso,
-alcune finiscono nell'addestramento e altre nel test: il modello riconosce il
-paziente invece della malattia, e il voto d'esame risulta splendido (fino al
-giorno in cui arriva un paziente nuovo).
+Dividere a caso funziona solo se gli esempi sono davvero indipendenti fra loro.
+Non lo sono, ad esempio, se il dataset contiene dieci fotografie dello stesso
+paziente, o dieci fotogrammi consecutivi dello stesso video. Con una divisione
+a caso alcune di quelle foto finiscono nell'addestramento e altre nel test, e
+il modello impara a riconoscere il paziente invece della malattia. Il voto
+d'esame risulta splendido, fino al giorno in cui arriva un paziente nuovo.
 
-Per questo [si divide per gruppo, non per esempio]{.pt-matita}: tutti i dati di
-un paziente stanno o di qua o di là. Se i dati hanno una data, si divide per
-data, cioè si addestra sul passato e si valuta sul futuro, come avverrà quando
-il modello sarà in uso.
+Per questo [si divide per gruppo, non per singolo esempio]{.pt-matita}: tutti i
+dati di un paziente finiscono o nell'addestramento o nel test. Se i dati hanno
+una data, si divide per data, cioè si addestra sul passato e si valuta sul
+futuro, come accadrà quando il modello sarà in uso.
 
-Conta anche come si ritaglia la parte per le prove. Se la si prende dalla
-stessa pila di foto che per lo studio vengono specchiate e schiarite, si porta
-dietro le deformazioni, e le prove smettono di somigliare all'esame. Va
-quindi ritagliata dalle stesse foto, ma preparate come all'esame.
+Conta anche come si ricava la parte dei dati riservata alle prove, cioè alle
+verifiche fatte durante lo studio. Se la si prende dalla stessa pila di foto
+che per lo studio vengono specchiate e schiarite, si porta dietro quelle
+deformazioni, e le prove smettono di somigliare all'esame. Va quindi ricavata
+dalle stesse foto, ma preparate come all'esame.
 
-C'è un secondo modo di sbirciare, più difficile da vedere perché non sposta
-nemmeno una fotografia. Prima di dare i numeri alla rete si guarda com'è fatta
-la collezione (quanto è chiara in media, quanto variano i colori) per
-rimettere tutto sulla stessa scala.
+Le foto d'esame si possono sbirciare anche in un altro modo, più difficile da
+vedere perché non sposta nemmeno una fotografia. Prima di passare i numeri alla
+rete si misura com'è fatta la collezione (quanto è chiara in media, quanto
+variano i colori), per riportare tutto sulla stessa scala.
 
-Se per calcolare quelle misure si guardano anche le foto d'esame, un pezzetto
-di loro è già entrato nelle decisioni prese prima dell'esame. Il regalo che ci
-si fa è piccolo, ma basta a far sembrare vincente un metodo che non lo è. La
-regola è prendere le misure sulle sole foto d'addestramento e applicarle tali
-e quali alle altre.
+Se per calcolare quelle misure si usano anche le foto d'esame, qualcosa di
+quelle foto è già entrato nelle decisioni prese prima dell'esame. Il vantaggio
+che ci si concede è piccolo, ma basta a far sembrare migliore un metodo che non
+lo è. La regola è quindi calcolare le misure sulle sole foto d'addestramento e
+applicarle tali e quali alle altre.
 `````
 
 `````{tab} Superiore
-Il primo tranello è la *data leakage* da correlazione di gruppo: [la divisione
-casuale assume esempi i.i.d., ipotesi violata da qualunque struttura gerarchica
-(paziente, sessione, utente, documento)]{.pt-matita}. La contromisura è una
-**divisione per gruppi**: `GroupShuffleSplit` di scikit-learn ne calcola gli
-indici, che si passano a `torch.utils.data.Subset`.
+La prima insidia è la *data leakage* dovuta alla correlazione all'interno dei
+gruppi: [la divisione casuale presuppone esempi i.i.d., un'ipotesi violata da
+qualunque struttura gerarchica dei dati (paziente, sessione, utente,
+documento)]{.pt-matita}. La contromisura è la **divisione per gruppi**:
+`GroupShuffleSplit` di scikit-learn ne calcola gli indici, che si passano poi a
+`torch.utils.data.Subset`.
 
 ```python
 from sklearn.model_selection import GroupShuffleSplit
@@ -728,23 +756,24 @@ print({gruppi[i] for i in idx_train}, {gruppi[i] for i in idx_test})
 {0, 2, 3} {1}
 ```
 
-Nessun paziente sta da tutte e due le parti. Per dati temporali vale l'analogo
-temporale, la validazione a {doc}`origine mobile
-</SerieTemporali/validazione-e-feature>` (che si trova anche come
-*walk-forward* e come *forward chaining*).
+Nessun paziente compare in entrambe le parti. Per i dati temporali la tecnica
+analoga è la validazione a {doc}`origine mobile
+</SerieTemporali/validazione-e-feature>`, nota anche come *walk-forward* o
+*forward chaining*.
 
-Il secondo tranello è più sottile. Le statistiche di normalizzazione e ogni
-altro parametro di preprocessing vanno calcolati solo sul training set e poi
-applicati agli altri, perché calcolare media e deviazione standard su tutto il
-dataset prima di dividere lascia filtrare informazione dal test. È un errore
-che gonfia i risultati di poco, ma abbastanza da falsare un confronto.
+La seconda insidia è più sottile. Le statistiche di normalizzazione, e in
+generale ogni parametro del preprocessing, vanno calcolate soltanto sul
+training set e poi applicate agli altri insiemi: calcolare media e deviazione
+standard sull'intero dataset prima di dividerlo fa filtrare informazione dal
+test. L'errore gonfia i risultati di poco, ma abbastanza da falsare un
+confronto.
 
-Il terzo riguarda il codice. `random_split` restituisce due sottoinsiemi dello
-*stesso* dataset, quindi con la stessa `transform`: se contiene la
-moltiplicazione (ritagli e specchiature casuali), la validazione viene
-deformata come l'addestramento. Per avere trasformazioni diverse si estraggono
-gli indici una volta sola e si applicano a due `ImageFolder` costruiti sulla
-stessa cartella.
+La terza insidia riguarda il codice. `random_split` restituisce due
+sottoinsiemi dello *stesso* dataset, che hanno quindi la stessa `transform`: se
+questa comprende la moltiplicazione dei dati (ritagli e specchiature casuali),
+anche la validazione viene deformata come l'addestramento. Per avere
+trasformazioni diverse si estraggono gli indici una volta sola e si applicano a
+due `ImageFolder` costruiti sulla stessa cartella.
 
 ```python
 generatore = torch.Generator().manual_seed(42)
@@ -759,22 +788,22 @@ sotto_val = Subset(per_prove, indici[:n_val])
 
 ## Il collo di bottiglia è spesso il caricamento dei dati
 
-Quando un addestramento è lento, l'istinto dice che la colpa è del modello.
-[Con modelli piccoli o medi, però, la causa è spesso il caricamento dei
+Quando un addestramento è lento, viene spontaneo dare la colpa al modello. [Con
+modelli piccoli o medi, però, la causa è spesso il caricamento dei
 dati]{.pt-matita}: la GPU finisce un mini-batch e resta ferma ad aspettare il
-successivo. È la diagnosi che quasi nessuno prova per prima, e spesso è quella
-giusta.
+successivo.
 
-Se una scheda grafica c'è, per accorgersene si guarda quanto è occupata
-mentre l'addestramento gira, con il comando `nvidia-smi` scritto in un'altra
-finestra del terminale. Se sta al cento per cento in modo stabile, il collo di
-bottiglia è il calcolo; se invece salta dal cento a zero e ritorno, la scheda
-sta aspettando i dati, e ogni ottimizzazione del modello sarà tempo perso.
+Se il computer ha una scheda grafica, per capire quale dei due casi si presenta
+si controlla quanto è occupata mentre l'addestramento è in corso, lanciando il
+comando `nvidia-smi` in un'altra finestra del terminale. Se l'occupazione resta
+stabile al cento per cento, il collo di bottiglia è il calcolo. Se invece passa
+di continuo da cento a zero e di nuovo a cento, la scheda sta aspettando i
+dati, e ogni ottimizzazione del modello sarà tempo perso.
 
-Chi lavora sulla sola CPU non ha quell'indicatore, e allora si cronometra a
-mano: un'epoca intera, poi un'epoca in cui il modello non fa niente e si
-scorrono soltanto i dati. Se i due tempi si somigliano, il modello non
-c'entra.
+Chi lavora soltanto sulla CPU non ha questo indicatore, e deve misurare i tempi
+a mano: prima un'epoca intera, poi un'epoca in cui il modello non fa niente e
+si scorrono soltanto i dati. Se i due tempi sono simili, la lentezza non
+dipende dal modello.
 
 ```python
 import time
@@ -785,158 +814,166 @@ for X, y in train_loader:      # un'epoca in cui il modello non fa niente
 print(f"solo dati: {time.perf_counter() - t0:.1f} s")   # da confrontare
 ```
 
-Il numero stampato è un tempo, e va confrontato con quello di un'epoca
-completa misurata sulla stessa macchina, nello stesso momento.
+Il numero stampato è un tempo, e va confrontato con la durata di un'epoca
+completa misurata sulla stessa macchina e nello stesso momento.
 
 `````{tab} Elementare
-I rimedi, di solito in quest'ordine:
+I rimedi si provano di solito in quest'ordine.
 
-Più aiutanti. Alzare `num_workers`: se il problema è che nessuno prepara i
-vassoi mentre la scheda cucina, è la prima cosa da provare.
+Il primo è aumentare gli aiutanti, cioè alzare `num_workers`, ed è il rimedio
+giusto quando nessuno prepara i vassoi mentre la scheda cucina.
 
-Ridimensionare le foto una volta sola. Se ogni epoca ridimensiona quattromila
-fotografie da dodici megapixel a 224 pixel per lato, si sta rifacendo quello
-stesso lavoro decine di volte. Farlo una volta e salvare le immagini già
-piccole su disco è un pomeriggio che si ripaga in un'ora.
+Il secondo è ridimensionare le foto una volta sola. Se a ogni epoca il
+programma riduce quattromila fotografie da dodici megapixel a 224 pixel per
+lato, rifà lo stesso lavoro decine di volte. Conviene farlo una volta e salvare
+su disco le immagini già ridotte: richiede un pomeriggio, e il tempo speso si
+recupera in un'ora di addestramento.
 
-Meno file, più grandi. È il rimedio che stupisce, perché risparmia un costo a
-cui non si pensa: con milioni di file piccoli, specie se stanno su un disco
-raggiunto attraverso la rete, il tempo se ne va nell’aprirli più che nel
-*leggerli*. Aprire un file è come chiedere al bibliotecario di andare a
-prendere un volume: il tempo lo fa il tragitto, non la lettura, e per un
-milione di volumi si fa un milione di tragitti. Impacchettare le immagini in
-pochi archivi grandi, letti di seguito, è chiedere al bibliotecario uno
-scaffale intero in una volta.
+Il terzo rimedio sorprende, perché elimina un costo a cui di solito non si
+pensa: usare meno file, ma più grandi. Con milioni di file
+piccoli, soprattutto se stanno su un disco raggiunto attraverso la rete, il
+tempo se ne va nell’aprirli più che nel *leggerli*. Aprire un file è come
+chiedere al bibliotecario di andare a prendere un volume: a richiedere tempo è
+il tragitto, non la lettura, e per un milione di volumi servono un milione di
+tragitti. Raccogliere le immagini in pochi archivi grandi, letti dall'inizio
+alla fine, equivale a chiedere al bibliotecario un intero scaffale in una volta
+sola.
 
-Con i file su un disco locale e non troppo piccoli il guadagno è modesto,
-perché lì pesa di più trasformare ogni foto in numeri; quando i file stanno in
-rete, invece, la differenza è enorme.
+Se i file stanno su un disco locale e non sono troppo piccoli, il vantaggio è
+modesto, perché lì pesa di più il lavoro di trasformare ogni foto in numeri; se
+invece i file stanno in rete, la differenza è enorme.
 
-Spostare le trasformazioni pesanti sulla scheda grafica, che le fa più in
-fretta della CPU.
+L'ultimo rimedio è spostare le trasformazioni più pesanti sulla scheda grafica,
+che le esegue più in fretta della CPU.
 `````
 
 `````{tab} Superiore
-La diagnosi si fa con `nvidia-smi` a occhio o, meglio, con il profiler
-`torch.profiler`, che separa il tempo speso in `DataLoader` da quello speso nei
-kernel.
+La diagnosi si fa osservando `nvidia-smi` oppure, in modo più preciso, con il
+profiler `torch.profiler`, che separa il tempo trascorso nel `DataLoader` da
+quello trascorso nei kernel.
 
-I rimedi, in ordine di efficacia: alzare `num_workers`; ridimensionare le
-immagini una volta su disco invece che a ogni epoca; usare formati che si
-leggono in blocco (`.npy`, WebDataset, LMDB) invece di milioni di piccoli file;
-spostare le trasformazioni pesanti sulla GPU (`torchvision.transforms.v2`
-lavora su batch di tensori, quindi anche su device).
+In ordine di efficacia, i rimedi sono: aumentare `num_workers`; ridimensionare
+le immagini una volta sola su disco invece che a ogni epoca; usare formati che
+si leggono in blocco (`.npy`, WebDataset, LMDB) al posto di milioni di file
+piccoli; spostare le trasformazioni pesanti sulla GPU, dato che
+`torchvision.transforms.v2` opera su batch di tensori, e quindi anche sul
+device.
 
-Il rimedio dei file impacchettati funziona dove il costo dominante è
-l'apertura, cioè su uno storage di rete o con milioni di file piccoli. Ogni
-`open()`, infatti, è una chiamata di sistema e un accesso ai metadati del
-filesystem, e un milione di file produce un milione di accessi minuscoli e
-sparsi, lo schema peggiore per qualunque disco, con in più la latenza di ogni
-accesso quando il disco è in rete. Impacchettarli in pochi archivi letti in
-sequenza sposta il lavoro dove l'hardware è veloce.
+Raccogliere i file in archivi è efficace dove il costo dominante è l'apertura,
+cioè su uno storage di rete o con milioni di file piccoli. Ogni `open()`
+comporta infatti una chiamata di sistema e un accesso ai metadati del
+filesystem. Un milione di file produce quindi un milione di accessi minuscoli e
+sparsi, lo schema di accesso peggiore per qualunque disco, e quando il disco è
+in rete ciascun accesso aggiunge la propria latenza. Leggere in sequenza pochi
+archivi è invece lo schema di accesso in cui l'hardware è veloce.
 
-Su un disco locale domina invece di solito la decodifica: un JPEG si decodifica
-in un tempo molto più lungo di quello necessario a leggerne i byte, e lì si
-interviene con `num_workers`, ridimensionando le immagini una volta su disco o
-spostando le trasformazioni sulla GPU.
+Su un disco locale domina invece, di solito, la decodifica: decodificare un JPEG
+richiede molto più tempo che leggerne i byte. In questo caso si interviene con
+`num_workers`, ridimensionando le immagini una volta sola su disco o spostando
+le trasformazioni sulla GPU.
 `````
 
-C'è poi un secondo motivo per impacchettare i file, un lavoro che si fa una
-volta sola e serve per sempre. Mentre si scorre tutta la collezione per
-riscriverla, la si sta già leggendo, quindi calcolare intanto media e
-deviazione standard di ogni colore non allunga i tempi. Sono i sei numeri che
-servono a `Normalize` e che erano stati presi in prestito da ImageNet. Chi
-addestra da zero li calcola sui propri dati, e descrivono quelle foto meglio di
-quelli presi in prestito.
+Raccogliere i file in archivi, un lavoro che si fa una volta sola e serve per
+sempre, ha anche un secondo vantaggio. Per riscrivere la collezione bisogna
+leggerla tutta, e quindi calcolare nel frattempo la media e la deviazione
+standard di ogni colore non allunga i tempi. Sono i sei numeri che servono a
+`Normalize`, e che finora erano stati presi in prestito da ImageNet. Chi
+addestra da zero li calcola sui propri dati, e i numeri così ottenuti
+descrivono quelle foto meglio di quelli di ImageNet.
 
 Anche qui vale la regola della divisione dei dati: i sei numeri si calcolano
-sulle sole foto di addestramento, perché calcolarli su tutte fa entrare le
-foto d'esame nelle decisioni prese prima dell'esame. È una fuga di
-informazione dal test della stessa famiglia di quella che nasce dividendo a
-caso esempi che si assomigliano (si veda la {doc}`sezione su overfitting e
+sulle sole foto di addestramento, perché calcolarli su tutte farebbe entrare le
+foto di test nelle decisioni prese prima della valutazione. È una fuga di
+informazione dal test, della stessa famiglia di quella che nasce dividendo a
+caso esempi che si somigliano (si veda la {doc}`sezione su overfitting e
 validazione </MachineLearning/overfitting-validazione>`).
 
-Quando si parte da un modello già addestrato da altri, infine, i sei numeri
-non si calcolano affatto: si prendono quelli con cui è stato addestrato lui.
-Le librerie li tengono insieme ai pesi per questa ragione, e un modello a cui
-si danno immagini centrate diversamente da come le ricorda risponde peggio
-senza dire niente.
+Quando si parte da un modello già addestrato da altri, infine, i sei numeri non
+si calcolano affatto: si usano quelli con cui quel modello è stato addestrato.
+Un modello che riceve immagini normalizzate in modo diverso da quelle su cui è
+stato addestrato risponde peggio, senza segnalare nessun errore, e per questo
+le librerie conservano i sei numeri insieme ai pesi.
 
-Il tubo che porta i file dentro la rete è fatto. Quando qualcosa nel tubo o nel
-modello non torna, i messaggi d'errore sono pochi e si imparano a riconoscere:
-è l'argomento della sezione sui {doc}`tre errori più comuni <errori-comuni>`.
-La sezione sulle [prestazioni](prestazioni.md) riprenderà poi il discorso
-sulla velocità dal lato del calcolo.
+Con il `Dataset`, le trasformazioni e il `DataLoader`, la parte del programma
+che porta i file fino alla rete è completa. Quando qualcosa in questa parte o
+nel modello non funziona, i messaggi d'errore sono pochi, e si impara a
+riconoscerli: è l'argomento della sezione sui {doc}`tre errori più comuni
+<errori-comuni>`. La sezione sulle [prestazioni](prestazioni.md) riprenderà poi
+il discorso sulla velocità dal lato del calcolo.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Un `Dataset` si scrive con tre metodi: la preparazione, che avviene una
-  volta sola e raccoglie ciò che vale per tutto l'insieme (l'elenco dei
-  file, le etichette); e le due domande che il `DataLoader` gli farà,
-  quanti esempi hai e dammi il numero 137. La seconda gli verrà chiesta milioni
-  di volte, e fa soltanto il lavoro di quell'esempio.
-- Se le foto stanno in una cartella per classe, `ImageFolder` copre tutto il
-  lavoro. I nomi delle classi li assegna in ordine alfabetico: vanno riletti da
-  lui, mai riscritti a mano in un altro ordine.
-- Le trasformazioni servono a due cose: preparare (stessa misura, stessa
-  scala di numeri) e moltiplicare (specchiare, schiarire, ritagliare in un
-  punto a caso). Si moltiplica solo in addestramento, mai durante l'esame.
-- Per portare le foto alla stessa misura si porta il lato corto alla misura
-  giusta, nello stesso modo durante lo studio e all'esame, e poi si ritaglia un
-  quadrato, senza schiacciare: in un punto a caso mentre si studia, al centro
-  all'esame.
+- Un `Dataset` si scrive con tre metodi. Il primo è la preparazione, che
+  avviene una volta sola e raccoglie ciò che vale per tutto l'insieme
+  (l'elenco dei file, le etichette); gli altri due rispondono alle domande del
+  `DataLoader`, *quanti esempi hai?* e *dammi il numero 137*. La seconda
+  domanda arriverà milioni di volte, e ogni volta il metodo fa soltanto il
+  lavoro di quell'esempio.
+- Se le foto stanno in una cartella per classe, `ImageFolder` fa tutto il
+  lavoro. Assegna gli indici alle classi nell'ordine dei nomi delle cartelle,
+  che non è sempre quello alfabetico, e i nomi vanno letti da lui, mai
+  riscritti a mano in un altro ordine.
+- Le trasformazioni hanno due scopi: preparare le foto (stessa misura, stessa
+  scala di numeri) e moltiplicarle (specchiarle, schiarirle, ritagliarle in un
+  punto a caso). Si moltiplica soltanto in addestramento, mai all'esame.
+- Per dare a tutte le foto la stessa misura si porta il lato corto alla
+  lunghezza giusta, allo stesso modo durante lo studio e all'esame, e poi si
+  ritaglia un quadrato senza schiacciare l'immagine: in un punto a caso mentre
+  si studia, al centro all'esame.
 - Il `DataLoader` si regola con pochi argomenti, e il primo è il numero di
-  aiutanti che preparano i vassoi in parallelo. O si mescola a caso, o si
-  passa un modo di pescare personale, non tutti e due. Su Windows e macOS, e
-  da Python 3.14 anche su Linux, le righe che avviano il lavoro vanno sotto
-  `if __name__ == "__main__":`.
+  aiutanti che preparano i vassoi in parallelo. Si può mescolare a caso oppure
+  passare un modo di pescare personale, ma non tutte e due le cose. Su Windows e
+  macOS, e da Python 3.14 anche su Linux, le righe che avviano il lavoro vanno
+  sotto `if __name__ == "__main__":`.
 - I sei numeri di `Normalize` si calcolano sulle sole foto di addestramento,
-  mai su tutte; e se si parte da un modello già addestrato da altri non si
-  calcolano affatto, si prendono i suoi.
-- Se gli esempi hanno lunghezze diverse (frasi, suoni) si allungano tutti alla
-  stessa misura con degli zeri, e si restituiscono anche le lunghezze vere,
-  altrimenti il modello studia l'imbottitura.
-- Si divide per gruppo (tutte le foto dello stesso paziente di qua o di
-  là), o per data, mai a caso su esempi che si assomigliano: è il modo più
-  comune di darsi un bel voto senza meritarlo; la parte per le prove si
-  prepara come all'esame, senza deformazioni.
-- Se l'addestramento è lento, sospetta i dati prima del modello.
+  mai su tutte; se si parte da un modello già addestrato da altri non si
+  calcolano affatto, e si usano quelli del modello.
+- Se gli esempi hanno lunghezze diverse (frasi, suoni), si portano tutti alla
+  stessa lunghezza aggiungendo degli zeri, e si restituiscono anche le
+  lunghezze vere: senza di esse il modello studia l'imbottitura.
+- Si divide per gruppo (tutte le foto dello stesso paziente da una parte sola)
+  o per data, mai a caso su esempi che si somigliano: è il modo più comune di
+  darsi un bel voto senza meritarlo. La parte riservata alle prove si prepara
+  come all'esame, senza deformazioni.
+- Se l'addestramento è lento, controlla i dati prima del modello.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Un `Dataset` sono tre metodi e un contratto a due: `__init__` prepara una
-  volta ciò che vale per tutto l'insieme (indice dei file, etichette);
-  `__len__` e `__getitem__` sono le domande del `DataLoader`, e `__getitem__`
-  fa solo il lavoro di un esempio (lettura, decodifica, trasformazioni), cioè
-  il lavoro che `num_workers` parallelizza.
+- Un `Dataset` definisce tre metodi, due dei quali formano il protocollo:
+  `__init__` prepara una volta sola ciò che vale per tutto l'insieme (indice
+  dei file, etichette); `__len__` e `__getitem__` rispondono alle richieste del
+  `DataLoader`, e `__getitem__` svolge soltanto il lavoro di un esempio
+  (lettura, decodifica, trasformazioni), cioè il lavoro che `num_workers`
+  parallelizza.
 - `ImageFolder` copre il caso "una cartella per classe"; l'indice delle classi
-  segue l’ordine alfabetico, e va riletto da `.classes`, mai riscritto a
-  mano.
-- Le trasformazioni preparano (resize, `ToTensor`, `Normalize`) e
-  moltiplicano (augmentation): moltiplicare solo in addestramento, mai in
-  valutazione.
-- `Resize(256)` conserva il rapporto d'aspetto, `Resize((256, 256))` deforma:
-  addestramento e valutazione devono condividere la geometria, o la
-  deformazione diventa uno spostamento sistematico fra le due distribuzioni.
-  `RandomResizedCrop` la condivide solo in parte: in addestramento mostra gli
-  oggetti in media più grandi.
-- Nel `DataLoader` contano `num_workers`, `pin_memory`, `drop_last`,
+  segue l'ordine dei nomi per codice dei caratteri, non sempre quello
+  alfabetico, e va letto da `.classes`, mai riscritto a mano.
+- Le trasformazioni preparano i dati (resize, `ToTensor`, `Normalize`) e li
+  moltiplicano (augmentation); la moltiplicazione si applica soltanto in
+  addestramento, mai in valutazione.
+- `Resize(256)` conserva il rapporto d'aspetto, `Resize((256, 256))` deforma
+  l'immagine. Addestramento e valutazione devono condividere la geometria,
+  altrimenti la deformazione diventa uno spostamento sistematico fra le due
+  distribuzioni. `RandomResizedCrop` la condivide solo in parte, perché in
+  addestramento mostra gli oggetti in media più grandi.
+- Nel `DataLoader` contano `num_workers`, `pin_memory`, `drop_last` e
   `persistent_workers`; `shuffle` e `sampler` si escludono a vicenda. Dove i
   worker nascono per *spawn* o *forkserver* (Windows, macOS, Linux da Python
-  3.14) il `Dataset` va serializzato e l'avvio protetto da
-  `if __name__ == "__main__":`; un `IterableDataset` va diviso fra i worker.
-- Con esempi di lunghezza diversa serve un `collate_fn` che imbottisce e
-  restituisce le lunghezze vere.
+  3.14), il `Dataset` deve essere serializzabile e l'avvio va protetto con
+  `if __name__ == "__main__":`; un `IterableDataset` deve dividere lo stream
+  fra i worker.
+- Con esempi di lunghezza diversa serve un `collate_fn` che applichi
+  l'imbottitura e restituisca anche le lunghezze vere.
 - Si divide per gruppo (paziente, video, utente) o per data, mai a caso su
-  esempi correlati: è la forma più comune di *data leakage*. `random_split`
-  condivide la `transform`: per una validazione senza augmentation servono due
-  dataset sugli stessi indici.
-- Se l'addestramento è lento, sospetta il caricamento dei dati prima del
-  modello: su disco locale pesa di solito la decodifica, in rete l'apertura
+  esempi correlati: è la forma più comune di *data leakage*. I due sottoinsiemi
+  di `random_split` condividono la `transform`, e per una validazione senza
+  augmentation servono due dataset costruiti sugli stessi indici.
+- Se l'addestramento è lento, controlla il caricamento dei dati prima del
+  modello: su un disco locale pesa di solito la decodifica, in rete l'apertura
   dei file.
 ```
 `````

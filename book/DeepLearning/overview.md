@@ -18,27 +18,27 @@ descrizione: "Che cos'è il deep learning: feature apprese dalla rete,
 :alt: Tre lastre sovrapposte: nella più bassa poche linee inclinate, in quella di mezzo angoli e curve, in cima il muso di un gatto composto da quei tratti.
 ```
 
-Un elettrodo sottile, infilato nella corteccia visiva di un gatto, e davanti ai
-suoi occhi uno schermo su cui si proiettano forme luminose. Con questo
-esperimento, nel 1959, due neuroscienziati, David Hubel e Torsten Wiesel
-{cite}`hubel1959receptive`, scoprirono che certi neuroni si accendevano solo
-quando sullo schermo compariva una linea con una precisa inclinazione:
-rivelatori di bordi in carne e ossa. Tre anni dopo mostrarono che altri
-neuroni, più a valle, combinavano quelle risposte in configurazioni più
-complesse {cite}`hubel1962receptive`.
+Un elettrodo sottile è infilato nella corteccia visiva di un gatto, e davanti
+agli occhi dell'animale c'è uno schermo su cui si proiettano forme luminose.
+Con questo esperimento, nel 1959, due neuroscienziati, David Hubel e Torsten
+Wiesel, scoprirono che certi neuroni si attivavano solo quando sullo schermo
+compariva una linea con una precisa inclinazione {cite}`hubel1959receptive`.
+Quei neuroni si comportavano come rivelatori di bordi. Tre anni dopo i due
+mostrarono che altri neuroni, più a valle, combinavano quelle risposte in
+configurazioni più complesse {cite}`hubel1962receptive`.
 
-Quel lavoro valse loro il premio Nobel nel 1981, e la gerarchia che avevano
-descritto, dal semplice al complesso, ispirò le prime reti artificiali a strati
-per la visione. Il deep learning raccoglie la stessa idea: costruire la
-percezione a strati.
+Per quel lavoro Hubel e Wiesel ricevettero il premio Nobel nel 1981. La
+gerarchia che avevano descritto, in cui si passa dal semplice al complesso,
+ispirò le prime reti artificiali a strati per la visione, e il deep learning
+riprende la stessa idea: costruire la percezione a strati.
 
-È anche il primo indizio per la domanda con cui si chiudeva
-la {doc}`sezione finale del capitolo sull'efficienza
-</Efficienza/far-rispondere-in-fretta>`: perché una rete sia
-fatta di molti strati sottili invece che di uno solo largo. Una metà della
-risposta è quella del gatto, le caratteristiche costruite una sopra l'altra;
-l'altra metà viene dal calcolo di quanti neuroni servirebbero a uno strato solo
-per fare lo stesso lavoro.
+Questa idea è anche il primo indizio per rispondere alla domanda con cui si
+chiudeva la {doc}`sezione finale del capitolo sull'efficienza
+</Efficienza/far-rispondere-in-fretta>`: perché una rete sia fatta di molti
+strati sottili invece che di uno solo largo. Una metà della risposta è quella
+suggerita dall'esperimento sul gatto: le caratteristiche si costruiscono una
+sopra l'altra. L'altra metà viene dal calcolo di quanti neuroni servirebbero a
+uno strato solo per fare lo stesso lavoro.
 
 In questo capitolo vediamo innanzitutto che cosa cambia quando le feature non
 si scrivono a mano ma si imparano dai dati, e come si dispongono in una
@@ -50,48 +50,52 @@ l'apprendimento multi-compito e il meta-apprendimento.
 
 ## Le feature si imparano, non si scrivono a mano
 
-Machine learning classico e deep learning si distinguono per *chi* decide quali
-caratteristiche dei dati contano. Quelle caratteristiche, in gergo, si chiamano
-feature: sono i numeri che descrivono un dato e su cui il modello fa i suoi
-calcoli.
+Il machine learning classico e il deep learning si distinguono per *chi* decide
+quali caratteristiche dei dati contano. Queste caratteristiche prendono il nome
+di **feature**: sono i numeri che descrivono un dato, e su di essi il modello
+esegue i suoi calcoli.
 
 `````{tab} Elementare
 
-Nel machine learning classico un esperto umano deve prima trasformare i dati
-grezzi in "ingredienti" utili. Per riconoscere un gatto in una foto,
-qualcuno scrive a mano il codice che conta i bordi, misura quanta parte
-dell'immagine è arancione o grigia, individua gli angoli. Sono le **feature
-ingegnerizzate**, le caratteristiche scelte da un umano. Solo dopo il modello
-impara a distinguere i gatti dai cani.
+Nel machine learning classico una persona esperta deve prima trasformare i dati
+grezzi in "ingredienti" utili al modello. Per riconoscere un gatto in una foto,
+ad esempio, qualcuno scrive a mano il codice che conta i bordi, misura quanta
+parte dell'immagine è arancione o grigia e individua gli angoli. Queste
+caratteristiche, scelte da una persona, si chiamano
+**feature ingegnerizzate**. Solo dopo questo lavoro il modello impara a
+distinguere i gatti dai cani.
 
-Il deep learning fa un patto diverso. Gli dai i pixel grezzi e la rete,
-addestrandosi, si inventa gli ingredienti giusti.
+Il deep learning procede in un altro modo: alla rete dai i pixel grezzi, ed è
+la rete, mentre si addestra, a ricavare da sé gli ingredienti giusti.
 
-In cucina la differenza si vede bene. Al primo cuoco le verdure arrivano già
-tagliate da un fornitore, sempre allo stesso modo, cubetti da un centimetro,
-perché così si è deciso una volta per tutte. Il cuoco cucina, manda il piatto
-in sala, e il cliente gli fa sapere quanto ci è andato vicino.
+In cucina la differenza si vede bene: basta confrontare due cuochi. Al primo
+le verdure arrivano già tagliate da un fornitore, sempre allo stesso modo, a
+cubetti da un centimetro, perché così è stato deciso una volta per tutte. Il
+cuoco cucina e manda il piatto in sala, e il cliente gli fa sapere quanto il
+piatto si è avvicinato a quello che desiderava.
 
-Quel giudizio, però, arriva fino ai fornelli e non oltre, perché il fornitore
-continua a tagliare come sempre anche se il piatto torna indietro per dieci
-sere. Se il coltello ha buttato via la parte buona, la punta degli asparagi
-finita nello scarto, alla cottura non resta niente da recuperare.
+Quel giudizio, però, arriva fino ai fornelli e non va oltre: il cuoco può
+correggere la cottura, ma il fornitore continua a tagliare come ha sempre
+fatto, anche se il piatto torna indietro per dieci sere di fila. Se poi con il
+taglio è andata persa la parte buona, ad esempio la punta degli asparagi finita
+nello scarto, la cottura non ha modo di recuperarla.
 
-Al secondo cuoco, invece, arriva la verdura intera. Il giudizio del cliente
-risale all'indietro tutta la catena, dalla sala ai fornelli e dai fornelli al
-tagliere, e la sera dopo cambiano insieme la cottura e il taglio. Nessuno gli
-ha detto che gli asparagi vanno tagliati in diagonale; ci arriva perché così i
-piatti tornano indietro meno spesso. In altre parole, [il taglio non è più una
-regola fissa decisa da qualcun altro, e si impara come la cottura]{.pt-matita}.
+Al secondo cuoco, invece, arriva la verdura intera, e a tagliarla è lui. Il
+giudizio del cliente percorre all'indietro tutta la catena, dalla sala ai
+fornelli e dai fornelli al tagliere, e la sera dopo cambiano insieme la cottura
+e il taglio. Nessuno ha detto al cuoco che gli asparagi vanno tagliati in
+diagonale: ci arriva da solo, perché con quel taglio i piatti tornano indietro
+meno spesso. In altre parole, [il taglio non è più una regola fissa decisa da
+qualcun altro: si impara, come si impara la cottura]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-In una pipeline classica di visione artificiale un estrattore fisso e
-progettato a mano (SIFT, HOG, filtri di Gabor) mappa l'immagine in un vettore
-di feature $\phi(\mathbf{X})$, su cui si addestra un classificatore $h$.
-L'estrattore $\phi$ è congelato, cioè non impara nulla dai dati.
+In una pipeline classica di visione artificiale un estrattore fisso, progettato
+a mano (SIFT, HOG, filtri di Gabor), associa all'immagine un vettore di feature
+$\phi(\mathbf{X})$, e su questo vettore si addestra un classificatore $h$.
+L'estrattore $\phi$ resta congelato, cioè non apprende nulla dai dati.
 
 Una rete profonda è invece una composizione di trasformazioni parametriche
 
@@ -99,18 +103,20 @@ $$
 f_\theta = f_L \circ f_{L-1} \circ \dots \circ f_1 ,
 $$
 
-dove $L$ è il numero di strati e tipicamente $f_\ell(\mathbf{Z}) =
-g(\mathbf{W}_\ell \mathbf{Z} + \mathbf{b}_\ell)$, con la matrice di pesi
-$\mathbf{W}_\ell$, il vettore di bias $\mathbf{b}_\ell$ e la funzione di
-attivazione $g$ applicata elemento per elemento. Con più esempi insieme,
-$\mathbf{Z}$ ne ha uno per colonna e il bias si somma a ogni colonna; ci sono
-anche strati di altra forma, come il pooling.
+dove $L$ è il numero di strati. Di norma ogni strato ha la forma
+$f_\ell(\mathbf{Z}) = g(\mathbf{W}^{[\ell]} \mathbf{Z} + \mathbf{b}^{[\ell]})$,
+in cui $\mathbf{W}^{[\ell]}$ è la matrice dei pesi, $\mathbf{b}^{[\ell]}$ il
+vettore dei bias e $g$ la funzione di attivazione, applicata elemento per
+elemento. Quando gli esempi sono più di uno, $\mathbf{Z}$ ne contiene uno per
+colonna e il bias si somma a ogni colonna. Esistono anche strati di forma
+diversa, come il pooling.
 
 Tutti i parametri $\theta$, dal primo strato all'ultimo, vengono ottimizzati
-insieme (*end-to-end*) minimizzando la loss $\mathcal{L}$ con la discesa del
-gradiente, e la retropropagazione calcola il gradiente rispetto a ciascuno di
-essi. In questo modo [l'estrazione delle feature diventa parte del modello e
-viene appresa, invece di stare a monte e fissa]{.pt-matita}; è ciò che si chiama
+insieme (*end-to-end*): la discesa del gradiente minimizza la loss
+$\mathcal{L}$, e la retropropagazione calcola il gradiente della loss rispetto
+a ciascun parametro. In questo modo [l'estrazione delle feature diventa parte
+del modello e viene appresa, invece di restare una fase fissa che lo
+precede]{.pt-matita}. Questo approccio prende il nome di
 **representation learning**.
 
 `````
@@ -118,25 +124,27 @@ viene appresa, invece di stare a monte e fissa]{.pt-matita}; è ciò che si chia
 ## Rappresentazioni gerarchiche: dai bordi agli oggetti
 
 Una rete profonda è una sequenza di strati: il primo riceve i numeri
-dell'immagine, ognuno dei successivi l'uscita dello strato che lo precede. Ogni
-neurone calcola una somma pesata dei suoi ingressi e la passa per la funzione
-di attivazione, ad esempio la ReLU. L'uscita di uno strato è la sua
-*rappresentazione* dell'ingresso, e poiché ciascuna è costruita sulla
-precedente, le rappresentazioni sono gerarchiche. Che cosa rappresenta
-uno strato?
+dell'immagine, e ciascuno dei successivi riceve l'uscita dello strato che lo
+precede. Ogni neurone calcola una somma pesata dei suoi ingressi e applica al
+risultato la funzione di attivazione, ad esempio la ReLU. L'uscita di uno
+strato è la sua **rappresentazione** dell'ingresso, e poiché ogni
+rappresentazione è costruita sulla precedente, le rappresentazioni di una rete
+sono gerarchiche. Che cosa rappresenta, in concreto, ciascuno strato?
 
-Nel 2014 Zeiler e Fergus {cite}`zeiler2014visualizing` trovarono il modo di
-"visualizzarlo" in una rete convoluzionale, il tipo di rete fatto apposta per le
-immagini ({doc}`reti convoluzionali
-</DeepLearning/reti-convoluzionali>`). L'idea è risalire, per ogni neurone, alla
-forma che lo fa accendere.
+Una risposta arrivò nel 2014 dal lavoro di Zeiler e Fergus
+{cite}`zeiler2014visualizing`, che trovarono il modo di visualizzare ciò che
+ogni strato rappresenta in una rete convoluzionale, il tipo di rete progettato
+per le immagini ({doc}`reti convoluzionali
+</DeepLearning/reti-convoluzionali>`). Il loro metodo consiste nel risalire,
+per ogni neurone, alla forma che lo fa attivare.
 
-Il risultato somigliava in modo sorprendente alla corteccia di Hubel e Wiesel:
-i primi strati reagiscono a bordi e linee orientate; gli strati intermedi a
-parti riconoscibili (un occhio, una ruota) e a *texture*, cioè trame che si
-ripetono, come la stoffa di un tessuto o il pelo di un animale; gli ultimi
-strati a interi oggetti. In altri termini, [la profondità costruisce astrazione,
-un livello alla volta]{.pt-matita} ({numref}`fig-gerarchia-feature`).
+Il risultato somigliava in modo sorprendente a ciò che Hubel e Wiesel avevano
+osservato nella corteccia visiva. I primi strati rispondono a bordi e linee
+orientate. Gli strati intermedi rispondono a parti riconoscibili (un occhio,
+una ruota) e a *texture*, cioè a trame che si ripetono, come quella di una
+stoffa o del pelo di un animale. Gli ultimi strati rispondono a oggetti
+interi. In altri termini, [l'astrazione si costruisce con la profondità, un
+livello alla volta]{.pt-matita} ({numref}`fig-gerarchia-feature`).
 
 ```{figure} ../figures/gerarchia-feature.svg
 :name: fig-gerarchia-feature
@@ -150,155 +158,172 @@ intermedi, l'oggetto intero riconosciuto dagli ultimi strati.
 
 `````{tab} Elementare
 
-Davanti a una scatola di mattoncini, cominci dai pezzi più piccoli: tratti
-dritti, curve, angoli. Poi combini quei tratti in parti riconoscibili: due
-cerchi diventano occhi, due triangoli diventano orecchie. Alla fine le parti si
-assemblano in un gatto intero.
+Hai davanti una scatola di mattoncini e vuoi costruire un gatto. Cominci dai
+pezzi più piccoli: tratti dritti, curve, angoli. Poi combini quei pezzi in
+parti riconoscibili: con due cerchi fai gli occhi, con due triangoli le
+orecchie. Alla fine metti insieme le parti e ottieni il gatto intero.
 
-Man mano che si sale, ogni pezzo copre più tavolo. Un tratto dritto sta in un
-dito di spazio, l'orecchio che mette insieme due triangoli prende mezzo palmo,
-il gatto finito occupa tutto il tavolino. Nessuno ha allargato niente apposta,
-e la superficie cresce perché ogni pezzo raccoglie pezzi che a loro volta
-ne avevano già raccolti.
+A ogni passaggio ciò che costruisci occupa più spazio sul tavolo. Un tratto
+dritto sta in un dito di spazio; una parte fatta con due triangoli, come le
+orecchie, occupa mezzo palmo; il gatto finito copre tutto il tavolo. Nessuno
+ha ingrandito i pezzi di proposito: la superficie cresce perché ogni parte
+riunisce pezzi che a loro volta ne avevano già riuniti altri.
 
-La rete fa lo stesso, senza che nessuno glielo insegni; nessuno le dice
-"questo è un occhio". Impara che, per riconoscere i gatti nelle foto,
-conviene prima trovare i bordi, poi comporli in parti, poi comporre le parti in
-animali.
+La rete procede allo stesso modo, senza che qualcuno glielo insegni: nessuno le
+dice "questo è un occhio". Impara da sola che, per riconoscere i gatti nelle
+foto, conviene prima trovare i bordi, poi comporre i bordi in parti, e infine
+comporre le parti in animali.
 
-I pezzi dei primi assemblaggi, però, non sanno di gatto. Tratti dritti, curve e
-angoli servono identici a chi vuole costruire un cane, una moto o una casa;
-sono le orecchie a punta a valere solo per i gatti. Per questo chi ha passato
-mesi a costruire gatti non ricomincia dalla scatola quando gli chiedono una
-moto. Tiene i pezzi piccoli così come sono, rifà gli ultimi assemblaggi, e in
-un pomeriggio ha finito.
+I pezzi più piccoli, però, non hanno niente che appartenga soltanto al gatto.
+Tratti dritti, curve e angoli servono tali e quali a chi vuole costruire un
+cane, una moto o una casa; sono le orecchie a punta a servire solo per i
+gatti. Per questo chi ha passato mesi a costruire gatti non ricomincia da capo
+quando gli chiedono una moto: tiene i pezzi piccoli così come sono, rifà
+soltanto le ultime parti, e in un pomeriggio ha finito.
 
 `````
 
 `````{tab} Superiore
 
-La chiave è la **composizionalità**. Ogni mappa di feature dello strato $\ell$
-è una funzione non lineare delle mappe dello strato precedente, e comporre
-funzioni non lineari permette forme via via più complesse. Che la complessità
-delle forme a cui i neuroni rispondono cresca con la profondità, però, è un
-fatto empirico, e lo mostrano le visualizzazioni di Zeiler e Fergus.
+La proprietà da cui dipende la gerarchia è la **composizionalità**. Ogni
+feature map dello strato $\ell$ è una funzione non lineare delle feature map
+dello strato precedente, e componendo funzioni non lineari si possono
+rappresentare forme via via più complesse. Che la complessità delle forme a
+cui i neuroni rispondono cresca con la profondità, però, è un fatto empirico,
+e lo mostrano le visualizzazioni di Zeiler e Fergus.
 
-In una rete convoluzionale cresce anche il campo recettivo (*receptive field*):
-un neurone dello strato $\ell$ "vede" una porzione di immagine tanto più ampia
-quanto più $\ell$ è profondo, perché aggrega l'output di neuroni che a loro
-volta aggregano porzioni più piccole.
+In una rete convoluzionale con la profondità cresce anche il
+**campo recettivo** (*receptive field*), cioè la porzione di immagine che un
+neurone "vede". Per un neurone dello strato $\ell$ questa porzione è tanto più
+ampia quanto maggiore è $\ell$, perché il neurone aggrega le uscite di neuroni
+che a loro volta aggregano porzioni più piccole.
 
-Formalmente, la rappresentazione allo strato $\ell$ è $\mathbf{Z}^{[\ell]} =
-f_\ell(\mathbf{Z}^{[\ell-1]})$, con $\mathbf{Z}^{[0]} = \mathbf{X}$ l'immagine
-di ingresso. Le $\mathbf{Z}^{[\ell]}$ superficiali codificano feature locali e
-generiche (bordi, condivisi tra compiti diversi); le $\mathbf{Z}^{[\ell]}$
-profonde codificano feature astratte e specifiche del compito (categorie di
-oggetti). Questa gerarchia rende così efficace il *transfer learning*: i primi
-strati, appresi su un dataset enorme, si riusano quasi invariati su problemi
-nuovi, mentre gli ultimi vanno riaddestrati {cite}`yosinski2014transferable`.
+Formalmente, la rappresentazione allo strato $\ell$ è
+$\mathbf{Z}^{[\ell]} = f_\ell(\mathbf{Z}^{[\ell-1]})$, dove
+$\mathbf{Z}^{[0]} = \mathbf{X}$ è l'immagine di ingresso. Le
+$\mathbf{Z}^{[\ell]}$ dei primi strati codificano feature locali e generiche
+(i bordi, condivisi tra compiti diversi); le $\mathbf{Z}^{[\ell]}$ degli
+strati profondi codificano feature astratte e specifiche del compito (le
+categorie di oggetti). È questa gerarchia a rendere efficace il
+*transfer learning*: i primi strati, appresi su un dataset enorme, si
+riutilizzano quasi invariati su problemi nuovi, mentre gli ultimi vanno
+riaddestrati {cite}`yosinski2014transferable`.
 
 `````
 
 ## Dati, calcolo e algoritmi
 
-C'è un dettaglio che spiazza chi arriva al deep learning da profano: la
-retropropagazione, l'algoritmo che addestra queste reti, fu resa celebre nel
-1986 da Rumelhart, Hinton e Williams {cite}`rumelhart1986learning`, ma l'idea è
-ancora più vecchia[^backprop-storia]. Se l'algoritmo esisteva da decenni,
-perché il deep learning è esploso solo dopo il 2012? Perché [servivano tre
-ingredienti tutti insieme]{.pt-matita}: dati, potenza di calcolo e algoritmi
-maturi.
+Chi si avvicina al deep learning per la prima volta scopre con sorpresa che
+l'algoritmo con cui queste reti si addestrano non è recente. Questo algoritmo,
+la retropropagazione, fu reso celebre nel 1986 da Rumelhart, Hinton e Williams
+{cite}`rumelhart1986learning`, e l'idea è ancora più vecchia[^backprop-storia].
+Se l'algoritmo esisteva da decenni, perché il deep learning è esploso solo dopo
+il 2012? La ragione è che [servivano tre condizioni, tutte
+insieme]{.pt-matita}: dati, potenza di calcolo e algoritmi maturi.
 
-Il momento-simbolo è l'autunno del 2012 e la gara ImageNet, già incontrata nel
-{doc}`capitolo sulle GPU </GPU/overview>`: più di un milione di fotografie,
-mille categorie fra cui scegliere che cosa c'è dentro, e ogni anno una
+Il momento che è diventato il simbolo di questa esplosione è l'autunno del
+2012, con la gara ImageNet, già incontrata nel
+{doc}`capitolo sulle GPU </GPU/overview>`. La gara propone più di un milione di
+fotografie e mille categorie: per ogni fotografia un programma deve indicare a
+quale categoria appartiene ciò che vi compare. Ogni anno si compila una
 classifica dei programmi che ci riescono meglio. Quell'anno, con un margine mai
-visto prima, la vince AlexNet, una rete profonda che prende il nome dal primo
-dei suoi autori, Alex Krizhevsky. L'apertura della {doc}`sezione sulle
-prestazioni </PyTorch/prestazioni>` racconta su quale hardware girò.
+visto prima, vince AlexNet, una rete profonda che prende il nome dal primo dei
+suoi autori, Alex Krizhevsky. L'apertura della
+{doc}`sezione sulle prestazioni </PyTorch/prestazioni>` racconta su quale
+hardware fu eseguita.
 
 `````{tab} Elementare
 
-Per accendere un fuoco servono la legna, l'aria e una scintilla: se manca uno
-solo dei tre, non parte. Il deep learning aveva l'idea da decenni ed è rimasto
-spento lo stesso.
+Per accendere un fuoco servono la legna, l'aria e una scintilla: se manca anche
+una sola delle tre, il fuoco non si accende. Al deep learning è successo lo
+stesso: l'idea esisteva da decenni, eppure il fuoco è rimasto a lungo spento.
 
-La legna sono i dati: milioni di fotografie etichettate, cioè con
-scritto accanto, a mano, che cosa c'è dentro. Ne servono milioni perché AlexNet
-aveva sessanta milioni di numeri da regolare, e a regolarli sono le foto, una
-dopo l'altra. Prima di Internet quella catasta non esisteva: descrivere una per
-una milioni di immagini era un lavoro fuori portata.
+La legna sono i dati: milioni di fotografie etichettate, cioè fotografie
+accanto alle quali qualcuno ha scritto, a mano, che cosa vi compare. Ne servono
+milioni perché AlexNet aveva sessanta milioni di numeri da regolare, e a
+regolarli sono le fotografie, una dopo l'altra. Prima di Internet una catasta
+così grande non esisteva, perché descrivere a una a una milioni di immagini era
+un lavoro fuori dalla portata di chiunque.
 
-L'aria è il calcolo. Le schede grafiche (GPU) sono nate per i videogiochi e
-vanno bene anche per le reti. Un videogioco, infatti, chiede la stessa
-moltiplicazione su un milione di punti dello schermo nello stesso istante, una
-rete la chiede su milioni di pesi, e la scheda le esegue insieme.
+L'aria è la potenza di calcolo. Le schede grafiche (GPU) sono nate per i
+videogiochi, e sono adatte anche alle reti. Un videogioco, infatti, richiede la
+stessa moltiplicazione su un milione di punti dello schermo nello stesso
+istante, e una rete la richiede su milioni di pesi: in entrambi i casi la
+scheda esegue tutte le moltiplicazioni insieme.
 
-La scintilla sono gli algoritmi. Una scintilla su legna buona può benissimo
-spegnersi, come succedeva alle reti profonde, che non imparavano. A farla
-attaccare sono tre accorgimenti, ciascuno contro un ostacolo preciso.
+La scintilla sono gli algoritmi. Anche su legna buona una scintilla può
+spegnersi, ed è ciò che succedeva alle reti profonde, che non riuscivano a
+imparare. A farla attecchire sono stati tre accorgimenti, ciascuno dei quali
+affronta un ostacolo preciso.
 
-Il primo ostacolo sta nella funzione che ogni neurone applica al numero uscito
-dai suoi conti. Era la curva a S, la sigmoide: oltre un certo punto, numero
-grande o numero grandissimo, esce quasi lo stesso valore, e la rete non si
-accorge della differenza. Il danno peggiore però si vede al ritorno. La
-correzione risale dall'ultimo strato verso il primo, e a ogni strato viene
-moltiplicata per la pendenza di quella curva, che sulla parte piatta è quasi
-zero. Così a ogni strato risalito si moltiplica per un numero piccolo, e ai
-primi strati non arrivava quasi niente: anche dove è più ripida, la pendenza
-della sigmoide non supera un quarto, e cinque strati di quarti lasciano meno di
-un millesimo della correzione.
+Il primo ostacolo riguarda la funzione che ogni neurone applica al risultato
+dei suoi calcoli. In passato questa funzione era la sigmoide, una curva a forma
+di S. Oltre un certo punto la curva diventa piatta: che entri un numero grande
+o un numero grandissimo, esce quasi lo stesso valore, e la rete non si accorge
+della differenza. Il danno maggiore, però, si vede nel percorso di ritorno,
+quando la correzione dei numeri della rete risale dall'ultimo strato verso il
+primo. A ogni strato la correzione viene moltiplicata per la pendenza di quella
+curva, che nella parte piatta è quasi zero. Moltiplicata tante volte per un
+numero piccolo, la correzione si riduce, e ai primi strati non arriva quasi
+niente. Anche nel punto in cui è più ripida, del resto, la pendenza della
+sigmoide non supera un quarto: dopo cinque strati, moltiplicando ogni volta per
+un quarto, della correzione resta meno di un millesimo.
 
-Il rimedio è lo sportello della {doc}`sezione sulle funzioni di
-attivazione </RetiNeurali/funzioni-attivazione>`: i numeri positivi passano come
-sono, i negativi diventano zero. Se entra 5 esce 5, se entra $-3$ esce 0, e dal
-lato aperto la pendenza vale sempre 1, quindi la correzione passa intera. Si
-chiama ReLU.
+Il rimedio è lo sportello già incontrato nella
+{doc}`sezione sulle funzioni di attivazione
+</RetiNeurali/funzioni-attivazione>`: lascia passare i numeri positivi così
+come sono e trasforma i negativi in zero. Se entra 5 esce 5, se entra $-3$
+esce 0. Questa funzione si chiama ReLU. Dal lato aperto dello sportello la
+pendenza vale sempre 1, quindi la correzione passa intera.
 
 Il secondo ostacolo è che la rete impara a memoria le fotografie
-dell'addestramento. Sembrerebbe un pregio, ma è il modo più sicuro di fallire.
-Chi ripete a memoria i compiti dell'anno scorso, ad esempio, va benissimo su
-quelli e male sul compito di domani, che è l'unico che conta. Il rimedio è
-spegnere a caso una parte dei neuroni a ogni passata sulle fotografie: se alla
-passata dopo un neurone può mancare, gli altri non si appoggiano solo a lui, e
-quello che la rete sa finisce distribuito invece che depositato in un punto
-(**dropout**).
+dell'addestramento. Sembrerebbe un pregio, ma è il modo più sicuro di fallire:
+chi ripete a memoria i compiti dell'anno scorso va benissimo su quelli e male
+sul compito di domani, che è l'unico che conta. Il rimedio consiste nello
+spegnere a caso una parte dei neuroni a ogni passata sulle fotografie. Poiché
+alla passata successiva un neurone può mancare, gli altri non possono fare
+affidamento soltanto su di lui, e ciò che la rete ha imparato si distribuisce
+fra molti neuroni invece di concentrarsi in un punto solo. Questa tecnica si
+chiama **dropout**.
 
-Il terzo ostacolo è che le foto etichettate scarseggiano. Allora si ritagliano
-e si specchiano quelle che già ci sono, e da ognuna ne escono molte senza
-doverne etichettare altre (**data augmentation**).
+Il terzo ostacolo è che le fotografie etichettate, per quante siano, restano
+poche rispetto ai sessanta milioni di numeri da regolare. Per rimediare si
+ritagliano e si specchiano quelle che già ci sono: da ogni fotografia se ne
+ottengono molte, senza doverne etichettare altre. Il procedimento prende il
+nome di **data augmentation**.
 
 Nel 2012, per la prima volta, la legna, l'aria e la scintilla ci sono tutte
-insieme.
+insieme, e il fuoco si accende.
 
 `````
 
 `````{tab} Superiore
 
-Nel 2009 il gruppo di Fei-Fei Li pubblica ImageNet {cite}`deng2009imagenet`, un
-dataset di milioni di immagini etichettate da persone; la sua competizione
-annuale, la **ILSVRC** {cite}`russakovsky2015imagenet`, ne usa un sottoinsieme
-di circa 1,2 milioni di immagini di addestramento distribuite su 1000
-categorie.
+Nel 2009 il gruppo di Fei-Fei Li pubblica ImageNet, un dataset di milioni di
+immagini etichettate da persone {cite}`deng2009imagenet`. La competizione
+annuale basata su questo dataset, la **ILSVRC**, ne usa un sottoinsieme: circa
+1,2 milioni di immagini di addestramento, distribuite su 1000 categorie
+{cite}`russakovsky2015imagenet`.
 
-Nel 2012 AlexNet (Krizhevsky, Sutskever, Hinton) vince proprio la ILSVRC
-portando l'errore *top-5* dal 26,2% del miglior metodo classico al 15,3%
-{cite}`krizhevsky2012imagenet`. Si noti che quel 15,3% è il punteggio della
-sottomissione, che media le predizioni di sette reti. La singola rete descritta
-nell'articolo si ferma al 18,2% sull'insieme di validazione (per la rete sola
-l'articolo non riporta il test), ma anche così il salto è senza precedenti.
+Nel 2012 AlexNet (Krizhevsky, Sutskever, Hinton) vince la ILSVRC e porta
+l'errore *top-5* dal 26,2% del miglior metodo classico al 15,3%
+{cite}`krizhevsky2012imagenet`. Si noti che il 15,3% è il risultato presentato
+alla gara, ottenuto come media delle predizioni di sette reti. La singola rete
+descritta nell'articolo ha un errore del 18,2% sull'insieme di validazione
+(per la rete singola l'articolo non riporta il risultato sul test); anche con
+questo valore, tuttavia, il miglioramento è senza precedenti.
 
-I tre ingredienti, in numeri:
+Nel caso di AlexNet le tre condizioni si presentano così:
 
 - Dati: un dataset abbastanza grande da addestrare una rete con circa 60
-  milioni di parametri senza overfittare in modo catastrofico.
-- Calcolo: un'implementazione della convoluzione su GPU, scritta apposta e
-  molto ottimizzata, con la rete divisa fra due schede perché in una sola non
-  entra.
-- Algoritmi: attivazione ReLU $g(x)=\max(0,x)$, che non satura per gli
-  ingressi positivi (l'articolo la sceglie per la rapidità dell'addestramento,
-  e la stessa proprietà attenua il *vanishing gradient*), *dropout* come
-  regolarizzazione, *data augmentation*.
+  milioni di parametri senza un overfitting catastrofico.
+- Calcolo: un'implementazione della convoluzione su GPU, scritta appositamente
+  e molto ottimizzata, con la rete divisa fra due schede perché una sola non
+  può contenerla.
+- Algoritmi: la funzione di attivazione ReLU, $g(x)=\max(0,x)$, che non satura
+  per gli ingressi positivi (l'articolo la sceglie perché rende più rapido
+  l'addestramento, e la stessa proprietà attenua il *vanishing gradient*); il
+  *dropout* come regolarizzazione; la *data augmentation*.
 
 Nessuna di queste idee era nuova in senso stretto; nuova era la loro
 combinazione, alla scala giusta.
@@ -307,72 +332,76 @@ combinazione, alla scala giusta.
 
 ## Profondo, non solo largo
 
-Fin qui abbiamo dato per buono che impilare strati serva a qualcosa. C'è però un
-risultato matematico che sembra dire il contrario.
+Finora abbiamo dato per scontato che sovrapporre molti strati sia utile. Esiste
+però un risultato matematico che sembra affermare il contrario.
 
-Si chiama **teorema di approssimazione universale** ed è già comparso nella
+Si tratta del **teorema di approssimazione universale**, già incontrato nella
 {doc}`sezione sulle funzioni di attivazione
-</RetiNeurali/funzioni-attivazione>`: basta *un solo* strato in mezzo, fra
-l'ingresso e l'uscita. Purché lo si faccia abbastanza largo, cioè con
-abbastanza neuroni, quella rete con un solo strato nascosto sa imitare con la
-precisione che si vuole qualunque regola che leghi ingressi e uscite senza salti
-bruschi.[^universalita]
+</RetiNeurali/funzioni-attivazione>`. Il teorema afferma che basta *un solo*
+strato intermedio fra l'ingresso e l'uscita, detto strato nascosto. Purché
+questo strato sia abbastanza largo, cioè abbia abbastanza neuroni, la rete può
+approssimare con la precisione desiderata qualunque regola che leghi ingressi
+e uscite senza salti bruschi.[^universalita]
 
-Il teorema vale però a una condizione essenziale. L'attivazione (la funzione
-che ogni neurone applica al suo risultato) non deve essere un *polinomio*, cioè
-una somma di potenze come $3x^2-x+5$. Se l'attivazione fosse un quadrato, ad
-esempio, ogni neurone produrrebbe una parabola, e una somma di parabole, per
-quante se ne affianchino, resta una parabola, perché polinomi di grado due
-sommati danno un polinomio di grado al più due. Allargare la rete, quindi,
-aggiunge addendi ma non alza il grado. È il muro già misurato nel capitolo
-sulle reti neurali, dove a un certo punto aggiungere neuroni smetteva di
-servire.
+Il teorema vale a una condizione essenziale: la funzione di attivazione
+(quella che ogni neurone applica al proprio risultato) non deve essere un
+*polinomio*, cioè una somma di potenze come $3x^2-x+5$. Se l'attivazione fosse
+l'elevamento al quadrato, ad esempio, ogni neurone produrrebbe una parabola.
+Una somma di parabole, per quante se ne affianchino, resta una parabola, perché
+la somma di polinomi di grado due è un polinomio di grado al più due. Allargare
+la rete, quindi, aggiunge addendi ma non aumenta il grado. È il limite già
+misurato nel capitolo sulle reti neurali, dove da un certo punto in poi
+aggiungere neuroni non serviva più.
 
 La ReLU, l'attivazione che azzera i numeri negativi e lascia passare i
-positivi, non ha questo limite, perché non è una somma di potenze: ha uno
-spigolo, nel punto in cui smette di azzerare e comincia a lasciar passare, e
-nessuna potenza, né somma di potenze, fa un angolo.
+positivi, non ha questo limite, perché non è una somma di potenze. Il suo
+grafico ha uno spigolo, nel punto in cui smette di azzerare e comincia a
+lasciar passare, mentre nessuna potenza, e nessuna somma di potenze, forma un
+angolo.
 
-Se una rete "piatta" e larga sa già imitare tutto, perché impilare tanti strati?
+Se però una rete "piatta" e larga può già approssimare qualunque regola di
+questo tipo, a che cosa serve sovrapporre molti strati?
 
 `````{tab} Elementare
 
-Il teorema dice che *in teoria* un solo strato basta. Ma "in teoria" nasconde
-due fregature. La prima riguarda le dimensioni: quel singolo strato potrebbe
-aver bisogno di un numero enorme, impraticabile, di neuroni.
+Il teorema dice che *in teoria* un solo strato basta. Dietro l'espressione "in
+teoria", però, ci sono due difficoltà. La prima riguarda le dimensioni: quel
+singolo strato potrebbe aver bisogno di un numero di neuroni enorme, tanto
+grande da non essere realizzabile in pratica.
 
-La seconda sta nel verbo che il teorema usa, "esiste". Garantisce che una rete
-buona ci sia da qualche parte, non che qualcuno la sappia trovare. A cercarla è
-l'addestramento, che parte da numeri buttati a caso e li corregge un poco alla
-volta guardando gli esempi. Sapere che il traguardo c'è, però, non dice da che
-parte muoversi per raggiungerlo, né quante foto bisognerà guardare per
-arrivarci.
+La seconda difficoltà sta nel verbo che il teorema usa, "esiste". Il teorema
+garantisce che una rete adatta esista, ma non che qualcuno sappia trovarla. A
+cercarla è l'addestramento, che parte da numeri scelti a caso e li corregge un
+poco alla volta guardando gli esempi. Sapere che il traguardo esiste non dice
+in quale direzione muoversi per raggiungerlo, né quante fotografie bisognerà
+guardare prima di arrivarci.
 
-Il numero enorme di neuroni ha una ragione precisa. Alla rete piatta manca la
-possibilità di costruire sopra. In una rete a un solo strato, infatti, ogni
-neurone guarda i pixel grezzi e nient'altro, e nessuno può prendere una forma
-che un altro ha già trovato e comporla con una seconda.
+Il numero enorme di neuroni ha una ragione precisa: alla rete piatta manca la
+possibilità di costruire sul lavoro già fatto. In una rete a un solo strato,
+infatti, ogni neurone guarda i pixel grezzi e nient'altro. Nessun neurone può
+prendere una forma che un altro ha già trovato e combinarla con una seconda.
 
 Un occhio, ad esempio, va descritto ogni volta a partire dai pixel, e le
-combinazioni di pixel che fanno un occhio sono innumerevoli: cambia la luce,
-cambia l'inclinazione, cambia la taglia, e ogni variante va prevista da capo.
+combinazioni di pixel che formano un occhio sono innumerevoli: cambiano la
+luce, l'inclinazione, la grandezza, e ogni variante va descritta da capo.
 
-Con più strati, invece, il secondo lavora su ciò che ha trovato il primo, il
-terzo su ciò che ha trovato il secondo. È la differenza tra una ricetta scritta
-tutta come "prendi la farina, prendi l'uovo, prendi il burro" e una che a un
-certo punto dice "prepara la besciamella", dando per fatto un pezzo di strada
-già percorso: [la seconda arriva allo stesso piatto con molte parole in
-meno]{.pt-matita}.
+Con più strati, invece, il secondo strato lavora su ciò che ha trovato il
+primo, e il terzo su ciò che ha trovato il secondo. È la differenza fra due
+ricette. La prima è scritta tutta a passi elementari: "prendi la farina, prendi
+l'uovo, prendi il burro". L'altra a un certo punto dice "prepara la
+besciamella", e dà così per già fatta una parte del lavoro: [la seconda ricetta
+arriva allo stesso piatto con molte parole in meno]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Il teorema garantisce che, se l'attivazione $g$ è continua e non
-polinomiale (l'ipotesi è essenziale: la soddisfano la sigmoide e la ReLU
-{cite}`leshno1993multilayer`, non una $g$ polinomiale, che produrrebbe
-solo polinomi), per ogni funzione continua $f:[0,1]^n\to\mathbb{R}$ e
-ogni $\varepsilon>0$ esiste una rete a un solo strato nascosto
+Sia $g$ una funzione di attivazione continua e non polinomiale. L'ipotesi è
+essenziale: la soddisfano la sigmoide e la ReLU {cite}`leshno1993multilayer`,
+mentre una $g$ polinomiale produrrebbe soltanto polinomi. Sotto questa ipotesi
+il teorema garantisce che, per ogni funzione continua
+$f:[0,1]^n\to\mathbb{R}$ e per ogni $\varepsilon>0$, esiste una rete a un solo
+strato nascosto
 
 $$
 F_N(\mathbf{x}) = \sum_{i=1}^{N} v_i\,g\big(\mathbf{w}_i^\top \mathbf{x} + b_i\big)
@@ -385,130 +414,141 @@ non una matrice di dati), $N$ il numero di neuroni nascosti,
 $\mathbf{w}_i \in \mathbb{R}^n$ il vettore dei pesi del neurone $i$-esimo,
 $b_i$ il suo bias e $v_i$ il peso con cui contribuisce all'uscita.
 
-Le due avvertenze sul quantificatore sono quelle della {doc}`panoramica sulle
-reti neurali </RetiNeurali/overview>`, e qui contano più che altrove. Il
-teorema è di **esistenza**, cioè di densità: dice che la rete c'è, non che la
-discesa del gradiente la trovi, né quanti esempi servano per impararla. Inoltre
-non limita $N$, che dipende dalla classe di funzioni da approssimare.
+Sul quantificatore "esiste" valgono le due avvertenze già formulate nella
+{doc}`panoramica sulle reti neurali </RetiNeurali/overview>`, che qui contano
+più che altrove. La prima è che il teorema è un risultato di **esistenza**,
+cioè di densità: afferma che la rete esiste, ma non che la discesa del
+gradiente la trovi, né quanti esempi servano per apprenderla. La seconda è che
+il teorema non limita $N$, che dipende dalla classe di funzioni da
+approssimare.
 
-Per le classi definite dalla sola regolarità (derivate limitate fino a un certo
-ordine), $N$ cresce esponenzialmente nella dimensione dell'ingresso. È la
-maledizione della dimensionalità, che colpisce ogni metodo i cui parametri
-dipendano con continuità dalla funzione {cite}`devore1989optimal`, non le reti
-in particolare. Per la classe di Barron {cite}`barron1993universal`, definita
-da una condizione sulla trasformata di Fourier, l'errore quadratico scende
-invece come $O(C_f^2/N)$: l'esponente di $N$ non dipende dalla dimensione, ma
-la costante $C_f$ sì, e può crescere con essa. In definitiva, la crescita
-esponenziale è una proprietà della classe di funzioni, non delle reti a uno
-strato in quanto tali.
+Per le classi di funzioni definite dalla sola regolarità (derivate limitate
+fino a un certo ordine), $N$ cresce esponenzialmente con la dimensione
+dell'ingresso. È la maledizione della dimensionalità, che non riguarda le reti
+in particolare: colpisce ogni metodo i cui parametri dipendano con continuità
+dalla funzione {cite}`devore1989optimal`. Per la classe di Barron, definita da
+una condizione sulla trasformata di Fourier, l'errore quadratico decresce
+invece come $O(C_f^2/N)$ {cite}`barron1993universal`. In questo caso
+l'esponente di $N$ non dipende dalla dimensione; ne dipende però la costante
+$C_f$, che può crescere con essa. In definitiva, la crescita esponenziale è una
+proprietà della classe di funzioni, non delle reti a uno strato in quanto tali.
 
-Sulla profondità, invece, le separazioni sono nette e dimostrate. Per ogni
+Per la profondità, invece, esistono separazioni nette e dimostrate. Per ogni
 intero $k$ esistono reti ReLU con $\Theta(k^3)$ strati e $\Theta(1)$ neuroni
-per strato a cui nessuna rete con $O(k)$ strati e meno di $\Omega(2^k)$
-neuroni si avvicina più di tanto: l'errore medio sul cubo,
-$\int_{[0,1]^n}\lvert f-F\rvert\,d\mathbf{x}$ per la funzione $f$ della rete
-profonda e quella $F$ della rete meno profonda, resta almeno $1/64$
-{cite}`telgarsky2016benefits`. È una separazione a errore fissato, non a
-errore piccolo a piacere, e vale fra due profondità qualunque, una cubica
-nell'altra, non soltanto fra uno strato e molti.
+per strato che nessuna rete con $O(k)$ strati e meno di $\Omega(2^k)$ neuroni
+approssima oltre una soglia fissata. Più precisamente, siano $f$ la funzione
+calcolata dalla rete profonda e $F$ quella calcolata dalla rete meno profonda:
+l'errore medio sul cubo, $\int_{[0,1]^n}\lvert f-F\rvert\,d\mathbf{x}$, resta
+almeno $1/64$ {cite}`telgarsky2016benefits`. Si tratta di una separazione a
+errore fissato, e non a errore piccolo a piacere. Vale inoltre fra due
+profondità qualunque, l'una cubica nell'altra, e non soltanto fra uno strato e
+molti.
 
-Eldan e Shamir {cite}`eldan2016power` esibiscono una funzione che una rete con
-due strati nascosti rappresenta con un numero di neuroni polinomiale nella
-dimensione dell'ingresso, e che una rete con uno solo non riesce ad
-approssimare oltre una certa soglia a meno di renderla esponenzialmente larga.
-Montúfar e colleghi {cite}`montufar2014number` mostrano che il numero di
-regioni lineari che una rete ReLU può generare cresce esponenzialmente con la
-profondità e solo polinomialmente con la larghezza. Per queste famiglie di
-funzioni, quindi, [la profondità dà un'efficienza espressiva che la larghezza
-non dà]{.pt-matita}: comporre trasformazioni è più economico che allargarne una
-sola.
+Eldan e Shamir costruiscono una funzione che una rete con due strati nascosti
+rappresenta con un numero di neuroni polinomiale nella dimensione
+dell'ingresso. Una rete con un solo strato nascosto non riesce ad approssimarla
+oltre una certa soglia, a meno di essere esponenzialmente larga
+{cite}`eldan2016power`. Montúfar e colleghi mostrano che il numero di regioni
+lineari che una rete ReLU può generare cresce esponenzialmente con la
+profondità e solo polinomialmente con la larghezza
+{cite}`montufar2014number`. Per queste famiglie di funzioni, quindi, [la
+profondità dà un'efficienza espressiva che la larghezza non dà]{.pt-matita}:
+comporre trasformazioni richiede meno neuroni che allargarne una sola.
 
 `````
 
 ## Quante regioni taglia una rete
 
-Che la profondità arrivi allo stesso risultato con molti meno neuroni è, fin
-qui, un'affermazione; il calcolo che la sostiene, con la ReLU, si può fare a
-mano. Ogni ReLU è fatta di due pezzi dritti, e anche una rete di ReLU è fatta
-di pezzi dritti, per cui si dice **lineare a tratti**. Lo spazio degli ingressi
-si divide in zone, le **regioni lineari**, e dentro ciascuna la rete è una
-funzione affine, cioè lineare più una costante: una retta se l'ingresso è uno,
-un piano se sono due, e il suo analogo in più dimensioni, l'iperpiano, se sono
-di più.
+Che la profondità arrivi allo stesso risultato con molti meno neuroni è, per il
+momento, soltanto un'affermazione. Con la ReLU il calcolo che la sostiene si
+può fare a mano. Il grafico di una ReLU è fatto di due tratti rettilinei, e
+anche la funzione calcolata da una rete di ReLU è fatta di tratti rettilinei:
+per questo si dice **lineare a tratti**. Lo spazio degli ingressi è quindi
+diviso in zone, dette **regioni lineari**, e all'interno di ciascuna la rete è
+una funzione affine, cioè una funzione lineare più una costante. Il grafico di
+una funzione affine è una retta se l'ingresso è uno solo, un piano se gli
+ingressi sono due, e l'analogo del piano in più dimensioni, l'iperpiano, se
+sono di più.
 
-Tutta la capacità di curvare della rete sta nel numero e nella disposizione di
-quelle regioni, quindi contarle è un modo di misurare quanto una rete può
-essere complicata. Il confronto interessante è a parità di parametri: quante
-regioni ottiene una rete con un numero dato di parametri, spendendoli in
-larghezza oppure in profondità.
+All'interno di una regione la rete non curva: tutta la sua capacità di curvare
+dipende dal numero e dalla disposizione delle regioni. Contarle è quindi un
+modo di misurare quanto può essere complicata la funzione che la rete calcola.
+Il confronto ha senso a parità di parametri: ci chiediamo quante regioni
+ottiene una rete che dispone di un dato numero di parametri, a seconda che li
+impieghi in larghezza oppure in profondità.
 
 `````{tab} Elementare
 
-Una striscia di carta lunga e dritta va fatta a pezzi, e lo strumento è un
-paio di forbici: ogni taglio attraversa la striscia in un punto solo e la
-divide lì. Il taglio dev'essere netto, perché è il taglio a fare il pezzo: una
-lama che si limitasse a curvare la carta, morbida, non ne staccherebbe
-nessuno.
+Hai una striscia di carta lunga e dritta, e devi dividerla in pezzi con un paio
+di forbici. Ogni taglio attraversa la striscia in un punto solo, e la divide in
+quel punto. Il taglio dev'essere netto, perché sono i tagli a creare i pezzi:
+una lama che si limitasse a incurvare la carta, senza reciderla, non ne
+staccherebbe nessuno.
 
-Dieci tagli fanno undici pezzi, cento tagli ne fanno centouno. Per ogni pezzo
-in più serve un taglio in più, e non c'è modo di fare meglio, perché la
-striscia è distesa e ogni taglio la tocca in un posto solo.
+Con dieci tagli ottieni undici pezzi, con cento tagli ne ottieni centouno. Per
+ogni pezzo in più serve un taglio in più, e non c'è modo di fare meglio, perché
+la striscia è distesa e ogni taglio la divide in un punto solo.
 
-Adesso il secondo modo. Prima di tagliare, si piega la striscia a fisarmonica:
-dieci pieghe, e la carta si accatasta in undici spessori. Un taglio solo
-attraversa tutti gli undici spessori insieme, e quando si riapre la striscia
-quel taglio l'ha divisa in undici punti invece che in uno. Dieci tagli su una
-striscia piegata fanno il lavoro di centodieci tagli su una distesa. Piegando
-ancora, ogni taglio vale ancora di più.
+C'è poi un secondo modo di procedere: prima di tagliare, pieghi la striscia a
+fisarmonica. Con dieci pieghe la carta si sovrappone in undici spessori. Un
+solo taglio attraversa tutti gli undici spessori insieme, e quando riapri la
+striscia quel taglio l'ha divisa in undici punti invece che in uno. Dieci tagli
+su una striscia piegata così fanno quindi il lavoro di centodieci tagli su una
+striscia distesa. Se pieghi ancora, ogni taglio vale ancora di più.
 
-Nella rete, un taglio è un neurone: lo spigolo della sua ReLU divide in un
-punto la linea degli ingressi. Uno strato intero, messo sotto un altro, fa da
-fisarmonica: piega quella linea, e i neuroni dello strato sopra la tagliano
-tutta piegata.
+Nella rete, un taglio corrisponde a un neurone: lo spigolo della sua ReLU
+divide in un punto la linea degli ingressi. La fisarmonica corrisponde invece a
+uno strato intero messo sotto un altro: lo strato sotto piega la linea degli
+ingressi, e i neuroni dello strato sopra la tagliano quando è già piegata.
 
-Piegare però non è gratis, e qui sta il confronto vero. Un taglio in più è un
-neurone in più, con pochi numeri da regolare. Uno strato in più ne ha molti di
-più, perché ognuno dei suoi dieci neuroni deve avere un peso per ciascuno dei
-dieci dello strato sotto: dieci per dieci numeri, non dieci. La domanda diventa
-quindi se convenga spendere i numeri in tagli o in pieghe, e la risposta è che
-a parità di spesa le pieghe vincono, e vincono di molto.
+Anche piegare, però, ha un costo, e il confronto va fatto tenendone conto. Un
+taglio in più è un neurone in più, che ha pochi numeri da regolare. Uno strato
+in più ne ha molti di più, perché ognuno dei suoi dieci neuroni deve avere un
+peso per ciascuno dei dieci neuroni dello strato sotto: i numeri da regolare
+sono dieci per dieci, e non dieci. La domanda diventa quindi se sia meglio
+usare i numeri a disposizione per fare tagli o per fare pieghe. La risposta è
+che, a parità di numeri da regolare, le pieghe danno molti più pezzi dei tagli.
 
-Il conto, però, promette meno di quanto sembri. Quel numero è quanto le pieghe
-potrebbero fare piegando alla perfezione: piegate male, due tagli cadono
-nello stesso posto e i pezzi sono meno. I pezzi che escono da una piega sono
-copie l'uno dell'altro, perché sono nati dallo stesso taglio passato attraverso
-più spessori; una striscia distesa, di tagli indipendenti, ne fa pochi ma li
-mette dove vuole.
+Il risultato, tuttavia, promette meno di quanto sembri. Il numero di pezzi
+promesso dalle pieghe è un massimo, che si raggiunge solo piegando alla
+perfezione: se le pieghe sono fatte male, due tagli cadono nello stesso punto e
+i pezzi sono di meno. I pezzi nati da una piega, poi, sono copie l'uno
+dell'altro, perché vengono dallo stesso taglio passato attraverso più spessori.
+Su una striscia distesa, al contrario, i tagli sono indipendenti: i pezzi sono
+pochi, ma puoi mettere ogni taglio dove vuoi.
 
-Inoltre un milione di pezzi non garantisce di aver ritagliato la forma giusta:
-se serve una curva liscia, i pezzi contano solo se cadono dove serve, e
-contarli non dice niente su questo.
+Inoltre, un milione di pezzi non garantisce che la forma ritagliata sia quella
+giusta: se serve una curva liscia, i pezzi sono utili solo quando cadono dove
+servono, e il loro numero non dice niente su questo.
 
-Qui la carta è una striscia, perché l'ingresso è uno solo. Appena gli
-ingressi sono più di uno la carta diventa un foglio: contare i pezzi diventa
-molto più difficile e il vantaggio delle pieghe cresce ancora.
+In questo esempio la carta è una striscia perché l'ingresso della rete è uno
+solo. Quando gli ingressi sono più di uno la carta diventa un foglio: contare i
+pezzi diventa molto più difficile, e il vantaggio delle pieghe cresce ancora.
 
 `````
 
 `````{tab} Superiore
 
-Con un ingresso e un'uscita la derivazione è elementare. Consideriamo una rete
-a uno strato nascosto di $D$ unità ReLU. Ogni unità ha un punto in cui la sua
-pre-attivazione cambia segno, cioè uno spigolo sulla retta d'ingresso. Al
-massimo $D$ spigoli distinti tagliano la retta in
+Con un solo ingresso e una sola uscita la derivazione è elementare.
+Consideriamo una rete con uno strato nascosto di $D$ unità ReLU. Per ogni unità
+esiste un punto in cui la sua pre-attivazione cambia segno, e a quel punto
+corrisponde uno spigolo sulla retta d'ingresso. Al massimo $D$ spigoli distinti
+dividono la retta in
 
 $$
 R_1 = D + 1
 $$
 
-tratti, e su ciascuno la rete è affine. I parametri sono $D$ pesi d'ingresso,
-$D$ bias, $D$ pesi d'uscita e un bias finale, cioè $3D+1$, quindi il numero di
-regioni cresce linearmente con il numero di parametri.
+tratti, su ciascuno dei quali la rete è affine. I parametri sono $D$ pesi
+d'ingresso, $D$ bias, $D$ pesi d'uscita e un bias finale, per un totale di
+$3D+1$. Ne segue che il numero di regioni cresce linearmente con il numero di
+parametri.
 
-Con $K$ strati da $D$ unità l'argomento si ripete per induzione. Dentro una
-regione già formata dai primi $k-1$ strati, ogni pre-attivazione dello strato
-$k$ è affine in $x$, quindi ciascuna delle $D$ unità vi aggiunge al più uno
-spigolo, e quella regione si divide in al più $D+1$ sottoregioni. Perciò
+Con $K$ strati da $D$ unità ciascuno il ragionamento si ripete per induzione.
+Consideriamo una regione già formata dai primi $k-1$ strati: al suo interno
+ogni pre-attivazione dello strato $k$ è affine in $x$. Ciascuna delle $D$ unità
+dello strato vi aggiunge quindi al più uno spigolo, e la regione si divide in
+al più $D+1$ sottoregioni. Di conseguenza
 
 $$
 R_K \le (D+1)^K ,
@@ -516,45 +556,51 @@ R_K \le (D+1)^K ,
 P_K = 3D + 1 + (K-1)\,D\,(D+1) ,
 $$
 
-con $P_K$ il numero di parametri (per $K=1$ la seconda formula restituisce
+dove $P_K$ è il numero di parametri (per $K=1$ la seconda formula restituisce
 $3D+1$, come dev'essere). Le due quantità sono conteggi puri, adimensionali, e
-si confrontano solo a parità di $P$. In particolare, a profondità $K$ fissata,
-$D$ cresce come $\sqrt{P/(K-1)}$ e le regioni come $P^{K/2}$, cioè
-polinomialmente nei parametri con grado che cresce con la profondità, contro il
-grado uno della rete piatta.
+si confrontano solo a parità di $P$. In particolare, fissata la profondità $K$,
+$D$ cresce come $\sqrt{P/(K-1)}$ e il numero di regioni come $P^{K/2}$. Le
+regioni crescono quindi polinomialmente nel numero di parametri, con un grado
+che aumenta con la profondità, mentre per la rete piatta il grado è uno.
 
-Il risultato va letto con quattro avvertenze, ciascuna delle quali limita che
-cosa se ne può concludere. La prima è che l'attivazione è ReLU, o comunque
-lineare a tratti con un solo spigolo: con la sigmoide la rete non è lineare a
-tratti e le regioni non esistono. La seconda è che l'ingresso ha una sola
-dimensione. Con $D_i$ ingressi il calcolo si complica, e Montúfar e colleghi
-{cite}`montufar2014number` prendono la questione dall'altro capo, esibendo reti
-(di larghezza $D \ge D_i$) che di regioni ne fanno almeno
-$\Omega\big((D/D_i)^{(K-1)D_i} D^{D_i}\big)$: stesso verso, divario più largo.
+Il risultato va letto con quattro avvertenze, ciascuna delle quali limita ciò
+che se ne può concludere. La prima è che il risultato presuppone un'attivazione
+ReLU, o comunque lineare a tratti con un solo spigolo: con la sigmoide la rete
+non è lineare a tratti, e le regioni non esistono. La seconda è che l'ingresso
+ha una sola dimensione. Con $D_i$ ingressi il calcolo si complica, e Montúfar e
+colleghi affrontano il problema nel verso opposto: invece di un limite
+superiore dimostrano un limite inferiore, costruendo reti (di larghezza
+$D \ge D_i$) che generano almeno
+$\Omega\big((D/D_i)^{(K-1)D_i} D^{D_i}\big)$ regioni
+{cite}`montufar2014number`. Il confronto fra profondità e larghezza va nello
+stesso verso, e il divario è più ampio.
 
-La terza è che $(D+1)^K$ è un massimo che, con ingresso scalare e almeno tre
-unità per strato, una costruzione a ripiegamento raggiunge esattamente
+La terza è che $(D+1)^K$ è un massimo. Con ingresso scalare e almeno tre unità
+per strato una costruzione a ripiegamento lo raggiunge esattamente
 {cite}`serra2018bounding`; una rete addestrata, però, non vi si avvicina
 affatto.
 
-La quarta, e la più importante, è che il numero di regioni misura
-l’**espressività**, cioè quali funzioni la rete può rappresentare, e non dice
-niente su quale la discesa del gradiente troverà né su come si comporterà sui
-dati nuovi. Le regioni di una rete profonda portano dipendenze e simmetrie
-(sono, letteralmente, copie ripiegate le une delle altre), quindi tante regioni
-non equivalgono a tanta libertà, e non equivalgono in nessun modo a
-generalizzare meglio. Quanto poco le due cose siano legate lo dice la doppia
-discesa della {doc}`sezione su overfitting e validazione
-</MachineLearning/overfitting-validazione>`: una rete con più parametri che
-esempi generalizza meglio una volta superato il punto in cui riesce a
-memorizzarli tutti.
+La quarta, che è la più importante, è che il numero di regioni misura
+l’**espressività** della rete, cioè quali funzioni la rete può rappresentare.
+Non dice nulla su quale di queste funzioni la discesa del gradiente troverà, né
+su come la rete si comporterà sui dati nuovi. Le regioni di una rete profonda,
+inoltre, sono legate da dipendenze e simmetrie (sono, letteralmente, copie
+ripiegate le une delle altre). Un numero elevato di regioni non equivale quindi
+ad altrettanta libertà, e non equivale in nessun modo a una migliore
+generalizzazione. La doppia discesa della
+{doc}`sezione su overfitting e validazione
+</MachineLearning/overfitting-validazione>` mostra quanto poco espressività e
+generalizzazione siano legate: una rete con più parametri che esempi
+generalizza meglio una volta superato il punto in cui riesce a memorizzarli
+tutti.
 
 `````
 
-Vediamo ora il confronto in aritmetica, con un ingresso e un'uscita. Contiamo
-i parametri di una rete profonda piccola, $K$ strati nascosti da $D$ neuroni
-ciascuno, e poi quanti neuroni servono a una rete con un solo strato per
-spenderne altrettanti.
+Vediamo ora il confronto con numeri concreti, nel caso di un ingresso e di
+un'uscita. Contiamo prima i parametri di una piccola rete profonda, con $K$
+strati nascosti da $D$ neuroni ciascuno. Cerchiamo poi quanti neuroni deve
+avere una rete con un solo strato nascosto per avere almeno altrettanti
+parametri.
 
 ```python
 # Un ingresso, un'uscita, K strati nascosti da D neuroni ReLU ciascuno.
@@ -580,25 +626,27 @@ piatta:   K=1, D=157 -> 472 parametri, 158 regioni
 rapporto: 1019 volte
 ```
 
-Cinque strati da dieci neuroni hanno $471$ parametri e arrivano al più a
-$161\,051$ regioni, cioè $11^5$, perché ogni strato da dieci neuroni moltiplica
-le regioni al più per undici (dieci spigoli dividono una linea in undici
-pezzi). [La rete a uno strato che spende quei parametri, anzi uno in più, ne fa
-al più $158$, mille volte meno con la stessa spesa]{.pt-matita}.
+Una rete con cinque strati da dieci neuroni ha $471$ parametri e può generare
+al più $161\,051$ regioni, cioè $11^5$. Ogni strato da dieci neuroni
+moltiplica infatti il numero di regioni al più per undici, perché dieci spigoli
+dividono una linea in undici tratti. [La rete a un solo strato con lo stesso
+numero di parametri, anzi con uno in più, ne genera al più $158$, mille volte
+meno]{.pt-matita}.
 
-I due numeri sono massimi, e si raggiungono tutti e due: la rete piatta arriva
-alle sue $158$ regioni mettendo i suoi $157$ spigoli in punti diversi, la
-profonda con pesi costruiti apposta che ripiegano la retta. Entrambi riguardano
-le funzioni che la rete può rappresentare, non quelle che imparerà.
+I due numeri sono dei massimi, ed entrambi si possono raggiungere. La rete
+piatta ottiene le sue $158$ regioni quando i suoi $157$ spigoli cadono in punti
+diversi; la rete profonda ottiene le sue con pesi costruiti appositamente, che
+ripiegano la retta d'ingresso. Tutti e due i numeri riguardano le funzioni che
+una rete può rappresentare, e non quelle che imparerà.
 
 ## La pila, in codice
 
-La gerarchia dai bordi agli oggetti si legge anche nel codice. Una piccola rete
-convoluzionale scritta in {doc}`PyTorch </PyTorch/overview>` è letteralmente
-una pila di strati, ognuno dei quali guarda una porzione d'immagine più ampia
-del precedente. La {doc}`sezione sulle reti convoluzionali
-</DeepLearning/reti-convoluzionali>` spiega che cosa faccia ciascuno di quegli
-strati; per ora basta la forma della pila.
+La gerarchia che va dai bordi agli oggetti si riconosce anche nel codice. Una
+piccola rete convoluzionale scritta in {doc}`PyTorch </PyTorch/overview>` è,
+alla lettera, una pila di strati, e ogni strato guarda una porzione d'immagine
+più ampia di quella del precedente. La {doc}`sezione sulle reti convoluzionali
+</DeepLearning/reti-convoluzionali>` spiega che cosa fa ciascuno di questi
+strati: per ora basta la forma della pila.
 
 ```python
 from torch import nn
@@ -616,29 +664,33 @@ model = nn.Sequential(
 )
 ```
 
-I tre numeri dentro `nn.Conv2d(3, 32, 3)` sono, nell'ordine, i *canali* in
-ingresso (3: rosso, verde e blu, cioè tre griglie di numeri grandi quanto
-l'immagine), il numero di filtri da applicare (32), che sono anche i canali in
-uscita, e il lato della finestra che ogni filtro guarda per volta (3, cioè 3
-per 3 pixel).
+Dei tre numeri fra parentesi in `nn.Conv2d(3, 32, 3)`, il primo è il numero
+di *canali* in ingresso: sono 3, cioè il rosso, il verde e il blu, tre griglie
+di numeri grandi quanto l'immagine. Il secondo è il numero di filtri da
+applicare, 32, che è anche il numero di canali in uscita. Il terzo è il lato
+della finestra che ogni filtro guarda di volta in volta: vale 3, cioè la
+finestra misura 3 per 3 pixel.
 
-Ogni filtro produce una nuova griglia, la **feature map**, che segna punto per
-punto dove nell'immagine il filtro ha trovato ciò che cerca. La riga
-`nn.AdaptiveAvgPool2d(1)` riduce ciascuna di quelle mappe a un numero solo, la
-sua media. L'ultima riga, infine, produce dieci numeri, uno per classe: si
-chiamano logit, sono punteggi grezzi, e vince il più alto.
+Ogni filtro produce una nuova griglia, detta **feature map**, che indica punto
+per punto dove, nell'immagine, il filtro ha trovato ciò che cerca. La riga
+`nn.AdaptiveAvgPool2d(1)` riduce ciascuna feature map a un solo numero, la sua
+media. L'ultima riga, infine, produce dieci numeri, uno per classe. Questi
+numeri si chiamano logit e sono punteggi grezzi: la classe scelta è quella con
+il punteggio più alto.
 
-Ogni `nn.Conv2d` più avanti nella pila lavora sulle mappe di quello prima e
-guarda una porzione d'immagine più larga. In particolare, un neurone del primo
-strato vede 3 pixel per 3, uno del secondo 8 per 8, uno del terzo 18 per 18,
-perché ogni finestra raccoglie finestre dello strato prima, già larghe a loro
-volta, e ogni pooling dimezza la griglia su cui lavora lo strato dopo. È su
-questa crescita che l'addestramento costruisce la scala della
-{numref}`fig-gerarchia-feature`, dai bordi alle parti.
+Ogni `nn.Conv2d` successivo lavora sulle feature map prodotte dal precedente, e
+guarda una porzione d'immagine più ampia. In particolare, un neurone del primo
+strato vede 3 pixel per 3, uno del secondo ne vede 8 per 8, uno del terzo 18
+per 18. La porzione cresce perché ogni finestra raccoglie finestre dello strato
+precedente, già ampie a loro volta, e perché ogni pooling (le righe
+`nn.MaxPool2d(2)`) dimezza il lato della griglia su cui lavora lo strato
+successivo. È su questa crescita che l'addestramento costruisce la gerarchia
+della {numref}`fig-gerarchia-feature`, dai bordi alle parti.
 
-Su un'immagine di 128 pixel, però, diciotto non bastano a vedere un oggetto
-intero, e i filtri di una rete appena costruita sono ancora casuali. La pila,
-quindi, ha la forma della gerarchia ma non ancora il contenuto.
+Su un'immagine di 128 pixel di lato, però, una finestra di diciotto pixel non
+basta a contenere un oggetto intero, e i filtri di una rete appena costruita
+sono ancora casuali. La pila, quindi, ha la forma della gerarchia ma non ne ha
+ancora il contenuto.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
@@ -648,35 +700,36 @@ quindi, ha la forma della gerarchia ma non ancora il contenuto.
   ricava dai dati grezzi.
 - Le costruisce a strati, dal semplice al complesso: prima bordi e linee,
   poi pezzi riconoscibili (un occhio, una ruota), infine l'oggetto intero.
-- Non è esplosa prima del 2012 perché servivano tre cose insieme, come la
-  legna, l'aria e la scintilla: milioni di fotografie etichettate, schede
-  grafiche veloci e tre accorgimenti (la ReLU al posto della curva a S, lo
-  spegnere neuroni a caso, il moltiplicare le foto con ritagli e
-  specchiature). Nel 2012 c'erano tutte e tre, e la gara di ImageNet la vinse
-  AlexNet.
-- Uno strato solo, se lo si facesse enorme, in teoria basterebbe: il teorema
-  però dice che una rete così *esiste*, non che l'addestramento la sappia
-  trovare. Per certe funzioni, invece, la profondità arriva allo stesso
-  risultato con molti meno neuroni, perché ogni strato può costruire sopra il
-  lavoro del precedente, invece di descrivere ogni forma a partire dai pixel.
+- Il deep learning non è esploso prima del 2012 perché servivano tre cose
+  insieme, come la legna, l'aria e la scintilla per il fuoco. Erano,
+  nell'ordine, milioni di fotografie etichettate, schede grafiche veloci e tre
+  accorgimenti (la ReLU al posto della curva a S, lo spegnimento di neuroni a
+  caso, la moltiplicazione delle foto con ritagli e specchiature). Nel 2012
+  c'erano tutte e tre, e AlexNet vinse la gara di ImageNet.
+- In teoria basterebbe uno strato solo, purché enorme: il teorema, però, dice
+  che una rete così *esiste*, non che l'addestramento sappia trovarla. Per
+  certe funzioni, invece, la profondità arriva allo stesso risultato con molti
+  meno neuroni, perché ogni strato può costruire sul lavoro del precedente
+  invece di descrivere ogni forma a partire dai pixel.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Il deep learning apprende le feature dai dati grezzi, invece di
-  richiederle ingegnerizzate a mano come il ML classico.
+- Il deep learning apprende le feature dai dati grezzi, mentre il machine
+  learning classico richiede che siano progettate a mano.
 - Le rappresentazioni sono gerarchiche: bordi → texture e parti → oggetti,
   un livello di astrazione per strato.
-- È esploso dopo il 2012 (ImageNet, AlexNet) grazie alla triade dati + GPU +
-  algoritmi, non a una singola idea nuova.
-- Una rete larga e piatta è universale in teoria, con un'attivazione non
-  polinomiale; esistono però famiglie di funzioni che una rete profonda
-  rappresenta con pochi neuroni e una meno profonda approssima, a errore
-  fissato, solo con un numero esponenziale: è una separazione dimostrata su
-  famiglie costruite, non una garanzia per ogni funzione. L'universalità
-  però è un'esistenza, non un'apprendibilità.
+- Il deep learning è esploso dopo il 2012 (ImageNet, AlexNet) grazie alla
+  combinazione di dati, GPU e algoritmi, non a una singola idea nuova.
+- Una rete larga e piatta è universale in teoria, purché l'attivazione non sia
+  polinomiale; l'universalità, però, garantisce l'esistenza della rete e non la
+  possibilità di apprenderla. Esistono inoltre famiglie di funzioni che una
+  rete profonda rappresenta con pochi neuroni, mentre una rete meno profonda le
+  approssima, a errore fissato, solo con un numero esponenziale di neuroni. È
+  una separazione dimostrata su famiglie costruite, non una garanzia per ogni
+  funzione.
 ```
 `````
 

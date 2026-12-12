@@ -18,249 +18,282 @@ descrizione: "Che cos'è una serie temporale e come si fa forecasting: i problem
 :alt: Una macchina di pulegge e corde che traccia una linea ondulata su una striscia di carta.
 ```
 
-Una macchina di ottone, corde e pulegge che prevedeva le maree: la fece
-costruire a Londra, negli anni Settanta dell'Ottocento, William Thomson,
-professore a Glasgow (il mondo lo avrebbe conosciuto come Lord Kelvin).
-Osservando anni di misure del livello del mare, Kelvin lo aveva scomposto nella
-somma di tante oscillazioni regolari (quella lunare, quella solare, quelle più
-sottili) e la macchina, girando una manovella, sommava meccanicamente quelle
-onde per *disegnare la marea di un anno intero prima che accadesse*. È l'idea
-su cui poggia tutta la previsione delle serie temporali: il futuro si stima dal
+Negli anni Settanta dell'Ottocento William Thomson, professore a Glasgow, fece
+costruire a Londra una macchina di ottone, corde e pulegge che prevedeva le
+maree. Thomson, passato alla storia come Lord Kelvin, aveva studiato anni di
+misure del livello del mare e aveva scomposto il livello nella somma di tante
+oscillazioni regolari: quella lunare, quella solare e altre minori. Bastava
+girare una manovella, e la macchina sommava meccanicamente queste oscillazioni
+fino a *disegnare la marea di un anno intero prima che accadesse*. Su questa
+idea poggia tutta la previsione delle serie temporali: il futuro si stima dal
 passato, purché il passato conservi delle regolarità.
 
-Prevedere è un'attività antica. Il contadino che legge il cielo per decidere
-quando seminare, il mercante che anticipa il prezzo del grano, il meteorologo
-che stende le isobare (le linee che uniscono i punti di uguale pressione, e da
-cui si legge dove sta andando il tempo): tutti guardano la storia di un
-fenomeno per indovinarne il seguito. In inglese si chiama **forecasting**,
-parola che ricorre nella letteratura e nel codice.
+Prevedere è un'attività antica. Il contadino che osserva il cielo per decidere
+quando seminare, il mercante che cerca di anticipare il prezzo del grano, il
+meteorologo che traccia le isobare (le linee che uniscono i punti di uguale
+pressione, dalle quali si capisce dove si sta spostando il tempo): tutti
+studiano la storia di un fenomeno per stimarne l'andamento futuro. In inglese
+questa attività si chiama **forecasting**, ed è la parola che si incontra nella
+letteratura e nel codice.
 
-Una procedura sistematica per costruire i modelli arriva nel 1970, con un libro
-di George Box e Gwilym Jenkins destinato a diventare un classico
+Una procedura sistematica per costruire i modelli di previsione arriva nel 1970,
+con un libro di George Box e Gwilym Jenkins che sarebbe diventato un classico
 dell'econometria (la statistica applicata ai fenomeni economici) e
-dell'ingegneria {cite}`box2015time`. Il loro metodo prevede di identificare che
-forma ha la serie, stimare i numeri del modello e verificare che il modello non
-abbia lasciato fuori niente. Non è la prima idea di previsione statistica,
-perché spiegare un valore con quelli che lo precedono, cioè
-l’**autoregressione**, è un'idea che George Udny Yule usava già nel 1927, sulle
-macchie solari. Il contributo di Box e Jenkins è una procedura completa, che
-dice come scegliere il modello invece di lasciare che se ne inventi uno diverso
-ogni volta. Dal 1982 lo statistico greco Spyros Makridakis mette alla prova
-quei metodi su larga scala con le **competizioni M**, gare pubbliche di
-previsione su un migliaio di serie reali nella prima edizione e su centomila
-nella quarta, del 2018 {cite}`makridakis2020m4`. La lezione che ne esce è tanto
-tecnica quanto morale: si prevede, sì, ma con umiltà. Nessun modello domina
-sempre, e dichiarare *quanto* siamo incerti conta quanto la previsione stessa.
+dell'ingegneria {cite}`box2015time`. Il loro metodo consiste nel riconoscere
+quale forma ha la serie, nello stimare i parametri del modello e nel verificare
+che nei dati non resti nulla che il modello abbia trascurato. Non era la prima
+idea di previsione statistica: già nel 1927 George Udny Yule, studiando le
+macchie solari, spiegava ogni valore con quelli che lo precedono, un
+procedimento che prende il nome di **autoregressione**. Il contributo di Box e
+Jenkins è una procedura completa, che indica come scegliere il modello invece
+di lasciare che ciascuno ne inventi uno diverso ogni volta.
+
+Dal 1982 lo statistico greco Spyros Makridakis mette alla prova questi metodi
+su larga scala con le **competizioni M**, gare pubbliche di previsione su serie
+reali: un migliaio nella prima edizione, centomila nella quarta, del 2018
+{cite}`makridakis2020m4`. La lezione che ne è uscita riguarda la tecnica, ma
+anche l'atteggiamento di chi prevede, che deve essere umile: nessun modello
+prevale sempre sugli altri, e dichiarare *quanto* si è incerti è importante
+come la previsione stessa.
 
 ## Che cos'è una serie temporale
 
-Il punto di partenza è la forma dei dati: valori che arrivano in ordine, uno
-dopo l'altro nel tempo, e che in quell'ordine vanno letti.
+Il punto di partenza è la forma dei dati: valori che arrivano uno dopo l'altro
+nel tempo, e che vanno letti in quell'ordine.
 
 `````{tab} Elementare
 
-Un diario in cui ogni riga porta una data: il peso segnato ogni mattina, la
-temperatura misurata ogni ora, il numero di scontrini di un negozio giorno per
-giorno. Una **serie temporale** è questo: una fila di numeri con accanto un
-orologio.
+In un diario ogni riga porta una data: puoi segnarci il peso ogni mattina, la
+temperatura ogni ora, il numero di scontrini che un negozio emette ogni giorno.
+Una **serie temporale** è questo: una fila di numeri, ciascuno con
+accanto il momento in cui è stato misurato.
 
-La differenza con gli altri dati del libro è sottile ma decisiva.
 Nell'apprendimento supervisionato (riconoscere gatti, filtrare lo spam) gli
-esempi erano palline pescate da un'urna, come nella {doc}`sezione sui dati che
-cambiano </MachineLearning/dati-che-cambiano>`: potevi rimescolarle a piacere
-senza perdere nulla, l'ordine non contava. Con una serie temporale non puoi. La
-temperatura di oggi somiglia a quella di ieri, quindi [se mescoli le date
-distruggi l'informazione che ti serve]{.pt-matita}. L'ordine *è* il dato.
+esempi erano palline estratte da un'urna, come nella
+{doc}`sezione sui dati che cambiano
+</MachineLearning/dati-che-cambiano>`: potevi rimescolarle a piacere senza
+perdere nulla, perché l'ordine non contava. Con una serie temporale invece
+l'ordine *è* il dato: la temperatura di oggi somiglia a
+quella di ieri, e [se mescoli le date distruggi l'informazione che ti
+serve]{.pt-matita}.
 
-C'è una seconda differenza. Le palline uscivano tutte dalla stessa urna,
-oggi come l'anno scorso; il negozio del diario invece cambia mentre lo guardi:
-apre una filiale, gli mettono un concorrente di fronte, e da lì in poi gli
-scontrini seguono un'altra regola.
+C'è poi una seconda differenza: le palline uscivano tutte dalla stessa urna,
+oggi come l'anno scorso, mentre il negozio del diario cambia nel tempo. Apre
+una filiale, oppure un concorrente apre un negozio di fronte, e da quel momento
+gli scontrini seguono un'altra regola.
 
 `````
 
 `````{tab} Superiore
 
-Una serie temporale è una sequenza di osservazioni $x_1, x_2, \dots, x_T$
-indicizzate da un tempo discreto $t$, tipicamente a passo costante (orario,
-giornaliero, mensile). Formalmente è la realizzazione di un processo
-stocastico $\{X_t\}_{t \in \mathbb{Z}}$, cioè una famiglia di variabili
-casuali ordinate nel tempo.
+Una **serie temporale** è una sequenza di osservazioni $x_1, x_2, \dots, x_T$
+indicizzate da un tempo discreto $t$, di solito a passo costante (orario,
+giornaliero, mensile). In termini formali, la serie è la realizzazione di un
+processo stocastico $\{X_t\}_{t \in \mathbb{Z}}$, cioè di una famiglia di
+variabili casuali ordinate nel tempo.
 
-Il punto cruciale è che le $X_t$ non sono indipendenti e identicamente
-distribuite (non i.i.d.). Tutto l'apprendimento supervisionato che abbiamo
-incontrato nel capitolo sul Machine Learning poggia, esplicitamente o meno,
-sull'ipotesi che gli esempi $(\mathbf{x}^{(i)}, y^{(i)})$ siano campionati in modo
-indipendente da un'unica distribuzione; è ciò che rende lecito mescolarli e
-separare a caso *train* e *test*. Qui l'ipotesi cade due volte: le osservazioni
-sono dipendenti ($X_t$ è correlata con $X_{t-1}, X_{t-2}, \dots$) e la loro
-distribuzione può cambiare nel tempo. [Ogni tecnica del capitolo nasce per
-convivere con questa doppia rottura]{.pt-matita}.
+Le variabili $X_t$, tuttavia, non sono indipendenti e identicamente distribuite
+(non sono i.i.d.). Tutto l'apprendimento supervisionato incontrato nel capitolo
+sul Machine Learning si fonda, in modo esplicito o implicito, sull'ipotesi che
+gli esempi $(\mathbf{x}^{(i)}, y^{(i)})$ siano campionati in modo indipendente
+da un'unica distribuzione; è questa ipotesi a rendere lecito mescolarli e
+dividerli a caso fra *train* e *test*. Nelle serie temporali l'ipotesi viene
+meno in due modi: le osservazioni sono dipendenti ($X_t$ è correlata con
+$X_{t-1}, X_{t-2}, \dots$) e la loro distribuzione può cambiare nel tempo.
+[Ogni tecnica del capitolo nasce per tenere conto di questa doppia
+violazione]{.pt-matita}.
 
 `````
 
 ## I problemi che si pongono
 
-«Serie temporale» è la forma dei dati. Le domande che ci si può porre sopra
-sono diverse, e ciascuna richiede i suoi strumenti e il suo modo di dare un
-voto al risultato.
+L'espressione «serie temporale» descrive soltanto la forma dei dati. Sugli
+stessi dati si possono porre domande diverse, e ciascuna richiede strumenti
+propri e un proprio modo di valutare il risultato.
 
-I compiti sono quattro, e il primo è il più importante: il forecasting,
-stimare i valori *futuri* della serie a partire dai passati. È l'unico in cui la
-cosa da indovinare è la serie stessa, più in là nel tempo. Attorno a esso
-ruotano gli altri tre:
+I compiti sono quattro, e il più importante è il forecasting: stimare i valori
+*futuri* della serie a partire da quelli passati. È l'unico dei quattro in cui
+la grandezza da stimare è la serie stessa, più avanti nel tempo. Accanto al
+forecasting ci sono gli altri tre:
 
 - **Classificazione di serie**, cioè assegnare un'etichetta a un'intera
-  sequenza: un elettrocardiogramma è normale o aritmico? una vibrazione del
-  motore segnala un guasto imminente?
+  sequenza: stabilire, ad esempio, se un elettrocardiogramma è normale o
+  aritmico, o se una vibrazione del motore segnala un guasto imminente.
 - **Rilevamento di anomalie**, cioè individuare i punti in cui la serie si
-  comporta in modo inatteso: una frode su una carta, un picco anomalo di
-  traffico, un sensore che impazzisce.
-- **Imputazione**: ricostruire i valori mancanti *dentro* la serie, quando un
-  sensore si è spento per qualche ora e restano dei buchi da riempire.
+  comporta in modo inatteso, come un pagamento fraudolento con una carta, un
+  picco anomalo di traffico o un sensore guasto che dà valori assurdi.
+- **Imputazione**, cioè ricostruire i valori mancanti *dentro* la serie, come
+  quando un sensore si spegne per qualche ora e lascia nei dati dei vuoti da
+  riempire.
 
-La difficoltà del forecasting, poi, dipende da due scelte, che si guardano una
-per volta.
+Quanto al forecasting, la sua difficoltà dipende da due scelte, che esaminiamo
+una alla volta.
 
 `````{tab} Elementare
 
-Il primo asse riguarda quante cose guardiamo insieme. Ad esempio, prevedere la
-temperatura di domani dalle sole temperature passate è il caso **univariato**:
-una sola grandezza che scorre. Spesso conviene guardarne tante insieme
-(temperatura, umidità, pressione), perché si aiutano a vicenda, e allora il
-caso è **multivariato**.
+La prima scelta riguarda quante grandezze osservi insieme. Se prevedi la
+temperatura di domani usando soltanto le temperature passate, il caso è
+**univariato**: c'è una sola grandezza che cambia nel tempo. Spesso però
+conviene osservarne diverse insieme (temperatura, umidità, pressione), perché
+ciascuna aiuta a prevedere le altre, e allora il caso è **multivariato**.
 
-Il secondo asse riguarda quanto lontano guardiamo. Prevedere il valore di
-domani è un *passo singolo*; prevedere l'intera settimana che verrà è *a più
-passi*.
+La seconda scelta riguarda quanto lontano vuoi arrivare. Prevedere il valore di
+domani è una previsione a *passo singolo*; prevedere l'intera settimana che
+verrà è una previsione *a più passi*.
 
-Per arrivare a domenica le strade di base sono due. Una: prevedi lunedì, tratti
-il lunedì previsto come se l'avessi misurato, e da lì vai a martedì, e così
-fino in fondo. Costa poco, e se su lunedì hai sbagliato di due gradi quei due
-gradi si ritrovano nella previsione di martedì e ci restano fino a domenica.
-L'altra: un metodo apposta per domenica, che guarda solo i giorni veri. Costa
-un metodo per ogni giorno della settimana, e non si porta dietro i propri
-errori.
+Per prevedere tutta la settimana, fino a domenica, ci sono due strade
+fondamentali. Nella prima prevedi lunedì, tratti il valore previsto come se
+l'avessi misurato e da lì prevedi martedì, poi prosegui allo stesso modo fino a
+domenica. Questa strada richiede un solo metodo, ma se il metodo ha un difetto
+e su lunedì sbaglia di due gradi, quei due gradi entrano nella previsione di
+martedì, e gli errori si accumulano fino a domenica. Nella seconda strada
+costruisci un metodo apposta per domenica, che usa soltanto i giorni misurati
+davvero. Te ne serve uno per ogni giorno, e nessuno eredita gli errori degli
+altri; ciascuno però impara per conto proprio, e due giorni vicini possono
+ricevere previsioni che non vanno d'accordo.
 
-Nemmeno il metodo fatto apposta, però, indovina domenica come indovina lunedì:
-[fra oggi e domenica devono succedere sei giorni che nessuno ha visto, e ognuno
-aggiunge la sua incertezza]{.pt-matita}. Le previsioni del tempo a un giorno ci
-azzeccano quasi sempre, quelle a dieci molto meno.
+Se il metodo descrive bene un fenomeno semplice, le due strade arrivano alla
+stessa previsione, e la prima con un metodo solo. Quale delle due sbagli meno
+sui dati veri lo si scopre provando.
 
-Non sempre l'incertezza cresce all'infinito. La temperatura di una città torna
-verso un suo valore di riposo: marzo non se ne andrà mai a cento gradi. Se a
-marzo, un anno con l'altro, si sta fra i 10 e i 18 gradi, la previsione per il
-marzo di fra dieci anni è quell'intervallo, e l'incertezza si ferma lì. Più
-ignoranti di così non si diventa.
+Nemmeno con un metodo costruito apposta, però, domenica si prevede con la
+stessa precisione di lunedì: [fra oggi e domenica devono passare sei giorni che
+nessuno ha ancora visto, e ciascuno aggiunge la propria incertezza]{.pt-matita}.
+Lo si vede nelle previsioni del tempo: a un giorno sono quasi sempre giuste, a
+dieci giorni molto meno.
+
+Questa incertezza non cresce sempre senza limite. La temperatura di una città
+tende a tornare verso un suo valore di riposo, e a marzo non arriverà mai a
+cento gradi. Se a marzo, un anno con l'altro, la temperatura sta fra i 10 e i 18
+gradi, la previsione per un marzo fra dieci anni è quell'intervallo, e
+l'incertezza non diventa più ampia di così.
 
 Il prezzo di un'azione, invece, non ha un valore di riposo: dopo un crollo
-riparte da dove è arrivato, senza rincorrere il livello di prima. Lì
-l'incertezza continua a crescere.
+riparte dal livello a cui è sceso, senza tendere a risalire a quello di prima.
+Per questo l'incertezza sul prezzo continua a crescere quanto più lontano
+guardi.
 
 `````
 
 `````{tab} Superiore
 
-Nel caso univariato la serie è scalare, $x_t \in \mathbb{R}$; nel
-multivariato è vettoriale, $\mathbf{x}_t \in \mathbb{R}^N$ con $N$ il numero
-di serie osservate insieme, e si vuole sfruttare la correlazione tra le $N$
-componenti. Sul secondo asse, il forecasting
-one-step stima
+Nel caso univariato la serie è scalare, $x_t \in \mathbb{R}$; nel caso
+multivariato è vettoriale, $\mathbf{x}_t \in \mathbb{R}^N$, dove $N$ è il
+numero di serie osservate insieme, e l'obiettivo è sfruttare la correlazione
+fra le $N$ componenti. Quanto all'orizzonte, la previsione a un passo
+(*one-step*) stima
 
 $$
 \hat{x}_{T+1} = f(x_1, \dots, x_T),
 $$
 
-mentre quello multi-step, su un orizzonte $h$, stima l'intero blocco
-$\hat{x}_{T+1}, \dots, \hat{x}_{T+h}$. Le due strategie principali sono la
-previsione diretta (un modello per ciascun orizzonte) e quella ricorsiva
-(un modello one-step riapplicato, alimentando le proprie previsioni come input),
+mentre quella a più passi (*multi-step*), su un orizzonte $h$, stima l'intero
+blocco $\hat{x}_{T+1}, \dots, \hat{x}_{T+h}$. Le due strategie principali sono
+la previsione diretta, che stima un modello distinto per ciascun orizzonte, e la
+previsione ricorsiva, che riapplica un unico modello a un passo usando come
+input le proprie previsioni,
 
 $$
 \hat{x}_{T+j} = f(x_1, \dots, x_T, \hat{x}_{T+1}, \dots, \hat{x}_{T+j-1}),
 $$
 
-dove $j$ è il passo corrente e va da $1$ a $h$. La ricorsiva è economica ma
-soffre di **error compounding**: l'errore al passo $j$ entra nell'input del
-passo $j+1$ e si propaga. Su un modello lineare ben specificato la ricorsione
-non perde niente, perché la media condizionata di un AR si propaga per
-linearità e la ricorsione *è* la previsione ottima; la perdita nasce in due
-punti da tenere distinti. Il primo è la non linearità: in una ricorsione
-$x_{t+1} = f(x_t) + \varepsilon_{t+1}$ reiniettare la previsione puntuale
-sbaglia la media, perché $\mathbb{E}[f(X)] \neq f(\mathbb{E}[X])$; per questo i
+dove $j$ è il passo corrente e va da $1$ a $h$. La strategia ricorsiva è
+economica, perché richiede un solo modello, ma è soggetta
+all’**accumulo dell'errore** (*error compounding*): l'errore commesso al passo
+$j$ entra nell'input del passo $j+1$ e si propaga.
+
+Su un modello lineare ben specificato, tuttavia, la ricorsione non perde nulla:
+la media condizionata di un AR si propaga per linearità, e la ricorsione *è* la
+previsione ottima. La perdita nasce in due punti, che vanno tenuti distinti. Il
+primo è la non linearità: in una ricorsione $x_{t+1} = f(x_t) +
+\varepsilon_{t+1}$ reinserire come input la previsione puntuale produce una
+media sbagliata, perché $\mathbb{E}[f(X)] \neq f(\mathbb{E}[X])$; per questo i
 modelli probabilistici come DeepAR campionano traiettorie invece di propagare
 la media. Il secondo è la specificazione: se il modello a un passo è sbagliato,
-lo sbaglio viene riapplicato $h$ volte, mentre la strategia diretta stima per
-ogni orizzonte la migliore proiezione di $x_{T+h}$ sul passato e resta robusta
-dove la ricorsiva si allontana. In cambio la diretta ha più varianza (un
-modello per orizzonte, nessun vincolo di coerenza fra orizzonti vicini) e non
-sfugge all'errore di stima: il coefficiente $\hat\phi_h$ di una regressione di
-$x_{t+h}$ su $x_t$ è distorto verso lo zero in campione finito come lo è
-$\hat\phi^{\,h}$, e ripetere la stima su altri campioni non lo toglie. La
-ricorsiva è la più efficiente quando il modello a un passo è ben specificato,
-la diretta la più robusta quando non lo è, e quale delle due vinca sui dati
-veri è una questione empirica {cite}`marcellino2006comparison`.
+l'errore di specificazione viene riapplicato $h$ volte, mentre la strategia
+diretta stima per ogni orizzonte la migliore proiezione di $x_{T+h}$ sul
+passato, e resta robusta dove la ricorsiva se ne allontana.
 
-Questa distorsione va tenuta separata dalla ragione per cui l'incertezza cresce
-con l'orizzonte, che è un'altra e vale per tutte le strategie, diretta
-compresa: [fra $T$ e $T+h$ cadono $h$ innovazioni ancora da osservare, e i loro
-contributi si sommano]{.pt-matita}. Un processo lineare causale si scrive
-$x_t = \mu + \sum_{j\ge0}\psi_j\,\varepsilon_{t-j}$, con $\psi_0 = 1$ ed
-$\varepsilon_t$ rumore bianco di varianza $\sigma^2$ (è la sua
-rappresentazione a media mobile infinita, $\mathrm{MA}(\infty)$). A parametri
-noti, l'errore della migliore previsione lineare a $h$ passi è
-$e_{T+h} = \sum_{j=0}^{h-1}\psi_j\,\varepsilon_{T+h-j}$, e la sua varianza
+D'altra parte la strategia diretta ha più varianza, perché stima un modello per
+ogni orizzonte senza alcun vincolo di coerenza fra orizzonti vicini. Inoltre
+non sfugge all'errore di stima: il coefficiente $\hat\phi_h$ di una regressione
+di $x_{t+h}$ su $x_t$ è distorto verso lo zero in campione finito, come lo è
+$\hat\phi^{\,h}$, e ripetere la stima su altri campioni non elimina la
+distorsione. In definitiva la ricorsiva è la più efficiente quando il modello a
+un passo è ben specificato, la diretta la più robusta quando non lo è, e quale
+delle due prevalga sui dati reali è una questione empirica
+{cite}`marcellino2006comparison`.
+
+Per una ragione diversa, che non dipende dall'errore di stima e vale per tutte
+le strategie, compresa la diretta, l'incertezza cresce con l'orizzonte: [fra
+$T$ e $T+h$ cadono $h$ innovazioni non ancora osservate, e i loro contributi
+si sommano]{.pt-matita}. Consideriamo un
+processo lineare causale, che si scrive $x_t = \mu +
+\sum_{j\ge0}\psi_j\,\varepsilon_{t-j}$ con $\psi_0 = 1$ ed $\varepsilon_t$
+rumore bianco di varianza $\sigma^2$; è la sua rappresentazione a media mobile
+infinita, $\mathrm{MA}(\infty)$. A parametri noti, l'errore della migliore
+previsione lineare a $h$ passi è $e_{T+h} =
+\sum_{j=0}^{h-1}\psi_j\,\varepsilon_{T+h-j}$, e la sua varianza
 
 $$
 \mathrm{Var}(e_{T+h}) = \sigma^2 \sum_{j=0}^{h-1} \psi_j^2
 $$
 
 non decresce mai con $h$ {cite}`hyndman2021forecasting`. Se
-$\sum_j \psi_j^2 < \infty$, cioè se il processo è stazionario, converge a
-$\mathrm{Var}(x_t)$ e la banda di previsione smette di allargarsi; altrimenti
-cresce senza limite. Per un AR(1) i pesi sono $\psi_j = \phi^j$ e la varianza
-vale $\sigma^2(1-\phi^{2h})/(1-\phi^2)$; per la passeggiata aleatoria sono
-tutti uguali a uno, la varianza vale $h\sigma^2$ e la banda si allarga come
-$\sqrt{h}$. Con innovazioni gaussiane la banda al livello $1-\alpha$ è
+$\sum_j \psi_j^2 < \infty$, cioè se il processo è stazionario, la varianza
+converge a $\mathrm{Var}(x_t)$ e la banda di previsione smette di allargarsi;
+in caso contrario cresce senza limite. Per un AR(1) i pesi sono
+$\psi_j = \phi^j$ e la varianza vale $\sigma^2(1-\phi^{2h})/(1-\phi^2)$; per la
+passeggiata aleatoria i pesi sono tutti uguali a uno, la varianza vale
+$h\sigma^2$ e la banda si allarga come $\sqrt{h}$. Con innovazioni gaussiane,
+infine, la banda al livello $1-\alpha$ è
 $\hat{x}_{T+h} \pm z_{1-\alpha/2}\,\sigma\big(\sum_{j<h}\psi_j^2\big)^{1/2}$.
 
 `````
 
 ## Perché è un problema diverso (e difficile)
 
-Se le serie temporali meritano un capitolo a sé, e non un paragrafo dentro il
-Machine Learning, è perché ognuna delle loro proprietà rompe qualcosa che
-altrove davamo per scontato.
+Le serie temporali meritano un capitolo a sé, e non un paragrafo dentro il
+Machine Learning, perché due loro proprietà violano ciascuna un'ipotesi che
+altrove davamo per scontata.
 
-La prima è l’**autocorrelazione**: la correlazione fra la serie e sé stessa
-spostata indietro di $k$ passi, che si scrive $\rho_k$. Il numero $k$ si chiama
-**ritardo**, in inglese *lag*, parola che compare nel codice e nei manuali. Il
-calcolo è quello di una correlazione fra due file di numeri, la serie e la sua
-copia spostata, messe a coppie, il primo con il primo e il secondo con il
-secondo. Stimato su $n$ punti di media $\bar{x}$, è
+La prima è l’**autocorrelazione**, cioè la correlazione fra la serie e una sua
+copia spostata indietro di $k$ passi, che si indica con $\rho_k$. Il numero $k$
+si chiama **ritardo** (*lag*), il termine che compare nel codice e nei manuali.
+Il calcolo ricalca quello di una correlazione fra due file di numeri, la serie
+e la sua copia spostata, accoppiate elemento per elemento: il primo valore con
+il primo, il secondo con il secondo, e così via. A differenza di una
+correlazione ordinaria, però, la media e la somma dei quadrati degli scarti si
+calcolano una volta sola, su tutta la serie. Stimata su $n$ punti di media
+$\bar{x}$, l'autocorrelazione è
 
 $$
 \hat\rho_k = \frac{\sum_{t=k+1}^{n} (x_t - \bar{x})(x_{t-k} - \bar{x})}
 {\sum_{t=1}^{n} (x_t - \bar{x})^2} .
 $$
 
-In altri termini, si toglie la media a ogni valore, si moltiplicano a due a due
-i valori che distano $k$ passi, si somma, e si divide per la somma dei
-quadrati, che tiene il risultato fra $-1$ e $+1$. Ad esempio, sulla serie $2,
-4, 2, 4, 2, 4$, di media $3$ e scarti $-1, +1, -1, +1, -1, +1$, a un passo di
-ritardo ogni scarto finisce accanto a uno di segno opposto: i cinque prodotti
-valgono tutti $-1$, e $\hat\rho_1 = -5/6 \approx -0{,}83$, un legame rovesciato
-(a un valore alto segue regolarmente un valore basso). A due passi ogni scarto
-ritrova il proprio segno, i quattro prodotti valgono $+1$, e $\hat\rho_2 = 4/6
-\approx 0{,}67$. È il modo più diretto di vedere quanto una serie sia lontana
-dai dati indipendenti del resto del libro.
+In altri termini, si sottrae la media da ogni valore, si moltiplicano a due a
+due i valori che distano $k$ passi, si sommano i prodotti e si divide per la
+somma dei quadrati degli scarti, una divisione che mantiene il risultato fra
+$-1$ e $+1$.
 
-Il codice calcola l'autocorrelazione su una serie inventata, che sale piano e
-ha un ciclo di dodici passi, e stampa sei righe: il coefficiente a un passo
-sulla serie così com'è; lo stesso a uno, sei e dodici passi dopo averle tolto
-la salita (la serie `detrend` è la serie meno la retta che ne segue la
-crescita); quello a un passo con le date rimescolate; e quanto oscilla un
-coefficiente nato dal solo caso.
+Consideriamo ad esempio la serie $2, 4, 2, 4, 2, 4$, che ha media $3$ e scarti
+$-1, +1, -1, +1, -1, +1$. Con un passo di ritardo ogni scarto viene accoppiato
+a uno di segno opposto: i cinque prodotti valgono tutti $-1$, la somma dei
+quadrati degli scarti vale sei, e quindi $\hat\rho_1 = -5/6 \approx -0{,}83$. È
+un legame rovesciato, perché a un valore alto segue regolarmente un valore
+basso. Con due passi di ritardo ogni scarto ritrova uno scarto dello stesso
+segno, i quattro prodotti valgono $+1$ e $\hat\rho_2 = 4/6 \approx 0{,}67$.
+L'autocorrelazione è il modo più diretto di vedere quanto una serie sia lontana
+dai dati indipendenti dell'apprendimento supervisionato.
+
+Calcoliamo ora l'autocorrelazione su una serie sintetica, che cresce lentamente
+e ha un ciclo di dodici passi. Il programma stampa sei righe: il coefficiente a
+un passo sulla serie così com'è; i coefficienti a uno, sei e dodici
+passi dopo aver tolto la tendenza, cioè la crescita lenta (la serie `detrend` è
+la serie meno la retta che ne segue la crescita); il coefficiente a un passo
+con le date rimescolate; infine, quanto oscilla un coefficiente prodotto dal
+solo caso.
 
 ```python
 import numpy as np
@@ -305,49 +338,55 @@ lag 1, date rimescolate:    0.143
 oscillazione del caso:      0.070   (1 diviso radice di n: 0.071)
 ```
 
-Sulla serie ordinata l'autocorrelazione a un passo vale $0{,}94$, cioè quasi il
+Sulla serie ordinata l'autocorrelazione a un passo vale $0{,}94$, quasi il
 massimo: ogni valore anticipa quasi perfettamente il successivo. Una parte di
-quel numero, per onestà, la mette la salita, perché in una serie che cresce
-sempre due giorni consecutivi si somigliano più di due giorni presi a caso in
-tutta la storia, e questo succede anche se di memoria vera non ce n'è nessuna.
-Per neutralizzarla si traccia la retta che segue meglio la salita e si tiene,
-di ogni punto, soltanto quanto sta sopra o sotto quella retta: sono due righe
-di codice, e il codice le ha già fatte. Su quel che resta il coefficiente
-scende a $0{,}78$, che è ancora tanto: la dipendenza è vera, non è solo la
-salita.
+questo valore, però, è dovuta alla tendenza. In una serie che cresce sempre,
+infatti, due giorni consecutivi si somigliano più di due giorni presi a caso in
+tutta la sua storia, e questo accade anche quando la serie non ha nessuna
+memoria vera. Per eliminare l'effetto della tendenza si traccia la retta che
+segue meglio la crescita e, di ogni punto, si tiene soltanto di quanto sta
+sopra o sotto quella retta; nel programma basta una riga. Sulla serie che
+resta il coefficiente scende a $0{,}78$, un valore ancora alto: la dipendenza
+fra valori vicini è reale, e la tendenza ne spiega soltanto una parte.
 
-La retta va tolta anche per leggere la stagionalità, e per lo stesso motivo:
-altrimenti terrebbe alta l'autocorrelazione a qualunque distanza. Fatto questo,
-il contrasto è netto. A sei passi di ritardo, cioè mezzo ciclo, la serie si
-trova nel punto opposto del ciclo (dove prima c'era un picco adesso c'è un
-avvallamento) e la somiglianza è fortemente negativa, $-0{,}87$; a dodici
-passi di ritardo, cioè un ciclo intero, torna alta, $0{,}83$, perché il
-fenomeno è tornato dov'era.
+Anche per studiare il ciclo, cioè la stagionalità, bisogna prima togliere la
+retta, perché altrimenti la tendenza terrebbe alta l'autocorrelazione a
+qualunque ritardo. Tolta la retta, il contrasto è netto: con sei passi di
+ritardo, cioè mezzo ciclo, la serie e la sua copia si trovano in punti opposti
+del ciclo (dove una ha un picco, l'altra ha un avvallamento), e
+l'autocorrelazione è fortemente negativa, $-0{,}87$. Con dodici passi di
+ritardo, cioè un ciclo intero,
+l'autocorrelazione torna alta, $0{,}83$, perché dopo un ciclo il fenomeno si
+ritrova al punto di partenza.
 
-Rimescoliamo adesso le date: teniamo gli stessi duecento numeri e li rimettiamo
-in ordine casuale. Il coefficiente crolla a $0{,}14$. Non è esattamente zero, e
-non poteva esserlo, perché rimescolando duecento numeri qualche somiglianza per
-puro caso ci scappa sempre. Quanta, lo dice il rimescolamento rifatto duemila
-volte invece di una: il coefficiente oscilla attorno a zero con una deviazione
-standard di $0{,}070$, e la teoria la prevede in $1/\sqrt{n}$, cioè $0{,}071$
-con duecento punti. È la legge con cui cala l'errore di ogni media, quella
-della {doc}`sezione su probabilità e statistica
-</Matematica/probabilita-statistica>`, e vale anche qui perché su una serie
-senza memoria $\hat\rho_1$ è, in sostanza, la media di $n$ prodotti incorrelati
-fra loro.
+Rimescoliamo adesso le date, cioè teniamo gli stessi duecento numeri e li
+rimettiamo in ordine casuale: il coefficiente crolla a $0{,}14$. Non è
+esattamente zero, né poteva esserlo, perché fra duecento numeri rimescolati
+qualche somiglianza dovuta al caso compare sempre. Per sapere quanto sia
+grande, il programma ripete il rimescolamento duemila volte invece di una: il
+coefficiente oscilla attorno a zero con una deviazione standard di $0{,}070$, e
+la teoria prevede $1/\sqrt{n}$, cioè $0{,}071$ con duecento punti.
 
-Ecco allora il metro per leggere qualunque coefficiente: dentro $\pm
-2/\sqrt{n}$, qui quattordici centesimi, un valore non si distingue dal caso. I
-programmi di statistica disegnano quella fascia attorno allo zero nel grafico
-dei coefficienti. Il nostro $0{,}14$ cade sul bordo della fascia: è il genere
-di somiglianza che il caso da solo produce, ogni tanto, rimescolando duecento
-numeri. Di quel $0{,}94$, invece, non è rimasto niente. In altri termini, gli
-[stessi identici valori, in un altro ordine, non prevedono più
-niente]{.pt-matita}: la prevedibilità della serie stava nel loro ordine.
+Il valore teorico viene dalla legge con cui diminuisce l'errore di ogni
+media, quella della {doc}`sezione su probabilità e statistica
+</Matematica/probabilita-statistica>`. La legge vale anche qui perché, su una
+serie senza memoria, $\hat\rho_1$ è in sostanza la media di $n$ prodotti
+incorrelati fra loro.
 
-Tre ritardi sono tre assaggi, e il metro del caso vale per tutti: la
-{numref}`fig-copia-che-scivola` li mostra dal primo al ventiquattresimo, con la
-fascia disegnata attorno allo zero.
+Ne ricaviamo un criterio per leggere qualunque coefficiente: un valore compreso
+entro $\pm 2/\sqrt{n}$, qui quattordici centesimi, non si distingue dal caso. I
+programmi di statistica disegnano questa fascia attorno allo zero nel grafico
+dei coefficienti. Il nostro $0{,}14$ cade sul bordo della fascia: è una
+somiglianza del tipo che il caso produce da solo, di tanto in tanto, quando si
+rimescolano duecento numeri. Del valore $0{,}94$ di partenza, invece, non è
+rimasto niente: [gli stessi identici valori, messi in un altro ordine, non
+permettono più di prevedere nulla]{.pt-matita}, perché la prevedibilità della
+serie stava nel loro ordine.
+
+I tre ritardi esaminati sono solo alcuni dei possibili, e il criterio del caso
+vale per tutti: la {numref}`fig-copia-che-scivola` mostra l'autocorrelazione a
+ogni ritardo, dal primo al ventiquattresimo, con la fascia disegnata attorno
+allo zero.
 
 ```{figure} ../figures/copia-che-scivola.svg
 :name: fig-copia-che-scivola
@@ -355,203 +394,216 @@ fascia disegnata attorno allo zero.
 :width: 100%
 
 Sopra, la serie e la stessa serie in ritardo: a sei passi le due onde sono
-capovolte, a dodici tornano a sovrapporsi. Sotto, la somiglianza a ogni
-ritardo, che è il modo in cui la stagionalità si presenta quando la si guarda
-così: un'onda che scende, risale e si smorza, con il passo del ciclo. Dentro
-la fascia grigia non resta niente che si distingua dal caso.
+capovolte, a dodici tornano a sovrapporsi. Sotto, l'autocorrelazione a ogni
+ritardo, in cui la stagionalità compare come un'onda che scende, risale e si
+smorza, con il periodo del ciclo. I valori dentro la fascia grigia non si
+distinguono dal caso.
 ```
 
-Ecco perché nel forecasting futuro e passato non si mescolano mai. La regola si
-dimentica soprattutto dove il danno è maggiore, cioè quando si tratta di dare
-un voto al modello (in gergo, la validazione). Se per giudicarlo gli si fanno
-indovinare dei giorni che stanno *in mezzo* a quelli su cui si è allenato, gli
-si sta chiedendo di riempire un buco avendo davanti i due bordi, che è
-tutt'altro compito che indovinare il seguito. Il voto che ne esce è gonfiato, e
-non se ne accorge nessuno finché il modello non va a lavorare sul futuro vero.
-La {doc}`sezione su validazione e feature
-</SerieTemporali/validazione-e-feature>` lo tratta per esteso. Per ora basti la
-regola: ci si allena sul prima, si verifica sul dopo, mai il contrario.
+Poiché la prevedibilità sta nell'ordine, nel forecasting futuro e passato non
+si mescolano mai. La regola viene dimenticata soprattutto dove il danno è
+maggiore, cioè quando si valuta il modello (la validazione). Supponiamo di
+giudicarlo facendogli prevedere dei giorni che stanno *in mezzo* a quelli su
+cui è stato addestrato: gli chiediamo di riempire un vuoto conoscendo i valori
+ai due estremi, un compito diverso, e più facile, rispetto a prevedere il
+seguito. Il voto che ne esce è quindi troppo alto, e nessuno se ne accorge
+finché il modello non viene usato sul
+futuro vero. La {doc}`sezione su validazione e feature
+</SerieTemporali/validazione-e-feature>` tratta l'argomento per esteso; qui
+basta la regola: si addestra sul prima e si verifica sul dopo, mai il
+contrario.
 
-La seconda proprietà è la **non stazionarietà**, ed è quella che manda in crisi
-i metodi statistici classici, quelli della {doc}`sezione su componenti e modelli
-classici </SerieTemporali/componenti-e-classici>`.
+La seconda proprietà è la **non stazionarietà**, ed è quella che mette in crisi
+i metodi statistici classici, descritti nella {doc}`sezione su componenti e
+modelli classici </SerieTemporali/componenti-e-classici>`.
 
 `````{tab} Elementare
 
 Un fiume la cui portata oscilla attorno allo stesso valore medio, con piene e
-magre di ampiezza costante, è un fiume «stabile»: chi lo studia oggi può usare
-le stesse regole di chi lo studiava vent'anni fa. Devono restare fermi il
-valore attorno a cui la portata balla, l'ampiezza con cui balla, e il modo in
-cui due giorni si somigliano, che dipende da quanto distano fra loro e non da
-quando cadono nel calendario (due giorni di fila si somigliano allo stesso
-modo, che siano di marzo o di settembre). Questa stabilità è ciò che i tecnici
-chiamano **stazionarietà**.
+magre sempre della stessa ampiezza, è un fiume «stabile»: chi lo studia oggi
+può usare le stesse regole di chi lo studiava vent'anni fa. Perché il fiume sia
+stabile devono restare fermi il valore attorno a cui oscilla la portata,
+l'ampiezza delle oscillazioni e il modo in cui due giorni si somigliano. La
+somiglianza deve dipendere soltanto da quanto i due giorni distano fra loro, e
+non da dove cadono nel calendario: due giorni consecutivi si somigliano allo
+stesso modo, che siano di marzo o di settembre. I tecnici chiamano questa
+stabilità **stazionarietà**.
 
-Molte serie vere non sono così. Il prezzo di una casa cresce di decennio in
-decennio (la media sale: c'è una **tendenza**), i consumi di gelato salgono
-ogni estate e calano ogni inverno (la **stagionalità**), e ogni tanto una crisi
-o una pandemia cambia le regole di colpo: un **cambio di regime**. Buona parte
-del lavoro consiste nel togliere tendenza e stagionalità, per riportare la
-serie a qualcosa di stabile.
+Molte serie reali non sono così. Il prezzo di una casa cresce di decennio in
+decennio, cioè la media sale: c'è una **tendenza**. I consumi di gelato salgono
+ogni estate e calano ogni inverno: è la **stagionalità**. Ogni tanto, infine,
+una crisi o una pandemia cambia le regole all'improvviso, e si ha un **cambio
+di regime**. Buona parte del lavoro di chi analizza una serie consiste nel
+togliere tendenza e stagionalità, per riportarla a qualcosa di stabile.
 
-Per togliere una salita ci sono due modi, e non sono intercambiabili. Se il
-fiume sale lungo una linea regolare, tiri la linea e tieni di ogni giorno
-quanto stava sopra o sotto. Se invece ogni piena gli lascia il letto un po’ più
-alto per sempre, una linea da tirare non c'è: lasci perdere il livello e guardi
-di quanto è cambiato da ieri. Sul fiume delle piene la linea non basta: il
-letto continua a spostarsi sotto.
+Per togliere una tendenza ci sono due modi, e non si possono scambiare. Se il
+livello del fiume sale lungo una linea regolare, tracci quella linea e di ogni
+giorno tieni soltanto di quanto il livello stava sopra o sotto. Se invece ogni
+piena lascia il letto del fiume un po’ più alto per sempre, una linea non
+basta, perché il letto continua a spostarsi sotto di essa: allora lasci perdere
+il livello e guardi soltanto di quanto è cambiato rispetto a ieri.
 
-Quale dei due casi hai davanti lo dicono due prove sui dati, che si chiamano
-ADF e KPSS e si leggono in coppia, perché partono da sospetti opposti: l'ADF
-dal sospetto che il letto si sposti, il KPSS dal sospetto opposto, che il fiume
-sia stabile. Nessuna delle due, però, certifica qualcosa. Funzionano come un
-esame del sangue, che può trovare un valore fuori posto ma non può dichiarare
-che tu stia bene: ciascuna dice soltanto se l'acqua misurata dà motivi per
-abbandonare il proprio sospetto.
+Per capire quale dei due casi hai davanti esistono due prove sui dati, chiamate
+ADF e KPSS. Si leggono in coppia perché partono da sospetti opposti: l'ADF dal
+sospetto che il letto si sposti, il KPSS dal sospetto che il fiume sia stabile.
+Nessuna delle due, però, dà una certezza. Entrambe funzionano come un esame
+del sangue, che può trovare un valore fuori posto ma non può garantire che tu
+stia bene: ciascuna dice soltanto se l'acqua misurata dà motivo di abbandonare
+il proprio sospetto.
 
 `````
 
 `````{tab} Superiore
 
-Un processo $\{X_t\}$ con momenti secondi finiti ($\mathbb{E}[X_t^2] < \infty$,
-senza cui la richiesta non avrebbe senso) è **stazionario in senso debole**
-(o in covarianza) se i suoi primi due momenti non dipendono dal tempo:
+Sia $\{X_t\}$ un processo con momenti secondi finiti,
+$\mathbb{E}[X_t^2] < \infty$, condizione senza la quale la definizione non
+avrebbe senso. Il processo è **stazionario in senso debole** (*weakly
+stationary*), o in covarianza, se i suoi primi due momenti non dipendono dal
+tempo:
 
 $$
 \mathbb{E}[X_t] = \mu, \qquad
-\mathrm{Var}(X_t) = \sigma^2, \qquad
+\mathrm{Var}(X_t) = \gamma(0), \qquad
 \mathrm{Cov}(X_t, X_{t+k}) = \gamma(k) \;\; \forall t,
 $$
 
-cioè media e varianza costanti e autocovarianza $\gamma(k)$ funzione solo del
-divario $k$ tra due istanti, non della loro posizione assoluta. È l'ipotesi su
-cui poggia l'intera famiglia dei modelli ARMA. Le serie reali la violano in tre
-modi ricorrenti: una tendenza rende $\mu$ variabile nel tempo, la stagionalità
-rende $\mu$ periodica (e, quando ha una radice unitaria stagionale, fa crescere
-la varianza con $t$), un cambio di regime (rottura strutturale) altera $\mu$,
-$\sigma^2$ o entrambi da un certo istante in poi.
+cioè la media e la varianza sono costanti e l'autocovarianza $\gamma(k)$
+dipende soltanto dal divario $k$ fra due istanti, non dalla loro posizione
+assoluta. Su questa ipotesi poggia l'intera famiglia dei modelli ARMA. Le serie
+reali la violano in tre modi ricorrenti. Una tendenza rende $\mu$ variabile nel
+tempo; la stagionalità rende $\mu$ periodica e, quando ha una radice unitaria
+stagionale, fa crescere la varianza con $t$; un cambio di regime, o rottura
+strutturale, altera $\mu$, $\gamma(0)$ o entrambi a partire da un certo istante.
 
-La strategia standard è ricondurre la serie alla stazionarietà prima di
-modellarla, e lo strumento dipende da quale delle violazioni si ha davanti.
-Contro una tendenza *stocastica* (una radice unitaria: ogni scossa sposta il
-livello per sempre) si usa la differenziazione, $\nabla x_t = x_t - x_{t-1}$,
-da cui la «I» (*integrated*) dell'ARIMA {cite}`box2015time`; contro una
-tendenza *deterministica* (la serie oscilla attorno a una retta) si stima la
-retta e si tengono i residui. La {doc}`sezione su componenti e modelli classici
-</SerieTemporali/componenti-e-classici>` mostra perché scambiare le due non è
-affatto neutro. Per decidere esistono test appositi, ADF e KPSS, che hanno
-ipotesi nulle opposte e vanno letti insieme; li usa, al suo primo passo, la
-procedura in tre tempi di Box e Jenkins nella forma in cui la si pratica oggi.
-Nessuno dei due, però, «dimostra» qualcosa, come nessuna diagnostica dimostra
-che un modello sia giusto: ciascuno dice soltanto se i dati contengono prove
-contro la propria ipotesi nulla, che per l'ADF è la radice unitaria e per il
-KPSS la stazionarietà.
+La strategia standard consiste nel ricondurre la serie alla stazionarietà prima
+di modellarla, e lo strumento dipende dalla violazione che si ha davanti. Una
+tendenza *stocastica* è una radice unitaria, per cui ogni innovazione sposta il
+livello per sempre: la si tratta con la differenziazione,
+$\nabla x_t = x_t - x_{t-1}$, da cui viene la «I» (*integrated*) dell'ARIMA
+{cite}`box2015time`. Una tendenza *deterministica*, in cui la serie oscilla
+attorno a una retta, si tratta invece stimando la retta e conservando i
+residui. La {doc}`sezione su componenti e modelli classici
+</SerieTemporali/componenti-e-classici>` mostra perché scambiare i due
+trattamenti non è affatto neutro.
+
+Per decidere quale dei due casi si ha davanti esistono test appositi, ADF e
+KPSS, che hanno ipotesi nulle opposte e vanno letti insieme; la procedura in
+tre tempi di Box e Jenkins, nella forma in cui oggi si pratica, li usa al suo
+primo passo. Nessuno dei due test, però, «dimostra» qualcosa, così come nessuna
+diagnostica dimostra che un modello sia giusto: ciascuno dice soltanto se i
+dati contengono prove contro la propria ipotesi nulla, che per l'ADF è la
+radice unitaria e per il KPSS la stazionarietà.
 
 `````
 
-Autocorrelazione e non stazionarietà sono due rotture distinte della stessa
-comodità, quella su cui abbiamo costruito il resto del machine learning
-supervisionato: che gli esempi siano indipendenti fra loro e vengano tutti
-dalla stessa distribuzione. L'autocorrelazione rompe l'indipendenza; la non
-stazionarietà, di cui il cambio di regime è la forma brusca, rompe la
-distribuzione unica. Una serie può avere l'una senza l'altra (una serie
-stazionaria può essere fortemente autocorrelata), e ogni metodo del capitolo
-tratta l'una e l'altra.
+Autocorrelazione e non stazionarietà violano in modi distinti la stessa ipotesi
+semplificatrice, quella su cui si fonda il resto del machine learning
+supervisionato: che gli esempi siano indipendenti fra loro e provengano tutti
+dalla stessa distribuzione. L'autocorrelazione viola l'indipendenza; la non
+stazionarietà, di cui il cambio di regime è la forma improvvisa, viola
+l'unicità della distribuzione. Una serie può avere l'una senza l'altra (una
+serie stazionaria, ad esempio, può essere fortemente autocorrelata), e ogni
+metodo del capitolo tiene conto di entrambe.
 
 ## Dai modelli classici alle reti
 
-Per prevedere una serie ci sono due grandi famiglie di metodi, i modelli
-statistici classici e le reti neurali, e in quest'ordine sono anche la storia
-della disciplina; una terza, i modelli additivi come Prophet, sta a metà strada
-e si incontra insieme alle reti. In questo capitolo, fra le due sta la
-valutazione, cioè come dare un voto a una previsione senza barare col futuro,
-per sapere quale metodo funziona.
+Per prevedere una serie esistono due grandi famiglie di metodi, i modelli
+statistici classici e le reti neurali, e nella storia della disciplina sono
+comparse in quest'ordine. Una terza famiglia, i modelli additivi come Prophet,
+sta a metà strada e viene presentata insieme alle reti. In questo capitolo, fra
+le due famiglie trova posto la valutazione, cioè il modo di dare un voto a una
+previsione senza usare informazioni dal futuro, che serve a stabilire quale
+metodo funziona.
 
-1. **Componenti e modelli classici**, come scomporre una serie in tendenza,
-   stagionalità e residuo, e i due cavalli di battaglia storici: la famiglia
+1. **Componenti e modelli classici**: come si scompone una serie in tendenza,
+   stagionalità e residuo, e i due metodi storici di riferimento, la famiglia
    ARIMA di Box e Jenkins e il lisciamento esponenziale nella forma
-   Holt-Winters. Sono ancora oggi la linea di base, cioè l'avversario banale
-   che un metodo più sofisticato deve battere per meritare la fatica che
-   richiede.
-2. **Validazione temporale e feature** (le *feature* sono le colonne di una
-   tabella, quelle che si danno in pasto a un modello). Perché la *k-fold*
-   mescolata della {doc}`sezione su overfitting e validazione
-   </MachineLearning/overfitting-validazione>` (dividere gli esempi in fette a
-   caso e provare il modello su una fetta per volta) qui di norma è vietata, e
-   come si valida sul tempo facendo scorrere in avanti il confine fra passato e
-   futuro (è il *backtesting*). Poi come si trasforma una serie in una tabella
-   di quelle: una colonna per il valore di ieri, una per la media degli ultimi
-   giorni, una per il giorno della settimana, e a quel punto la sanno leggere
-   tutti i modelli del {doc}`capitolo sul Machine Learning
-   </MachineLearning/overview>`.
-3. **Forecasting neurale e modelli additivi**: i modelli additivi come
-   Prophet, che disegnano la serie sul calendario; le reti convoluzionali che
-   possono guardare solo all'indietro (TCN); quelle che invece di un numero
-   prevedono un ventaglio di futuri possibili (DeepAR); le reti fatte di soli
-   strati densi (N-BEATS); i Transformer adattati alle serie, e il modello
-   lineare che li ha messi in discussione; e infine i foundation model (come
-   Chronos), addestrati una volta sola su grandi collezioni di serie e poi
-   usati su fenomeni che non hanno mai visto.
+   Holt-Winters. Ancora oggi sono la linea di base, cioè il termine di
+   confronto semplice che un metodo più sofisticato deve battere per
+   giustificare il lavoro in più che richiede.
+2. **Validazione temporale e feature**, dove le *feature* sono le colonne della
+   tabella che si fornisce in ingresso a un modello. La *k-fold* mescolata della
+   {doc}`sezione su overfitting e validazione
+   </MachineLearning/overfitting-validazione>`, che divide a caso gli esempi in
+   gruppi e prova il modello su un gruppo per volta, qui di norma non va usata:
+   la sezione spiega perché, e come si valida invece nel tempo, spostando in
+   avanti il confine fra passato e futuro (è il *backtesting*). Mostra poi come
+   si trasforma una serie in una tabella di questo tipo, con una colonna per il
+   valore di ieri, una per la media degli ultimi giorni e una per il giorno
+   della settimana: a quel punto la tabella può essere usata da tutti i modelli
+   del {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
+3. **Forecasting neurale e modelli additivi**: i modelli additivi come Prophet,
+   che descrivono la serie in funzione del calendario; le reti convoluzionali
+   che possono guardare solo all'indietro (TCN); le reti che, invece di un
+   singolo numero, prevedono una distribuzione di probabilità sui valori futuri
+   (DeepAR); le reti composte di soli strati densi (N-BEATS); i Transformer
+   adattati alle serie, insieme al modello lineare che li ha messi in
+   discussione; infine i foundation model (come Chronos), addestrati una volta
+   sola su grandi collezioni di serie e poi usati su fenomeni che non hanno mai
+   visto.
 
-I metodi statistici classici sono trasparenti e sorprendentemente difficili da
-battere; quelli neurali hanno fame di dati, ma colgono regolarità più intricate
-e, guardando insieme migliaia di serie diverse, portano a ciascuna ciò che
-hanno imparato dalle altre. La lezione delle competizioni M è che la rivalità
-fra le due famiglie è meno netta di quanto sembri.
+I metodi statistici classici sono trasparenti e, contro le attese, difficili da
+battere. Quelli neurali richiedono molti dati, ma colgono regolarità più
+complesse e, quando vengono addestrati insieme su migliaia di serie diverse,
+applicano a ciascuna ciò che hanno imparato dalle altre. Le competizioni M
+hanno mostrato che la rivalità fra le due famiglie è meno netta di quanto
+sembri.
 
-Nella quarta edizione, la
-M4, correvano centomila serie e sessantuno metodi, e a vincere non fu né la
-statistica pura né il deep learning puro: fu un ibrido, l'ES-RNN di Slawek
-Smyl, in cui per ogni serie il lisciamento esponenziale della {doc}`sezione sui
-modelli classici
-</SerieTemporali/componenti-e-classici>`
-stima livello e stagionalità, e una rete ricorrente addestrata su tutte le
-serie insieme prevede il resto {cite}`smyl2020hybrid`. Fra i primi, a fare
-meglio dei metodi singoli, c'erano poi le combinazioni, cioè la media delle
-previsioni di più metodi messi insieme {cite}`makridakis2020m4`.
+Nella quarta edizione, la M4, si confrontarono sessantuno metodi su centomila
+serie. Non vinse né la statistica pura né il deep learning puro, ma un metodo
+ibrido, l'ES-RNN di Slawek Smyl: per ogni serie il lisciamento esponenziale
+della {doc}`sezione sui modelli classici
+</SerieTemporali/componenti-e-classici>` stima il livello e la stagionalità, e
+una rete ricorrente addestrata su tutte le serie insieme prevede il resto
+{cite}`smyl2020hybrid`. Fra i primi classificati c'erano poi le combinazioni,
+cioè le medie delle previsioni di più metodi, che facevano meglio dei metodi
+singoli {cite}`makridakis2020m4`.
 
-Questa lezione attraversa tutte e tre le sezioni, e dice che [la previsione
-seria è un numero *con la sua incertezza*]{.pt-matita}. Un modello che dice
-«domani 24 gradi» vale meno di uno che dice «domani fra 22 e 26 gradi, e sono
-sicuro all’80%», dove quell’80% significa che otto volte su dieci il valore
-vero cade dentro la forbice. Il secondo sa quanto poco sa.
+Le competizioni M lasciano una lezione che vale per tutti i metodi del
+capitolo: [una previsione seria è un numero *con la sua
+incertezza*]{.pt-matita}. Un modello che dice «domani 24 gradi» vale meno di
+uno che dice «domani fra 22 e 26 gradi, e sono sicuro all’80%», perché il
+secondo dichiara anche quanto è incerto: quell’80% significa che otto volte su
+dieci il valore vero cade dentro la forbice.
 
-Su questo, però, le bande dei metodi del capitolo, come la maggior parte delle
-bande di previsione, tendono a uscire più strette del dovuto
-{cite}`hyndman2021forecasting`: la forbice che promette di contenere il valore
-vero otto volte su dieci lo contiene meno spesso. Non è una fatalità. Quanto
-sia stretta di troppo si misura, e la {doc}`sezione sulla validazione
-</SerieTemporali/validazione-e-feature>` mostra come.
+C'è però un limite: come la maggior parte degli intervalli di previsione,
+quelli dei metodi del capitolo tendono a risultare più stretti del dovuto
+{cite}`hyndman2021forecasting`, e la forbice che promette di contenere il
+valore vero otto volte su dieci lo contiene meno spesso. Non è un difetto
+inevitabile: si può misurare di quanto la forbice sia troppo stretta, e la
+{doc}`sezione sulla validazione </SerieTemporali/validazione-e-feature>`
+mostra come.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Una serie temporale è un diario di numeri con la data accanto. A differenza
-  degli esempi del resto del libro, che si potevano rimescolare, qui l'ordine
-  *è* l'informazione: se mescoli le date distruggi quello che rendeva la serie
+- Una serie temporale è una fila di numeri, ciascuno con accanto la data in cui
+  è stato misurato. A differenza degli esempi dell'apprendimento
+  supervisionato, che si potevano rimescolare, qui l'ordine *è*
+  l'informazione: se mescoli le date distruggi ciò che rendeva la serie
   prevedibile.
-- Il compito principale è la previsione (*forecasting*): dire come andrà
-  avanti la serie, guardando una grandezza sola o molte insieme, per il solo
-  giorno dopo o per l'intera settimana. Più lontano guardi, più cose ancora da
-  vedere ci sono in mezzo, e più larga è l'incertezza: fino a fermarsi, se il
-  fenomeno torna sempre verso un suo valore di riposo, e senza fermarsi mai se
-  non ce l'ha. Accanto ci sono altri tre
-  compiti: dire che tipo di serie è, trovarci dentro i punti anomali, e
-  ricostruire i valori mancanti.
-- La difficoltà ha due facce, e non sono la stessa: ogni valore somiglia a
-  quelli vicini (l’autocorrelazione), e le regole del gioco cambiano nel tempo
-  (una tendenza che sale, una stagione che torna, o un cambio improvviso).
-  Una serie si dice stabile (i tecnici dicono *stazionaria*)
-  quando balla sempre attorno allo stesso valore, con la stessa ampiezza, e
-  quando due giorni si somigliano in base a quanto distano fra loro e non a
-  quando cadono nel calendario.
-- Nel valutare un modello non si mescolano futuro e passato: ci si allena
-  sul prima e si verifica sul dopo, sempre.
-- Il capitolo procede in tre tappe: i modelli classici, come si valuta
-  onestamente una previsione e come si trasforma una serie in una tabella, e
-  infine le reti neurali, con accanto i modelli che disegnano la serie sul
-  calendario. Con un filo comune: chi prevede dichiara anche quanto poco sa.
+- Il compito principale è la previsione (*forecasting*): stabilire come
+  proseguirà la serie, osservando una grandezza sola o molte insieme, per il
+  solo giorno dopo o per l'intera settimana. Più lontano guardi, più giorni
+  ancora da vedere ci sono in mezzo, e più l'incertezza cresce: fino a un
+  limite, se il fenomeno torna sempre verso un suo valore di riposo, e senza
+  fermarsi mai se non ce l'ha. Accanto alla previsione ci sono altri tre
+  compiti: riconoscere a quale tipo appartiene una serie, trovare i punti
+  anomali al suo interno e ricostruire i valori mancanti.
+- La difficoltà ha due cause distinte: ogni valore somiglia a quelli vicini
+  (l’autocorrelazione), e le regole cambiano nel tempo (una tendenza che sale,
+  una stagione che torna, un cambio improvviso). Una serie si dice stabile, o
+  *stazionaria*, quando oscilla sempre attorno allo stesso valore e con la
+  stessa ampiezza, e quando la somiglianza fra due giorni dipende da quanto
+  distano fra loro e non da dove cadono nel calendario.
+- Quando si valuta un modello, futuro e passato non si mescolano: lo si
+  addestra sul prima e lo si verifica sul dopo, sempre.
+- Il capitolo procede in tre tappe: i modelli classici; come si valuta
+  onestamente una previsione e come si trasforma una serie in una tabella;
+  infine le reti neurali, insieme ai modelli che descrivono la serie in
+  funzione del calendario. Le tappe hanno un filo comune: chi prevede dichiara
+  anche quanto poco sa.
 ```
 
 `````
@@ -561,30 +613,31 @@ sia stretta di troppo si misura, e la {doc}`sezione sulla validazione
 ```{admonition} Da ricordare
 :class: important
 - Una serie temporale è una sequenza di osservazioni ordinate nel tempo,
-  realizzazione di un processo stocastico $\{X_t\}$; a differenza degli esempi
+  realizzazione di un processo stocastico $\{X_t\}$. A differenza degli esempi
   i.i.d. del resto del machine learning, i suoi valori sono dipendenti e
-  l'ordine *è* l'informazione: rimescolarli la distrugge.
-- I compiti principali sono forecasting (uni/multivariato, a passo singolo o
-  a più passi), classificazione di serie, rilevamento di anomalie e imputazione.
-  Nel multi-step l'incertezza cresce con l'orizzonte perché si sommano i
-  contributi delle $h$ innovazioni non ancora osservate: la varianza
-  dell'errore a $h$ passi è $\sigma^2\sum_{j<h}\psi_j^2$, non decresce mai, e
-  su un processo stazionario converge alla varianza del processo, cioè la
-  banda smette di allargarsi; l’*error compounding* della strategia ricorsiva
-  è un fenomeno distinto, e riguarda la distorsione che la reiniezione
-  introduce con modelli mal specificati o non lineari.
-- Ciò che rende il problema difficile è che l'ipotesi i.i.d. cade in due modi
-  distinti: dipendenza fra le osservazioni (autocorrelazione) e distribuzione
-  che cambia nel tempo (non stazionarietà: tendenza, stagionalità, cambi di
-  regime). Un processo è stazionario in senso debole se media e
+  l'ordine *è* l'informazione: rimescolare i valori la distrugge.
+- I compiti principali sono il forecasting (univariato o multivariato, a passo
+  singolo o a più passi), la classificazione di serie, il rilevamento di
+  anomalie e l'imputazione. Nella previsione a più passi l'incertezza cresce
+  con l'orizzonte perché si sommano i contributi delle $h$ innovazioni non
+  ancora osservate: la varianza dell'errore a $h$ passi è
+  $\sigma^2\sum_{j<h}\psi_j^2$, non decresce mai e, su un processo
+  stazionario, converge alla varianza del processo, per cui la banda smette di
+  allargarsi. L'accumulo dell'errore (*error compounding*) della strategia
+  ricorsiva è un fenomeno distinto: è la distorsione che il reinserimento
+  delle previsioni introduce quando il modello è mal specificato o non lineare.
+- Il problema è difficile perché l'ipotesi i.i.d. viene meno in due modi
+  distinti: le osservazioni sono dipendenti (autocorrelazione) e la
+  distribuzione cambia nel tempo (non stazionarietà: tendenza, stagionalità,
+  cambi di regime). Un processo è stazionario in senso debole se media e
   varianza sono costanti e l'autocovarianza fra due istanti dipende solo dal
   loro divario $k$, non dalla loro posizione assoluta.
-- Nella validazione non si mescolano futuro e passato: si addestra sul
-  passato e si verifica sul futuro, sempre.
-- Il capitolo procede in tre tappe, modelli classici (ARIMA, Holt-Winters),
-  validazione temporale e feature, forecasting neurale e modelli additivi
-  (Prophet, TCN, DeepAR, N-BEATS, Transformer, foundation model), con un filo
-  comune: chi prevede dichiara anche la propria incertezza.
+- Nella validazione non si mescolano futuro e passato: si addestra sul passato
+  e si verifica sul futuro, sempre.
+- Il capitolo procede in tre tappe: i modelli classici (ARIMA, Holt-Winters);
+  la validazione temporale e le feature; il forecasting neurale e i modelli
+  additivi (Prophet, TCN, DeepAR, N-BEATS, Transformer, foundation model). Il
+  filo comune è che chi prevede dichiara anche la propria incertezza.
 ```
 
 `````

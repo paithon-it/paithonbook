@@ -17,119 +17,129 @@ descrizione: "Che cos'è l'harness di un agente: il ciclo, i file, gli strumenti
 :alt: Un registro aperto, con le voci spuntate a margine e una matita appoggiata sulle pagine.
 ```
 
-«Costruisci un clone di `claude.ai`.» La richiesta stava in una riga; il lavoro
-che chiedeva, un sito per conversare con un modello, con le sue pagine, i suoi
-pulsanti e l'archivio delle conversazioni, non sarebbe mai entrato in una sola
-finestra di contesto, il testo che un modello riesce a leggere in una volta. In
-Anthropic l'hanno affidata a un agente di programmazione: un modello di punta
-(Justin Young, che ha raccontato l'esperimento nel novembre 2025, cita Claude
-Opus 4.5) dentro un ciclo che gli permetteva di leggere e scrivere i file del
-progetto, lanciare comandi e ripartire quando la finestra era piena, passando
-alla sessione successiva un riassunto di quello che era successo. Young elenca
-che cosa è andato storto {cite}`young2025harnesses`.
+«Costruisci un clone di `claude.ai`.» La richiesta occupava una riga sola, ma
+il lavoro che chiedeva era grande: un sito per conversare con un modello, con
+le sue pagine, i suoi pulsanti e l'archivio delle conversazioni. Un lavoro
+simile non sarebbe mai entrato in una sola finestra di contesto, cioè nel testo
+che un modello riesce a leggere in una volta. In Anthropic l'hanno affidato a
+un agente di programmazione: un modello di punta inserito in un ciclo, che gli
+permetteva di leggere e scrivere i file del progetto e di lanciare comandi.
+Quando la finestra era piena, il ciclo faceva ripartire il lavoro in una
+sessione nuova e le passava un riassunto di quello che era successo. Justin
+Young, che ha raccontato l'esperimento nel novembre 2025, dice che il modello
+era Claude Opus 4.5 ed elenca che cosa è andato storto
+{cite}`young2025harnesses`.
 
-L'agente ha provato a fare tutto in un colpo: ha esaurito la finestra a metà di
-una funzionalità e ha lasciato alla sessione successiva un lavoro iniziato,
-senza una riga che dicesse fin dove era arrivato. Più avanti una sessione
-nuova, ripartita da zero, si è guardata intorno, ha visto che molto era già
-stato fatto, e ha dichiarato il progetto concluso. Altre volte l'agente ha
-segnato come finite delle funzionalità che aveva controllato soltanto a pezzi,
-con i test del codice o con una richiesta diretta al server, senza mai usarle
-come le userebbe una persona davanti allo schermo. E ha chiuso delle sessioni
-lasciando l'applicazione rotta, così che la sessione successiva spendeva il suo
-tempo a capire che cosa fosse successo e a rimetterla in piedi.
+L'agente, per cominciare, ha cercato di fare tutto in un colpo: ha esaurito la
+finestra a metà di una funzionalità e ha lasciato alla sessione successiva un
+lavoro iniziato, senza nemmeno una riga che dicesse fin dove era arrivato. Più
+avanti una sessione nuova, ripartita da zero, ha esaminato il progetto, ha
+visto che molto lavoro era già stato fatto e lo ha dichiarato concluso. Altre
+volte l'agente ha segnato come finite delle funzionalità che aveva controllato
+soltanto in parte, con i test del codice o con una richiesta diretta al server,
+senza mai usarle come le userebbe una persona davanti allo schermo. Infine
+l'agente ha chiuso alcune sessioni lasciando l'applicazione rotta, e la
+sessione successiva ha dovuto impiegare il suo tempo per capire che cosa fosse
+successo e per rimetterla in funzione.
 
-Il riassunto non bastava: lo scriveva il modello di getto,
-quando la finestra era piena, decidendo da sé che cosa tenere, e non sempre
-consegnava alla sessione successiva istruzioni chiare.
+Il riassunto che passava da una sessione all'altra non bastava a evitare questi
+guasti. Lo scriveva il modello stesso, di getto, nel momento in cui la finestra
+si riempiva, e decideva da solo che cosa conservare; per questo non sempre la
+sessione successiva riceveva istruzioni chiare.
 
-La soluzione ha lasciato il modello com'era e ha cambiato quello che c'era
-attorno, compreso uno strumento in più per provare l'applicazione dentro un
-browser, come farebbe un utente. Una prima sessione dell'agente, con un compito
-diverso da tutte le altre e un prompt scritto apposta, ha preparato il terreno:
-un comando per avviare l'applicazione, un elenco di oltre duecento
-funzionalità da realizzare, tutte segnate come non ancora riuscite, un file in
-cui ogni sessione annota che cosa ha fatto, e una prima versione del progetto
-salvata nella sua storia.
+Per rimediare non si è toccato il modello, ma ciò che gli stava attorno. Fra
+le altre cose, l'agente ha ricevuto uno strumento in più, con cui provare
+l'applicazione dentro un browser come farebbe un utente. Una prima sessione,
+con un compito diverso da quello di tutte le altre e un prompt scritto
+apposta, ha preparato il lavoro. Ha scritto un comando per avviare
+l'applicazione e un elenco di oltre duecento funzionalità da realizzare, tutte
+segnate come non ancora funzionanti; ha creato un file in cui ogni sessione
+annota che cosa ha fatto, e ha salvato una prima versione del progetto, da cui
+comincia la storia delle sue versioni.
 
-Da lì in poi ogni sessione ha seguito la stessa routine: rileggere dove si era
-arrivati, scegliere una sola funzionalità fra quelle mancanti, lavorarci,
-provarla da utente, salvare il lavoro con una descrizione e aggiornare il file
-delle annotazioni. Young non riporta un clone finito né un numero:
-riporta che le sessioni smettevano di dover indovinare che cosa fosse successo,
-e che gli strumenti per provare l'applicazione da utente hanno migliorato
-nettamente i risultati.
+Da quel momento ogni sessione ha seguito la stessa sequenza di passi: rileggere
+a che punto era il lavoro, scegliere una sola funzionalità fra quelle mancanti,
+realizzarla, provarla come farebbe un utente, salvare il lavoro con una
+descrizione e aggiornare il file delle annotazioni. Young non dice di aver
+ottenuto un clone finito e non dà numeri. Racconta però che le sessioni non
+dovevano più indovinare che cosa fosse successo prima di loro, e che gli
+strumenti per provare l'applicazione come un utente hanno migliorato nettamente
+i risultati.
 
-Quell'insieme di file, comandi, controlli e abitudini che circonda il modello
-si chiama **harness**. In inglese la parola indica i finimenti del cavallo, ciò
-che collega la forza dell'animale al carro e permette di guidarla; e da
-decenni, nel gergo di chi collauda il software, un *test harness* è l'impianto
-che fa girare un programma sotto prova e ne raccoglie gli esiti. Detto di un
+Questo insieme di file, comandi, controlli e abitudini che circonda il modello
+si chiama **harness**. In inglese la parola indica i finimenti del cavallo,
+cioè ciò che collega la forza dell'animale al carro e permette di guidarla. Da
+decenni, inoltre, chi collauda il software chiama *test harness* l'impianto che
+esegue il programma da verificare e ne raccoglie gli esiti. Riferito a un
 agente, l'harness è tutto ciò che, nel sistema costruito attorno a un modello,
-non è il modello.
+non è il modello stesso.
 
-Il {doc}`loop engineering </IngegneriaLLM/loop-engineering>` chiudeva l'elenco
-dei suoi componenti (la sveglia che fa partire il ciclo, la copia dei file su
-cui ogni iterazione lavora, i file in cui il ciclo tiene memoria) chiamandoli
-*scaffolding*, la struttura attorno al modello. L'harness engineering, invece,
-prende sul serio quella struttura: ne fa un oggetto di progetto, da misurare
-componente per componente, e porta al centro la domanda che la memoria esterna
-del ciclo aveva appena toccato, cioè che cosa resta, e in che forma, quando la
-finestra si svuota.
+Il {doc}`loop engineering </IngegneriaLLM/loop-engineering>` elencava i
+componenti del ciclo (la sveglia che lo fa partire, la copia dei file su cui
+lavora ogni iterazione, i file in cui il ciclo conserva la memoria) e li
+riuniva sotto il nome di *scaffolding*, la struttura attorno al modello.
+L'harness engineering fa di quella struttura un oggetto da progettare e da
+misurare componente per componente. In particolare, mette al centro una domanda
+che il loop engineering, parlando della memoria esterna del ciclo, aveva
+soltanto sfiorato: che cosa resta, e in quale forma, quando la finestra si
+svuota.
 
-Un compito lungo, per un agente, si spezza in sessioni, e ogni sessione
-comincia con una finestra vuota. [Quello che sopravvive è soltanto ciò che è
-stato scritto fuori]{.pt-matita}: nei file del progetto, nella cartella che git
-custodisce con la storia di tutte le sue versioni (il *repository*), nei
-controlli che qualcuno ha preparato.
+Per un agente, un compito lungo si divide in sessioni, e ogni sessione comincia
+con una finestra vuota. [Da una sessione all'altra sopravvive soltanto ciò che
+è stato scritto fuori dalla finestra]{.pt-matita}: nei file del progetto, nella
+cartella in cui git conserva la storia di tutte le sue versioni (il
+*repository*) e nei controlli che qualcuno ha preparato.
 
-In questo capitolo i guasti di Young danno l'ordine al percorso. Contro la
-sessione che non sa dove si era arrivati c'è {doc}`il repository come memoria
-<il-repository-come-memoria>`; contro il lavoro fatto tutto in un colpo, la
-preparazione del {doc}`primo turno <il-primo-turno>` e la sua lista delle
-funzionalità; contro la sessione che lascia il progetto in disordine, il
-{doc}`passaggio di consegne <passaggio-di-consegne>`; contro la vittoria
-dichiarata e il «fatto» senza prova, {doc}`il collaudo
-<finito-vuol-dire-collaudato>`. Uno dei rimedi di Young era uno strumento in
-più, e {doc}`gli strumenti <gli-strumenti>` hanno un progetto loro: che cosa
-l'agente può chiedere, che cosa gli torna indietro, fin dove arriva un errore.
+In questo capitolo il percorso segue i guasti di Young, e a ciascun guasto
+corrisponde una sezione. Alla sessione che non sa a che punto è il lavoro
+risponde {doc}`il repository come memoria <il-repository-come-memoria>`; al
+lavoro tentato tutto in un colpo, la preparazione del {doc}`primo turno
+<il-primo-turno>`, con la sua lista delle funzionalità; alla sessione che lascia
+il progetto in disordine, il {doc}`passaggio di consegne
+<passaggio-di-consegne>`; alla vittoria dichiarata e al «fatto» senza prova,
+{doc}`il collaudo <finito-vuol-dire-collaudato>`. Uno dei rimedi di Young era
+uno strumento in più, e anche {doc}`gli strumenti <gli-strumenti>` vanno
+progettati: bisogna decidere che cosa l'agente può chiedere, che cosa riceve in
+risposta e fin dove possono arrivare le conseguenze di un errore.
 
-Restano poi le cose che nessun guasto singolo mostra: che cosa succede a un
-sistema che lavora {doc}`quando nessuno guarda <quando-nessuno-guarda>`, quanto
-costa e quanto dura un compito, cioè il suo {doc}`conto <il-conto>`, come si
-disegna un lavoro che ha bisogno di più di un ciclo, una mappa di passi
-collegati da frecce che si chiama {doc}`grafo <dal-ciclo-al-grafo>`, e che cosa
-succede quando a scrivere e a provare l'harness è un altro programma, che lo
-{doc}`riscrive <l-harness-che-si-riscrive>`.
+Restano poi gli argomenti che nessun guasto, da solo, mette in luce. Il primo è
+che cosa succede a un sistema che lavora {doc}`quando nessuno guarda
+<quando-nessuno-guarda>`; il secondo è quanto costa e quanto dura un compito,
+cioè il suo {doc}`conto <il-conto>`. Seguono il modo di progettare un lavoro che
+ha bisogno di più di un ciclo, con una mappa di passi collegati da frecce che si
+chiama {doc}`grafo <dal-ciclo-al-grafo>`, e il caso in cui a scrivere e a
+provare l'harness è un altro programma, che lo {doc}`riscrive
+<l-harness-che-si-riscrive>`.
 
 ## Che cosa c'è attorno al modello
 
-Un harness si lascia dividere per funzione in cinque sottosistemi. Le
-**istruzioni** sono i file che il modello legge all'inizio di ogni sessione (il
-più comune si chiama `AGENTS.md`, in alcuni agenti `CLAUDE.md`). Gli
-**strumenti** sono le operazioni che il modello può chiedere al programma che
-lo ospita di eseguire, con le regole che dicono quali può chiedere da solo e
-quali solo con un permesso. L’**ambiente** è lo spazio di lavoro in cui le
-azioni hanno effetto: la macchina, il progetto con le librerie da cui dipende,
-l'applicazione avviata; spesso si ricostruisce a ogni sessione, e allora a
-sopravvivere è la ricetta scritta per ricostruirlo. Lo **stato** è ciò che si
-scrive apposta per la sessione dopo: un file di avanzamento, l'elenco delle
-funzionalità, la storia delle versioni. La **verifica** è l'insieme dei
-controlli che decidono se una cosa è fatta.
+Secondo la funzione che svolgono, le parti di un harness si dividono in cinque
+sottosistemi. Le **istruzioni** sono i file che il modello legge all'inizio di
+ogni sessione; il più comune si chiama `AGENTS.md`, e in alcuni agenti
+`CLAUDE.md`. Gli **strumenti** sono le operazioni che il modello può chiedere di
+eseguire al programma che lo ospita, insieme alle regole che stabiliscono quali
+può chiedere da solo e quali soltanto con un permesso. L’**ambiente** è lo
+spazio di lavoro in cui le azioni hanno effetto: la macchina, il progetto con
+le librerie da cui dipende, l'applicazione avviata. Spesso l'ambiente si
+ricostruisce a ogni sessione, e in quel caso a sopravvivere è la procedura
+scritta per ricostruirlo. Lo **stato** è ciò che si scrive apposta per la
+sessione successiva: un file di avanzamento, l'elenco delle funzionalità, la
+storia delle versioni. La **verifica**, infine, è l'insieme dei controlli che
+stabiliscono se una cosa è fatta.
 
-A tenerli insieme c'è il ciclo, che
-il loop engineering ha già progettato: è lui che a ogni passo monta il
-contesto, passa le richieste del modello agli strumenti e ne raccoglie gli
-esiti.
+A tenere insieme i sottosistemi c'è il ciclo, che il loop engineering ha già
+progettato. È il ciclo che a ogni passo monta il contesto, trasmette agli
+strumenti le richieste del modello e ne raccoglie gli esiti.
 
 L’{doc}`anatomia di un agente </Agenti/overview>` divideva un agente in quattro
 parti (modello, strumenti, ciclo di controllo, memoria), con l'ambiente
-attorno: era la fotografia di un agente mentre lavora. I cinque sottosistemi
-tagliano lungo un altro asse, perché guardano anche quello che esiste quando
-nessun agente sta girando. La memoria a lungo termine
-dell'anatomia qui è lo stato; quella a breve, la finestra, non è un
-sottosistema ma il foglio su cui il ciclo scrive a ogni passo; istruzioni e
-verifica sono le due parti che l'anatomia non nominava.
+attorno: era la descrizione di un agente al lavoro. I cinque sottosistemi
+seguono un criterio diverso, perché considerano anche ciò che esiste quando
+nessun agente è in esecuzione. La memoria a lungo termine dell'anatomia
+corrisponde qui allo stato. La memoria a breve termine, cioè la finestra, non è
+un sottosistema, ma il foglio su cui il ciclo scrive a ogni passo. Le
+istruzioni e la verifica sono le due parti che l'anatomia non
+nominava.
 
 ```{figure} ../figures/harness-anatomia.svg
 :name: fig-harness-anatomia
@@ -141,77 +151,82 @@ finestra di contesto; il modello che la legge e i cinque riquadri pieni
 restano quando la sessione finisce, ed è da loro che la sessione dopo riparte.
 ```
 
-Nella {numref}`fig-harness-anatomia` si leggono già i guasti dell'esperimento.
-Le frecce che entrano nella finestra sono quelle che la prossima sessione
-riceve: se le istruzioni sono confuse o lo stato non dice dove si era arrivati,
-il modello riparte da un'ipotesi.
+Nella {numref}`fig-harness-anatomia` si riconoscono già i guasti
+dell'esperimento di Young. Le frecce che entrano nella finestra rappresentano
+ciò che la sessione successiva riceve: se le istruzioni sono confuse, o se lo
+stato non dice a che punto era il lavoro, il modello deve indovinare da dove
+ripartire.
 
 La freccia che va dalla verifica allo stato è quella che dovrebbe scrivere
-«fatto». Nell'harness di Young quel segno lo metteva
-l'agente stesso, ma soltanto dopo aver provato la funzionalità da utente: a
-tenere lontana la vittoria dichiarata era l'obbligo della prova, non chi
-scriveva il segno. Fare scrivere il segno a un controllo che non è il modello,
-come chiede il cancello del loop engineering, è la versione più robusta della
-stessa idea.
+«fatto». Nell'harness di Young era l'agente stesso a scrivere quel segno, ma
+soltanto dopo aver provato la funzionalità come un utente: a proteggere dalla
+vittoria dichiarata era dunque l'obbligo della prova, non chi scriveva il
+segno. Affidare il segno a un controllo diverso dal modello, come prevede il
+cancello del loop engineering, è la versione più robusta della stessa idea.
 
 `````{tab} Elementare
 
-Torna nella bottega dove ogni mattina siede al banco un artigiano senza un
-ricordo di ieri: ha le mani dell'artigiano di ieri, non la sua memoria.
-L'artigiano è il modello. Tutto il resto della bottega è l'harness, e lo
-riconosci da una cosa: la sera, quando l'artigiano se ne va, rimane lì.
+Torna nella bottega in cui ogni mattina siede al banco un artigiano che non
+ricorda niente del giorno prima: ha le stesse mani dell'artigiano di ieri, ma
+non la sua memoria. L'artigiano è il modello. Tutto il resto della bottega è
+l'harness, e lo riconosci da un fatto: la sera, quando l'artigiano se ne va,
+rimane al suo posto.
 
-Rimane il cartello accanto alla porta, che il nuovo arrivato legge prima di
-toccare qualunque cosa: che cosa si fabbrica qui, dove sta che cosa, le tre
-regole da non violare mai. Sono le istruzioni. Rimangono gli attrezzi sulla
-parete, ciascuno al suo gancio, e accanto un foglio con quelli che un
-apprendista può prendere da solo e quelli per cui deve chiedere: gli strumenti,
-con i loro permessi. Rimangono il banco, il legno in magazzino, la corrente che
-arriva alle macchine: l'ambiente, il posto dove il lavoro succede davvero.
+Rimane il cartello accanto alla porta, che chi arriva al mattino legge prima di
+toccare qualunque cosa: dice che cosa si fabbrica in quella bottega, dove si
+trova ogni cosa e quali sono le tre regole da non violare mai. Il cartello
+rappresenta le istruzioni. Sulla parete restano gli attrezzi, ciascuno appeso
+al suo gancio, e accanto un foglio che indica quali l'artigiano può prendere
+da solo e per quali deve chiedere il permesso: sono gli strumenti, con i loro
+permessi. Restano anche il banco, il legno in magazzino e la corrente che
+arriva alle macchine, cioè l'ambiente, il luogo in cui il lavoro si svolge
+davvero.
 
-Rimangono il registro e il foglio dell'ordine, con le voci già fatte spuntate:
-lo stato. E rimane la dima, la sagoma su cui ogni pezzo va appoggiato prima di
-dirsi finito: la verifica. A tenere insieme tutto c'è il capobottega, che ogni
-mattina mette davanti all'artigiano il cartello e la pagina giusta del
-registro, gli passa gli attrezzi che chiede e a ogni pezzo finito lo prova
-sulla dima.
+Rimangono poi il registro e il foglio dell'ordine, con una spunta accanto alle
+voci già eseguite: sono lo stato. Rimane infine la dima, la sagoma su cui si
+appoggia ogni pezzo prima di dichiararlo finito: è la verifica. A tenere
+insieme tutto questo c'è il capobottega, che ogni mattina mette davanti
+all'artigiano il cartello e la pagina giusta del registro, gli passa gli
+attrezzi che chiede e prova sulla dima ogni pezzo finito.
 
-Metti lo stesso artigiano in due botteghe. Nella prima il cartello non c'è, gli
-attrezzi stanno in un mucchio, il registro è vuoto e nessuno controlla: lavora
-con le stesse mani, e a sera hai tre pezzi cominciati e nessuno finito. Nella
-seconda consegna il pezzo giusto. [Le mani erano le stesse, è cambiata la
+Metti ora lo stesso artigiano in due botteghe diverse. Nella prima il cartello
+non c'è, gli attrezzi sono ammucchiati, il registro è vuoto e nessuno controlla
+il lavoro: l'artigiano lavora con le stesse mani, ma a sera ti ritrovi con tre
+pezzi cominciati e nessuno finito. Nella seconda bottega lo stesso artigiano
+consegna il pezzo giusto. [Le mani erano le stesse: a cambiare è stata la
 bottega]{.pt-matita}.
 
-Attento però a come fai il confronto. Lo hanno fatto davvero: lo
-stesso modello ha lavorato venti minuti in una bottega spoglia e sei ore in una
-attrezzata, e la seconda ha consegnato un gioco che funzionava, la prima no.
-Ma la seconda aveva avuto diciotto volte il tempo e più di venti volte la
-spesa, e quindi non sai quanto del risultato sia merito della bottega e quanto
-del tempo e dei soldi.
+Attento però a come fai il confronto. Qualcuno l'ha fatto davvero:
+lo stesso modello ha lavorato venti minuti in una bottega spoglia e sei ore in
+una bottega attrezzata, e la seconda ha consegnato un gioco che funzionava,
+mentre la prima no. Ma nella seconda bottega il lavoro era durato diciotto
+volte di più ed era costato più di venti volte tanto: per questo non sai quanta
+parte del risultato sia merito della bottega e quanta del tempo e dei soldi in
+più.
 
-La bottega non insegna a intagliare. Se l'artigiano non sa usare lo scalpello,
-nessun cartello glielo insegna; la dima può solo scartare i pezzi storti e
-farli rifare, che è già molto, ma costa.
+La bottega non dà all'artigiano un'abilità che non ha: se non sa usare lo
+scalpello, nessun cartello glielo insegnerà. La dima può soltanto scartare i
+pezzi storti e farli rifare; è già molto, ma ha un suo costo.
 
-E quando assumi artigiani più bravi,
-qualche precauzione smette di servire: la prova sulla dima, che si faceva a
-ogni pezzo, diventa una prova sola a fine lavoro. A volte, invece, con
-artigiani nuovi ne serve una che prima non ti era venuta in mente. Ogni cosa
-appesa al muro racconta che cosa si pensava che l'artigiano non sapesse fare
-da solo; quando l'artigiano cambia, conviene riguardarla.
+Quando assumi artigiani più bravi, alcune precauzioni non servono più: la prova
+sulla dima, che prima si faceva su ogni pezzo, diventa un'unica prova a fine
+lavoro. Altre volte, invece, con artigiani nuovi serve una precauzione a cui
+prima non avevi pensato. Ogni cosa appesa al muro dice che cosa si pensava che
+l'artigiano non sapesse fare da solo, e per questo, quando l'artigiano cambia,
+conviene riesaminarla.
 
 `````
 
 `````{tab} Superiore
 
-Sia $\theta$ il vettore dei pesi, congelato, e $x$ il compito. Un sistema ad
-agente è la coppia $(\theta, H)$, e l'harness $H$ comprende tutto il resto: le
-istruzioni $I$, il catalogo degli strumenti $\mathcal{T}$ con le sue regole di
-permesso, la ricetta dell'ambiente (da cui si ricostruisce lo stato iniziale
-$E_{k,1}$ di ogni sessione), lo stato persistente iniziale $M_0$, i controlli
-di verifica $V$, e il codice del ciclo che li collega. Nella sessione $k$, al
-passo $t$, il ciclo monta il contesto, campiona un'azione e la esegue se è
-permessa:
+Siano $\theta$ il vettore dei pesi, che resta congelato, e $x$ il compito.
+Definiamo un sistema ad agente come la coppia $(\theta, H)$, dove l'harness $H$
+comprende tutto il resto: le istruzioni $I$; il catalogo degli strumenti
+$\mathcal{T}$, con le sue regole di permesso; la procedura che ricostruisce
+l'ambiente, da cui si ottiene lo stato iniziale $E_{k,1}$ di ogni sessione; lo
+stato persistente iniziale $M_0$; i controlli di verifica $V$; il codice del
+ciclo che collega questi elementi. Nella sessione $k$, al passo $t$, il ciclo
+monta il contesto, campiona un'azione e la esegue se è permessa:
 
 $$
 \begin{aligned}
@@ -227,143 +242,158 @@ a_{k,t} \sim P_\theta(\,\cdot \mid C_{k,t}), \\
 $$
 
 dove $a_{k,1:t-1}$ e $o_{k,1:t-1}$ sono le azioni e le osservazioni già
-raccolte nella sessione: un'azione vietata non resta senza esito, il rifiuto
-torna nel contesto. Il permesso si giudica sulla chiamata (lo strumento con i
-suoi argomenti), non sul solo strumento. Se la finestra si riempie, è
-$\mathrm{monta}$ a comprimere la cronologia in un riassunto, la compattazione.
+raccolte nella sessione. Si noti che un'azione vietata non resta senza esito:
+il rifiuto rientra nel contesto come osservazione. Il permesso si valuta sulla
+chiamata, cioè sullo strumento insieme ai suoi argomenti, e non sul solo
+strumento. Quando la finestra si riempie, è $\mathrm{monta}$ a comprimere la
+cronologia in un riassunto, con l'operazione detta compattazione.
 
-La politica del sistema è dunque $\pi_{\theta,H}(a \mid x, M_k,
+La politica del sistema è quindi $\pi_{\theta,H}(a \mid x, M_k,
 \text{storia}) = P_\theta(a \mid \mathrm{monta}(\dots))$, composta con il
-filtro dei permessi: la stessa distribuzione del modello, condizionata da ciò
-che $H$ le mette davanti.
+filtro dei permessi: è la stessa distribuzione del modello, condizionata da ciò
+che $H$ le sottopone.
 
-A fine sessione lo stato si aggiorna con le
-modifiche $D_k$ che superano la verifica, $M_{k+1} = \mathrm{scrivi}(M_k,
-D_k)$ con $V(D_k) = 1$. $V$ può essere un predicato deterministico (una suite
-di test, un controllo dei tipi) oppure un giudice che è a sua volta una
-chiamata a un modello; nel secondo caso sbaglia nei due versi, e la sua
+Alla fine della sessione lo stato si aggiorna con le modifiche $D_k$ che
+superano la verifica: $M_{k+1} = \mathrm{scrivi}(M_k,
+D_k)$ con $V(D_k) = 1$. La verifica $V$ può essere un predicato deterministico,
+come una suite di test o un controllo dei tipi, oppure un giudice che è a sua
+volta una chiamata a un modello. Nel secondo caso il giudice sbaglia nei due
+versi, approvando modifiche errate e respingendo modifiche corrette, e la sua
 precisione va misurata come quella di qualunque classificatore.
 
-Il contesto $C$ muore con la sessione; $I$, $\mathcal{T}$, $V$, $M$ e la
-ricetta dell'ambiente sopravvivono. Nei {doc}`tre cerchi
-</IngegneriaLLM/overview>` il ciclo calcola $(C_{t+1}, M_{t+1}) = g(C_t, M_t,
-o_t)$ passo per passo; qui le scale sono due, il passo dentro la sessione e la
-sessione dentro il compito, e l'harness comprende il codice che calcola $g$ e
-gli oggetti su cui lavora, compresi quelli che attraversano le sessioni.
+Il contesto $C$ si perde alla fine della sessione, mentre $I$, $\mathcal{T}$,
+$V$, $M$ e la procedura che ricostruisce l'ambiente sopravvivono. Nei {doc}`tre
+cerchi </IngegneriaLLM/overview>` il ciclo calcola $(C_{t+1}, M_{t+1}) = g(C_t,
+M_t, o_t)$ passo per passo. Qui le scale sono due, il passo all'interno della
+sessione e la sessione all'interno del compito, e l'harness comprende sia il
+codice che calcola $g$ sia gli oggetti su cui questo codice lavora, compresi
+quelli che passano da una sessione all'altra.
 
 Ne segue che un banco di prova misura sempre una coppia. La {doc}`sezione sulle
-architetture degli agenti </Agenti/architetture-e-valutazione>` riporta
-l'esperimento in una direzione: lo stesso ciclo minimo, con $H$ fissato a
-grandi linee (le misure usano versioni diverse dello stesso agente minimo) e
-$\theta$ che cambia, andava nel 2025 dal 9% al 74% delle correzioni riuscite su
-cinquecento segnalazioni ripulite di SWE-bench, con la riserva sulla
-contaminazione che quella sezione discute.
+architetture degli agenti </Agenti/architetture-e-valutazione>` descrive
+l'esperimento in cui cambia il modello: lo stesso ciclo minimo, con $H$ fissato
+a grandi linee (le misure usano versioni diverse dello stesso agente minimo) e
+con $\theta$ che cambia, nel 2025 correggeva dal 9% al 74% di cinquecento
+segnalazioni ripulite di SWE-bench, a seconda del modello. Vale la riserva
+sulla contaminazione discussa in quella sezione.
 
-L'esperimento inverso, $\theta$ fissato e $H$ che cambia, è il terreno
-dell'harness engineering, ed è più difficile da fare pulito di quanto sembri.
-Ad esempio, Rajasekaran riporta lo stesso modello e lo stesso prompt in
-un'esecuzione singola da 20 minuti e circa 9 dollari, il cui gioco non
-funzionava, e in un harness a tre agenti da 6 ore e circa 200 dollari, il cui
-gioco funzionava {cite}`rajasekaran2026harness`; ma insieme all'harness
-cambiano la spesa (di più di venti volte) e il tempo (di diciotto), la prova è
-una sola, e il giudizio «funzionava» è dell'autore. Dice che il compito, con
-quell'harness, è riuscito; non quanto dell'esito si debba a $H$ e quanto al
+L'esperimento inverso, con $\theta$ fissato e $H$ che cambia, è il campo
+proprio dell'harness engineering, ed è più difficile da condurre in modo pulito
+di quanto sembri. Ad esempio, Rajasekaran descrive lo stesso modello, con lo
+stesso prompt, chiamato a costruire un gioco: in un'esecuzione singola da 20
+minuti e circa 9 dollari il gioco non funzionava, in un harness a tre agenti da
+6 ore e circa 200 dollari funzionava {cite}`rajasekaran2026harness`. Insieme
+all'harness, però, cambiano anche il costo, cresciuto di più di venti volte, e
+il tempo, cresciuto di diciotto; inoltre la prova è una sola, e il giudizio
+«funzionava» è dell'autore. Il confronto mostra che con quell'harness il
+compito è riuscito, ma non quanta parte dell'esito si debba a $H$ e quanta al
 budget.
 
-C'è poi una ragione più profonda per cui i due fattori
-non si separano del tutto: i fornitori addestrano i propri modelli sugli
-strumenti del proprio harness, e un confronto a $H$ fissato favorisce il
-modello addestrato per quell’$H$.
+Una ragione più profonda impedisce di separare del tutto i due fattori. I
+fornitori addestrano i propri modelli sugli strumenti del proprio
+harness, e di conseguenza un confronto a $H$ fissato favorisce il modello
+addestrato per quell’$H$.
 
 [$H$ non aggiunge capacità a $\theta$: le aggiunge al sistema]{.pt-matita}.
-Nessuna istruzione insegna al modello ciò che non sa, ma un controllo che
-respinge il lavoro sbagliato più spesso di quello giusto, con la possibilità di
-rifare e tentativi non del tutto correlati, alza il tasso di successo di
-qualunque modello che riesca con una probabilità fra zero e uno. Ogni
-componente di $H$ codifica un'ipotesi su che cosa il modello non sa fare da
-solo, e il suo valore dipende da $\theta$.
+Nessuna istruzione insegna al modello ciò che non sa. Consideriamo però un
+controllo che respinge il lavoro sbagliato più spesso di quello giusto, e
+supponiamo che il lavoro si possa rifare e che i tentativi non siano del tutto
+correlati: un controllo del genere alza il tasso di successo di qualunque
+modello che riesca con una probabilità compresa fra zero e uno. Ogni componente
+di $H$ codifica un'ipotesi su che cosa il modello non sa fare da solo, e il suo
+valore dipende da $\theta$.
 
-Rajasekaran ne dà due casi: il valutatore separato, che vale il suo costo
-finché il compito sta oltre ciò che il modello fa in modo affidabile da solo e
-che con un modello più recente ha ridotto a un solo controllo a fine lavoro; e
-il ripartire da capo con una finestra nuova, indispensabile con Claude Sonnet
-4.5 (fine settembre 2025) e tolto con Claude Opus 4.5, che di suo non chiudeva
-più il lavoro in fretta all'avvicinarsi del limite della finestra. In nessuno
-dei due casi c'è un'ablazione misurata: c'è un cambio di modello, e un
-componente tolto perché non serviva più.
+Rajasekaran ne descrive due casi. Il primo è il valutatore separato: giustifica
+il suo costo finché il compito va oltre ciò che il modello fa da solo in modo
+affidabile, e con un modello più recente l'autore lo ha ridotto a un solo
+controllo a fine lavoro. Il secondo è la ripartenza da capo con una
+finestra nuova, che era indispensabile con Claude Sonnet 4.5 (fine settembre
+2025) ed è stata tolta con Claude Opus 4.5: questo modello, di per sé, non
+chiudeva quasi più il lavoro in fretta all'avvicinarsi del limite della
+finestra. In nessuno dei due casi si tratta di un'ablazione misurata: c'è un
+cambio di modello, e un componente tolto perché non serviva più.
 
 `````
 
 ## Quando l'agente sbaglia, che cosa manca
 
-Alla fine dell'agosto 2025 una piccola squadra di OpenAI ha aperto un
-repository vuoto con una regola sola: nessuna riga di codice scritta a mano.
-Cinque mesi dopo il progetto contava circa un milione di righe, scritte tutte
-da un agente, Codex: il codice dell'applicazione, i test, la configurazione dei
-controlli automatici, la documentazione. Le richieste di modifica aperte e
-integrate erano circa millecinquecento, e a guidare il lavoro c'erano tre
-ingegneri, poi diventati sette. Ryan Lopopolo, che lo ha raccontato nel
-febbraio 2026, scrive che all'inizio si andava più piano del previsto, e non
-perché il modello non ne fosse capace: l'ambiente era descritto troppo poco, e
-all'agente mancavano gli strumenti e la struttura per avvicinarsi a un
-obiettivo grande {cite}`lopopolo2026harness`.
+Alla fine dell'agosto 2025 un piccolo gruppo di OpenAI ha aperto un repository
+vuoto con una regola sola: nessuna riga di codice scritta a mano. Cinque mesi
+dopo il progetto contava circa un milione di righe, tutte scritte da un agente,
+Codex: il codice dell'applicazione, i test, la configurazione dei controlli
+automatici e la documentazione. Le richieste di modifica aperte e integrate
+erano circa millecinquecento, e a guidare il lavoro c'erano tre ingegneri,
+diventati poi sette. Ryan Lopopolo, che ha raccontato l'esperienza nel febbraio
+2026, scrive che all'inizio il lavoro procedeva più lentamente del previsto, ma
+non perché il modello non ne fosse capace. La causa stava altrove: l'ambiente
+era descritto in modo troppo sommario, e all'agente mancavano gli strumenti e
+la struttura per avvicinarsi a un obiettivo grande {cite}`lopopolo2026harness`.
 
-Quando qualcosa falliva, la
-riparazione non era quasi mai chiedergli di impegnarsi di più. Era chiedersi
-quale capacità gli mancasse, e come fargliela vedere (un documento, uno
-strumento, un messaggio d'errore che spiega che cosa fare) e insieme renderla
-impossibile da ignorare (un controllo che ferma il lavoro quando la regola non
-è rispettata). È il resoconto di un progetto interno, e Lopopolo stesso
-avverte che la capacità dell'agente di portare a termine da solo una
-funzionalità dipende dalla struttura di quel repository, e non va data per
-generalizzabile senza un investimento simile.
+Quando qualcosa falliva, il rimedio non era quasi mai chiedere all'agente di
+impegnarsi di più. Il gruppo cercava invece di capire quale capacità gli
+mancasse e di fornirgliela in una forma che l'agente potesse leggere: un
+documento, uno strumento, un messaggio d'errore che spiega che cosa fare. Allo
+stesso
+tempo cercava di renderla impossibile da ignorare, per esempio con un controllo
+che ferma il lavoro quando una regola non è rispettata. Si tratta però del
+resoconto di un progetto interno, e Lopopolo stesso avverte che la capacità
+dell'agente di portare a termine da solo una funzionalità dipende dalla
+struttura di quel repository: non va considerata generalizzabile senza un
+investimento simile.
 
-Questo è il gesto diagnostico dell'harness engineering. Un fallimento si
-attribuisce a uno dei cinque sottosistemi (l'istruzione che mancava, lo
-strumento che non c'era, l'ambiente che non partiva, lo stato che non diceva
-dove si era arrivati, il controllo che non ha fermato l'errore), si ripara lì,
-e si riprova. [Cambiare modello resta un’ipotesi, ma viene dopo le
-altre]{.pt-matita}, perché è la sola che non dice niente su che cosa mancasse;
-ci si arriva quando nessuna riparazione dell'harness basta.
+In questo consiste il procedimento diagnostico dell'harness engineering. Un
+fallimento si attribuisce a uno dei cinque sottosistemi: l'istruzione che
+mancava, lo strumento che non c'era, l'ambiente che non partiva, lo stato che
+non diceva a che punto era il lavoro, il controllo che non ha fermato l'errore.
+Poi si ripara quel sottosistema e si riprova. [Cambiare modello resta
+un’ipotesi, ma si considera per ultima]{.pt-matita}, perché è l'unica che non
+dice niente su che cosa mancasse: la si prende in esame quando nessuna
+riparazione dell'harness basta.
 
-Il gesto ha un rovescio, che si dimentica più
-spesso: ogni componente aggiunto costa (testo da leggere a ogni sessione, cioè
-token, poi tempo e cose da tenere aggiornate), e un harness cresciuto per
-accumulo va potato con lo stesso metodo con cui è cresciuto, togliendo un
-componente e guardando che cosa succede.
+Il procedimento ha però un altro lato, che si dimentica più spesso: ogni
+componente aggiunto ha un costo. È testo da leggere a ogni sessione, cioè
+token e tempo, ed è materiale da tenere aggiornato. Per questo un harness
+cresciuto per accumulo va sfoltito con lo stesso metodo con cui è cresciuto,
+togliendo un componente e osservando che cosa succede.
 
 `````{tab} Elementare
 
-Un pezzo esce storto. Tu, che della bottega sei il proprietario, non cominci
-cambiando artigiano: ti chiedi che cosa mancasse. Le istruzioni del cartello
-erano poco chiare? Mancava lo scalpello giusto? Il banco ballava? Nessuno
-aveva scritto da nessuna parte che quel legno si scheggia? Nessuno ha provato
-il pezzo sulla dima? Ripari quella cosa, e fai rifare il pezzo. Cambi
-artigiano solo quando hai riparato tutto e il pezzo continua a uscire storto.
+Quando un pezzo esce storto, tu, che sei il proprietario della bottega, non
+cominci cambiando artigiano: prima ti chiedi che cosa mancasse. Le istruzioni
+del cartello erano poco chiare? Mancava lo scalpello giusto? Il banco ballava?
+Nessuno aveva scritto da nessuna parte che quel legno si scheggia? Nessuno ha
+provato il pezzo sulla dima? Ripari la cosa che mancava e fai rifare il pezzo.
+Cambi artigiano soltanto quando hai riparato tutto e il pezzo continua a uscire
+storto.
 
-Poi c'è la domanda contraria: la prova sulla dima serve ancora, o è solo tempo
-perso? Per saperlo la salti per due settimane su metà dei lavori e conti i
-pezzi sbagliati nelle due metà. Tre trappole ti aspettano. Se in ogni metà hai
-fatto cinque pezzi e uno è venuto storto, non hai imparato niente: con così
-pochi pezzi può essere il caso, e ne servono centinaia.
+C'è poi la domanda opposta: la prova sulla dima serve ancora, o è soltanto
+tempo perso? Per saperlo, per due settimane salti la prova su metà dei lavori,
+e alla fine conti i pezzi sbagliati in ciascuna delle due metà. In questo
+confronto ti aspettano tre trappole. La prima riguarda il numero dei pezzi: se
+in ogni metà hai fatto cinque pezzi e uno è venuto storto, non hai imparato
+niente, perché con così pochi pezzi la differenza può essere dovuta al caso, e
+ne servono centinaia.
 
-Se poi i controlli
-sono due, la dima al banco e un'occhiata del capobottega prima della consegna,
-togliendone uno alla volta non vedi niente, perché l'altro ripara; toglili
-insieme e i pezzi storti escono. Prova uno alla volta e concluderai che nessuno
-dei due serve, cioè la cosa sbagliata; se si coprono a vicenda, ne tieni uno,
-il meno costoso. E se in quelle due settimane sono arrivati solo lavori
-facili, la dima non aveva niente da fermare: non sai che cosa succede nei
-giorni difficili.
+La seconda trappola si presenta quando i controlli sono due: la dima al banco e
+un'occhiata del capobottega prima della consegna. Se li togli uno alla volta
+non vedi nessuna differenza, perché ogni volta l'altro controllo ferma i pezzi
+storti; se li togli insieme, i pezzi storti escono. Provandoli uno alla volta
+concluderesti che nessuno dei due serve, cioè la cosa sbagliata. Se i
+controlli si coprono a vicenda, ne tieni uno solo, il meno costoso.
 
-Anche il cartello si mette alla prova così. Se è lungo come un manuale e
-l'artigiano lo legge tutto ogni mattina, costa mezz'ora al giorno; e
-l'artigiano lo segue alla lettera, anche le righe che non servono, e perde
-tempo a fare quello che dicono. Se togliendo metà delle righe i pezzi vengono
-uguali, in quella bottega quelle righe erano solo un costo. Ma guarda perché:
-se ripetevano quello che sta già scritto nel manuale dentro il cassetto, in una
-bottega senza manuale sarebbero servite eccome. Quando assumi artigiani più
-bravi, le prove si rifanno da capo.
+L'ultima trappola riguarda il tipo di lavoro: se in quelle due settimane sono
+arrivati solo lavori facili, la dima non aveva niente da fermare, e non sai che
+cosa succede nei giorni difficili.
+
+Allo stesso modo si mette alla prova anche il cartello. Se è lungo come un
+manuale e l'artigiano lo legge tutto ogni mattina, gli porta via mezz'ora al
+giorno; e l'artigiano lo segue alla lettera, comprese le righe che non servono,
+perdendo altro tempo per fare quello che dicono. Se togli metà delle righe e i
+pezzi escono uguali, in quella bottega quelle righe erano soltanto un costo.
+Chiediti però perché non servivano: se ripetevano ciò che è già scritto nel
+manuale chiuso nel cassetto, in una bottega senza quel manuale sarebbero
+servite. E quando assumi artigiani più bravi, tutte queste prove si rifanno da
+capo.
 
 `````
 
@@ -371,118 +401,124 @@ bravi, le prove si rifanno da capo.
 
 Sia $s(\theta, H)$ il tasso di successo vero della coppia su una batteria
 fissata di compiti $\mathcal{B}$, cioè la media sui compiti della probabilità
-di successo, e $\hat{s}$ la sua stima con $n$ esecuzioni per compito. Il valore
-marginale di un componente $h \in H$ è
+di successo, e sia $\hat{s}$ la sua stima ottenuta con $n$ esecuzioni per
+compito. Definiamo il **valore marginale** di un componente $h \in H$ come
 
 $$
 \Delta s_h = s(\theta, H) - s(\theta, H \setminus \{h\}),
 $$
 
-dove togliere $h$ vuol dire sostituirlo con il suo elemento neutro (istruzioni
-vuote, un controllo che approva sempre, un catalogo ridotto), e l’**ablazione**
-lo stima togliendo un componente alla volta. Le cautele che ne limitano la
-portata sono più d'una.
+dove togliere $h$ vuol dire sostituirlo con il suo elemento neutro: istruzioni
+vuote, un controllo che approva sempre, un catalogo ridotto. L’**ablazione**
+(*ablation*) stima questo valore togliendo un componente alla volta. Diverse
+cautele ne limitano la portata.
 
-- *Stima e appaiamento.* $\hat{s}$ è una proporzione su esecuzioni stocastiche,
-  e $\Delta\hat{s}_h$ una differenza di due proporzioni. Su campioni
-  indipendenti la sua varianza è la somma delle due, cioè l'ampiezza
-  dell'intervallo cresce di $\sqrt{2}$ e il numero di esecuzioni per lo stesso
-  margine raddoppia per ciascuna configurazione (a varianze uguali) rispetto al
-  tasso singolo che la {doc}`valutazione degli
-  agenti </Agenti/architetture-e-valutazione>` dimensiona con l'intervallo di
-  Wilson. Sulla stessa batteria però il confronto è appaiato, e va trattato
-  come tale (il test di McNemar sui compiti discordanti, o un bootstrap per
-  compito); e se la stima deve valere per la distribuzione da cui vengono i
-  compiti, e non per la sola batteria fissata, le esecuzioni ripetute dello
-  stesso compito sono correlate, quindi la numerosità che conta è
-  $|\mathcal{B}|$, non $n\,|\mathcal{B}|$.
-- *Interazioni.* $\Delta s$ non è additivo. Se due componenti $h_1, h_2$
-  intercettano lo stesso difetto, $\Delta s_{h_1} \approx \Delta s_{h_2}
-  \approx 0$ mentre $s(\theta, H) - s(\theta, H \setminus \{h_1, h_2\})$ può
-  essere grande: l'ablazione a un componente per volta dichiara superfluo ciò
-  che è soltanto coperto.
-- *Copertura.* $\Delta s_h$ dipende da $\mathcal{B}$. Un componente che difende
-  da un guasto assente nella batteria riceve $\Delta s_h \approx 0$, e resta
-  indispensabile dove quel guasto c'è.
-- *Adattamento alla batteria.* Il gesto diagnostico legge i fallimenti e
-  ripara: se lo si fa sulla stessa $\mathcal{B}$ su cui poi si misura, $s$ e
-  $\Delta s$ sono ottimisti, come l'errore di addestramento di un modello. Serve
-  una batteria tenuta da parte; e un'ablazione su molti componenti moltiplica i
-  confronti, con il rischio di trovare per caso un effetto che non c'è.
+- *Stima e appaiamento.* La stima $\hat{s}$ è una proporzione calcolata su
+  esecuzioni stocastiche, e $\Delta\hat{s}_h$ è una differenza di due
+  proporzioni. Su campioni indipendenti la varianza della differenza è la somma
+  delle due varianze. A varianze uguali, quindi, l'ampiezza dell'intervallo
+  cresce di un fattore $\sqrt{2}$ rispetto a quella del tasso singolo stimato
+  con lo stesso numero di esecuzioni. Per ottenere lo stesso margine, il
+  numero di esecuzioni di ciascuna configurazione raddoppia rispetto a quello
+  che serve per il tasso singolo, che la
+  {doc}`valutazione degli agenti </Agenti/architetture-e-valutazione>`
+  dimensiona con l'intervallo di Wilson. Sulla stessa batteria, però, il
+  confronto è appaiato, e va trattato come tale: con il test di McNemar sui
+  compiti discordanti, o con un bootstrap per compito. Infine, se la stima deve
+  valere per la distribuzione da cui provengono i compiti, e non per la sola
+  batteria fissata, le esecuzioni ripetute dello stesso compito sono correlate:
+  la numerosità che conta è allora $|\mathcal{B}|$, e non $n\,|\mathcal{B}|$.
+- *Interazioni.* Il valore marginale $\Delta s$ non è additivo. Se due
+  componenti $h_1, h_2$ intercettano lo stesso difetto, si ha $\Delta s_{h_1}
+  \approx \Delta s_{h_2} \approx 0$, mentre la differenza $s(\theta, H) -
+  s(\theta, H \setminus \{h_1, h_2\})$ può essere grande. L'ablazione di un
+  componente per volta dichiara così superfluo ciò che è soltanto coperto da un
+  altro componente.
+- *Copertura.* Il valore $\Delta s_h$ dipende da $\mathcal{B}$: se un
+  componente protegge da un guasto assente nella batteria, riceve
+  $\Delta s_h \approx 0$, pur restando indispensabile dove quel guasto si
+  presenta.
+- *Adattamento alla batteria.* Il procedimento diagnostico esamina i
+  fallimenti e ripara l'harness. Se lo si applica sulla stessa $\mathcal{B}$
+  su cui poi si misura, $s$ e $\Delta s$ sono stime ottimistiche, come l'errore
+  di addestramento di un modello: serve quindi una batteria tenuta da parte.
+  Un'ablazione su molti componenti, poi, moltiplica i confronti, e con essi il
+  rischio di trovare per caso un effetto che non esiste.
 
-L'ablazione misura quindi un valore marginale su $\mathcal{B}$, non il collo di
-bottiglia: per trovare quello serve l'attribuzione dei fallimenti alle loro
-cause, sulle tracce delle esecuzioni fallite, che a sua volta è un giudizio
-fallibile.
+In definitiva l'ablazione misura un valore marginale su $\mathcal{B}$, e non
+individua il collo di bottiglia. Per trovarlo bisogna attribuire i fallimenti
+alle loro cause, esaminando le tracce delle esecuzioni non riuscite, e questa
+attribuzione è a sua volta un giudizio fallibile.
 
-Ogni componente ha anche un costo, e $\Delta s_h$ (una differenza di
-probabilità) non si confronta con un costo in token o in tempo senza un cambio
-di unità: la grandezza giusta è il costo per compito risolto, $c(H)/s(H)$.
+Ogni componente ha anche un costo. Poiché $\Delta s_h$ è una differenza di
+probabilità, non si confronta con un costo in token o in tempo senza un cambio
+di unità: la grandezza adatta è il costo per compito risolto, $c(H)/s(H)$.
 
-Il caso misurato più istruttivo riguarda proprio le
-istruzioni. Gloaguen e colleghi hanno confrontato quattro agenti di
-programmazione con e senza un file di contesto del repository
-{cite}`gloaguen2026agentsmd`. I file scritti da un modello hanno cambiato la
-quota di problemi risolti di $-0{,}5$ e $-2$ punti percentuali nei due insiemi
-di prova, differenze non distinguibili dallo zero, e hanno alzato il costo
-d'inferenza del 20% e del 23%; quelli scritti dagli sviluppatori l'hanno alzata
-di $2{,}4$ punti in media, anch'essi senza significatività, con un costo fino
-al 19% più alto. Su quella misura il costo per problema risolto sale in tutti e
-tre i casi.
+Il caso misurato più istruttivo riguarda proprio le istruzioni. Gloaguen e
+colleghi hanno confrontato quattro agenti di programmazione con e senza un file
+di contesto del repository {cite}`gloaguen2026agentsmd`. Con i file scritti da
+un modello la quota di problemi risolti è cambiata di $-0{,}5$ e $-2$ punti
+percentuali nei due insiemi di prova, differenze non distinguibili dallo zero,
+mentre il costo d'inferenza è salito in media del 20% e del 23%. Con i file
+scritti dagli sviluppatori la quota è salita in media di $2{,}4$ punti, anche
+qui senza significatività, e il costo del 19%. Secondo questa misura il costo
+per problema risolto sale in tutti e tre i casi.
 
-Ma lo stesso lavoro mostra le
-cautele di sopra all'opera. Togliendo dal repository ogni altra documentazione,
-i file generati da un modello hanno migliorato il successo di $2{,}7$ punti in
-media: erano ridondanti con la documentazione che c'era già, cioè l'effetto
-quasi nullo era un'interazione, non un'inutilità. E l'effetto dei file degli
-sviluppatori cambia segno da un modello all'altro, da circa $-3$ a circa $+8$
-punti: $\Delta s_h$ è funzione di $\theta$, e ogni cambio di modello riapre il
-conto.
+Lo stesso lavoro, però, mostra perché le cautele dell'ablazione servono. Quando
+dal repository si toglie ogni altra documentazione, i file generati da un
+modello migliorano il successo in media di $2{,}7$ punti: erano ridondanti con
+la documentazione già presente, cioè il loro effetto quasi nullo era dovuto a
+un'interazione, e non al fatto che fossero inutili. Inoltre l'effetto dei file
+scritti dagli sviluppatori cambia segno da un modello all'altro, da circa $-3$
+a circa $+8$ punti. Il valore $\Delta s_h$ è dunque funzione di $\theta$, e a
+ogni cambio di modello la misura va rifatta.
 
-Sull'efficienza, un'altra misura trova invece che il file accorcia i
-tempi; la {doc}`sezione sul repository come memoria
+Quanto all'efficienza, un'altra misura trova invece che il file di contesto
+riduce i tempi; la {doc}`sezione sul repository come memoria
 <il-repository-come-memoria>` mette i due risultati uno accanto all'altro.
 
-Rajasekaran riassume la disciplina in una convinzione personale, non in una
-misura: al migliorare dei modelli lo spazio delle combinazioni interessanti di
-un harness non si restringe, si sposta {cite}`rajasekaran2026harness`.
+Rajasekaran riassume la disciplina in una convinzione personale, che non viene
+da una misura: quando i modelli migliorano, lo spazio delle combinazioni
+interessanti di un harness non si restringe, ma si sposta
+{cite}`rajasekaran2026harness`.
 
 `````
 
 Detto così, l'harness potrebbe sembrare un altro nome del ciclo, e in parte lo
-è: il capobottega del loop engineering teneva già un registro e controllava il
-pezzo finito. L'harness engineering sposta lo sguardo dal capobottega agli
-oggetti che maneggia, il cartello, il registro, la dima, il banco, e li tratta
-come componenti da progettare e da misurare uno per uno.
+è: il ciclo del loop engineering conservava già una memoria esterna e
+verificava il lavoro finito. L'harness engineering sposta l'attenzione
+dal ciclo agli oggetti su cui il ciclo opera, cioè le istruzioni, lo stato, la
+verifica e l'ambiente, e li tratta come componenti da progettare e da misurare
+uno per uno.
 
-Si guastano però in modi
-diversi: un ciclo con un buon controllo finale e un limite ai tentativi,
-lanciato in un repository che non dice dove si era arrivati, rifà ogni volta
-da capo la stessa esplorazione, e la paga ogni volta in token.
+Il ciclo e questi oggetti, tuttavia, si guastano in modi diversi. Un ciclo con
+un buon controllo finale e un limite ai tentativi, se viene lanciato in un
+repository che non dice dove si era arrivati, ripete a ogni avvio la stessa
+esplorazione, e ogni volta consuma di nuovo gli stessi token.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
 - L'harness è tutto ciò che sta attorno al modello: il cartello con le
-  istruzioni, gli attrezzi con i loro permessi, il banco dove si lavora, il
-  registro con quello che è stato fatto, la dima che dice se un pezzo è
-  finito. Il modello è l'artigiano che ogni mattina arriva senza ricordi; la
+  istruzioni, gli attrezzi con i loro permessi, il banco su cui si lavora, il
+  registro con il lavoro già fatto, la dima che dice se un pezzo è finito. Il
+  modello è l'artigiano che ogni mattina arriva senza ricordi, mentre la
   bottega resta.
-- Un lavoro lungo si spezza in sessioni, e ogni sessione riparte con la
-  memoria vuota: sopravvive soltanto quello che è stato scritto fuori, nei
-  file del progetto e nella sua storia.
-- Lo stesso modello in due harness diversi fa due lavori diversi. Ma per
-  confrontarli onestamente bisogna dare a tutti e due lo stesso tempo e la
-  stessa spesa.
-- Quando l'agente sbaglia, la prima domanda è che cosa gli mancava
-  (un'istruzione, uno strumento, un ambiente che parte, il segno di dove si
-  era arrivati, un controllo). Si cambia modello quando nessuna riparazione
-  basta.
-- Ogni componente dell'harness costa, e racconta che cosa si pensava che il
-  modello non sapesse fare. Si prova a toglierlo, su molti lavori e anche su
-  quelli difficili, togliendo insieme i controlli che si coprono a vicenda, e
-  si rifà la prova quando il modello cambia.
+- Un lavoro lungo si divide in sessioni, e ogni sessione riparte con la
+  memoria vuota: da una sessione all'altra sopravvive soltanto ciò che è stato
+  scritto fuori, nei file del progetto e nella sua storia.
+- Lo stesso modello, in due harness diversi, fa due lavori diversi; per
+  confrontarli onestamente, però, bisogna dare a tutti e due lo stesso tempo e
+  la stessa spesa.
+- Quando l'agente sbaglia, la prima domanda è che cosa gli mancasse:
+  un'istruzione, uno strumento, un ambiente che parte, il segno di dove si
+  era arrivati, un controllo. Il modello si cambia soltanto quando
+  nessuna riparazione basta.
+- Ogni componente dell'harness ha un costo, e rivela che cosa si pensava che il
+  modello non sapesse fare. Per sapere se serve si prova a toglierlo, su molti
+  lavori e anche su quelli difficili, togliendo insieme i controlli che si
+  coprono a vicenda; la prova si rifà quando il modello cambia.
 ```
 
 `````
@@ -491,28 +527,31 @@ da capo la stessa esplorazione, e la paga ogni volta in token.
 
 ```{admonition} Da ricordare
 :class: important
-- Un sistema ad agente è una coppia $(\theta, H)$: l'harness $H$ è tutto ciò che
-  non è pesi, cioè istruzioni, catalogo con i permessi, ricetta dell'ambiente,
-  stato persistente, verifica, e il ciclo che calcola $g$ su due scale, il
-  passo e la sessione. Il contesto muore con la sessione; il resto
-  sopravvive, ed è da lì che la sessione dopo riparte.
-- La politica eseguita è $\pi_{\theta,H}$: un banco di prova misura sempre una
-  coppia, e i due fattori non si separano del tutto. I confronti a $\theta$
-  fissato e $H$ variabile vanno fatti a budget uguale, o confondono l'harness
-  con il tempo e la spesa.
-- $H$ non aggiunge capacità a $\theta$, le aggiunge al sistema; ogni componente
+- Un sistema ad agente è una coppia $(\theta, H)$, dove l'harness $H$ è tutto
+  ciò che non è pesi: istruzioni, catalogo con i permessi, procedura che
+  ricostruisce l'ambiente, stato persistente, verifica e il ciclo che calcola
+  $g$ su due scale, il passo e la sessione. Il contesto si perde alla fine
+  della sessione; il resto sopravvive, ed è da lì che riparte la sessione
+  successiva.
+- La politica eseguita è $\pi_{\theta,H}$: un banco di prova misura quindi
+  sempre una coppia, e i due fattori non si separano del tutto. I confronti a
+  $\theta$ fissato e $H$ variabile vanno condotti a parità di budget,
+  altrimenti attribuiscono all'harness l'effetto del tempo e del costo.
+- $H$ non aggiunge capacità a $\theta$, ma al sistema. Ogni componente
   codifica un'ipotesi su che cosa il modello non sa fare da solo, e il suo
   valore cambia con $\theta$ {cite}`rajasekaran2026harness`.
-- Il gesto diagnostico attribuisce un fallimento a un sottosistema e lo ripara
-  lì {cite}`lopopolo2026harness`. L'ablazione stima
-  $\Delta s_h = s(\theta, H) - s(\theta, H \setminus \{h\})$ su una batteria
-  fissata, con confronti appaiati, attenta alle interazioni fra componenti
-  ridondanti, alla copertura della batteria e all'adattamento su di essa.
-  Misura un valore marginale, non il collo di bottiglia.
+- Il procedimento diagnostico attribuisce un fallimento a un sottosistema e
+  interviene su quel sottosistema {cite}`lopopolo2026harness`. L'ablazione
+  stima $\Delta s_h = s(\theta, H) - s(\theta, H \setminus \{h\})$ su una
+  batteria fissata, con confronti appaiati, e deve tenere conto delle
+  interazioni fra componenti ridondanti, della copertura della batteria e
+  dell'adattamento alla batteria stessa. Misura un valore marginale, non il
+  collo di bottiglia.
 - Il bilancio si fa sul costo per compito risolto. I file di contesto non
-  hanno cambiato in modo significativo il successo e hanno alzato il costo fino
-  al 23%, ma erano ridondanti con la documentazione esistente, e il loro
-  effetto cambia segno con il modello {cite}`gloaguen2026agentsmd`.
+  hanno cambiato in modo significativo il successo e hanno alzato il costo, in
+  media, fra il 19% e il 23%; quelli scritti da un modello erano però
+  ridondanti con la documentazione esistente, e l'effetto dei file cambia segno
+  da un modello all'altro {cite}`gloaguen2026agentsmd`.
 ```
 
 `````

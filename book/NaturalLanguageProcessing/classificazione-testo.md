@@ -6,59 +6,61 @@ descrizione: "Come si assegna un'etichetta a un testo: Naive Bayes, regressione
 ---
 # Insegnare a giudicare: classificare il testo
 
-Tra il 1787 e il 1788, sui giornali di New York, escono ottantacinque saggi
-firmati con lo pseudonimo *Publius*: sono i **Federalist Papers**, la campagna
-di stampa per convincere lo Stato di New York a ratificare la Costituzione
-americana. Dietro lo pseudonimo c'erano tre autori (Alexander Hamilton, James
-Madison e John Jay), ma per dodici di quei saggi l'attribuzione restò contesa
-per un secolo e mezzo: sia Hamilton (morto nel 1804 in un duello, lasciando
-una lista dei "suoi" saggi) sia Madison li rivendicavano, e gli storici non
-riuscivano a decidere.
+Tra il 1787 e il 1788 i giornali di New York pubblicano ottantacinque saggi
+firmati con lo pseudonimo *Publius*. Sono i **Federalist Papers**, la campagna
+di stampa con cui si voleva convincere lo Stato di New York a ratificare la
+Costituzione americana. Dietro lo pseudonimo c'erano tre autori, Alexander
+Hamilton, James Madison e John Jay, ma per dodici di quei saggi l'attribuzione
+restò contesa per un secolo e mezzo. Hamilton, morto in duello nel 1804, aveva
+lasciato un elenco dei "suoi" saggi, ma anche Madison li rivendicava, e gli
+storici non riuscivano a stabilire chi avesse ragione.
 
-Nei primi anni Sessanta due statistici, Frederick
-Mosteller e David Wallace, provarono una strada nuova: ignorare del tutto le
-idee politiche e contare le **parole funzione** (articoli, preposizioni,
-congiunzioni, le parole "invisibili" che ognuno usa a modo suo senza
-accorgersene). Scoprirono, per esempio, che Hamilton scriveva *upon* più di
-tre volte ogni mille parole, Madison meno di una. Misero poi a frutto un indizio
-che gli storici avevano già notato: Hamilton preferiva *while*, Madison
-*whilst*. Applicando la regola di Bayes a questi conteggi, i dodici saggi
-contesi risultarono tutti di Madison: un verdetto oggi condiviso dagli storici
-{cite}`mosteller1964inference`.
+Nei primi anni Sessanta due statistici, Frederick Mosteller e David Wallace,
+affrontarono la questione in un modo nuovo. Ignorarono del tutto le idee
+politiche e contarono le **parole funzione** (*function words*), come
+articoli, preposizioni e congiunzioni: le parole "invisibili" che ognuno usa a
+modo suo senza accorgersene. Scoprirono, per esempio, che Hamilton scriveva
+*upon* più di tre volte ogni mille parole, Madison meno di una. Sfruttarono
+poi un indizio che gli storici avevano già notato: Hamilton preferiva *while*,
+Madison *whilst*. Infine applicarono a questi conteggi la regola di Bayes, e i
+dodici saggi contesi risultarono tutti di Madison: un verdetto che oggi gli
+storici condividono {cite}`mosteller1964inference`.
 
-In altri termini, un problema da archivisti è stato risolto trasformandolo in
-un problema di **classificazione di testi** (assegnare a ogni documento
-un'etichetta, "Hamilton" o "Madison", sulla base delle parole che contiene). E
-lo strumento matematico era un teorema del Settecento e non un ritrovato
-dell'informatica, applicato con più pazienza che potenza di calcolo.
-Costruiamo proprio quel tipo di giudice automatico, con i mezzi di oggi.
+Così Mosteller e Wallace risolsero un problema da archivisti trasformandolo in
+un problema di **classificazione di testi** (*text classification*): assegnare
+a ogni documento un'etichetta, "Hamilton" o "Madison", sulla base delle parole
+che contiene. Lo strumento matematico era un teorema del Settecento, la regola
+di Bayes, applicato con più pazienza che potenza di calcolo. Costruiamo ora
+quel tipo di giudice automatico con i mezzi di oggi.
 
 ## Dare un'etichetta a un testo
 
-La classificazione è il compito più diffuso del NLP: è spam o no? Questa
-recensione è positiva o negativa? In che lingua è scritto questo tweet? Questa
-email va allo sportello "reclami" o "fatturazione"? Chi ha scritto questo
-saggio? Il formato è sempre lo stesso: in ingresso un documento, in uscita una
-scelta tra poche etichette prefissate.
+La classificazione è il compito più diffuso del NLP, e si presenta in molte
+forme. Un'email è spam o no? Una recensione è positiva o negativa? In che
+lingua è scritto un tweet? Un messaggio va allo sportello "reclami" o a quello
+"fatturazione"? Chi ha scritto un certo saggio? La struttura è sempre la
+stessa: in ingresso c'è un documento, in uscita una scelta fra poche etichette
+fissate in anticipo.
 
-Abbiamo già gli ingredienti. Nella {doc}`sezione sulla rappresentazione del
-testo </NaturalLanguageProcessing/rappresentare-testo>` abbiamo imparato a
-trasformare un documento in un vettore di numeri: il *bag-of-words* dei
-conteggi, o la sua versione tarata TF-IDF, costruito sui token ottenuti con la
-tokenizzazione. Qui aggiungiamo il pezzo mancante: due modelli che, dato quel
-vettore, emettono il verdetto. Il primo, Naive Bayes, è il discendente diretto
-del metodo di Mosteller e Wallace; il secondo è la regressione logistica, già
-comparsa nella {doc}`sezione sull'apprendimento supervisionato
-</MachineLearning/apprendimento-supervisionato>` e qui messa al lavoro sul
-testo. Il confronto tra i due insegna una distinzione che attraversa tutto il
+Per rappresentare un documento c'è già tutto ciò che serve. Nella
+{doc}`sezione sulla rappresentazione del testo
+</NaturalLanguageProcessing/rappresentare-testo>` abbiamo visto come
+trasformarlo in un vettore di numeri: il *bag-of-words*, che conta le parole,
+oppure la sua variante pesata, TF-IDF, entrambi costruiti sui token prodotti
+dalla tokenizzazione. Mancano i modelli che, ricevuto quel vettore, scelgono
+l'etichetta, e ne vediamo due. Il primo, Naive Bayes, discende direttamente dal
+metodo di Mosteller e Wallace; il secondo è la regressione logistica, già
+incontrata nella {doc}`sezione sull'apprendimento supervisionato
+</MachineLearning/apprendimento-supervisionato>` e ora applicata al testo. Il
+confronto fra i due mette in luce una distinzione che attraversa tutto il
 machine learning.
 
 ## Naive Bayes: la regola di Bayes con un'ipotesi ingenua
 
-Naive Bayes assegna a un documento la classe più probabile applicando la
-regola di Bayes con un'ipotesi semplificatrice: nessuna parola, da sola, decide
-che un'email è spam, ma ciascuna *sposta* un po’ la probabilità a favore o
-contro.
+Nel linguaggio tecnico le etichette si chiamano *classi*. Naive Bayes assegna
+a un documento la classe più probabile, e per trovarla applica la regola di
+Bayes con un'ipotesi semplificatrice. Nessuna parola, da sola, decide che
+un'email è spam: ciascuna *sposta* un po’ la probabilità a favore o contro.
 
 ```{figure} ../figures/naive-bayes-filtro-antispam.svg
 :name: fig-naive-bayes-spam
@@ -69,118 +71,133 @@ Nessun indizio decide da solo. Ogni parola porta il proprio piccolo peso al
 calcolo, e il verdetto è la probabilità che ne risulta.
 ```
 
-Nella {numref}`fig-naive-bayes-spam` si vede anche dove sta l'ingenuità del
-metodo: le frecce entrano nel calcolo ciascuna per conto suo, senza mai
-incontrarsi. L'aggettivo *naive*, "ingenuo", significa questo: [ogni parola vota
-come se le altre non esistessero]{.pt-matita}. Se ad esempio «offerta» e «gratis»
-compaiono quasi sempre insieme, il modello le conta come due indizi
-indipendenti, e lo stesso sospetto vota due volte. Alla fine il modello
-combina tutti gli indizi e sceglie l'etichetta con il punteggio più alto.
+La {numref}`fig-naive-bayes-spam` mostra anche in che cosa consiste
+l'ingenuità del metodo: le frecce entrano nel calcolo ciascuna per conto suo,
+senza mai incontrarsi. È questo il senso dell'aggettivo *naive*, "ingenuo":
+[ogni parola vota come se le altre non esistessero]{.pt-matita}. Se ad esempio
+«offerta» e «gratis» compaiono quasi sempre insieme, il modello le conta come
+due indizi indipendenti, e così lo stesso sospetto vota due volte. Alla fine
+il modello combina tutti gli indizi e sceglie l'etichetta con il punteggio più
+alto.
 
-A questa ipotesi se ne aggiunge un'altra, quella del sacchetto di parole.
-Il giudice riceve un sacchetto e conta chi c'è dentro; di chi veniva prima e chi
-dopo non gli arriva niente, e per lui «Il gatto nero salta sul muro»
-e «Il muro nero salta sul gatto» sono lo stesso identico messaggio. È un'ipotesi
-diversa dalla prima, e vale per qualunque modello che legga un sacchetto,
-ingenuo o no. Per decidere se una recensione è entusiasta si può fare a meno
-dell'ordine; per altri compiti no, ed è la ragione per cui il NLP non si ferma
-qui.
+A questa ipotesi se ne aggiunge un'altra, quella del sacchetto di parole. Il
+modello riceve il documento come un sacchetto e conta quali parole contiene,
+ma non sa in che ordine comparivano: per lui «Il gatto nero salta sul muro» e
+«Il muro nero salta sul gatto» sono lo stesso identico messaggio. Questa
+seconda ipotesi non riguarda soltanto Naive Bayes: vale per qualunque modello
+che legga un sacchetto di parole, ingenuo o no. Per decidere se una recensione
+è entusiasta si può fare a meno dell'ordine, ma per altri compiti no, ed è per
+questo che il NLP non si ferma ai sacchetti di parole.
 
 `````{tab} Elementare
 
-Sul tavolo dieci email già lette, in due pile: quattro sono spam, sei legittime.
-Ne arriva una nuova che dice «gratis» e «offerta», e va messa su una delle due.
+Sul tavolo c'è un piccolo archivio di dieci email già lette, divise in due
+pile: quattro sono spam, sei sono legittime. Ne arriva una nuova che contiene
+le parole «gratis» e «offerta», e devi decidere su quale pila metterla.
 
-L'archivio risponde solo alla domanda rovesciata. Nella pila delle spam
-«gratis» compare in 3 email su 4 e «offerta» in 2 su 4; fra le legittime, una
-su sei per ciascuna.
+L'archivio, però, risponde soltanto alla domanda rovesciata: dice quanto spesso
+una parola compare in ciascuna pila. Nella pila delle spam «gratis» compare in
+3 email su 4 e «offerta» in 2 su 4; fra le legittime, ciascuna delle due
+parole compare in una email su sei.
 
-Serve però il contrario: questa email che dice «gratis» e «offerta», quanto
-rischia di essere spam? A girare la domanda c'è la regola di Bayes, il teorema
-del Settecento che ha risolto il caso dei Federalist Papers, e in cambio vuole
-sapere solo quanto sono frequenti le spam in generale (qui 4 su 10).
+A te serve il contrario: quanto è probabile che sia spam un'email che contiene
+«gratis» e «offerta»? La domanda si rovescia con la regola di Bayes, il
+teorema del Settecento che ha risolto il caso dei Federalist Papers. Alla
+regola basta un dato in più: quanto sono frequenti le spam in generale
+(qui 4 su 10).
 
-Ogni pila raccoglie allora i suoi voti e li moltiplica. Due monete
-sul tavolo danno entrambe testa una volta su quattro, cioè una su due *per* una
-su due; sommando verrebbe la certezza, che è assurda. Due cose che devono
-capitare insieme si moltiplicano, e qui le due cose sono «gratis» e «offerta».
+Ogni pila raccoglie allora i suoi voti e li moltiplica. Due monete mostrano
+perché si moltiplica e non si somma: lanciate insieme, danno entrambe testa
+una volta su quattro, cioè una su due *per* una su due, mentre sommando si
+otterrebbe la certezza, che è assurda. Quando due cose devono capitare
+insieme e l'una non influisce sull'altra, come le due monete, le loro
+probabilità si moltiplicano. Qui le due cose sono «gratis» e «offerta», e i
+due prodotti sono questi:
 
-- pila delle spam: la quota di spam nell'archivio, per la frequenza di «gratis»
-  fra le spam, per quella di «offerta»:
+- pila delle spam: la quota di spam nell'archivio, moltiplicata per la
+  frequenza di «gratis» fra le spam e per quella di «offerta»,
   $0{,}4 \times 0{,}75 \times 0{,}5 = 0{,}15$;
 - pila delle legittime: 0,6 per 1/6 per 1/6, circa 0,017.
 
-Vince la prima, e di parecchio: 0,15 è nove volte tonde 0,017 (che per esteso
-è un sessantesimo).
+Vince la prima pila, e con largo margine. Il secondo prodotto, 0,017, è un
+valore arrotondato: come frazione vale un sessantesimo, e 0,15 è esattamente
+nove volte tanto.
 
-I due punteggi diventano probabilità solo quando li si rapporta al totale,
-come i voti di un'elezione a due candidati:
+I due punteggi diventano probabilità solo quando li si divide per il loro
+totale, come i voti di un'elezione a due candidati:
 $0{,}15 \div (0{,}15 + 0{,}017) = 0{,}90$, cioè il 90 per cento di probabilità
-che sia spam. L'ingenuità sta proprio qui: «gratis» e «offerta» sono due parole
-che viaggiano insieme, e il conto le fa votare da estranee.
+che l'email sia spam. Il metodo è ingenuo proprio nella moltiplicazione:
+«gratis» e «offerta» compaiono di solito insieme, eppure il prodotto le fa
+votare come se fossero estranee.
 
-Una parola della nuova email mai vista nella pila delle spam vale zero, e uno
-zero moltiplicato spegne l'intera pila per colpa di una parola sola.
+Una parola della nuova email che nella pila delle spam non compare mai ha lì
+frequenza zero, e uno zero nella moltiplicazione azzera l'intera pila per
+colpa di una sola parola.
 
-Si regala allora un conteggio a tutte le parole, così nessuna resta a secco; il
-regalo si paga, perché chi aggiunge 1 sopra la linea di frazione deve aggiungere
-sotto tanti regali quanti ne ha distribuiti. Contando le email, i regali sono
-due, uno per «c'è» e uno per «non c'è»: «premio», mai vista fra le 4 spam, passa
-da 0 su 4 a (0 + 1) su (4 + 2), cioè un sesto, e «gratis» da 3 su 4 a 4 su 6. È
-la **regola del +1 di Laplace**.
+Per evitarlo si regala un conteggio a tutte le parole, così che nessuna resti
+a zero. Il regalo, però, va bilanciato: chi aggiunge 1 sopra la linea di
+frazione deve aggiungere sotto tanti regali quanti ne ha distribuiti. Quando
+si contano le email, una parola in un'email può esserci o non esserci, quindi
+i regali sono due, uno per «c'è» e uno per «non c'è». Così «premio», mai vista
+fra le 4 spam, passa da 0 su 4 a (0 + 1) su (4 + 2), cioè un sesto, e «gratis»
+da 3 su 4 a 4 su 6. È la **regola del +1 di Laplace**.
 
-Le email vere hanno trecento parole, e trecento frazioni moltiplicate una dopo
-l'altra danno un numero con centinaia di zeri dopo la virgola. Sotto una certa
-piccolezza il computer non ha più modo di scriverlo e lo arrotonda a zero, e
-allora le due pile valgono zero e non vince nessuno.
+Un'email vera ha molte più parole, anche trecento, e trecento frazioni
+moltiplicate una dopo l'altra danno un numero con centinaia di zeri dopo la
+virgola. Sotto una certa soglia il computer non riesce più a rappresentarlo e
+lo arrotonda a zero: allora le due pile valgono entrambe zero, e non vince
+nessuna.
 
-Si smette dunque di scrivere le frazioni e si segnano i loro zeri: una su mille
-ne fa tre, una su cento ne fa due, e il prodotto (una su centomila) è la somma,
-tre più due. Le moltiplicazioni diventano addizioni, i numeri restano di taglia
-normale, e vince la stessa pila di prima, perché chi aveva meno zeri era anche
-la più grande. Contare gli zeri è il modo casalingo di dire *logaritmo*.
+La soluzione è smettere di scrivere le frazioni e annotare soltanto quanti zeri
+hanno: una su mille ne ha tre, una su cento ne ha due, e il loro prodotto, una
+su centomila, ne ha tanti quanti la somma, tre più due. Le moltiplicazioni
+diventano così addizioni, i numeri restano di dimensione normale, e vince la
+stessa pila di prima, perché la pila con meno zeri era anche quella con il
+punteggio più grande. Contare gli zeri è, in forma elementare, ciò che fa il
+*logaritmo*.
 
-Sul tavolo si è contato *in quante email* una parola compare (3 spam su 4); si
-può anche contare quante volte compare in tutto, sul totale delle parole della
-pila, ed è il modo più diffuso, quello adottato da `scikit-learn`. L'idea non
-cambia di una virgola, i decimali sì.
+Sul tavolo hai contato *in quante email* compare una parola (3 spam su 4). Si
+può anche contare quante volte la parola compare in tutto, rispetto al totale
+delle parole della pila: è il modo più diffuso, quello adottato da
+`scikit-learn`. L'idea resta la stessa, mentre i valori delle frazioni
+cambiano.
 
 `````
 
 `````{tab} Superiore
 
-Dato un documento $d = (w_1, \dots, w_n)$ e un insieme di classi
-$\mathcal{C}$, cerchiamo la classe più probabile alla luce del documento.
-A questo scopo la regola di Bayes ribalta la condizione:
+Siano $d = (w_1, \dots, w_n)$ un documento e $\mathcal{C}$ un insieme di
+classi. Cerchiamo la classe più probabile dato il documento, e a questo scopo
+la regola di Bayes inverte il condizionamento:
 
 $$
 P(c \mid d) = \frac{P(d \mid c)\, P(c)}{P(d)},
 $$
 
-dove $P(c)$ è la probabilità *a priori* della classe, $P(d \mid c)$ è la
-verosimiglianza del documento data la classe e $P(d)$ (identica per tutte le
-classi) si può ignorare nell'argmax. Naive Bayes aggiunge due ipotesi
-semplificatrici: il documento è un *bag-of-words* (conta quali parole compaiono
-e con quale frequenza, non la loro posizione) e le parole sono
-condizionatamente indipendenti data la classe. La verosimiglianza si fattorizza
-allora in un prodotto e la decisione diventa
+dove $P(c)$ è la probabilità *a priori* della classe e $P(d \mid c)$ è la
+verosimiglianza del documento data la classe; il denominatore $P(d)$ è lo
+stesso per tutte le classi, e nell'argmax si può ignorare. Naive Bayes
+aggiunge due ipotesi semplificatrici: il documento è un *bag-of-words*, di cui
+contano le parole presenti e la loro frequenza ma non la posizione, e le parole
+sono condizionatamente indipendenti data la classe. Ne segue che la
+verosimiglianza si fattorizza in un prodotto, e la decisione diventa
 
 $$
 \hat{c} = \arg\max_{c \,\in\, \mathcal{C}} \; P(c) \prod_{i=1}^{n} P(w_i \mid c),
 $$
 
-dove $\hat{c}$ è la classe predetta e $P(w_i \mid c)$ la probabilità della
+dove $\hat{c}$ è la classe predetta e $P(w_i \mid c)$ è la probabilità della
 parola $w_i$ nei documenti di classe $c$. Le stime di massima verosimiglianza
-sono semplici frequenze relative:
+di queste probabilità sono semplici frequenze relative:
 
 $$
 P(w \mid c) = \frac{\mathrm{conta}(w, c)}{\sum_{w' \in V} \mathrm{conta}(w', c)},
 $$
 
 dove $\mathrm{conta}(w, c)$ è il numero di occorrenze di $w$ nei documenti di
-addestramento di classe $c$ e $V$ è il vocabolario. Una parola mai vista in
-una classe darebbe probabilità zero e azzererebbe il prodotto; lo
-**smoothing add-1 di Laplace** lo evita sommando 1 a ogni conteggio,
+addestramento di classe $c$ e $V$ è il vocabolario. Una parola mai vista in una
+classe avrebbe probabilità zero e azzererebbe l'intero prodotto; lo
+**smoothing add-1 di Laplace** evita il problema sommando 1 a ogni conteggio,
 
 $$
 P(w \mid c) = \frac{\mathrm{conta}(w, c) + 1}{\sum_{w' \in V} \mathrm{conta}(w', c) + |V|},
@@ -188,53 +205,55 @@ $$
 
 un'idea che ritorna, identica, nei modelli n-gram.
 
-Infine un accorgimento
-numerico: un prodotto di centinaia di probabilità minuscole va in *underflow*,
-perciò in pratica si lavora nello spazio dei logaritmi, massimizzando $\log
-P(c) + \sum_i \log P(w_i \mid c)$; il prodotto diventa una somma e l'argmax non
-cambia, perché il logaritmo è strettamente crescente.
+Resta un accorgimento numerico. Un prodotto di centinaia di probabilità molto
+piccole va in *underflow*, e per questo in pratica si lavora nello spazio dei
+logaritmi, massimizzando $\log P(c) + \sum_i \log P(w_i \mid c)$: il prodotto
+diventa una somma, e l'argmax non cambia, perché il logaritmo è strettamente
+crescente.
 
-La stima di $P(w \mid c)$ per frequenze relative descrive una sola delle due
-varianti principali. Dividendo le occorrenze di $w$ per il totale dei token
-della classe si ottiene il Naive Bayes multinomiale (`MultinomialNB`),
-adatto quando conta *quante volte* una parola compare. Esiste anche la
-**variante di Bernoulli**, in cui $P(w \mid c)$ è la frazione di documenti
-della classe che contengono $w$, e ogni parola del vocabolario porta un
-contributo anche quando è assente. È lo stimatore che si ottiene contando in
-quante email della classe una parola compare («gratis» in 3 spam su 4) e non
-quante occorrenze ha sul totale dei token delle spam. I due sono dunque modelli
-differenti, e i valori dell'uno non si ottengono applicando la formula
-dell'altro.
+La stima di $P(w \mid c)$ per frequenze relative corrisponde a una sola delle
+due varianti principali del modello. Dividendo le occorrenze di $w$ per il
+totale dei token della classe si ottiene il Naive Bayes multinomiale
+(`MultinomialNB`), adatto quando conta *quante volte* una parola compare.
+Esiste anche la **variante di Bernoulli**, in cui $P(w \mid c)$ è la frazione
+di documenti della classe che contengono $w$, e ogni parola del vocabolario
+porta un contributo anche quando è assente. Stimare, ad esempio, che «gratis»
+compaia in 3 spam su 4 vuol dire usare la variante di Bernoulli; la variante
+multinomiale conterebbe invece le occorrenze di «gratis» sul totale dei token
+delle spam. I due sono dunque modelli diversi, e i valori dell'uno non si
+ottengono applicando la formula dell'altro.
 
-La variante di Bernoulli è preferibile quando interessa la presenza e non la
-quantità (testi molto corti, vocabolari piccoli) e in `scikit-learn` si chiama
-`BernoulliNB`. Anche lo smoothing cambia: si aggiunge 1 ai documenti che
-contengono la parola e 1 a quelli che non la contengono,
-$P(w \mid c) = (\mathrm{doc}(w, c) + 1)/(m_c +
-2)$, con $\mathrm{doc}(w, c)$ il numero di documenti di classe $c$ che
-contengono $w$ e $m_c$ il numero di documenti della classe.
+La variante di Bernoulli, che in `scikit-learn` si chiama `BernoulliNB`, è
+preferibile quando interessa la presenza di una parola e non il numero delle
+sue occorrenze, come nei testi molto corti o con vocabolari piccoli. Cambia
+anche lo smoothing: si aggiunge 1 al numero dei documenti che contengono la
+parola e 1 al numero di quelli che non la contengono, e la stima diventa
+$P(w \mid c) = (\mathrm{doc}(w, c) + 1)/(m_c + 2)$, dove $\mathrm{doc}(w, c)$
+è il numero di documenti di classe $c$ che contengono $w$ e $m_c$ è il numero
+di documenti della classe.
 
 Nel confronto di McCallum e Nigam {cite}`mccallum1998comparison`, il modello di
-Bernoulli è a volte più efficace con vocabolari piccoli, ma con vocabolari
+Bernoulli è a volte più efficace con vocabolari piccoli, mentre con vocabolari
 grandi prevale quasi sempre il multinomiale, che riduce l'errore in media del
-27% (in termini relativi).
+27% in termini relativi.
 
 `````
 
-L'ipotesi di indipendenza è linguisticamente falsa (le parole si tirano a
-vicenda) eppure Naive Bayes funziona bene, e la ragione si conosce: per
-classificare basta che la classe giusta abbia il punteggio più alto, non che
-le probabilità siano esatte, e la distorsione dovuta alle dipendenze può
-colpire le classi in modo simile senza cambiare la decisione
-{cite}`domingos1997optimality`. Le probabilità, in compenso, escono troppo
-estreme. Dal lato pratico si addestra con un solo passaggio sui dati (basta
-contare), regge anche con pochi esempi etichettati, e per decenni è stato il
-cuore dei filtri antispam reali.
+Dal punto di vista linguistico l'ipotesi di indipendenza è falsa, perché le
+parole di un testo dipendono l'una dall'altra. Eppure Naive Bayes funziona
+bene, e la ragione è nota: per classificare basta che la classe giusta abbia il
+punteggio più alto, non che le probabilità siano esatte, e la distorsione
+dovuta alle dipendenze può colpire le classi in modo simile senza cambiare la
+decisione {cite}`domingos1997optimality`. Le probabilità che il modello
+produce, però, sono troppo estreme. Sul piano pratico, Naive Bayes si addestra
+con un solo passaggio sui dati, perché basta contare, funziona anche con pochi
+esempi etichettati, e per decenni è stato il cuore dei filtri antispam reali.
 
 ## Alla prova: il sentiment delle recensioni
 
-Il banco di prova classico della classificazione è la **sentiment analysis**:
-decidere se un testo esprime un giudizio positivo o negativo.
+L'applicazione su cui si mettono alla prova più spesso i classificatori di
+testo è la **sentiment analysis**, che consiste nel decidere se un testo
+esprime un giudizio positivo o negativo.
 
 ```{figure} ../figures/sentiment-analysis-python.svg
 :name: fig-pipeline-sentiment
@@ -247,29 +266,31 @@ pipeline.
 ```
 
 Gli stadi della catena nella {numref}`fig-pipeline-sentiment` sono
-intercambiabili. Si tiene fisso il resto e si cambia un pezzo solo, così da
-confrontare sullo stesso compito metodi lontanissimi fra loro, dal conteggio di
-parole del 2002 ai modelli di oggi.
+intercambiabili: si può sostituirne uno solo lasciando fissi gli altri, e
+confrontare così sullo stesso compito metodi molto lontani fra loro, dai
+conteggi di parole dei primi studi, nel 2002, ai modelli di oggi.
 
-Lo studio che aprì il filone è del 2002, e lo firmano Bo Pang, Lillian Lee e
-Shivakumar Vaithyanathan {cite}`pang2002thumbs`. Presero 1.400 recensioni di
-film, 700 entusiaste e 700 stroncature, e ci misero alla prova tre giudici
-automatici diversi: Naive Bayes; un modello a massima entropia, che è la
-{doc}`regressione logistica </MachineLearning/apprendimento-supervisionato>`
-sotto un altro nome; e le *support vector machine*, che
-cercano il confine più largo possibile fra due gruppi di esempi e hanno una
-{doc}`sezione tutta loro </MachineLearning/svm>` nel machine learning.
+Lo studio che aprì questo filone di ricerca è del 2002, firmato da Bo Pang,
+Lillian Lee e Shivakumar Vaithyanathan {cite}`pang2002thumbs`. Gli autori
+presero 1.400 recensioni di film, 700 entusiaste e 700 stroncature, e su queste
+misero alla prova tre classificatori diversi: Naive Bayes; un modello a massima
+entropia, che è la {doc}`regressione logistica
+</MachineLearning/apprendimento-supervisionato>` sotto un altro nome; e le
+*support vector machine*, che cercano il confine più largo possibile fra due
+gruppi di esempi e hanno una {doc}`sezione tutta loro </MachineLearning/svm>`
+nel capitolo sul machine learning.
 
-Due risultati restano istruttivi. Il primo è che tutti e tre i modelli,
-addestrati direttamente sugli esempi, raggiungevano circa l'80 per cento di
-risposte esatte, superando nettamente il metodo tradizionale basato su liste
-manuali di parole positive e negative (i lessici di sentiment). Il secondo è
-che [giudicare il tono si rivelò più difficile che riconoscere l'argomento di
-un testo]{.pt-matita}, perché l'argomento sta nelle parole, mentre il giudizio
-si nasconde nei giri di frase, che sfuggono ai semplici conteggi.
+Due risultati di quello studio sono ancora istruttivi. Il primo è che tutti e
+tre i modelli, addestrati direttamente sugli esempi, raggiungevano circa l’80
+per cento di risposte esatte, e superavano nettamente il metodo tradizionale,
+basato su liste di parole positive e negative compilate a mano (i lessici di
+sentiment). Il secondo è che [giudicare il tono di un testo si rivelò più
+difficile che riconoscerne l'argomento]{.pt-matita}: l'argomento sta nelle
+parole, mentre il giudizio si nasconde nei giri di frase, che i semplici
+conteggi non colgono.
 
-Con `scikit-learn` il classificatore diventa poche righe. Costruiamo un
-micro-corpus di recensioni in italiano:
+Con `scikit-learn` il classificatore si scrive in poche righe. Costruiamo un
+piccolo corpus di recensioni in italiano:
 
 ```python
 from sklearn.feature_extraction.text import CountVectorizer
@@ -305,71 +326,75 @@ print(modello.predict_proba(nuove).round(3))   # righe: recensioni;
  [0.905 0.095]]
 ```
 
-Le probabilità si leggono per riga. La prima recensione è positiva al 77,9 per
-cento, la seconda negativa al 90,5. Otto esempi sono pochi per qualunque
-conclusione seria, ma la meccanica è tutta qui: conteggi in ingresso, regola di
-Bayes in mezzo, verdetto in uscita. Al posto di `CountVectorizer` si può usare
-il `TfidfVectorizer` già visto nella sezione sulla rappresentazione del testo.
+Le probabilità si leggono per riga, perché ogni riga corrisponde a una
+recensione e ogni colonna a una classe. La prima recensione è positiva al 77,9
+per cento, la seconda negativa al 90,5. Otto esempi sono pochi per qualunque
+conclusione seria, ma il meccanismo è già tutto qui: i conteggi entrano, la
+regola di Bayes li combina, e ne esce il verdetto. Al posto di
+`CountVectorizer` si può usare il `TfidfVectorizer` già visto nella sezione
+sulla rappresentazione del testo.
 
 ## La regressione logistica: un peso per parola
 
-Naive Bayes conta le parole per ciascuna delle due etichette possibili (le
-*classi*, nel linguaggio tecnico) e lascia che la regola di Bayes tiri le
-somme. C'è un'alternativa più diretta: [imparare, per ogni parola, un peso che
-dica quanto spinge verso un'etichetta o l'altra, e sommare le
-spinte]{.pt-matita}. È la regressione logistica.
+Naive Bayes conta le parole separatamente per ciascuna classe e lascia alla
+regola di Bayes il compito di combinare i conteggi. Esiste un'alternativa più
+diretta, la regressione logistica: [imparare, per ogni parola, un peso che dica
+quanto spinge verso una classe o verso l'altra, e sommare le
+spinte]{.pt-matita}.
 
 `````{tab} Elementare
 
-Una bilancia a due piatti, uno "positivo" e uno "negativo": ogni parola della
-recensione ci butta sopra un pesetto. I pesetti non li decidiamo noi; li impara
-il modello dagli esempi etichettati, aggiustandoli un po’ alla volta finché i
-verdetti tornano. Dopo l'addestramento potremmo trovare, per dire: «splendido»
-+2,0, «sorprende» +1,5, «noia» −2,2, «delusione» −2,5. La frase «un film
-splendido, che sorprende» totalizza $2{,}0 + 1{,}5 = 3{,}5$ sul piatto
-positivo.
+Una bilancia ha due piatti, uno "positivo" e uno "negativo", e ogni parola
+della recensione appoggia un pesetto su uno dei due. Nessuno sceglie i pesetti
+a mano: il modello li impara dagli esempi etichettati, correggendoli un po’
+alla volta finché i suoi verdetti non concordano con le etichette. Dopo
+l'addestramento si potrebbero trovare questi pesetti: «splendido» +2,0,
+«sorprende» +1,5, «noia» −2,2, «delusione» −2,5. La frase «un film splendido,
+che sorprende» totalizza allora $2{,}0 + 1{,}5 = 3{,}5$ sul piatto positivo.
 
-La bilancia non parte sempre in piano. C'è un pesetto fisso, appoggiato su un
-piatto prima ancora di leggere la recensione. Se nell'archivio le stroncature
-fossero il doppio delle recensioni entusiaste, l'ago partirebbe già inclinato
-verso il negativo, e alle parole toccherebbe spingere più forte per
-raddrizzarlo. Con entusiaste e stroncature in parità l'ago parte in piano, e il
-totale è la somma dei soli pesetti delle parole, come nel $3{,}5$ di poco fa.
+La bilancia non parte sempre in equilibrio. Su un piatto c'è un pesetto fisso,
+appoggiato prima ancora di leggere la recensione, e anche questo il modello lo
+impara dagli esempi. Se nell'archivio le stroncature fossero il doppio delle
+recensioni entusiaste, di solito l'ago partirebbe già inclinato verso il
+negativo, e le parole dovrebbero spingere più forte per raddrizzarlo.
+Nell'esempio supponiamo che il pesetto fisso sia zero: il totale è allora la
+somma dei soli pesetti delle parole, il $3{,}5$ di prima.
 
-C'è poi una regola che tiene i pesetti moderati, e serve soprattutto contro le
-parole rare. Una parola comparsa in una recensione sola, entusiasta, se la
-lasciassimo fare si prenderebbe un peso enorme, e da quel momento basterebbe
-lei a decidere il verdetto, sulla fede di un caso solo. La regola le impedisce
-di crescere troppo, a meno che siano molti esempi a chiederlo.
+Una regola, inoltre, tiene i pesetti moderati, e serve soprattutto contro le
+parole rare. Senza questa regola, una parola comparsa in una sola recensione
+entusiasta prenderebbe un pesetto enorme, e da quel momento basterebbe da sola
+a decidere il verdetto, sulla base di un unico caso. La regola impedisce al
+suo pesetto di crescere troppo, a meno che non siano molti esempi a
+richiederlo.
 
-Resta da tradurre in una probabilità il totale dei pesetti, il 3,5 del nostro
-esempio, e a farlo è una regola fissa, sempre la stessa, che si chiama
-sigmoide (la curva a S del capitolo sul
-machine learning): manda lo zero esattamente a metà, cioè a 0,5, spinge i
-punteggi positivi verso 1 e quelli negativi verso 0, senza mai arrivare né
-all'uno né all'altro. Più il punteggio è alto, più il risultato si avvicina a
-uno: a 3,5 la regola risponde circa 0,97, molto convinta ma non certa. (Quello
-0,97 non è a occhio: la sigmoide è una formula sola, $1/(1 + e^{-z})$, e
-mettendoci $z = 3{,}5$ esce $0{,}9707$. Se il conto non ti dice niente, tieni
-l'idea: punteggio alto, probabilità vicina a uno.)
+Resta da trasformare in una probabilità il totale dei pesetti, il 3,5
+dell'esempio. Lo fa sempre la stessa funzione, la sigmoide (la curva a S del
+capitolo sul machine learning): al punteggio zero assegna esattamente la metà,
+cioè 0,5, porta i punteggi positivi verso 1 e quelli negativi verso 0, senza
+mai raggiungere né l'uno né l'altro. Con un punteggio di 3,5 la sigmoide
+assegna circa 0,97, una probabilità molto alta ma non la certezza. Il valore
+0,97 non è stimato a occhio: la sigmoide ha una formula precisa,
+$1/(1 + e^{-z})$, che con $z = 3{,}5$ dà $0{,}9707$.
 
-Se le etichette possibili sono più di due (per esempio lo sportello giusto fra
-reclami, fatturazione e informazioni) al posto della sigmoide c'è la sua
-sorella maggiore, la softmax: un punteggio per ogni etichetta, e i
-punteggi trasformati in probabilità la cui somma è uno.
+Quando le etichette possibili sono più di due (lo sportello giusto fra
+reclami, fatturazione e informazioni), al posto della sigmoide si usa una sua
+versione più generale, la softmax: si calcola un punteggio per ogni etichetta,
+e la softmax trasforma i punteggi in probabilità la cui somma è uno.
 
-Sul piatto, poi, non finiscono per forza soltanto parole. Ci si può mettere
-quanto è lunga la recensione, quanti punti esclamativi ha, quante coppie di
-parole vicine ricorrono, quante parole compaiono in una lista di parole belle e
-brutte preparata prima. La bilancia non chiede che cosa misuri un pesetto:
-guarda gli esempi e impara quanto vale.
+Sui piatti, infine, possono salire anche pesetti che non vengono da una
+singola parola. Si possono aggiungere la lunghezza della recensione, il numero
+dei suoi punti esclamativi, le coppie di parole vicine che ricorrono, il numero
+di parole che compaiono in una lista di parole positive e negative preparata in
+anticipo. La bilancia non ha bisogno di sapere che cosa misuri un pesetto:
+guarda gli esempi e impara quanto deve valere.
 
 `````
 
 `````{tab} Superiore
 
-Il documento è un vettore $\mathbf{x} \in \mathbb{R}^{|V|}$: conteggi o pesi
-TF-IDF. Il modello calcola il punteggio lineare e lo schiaccia con la sigmoide:
+Il documento è rappresentato da un vettore $\mathbf{x} \in \mathbb{R}^{|V|}$
+di conteggi o di pesi TF-IDF. Il modello calcola un punteggio lineare e lo
+trasforma con la sigmoide:
 
 $$
 z = \mathbf{w}^\top \mathbf{x} + b,
@@ -377,17 +402,18 @@ z = \mathbf{w}^\top \mathbf{x} + b,
 \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}} = P(y = 1 \mid \mathbf{x}),
 $$
 
-dove $\mathbf{w} \in \mathbb{R}^{|V|}$ è il vettore dei pesi (uno per parola:
-il segno dice la direzione, il modulo la forza dell'indizio), $b$ il bias, $z$
-e $\hat{y}$ due scalari, il punteggio e la probabilità della classe positiva.
-È la stessa formula del {doc}`percettrone </RetiNeurali/percettrone>`, con
-la stessa grafia: minuscolo grassetto per i vettori. Per $K$ classi i pesi
-diventano una matrice $\mathbf{W} \in \mathbb{R}^{K \times |V|}$ e la
-sigmoide lascia il posto alla softmax,
-$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{W}\mathbf{x} + \mathbf{b})$, con
-$\hat{\mathbf{y}} \in \mathbb{R}^{K}$ il vettore delle probabilità. Nel caso
-a due classi i parametri si stimano minimizzando la cross-entropia media con
-un termine di regolarizzazione $L^2$,
+dove $\mathbf{w} \in \mathbb{R}^{|V|}$ è il vettore dei pesi, uno per parola
+(il segno dice la direzione dell'indizio, il modulo la sua forza), $b$ è il
+bias, e $z$ e $\hat{y}$ sono due scalari, il punteggio e la probabilità della
+classe positiva. È la stessa formula del {doc}`percettrone
+</RetiNeurali/percettrone>`, scritta con la stessa notazione: minuscolo
+grassetto per i vettori. Per $K$ classi i pesi diventano una matrice
+$\mathbf{W} \in \mathbb{R}^{K \times |V|}$, la sigmoide lascia il posto alla
+softmax e si ha
+$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{W}\mathbf{x} + \mathbf{b})$,
+dove $\hat{\mathbf{y}} \in \mathbb{R}^{K}$ è il vettore delle probabilità. Nel
+caso a due classi i parametri si stimano minimizzando la cross-entropia media,
+a cui si aggiunge un termine di regolarizzazione $L^2$:
 
 $$
 \mathcal{L}(\mathbf{w}, b) = -\frac{1}{m}\sum_{i=1}^{m}
@@ -397,33 +423,33 @@ $$
 
 dove $m$ è il numero di documenti di addestramento, $y_i \in \{0, 1\}$
 l'etichetta del documento $i$, $\hat{y}_i$ la probabilità che il modello gli
-assegna e $\lambda \ge 0$ il coefficiente di regolarizzazione (in
-`scikit-learn` si imposta `C`, che con questa scrittura vale $1/(2m\lambda)$:
-la libreria somma le perdite invece di farne la media, e mette un $\tfrac12$
-davanti alla norma). $\mathcal{L}$ è convessa, quindi la discesa non resta
-intrappolata in minimi locali, ma non ha una soluzione in forma chiusa, per cui
-si usano metodi iterativi (la discesa del gradiente, o L-BFGS in
-`scikit-learn`).
+assegna e $\lambda \ge 0$ il coefficiente di regolarizzazione. In
+`scikit-learn` il parametro da impostare è `C`, che con questa scrittura vale
+$1/(2m\lambda)$, perché la libreria somma le perdite invece di farne la media e
+mette un $\tfrac12$ davanti alla norma. La funzione $\mathcal{L}$ è convessa,
+quindi la discesa non resta intrappolata in minimi locali; non ha però una
+soluzione in forma chiusa, e per minimizzarla si usano metodi iterativi (la
+discesa del gradiente, o L-BFGS in `scikit-learn`).
 
-Senza regolarizzazione, su dati
-linearmente separabili il minimo non esiste: la perdita continua a scendere
-mentre i pesi crescono senza limite, ed è il caso di una parola rara che
-compare in una recensione sola. Con $\lambda > 0$ i pesi restano finiti.
+Senza regolarizzazione, su dati linearmente separabili il minimo non esiste:
+la perdita continua a scendere mentre i pesi crescono senza limite, ed è ciò
+che accade con una parola rara che compare in una sola recensione. Con
+$\lambda > 0$ i pesi restano finiti.
 
-Un vantaggio pratico è che le feature non devono essere solo parole. Si
-possono affiancare le coppie di parole adiacenti (i *bigrammi*), la
-lunghezza del documento, il numero di punti esclamativi, i conteggi da un
-lessico di sentiment: il modello impara il peso di ciascuna, qualunque cosa
-misuri.
+Un vantaggio pratico è che le feature non devono essere soltanto parole. Alle
+parole si possono affiancare le coppie di parole adiacenti (i *bigrammi*), la
+lunghezza del documento, il numero di punti esclamativi, i conteggi ricavati
+da un lessico di sentiment: il modello impara il peso di ciascuna feature,
+qualunque cosa misuri.
 
-Con feature dense al posto dei conteggi si ottiene fastText usato come
-classificatore {cite}`joulin2017bag`. Il documento è la media degli embedding
-delle sue parole e dei suoi bigrammi, questi ultimi mappati per hashing su un
-numero fisso di righe, e sopra la media sta la stessa regressione logistica
-multinomiale, con una softmax gerarchica quando le classi sono migliaia. È un
-solo strato lineare, quindi si addestra su CPU in pochi minuti, e gli autori lo
-propongono come linea di base da battere prima di ricorrere a una rete
-profonda.
+Se al posto dei conteggi si usano feature dense, si ottiene il classificatore
+di fastText {cite}`joulin2017bag`. Il documento è rappresentato dalla media
+degli embedding delle sue parole e dei suoi bigrammi, e i bigrammi sono
+assegnati tramite hashing a un numero fisso di righe. Alla media si applica la
+stessa regressione logistica multinomiale, con una softmax gerarchica quando
+le classi sono migliaia. Poiché si tratta di un solo strato lineare, il modello
+si addestra su CPU in pochi minuti, e gli autori lo propongono come linea di
+base da battere prima di ricorrere a una rete profonda.
 
 `````
 
@@ -431,109 +457,111 @@ profonda.
 
 Naive Bayes e la regressione logistica arrivano alla stessa forma di decisione,
 una combinazione lineare dei conteggi, per due strade opposte. La differenza
-è una distinzione fondamentale del machine learning: un modello
-*generativo* impara come sono fatti i documenti di ciascuna classe; un modello
-*discriminativo* impara direttamente ad assegnare la classe a un documento
-dato.
+fra le due strade corrisponde a una distinzione fondamentale del machine
+learning: un modello *generativo* impara come sono fatti i documenti di
+ciascuna classe, mentre un modello *discriminativo* impara direttamente ad
+assegnare la classe a un documento dato.
 
 `````{tab} Elementare
 
-Due periti devono attribuire lo stesso quadro a uno di due pittori, e ci
-arrivano per strade opposte. Il primo studia *tutto* di ciascun pittore
-(tavolozza, pennellate, soggetti) fino a saperne quasi imitare lo stile;
-davanti a un quadro nuovo si chiede: "quale dei due è più capace di aver
-prodotto proprio questo?". È l'approccio generativo di Naive Bayes: impara
-com'è fatto un documento tipico di ogni classe.
+Due periti devono attribuire lo stesso quadro a uno di due pittori, e
+procedono in modi opposti. Il primo studia *tutto* di ciascun pittore (la
+tavolozza, le pennellate, i soggetti), fino a saperne quasi imitare lo stile;
+davanti a un quadro nuovo si chiede quale dei due pittori, con il suo stile,
+avrebbe dipinto più probabilmente proprio quel quadro. È l'approccio
+generativo di Naive Bayes, che impara com'è fatto un documento tipico di ogni
+classe.
 
-Il secondo perito non sa dipingere e non gli interessa: ha imparato solo i
-*dettagli che distinguono* (quella piega del panneggio, quel blu). È l'approccio
-discriminativo della regressione logistica: impara direttamente il confine tra
-le classi.
+Il secondo perito non sa dipingere, e non gli interessa: ha imparato soltanto
+i *dettagli che distinguono* i due pittori, come una certa piega del panneggio
+o un certo blu. È l'approccio discriminativo della regressione logistica, che
+impara direttamente il confine fra le classi.
 
-La differenza si vede sugli indizi fotocopia: se «gratis» e «offerta» compaiono
-quasi sempre insieme, per Naive Bayes sono due voti pieni (conta due volte lo
-stesso indizio), mentre [la bilancia della regressione logistica se ne accorge
-durante l'addestramento e divide il peso tra le due]{.pt-matita}.
+La differenza si vede con gli indizi che si presentano sempre in coppia. Se
+«gratis» e «offerta» compaiono quasi sempre insieme, per Naive Bayes valgono
+due voti pieni, e lo stesso indizio è contato due volte, mentre [la bilancia
+della regressione logistica se ne accorge durante l'addestramento e divide il
+peso tra le due]{.pt-matita}.
 
-Quel doppio conteggio si sente nel modo in cui il primo perito parla. Si
-dichiara sicurissimo, «è lui, non c'è dubbio», mentre gli indizi davvero
-diversi erano meno di quanti ne ha contati. Il nome che tira
-fuori di solito è ancora quello giusto; la sicurezza con cui lo dice, no. E la
-differenza conta quando dalla sicurezza dipende che cosa si fa dopo, firmare
-l'attribuzione o chiamare un terzo perito. In compenso il primo perito impara
-anche da pochissimi quadri, mentre il secondo ha bisogno di più esempi per
-capire quali dettagli contano davvero.
+Il doppio conteggio si riconosce dal modo in cui parla il primo perito. Si
+dichiara sicurissimo, «è lui, non c'è dubbio», anche se gli indizi davvero
+diversi erano meno di quelli che ha contato. Il pittore che indica è di solito
+ancora quello giusto, ma la sicurezza con cui lo indica è eccessiva, e questo
+diventa importante quando dalla sicurezza dipende la decisione successiva:
+firmare l'attribuzione o chiamare un terzo perito. In compenso il primo perito
+impara anche da pochissimi quadri, mentre il secondo ha bisogno di più esempi
+per capire quali dettagli contano davvero.
 
 `````
 
 `````{tab} Superiore
 
 Un modello generativo stima la distribuzione congiunta
-$P(d, c) = P(d \mid c)\,P(c)$ e classifica passando dalla regola di Bayes: per
-Naive Bayes, "generare" un documento di classe $c$ significa estrarre parole
-da $P(w \mid c)$. Un modello discriminativo stima direttamente la quantità
+$P(d, c) = P(d \mid c)\,P(c)$ e classifica applicando la regola di Bayes; per
+Naive Bayes, "generare" un documento di classe $c$ significa estrarre parole da
+$P(w \mid c)$. Un modello discriminativo stima direttamente la quantità
 che serve alla decisione, $P(c \mid d)$, senza mai modellare come sono fatti i
-documenti. I due modelli sono una coppia generativa-discriminativa in senso
-stretto. Con due classi, nello spazio dei logaritmi, il Naive Bayes
-multinomiale decide con
+documenti. Naive Bayes e la regressione logistica formano una coppia
+generativa-discriminativa in senso stretto: con due classi, nello spazio dei
+logaritmi, il Naive Bayes multinomiale decide con
 
 $$
 \log\frac{P(c_1\mid d)}{P(c_0\mid d)} = \log\frac{P(c_1)}{P(c_0)}
 + \sum_{w\in V} x_w \log\frac{P(w\mid c_1)}{P(w\mid c_0)},
 $$
 
-dove $x_w$ è il conteggio di $w$ in $d$. Si noti che è una funzione lineare di
-$\mathbf{x}$, della stessa forma $\mathbf{w}^\top\mathbf{x}+b$ della
+dove $x_w$ è il conteggio di $w$ in $d$. Si noti che questa è una funzione
+lineare di $\mathbf{x}$, della stessa forma $\mathbf{w}^\top\mathbf{x}+b$ della
 regressione logistica (in grassetto $\mathbf{w}$ è il vettore dei pesi, in
 tondo $w$ è una parola del vocabolario): il peso della parola $w$ è
 $\log\frac{P(w\mid c_1)}{P(w\mid c_0)}$, e $b$ è il logaritmo del rapporto fra
-le probabilità a priori. Cambia il criterio con cui si stimano i pesi: per
-conteggio, parola per parola, oppure per massima verosimiglianza condizionata,
-tutti insieme.
+le probabilità a priori. Fra i due modelli cambia il criterio con cui si
+stimano i pesi: Naive Bayes li ricava per conteggio, una parola alla volta, la
+regressione logistica per massima verosimiglianza condizionata, tutti insieme.
 
-Ng e Jordan {cite}`ng2001discriminative` formalizzano questo
-confronto per feature binarie (il Naive Bayes di Bernoulli) e per feature
-gaussiane. L'errore asintotico del modello discriminativo non supera mai quello
-del generativo, e coincide con esso quando l'ipotesi di indipendenza è vera. Il
-generativo può tuttavia avvicinarsi al proprio asintoto con un numero di esempi
-che cresce come il logaritmo del numero di feature, mentre al discriminativo ne
-occorre, nel caso peggiore, un numero lineare (l'analisi è ripresa in
-{doc}`Modelli generativi
-</MachineLearning/modelli-generativi>`).
+Ng e Jordan {cite}`ng2001discriminative` formalizzano questo confronto per
+feature binarie (il Naive Bayes di Bernoulli) e per feature gaussiane.
+L'errore asintotico del modello discriminativo non supera mai quello del
+generativo, e coincide con esso quando l'ipotesi di indipendenza è vera. Il
+generativo, tuttavia, può avvicinarsi al proprio asintoto con un numero di
+esempi che cresce come il logaritmo del numero di feature, mentre al
+discriminativo ne occorre, nel caso peggiore, un numero lineare (l'analisi è
+ripresa in {doc}`Modelli generativi </MachineLearning/modelli-generativi>`).
 
-Ne seguono conseguenze pratiche. Quando le feature sono correlate (e nel testo
-lo sono sempre) Naive Bayes moltiplica evidenze non indipendenti e produce
-probabilità mal calibrate, schiacciate verso 0 o 1 (la *decisione* spesso resta
-giusta, la *confidenza* no); [la regressione logistica, ottimizzando i pesi
-congiuntamente, ripartisce il credito tra feature correlate]{.pt-matita}. In
-cambio, Naive Bayes ha stime a bassa varianza che convergono con pochi dati e
-si addestra in un solo passaggio; la regressione logistica tende a vincere
-quando gli esempi abbondano.
+In pratica, quando le feature sono correlate, e nel testo lo sono sempre,
+Naive Bayes moltiplica indizi non indipendenti e produce probabilità mal
+calibrate, schiacciate verso 0 o 1: spesso la *decisione* resta giusta, mentre
+la *confidenza* non lo è. [La regressione logistica, ottimizzando i pesi
+congiuntamente, ripartisce fra le feature correlate l'indizio che portano
+insieme]{.pt-matita}. D'altra parte Naive Bayes ha stime a bassa varianza, che
+convergono con pochi dati, e si addestra in un solo passaggio, mentre la
+regressione logistica tende a prevalere quando gli esempi abbondano.
 
-Nei confronti di Pang, Lee e
-Vaithyanathan sulle recensioni di film la regressione logistica (la «massima
-entropia» del loro articolo) e Naive Bayes stavano vicini, a volte avanti
-l'una e a volte l'altro: con le sole presenze di parola 80,4 contro 81,0 per
-cento a favore di Naive Bayes, mentre le SVM guadagnavano un paio di punti
-(82,9) {cite}`pang2002thumbs`. Su compiti lessicali, e tanto più con pochi
-dati, l'ingenuo resta un avversario dignitoso.
+Negli esperimenti di Pang, Lee e Vaithyanathan sulle recensioni di film, la
+regressione logistica (la «massima entropia» del loro articolo) e Naive Bayes
+ottenevano risultati vicini, a volte migliori per l'una e a volte per l'altro.
+Usando come feature la sola presenza delle parole, la regressione logistica
+classificava correttamente l’80,4 per cento delle recensioni e Naive Bayes
+l’81,0, mentre le SVM salivano di un paio di punti, all’82,9
+{cite}`pang2002thumbs`. Su compiti lessicali, e a maggior ragione con pochi
+dati, Naive Bayes resta un concorrente valido.
 
 `````
 
 ## Il classificatore in PyTorch
 
 In PyTorch il modello è un solo strato lineare. `nn.Linear` calcola il
-punteggio $z = \mathbf{w}^\top\mathbf{x} + b$, un peso per parola più il
-*bias* $b$, la costante che sposta il punteggio. Prima di passare dalla curva
-a S il punteggio si chiama *logit*.
+punteggio $z = \mathbf{w}^\top\mathbf{x} + b$, con un peso per parola più il
+*bias* $b$, la costante che sposta il punteggio. Prima di passare attraverso
+la sigmoide, il punteggio si chiama *logit*.
 
-Il ciclo `for` è l'addestramento: trecento passi sugli stessi otto esempi, in
-ciascuno dei quali l'ottimizzatore (Adam) sposta i pesi un poco nella direzione
-che riduce la perdita. È un neurone artificiale solo, come il
+Si tratta, in sostanza, di un singolo neurone artificiale, come il
 {doc}`percettrone </RetiNeurali/percettrone>`, con due differenze: la sigmoide
 al posto del gradino, e la cross-entropia al posto della regola di
-aggiornamento del percettrone. Si riusa il micro-corpus di prima, con vettori
-TF-IDF in ingresso:
+aggiornamento del percettrone. Il ciclo `for` è l'addestramento: trecento
+passi sugli stessi otto esempi, e a ogni passo l'ottimizzatore (Adam) sposta i
+pesi di poco nella direzione che riduce la perdita. Il codice riusa il piccolo
+corpus di prima, con i vettori TF-IDF in ingresso:
 
 ```python
 import torch
@@ -561,12 +589,12 @@ with torch.no_grad():
     print(torch.sigmoid(modello(X_nuove)).squeeze())  # probabilità "positiva"
 ```
 
-`BCEWithLogitsLoss` fonde in un'unica operazione
-la curva a S e la misura dell'errore, perché eseguire i due passi
-separati su numeri molto grandi o molto piccoli fa perdere precisione. Per
-questo il modello restituisce il punteggio grezzo e la sigmoide si applica
-solo al momento di leggere le probabilità. E i pesi imparati si possono
-interrogare, parola per parola:
+`BCEWithLogitsLoss` riunisce in un'unica operazione la sigmoide e il calcolo
+della perdita, perché eseguire i due passi separatamente su numeri molto
+grandi o molto piccoli fa perdere precisione. Per questo il modello
+restituisce il logit, e la sigmoide si applica soltanto quando si vogliono
+leggere le probabilità. I pesi appresi, infine, si possono esaminare parola
+per parola:
 
 ```python
 pesi = modello.weight.detach().squeeze()
@@ -582,32 +610,33 @@ più positive: ['fotografia', 'sorprende', 'che']
 ```
 
 Con otto recensioni, però, [la lista dice più sul corpus che sulla
-lingua]{.pt-matita}: in cima finiscono parole che compaiono una volta sola, e
-perfino una parola vuota come «che» si prende un peso alto pur comparendo una
-volta per parte, in «una storia che sorprende» e in «che noia». La recensione
-entusiasta è la più corta delle due, e in un vettore riportato alla stessa
-misura complessiva la stessa parola pesa di più dove le altre sono meno; basta
-quel poco perché il suo peso risulti positivo.
+lingua]{.pt-matita}. In cima finiscono parole che compaiono una volta sola, e
+perfino una stopword come «che» prende un peso alto, pur comparendo una volta
+per parte, in «una storia che sorprende» e in «che noia». I vettori TF-IDF
+sono normalizzati, cioè riportati tutti alla stessa lunghezza, e così la
+stessa parola pesa di più nella recensione che contiene meno parole: la
+recensione entusiasta è la più corta delle due, e questa piccola differenza
+basta a rendere positivo il peso di «che».
 
-Su un corpus vero, dove ogni parola si è
-vista in contesti diversi, in cima e in fondo compaiono di solito quelle che
-un lettore umano sottolineerebbe; quando però il corpus è sbilanciato in un
-modo che non ha a che fare con il giudizio (la fonte, il periodo, il formato
-dei testi), in cima finisce la parola che tradisce quello sbilanciamento. Il
-modello resta trasparente, perché i suoi pesi si leggono, a patto di non
-scambiare per una spiegazione quella che può essere una scorciatoia del
-corpus; e questa leggibilità è uno dei motivi per cui resta un riferimento
-anche nell'era dei Transformer.
+Su un corpus vero, dove ogni parola compare in contesti diversi, in cima e in
+fondo alla lista finiscono di solito le parole che un lettore umano
+sottolineerebbe. Se però il corpus è sbilanciato in un modo che non ha a che
+fare con il giudizio (la fonte, il periodo, il formato dei testi), in cima
+finisce la parola che rivela quello sbilanciamento. Il modello resta
+trasparente, perché i suoi pesi si possono leggere, ma chi li legge non deve
+scambiare per una spiegazione quella che può essere una scorciatoia offerta
+dal corpus. Questa leggibilità è uno dei motivi per cui la regressione
+logistica rimane un riferimento anche nell'era dei Transformer.
 
 ## Valutare un classificatore: giudicare il giudice
 
-Un classificatore di testi si valuta con gli strumenti di {doc}`Valutare un
-modello: le metriche </MachineLearning/metriche>`: la matrice di confusione,
-la precision, la recall e la loro sintesi $F_1$. Le due parole inglesi si
-ridicono in una riga ciascuna. Di quello che il sistema ha segnalato, quanto
-era davvero da segnalare (precision)? E di quello che andava segnalato,
-quanto ne ha trovato (recall)? La prima misura gli abbagli, la seconda le
-omissioni; $F_1$ è la loro sintesi in un numero solo.
+Per valutare un classificatore di testi si usano la matrice di confusione, la
+precision, la recall e $F_1$, gli strumenti descritti in {doc}`Valutare un
+modello: le metriche </MachineLearning/metriche>`. La precision risponde
+alla domanda: dei casi che il sistema ha segnalato, quanti andavano davvero
+segnalati? La recall risponde all'altra: dei casi che andavano segnalati,
+quanti ne ha trovati il sistema? La prima misura i falsi allarmi, la
+seconda le omissioni, e $F_1$ le riassume in un numero solo.
 
 ```{figure} ../figures/precision-recall-f1.svg
 :name: fig-quattro-caselle
@@ -620,190 +649,205 @@ scendendo lungo una colonna. Di quelli da segnalare, quanti ne sono stati trovat
 è la recall, e si legge correndo lungo una riga.
 ```
 
-Il promemoria di {numref}`fig-quattro-caselle` serve perché le due domande
-tirano in direzioni opposte. Il
-giudice non risponde sì o no: emette un punteggio, e c'è una soglia oltre la
-quale segnala.
+Le due domande della {numref}`fig-quattro-caselle` vanno tenute distinte
+perché di solito non si possono migliorare insieme. Il classificatore, infatti,
+non risponde direttamente sì o no: calcola un punteggio, e segnala un caso
+quando il punteggio supera una soglia.
 
-Abbassa la soglia e segnalerai di più: la recall non può che salire o restare
-ferma, perché le segnalazioni giuste di prima restano tutte, mentre la
-precision di solito scende, perché fra i nuovi segnalati entrano soprattutto
-falsi allarmi (di solito, non sempre: se il caso che entra è giusto, la
-precision sale). Alzala e succede il contrario. [Un solo cursore, due numeri
-che tendono a muoversi in senso inverso]{.pt-matita}: per questo non ha senso
-chiedere «quanto è bravo» in astratto, senza dire quale dei due errori costa di
-più.
+Se si abbassa la soglia, il classificatore segnala più casi. La recall può
+soltanto salire o restare ferma, perché le segnalazioni giuste di prima
+restano tutte. La precision invece di solito scende, perché fra i nuovi casi
+segnalati entrano soprattutto falsi allarmi; non sempre, però: se il caso che
+entra è giusto, la precision sale. Se si alza la soglia, succede il
+contrario. [Spostando la sola soglia si muovono due numeri, che tendono ad
+andare in senso inverso]{.pt-matita}: per questo non ha senso chiedere quanto
+sia bravo un classificatore in astratto, senza dire quale dei due errori costa
+di più.
 
-E nei testi il costo è quasi sempre asimmetrico. Ad esempio, in un filtro
-antispam una mail buona cestinata (falso allarme) è molto peggio di uno spam
-sfuggito, quindi comanda la precision. In un sistema che cerca segnalazioni
-di un difetto pericoloso è il contrario. La metrica da guardare discende da
-quel costo, non da una convenzione.
+Nei testi, poi, i due errori hanno quasi sempre costi diversi. In un filtro
+antispam, ad esempio, un'email legittima finita nel cestino (un falso allarme)
+è molto più grave di uno spam sfuggito, e quindi conta soprattutto la
+precision. In un sistema che cerca le segnalazioni di un difetto pericoloso
+vale il contrario.
 
-Quando servono tutte e due in un numero solo si usa $F_1$, la loro *media
-armonica*, una media costruita apposta perché un voto basso non si possa
-nascondere dietro un voto alto. Per calcolarla si moltiplicano i due numeri, si
-raddoppia il prodotto e lo si divide per la loro somma. In simboli, indicando con
-$P$ la precision e con $R$ la recall (qui $P$ è
-un numero fra zero e uno, non una probabilità), $F_1 = 2PR/(P+R)$.
+Quando le due misure servono riunite in un numero solo si usa $F_1$, la loro
+*media armonica*, una media costruita apposta perché un valore basso non si
+possa nascondere dietro un valore alto. Per calcolarla si moltiplicano le due
+misure, si raddoppia il prodotto e lo si divide per la loro somma. In simboli,
+indicando con $P$ la precision e con $R$ la recall (qui $P$ è un numero fra
+zero e uno, non una probabilità), $F_1 = 2PR/(P+R)$.
 
-Prova con precision $1{,}0$ e recall $0{,}1$, cioè un sistema che segnala
-pochissimo e però non sbaglia mai. La media normale, quella di scuola, darebbe
-un onorevole $(1{,}0 + 0{,}1)/2 = 0{,}55$. Con $F_1$: il prodotto è $0{,}10$,
-raddoppiato fa $0{,}20$, la somma dei due voti è $1{,}1$, e $0{,}20$ diviso
-$1{,}1$ fa $0{,}18$. Il voto basso comanda, ed è giusto così, perché un sistema
-che segnala una cosa sola e la azzecca non ha risolto niente.
+Prendiamo una precision di $1{,}0$ e una recall di $0{,}1$, cioè un
+sistema che segnala pochissimo, ma quando segnala non sbaglia mai. La media
+aritmetica, quella
+che si impara a scuola, darebbe un rispettabile
+$(1{,}0 + 0{,}1)/2 = 0{,}55$. Con $F_1$ il prodotto è $0{,}10$,
+raddoppiato diventa $0{,}20$, la somma dei due valori è $1{,}1$, e $0{,}20$
+diviso $1{,}1$ dà $0{,}18$. Prevale il valore basso, ed è giusto così, perché
+un sistema che trova un solo caso su dieci fra quelli da segnalare ne lascia
+sfuggire nove.
 
-Con più di due etichette (lo sportello dei reclami, quello della fatturazione,
-quello delle informazioni) la sintesi si ottiene in due modi. La media *micro*
-somma le caselle di tutte le etichette e calcola un’$F_1$ sola, e con una sola
-etichetta per documento coincide con l'accuratezza; la media *macro* calcola
-un’$F_1$ per etichetta e ne fa la media semplice, dando lo stesso peso alle
-etichette rare, che nei testi sono spesso quelle che contano.
+Quando le etichette sono più di due (lo sportello dei reclami, quello della
+fatturazione, quello delle informazioni), la sintesi si può calcolare in due
+modi. La media *micro* somma le caselle di tutte le etichette e calcola
+un’$F_1$ sola, che coincide con l'accuratezza quando ogni documento ha una
+sola etichetta. La media *macro* calcola un’$F_1$ per ogni etichetta e
+ne fa la media semplice, e così dà lo stesso peso alle etichette rare, che nei
+testi sono spesso quelle che contano.
 
-Resta il tranello dell'accuratezza ingannevole, che nei testi è la regola più
-che l'eccezione, perché le classi sono quasi sempre sbilanciate. Se solo
-un'email su cento è spam, il filtro pigro che risponde sempre "legittima"
-sfoggia il 99% di risposte esatte senza aver fermato nulla. Quale metrica
-privilegiare è la definizione di "successo" per quel particolare giudice.
+Resta infine il caso in cui l'accuratezza inganna, che nei testi è la regola
+più che l'eccezione, perché le classi sono quasi sempre sbilanciate. Se solo
+un'email su cento è spam, un filtro pigro che risponde sempre "legittima"
+ottiene il 99% di risposte esatte senza aver fermato nulla. Scegliere la
+metrica da privilegiare vuol dire stabilire che cosa significa "successo" per
+quel particolare classificatore.
 
 ## Il termometro delle parole: i lessici di sentiment
 
-Accanto ai modelli statistici resta utile uno strumento più artigianale: i
-**lessici di sentiment**, elenchi di parole con la loro polarità (positiva o
-negativa) compilati una volta per tutte.
+Accanto ai modelli statistici resta utile uno strumento più artigianale, i
+**lessici di sentiment** (*sentiment lexicons*): elenchi di parole con la loro
+polarità, positiva o negativa, compilati una volta per tutte.
 
 `````{tab} Elementare
 
-Un lessico di sentiment è un dizionario dei giudizi: «splendido» +1, «pessimo»
-−1, migliaia di voci. Per stimare il tono di un testo basta contare: più
-parole positive che negative, verdetto positivo. Il fascino è che non serve
-*nessun* esempio etichettato (niente archivio di recensioni già giudicate) e
-il verdetto si spiega da solo, parola per parola.
+Un lessico di sentiment è un dizionario dei giudizi, con migliaia di voci:
+«splendido» +1, «pessimo» −1. Per stimare il tono di un testo basta contare:
+se le parole positive sono più di quelle negative, il verdetto è positivo. Il
+vantaggio è che non serve *nessun* esempio etichettato (nessun archivio
+di recensioni già giudicate), e che il verdetto si spiega da solo, parola per
+parola.
 
-Migliaia di voci, però, nessuno le scrive a una a una. Si parte da una manciata
-di parole di segno ovvio e si lascia parlare la lingua: chi scrive «elegante e
-X» quasi sempre sta accostando due parole dello stesso segno, chi scrive
-«elegante ma X» due parole di segno opposto. Basta leggere abbastanza testo per
-raccogliere così migliaia di parole nuove con il loro segno, senza che nessuno
+Le voci si possono scrivere a mano, una per una, ma per trovarne migliaia c'è
+una via più rapida. Si parte da poche parole di segno evidente e si lascia che
+la lingua suggerisca le altre: chi scrive
+«elegante e X» quasi sempre accosta due parole dello stesso segno, chi scrive
+«elegante ma X» due parole di segno opposto. Leggendo abbastanza testo si
+raccolgono così migliaia di parole nuove con il loro segno, senza che nessuno
 le abbia giudicate a mano.
 
-Un dizionario del genere, oggi, di rado emette il verdetto per conto suo:
-quante parole positive e quante negative ha trovato diventano due pesetti che
-salgono sulla bilancia insieme a tutti gli altri, e sono un aiuto vero quando
-di recensioni già giudicate ce ne sono poche.
+Oggi un dizionario del genere raramente decide il verdetto da solo: il numero
+di parole positive e il numero di parole negative che trova diventano due
+pesetti, che salgono sulla bilancia della regressione logistica insieme a
+tutti gli altri. Il dizionario dà un aiuto concreto quando le recensioni già
+giudicate sono poche.
 
-I limiti però sono seri. Il contesto: «imprevedibile» è un complimento per la
-trama di un film e un'accusa per i freni di un'auto, ma nel dizionario ha un
-solo segno. L'ironia: «complimenti davvero», scritto sotto il racconto di un
-disastro, in un elenco di parole conta come una lode. E la negazione: «non è
-affatto male» è un complimento, eppure è fatto soltanto di parole che un elenco
-di quel genere marchia come negative o neutre, «non» e «male» in testa. [Un
-conteggio di parole isolate non può cogliere quella frase, per
-costruzione]{.pt-matita}: presa una per una, nessuna di quelle parole è un
-elogio, e il senso sta tutto in come stanno insieme.
+I limiti, tuttavia, sono seri. Il primo è il contesto: «imprevedibile» è un
+complimento per la trama di un film e un'accusa per i freni di un'auto, ma nel
+dizionario ha un solo segno. Poi c'è l'ironia: «complimenti davvero», scritto
+sotto il racconto di un disastro, in un elenco di parole conta come una lode.
+Infine la negazione: «non è affatto male» è un complimento, eppure contiene
+soltanto parole che un elenco di quel genere classifica come negative o
+neutre, a cominciare da «non» e «male». [Per come è costruito, un conteggio di
+parole isolate non può cogliere quella frase]{.pt-matita}: nessuna di quelle
+parole, presa da sola, è un elogio, e il senso dipende tutto da come stanno
+insieme.
 
-Un modello che legge la frase intera con l'attenzione, come quelli del capitolo
-sui Transformer, ha davanti anche il «non», e in linea di principio potrebbe
-farcela. Eppure negli {doc}`esempi pratici di quel
-capitolo </Transformers/esempi>` un modello che dà alle recensioni da una a
-cinque stelle legge proprio questa frase come scontenta, per un soffio, e le dà
-due stelle. Leggere tutta la frase è la condizione per capirla, non la
-garanzia.
+Un modello che legge la frase intera con il meccanismo dell'attenzione, come
+quelli del capitolo sui Transformer, vede anche il «non», e in linea di
+principio potrebbe interpretarla bene. Eppure, negli {doc}`esempi pratici di
+quel capitolo </Transformers/esempi>`, un modello che assegna alle recensioni
+da una a cinque stelle giudica proprio questa frase scontenta, sia pure di
+poco, e le dà due stelle. Leggere tutta la frase è necessario per capirla, ma
+non basta.
 
 `````
 
 `````{tab} Superiore
 
-I lessici hanno una storia lunga: il *General Inquirer* di Philip Stone e
-colleghi {cite}`stone1966general` già annotava, a metà degli anni Sessanta,
-migliaia di parole inglesi con categorie tra cui positivo/negativo. Le voci si
-costruiscono a mano o in modo semi-supervisionato. Hatzivassiloglou e McKeown
-{cite}`hatzivassiloglou1997predicting` usano le congiunzioni fra aggettivi
-("elegante e X" lega X allo stesso orientamento, "elegante ma X" a quello
-opposto): dai legami dividono gli aggettivi in due gruppi, e chiamano positivo
-quello delle parole più frequenti. Altri metodi partono da pochi semi di
-polarità nota e la propagano alle parole che stanno vicine nello spazio dei
-word embedding, come SentProp di Hamilton e colleghi
+I lessici hanno una lunga storia: già a metà degli anni Sessanta il *General
+Inquirer* di Philip Stone e colleghi {cite}`stone1966general` annotava
+migliaia di parole inglesi con varie categorie, fra cui positivo e negativo.
+Le voci si costruiscono a mano o in modo semi-supervisionato. Hatzivassiloglou
+e McKeown {cite}`hatzivassiloglou1997predicting` sfruttano le congiunzioni fra
+aggettivi: "elegante e X" lega X allo stesso orientamento di "elegante",
+"elegante ma X" a quello opposto. A partire da questi legami dividono gli
+aggettivi in due gruppi, e chiamano positivo il gruppo delle parole più
+frequenti. Altri metodi partono da poche parole di polarità nota, i semi, e
+propagano la polarità alle parole vicine nello spazio dei word embedding: è il
+caso di SentProp, di William L. Hamilton e colleghi
 {cite}`hamilton2016inducing`.
 
 In un sistema moderno il lessico raramente decide da solo: i suoi conteggi
-entrano come feature in una regressione logistica, dove convivono con i pesi
-appresi; un innesto utile soprattutto quando i dati etichettati del dominio
-sono pochi. [Restano i limiti strutturali di ogni approccio a sacchetto di
-parole]{.pt-matita}: polarità dipendente dal dominio, ironia invisibile, e la
-negazione, che sposta il segno di intere porzioni di frase e richiede modelli
-che elaborino sequenze ordinate anziché sacchetti di parole.
+entrano come feature in una regressione logistica, accanto alle altre, e
+ricevono anch'essi un peso appreso. L'aggiunta è utile soprattutto quando i
+dati etichettati del dominio sono pochi. [Restano i limiti strutturali di ogni
+approccio basato sul sacchetto di parole]{.pt-matita}: la polarità che
+dipende dal dominio, l'ironia, che resta invisibile, e la negazione, che
+modifica il segno di intere porzioni di frase e richiede modelli capaci di
+elaborare sequenze ordinate anziché sacchetti di parole.
 
 `````
 
-Resta il limite del sacchetto di parole: l'ordine non si vede. Il più semplice
-dei modelli che lo prendono sul serio, l'n-gram, ha con Naive Bayes una
-parentela stretta: il Naive Bayes multinomiale stima per ogni classe, contando
-le parole, un modello di linguaggio che guarda una parola alla volta, e
-l'n-gram ci aggiunge le parole che vengono prima. Anche il +1 di Laplace
-ritorna, identico, nei {doc}`modelli n-gram
+Resta il limite comune a tutti i modelli a sacchetto di parole: l'ordine non si
+vede. Il più semplice dei modelli che ne tengono conto, l'n-gram, è
+strettamente imparentato con Naive Bayes. Per ogni classe, contando le parole,
+il Naive Bayes multinomiale stima un modello di linguaggio che guarda una
+parola alla volta, e l'n-gram vi aggiunge le parole che vengono prima. Anche
+il +1 di Laplace ritorna, identico, nei {doc}`modelli n-gram
 </NaturalLanguageProcessing/modelli-ngram>`.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Classificare un testo vuol dire assegnargli un'etichetta fra poche già
-  decise (spam o no, recensione entusiasta o stroncatura, lingua, autore): un
-  problema risolto già nel 1964 sui Federalist Papers, contando le parole
-  «invisibili» che ognuno usa a modo suo senza accorgersene.
-- Naive Bayes fa votare le parole: ogni parola porta il suo piccolo
-  indizio, i voti si moltiplicano fra loro e vince l'ipotesi con il punteggio
-  più alto. È ingenuo perché ogni parola vota come se le altre non
-  esistessero, e funziona lo stesso; e come ogni modello a sacchetto non vede
-  l'ordine delle parole. Perché una parola mai vista non azzeri tutto, si
-  regala un conteggio in più a ogni parola: la regola del $+1$ di Laplace.
-- La regressione logistica è la bilancia a due piatti: ogni parola butta
-  un pesetto da una parte o dall'altra, i pesetti li impara dagli esempi già
-  etichettati, e la curva a S traduce il totale in una probabilità (con più di
-  due etichette, un punteggio per etichetta).
-- I due periti davanti ai quadri: il primo (Naive Bayes) studia com'è
-  fatto un quadro tipico di ciascun pittore, il secondo (la regressione
-  logistica) impara solo i dettagli che li distinguono. Il primo se la cava
-  con pochissimi esempi ma conta due volte gli indizi che viaggiano in coppia;
-  il secondo se ne accorge e spartisce il peso, e vince quando gli esempi
+- Classificare un testo vuol dire assegnargli un'etichetta scelta fra poche
+  decise in anticipo (spam o no, recensione entusiasta o stroncatura, lingua,
+  autore). Nel 1964 fu risolto così il caso dei Federalist Papers, contando
+  le parole «invisibili» che ognuno usa a modo suo senza accorgersene.
+- Naive Bayes fa votare le parole: ogni parola porta il suo piccolo indizio, i
+  voti si moltiplicano fra loro e vince l'etichetta con il punteggio più alto.
+  Il metodo è ingenuo perché ogni parola vota come se le altre non
+  esistessero, eppure funziona; inoltre, come ogni modello a sacchetto di
+  parole, non vede l'ordine. Perché una parola mai vista non azzeri tutto, si
+  regala un conteggio in più a ogni parola: è la regola del $+1$ di Laplace.
+- La regressione logistica è una bilancia a due piatti: ogni parola appoggia un
+  pesetto da una parte o dall'altra, il modello impara i pesetti dagli esempi
+  già etichettati, e la sigmoide, la curva a S, trasforma il totale in una
+  probabilità (con più di due etichette si calcola un punteggio per
+  etichetta).
+- Davanti ai quadri, il primo perito (Naive Bayes) studia com'è fatto un
+  quadro tipico di ciascun pittore, il secondo (la regressione logistica)
+  impara soltanto i dettagli che li distinguono. Il primo impara anche da
+  pochissimi esempi, ma conta due volte gli indizi che compaiono sempre in
+  coppia; il secondo se ne accorge e divide il peso, e vince quando gli esempi
   abbondano.
 - Per valutare il classificatore servono le misure del capitolo sul machine
-  learning (quante delle segnalazioni sono giuste, quante ne ha trovate) e non
-  la percentuale secca di risposte esatte: se lo spam è una email su cento, chi
-  risponde sempre «legittima» ne azzecca il $99\%$ senza aver fermato niente.
+  learning (quante delle sue segnalazioni sono giuste, quanti dei casi da
+  segnalare ha trovato), e non la semplice percentuale di risposte esatte: se
+  lo spam è una email su cento, un filtro che risponde sempre «legittima»
+  indovina il $99\%$ delle risposte senza aver fermato niente.
 - I lessici di sentiment, dizionari di parole con il loro segno, non
-  chiedono nessun esempio già giudicato, ma sono ciechi al contesto e alla
-  negazione: «non è affatto male» resta il controesempio da ricordare.
+  richiedono nessun esempio già giudicato, ma non vedono il contesto e la
+  negazione: il controesempio da ricordare è «non è affatto male».
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Classificare un testo consiste nell'assegnargli un'etichetta tra poche prefissate
-  (spam/non spam, positivo/negativo, lingua, autore): un compito risolto con
-  la regola di Bayes già nel 1964, sui Federalist Papers, contando le parole
-  funzione.
+- Classificare un testo consiste nell'assegnargli un'etichetta fra poche
+  prefissate (spam/non spam, positivo/negativo, lingua, autore): così, con la
+  regola di Bayes, fu risolto già nel 1964 il caso dei Federalist Papers,
+  contando le parole funzione.
 - Naive Bayes sceglie la classe che massimizza
-  $P(c)\prod_i P(w_i \mid c)$: le parole votano come indizi indipendenti
-  (ipotesi falsa, ma alla decisione basta che la classe giusta resti in testa;
-  le probabilità escono troppo estreme), e il documento è un sacchetto di
-  parole, che è un'ipotesi distinta. Lo smoothing add-1 di Laplace evita gli
-  zeri; in pratica si calcola tutto in spazio logaritmico.
-- La regressione logistica impara un peso per parola e passa la somma
-  nella sigmoide (softmax per più classi): stessa formulazione del capitolo sul
-  machine learning, applicata ai vettori bag-of-words o TF-IDF.
-- Generativo vs discriminativo: Naive Bayes modella $P(d \mid c)\,P(c)$,
-  la regressione logistica direttamente $P(c \mid d)$; il primo impara da
-  pochi dati ma conta due volte gli indizi correlati, la seconda ripartisce
-  i pesi e vince quando gli esempi abbondano.
-- La valutazione usa precision, recall e $F_1$ (la loro media armonica) del
-  capitolo sul machine learning: con classi sbilanciate (lo spam è raro)
-  l'accuratezza inganna, e con più classi la media macro dà alle classi rare
-  lo stesso peso delle altre.
-- I lessici di sentiment funzionano senza dati etichettati ma sono ciechi
-  a contesto e negazione: «non è affatto male» resta il controesempio da
-  ricordare.
+  $P(c)\prod_i P(w_i \mid c)$: tratta le parole come indizi indipendenti
+  (un'ipotesi falsa, ma alla decisione basta che la classe giusta resti in
+  testa, mentre le probabilità escono troppo estreme) e il documento come un
+  sacchetto di parole, che è un'ipotesi distinta. Lo smoothing add-1 di
+  Laplace evita gli zeri, e in pratica si calcola tutto nello spazio dei
+  logaritmi.
+- La regressione logistica impara un peso per parola e applica la sigmoide
+  alla somma pesata (la softmax, con più classi): è la formulazione del
+  capitolo sul machine learning, applicata ai vettori bag-of-words o TF-IDF.
+- Generativo e discriminativo: Naive Bayes modella $P(d \mid c)\,P(c)$, la
+  regressione logistica direttamente $P(c \mid d)$. Il primo impara da pochi
+  dati ma conta due volte gli indizi correlati; la seconda ripartisce i pesi e
+  prevale quando gli esempi abbondano.
+- La valutazione usa precision, recall e $F_1$ (la loro media armonica), le
+  misure del capitolo sul machine learning: con classi sbilanciate, come lo
+  spam che è raro, l'accuratezza inganna, e con più classi la media macro dà
+  alle classi rare lo stesso peso delle altre.
+- I lessici di sentiment funzionano senza dati etichettati, ma ignorano il
+  contesto e la negazione: il controesempio da ricordare è «non è affatto
+  male».
 ```
 `````

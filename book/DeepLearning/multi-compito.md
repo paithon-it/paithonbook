@@ -6,93 +6,98 @@ descrizione: "Come una rete impara più compiti insieme: un tronco condiviso e
 ---
 # Una rete, molti compiti: l'apprendimento multi-compito
 
-Chi ha studiato il latino racconta spesso di aver capito meglio l'italiano. Le
-due materie poggiano sulla stessa impalcatura, e faticare sulla declinazione di
-una costringe a guardare in faccia una struttura che nell'altra si usava senza
-accorgersene. Imparare due cose imparentate insieme non raddoppia la fatica, e
-a volte la riduce rispetto a impararne una sola.
+Chi ha studiato il latino racconta spesso di aver capito meglio anche
+l'italiano. Le due lingue poggiano sulla stessa grammatica di fondo, e la
+fatica di imparare le declinazioni latine costringe a riconoscere regole che in
+italiano si usavano senza accorgersene. Imparare insieme due cose imparentate
+non raddoppia la fatica, e a volte la riduce rispetto a impararne una sola.
 
 Le reti delle {doc}`architetture storiche <architetture-storiche>` imparavano
-un compito ciascuna: classificare le fotografie di ImageNet, e nient'altro.
-L'idea che imparare più compiti insieme convenga anche a una rete neurale
+un solo compito ciascuna: classificare le fotografie di ImageNet, e nient'altro.
+L'idea che anche a una rete neurale convenga imparare più compiti insieme
 risale a Rich Caruana e al suo lavoro del 1997, intitolato semplicemente
 *Multitask Learning* {cite}`caruana1997multitask`.
 
-Nell’**apprendimento multi-compito** si addestra una rete su più compiti
-collegati, tutti insieme, e li si fa partire dallo stesso lavoro preliminare,
-cioè dagli stessi numeri intermedi, calcolati una volta sola, da cui ciascun
-compito ricava la sua risposta. Questi numeri prendono il nome di
-**rappresentazione condivisa**. Se i compiti sono collegati, il compito
-principale *generalizza* meglio, cioè sbaglia meno su esempi mai visti. Si noti
-che il guadagno viene dall'informazione che il compito in più porta a quello
-principale, più che dal risparmio di memoria.
+Nell’**apprendimento multi-compito** (*multi-task learning*) si addestra una
+rete su più compiti collegati, tutti nello stesso momento. I compiti partono
+dallo stesso lavoro preliminare: la rete calcola una volta sola dei numeri
+intermedi, comuni a tutti, e da questi ciascun compito ricava la sua risposta.
+L'insieme di questi numeri prende il nome di **rappresentazione condivisa**. Se
+i compiti sono collegati, quello che interessa di più, il compito principale,
+*generalizza* meglio, cioè sbaglia meno su esempi che non ha mai visto. Il
+guadagno viene dall'informazione che il compito in più porta a quello
+principale, più che dal risparmio di memoria che si ottiene calcolando quei
+numeri una volta sola.
 
-È una tecnica che si incontra dappertutto, quasi sempre senza che qualcuno la
-chiami per nome. Ad esempio, il rilevatore di oggetti che dice insieme che cosa
-c'è nella foto e in che punto si trova (la categoria e le quattro coordinate
-del riquadro che lo racchiude) fa multi-compito. La rete che da una sola
-fotografia di una strada stima insieme quanto è lontano ogni pixel e a quale
-oggetto appartiene fa multi-compito. Il sistema di raccomandazione che stima
-insieme la probabilità che tu clicchi su un prodotto e quella che tu lo compri
-fa multi-compito, e la seconda è rara quanto preziosa, perché di acquisti se ne
-vedono molti meno che di clic. In questo caso il compito abbondante aiuta
-quello raro.
+La tecnica è molto diffusa, anche se quasi mai la si chiama per nome. Un
+rilevatore di oggetti, ad esempio, dice nello stesso momento che cosa c'è nella
+foto e in quale punto si trova, cioè la categoria dell'oggetto e le quattro
+coordinate del riquadro che lo racchiude: risolve due compiti con una rete
+sola. Lo stesso vale per la rete che, da una sola fotografia di una strada,
+stima per ogni pixel quanto è lontano e a quale oggetto appartiene, e per il
+sistema di raccomandazione che stima insieme la probabilità che tu clicchi su
+un prodotto e quella che tu lo compri. Nella raccomandazione la seconda
+informazione è preziosa ma rara, perché gli acquisti sono molto meno numerosi
+dei clic: qui il compito che ha molti esempi aiuta quello che ne ha pochi.
 
 ## Un tronco, tante teste
 
-Prima di chiederci perché funziona, vediamo come è fatta materialmente una rete
-che fa più cose.
+Prima di chiederci perché il metodo funziona, vediamo com'è fatta una rete che
+risolve più compiti.
 
 `````{tab} Elementare
 
-La struttura si disegna in un attimo: un **tronco** condiviso, che elabora
-l'ingresso, e in cima tante **teste** quante sono le cose da predire, una per
-compito. Il tronco è la rappresentazione condivisa, cioè il lavoro fatto una
-volta sola e buono per tutti. Ogni testa lo traduce poi nella risposta che le
-serve.
+La struttura è semplice da disegnare. In basso c'è un **tronco** condiviso,
+che elabora l'ingresso; in cima ci sono tante **teste** quante sono le cose da
+predire, una per ogni compito. Il tronco svolge il lavoro comune, fatto una
+volta sola e utile a tutti i compiti, e ciò che produce è la rappresentazione
+condivisa. Ogni testa usa poi questa rappresentazione per dare la risposta del
+proprio compito.
 
-Si può pensare a un ufficio: c'è un archivio comune, dove il materiale viene
-letto e ordinato una volta sola, e poi ci sono gli sportelli specializzati che
-da quello stesso archivio ricavano risposte diverse. In questo modo nessuno
-rilegge i documenti da capo per ogni domanda.
+Una rete fatta così somiglia a un ufficio. C'è un archivio comune, dove i
+documenti vengono letti e ordinati una volta sola, e ci sono gli sportelli
+specializzati, ciascuno dei quali ricava da quello stesso archivio una risposta
+diversa. Così nessuno deve rileggere i documenti da capo per ogni domanda.
 
-L'errore da ridurre, però, è uno solo. A fine giornata non si guarda uno
-sportello per volta, ma si somma quanto ha sbagliato ciascuno e ne esce un
-numero unico da far scendere, sistemando insieme l'archivio e gli sportelli.
-Nel sommare bisogna decidere quanto conta ciascuno sportello, e questa è la
-scelta più delicata di tutte.
+Gli sportelli sono tanti, ma l'errore da ridurre è uno solo. A fine giornata
+non si giudica uno sportello per volta: si sommano gli errori di tutti, e ne
+esce un numero unico, che si cerca di far scendere correggendo insieme
+l'archivio e gli sportelli. Nel fare la somma bisogna decidere quanto conta
+ciascuno sportello, e questa è la scelta più delicata di tutte.
 
-Non è l'unica forma possibile. A volte i compiti sono parenti ma non abbastanza
-da poter condividere tutto. In questi casi si tengono due reti separate,
-ciascuna col suo lavoro, e si chiede soltanto che non si allontanino troppo
-l'una dall'altra.
+Questa struttura non è l'unica possibile, perché a volte i compiti sono
+imparentati, ma non abbastanza da poter condividere tutto. In questi casi si
+tengono due reti separate, ciascuna con il suo lavoro, e si chiede soltanto
+che non si allontanino troppo l'una dall'altra.
 
-Vicine, qui, significa con numeri simili al loro interno. In concreto, alla fine
-di ogni passo si controlla quanto i pesi dell'una differiscono da quelli
-dell'altra, e più la differenza cresce più sale la multa che si aggiunge
-all'errore. Sono due uffici distinti che però tengono le procedure allineate.
-Questa soluzione occupa più memoria, perché le reti sono due, ma non obbliga
-due compiti diversi a usare la stessa identica preparazione.
+Due reti sono vicine quando i numeri al loro interno sono simili. In concreto,
+alla fine di ogni passo si misura quanto i pesi di una rete differiscono da
+quelli dell'altra, e all'errore si aggiunge una multa, tanto più alta quanto
+più la differenza è grande. È come avere due uffici distinti che però tengono
+allineate le procedure. Questa soluzione occupa più memoria, perché le reti
+sono due, ma non obbliga due compiti diversi a usare esattamente lo stesso
+archivio.
 
-Nella pratica [si finisce quasi sempre in mezzo: condiviso in basso, separato
-in alto]{.pt-matita}. In basso una rete impara cose generiche (i bordi, le
-forme, la struttura della frase) che servono a chiunque; in alto cose
-specifiche del compito, che è giusto restino separate.
+Nella pratica [si sceglie quasi sempre una via di mezzo: la parte bassa della
+rete è condivisa, quella alta è separata]{.pt-matita}. Negli strati bassi una
+rete impara cose generiche, come i bordi, le forme o la struttura della frase,
+che servono a qualunque compito; negli strati alti impara cose specifiche del
+singolo compito, ed è giusto che queste restino separate.
 
-I mestieri si possono anche imparare uno alla volta, invece che tutti insieme.
-Si arriva in fondo lo stesso, con un rischio che l'altra via non corre: mentre
-impara il secondo mestiere l'ufficio riordina l'archivio come conviene a quello
-e dimentica il primo, perché nessuno gliene chiede più conto. Imparandoli
-insieme, il primo compito resta nell'errore da ridurre ogni giorno e non può
-essere lasciato cadere.
+I compiti si possono anche imparare uno alla volta, invece che tutti insieme.
+Anche così si arriva in fondo, ma con un rischio che l'altra strada non corre:
+mentre impara il secondo compito, l'ufficio riordina l'archivio nel modo che
+conviene a questo e dimentica il primo, perché nessuno gliene chiede più conto.
+Se invece i compiti si imparano insieme, il primo resta ogni giorno dentro
+l'errore da ridurre, e l'ufficio non può trascurarlo.
 
 `````
 
 `````{tab} Superiore
 
-La forma standard è la **condivisione dura** (*hard parameter sharing*), con un
-tronco $g_\phi$ comune e $T$ teste $h_{\theta_t}$, addestrati minimizzando una
-somma pesata
+La forma standard è la **condivisione dura** (*hard parameter sharing*): un
+tronco $g_\phi$ comune e $T$ teste $h_{\theta_t}$, addestrati insieme
+minimizzando una somma pesata delle loss dei singoli compiti
 
 $$
 \mathcal{L} = \sum_{t=1}^{T} \lambda_t \,
@@ -100,35 +105,41 @@ $$
 $$
 
 Qui $\mathbf{x}$ è l'esempio in ingresso, $\phi$ sono i parametri del tronco
-condiviso e $\theta_t$ quelli della testa del compito $t$, $y_t$ è l'etichetta
-di quel compito, $\mathcal{L}_t$ la sua perdita e $\lambda_t > 0$ il peso con
-cui entra nella somma. Quei pesi sono il punto delicato di tutto il metodo.
+condiviso e $\theta_t$ quelli della testa del compito $t$; $y_t$ è l'etichetta
+di quel compito, $\mathcal{L}_t$ la sua loss e $\lambda_t > 0$ il peso con
+cui quella loss entra nella somma. La scelta di questi pesi è il punto più
+delicato del metodo.
 
-L'alternativa è la **condivisione morbida** (*soft sharing*): $T$ reti
-separate, ciascuna con i propri parametri, legate da un termine di
-regolarizzazione che ne penalizza la distanza, per esempio $\sum_{t \neq s}
-\lVert \psi_t - \psi_s \rVert_2^2$, dove $\psi_t$ sono tutti i parametri della
-rete del compito $t$ (qui non c'è un tronco condiviso, quindi la $\phi$ della
-condivisione dura non servirebbe).
+L'alternativa è la **condivisione morbida** (*soft sharing*). Si usano $T$ reti
+separate, ciascuna con i propri parametri, e le si lega con un termine di
+regolarizzazione che ne penalizza la distanza, per esempio
+$\sum_{t \neq s} \lVert \psi_t - \psi_s \rVert_2^2$, dove $\psi_t$ indica tutti
+i parametri della rete del compito $t$. Serve un simbolo nuovo perché qui non
+c'è un tronco condiviso, quindi la $\phi$ della condivisione dura non avrebbe
+un ruolo.
 
-Questa forma richiede $T$ volte i parametri ma non impone una rappresentazione
-unica, e per questo si usa quando i compiti sono affini ma non sovrapponibili.
-Ha un iperparametro continuo, la forza $\mu$ con cui la penalità entra nella
-loss: con $\mu = 0$ le reti sono indipendenti, mentre per $\mu \to \infty$ i
-parametri penalizzati diventano uguali, quindi se la penalità esclude gli strati
-d'uscita il limite è la condivisione dura.
+Questa forma richiede $T$ volte i parametri, ma non impone una rappresentazione
+unica, e per questo la si usa quando i compiti sono affini ma non
+sovrapponibili. Ha inoltre un iperparametro continuo, la forza $\mu$ con cui
+la penalità entra nella loss. Con $\mu = 0$ le reti sono indipendenti; per
+$\mu \to \infty$ i parametri penalizzati diventano uguali. Se la penalità
+esclude gli strati d'uscita, nel limite si ritrova quindi la condivisione
+dura.
 
-[Le forme miste condividono gli strati bassi e lasciano separati gli
-alti]{.pt-matita}; sono quasi sempre la scelta pratica, per la ragione vista
-nella {doc}`sezione sulle rappresentazioni gerarchiche <overview>`: le feature
-generiche stanno in basso e quelle specifiche in alto, quindi il punto in cui
-separare le teste dipende da quanto in alto arriva la parentela fra i compiti.
+[Le forme miste condividono gli strati bassi e lasciano separati quelli
+alti]{.pt-matita}, e sono quasi sempre la scelta adottata in pratica. La
+ragione è quella vista nella {doc}`sezione sulle rappresentazioni gerarchiche
+<overview>`: le feature generiche si formano negli strati bassi e quelle
+specifiche negli strati alti. Il punto in cui separare le teste dipende quindi
+da quanto in alto arriva la parentela fra i compiti.
 
-Il *transfer learning* (visto con le stesse rappresentazioni gerarchiche) è lo
-stesso schema disteso nel tempo: là i compiti si affrontano in sequenza (si
-pre-addestra su uno, si rifinisce sull'altro), qui in parallelo. La differenza
-pratica è che il sequenziale può dimenticare il primo compito mentre impara il
-secondo, e il parallelo no, perché il primo è ancora nella loss.
+Il *transfer learning*, incontrato nella stessa sezione sulle
+rappresentazioni gerarchiche, applica lo stesso schema distribuendolo nel
+tempo: lì i compiti si affrontano in sequenza (si pre-addestra la rete su uno e
+la si rifinisce sull'altro), qui in parallelo. La differenza pratica è che la
+rete addestrata in sequenza può dimenticare il primo compito mentre impara il
+secondo, e quella addestrata in parallelo no, perché il primo compito resta
+nella loss.
 
 `````
 
@@ -137,275 +148,295 @@ secondo, e il parallelo no, perché il primo è ancora nella loss.
 :alt: "Tre modi di far imparare più compiti a una rete, affiancati. A sinistra, «un tronco, tante teste»: dall'ingresso sale un unico blocco condiviso e da lì partono tre frecce verso tre teste, una per compito. Al centro, «due reti tenute vicine»: due colonne separate, ciascuna con il proprio ingresso e la propria testa, collegate da tre frecce tratteggiate a doppia punta, la penalità che impedisce loro di allontanarsi. A destra, «condiviso sotto, separato sopra»: un tronco comune in basso che si biforca a metà in due rami distinti, ciascuno con la sua testa."
 :width: 96%
 
-Le tre forme, una accanto all'altra, cambiano il punto in cui passa la linea fra
+Le tre forme, affiancate, differiscono per il punto in cui passa il confine fra
 il lavoro comune e il lavoro separato di ciascun compito: in cima nel primo
 disegno, in nessun punto nel secondo (le due reti non condividono niente), a
 metà altezza nel terzo.
 ```
 
-Le tre forme della {numref}`fig-multi-compito-forme` rispondono alla stessa
-domanda: fino a che altezza i compiti si somigliano. La prima scommette che si
-somiglino fino in cima, e ci rimette se la scommessa è sbagliata. La seconda
-non scommette niente, e richiede il doppio dei numeri da imparare; ha però un
-iperparametro, la forza della penalità che tiene vicine le due reti, e più lo si
-alza più le due reti si somigliano. La terza sceglie l'altezza a cui separare
-i compiti.
+Le tre forme della {numref}`fig-multi-compito-forme` sono tre risposte alla
+stessa domanda: fino a quale altezza della rete i compiti si somigliano. La
+prima assume che si somiglino fino in cima, e dà risultati peggiori se
+l'ipotesi è sbagliata. La seconda non fa nessuna ipotesi, ma richiede il doppio
+dei parametri da imparare. Un iperparametro, la forza della penalità che tiene
+vicine le due reti, decide quanto si somiglino: più lo si alza, più le reti si
+somigliano. La terza sceglie l'altezza a cui separare i compiti.
 
 ## Perché funziona: il compito in più fa da freno
 
-Che funzioni è un fatto sperimentale vecchio di quasi trent'anni. Le ragioni
-sono più di una e vanno tenute separate, perché dicono cose diverse su quando
-aspettarsi un guadagno e quando no.
+Che l'apprendimento multi-compito funzioni è un fatto sperimentale noto da
+quasi trent'anni. Le ragioni però sono più di una e vanno distinte, perché
+ciascuna dice qualcosa di diverso su quando ci si può aspettare un guadagno e
+quando no.
 
 `````{tab} Elementare
 
-Il motivo più ovvio è la quantità di segnale. Il compito in più porta con sé
-altre etichette, cioè altre risposte giuste scritte accanto agli esempi, come
-«in questa foto c'è un gatto». Le etichette costano, perché quasi sempre è una
-persona a doverle scrivere una per una, e a volte sono semplicemente rare (di
-persone che comprano ce ne sono molte meno di persone che guardano).
+Il motivo più evidente è la quantità di segnale, cioè di informazione da cui la
+rete impara. Il compito in più porta con sé altre etichette: altre risposte
+giuste scritte accanto agli esempi, come «in questa foto c'è un gatto». Le
+etichette costano, perché quasi sempre è una persona a doverle scrivere una per
+una, e a volte sono semplicemente rare: le persone che comprano un prodotto
+sono molte meno di quelle che lo guardano.
 
-Ogni etichetta in più è un'occasione in più di capire com'è fatto l'ingresso, e
-il guadagno è massimo quando il compito che ci sta a cuore ne ha poche e quello
-di contorno ne ha tante. Al contrario, se del compito principale abbiamo già
-esempi in abbondanza, questo vantaggio si assottiglia fino a sparire. Il limite
-è che le etichette in più aiutano a leggere l'archivio comune, ma ogni sportello
-deve imparare il proprio mestiere dai propri esempi, e lì il compito di contorno
-non lo può sostituire.
+Ogni etichetta in più è un'occasione in più per capire com'è fatto l'ingresso.
+Il guadagno è massimo quando il compito che ci sta a cuore ha poche etichette e
+quello di contorno ne ha tante; se invece del compito principale abbiamo già
+esempi in abbondanza, il vantaggio si riduce fino a sparire. C'è anche un
+limite: le etichette in più aiutano a ordinare l'archivio comune, ma ogni
+sportello deve imparare il proprio mestiere dai propri esempi, e quegli esempi
+il compito di contorno non li può sostituire.
 
-Il secondo motivo è più sottile: il compito in più fa da freno. Una rete
-lasciata sola con un compito trova la soluzione di comodo, come appoggiarsi a
-un dettaglio che negli esempi c'è per caso, e le soluzioni di comodo sono
-quelle che non generalizzano. [Se la stessa rappresentazione deve servire anche
-a un secondo compito, quelle soluzioni non convengono più]{.pt-matita}, perché
-al secondo non servono, e la rete è spinta verso soluzioni più generali.
+Il secondo motivo è più sottile: il compito in più fa da freno. Una rete che
+deve risolvere un solo compito trova la soluzione di comodo, ad esempio
+appoggiarsi a un dettaglio che negli esempi compare per caso, e sono proprio le
+soluzioni di comodo a non generalizzare. [Se la stessa rappresentazione deve
+servire anche a un secondo compito, quelle soluzioni non convengono
+più]{.pt-matita}, perché al secondo compito non sono d'aiuto, e la rete è
+spinta verso soluzioni più generali.
 
-In gergo questa spinta si chiama regolarizzazione, un nome che si dà a
-qualunque accorgimento che, restringendo le strade che la rete può prendere, la
-costringa a una risposta che vale in generale invece che a una perfetta sugli
-esempi già visti. Il freno rende quando gli esempi sono pochi e la rete è
-libera di inventarsi qualunque cosa. Quando gli esempi abbondano le soluzioni
-di comodo sono già poche, e il compito in più, invece di aiutare, può
-cominciare a ostacolare, perché la rappresentazione comune deve accontentare
-due compiti, e il secondo le toglie spazio.
+Una spinta di questo tipo si chiama regolarizzazione. Il nome indica qualunque
+accorgimento che restringe le strade che la rete può prendere, e la costringe
+così a una risposta valida in generale, invece che a una risposta perfetta sui
+soli esempi già visti. Il freno è utile quando gli esempi sono pochi e la rete
+è libera di inventarsi qualunque cosa. Quando gli esempi abbondano, le
+soluzioni di comodo sono già poche, e il compito in più, invece di aiutare, può
+cominciare a ostacolare: la rappresentazione comune deve accontentare due
+compiti, e il secondo le toglie spazio.
 
-Il terzo motivo è l’attenzione, nel senso di tutti i giorni: certi compiti
-dicono alla rete dove guardare. Se per rispondere alla seconda domanda serve un
-dettaglio che per la prima sembrava trascurabile, la rete impara comunque a
-rappresentarlo, e magari scopre che serviva anche alla prima.
+Il terzo motivo riguarda l’attenzione, nel senso comune della parola: certi
+compiti indicano alla rete dove guardare. Se per rispondere alla seconda
+domanda serve un dettaglio che per la prima sembrava trascurabile, la rete
+impara comunque a rappresentarlo, e può scoprire che serviva anche alla prima.
 
 `````
 
 `````{tab} Superiore
 
-L'argomento di Caruana è statistico: i compiti condividono un **bias
-induttivo**. Ogni algoritmo di apprendimento ne ha uno, cioè un insieme di
-presupposti impliciti che rendono preferibili certe ipotesi. Addestrare su più
-compiti significa allora cercare l'ipotesi che soddisfa *tutti* i loro bias
-insieme, il che restringe lo spazio delle soluzioni ammissibili.
+L'argomento di Caruana è di natura statistica: i segnali di addestramento dei
+compiti collegati fanno da **bias induttivo** (*inductive bias*). In generale,
+ogni algoritmo di apprendimento ne ha uno: un insieme di presupposti impliciti
+che rendono preferibili certe ipotesi rispetto ad altre. Addestrare su più
+compiti significa allora cercare un'ipotesi che spieghi *tutti* i compiti
+insieme, e questo restringe lo spazio delle soluzioni ammissibili.
 
-Caruana ne distingue i meccanismi {cite}`caruana1997multitask`. Il primo è
-l’*amplificazione statistica dei dati*: se due compiti usano la stessa feature
-nascosta e le loro etichette hanno rumore indipendente, la rete che li impara
-insieme stima quella feature mediando i due rumori, come con un campione più
-grande. Ne è una conseguenza la *selezione degli attributi*, per cui, con pochi
-dati e molti ingressi irrilevanti, due segnali riconoscono meglio quali
+Caruana distingue i meccanismi da cui nasce il vantaggio
+{cite}`caruana1997multitask`. Il primo è l’*amplificazione statistica dei
+dati*: se due compiti usano la stessa feature nascosta e le loro etichette
+hanno rumori indipendenti, la rete che li impara insieme stima quella feature
+mediando i due rumori, come se disponesse di un campione più grande. Una sua
+conseguenza è la *selezione degli attributi*: quando i dati sono pochi e molti
+ingressi sono irrilevanti, con due segnali la rete riconosce meglio quali
 ingressi contano.
 
-Nell’*eavesdropping*, l'origliare, una feature facile da imparare per un compito
-e difficile per un altro viene appresa grazie al primo e usata dal secondo
-attraverso lo strato condiviso. Infine c'è il *bias di rappresentazione*: fra le
-soluzioni che la discesa del gradiente può trovare, la rete a più compiti
-preferisce quelle che servono a tutti.
+Nell’*eavesdropping* (letteralmente «origliare») una feature facile da
+imparare per un compito e difficile per un altro viene appresa grazie al primo
+compito e usata dal secondo attraverso lo strato condiviso. Infine c'è il *bias
+di rappresentazione*: fra le soluzioni che la discesa del gradiente può
+trovare, la rete addestrata su più compiti preferisce quelle che servono a
+tutti.
 
 In definitiva, [chiedere alla stessa rappresentazione di servire più compiti
-restringe lo spazio delle ipotesi con informazione vera]{.pt-matita}, e agisce da
-regolarizzazione, perché il rumore specifico di un compito viene mediato via
-mentre la struttura comune sopravvive. Nel compromesso bias-varianza (la
-{doc}`sezione sull'overfitting </MachineLearning/overfitting-validazione>`) si
-accetta un po’ di bias in cambio di molta varianza in meno, perciò il guadagno
-è massimo dove la varianza è alta, cioè con pochi dati per il compito
-principale. Con dataset abbondanti l'effetto si riduce fino a sparire, e a
-volte si inverte.
+restringe lo spazio delle ipotesi con informazione vera]{.pt-matita}, e agisce
+da regolarizzazione: il rumore specifico di ciascun compito si compensa nella
+media, mentre la struttura comune sopravvive. Nei termini del compromesso
+bias-varianza (trattato nella {doc}`sezione sull'overfitting
+</MachineLearning/overfitting-validazione>`) si accetta un po’ di bias in
+cambio di una forte riduzione della varianza. Il guadagno è perciò massimo dove
+la varianza è alta, cioè quando il compito principale ha pochi dati. Con
+dataset abbondanti l'effetto si riduce fino a sparire, e a volte si inverte.
 
-Maurer, Pontil e Romera-Paredes ne danno la forma quantitativa per $T$ compiti
-di $m$ esempi ciascuno, con una rappresentazione condivisa e un predittore per
-compito {cite}`maurer2016benefit`. L'eccesso di rischio medio sui compiti,
-rispetto alla scelta migliore nelle stesse classi, è limitato con probabilità
-almeno $1-\delta$ da tre termini.
+Maurer, Pontil e Romera-Paredes danno a questo argomento una forma
+quantitativa {cite}`maurer2016benefit`. Consideriamo $T$ compiti di $m$ esempi
+ciascuno, appresi con una rappresentazione condivisa e un predittore per
+compito. L'eccesso di rischio medio sui compiti, rispetto alla scelta migliore
+nelle stesse classi, è limitato con probabilità almeno $1-\delta$ da tre
+termini.
 
-Per classi limitate il primo, dovuto alla rappresentazione condivisa, va come
-$O\big(1/\sqrt{mT}\big)$, cioè si ripartisce su tutti gli $mT$ esempi; il
-secondo, dovuto ai predittori specifici, va come $O\big(1/\sqrt{m}\big)$ e da
-$T$ non dipende; il terzo, di confidenza, come
-$O\big(\sqrt{\ln(1/\delta)/(mT)}\big)$. Aggiungere compiti abbassa quindi il
-primo e non il secondo, per cui il guadagno è massimo quando $m$ è piccolo e il
-costo sta nella rappresentazione.
+Per classi limitate, il primo termine è dovuto alla rappresentazione condivisa
+e va come $O\big(1/\sqrt{mT}\big)$: si ripartisce cioè su tutti gli $mT$
+esempi. Il secondo, dovuto ai predittori specifici, va come
+$O\big(1/\sqrt{m}\big)$ e non dipende da $T$. Il terzo, di confidenza, va come
+$O\big(\sqrt{\ln(1/\delta)/(mT)}\big)$. Ne segue che aggiungere compiti abbassa
+il primo termine ma non il secondo, e il guadagno è massimo quando $m$ è
+piccolo e la complessità del problema sta nella rappresentazione.
 
-Osserviamo che la distinzione fra multi-compito e apprendimento
-auto-supervisionato è meno netta di quanto sembri. Un compito inventato apposta
-perché la rete impari qualcosa (predire la rotazione di un'immagine, ricostruire
-una parte mascherata) è infatti un compito ausiliario a tutti gli effetti, con
-la comodità che le sue etichette sono gratis. Le due letterature descrivono lo
-stesso meccanismo arrivandoci da due direzioni.
+Osserviamo infine che la distinzione fra apprendimento multi-compito e
+apprendimento auto-supervisionato è meno netta di quanto sembri. Un compito
+inventato apposta perché la rete impari qualcosa, come predire la rotazione di
+un'immagine o ricostruire una parte mascherata, è un compito ausiliario a
+tutti gli effetti, con il vantaggio che le sue etichette si ricavano dai dati
+stessi, senza annotarle a mano.
+Le due letterature descrivono lo stesso meccanismo, arrivandoci da due
+direzioni diverse.
 
 `````
 
 ## Quando invece fa danno
 
-Il multi-compito ha però un limite, e per questo non è una tecnica da usare
-sempre.
+L'apprendimento multi-compito ha però un limite: un compito in più può anche
+peggiorare il risultato, e per questo non è una tecnica da usare sempre.
 
 `````{tab} Elementare
 
-Funziona se i compiti sono imparentati. Se non lo sono, [si contendono la
-stessa rappresentazione e finiscono peggio di quando erano
-separati]{.pt-matita}. Studiare latino aiuta l'italiano; studiare latino la
-sera prima di una gara di nuoto non aiuta il nuoto, e toglie ore
-all'allenamento.
+Il metodo funziona se i compiti sono imparentati. Se non lo sono, [si
+contendono la stessa rappresentazione e ottengono risultati peggiori di quando
+erano separati]{.pt-matita}. Studiare il latino aiuta con l'italiano; studiare
+il latino nelle settimane prima di una gara di nuoto non aiuta a nuotare, e
+toglie ore all'allenamento.
 
-Il meccanismo del danno è concreto. Il tronco ha una capacità finita, perché i
-numeri che può regolare sono tanti ma non infiniti, e ciò che riesce a tenere a
-mente ne è limitato. Di conseguenza, ogni pezzo di capacità speso per un
-compito che non c'entra è sottratto al compito che conta. Peggio ancora, i due
-compiti possono chiedere al tronco cose incompatibili, e allora ogni passo che
-accontenta l'uno scontenta l'altro, e l'addestramento passa il tempo a
-oscillare invece di migliorare.
+Il danno ha due cause concrete. La prima è che il tronco ha una capacità
+limitata: i numeri che può regolare sono tanti ma non infiniti, quindi anche
+ciò che riesce a ricordare ha un limite. Ogni parte di questa capacità usata
+per un compito che non c'entra viene sottratta al compito che conta. La
+seconda causa è più grave: i due compiti possono chiedere al tronco cose
+incompatibili, e allora ogni passo che accontenta l'uno scontenta l'altro, e
+l'addestramento passa il tempo a oscillare invece di migliorare.
 
-Il litigio si può smussare invece di subirlo, e il rimedio più noto prova a
-farlo: a ogni passo si guardano le correzioni che i due compiti chiedono al
-tronco, da ciascuna si toglie la parte che tira contro l'altra, e il resto si
-lascia intatto. Si chiama **PCGrad**, dall'inglese *projecting conflicting
-gradients*, «proiettare i gradienti in conflitto».
+Il rimedio più noto prova ad attenuare questo contrasto. A ogni passo guarda
+le correzioni che i due compiti chiedono al tronco, toglie da ciascuna la parte
+che va contro l'altra e lascia intatto il resto. Il metodo si chiama
+**PCGrad**, dall'inglese *projecting conflicting gradients*, «proiettare i
+gradienti in conflitto».
 
-L'idea è pulita e la diagnosi che la ispira è fondata, ma sulla cura si discute
-ancora. Chi ha rifatto i confronti su larga scala ha infatti trovato che la
-semplice somma dei due errori, purché regolata con gli stessi accorgimenti che
-si userebbero per un compito solo (i freni contro l'imparare a memoria, il
-passo scelto con cura), tiene il passo o fa meglio.
+L'idea è semplice e la diagnosi da cui nasce è fondata, ma sull'efficacia della
+cura si discute ancora. Chi ha rifatto i confronti su larga scala ha trovato
+che la semplice somma dei due errori, purché regolata con gli stessi
+accorgimenti che si userebbero per un compito solo (i freni contro l'imparare a
+memoria, il passo scelto con cura), ottiene risultati uguali o migliori.
 
-C'è poi un problema più prosaico e altrettanto insidioso, e nasce dal fatto che
-l'errore da far scendere è uno solo: si prende quanto la rete sbaglia sul primo
-compito, si prende quanto sbaglia sul secondo e si sommano. Quanto deve pesare
-ciascuno dei due in quella somma? Se un compito misura un errore in metri e un
-altro una probabilità, i loro numeri non sono paragonabili, e chi ha i numeri
-più grossi finisce per comandare l'addestramento senza che nessuno l'abbia
-deciso.
+C'è poi un problema più pratico, ma altrettanto insidioso. L'errore da far
+scendere è uno solo: si prende quanto la rete sbaglia sul primo compito, si
+prende quanto sbaglia sul secondo, e si sommano i due valori.
+Quanto deve pesare ciascuno dei due in quella somma? Se un compito misura un
+errore in metri e l'altro una probabilità, i loro numeri non sono
+paragonabili, e il compito che produce i numeri più grandi finisce per
+comandare l'addestramento senza che nessuno lo abbia deciso.
 
-I pesi si possono regolare a mano, provando, oppure si può lasciare che sia la
-rete a capire quanto fidarsi di ciascun compito: quelli su cui è molto incerta
-pesano meno. Dichiararsi incerta, però, deve avere una penalità, altrimenti la
-strada più comoda è dirsi incertissima su tutto, dare a ogni compito un peso
-quasi nullo e ritrovarsi con un errore totale vicino a zero senza aver imparato
-niente.
+I pesi si possono regolare a mano, per tentativi, oppure si può lasciare che
+sia la rete a stabilire quanto fidarsi di ciascun compito, dando un peso minore
+ai compiti su cui è molto incerta. Dichiararsi incerta, però, deve comportare
+una penalità. Senza penalità, la strada più comoda per la rete sarebbe
+dichiararsi incertissima su tutto: darebbe a ogni compito un peso quasi nullo,
+e otterrebbe un errore totale vicino a zero senza aver imparato niente.
 
-La domanda a monte, «questi due compiti sono imparentati?», non ha una formula,
-e si risponde provando.
+Per la domanda che viene prima di tutte, «questi due compiti sono
+imparentati?», non esiste una formula: si risponde provando.
 
 `````
 
 `````{tab} Superiore
 
-Il rovescio ha un nome, **trasferimento negativo** (*negative transfer*), e una
-diagnosi meccanica proposta da Yu e colleghi: i **gradienti in conflitto**. I
-gradienti che due compiti imprimono ai parametri condivisi [possono avere
-prodotto scalare negativo, e allora ogni passo che aiuta l'uno danneggia
-l'altro]{.pt-matita}. **PCGrad** {cite}`yu2020gradient` interviene su quel
-punto. Chiamati $\mathbf{g}_i = \nabla_\phi \mathcal{L}_i$ i gradienti dei
-compiti rispetto ai soli parametri condivisi, quando $\mathbf{g}_i^\top
-\mathbf{g}_j < 0$ si sostituisce $\mathbf{g}_i$ con la sua proiezione sul piano
-normale a $\mathbf{g}_j$,
+Il rovescio del guadagno si chiama **trasferimento negativo** (*negative
+transfer*). Yu e colleghi ne propongono una diagnosi meccanica, i **gradienti
+in conflitto** (*conflicting gradients*): i gradienti che due compiti imprimono
+ai parametri condivisi [possono avere prodotto scalare negativo, e allora ogni
+passo che aiuta l'uno danneggia l'altro]{.pt-matita}. Il metodo **PCGrad**
+interviene su questo punto {cite}`yu2020gradient`. Siano
+$\mathbf{g}_i = \nabla_\phi \mathcal{L}_i$ i gradienti dei compiti rispetto ai
+soli parametri condivisi. Quando $\mathbf{g}_i^\top \mathbf{g}_j < 0$, si
+sostituisce $\mathbf{g}_i$ con la sua proiezione sul piano normale a
+$\mathbf{g}_j$,
 
 $$
 \mathbf{g}_i \leftarrow \mathbf{g}_i - \frac{\mathbf{g}_i^\top \mathbf{g}_j}{\lVert \mathbf{g}_j \rVert^2}\,\mathbf{g}_j ,
 $$
 
-e simmetricamente $\mathbf{g}_j$ contro il $\mathbf{g}_i$ originale, prima di
-sommarli. In questo modo si toglie la sola componente distruttiva e si lascia
-intatto il resto. Con più di due compiti ogni gradiente si proietta contro gli
-altri uno alla volta, in ordine casuale, perché il risultato dipende
-dall'ordine. Il costo è computazionale, poiché invece di un solo passaggio
-all'indietro sulla somma delle perdite ne servono $T$, e in memoria $T$
-gradienti della dimensione di $\phi$.
+e simmetricamente si proietta $\mathbf{g}_j$ rispetto al $\mathbf{g}_i$
+originale, prima di sommare i due gradienti. Così si toglie soltanto la
+componente distruttiva e si lascia intatto il resto. Con più di due compiti,
+ogni gradiente si proietta rispetto agli altri uno alla volta, in ordine
+casuale, perché il risultato dipende dall'ordine. Il metodo ha un costo
+computazionale: invece di un solo passaggio all'indietro sulla somma delle
+loss ne servono $T$, e in memoria occorre conservare $T$ gradienti della
+dimensione di $\phi$.
 
-Il beneficio pratico di questa famiglia di metodi è però contestato.
-Confronti su larga scala trovano infatti che la somma pesata semplice, purché
-regolarizzata e stabilizzata come si farebbe per un compito solo, li eguaglia o
-li batte {cite}`kurin2022defense`, e che su compiti di visione e di linguaggio
-non producono guadagni oltre l'ottimizzazione ordinaria {cite}`xin2022current`.
-Il conflitto fra gradienti resta una buona diagnosi, ma che proiettarli sia la
-cura è meno stabilito di quanto la letteratura sui metodi lasci pensare.
+Il beneficio pratico di PCGrad e dei metodi simili è però contestato. Alcuni
+confronti su larga scala trovano che la semplice somma delle loss, con pesi
+tutti uguali a uno, purché regolarizzata e stabilizzata come si farebbe per un
+compito solo, li eguaglia o li supera {cite}`kurin2022defense`; altri trovano
+che su compiti di visione e di linguaggio questi metodi non producono guadagni
+rispetto all'ottimizzazione ordinaria {cite}`xin2022current`. Il conflitto fra
+gradienti resta una buona diagnosi, ma che proiettarli sia la cura è meno certo
+di quanto la letteratura che propone questi metodi lasci pensare.
 
-Serve una cautela metodologica su questa diagnosi, perché è facile misurarla
-male: il prodotto scalare fra gradienti va guardato durante l'addestramento e
-sui parametri condivisi, non all'inizializzazione. All'inizio le teste sono
-casuali e possono assorbire un cambio di segno senza che il tronco se ne
-accorga, quindi un conflitto vero fra compiti può benissimo non comparire come
+Sulla diagnosi stessa serve una cautela di metodo, perché è facile misurarla
+male: il prodotto scalare fra i gradienti va osservato durante l'addestramento
+e sui parametri condivisi, non all'inizializzazione. All'inizio le teste sono
+casuali e possono assorbire un cambio di segno senza che il tronco ne risenta;
+per questo un conflitto reale fra due compiti può non manifestarsi come
 coseno negativo.
 
-Resta il problema dei pesi $\lambda_t$, insidioso perché le loss di compiti
-diversi hanno unità e scale diverse (una cross-entropia e un errore in metri
-non sono commensurabili). Inoltre cercarli a mano è una ricerca in $T-1$
-dimensioni, in cui ogni combinazione provata richiede un addestramento
-completo.
+Resta il problema dei pesi $\lambda_t$, che è insidioso perché le loss di
+compiti diversi hanno unità e scale diverse: una cross-entropia e un errore in
+metri non sono commensurabili. Inoltre, cercare i pesi a mano
+significa esplorare uno spazio a $T-1$ dimensioni, in cui ogni combinazione
+provata richiede un addestramento completo.
 
-La soluzione di Kendall, Gal e Cipolla {cite}`kendall2018multi` li tratta come
-funzione dell’**incertezza omoschedastica** di ciascun compito, parametrizzata
-da un $\sigma_t$ appreso. Omoschedastica perché quel $\sigma_t$ dipende dal
-compito e non dall'esempio, al contrario della regressione eteroschedastica di
-{doc}`Da dove viene la loss </RetiNeurali/da-dove-viene-la-loss>`, da cui prende
-però la stessa forma. Per compiti tutti di regressione:
+Kendall, Gal e Cipolla propongono di trattare i pesi come funzione
+dell’**incertezza omoschedastica** (*homoscedastic uncertainty*) di ciascun
+compito, parametrizzata da un $\sigma_t$ appreso {cite}`kendall2018multi`.
+L'incertezza si dice omoschedastica perché $\sigma_t$ dipende dal compito e
+non dal singolo esempio, al contrario della regressione eteroschedastica di
+{doc}`Da dove viene la loss </RetiNeurali/da-dove-viene-la-loss>`, di cui
+riprende però la forma. Se i compiti sono tutti di regressione, la loss
+congiunta è
 
 $$
 \mathcal{L} = \sum_t \left[\frac{1}{2\sigma_t^2}\,\mathcal{L}_t
 + \log \sigma_t\right] ,
 $$
 
-dove il primo termine abbassa il peso dei compiti rumorosi e il secondo
-impedisce la soluzione degenere $\sigma_t \to \infty$, che li azzererebbe
-tutti. I pesi smettono così di essere iperparametri e diventano parametri.
+dove il primo termine riduce il peso dei compiti rumorosi e il secondo
+impedisce la soluzione degenere $\sigma_t \to \infty$, che azzererebbe il peso
+di tutti i compiti. In questo modo i pesi smettono di essere iperparametri e
+diventano parametri da apprendere.
 
-A pesi della rete fissati, il minimo in $\sigma_t$ si trova in forma chiusa ed è
-$\sigma_t^2 = \mathcal{L}_t$, dove il compito pesa $1/(2\mathcal{L}_t)$,
-inversamente alla propria loss corrente, e la loss congiunta vale
-$\tfrac12\sum_t (1 + \log\mathcal{L}_t)$. In altri termini, il criterio equivale
-a minimizzare la somma dei logaritmi delle loss, a meno di costanti, e nessun
-compito può comandare solo perché i suoi errori sono numeri grandi. In pratica
-si impara $s_t = \log\sigma_t^2$, che evita la divisione per zero e non ha
-vincoli di segno.
+A parametri della rete fissati, il minimo rispetto a $\sigma_t$ si trova in
+forma chiusa ed è $\sigma_t^2 = \mathcal{L}_t$. In quel punto il compito pesa
+$1/(2\mathcal{L}_t)$, cioè in modo inversamente proporzionale alla propria loss
+corrente. La loss congiunta vale allora $\tfrac12\sum_t (1 +
+\log\mathcal{L}_t)$. In altri termini, il criterio equivale, a meno di
+costanti, a minimizzare la somma dei logaritmi delle loss, e nessun compito può
+comandare l'addestramento solo perché i suoi errori sono numeri grandi. In
+pratica si apprende $s_t = \log\sigma_t^2$, che evita la divisione per zero e
+non ha vincoli di segno.
 
-Il fattore cambia però con il tipo di compito. In un compito di classificazione
-$\sigma_t$ ha un'altra funzione, la temperatura di una softmax, e il peso che ne
-discende è $1/\sigma_t^2$, senza il $2$. Per una regressione e una
-classificazione, ad esempio, la loss congiunta è
-$\frac{1}{2\sigma_1^2}\mathcal{L}_1 +
-\frac{1}{\sigma_2^2}\mathcal{L}_2 + \log\sigma_1 + \log\sigma_2$, e l'ultimo
-passaggio che le dà questa forma è un'approssimazione, esatta soltanto per
+Il coefficiente che moltiplica la loss cambia con il tipo di compito. In un
+compito di classificazione $\sigma_t^2$ svolge un'altra funzione, quella di
+temperatura di una softmax, e il peso che ne deriva è $1/\sigma_t^2$, senza
+il $2$. Per una regressione e una classificazione, ad esempio, la loss
+congiunta è
+$\frac{1}{2\sigma_1^2}\mathcal{L}_1 + \frac{1}{\sigma_2^2}\mathcal{L}_2 +
+\log\sigma_1 + \log\sigma_2$. L'ultimo passaggio della derivazione, quello che
+le dà questa forma, è però un'approssimazione, esatta soltanto per
 $\sigma_2 = 1$.
 
-Sulla domanda a monte, quali compiti stiano bene insieme, non c'è una teoria
-utilizzabile. Le misure di affinità fra compiti sono un'area di ricerca
-aperta, e in pratica si procede empiricamente, provando i compiti a coppie e
-tenendo quelli che aiutano.
+Sulla domanda preliminare, cioè quali compiti convenga addestrare insieme, non
+esiste una teoria utilizzabile. Le misure di affinità fra compiti sono un'area
+di ricerca aperta, e in pratica si procede empiricamente: si provano i compiti
+a coppie e si tengono quelli che aiutano.
 
 `````
 
 ## In pratica: il guadagno si misura, e può essere negativo
 
-L'affermazione «un compito imparentato aiuta, uno che non c'entra niente
-danneggia» si può verificare con un esperimento.
+Che un compito imparentato aiuti e uno che non c'entra niente danneggi si può
+verificare con un esperimento.
 
-Inventiamo una **quantità nascosta**, cioè un numero che non si vede, ricavato
-dall'ingresso con una regola fissa. Il compito principale, quello che ci sta a
-cuore, chiede di indovinare quel numero, e ha pochissimi esempi etichettati,
-quaranta. Accanto gli si mette un compito **ausiliario**, cioè un compito di
-contorno che serve solo ad aiutare il primo e che ha molti esempi, ottocento.
+Costruiamo una **quantità nascosta**, cioè un numero che non si osserva
+direttamente ma si ricava dall'ingresso con una regola fissa. Il compito
+principale, quello che ci sta a cuore, chiede di predire quel numero, e
+dispone di pochissimi esempi etichettati: quaranta. Accanto gli mettiamo un
+compito **ausiliario**, cioè un compito di contorno che serve solo ad aiutare
+il primo e che dispone di molti esempi: ottocento.
 
-Proviamo due ausiliari: uno imparentato, che chiede il *quadrato* della stessa
-quantità nascosta, e uno che non c'entra niente, il cui bersaglio è puro caso e
-che nessuna rete può imparare. A questo punto confrontiamo tre addestramenti
-sullo stesso identico tronco (senza ausiliario, con quello imparentato, con
-quello inutile), e poi ancora due volte quello inutile, pesato di meno.
+Proviamo due compiti ausiliari. Il primo è imparentato con il principale,
+perché chiede il *quadrato* della stessa quantità nascosta; il secondo non
+c'entra niente, perché il suo bersaglio è puro caso e nessuna rete lo può
+imparare. A questo punto confrontiamo tre addestramenti con lo stesso identico
+tronco (senza ausiliario, con quello imparentato, con quello inutile), e
+ripetiamo poi due volte l'addestramento con l'ausiliario inutile, dandogli
+ogni volta un peso minore.
 
 ```python
 import torch
@@ -477,135 +508,137 @@ ausiliario: rumore x0.01   errore sul test 0.2871   (  +1%; semi da -2% a +7%)
 ```
 
 Ogni numero è la media di cinque prove che differiscono solo per il seme, cioè
-per il punto da cui parte il generatore di numeri casuali, e quindi hanno pesi
-iniziali diversi e dati diversi. Una prova sola, infatti, misurerebbe anche la
-fortuna.
+per il punto da cui parte il generatore di numeri casuali: le cinque prove
+hanno quindi pesi iniziali diversi e dati diversi. Si usano cinque prove perché
+una prova sola misurerebbe anche la fortuna.
 
-Presi da soli, i numeri non dicono niente, perché dipendono dalla scala delle
-quantità da indovinare, che abbiamo scelto noi; quello che conta è il
-confronto. Fra parentesi, accanto alla variazione media, ci sono la più bassa e
-la più alta fra i cinque semi, ciascuno confrontato con lo stesso seme senza
-ausiliario (stessi dati, stessa partenza).
+Presi da soli, gli errori non dicono niente, perché dipendono dalla scala delle
+quantità da predire, che abbiamo scelto noi: conta il confronto fra le righe.
+Fra parentesi, accanto alla variazione media, compaiono la variazione più bassa
+e quella più alta fra i cinque semi; ogni seme è confrontato con lo stesso seme
+senza ausiliario (stessi dati, stessa partenza).
 
-- nessun ausiliario: errore $0{,}2829$. Quaranta esempi sono pochi, e si
-  vede;
-- ausiliario imparentato: $0{,}0993$, cioè il 65% di errore in meno, e su
-  ogni seme fra il 39% e l’82% in meno. Il
-  secondo compito non condivide le etichette del primo, ma la *quantità
-  nascosta* da cui entrambi dipendono, e ottocento esempi su quella quantità
-  hanno insegnato al tronco più di quanto potessero quaranta;
-- ausiliario che non ha niente da insegnare: $0{,}3523$, cioè il 25% di
-  errore in più, e per giunta su tutti e cinque i semi, fra il 15% e il 36%;
-  è peggio che non averlo. La capacità del tronco spesa a inseguire quel
-  bersaglio è capacità sottratta al compito che contava.
+- senza ausiliario l'errore è $0{,}2829$: quaranta esempi sono pochi, e il
+  confronto con le altre righe lo mostra;
+- con l'ausiliario imparentato l'errore scende a $0{,}0993$, cioè il 65% in
+  meno, e su ogni seme cala fra il 39% e l’82%. Il secondo compito non
+  condivide con il primo le etichette, ma la *quantità nascosta* da cui
+  entrambi dipendono, e ottocento esempi su quella quantità hanno insegnato al
+  tronco più di quanto potessero insegnargli quaranta;
+- con l'ausiliario che non ha niente da insegnare l'errore sale a $0{,}3523$,
+  cioè il 25% in più, e cresce su tutti e cinque i semi, fra il 15% e il 36%:
+  avere quell'ausiliario è peggio che non averlo. La capacità che il tronco
+  impiega per inseguire quel bersaglio è sottratta al compito che contava.
 
-Il risultato dell'ausiliario inutile è il più importante dei tre: [il
-multi-compito non è una tecnica che si aggiunge senza rischio, perché nel caso
-peggiore fa danno]{.pt-matita}. Si noti però che il bersaglio di
-quell'ausiliario è rumore puro, un caso estremo che nessuna rete può imparare,
-quindi l'esperimento misura con precisione la prima delle due cause di danno,
-la capacità del tronco sprecata. Un compito diverso ma *imparabile* fa in
-genere molto meno danno di così.
+Il risultato dell'ausiliario inutile è il più importante dei tre, perché
+mostra che [il multi-compito non è una tecnica che si aggiunge senza rischio:
+nel caso peggiore fa danno]{.pt-matita}. Si noti però che il bersaglio di
+quell'ausiliario è rumore puro, un caso estremo che nessuna rete può imparare.
+L'esperimento misura quindi con precisione la prima delle due cause di danno,
+la capacità del tronco sprecata (la seconda sono le richieste incompatibili
+che due compiti fanno al tronco, i gradienti in conflitto). Un compito diverso
+ma *imparabile* fa in genere molto meno danno di così.
 
-Il $+25\%$, poi, non dice niente su quanto debba pesare ciascun compito. Le
-righe `parente` e `rumore` sommano i due errori con peso uguale, cioè
+Il $+25\%$, poi, vale soltanto per una scelta precisa dei pesi: le righe
+`parente` e `rumore` sommano i due errori con lo stesso peso, cioè
 $\lambda_1 = \lambda_2 = 1$ (le $\lambda$ sono i pesi con cui i due compiti
-entrano nella somma). È la scelta più innocente possibile, e anche la meno
-difendibile, perché sono i pesi a comandare l'addestramento senza che nessuno
-li abbia decisi.
+entrano nella somma). È la scelta più innocente possibile, ma anche la meno
+difendibile, perché lascia che a comandare l'addestramento sia il compito con
+i numeri più grandi, senza che nessuno lo abbia deciso.
 
-Le ultime due righe rifanno le stesse cinque prove con l'ausiliario pesato
-$\lambda = 0{,}1$ e $\lambda = 0{,}01$. Nel primo caso il danno medio scende a
-$+7\%$, e su almeno un seme l'ausiliario aiuta (da $-2\%$ a $+17\%$); nel
-secondo scende a $+1\%$, che sui cinque semi non si distingue da zero (da
-$-2\%$ a $+7\%$). Il *trasferimento negativo*, cioè il danno che un compito fa
-a un altro, è insomma una proprietà della coppia e del peso che le si dà, non
-della sola coppia di compiti.
+Le ultime due righe dell'uscita ripetono le stesse cinque prove con
+l'ausiliario pesato $\lambda = 0{,}1$ e $\lambda = 0{,}01$. Con il primo peso
+il danno medio scende a $+7\%$, e su almeno un seme l'ausiliario aiuta (le
+variazioni vanno da $-2\%$ a $+17\%$); con il secondo scende a $+1\%$, un
+valore che sui cinque semi non si distingue da zero (da $-2\%$ a $+7\%$). Il
+*trasferimento negativo*, cioè il danno che un compito fa a un altro, dipende
+perciò dalla coppia di compiti e dal peso che le si dà, non dalla sola coppia.
 
-Un'avvertenza simile serve per il $-65\%$, il risultato migliore dei tre. Il
-compito «parente» è imparentato quanto è possibile esserlo: il suo bersaglio si
-ricava dalla stessa quantità nascosta del compito principale con un calcolo
-fisso (il quadrato), e nient'altro. Non ha quindi una sola difficoltà propria,
-e chi ha imparato il principale ha già in mano tutto il necessario per il
-«parente».
+Un'avvertenza simile vale per il $-65\%$, il risultato migliore dei tre. Il
+compito «parente» è imparentato con il principale quanto è possibile esserlo:
+il suo bersaglio si ricava dalla stessa quantità nascosta con un calcolo fisso
+(il quadrato), e nient'altro. Non ha quindi nessuna difficoltà propria, e chi
+ha imparato il compito principale ha già tutto ciò che serve per il «parente».
 
-Il contrario vale quasi, ma manca il segno. Un numero e il suo opposto hanno lo
-stesso quadrato, quindi dal «parente» il tronco impara quale combinazione degli
-ingressi guardare, cioè la direzione $\mathbf{w}$ della quantità nascosta
-$\tanh(\mathbf{x}^\top\mathbf{w})$, ma il segno di quella quantità deve
-impararlo dai soli quaranta esempi etichettati. Il $-65\%$ è dunque vicino al
-massimo che un compito in più può dare, non a un caso tipico, perché due compiti
-davvero distinti condividono una parte della struttura, non tutta.
+Vale quasi del tutto anche il contrario: chi ha imparato il «parente» ha ciò
+che serve per il compito principale, tranne il segno. Un numero e il suo
+opposto hanno lo stesso quadrato. Dal «parente», quindi, il tronco impara quale
+combinazione degli ingressi guardare, cioè la direzione $\mathbf{w}$ della
+quantità nascosta $\tanh(\mathbf{x}^\top\mathbf{w})$; il segno di quella
+quantità, invece, deve impararlo dai soli quaranta esempi etichettati. Il
+$-65\%$ è dunque vicino al massimo che un compito in più può dare, e non
+rappresenta un caso tipico, perché due compiti davvero distinti condividono
+una parte della struttura, non tutta.
 
 Che compiti in competizione peggiorino il risultato è documentato anche su
-scala ben più grande di questa {cite}`standley2020tasks`, e quanto danno
-facciano dipende da una domanda che nessuna formula risolve: se i compiti siano
-imparentati. Stabilire quali stiano bene insieme è in larga parte un problema
-aperto, e si procede misurando, provandoli a coppie, più che deducendolo.
+scala ben più grande di questa {cite}`standley2020tasks`. Quanto danno
+facciano dipende dalla parentela fra i compiti, e stabilire quali convenga
+addestrare insieme è in larga parte un problema aperto: si procede misurando,
+cioè provando i compiti a coppie, più che deducendolo.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Una rete può imparare più cose insieme: un tronco comune, che legge
-  l'ingresso una volta sola per tutti, e in cima una testa per ogni
+- Una rete può imparare più compiti insieme: un tronco comune elabora
+  l'ingresso una volta sola per tutti, e in cima c'è una testa per ogni
   risposta da dare. È l'ufficio con l'archivio comune e gli sportelli
   specializzati.
-- Il compito in più aiuta per tre motivi diversi: porta altri esempi;
-  fa da freno, perché le soluzioni di comodo per un compito solo smettono di
-  convenire quando la stessa preparazione deve servire anche a un altro; e
-  indica dove guardare, cioè quali dettagli valeva la pena notare.
-- Aiuta soprattutto quando del compito che ci sta a cuore abbiamo pochi
-  esempi. Se ne abbiamo tanti, il vantaggio si assottiglia fino a sparire.
-- Ma solo se i compiti sono imparentati. Se non lo sono si contendono lo
-  stesso tronco e finiscono peggio di quando erano separati: il latino aiuta
-  l'italiano, non il nuoto. Non c'è una formula per saperlo prima: si prova.
-- Un altro problema pratico è quanto pesa ciascun compito nella somma
-  dell'errore: se uno misura metri e l'altro una probabilità, quello con i
-  numeri più grossi comanda l'addestramento senza che nessuno l'abbia deciso.
-  Si può regolare a mano, oppure lasciare che sia la rete a fidarsi di meno dei
-  compiti su cui è più incerta.
+- Il compito in più aiuta per tre motivi diversi: porta altri esempi; fa da
+  freno, perché le soluzioni di comodo che bastano a un compito solo smettono
+  di convenire quando la stessa rappresentazione deve servire anche a un
+  altro; indica alla rete dove guardare, cioè quali dettagli conviene notare.
+- Aiuta soprattutto quando il compito che ci sta a cuore ha pochi esempi; se
+  ne ha tanti, il vantaggio si riduce fino a sparire.
+- Il vantaggio c'è solo se i compiti sono imparentati. Se non lo sono, si
+  contendono lo stesso tronco e ottengono risultati peggiori di quando erano
+  separati: il latino aiuta con l'italiano, non con il nuoto. Nessuna formula
+  permette di saperlo prima: lo si scopre provando.
+- Un problema pratico è quanto deve pesare ciascun compito nella somma
+  degli errori: se uno misura metri e l'altro una probabilità, quello con i
+  numeri più grandi comanda l'addestramento senza che nessuno lo abbia deciso.
+  I pesi si possono regolare a mano, oppure si può lasciare che sia la rete a
+  fidarsi meno dei compiti su cui è più incerta.
 - Su un caso costruito apposta, un compito ausiliario imparentato ha tolto il
-  65% dell'errore, uno fatto di numeri casuali ne ha aggiunto il 25%. Non è una
-  tecnica neutra. Sono però i due estremi, e contati dando ai due compiti lo
-  stesso peso nella somma: dando all'ausiliario un peso dieci volte minore, il
-  danno medio scende dal 25% al 7%.
+  65% dell'errore, e uno fatto di numeri casuali ne ha aggiunto il 25%: la
+  tecnica non è neutra. I due risultati sono però estremi, e valgono quando i
+  due compiti hanno lo stesso peso nella somma: con un peso dieci volte minore
+  per l'ausiliario, il danno medio scende dal 25% al 7%.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- L’apprendimento multi-compito addestra una rete su più compiti insieme
-  con una rappresentazione condivisa: un tronco comune e una testa per
+- L’apprendimento multi-compito addestra una rete su più compiti insieme,
+  attraverso una rappresentazione condivisa: un tronco comune e una testa per
   compito (*condivisione dura*), oppure reti separate tenute vicine da una
   penalità (*condivisione morbida*).
-- Il guadagno ha più meccanismi, che Caruana distingue: l'amplificazione
+- Caruana distingue più meccanismi da cui nasce il guadagno: l'amplificazione
   statistica (più segnale sulla stessa feature, soprattutto se il compito
   principale ha poche etichette), la selezione degli attributi e
   l'eavesdropping (un compito indica alla rete che cosa conviene
   rappresentare), il bias di rappresentazione (la ricerca preferisce le
-  soluzioni che servono a tutti). Nella forma quantitativa di Maurer e
-  colleghi il termine della rappresentazione condivisa si ripartisce su tutti
+  soluzioni che servono a tutti i compiti). Nella forma quantitativa di Maurer
+  e colleghi il termine della rappresentazione condivisa si ripartisce su tutti
   gli $mT$ esempi, quello dei predittori specifici no.
-- L'argomento di Caruana è statistico: i compiti condividono un bias
-  induttivo, e cercare l'ipotesi che li soddisfa tutti restringe lo spazio
-  delle soluzioni. È regolarizzazione, quindi rende di più dove la varianza è
-  alta, cioè con pochi dati.
-- Il rovescio è il trasferimento negativo: compiti non imparentati si
-  contendono la rappresentazione e peggiorano il risultato. La diagnosi
-  meccanica sono i gradienti in conflitto; proiettarli (PCGrad) è il
-  rimedio più noto, ma che serva davvero è contestato dai confronti su larga
-  scala.
-- Le loss dei compiti non sono commensurabili fra loro, e così i pesi
-  $\lambda_t$ non si fissano a occhio; si possono apprendere trattandoli come
-  incertezza di ciascun compito
+- L'argomento di Caruana è statistico: i segnali dei compiti collegati fanno
+  da bias induttivo, e cercare un'ipotesi che spieghi tutti i compiti
+  restringe lo spazio delle soluzioni. È una forma di regolarizzazione, e per
+  questo rende di più dove la varianza è alta, cioè con pochi dati.
+- Il rovescio del guadagno è il trasferimento negativo: compiti non
+  imparentati si contendono la rappresentazione e peggiorano il risultato. La
+  diagnosi meccanica è data dai gradienti in conflitto; proiettarli (PCGrad) è
+  il rimedio più noto, ma la sua utilità effettiva è contestata dai confronti su
+  larga scala.
+- Le loss dei compiti non sono commensurabili fra loro, e per questo i pesi
+  $\lambda_t$ non si fissano a occhio. Invece di cercarli a mano, li si può
+  apprendere trattandoli come incertezza di ciascun compito
   ($\mathcal{L} = \sum_t [\mathcal{L}_t/(2\sigma_t^2) + \log\sigma_t]$ per una
   regressione, con $1/\sigma_t^2$ al posto di $1/(2\sigma_t^2)$ per una
-  classificazione), invece di cercarli a mano; all'ottimo ogni compito pesa
-  l'inverso della propria loss, e il criterio diventa la somma dei logaritmi
-  delle loss.
-- Su un caso costruito, un ausiliario imparentato toglie il 65% dell'errore,
-  un ausiliario fatto di puro rumore ne aggiunge il 25%. Non è una tecnica
+  classificazione). All'ottimo ogni compito pesa in proporzione inversa alla
+  propria loss, e il criterio diventa la somma dei logaritmi delle loss.
+- Su un caso costruito, un ausiliario imparentato toglie il 65% dell'errore e
+  un ausiliario fatto di puro rumore ne aggiunge il 25%: la tecnica non è
   neutra. Entrambi i numeri sono estremi (il «parente» è una funzione
   deterministica del bersaglio principale) e valgono per $\lambda_t$ uguali:
   con l'ausiliario pesato $0{,}1$ il danno medio scende al 7%, con $0{,}01$
@@ -613,8 +646,9 @@ aperto, e si procede misurando, provandoli a coppie, più che deducendolo.
 ```
 `````
 
-Il tronco condiviso serve più compiti perché la profondità costruisce una scala
-di descrizioni, dal bordo alla forma, che non appartiene al compito per cui è
-nata. Da qui la domanda del {doc}`meta-apprendimento <meta-apprendimento>`: se
-quella scala non appartiene ai compiti che l'hanno costruita, quanti esempi
-bastano per farla servire a un compito che non esisteva quando la si costruiva?
+Il tronco condiviso può servire più compiti perché la profondità costruisce
+una scala di descrizioni, dal bordo alla forma, che non è legata al compito
+per cui è nata. Da qui parte il {doc}`meta-apprendimento <meta-apprendimento>`,
+con una domanda: se quella scala non è legata ai compiti che l'hanno
+costruita, quanti esempi bastano per farla servire a un compito nuovo, che
+non esisteva ancora quando è nata?

@@ -6,674 +6,734 @@ descrizione: "Come si fa parlare una macchina: normalizzazione del testo, dal
 ---
 # La voce sintetica: dal testo al parlato
 
-New York, estate del 1939. Nel padiglione della Bell all'Esposizione universale,
-una giovane donna siede a una console che ricorda un piccolo organo: quattordici
-tasti sotto le dita, una barra sotto il polso, un pedale sotto il piede. Il
-presentatore fa una domanda, la donna muove le dita, e dagli altoparlanti esce
-una voce che risponde: gommosa, un po’ subacquea, ma si capisce.
+New York, estate del 1939. Nel padiglione della Bell all'Esposizione universale
+una giovane donna siede a una console che ricorda un piccolo organo, con
+quattordici tasti sotto le dita, una barra sotto il polso e un pedale sotto il
+piede. Il presentatore le rivolge una domanda, la donna muove le dita e dagli
+altoparlanti esce una voce che risponde: una voce gommosa, un po’ subacquea, ma
+comprensibile.
 
-Non è una registrazione. Il **Voder** di Homer Dudley, ingegnere dei Bell Labs,
-la voce la *genera* sul momento. In pratica i tasti dosano l'energia alle varie
+La voce non è una registrazione: il **Voder** di Homer Dudley, ingegnere dei
+Bell Labs, la *genera* sul momento. I tasti regolano l'energia alle varie
 altezze sonore, dalle più gravi alle più acute. La barra sceglie fra le due
-sorgenti di suono che la macchina ha in pancia: il ronzio, che sta sotto le
-vocali, e il soffio, che sta sotto le consonanti come la «s» (mettiti una mano
-in gola e prova a dire *aaa* e poi *sss*: la prima ti fa vibrare sotto le dita,
-la seconda no). Il pedale disegna l'intonazione.
+sorgenti di suono contenute nella macchina: il ronzio, che sta alla base delle
+vocali, e il soffio, che sta alla base di consonanti come la «s». Puoi sentire
+la differenza appoggiando una mano sulla gola e pronunciando prima *aaa* e poi
+*sss*: il primo suono fa vibrare la gola sotto le dita, il secondo no. Il
+pedale, infine, controlla l'intonazione.
 
-La voce, letteralmente, si *suona*, e a suonarla bene, scrivono gli ingegneri
-della Bell, ci vuole «circa un anno»: sei mesi per imparare a fare tutti i
-suoni, altri sei per farli suonare naturali. A tenere la console, a New York e
-poi a San Francisco, furono addestrate ventiquattro operatrici, scelte fra oltre
-trecento centraliniste.
+La voce, quindi, si *suona* letteralmente, come uno strumento. Gli ingegneri
+della Bell scrivono che per imparare a suonarla bene serve «circa un anno»: sei
+mesi per imparare a produrre tutti i suoni e altri sei per renderli naturali.
+Per manovrare la console, a New York e poi a San Francisco, furono addestrate
+ventiquattro operatrici, scelte fra oltre trecento centraliniste.
 
 Quasi novant'anni dopo, la **sintesi vocale** (TTS, *Text-to-Speech*) legge ad
-alta voce le indicazioni stradali, gli audiolibri, i messaggi mentre guidiamo.
-Il problema è quello del Voder, senza le dita: fabbricare da zero un'onda di
-pressione, cioè un'aria che vibra, che un orecchio accetti come voce umana. Al
-Voder la voce la dettava una persona, tasto per tasto; oggi si parte da un testo
-scritto e a fabbricare l'onda sono le reti neurali.
+alta voce le indicazioni stradali, gli audiolibri e i messaggi che arrivano
+mentre guidiamo. Il problema è lo stesso del Voder: produrre da zero un'onda di
+pressione, cioè aria che vibra, che l'orecchio accetti come voce umana. Cambia
+però chi comanda la voce: nel Voder era una persona, tasto per tasto, mentre
+oggi si parte da un testo scritto e a produrre l'onda sono le reti neurali.
 
 ## Il viaggio inverso
 
-Il riconoscimento va in una sola direzione: dall'onda al testo. Trasforma il
-suono in numeri, i numeri in spettrogramma, lo spettrogramma in parole. La
-sintesi vocale percorre la stessa mappa al contrario, e il punto d'incontro dei
-due viaggi è il **mel-spettrogramma** costruito in {doc}`Dal suono alle feature
-</Audio/dal-suono-alle-feature>`: quell'immagine a bande che dice, istante per
-istante, quanta energia c'è a ciascuna altezza sonora, misurata come la sente
-l'orecchio e non come la misurerebbe uno strumento (è il senso del «mel» davanti
-a «spettrogramma»). L'ASR parte da lì per salire verso le parole; il TTS ci
-arriva scendendo dalle parole, e da lì ricostruisce l'onda
-({numref}`fig-tts-pipeline`).
+Il riconoscimento vocale procede in una sola direzione, dall'onda al testo:
+trasforma il suono in numeri, i numeri in uno spettrogramma e lo spettrogramma
+in parole. La sintesi vocale compie lo stesso viaggio in senso inverso, e il
+punto d'incontro dei due viaggi è lo spettrogramma log-mel costruito in
+{doc}`Dal suono alle feature </Audio/dal-suono-alle-feature>`, che negli
+articoli sulla sintesi si chiama **mel-spettrogramma** (*mel spectrogram*):
+quell'immagine a bande che dice, istante per istante, quanta energia c'è a
+ciascuna altezza sonora. L'altezza è misurata come la percepisce l'orecchio
+e non come la misurerebbe uno strumento, ed è questo il significato del
+«mel» davanti a «spettrogramma». L'ASR parte dal mel-spettrogramma per
+arrivare alle parole; il TTS lo ricava dalle parole, e da esso ricostruisce
+l'onda ({numref}`fig-tts-pipeline`).
 
-I due viaggi si incontrano sullo stesso tipo di immagine, ma non si scambiano i
-pezzi. Infatti riconoscimento e sintesi la calcolano con finestre e passi
-diversi, e quella che esce da un sintetizzatore non si passa a un
-riconoscitore.[^stesso-tipo]
+Il tipo di immagine è lo stesso, ma le immagini dei due viaggi non sono
+intercambiabili: riconoscimento e sintesi le calcolano con finestre e passi
+diversi, e per questo il mel-spettrogramma prodotto da un sintetizzatore non va
+dato in ingresso a un riconoscitore.[^stesso-tipo]
 
 ```{figure} ../figures/tts-pipeline.svg
 :name: fig-tts-pipeline
 :alt: "Diagramma di flusso della sintesi vocale: il testo «Sono le 9:30» entra nel primo blocco e attraversa quattro tappe, la normalizzazione che lo scioglie in «nove e trenta», la conversione in fonemi, il modello acustico che produce il mel-spettrogramma e il vocoder; in fondo esce un'onda sonora pronunciata."
 :width: 95%
 
-Dal testo alla voce, tappa per tappa. Prima si
-riscrive il testo come va pronunciato («9:30» diventa «nove e trenta»), poi lo
-si traduce nei suoni veri della lingua, poi da quei suoni si disegna
-l'immagine a bande del parlato, e in fondo l'immagine ridiventa un'onda che si
-può ascoltare.
+Le tappe dal testo alla voce. Prima il testo si riscrive come va pronunciato
+(«9:30» diventa «nove e trenta»), poi lo si converte nei suoni della lingua, da
+quei suoni si costruisce l'immagine a bande del parlato e infine l'immagine
+ridiventa un'onda che si può ascoltare.
 ```
 
-Il modello acustico cambia verso. Nel riconoscimento era il pezzo che,
-ascoltando il suono, diceva quali suoni ci fossero dentro; qui è il pezzo che,
-letto il testo, decide quali suoni *produrre*. Stesso nome, freccia
-rovesciata: la specularità della figura si vede meglio qui.
+Anche il modello acustico, pur conservando lo stesso nome, lavora in senso
+inverso. Nel riconoscimento era il componente che, ascoltando il suono,
+stabiliva quali suoni contenesse; nella sintesi è il componente che, letto il
+testo, decide quali suoni *produrre*.
 
-Perché tante tappe, invece di andare dritti dal testo all'onda? Perché l'onda è
-lunghissima. Dentro un computer è la fila di campioni da cui partiva {doc}`I
-modelli di riconoscimento </SpeechRecognition/modelli-asr>`: la pressione
-dell'aria misurata a intervalli regolari, migliaia di volte al secondo.
+Perché servono tante tappe, invece di passare direttamente dal testo all'onda?
+La ragione è che l'onda è lunghissima. In un computer l'onda è una sequenza di
+campioni, cioè la pressione dell'aria misurata a intervalli regolari, migliaia
+di volte al secondo: è la stessa sequenza da cui partono
+{doc}`I modelli di riconoscimento </SpeechRecognition/modelli-asr>`.
 
-Ad esempio, in Tacotron 2, il modello di riferimento per il primo stadio, un
-secondo di parlato sono $24\,000$ campioni in fila. Lo stesso secondo, come
-mel-spettrogramma, sta in $80$ colonne, una ogni $12{,}5$ millesimi di secondo.
-Si noti che il rapporto fra i due, $300$, non misura quanti numeri si
-risparmiano: ogni colonna ha a sua volta $80$ bande, quindi i numeri sono
-$6400$ contro $24\,000$, un fattore $3{,}75$. [Misura i passi da fare uno dopo
-l'altro, e quando ogni decisione aspetta la precedente è quello il numero che
-conta]{.pt-matita}. (Che bande e colonne siano tutte e due ottanta è una
+Ad esempio, in Tacotron 2, il modello di sintesi di riferimento, un secondo di
+parlato corrisponde a $24\,000$ campioni in sequenza. Lo stesso
+secondo, rappresentato come mel-spettrogramma, occupa $80$ colonne, una ogni
+$12{,}5$ millesimi di secondo. Si noti che il rapporto fra i due, $300$, non
+misura quanti numeri si risparmiano: ogni colonna contiene a sua volta $80$
+bande, quindi i numeri sono $6400$ contro $24\,000$, cioè un fattore $3{,}75$.
+[Il rapporto misura invece quanti passi si devono compiere uno dopo l'altro, ed
+è questo il numero che conta quando ogni decisione deve attendere la
+precedente]{.pt-matita}. (Che bande e colonne siano tutte e due ottanta è una
 coincidenza dei parametri di Tacotron 2.)
 
-Ecco perché il lavoro si divide in due. Prima si decide *che suoni* produrre e
-*con che ritmo*, e sono ottanta colonne al secondo, poche, e si possono
-guardare tutte insieme. Poi uno specialista (il *vocoder*) ci mette sopra il
-dettaglio fine dell'onda. Prima ancora dei suoni, però, va preparato il
-testo.
+Per questo motivo il lavoro si divide in due. Prima si decide *quali suoni*
+produrre e *con quale ritmo*, lavorando sulle ottanta colonne al secondo del
+mel-spettrogramma, che sono abbastanza poche da poter essere considerate tutte
+insieme. Poi un modello specializzato, il *vocoder*, aggiunge il dettaglio fine
+dell'onda. Prima ancora di decidere i suoni, però, bisogna preparare il testo.
 
 ## Mettere ordine nel testo: la normalizzazione
 
-Il testo scritto è pieno di simboli che nessuno pronuncia così come sono:
-numeri, date, sigle, abbreviazioni. Prima di qualunque rete neurale, un
-sistema TTS deve decidere *quali parole* corrispondono a ciò che è scritto.
+Il testo scritto contiene molti simboli che nessuno pronuncia così come sono
+scritti: numeri, date, sigle, abbreviazioni. Prima di qualunque rete neurale,
+quindi, un sistema TTS deve stabilire *quali parole* corrispondono a ciò che è
+scritto.
 
 `````{tab} Elementare
 
-Al telefono, «1901» non lo puoi mostrare: lo devi sciogliere a voce
-(«millenovecentouno»). La **normalizzazione** è questo lavoro, fatto da un
-programma.
+Se al telefono devi comunicare il numero «1901», non puoi mostrarlo: devi dirlo
+a parole, «millenovecentouno». La **normalizzazione** è questo stesso lavoro,
+svolto da un programma.
 
-Ad esempio, la frase «Il dott. Rossi arriva l'1/3 alle 9:30» deve diventare «il
-dottor Rossi arriva il primo marzo alle nove e trenta»: «dott.» si scioglie in
-«dottore» (anzi, «dottor» davanti al nome), «1/3» è una data e non una frazione,
-«9:30» è un orario. Sembra banale finché non arrivano le ambiguità: «1901» si
-legge «millenovecentouno» se è un anno, ma «uno nove zero uno» se è un interno
-telefonico.
+Ad esempio, la frase «Il dott. Rossi arriva l’1/3 alle 9:30» deve diventare «il
+dottor Rossi arriva il primo marzo alle nove e trenta». Il programma deve
+riconoscere che «dott.» è l'abbreviazione di «dottore» (anzi di «dottor»,
+davanti a un nome), che «1/3» è una data e non una frazione e che «9:30» è un
+orario. Il compito sembra banale, finché non si incontrano le ambiguità: «1901»
+si legge «millenovecentouno» se è un anno, ma «uno nove zero uno» se è un
+interno telefonico.
 
-Ci sono casi peggiori: «ancora» si pronuncia *àncora* se è l'attrezzo della nave
-e *ancóra* se vuol dire «di nuovo»; sulla pagina sono identiche, e per scegliere
-bisogna capire che funzione ha la parola nella frase. È lo stesso problema di
-analisi grammaticale di {doc}`POS tagging ed entità
-</NaturalLanguageProcessing/etichettare-sequenze>`.
+Ci sono casi più difficili. La parola «ancora» si pronuncia *àncora* se indica
+l'attrezzo della nave e *ancóra* se significa «di nuovo»: sulla pagina le due
+parole sono identiche, e per scegliere la pronuncia bisogna capire che funzione
+grammaticale ha la parola nella frase. È lo stesso problema di analisi
+grammaticale affrontato in
+{doc}`POS tagging ed entità </NaturalLanguageProcessing/etichettare-sequenze>`.
 
-Sbagliare qui non fa rumore. Se il programma legge «1901» come
-«millenovecentodieci», chi ascolta sente un anno plausibile, detto bene, e non
-ha il foglio davanti per accorgersi che era un altro. [Un errore che nessuno
-può correggere pesa più di uno che si sente subito]{.pt-matita}. Per questo il
-lavoro si fa ancora a mano, regola per regola, invece di darlo a una rete.
+Un errore in questa fase passa inosservato. Se il programma legge «1901» come
+«millenovecentodieci», chi ascolta sente un anno plausibile, pronunciato bene,
+e senza il testo scritto davanti non può accorgersi che l'anno era un altro.
+[Un errore che nessuno può correggere è più grave di uno che si sente
+subito]{.pt-matita}, e per questo la normalizzazione si scrive ancora a mano,
+regola per regola, invece di affidarla a una rete.
 
 `````
 
 `````{tab} Superiore
 
-Formalmente la normalizzazione è una trasduzione testo→testo: mappare le
-**classi semiotiche** (cardinali, ordinali, date, orari, valute, unità di
-misura, sigle) nella loro forma pronunciabile. Storicamente si fa con regole e
-trasduttori a stati finiti pesati (WFST), che restano lo standard nei sistemi di
-produzione; gli approcci seq2seq neurali sbagliano poco in media e male nei casi
-che contano. Sproat e Jaitly lo misurano su un grande corpus allineato.
-L'accuratezza complessiva è alta, ma gli errori residui sono quelli che loro
-stessi chiamano «sciocchi», concentrati nelle classi semiotiche, come una cifra
-cambiata in una data o un orario letto come un altro, cioè un testo scorrevole
-che dice un'altra cosa, e chi ascolta non ha modo di accorgersi di aver sentito
-male {cite}`sproat2016rnn`.
+Formalmente, la normalizzazione è una trasduzione testo→testo che porta le
+espressioni delle **classi semiotiche** (*semiotic classes*: cardinali,
+ordinali, date, orari, valute, unità di misura, sigle) nella loro forma
+pronunciabile. Tradizionalmente si realizza con regole e trasduttori a stati
+finiti pesati (WFST), che restano lo standard nei sistemi di produzione. Gli
+approcci neurali seq2seq, invece, sbagliano poco in media, ma commettono errori
+gravi proprio nei casi che contano.
 
-Il rimedio che propongono è ibrido: la rete propone, e un filtro a stati finiti
-scritto a mano, che elenca le letture ammissibili di una classe (loro lo
-scrivono per misure e valute), scarta le proposte impossibili; esteso agli anni,
-farebbe sì che «1901» possa diventare un anno o un numero di interno ma mai
-*millenovecentodieci*.
+Sproat e Jaitly lo misurano su un grande corpus allineato. L'accuratezza
+complessiva è alta, ma gli errori residui, che gli autori stessi chiamano
+«sciocchi», si concentrano nelle classi semiotiche: una cifra cambiata in una
+data, un orario letto come un altro. Il risultato è un testo scorrevole che
+dice un'altra cosa, e chi ascolta non ha modo di accorgersi dell'errore
+{cite}`sproat2016rnn`.
 
-Il secondo fronte sono gli **omografi eterofoni**: *àncora/ancóra*,
-*sùbito/subìto*, *lèggere/leggère*. La grafia non basta: serve la categoria
-grammaticale, cioè il {doc}`POS tagging
-</NaturalLanguageProcessing/etichettare-sequenze>`, o un contesto più ampio. La
-normalizzazione è la parte meno vistosa della catena e una delle più costose da
-mettere a punto, e [i suoi errori, a differenza di quelli della rete acustica,
-passano inosservati]{.pt-matita}.
+Il rimedio che propongono è ibrido: la rete formula le proposte, e un filtro a
+stati finiti scritto a mano, che elenca le letture ammissibili di una classe,
+scarta quelle impossibili (gli autori lo scrivono per le misure e le valute).
+Esteso agli anni, un filtro di questo tipo lascerebbe leggere «1901» come un
+anno o come un numero di interno, ma mai come *millenovecentodieci*.
+
+Il secondo problema riguarda gli **omografi eterofoni**, cioè parole scritte
+allo stesso modo ma pronunciate in modo diverso: *àncora/ancóra*,
+*sùbito/subìto*, *lèggere/leggère*. Poiché la grafia non basta a distinguerli,
+serve la categoria grammaticale, ottenuta con il {doc}`POS
+tagging </NaturalLanguageProcessing/etichettare-sequenze>`, oppure un contesto
+più ampio. La normalizzazione è la parte meno vistosa della catena e una delle
+più costose da mettere a punto, e [i suoi errori, a differenza di quelli della
+rete acustica, passano inosservati]{.pt-matita}.
 `````
 
 ## Dal grafema al fonema
 
-I fonemi tornano qui al centro, perché per la sintesi
-bisogna passare dalle lettere scritte (i *grafemi*) ai suoni, e le due cose
-non si corrispondono una a una.
+Qui tornano al centro i fonemi, perché la sintesi deve passare dalle lettere
+scritte, i *grafemi*, ai suoni, e lettere e suoni non si corrispondono uno a
+uno.
 
 `````{tab} Elementare
 
-«Pane» e «cane» differiscono per un solo suono iniziale, e infatti sono due
-parole diverse: quel suono minimo che, cambiando, cambia il significato è il
-fonema.
+«Pane» e «cane» differiscono soltanto per il suono iniziale, e questo basta a
+farne due parole diverse. Un suono minimo che, se cambia, cambia il significato
+della parola si chiama fonema.
 
-Il contrario si sente con la bocca, e prova la coarticolazione descritta in
-{doc}`Speech Recognition </SpeechRecognition/overview>`: pronuncia «un cane»,
-poi «un pane». La «n» non è la stessa (nel secondo caso le labbra si chiudono
-già per la «p» che arriva), eppure la parola non cambia. Sono due modi di dire
-lo stesso fonema, e a sceglierlo è il suono che viene dopo.
+Con la tua bocca puoi sentire anche il caso opposto, cioè suoni diversi che non
+cambiano la parola; lo stesso esperimento mostra la coarticolazione descritta in
+{doc}`Speech Recognition </SpeechRecognition/overview>`. Pronuncia «un cane» e
+poi «un pane»: la «n» non è la stessa (nel secondo caso le labbra si chiudono
+già per la «p» che segue), eppure la parola non cambia. Sono due modi di
+pronunciare lo stesso fonema, e a scegliere quale usare è il suono che viene
+dopo.
 
-Le lettere, poi, non bastano a rappresentare i fonemi. Infatti la «c» di *casa*
-e la «c» di *ciao* sono la stessa lettera ma due suoni completamente diversi.
-Per scriverli senza ambiguità i linguisti usano l’**alfabeto fonetico
-internazionale** (IPA), dove ogni simbolo è un suono e uno solo, e si scrive fra
-due barrette: /k/ per la c di *casa*, /tʃ/ per la c di *ciao*. Il passaggio
-automatico dalle lettere ai suoni ha una sigla, **G2P**, dall'inglese
-*grapheme-to-phoneme*, cioè «dal grafema al fonema».
+Le lettere, inoltre, non bastano a rappresentare i fonemi: la «c» di *casa* e
+la «c» di *ciao* sono la stessa lettera, ma corrispondono a due suoni
+completamente diversi. Per scrivere i suoni senza ambiguità i linguisti usano
+l’**alfabeto fonetico internazionale** (IPA), in cui ogni simbolo indica un
+suono e uno solo e si scrive fra due barrette: /k/ per la c di *casa*, /tʃ/ per
+la c di *ciao*. Il passaggio automatico dalle lettere ai suoni si indica con la
+sigla **G2P**, dall'inglese *grapheme-to-phoneme*, cioè «dal grafema al
+fonema».
 
-L'italiano è quasi «trasparente» (quasi sempre si legge come si scrive, con
-poche regole) ma l'inglese no. Ad esempio, *though*, *tough* e *through*
-finiscono tutte in *-ough* e si pronunciano in tre modi che non si somigliano
-affatto.
+In questo senso l'italiano è una lingua quasi «trasparente»: con poche regole,
+quasi sempre si legge come si scrive. L'inglese invece non lo è: *though*,
+*tough* e *through* finiscono tutte in *-ough*, ma si pronunciano in tre modi
+che non si somigliano affatto.
 
-I fonemi giusti non bastano ancora: prova a leggere ad alta voce l'elenco
-della spesa e poi una battuta di teatro. Le parole sono chiare in entrambi i
-casi, ma cambiano la melodia della frase, le pause, la durata delle sillabe.
-Questa musica si chiama **prosodia**, ed è la differenza tra leggere e
-recitare: la parte più difficile da insegnare a una macchina.
+Anche con i fonemi giusti, però, manca ancora qualcosa. Prova a leggere ad alta
+voce l'elenco della spesa e poi una battuta di teatro: in entrambi i casi le
+parole si capiscono, ma cambiano la melodia della frase, le pause e la durata
+delle sillabe. Questa musica della frase si chiama **prosodia**: è ciò che
+distingue il recitare dal leggere, ed è la parte più difficile da insegnare a
+una macchina.
 
 `````
 
 `````{tab} Superiore
 
-Il fonema è l'unità sonora minima con valore distintivo: due suoni sono
-fonemi diversi se esiste una **coppia minima** che li oppone (/p/ e /k/ in
-*pane*/*cane*). Le varianti che non cambiano mai il significato sono *allofoni*
-dello stesso fonema: la nasale di «un cane» e quella di «un pane» (l'esempio di
-coarticolazione di {doc}`Speech Recognition </SpeechRecognition/overview>`)
-suonano diverse, e non sono nemmeno intercambiabili (le sceglie il contesto:
-velare davanti a velare, bilabiale davanti a bilabiale), ma scambiarle non
-cambierebbe la parola, solo la pronuncia.
+Il fonema è l'unità sonora minima con valore distintivo: due suoni sono fonemi
+diversi se esiste una **coppia minima** (*minimal pair*) che li oppone, come
+/p/ e /k/ in *pane*/*cane*. Le varianti che non cambiano mai il significato si
+dicono *allofoni* dello stesso fonema. La nasale di «un cane» e quella di «un
+pane», l'esempio di coarticolazione di {doc}`Speech
+Recognition </SpeechRecognition/overview>`, suonano diverse e non sono nemmeno
+intercambiabili, perché le determina il contesto (velare davanti a velare,
+bilabiale davanti a bilabiale). Scambiarle, però, altererebbe soltanto la
+pronuncia, non la parola.
 
 La conversione grafema→fonema (G2P, *grapheme-to-phoneme*) è quasi
-deterministica per le ortografie trasparenti come l'italiano (poche regole
-contestuali: ⟨c⟩ → /tʃ/ davanti a ⟨e, i⟩, /k/ altrove; restano imprevedibili
-l'apertura delle vocali medie e la posizione dell'accento, che l'ortografia non
-marca), mentre per l'inglese è un problema di apprendimento a tutti gli effetti,
-spesso risolto con un dizionario di pronuncia più un modello seq2seq per le
-parole fuori lista.
+deterministica per le ortografie trasparenti come quella italiana, dove bastano
+poche regole contestuali: ⟨c⟩ → /tʃ/ davanti a ⟨e, i⟩, /k/ altrove. Restano
+imprevedibili l'apertura delle vocali medie e la posizione dell'accento, che
+l'ortografia non segna. Per l'inglese, invece, la conversione è un problema di
+apprendimento a tutti gli effetti, risolto spesso con un dizionario di
+pronuncia affiancato da un modello seq2seq per le parole che il dizionario non
+contiene.
 
-Sopra i fonemi c'è la **prosodia**: il contorno della frequenza fondamentale
-$F_0$ (l'intonazione), le durate dei foni, le pause. Si noti che nei sistemi
-end-to-end moderni la prosodia non è annotata: il modello la assorbe
-implicitamente dai dati, ed è lì che si gioca la naturalezza.
+Al di sopra dei fonemi si colloca la **prosodia**: il contorno della frequenza
+fondamentale $F_0$, cioè l'intonazione, le durate dei foni e le pause. Si noti
+che nei sistemi end-to-end moderni la prosodia non è annotata: il modello la
+apprende implicitamente dai dati, ed è da questo apprendimento che dipende la
+naturalezza della voce.
 
 `````
 
 ## Da robot a persona: le generazioni della sintesi
 
-La prima generazione automatizza il Voder: al posto delle dita dell'operatrice
-ci sono regole scritte a mano, una per ogni suono da produrre. Si chiama
-**sintesi per formanti**, dal nome della cosa che imita: quando parliamo, la
-gola e la bocca cambiano forma e fanno risuonare più forte certe frequenze e
-non altre, ed è da quelle poche frequenze esaltate (le *formanti*) che
-l'orecchio distingue una «a» da una «i». La macchina non registra nessuna voce:
-fabbrica quelle risonanze da zero, con generatori di suono e filtri, e le
-regole gliele scrive una persona. Si capisce benissimo, non si stanca mai, e
-non somiglia a nessuno, se non, un poco, a chi ne ha scritto le regole. È la
-voce robotica per definizione.
+La prima generazione di sintetizzatori automatizza il Voder: al posto delle
+dita dell'operatrice ci sono regole scritte a mano, una per ogni suono da
+produrre. Si chiama **sintesi per formanti** (*formant synthesis*), dal nome di
+ciò che imita. Quando parliamo, la gola e la bocca cambiano forma e fanno
+risuonare più forte alcune frequenze e non altre; è da quelle poche frequenze
+rinforzate, le *formanti*, che l'orecchio distingue una «a» da una «i». La
+macchina non registra nessuna voce, ma produce quelle risonanze da zero con
+generatori di suono e filtri, seguendo le regole che una persona le ha scritto.
+Il parlato che ne esce si capisce benissimo, non si stanca mai e non somiglia a
+nessuno, se non un poco a chi ne ha scritto le regole: è la voce robotica per
+eccellenza.
 
-Le regole migliori le scrisse Dennis Klatt, al MIT, e per scriverle prese a
-modello la propria voce: la misurò, e mise nelle regole le frequenze che ci
-aveva trovato. Non è una registrazione (nessun pezzo di Klatt finisce nella
-macchina) ma il risultato gli somiglia, e la voce è nota come *Perfect Paul*.
-Quelle regole, prese in licenza, finirono nel DECtalk (1984), il sintetizzatore
-più famoso di quella generazione; e dallo stesso suo lavoro derivava anche un
-apparecchio di un'altra ditta, il CallText 5010 di Speech Plus, che ha una voce
-della stessa famiglia. Fu quest'ultimo a entrare nella storia, perché era quello
-di Stephen Hawking.
+Le regole migliori furono scritte da Dennis Klatt, al MIT, che prese a modello
+la propria voce: la misurò e inserì nelle regole le frequenze che vi aveva
+trovato. La voce che ne risulta, nota come *Perfect Paul*, non è una
+registrazione, perché nessun frammento della voce di Klatt finisce nella
+macchina, ma le somiglia. Quelle regole, concesse in licenza, entrarono nel
+DECtalk (1984), il sintetizzatore più famoso di quella generazione. Dallo stesso
+lavoro di Klatt derivava anche un apparecchio di un'altra azienda, il CallText
+5010 di Speech Plus, la cui voce appartiene alla stessa famiglia. Fu
+quest'ultimo a entrare nella storia, perché era il sintetizzatore di Stephen
+Hawking.
 
 Hawking era il fisico più famoso del mondo, e una malattia degenerativa dei
-nervi gli aveva tolto prima l'uso delle gambe, poi delle mani, infine la voce.
-Dalla metà degli anni Ottanta parlò attraverso quella macchina: sceglieva le
-parole una a una su uno schermo, comandando un interruttore con i muscoli che
-poteva ancora muovere, e il sintetizzatore le leggeva ad alta voce. Quando negli
-anni arrivarono voci molto migliori rifiutò sempre di cambiarla: «La tengo
-perché non ho ancora sentito una voce che mi piaccia di più, e perché ormai mi
-ci identifico». Quel timbro metallico era diventato *la sua* voce.
+nervi gli aveva tolto prima l'uso delle gambe, poi quello delle mani e infine
+la voce. Dalla metà degli anni Ottanta parlò attraverso quella macchina:
+sceglieva le parole una a una su uno schermo, azionando un interruttore con i
+muscoli che riusciva ancora a muovere, e il sintetizzatore le leggeva ad alta
+voce. Negli anni successivi arrivarono voci molto migliori, ma Hawking rifiutò
+sempre di cambiare voce: «La tengo perché non ho ancora sentito una voce che mi
+piaccia di più, e perché ormai mi ci identifico». Quel timbro metallico era
+diventato *la sua* voce.
 
-Un gruppo di tecnici lavorò per anni a emularne l'elettronica ormai introvabile,
-e il 26 gennaio 2018, sette settimane scarse prima che morisse, gli portarono a
-casa l'emulatore su un Raspberry Pi, un computer grande come un mazzo di carte,
-e glielo montarono sulla carrozzina. Hawking scrisse: «I love it». Klatt, l'uomo
-che gli aveva prestato la voce, era morto trent'anni prima, dopo che un tumore
-alla tiroide gli aveva tolto la propria.
+Un gruppo di tecnici lavorò per anni a emulare l'elettronica di quel
+sintetizzatore, ormai introvabile. Il 26 gennaio 2018, meno di sette settimane
+prima della morte di Hawking, gli portarono a casa l'emulatore, installato su
+un Raspberry Pi (un computer grande come un mazzo di carte), e lo montarono
+sulla sua carrozzina. Hawking scrisse: «I love it». Klatt, l'uomo che gli aveva
+prestato la voce, era morto trent'anni prima, dopo che un tumore alla tiroide
+gli aveva tolto la propria.
 
 La seconda generazione, dominante dagli anni Novanta, è la **sintesi
-concatenativa**: si registrano ore di parlato di uno speaker professionista, si
-tagliano in frammenti e si ricuciono i pezzi giusti per comporre la frase
-richiesta (*unit selection*: tra i tanti ritagli disponibili si sceglie la
-sequenza che si incolla meglio). Sulle frasi facili suona naturale (è vera voce
-umana) ma le giunture si sentono, e il sistema è rigido: ad esempio, per
-cambiare stile, o anche solo correggere un'intonazione, bisogna tornare in
-studio di registrazione.
+concatenativa** (*concatenative synthesis*). Si registrano ore di parlato di
+uno speaker professionista, si suddividono in frammenti e si uniscono quelli
+adatti a comporre la frase richiesta; nella variante detta *unit selection*,
+fra i molti frammenti disponibili si sceglie la sequenza che si raccorda
+meglio. Sulle frasi facili la voce suona naturale, perché è vera voce umana, ma
+le giunture si sentono e il sistema è rigido: per cambiare stile, o anche
+soltanto per correggere un'intonazione, bisogna tornare in studio di
+registrazione.
 
-Fra la seconda e la terza c'è una generazione spesso dimenticata, che per
-quindici anni ha tenuto il campo accanto alla concatenativa: la **sintesi
-parametrica statistica**. Un modello impara dalle registrazioni la distribuzione
-dei parametri acustici di ciascun fonema nel suo contesto (la forma dello
-spettro, che decide timbro e vocale; l'altezza della voce, $F_0$; le durate), e
-un vocoder a regole li rende udibili: prima con i modelli di Markov nascosti
-della panoramica {cite}`zen2009statistical`, dal 2013 con reti neurali profonde
-{cite}`zen2013statistical`.
+Fra la seconda e la terza generazione ce n'è una spesso dimenticata, che per
+quindici anni ha convissuto con la concatenativa: la **sintesi parametrica
+statistica** (*statistical parametric speech synthesis*). Un modello impara
+dalle registrazioni la distribuzione dei parametri acustici di ciascun fonema
+nel suo contesto: la forma dello spettro, che determina timbro e vocale,
+l'altezza della voce $F_0$ e le durate. Un vocoder basato su regole rende poi
+udibili quei parametri. A stimarli sono dapprima i modelli di Markov nascosti,
+gli stessi HMM del riconoscimento classico {cite}`zen2009statistical`, e dal
+2013 le reti neurali profonde {cite}`zen2013statistical`.
 
-Suonava più liscia e più ovattata della concatenativa, ma si ritoccava cambiando
-un numero invece che tornando in studio. Nei test d'ascolto con cui la
-confrontano gli autori di Tacotron 2 (voti medi da 1 a 5, il cosiddetto MOS)
-prende $3{,}49$ contro il $4{,}17$ della concatenativa.
+Rispetto alla concatenativa la sua voce suonava più liscia ma anche più
+ovattata; in compenso si poteva ritoccare cambiando un numero, senza tornare in
+studio. Nei test d'ascolto con cui la valutano gli autori di Tacotron 2 (voti
+medi da 1 a 5, il cosiddetto MOS), la sintesi parametrica ottiene $3{,}49$,
+contro il $4{,}17$ della concatenativa.
 
-Le reti neurali entrano nella sintesi da lì; la generazione che le mette al
-centro comincia nel 2016 con WaveNet {cite}`oord2016wavenet`, che fabbrica
-l'onda sonora un campione alla volta, sedicimila al secondo, con una rete sola e
-una qualità fino ad allora irraggiungibile. Era però lentissima, e per aggirare
-la lentezza nel giro di due anni lo schema si assesta nella forma a due stadi
-che è ancora quella di oggi.
+Le reti neurali entrano nella sintesi proprio attraverso la parametrica; la
+generazione che le mette al centro comincia nel 2016 con WaveNet
+{cite}`oord2016wavenet`, che genera l'onda sonora un campione alla volta,
+sedicimila al secondo, con una sola rete e una qualità fino ad allora
+irraggiungibile. WaveNet era però lentissima: per aggirare questa lentezza, nel
+giro di due anni si arriva alla forma a due stadi che è ancora quella di oggi.
 
 ## Il TTS neurale, in due stadi
 
-Delle quattro tappe di {numref}`fig-tts-pipeline`, le prime due (sciogliere
-il testo e tradurlo in suoni) sono preparazione; le ultime due sono le due
-reti neurali vere e proprie, e si chiamano stadi. Il primo
-stadio prende il testo, ormai sciolto e tradotto in suoni, e ne disegna il
-mel-spettrogramma. Il secondo prende quell'immagine e ne fabbrica l'onda che
-esce dall'altoparlante. [Sono due
-compiti talmente diversi che quasi sempre li svolgono due reti separate,
-addestrate indipendentemente]{.pt-matita}.
+Delle quattro tappe della {numref}`fig-tts-pipeline`, le prime due, cioè la
+normalizzazione del testo e la conversione in fonemi, sono una preparazione; le
+ultime due sono svolte dalle due reti neurali vere e proprie, e si chiamano
+stadi. Il primo stadio riceve il testo, già normalizzato e convertito in
+fonemi, e ne produce il mel-spettrogramma. Il secondo riceve quell'immagine e
+ne genera l'onda che esce dall'altoparlante. [I due compiti sono così diversi
+che quasi sempre li svolgono due reti separate, addestrate
+indipendentemente]{.pt-matita}.
 
 ### Primo stadio: dal testo al mel-spettrogramma
 
-Il modello di riferimento è **Tacotron 2** {cite}`shen2018natural`, di Google,
-e la macchina che c'è dentro è già nota: è quella del
-traduttore automatico del {doc}`capitolo sul linguaggio naturale
-</NaturalLanguageProcessing/overview>` e dei riconoscitori con attenzione,
-quella in cui una parte della rete legge e un'altra scrive, con l'attenzione
-che si sposta sul punto giusto (in gergo, un encoder-decoder con attenzione).
-Cambia solo cosa scrive in uscita.
+Il modello di riferimento è **Tacotron 2** {cite}`shen2018natural`, sviluppato
+da Google, e la sua architettura è già nota: è quella del traduttore automatico
+del {doc}`capitolo sul linguaggio
+naturale </NaturalLanguageProcessing/overview>` e dei riconoscitori con
+attenzione. Una parte della rete legge l'ingresso e un'altra scrive l'uscita,
+mentre l'attenzione si sposta sul punto giusto dell'ingresso. In termini
+tecnici è un encoder-decoder con attenzione, e rispetto a quei modelli cambia
+soltanto che cosa produce in uscita.
 
 `````{tab} Elementare
 
-Tacotron 2 è l'interprete dei riconoscitori con attenzione, girato dall'altra
-parte: legge tutta la frase scritta, poi la ridice, e a ogni passo la sua
-attenzione torna sul punto giusto del testo di partenza. Solo che non scrive
-parole: scrive *colonne di mel-spettrogramma*, un fotogramma sonoro alla volta,
-e l'attenzione scorre sul testo come il dito di chi impara a leggere segue il
-rigo. Ad esempio, se una vocale va tenuta a lungo, l'attenzione resta ferma lì
-per più colonne.
+Tacotron 2 è lo stesso interprete che, nei riconoscitori con attenzione,
+traduce a discorso finito, ma lavora nella direzione opposta: legge tutta la
+frase scritta, poi la ridice, e a ogni passo la sua attenzione torna sul punto
+giusto del testo di partenza. Invece di
+parole, però, scrive *colonne di mel-spettrogramma*, un fotogramma sonoro alla
+volta, e la sua attenzione scorre sul testo come il dito di chi impara a
+leggere segue la riga. Se una vocale va tenuta a lungo, ad esempio,
+l'attenzione resta ferma su quella vocale per più colonne.
 
-Il risultato si avvicina molto a una registrazione, ma messo a confronto diretto
-con lei perde ancora: chi ascolta le due versioni della stessa frase preferisce
-quella vera, perché ogni tanto il modello sbaglia una pronuncia.
+Il risultato si avvicina molto a una registrazione, ma nel confronto diretto è
+ancora inferiore: chi ascolta le due versioni della stessa frase preferisce
+quella registrata, perché ogni tanto il modello sbaglia una pronuncia.
 
-Il metodo ha anche il difetto di chi scrive una lettera alla volta: ogni tanto
-il dito scivola, e il modello salta una parola o balbetta una sillaba due volte.
-È lo stesso difetto dei riconoscitori con attenzione, con la freccia girata
-dall'altra parte.
+Il metodo ha anche il difetto tipico di chi procede una colonna alla volta
+seguendo il testo con il dito: ogni tanto il dito scivola, e il modello salta
+una parola o balbetta, ripetendo due volte una sillaba. È lo stesso difetto dei
+riconoscitori con attenzione, nella direzione opposta.
 
-**FastSpeech 2** {cite}`ren2021fastspeech` rovescia il metodo: prima decide
-*quanto dura* ogni suono, poi riempie tutte le colonne in un colpo solo, in
-parallelo.
+**FastSpeech 2** {cite}`ren2021fastspeech` procede nell'ordine inverso: prima
+decide *quanto dura* ogni suono, poi riempie tutte le colonne in un colpo solo,
+in parallelo.
 
-Come faccia a sapere quanto dura un suono è una domanda giusta, e la risposta è
-che gliel'hanno insegnato: prima di addestrarlo, un altro programma passa su
-tutte le registrazioni e segna dove comincia e dove finisce ogni suono, così il
-modello ha degli esempi da cui imparare. Quel programma, per inciso, è un
-sistema della generazione precedente, uno di quelli che hanno retto il
-riconoscimento vocale per trent'anni. [Il metodo nuovo si appoggia al vecchio
-per la parte che non sa fare in proprio]{.pt-matita}; la famiglia VITS ha poi
-insegnato al modello a ricavare anche i confini dei suoni.
+Come fa il modello a sapere quanto dura ogni suono? Glielo hanno insegnato:
+prima dell'addestramento, un altro programma esamina tutte le registrazioni e
+segna dove comincia e dove finisce ogni suono, così il modello ha degli esempi
+da cui imparare. Quel programma è un sistema della generazione precedente, uno
+di quelli su cui il riconoscimento vocale si è basato per trent'anni. [Il
+metodo nuovo si appoggia quindi al vecchio per la parte che non sa fare da
+solo]{.pt-matita}; i modelli della famiglia VITS hanno poi imparato a ricavare
+da sé anche i confini dei suoni.
 
-Il risultato è una sintesi decine di volte più veloce, quasi cinquanta nelle
-misure degli autori, e senza balbuzie. In cambio, la melodia della frase va
-decisa in anticipo invece di venir fuori strada facendo. Per questo FastSpeech 2
-si porta dietro anche un pezzo che stima l'intonazione e uno che stima il
-volume, colonna per colonna. È la scelta tipica quando la voce deve rispondere
-all'istante.
+Il risultato è una sintesi decine di volte più veloce (quasi cinquanta, nelle
+misure degli autori) e senza balbuzie. In cambio, la melodia della frase va
+decisa in anticipo, invece di formarsi man mano che il modello procede. Per
+questo FastSpeech 2 contiene anche un componente che stima l'intonazione e uno
+che stima il volume, colonna per colonna. È la scelta tipica quando la voce
+deve rispondere all'istante.
 
 `````
 
 `````{tab} Superiore
 
-Tacotron 2 è un seq2seq autoregressivo: un encoder (convoluzioni + BiLSTM)
-trasforma la sequenza di caratteri o fonemi $c = (c_1, \dots, c_n)$ negli
-stati $\mathbf{h}_1, \dots, \mathbf{h}_n$; un decoder genera il
-mel-spettrogramma
-$\mathbf{M} = (\mathbf{m}_1, \dots, \mathbf{m}_T)$, con
-$\mathbf{m}_t \in \mathbb{R}^{80}$ (80 bande mel), una
-colonna alla volta:
+Tacotron 2 è un modello seq2seq autoregressivo. Un encoder (convoluzioni +
+BiLSTM) trasforma la sequenza di caratteri o fonemi $c = (c_1, \dots, c_n)$
+negli stati $\mathbf{h}_1, \dots, \mathbf{h}_n$; un decoder genera poi il
+mel-spettrogramma $\mathbf{M} = (\mathbf{m}_1, \dots, \mathbf{m}_T)$, con
+$\mathbf{m}_t \in \mathbb{R}^{80}$ (80 bande mel), una colonna alla volta:
 
 $$
 \mathbf{m}_t = f_\theta(\mathbf{m}_1, \dots, \mathbf{m}_{t-1}, c),
 $$
 
-dove il testo in ingresso si chiama $c$ e non $\mathbf{x}$ perché in questo
-capitolo $\mathbf{x}$ è già il vettore acustico di un frame: qui la freccia va
-nell'altro verso, e all'ingresso c'è il testo.
+dove il testo in ingresso è indicato con $c$ e non con $\mathbf{x}$ perché in
+questo capitolo $\mathbf{x}$ indica già il vettore acustico di un frame: qui la
+direzione è opposta, e all'ingresso c'è il testo.
 
-Come regressore la rete è autoregressiva ma non probabilistica: nessuna densità
-da massimizzare, la loss è la somma degli errori quadratici sui frame mel prima
-e dopo la *post-net* (cinque convoluzioni che aggiungono un residuo alla
-predizione), più un predittore di stop, una sigmoide che chiude la frase al
-primo frame in cui supera $0{,}5$.
+Come regressore la rete è autoregressiva ma non probabilistica: non c'è una
+densità da massimizzare, e la loss è la somma degli errori quadratici sui frame
+mel prima e dopo la *post-net*, cinque convoluzioni che aggiungono un residuo
+alla predizione. C'è poi un predittore di stop, una sigmoide che termina la
+frase al primo frame in cui supera $0{,}5$.
 
-Non è però deterministica: il dropout con probabilità $0{,}5$ sugli strati della
-*pre-net* resta acceso anche in inferenza, ed è la sorgente della variazione fra
-due letture della stessa frase {cite}`shen2018natural`.
+La rete, però, non è deterministica: il dropout con probabilità $0{,}5$ sugli
+strati della *pre-net* resta attivo anche in inferenza, ed è questa la sorgente
+della variazione fra due letture della stessa frase {cite}`shen2018natural`.
 
-Ogni passo è condizionato da un vettore di contesto calcolato con l'attenzione
-di Bahdanau vista nella traduzione (in variante *location-sensitive*, che tiene
-traccia di dove ha già guardato per favorire un avanzamento monotono sul testo).
+Ogni passo del decoder è condizionato da un vettore di contesto, calcolato con
+l'attenzione di Bahdanau vista a proposito della traduzione, nella variante
+*location-sensitive*, che tiene traccia delle posizioni del testo su cui si è
+già concentrata per favorire un avanzamento monotono.
 
-Nei test d'ascolto degli autori il sistema completo raggiunge un voto medio che
-l'intervallo di confidenza non separa da quello del parlato registrato da
-professionisti; nel confronto diretto sulla stessa frase, però, gli ascoltatori
-preferiscono ancora la registrazione vera, in modo statisticamente
-significativo. Le due misure non si contraddicono: dicono che la media dei
-voti è uno strumento più grossolano del confronto appaiato.
+Nei test d'ascolto degli autori il sistema completo ottiene un voto medio che,
+tenuto conto dell'intervallo di confidenza, non si distingue da quello del
+parlato registrato da professionisti. Nel confronto diretto sulla stessa frase,
+però, gli ascoltatori preferiscono ancora la registrazione, in modo
+statisticamente significativo, e nei loro commenti indicano come causa
+principale qualche pronuncia sbagliata del sistema. Le due misure non si
+contraddicono: indicano che la media dei voti è uno strumento meno fine del
+confronto appaiato.
 
-FastSpeech 2 elimina l'autoregressione con un *variance adaptor* a tre rami
-(durate, pitch, energia): il predittore di durate stima quanti frame occupa
-ciascun fonema e il *length regulator* replica gli stati dell'encoder di
-conseguenza ($T = \sum_i d_i$, dove $d_i$ è il numero di frame assegnati al
-fonema $i$-esimo), mentre gli altri due rami stimano pitch ed energia per frame;
-il mel si genera poi in parallelo. Niente attenzione da far convergere, quindi
-spariscono salti e ripetizioni, e la sintesi dell'onda, vocoder compreso,
-diventa $47{,}8$ volte più veloce di quella del Transformer TTS autoregressivo
-con cui gli autori la confrontano (fattore di tempo reale, cioè secondi di
-calcolo per secondo di audio, $1{,}95 \cdot 10^{-2}$ contro
-$9{,}32 \cdot 10^{-1}$, sulla stessa GPU e con lo stesso vocoder
-{cite}`ren2021fastspeech`).
+FastSpeech 2 elimina l'autoregressione con un *variance adaptor* a tre rami:
+durate, pitch ed energia. Il predittore di durate stima quanti frame occupa
+ciascun fonema, e il *length regulator* replica di conseguenza gli stati
+dell'encoder ($T = \sum_i d_i$, dove $d_i$ è il numero di frame assegnati al
+fonema $i$-esimo); gli altri due rami stimano pitch ed energia per ogni frame.
+Il mel-spettrogramma si genera poi in parallelo.
 
-[Eliminare l'attenzione sposta un problema invece di toglierlo]{.pt-matita}. Il
-predittore di durate è addestrato in modo supervisionato, quindi gli servono le
-durate vere di ogni fonema; ma un corpus TTS è fatto di coppie testo-audio, non
-di segmentazioni fonema per fonema, ed è la stessa impraticabilità che si è
-vista dal lato del riconoscimento.
+Poiché non c'è un'attenzione da far convergere, spariscono salti e ripetizioni,
+e la sintesi dell'onda, vocoder compreso, diventa $47{,}8$ volte più veloce di
+quella del Transformer TTS autoregressivo con cui gli autori la confrontano. Il
+confronto usa il fattore di tempo reale, cioè i secondi di calcolo per secondo
+di audio: $1{,}95 \cdot 10^{-2}$ contro $9{,}32 \cdot 10^{-1}$, sulla stessa GPU
+e con lo stesso vocoder {cite}`ren2021fastspeech`.
 
-Le etichette gliele fornisce un **allineatore forzato** esterno (nel paper il
+[Eliminare l'attenzione, tuttavia, sposta un problema invece di
+risolverlo]{.pt-matita}. Il predittore di durate è addestrato in modo
+supervisionato, e richiede quindi le durate vere di ogni fonema; un corpus TTS,
+però, è fatto di coppie testo-audio, non di segmentazioni fonema per fonema.
+Ricavare queste segmentazioni a mano è impraticabile, come si è visto dal lato
+del riconoscimento.
+
+Il predittore riceve le durate da un **allineatore forzato** (*forced aligner*)
+esterno, applicato ai dati prima dell'addestramento: nell'articolo è il
 Montreal Forced Aligner, costruito sopra un sistema HMM della generazione
-precedente), applicato ai dati prima dell'addestramento. L'allineamento,
-insomma, non sparisce: esce dal modello e diventa un passo di preparazione dei
-dati, ottenuto da un sistema che il modello stesso considera superato. La scelta
-è deliberata (gli autori adottano l'allineatore esterno *al posto* del maestro
-autoregressivo di FastSpeech 1, per avere allineamenti più accurati) ma sanno
-bene che resta un debito. In nota, nella stessa pagina, scrivono che lavoreranno
-a una sintesi non autoregressiva senza modelli di allineamento esterni.
+precedente. L'allineamento, in definitiva, non sparisce: esce dal modello e
+diventa un passo di preparazione dei dati, affidato proprio a un sistema della
+generazione che il modello dovrebbe superare.
 
-Il debito lo salda VITS {cite}`kim2021vits`, che fonde i due stadi in un
-modello generativo solo: un autoencoder variazionale condizionato dal testo (la
+La scelta è deliberata: gli autori adottano l'allineatore esterno *al posto*
+del maestro autoregressivo di FastSpeech 1 per avere allineamenti più accurati.
+Sanno però che la dipendenza da un allineatore esterno resta un limite, e in
+una nota della stessa pagina scrivono che lavoreranno a una sintesi non
+autoregressiva senza modelli di allineamento esterni.
+
+VITS {cite}`kim2021vits` supera questo limite fondendo i due stadi in un unico
+modello generativo. È un autoencoder variazionale condizionato dal testo (la
 famiglia del {doc}`capitolo sui modelli latenti </ModelliLatenti/overview>`),
-con un *normalizing flow* a dare forma alla distribuzione a priori e un
-generatore del tipo di HiFi-GAN come decoder, addestrato sull'ELBO più le
-perdite avversarie. L'allineamento fra fonemi e frame si stima dentro
-l'addestramento, con una ricerca dell'allineamento monotono più probabile
-(*Monotonic Alignment Search*), e un predittore di durate stocastico dà a ogni
-lettura un ritmo un po’ diverso. Nella prova degli autori, su LJSpeech, prende
-$4{,}43$ di MOS contro $4{,}46$ del parlato registrato.
+in cui un *normalizing flow* dà forma alla distribuzione a priori e un
+generatore del tipo di HiFi-GAN fa da decoder. Il modello è addestrato con
+l'ELBO più le perdite avversarie. L'allineamento fra fonemi e frame si stima
+durante l'addestramento, con una ricerca dell'allineamento monotono più
+probabile (*Monotonic Alignment Search*), e un predittore di durate stocastico
+dà a ogni lettura un ritmo un po’ diverso. Nella prova degli autori, su
+LJSpeech, VITS ottiene $4{,}43$ di MOS contro il $4{,}46$ del parlato
+registrato.
 
 `````
 
 ### Secondo stadio: il vocoder
 
-Il **vocoder** è il modello che prende l'immagine a bande e ne fabbrica l'onda
+Il **vocoder** è il modello che riceve il mel-spettrogramma e ne genera l'onda
 vera e propria, quella che si può ascoltare.
 
-Il nome chiude un cerchio: *vocoder* sta per *voice coder*, e ai Bell Labs
-indicava la macchina con cui Homer Dudley faceva due cose opposte. Prima
-smontava una voce nelle sue poche misure essenziali, perché quelle poche misure
-occupano sul cavo del telefono molto meno spazio della voce intera e quindi
-costano meno da spedire; poi, all'altro capo, dalle misure rimontava una voce.
-Il Voder era la metà «rimonta» di quel lavoro, messa in vetrina all'Esposizione
-universale con una tastiera al posto del cavo.
+Il nome riporta al Voder: *vocoder* sta per *voice coder*, e ai Bell Labs
+indicava la macchina con cui Homer Dudley compiva due operazioni opposte. Prima
+scomponeva una voce in poche misure essenziali, che sul cavo del telefono
+occupano molto meno spazio della voce intera e quindi costano meno da
+trasmettere; poi, all'altro capo della linea, ricostruiva una voce a partire da
+quelle misure. Il Voder era la metà del vocoder che ricostruisce la voce,
+presentata all'Esposizione universale con una tastiera al posto del cavo.
 
 `````{tab} Elementare
 
-Il mel-spettrogramma è il progetto della casa; il vocoder è l'impresa che la
-costruisce mattone su mattone. WaveNet (l'abbiamo già incontrata in
-{doc}`Generare suono e musica </Audio/generazione-audio>`, quando generava
-musica) lavora come un amanuense: scrive l'onda un campione alla volta,
-sedicimila al secondo, decidendo ognuno sulla base di quelli che ha già scritto.
-Qualità altissima, ma una lentezza proverbiale: nella versione a
-ventiquattromila campioni al secondo, sulla scheda grafica di allora, un secondo
-di parlato chiedeva più di due minuti di calcolo.
+Il mel-spettrogramma è il progetto della casa, e il vocoder è l'impresa che la
+costruisce mattone su mattone. WaveNet, che hai già incontrato in
+{doc}`Generare suono e musica </Audio/generazione-audio>` quando generava
+musica, lavora come un amanuense: scrive l'onda un campione alla volta,
+sedicimila al secondo, e decide ogni campione in base a quelli che ha già
+scritto. La qualità è altissima, ma la lentezza è proverbiale: nella versione a
+ventiquattromila campioni al secondo, con le schede grafiche di allora, un
+secondo di parlato richiedeva più di due minuti di calcolo.
 
-**HiFi-GAN** risolve il problema con una gara fra falsario ed esperti d'arte. È
-l'idea delle GAN, le reti avversarie generative, a cui è dedicato un
-{doc}`capitolo intero </GAN/overview>`: qui basta il gioco. Una rete-falsario
-impara a produrre l'onda intera in un colpo solo, e delle reti-esperto provano a
-distinguere l'audio vero da quello fabbricato.
+**HiFi-GAN** risolve il problema con una gara fra un falsario e alcuni esperti
+d'arte. È l'idea delle GAN, le reti avversarie generative, a cui è dedicato un
+{doc}`capitolo intero </GAN/overview>`. Una rete, il falsario, impara a
+produrre l'onda intera in un colpo solo, mentre altre reti, gli esperti,
+cercano di distinguere l'audio vero da quello fabbricato.
 
-Gli esperti sono parecchi, perché uno solo si farebbe fregare: qualcuno ascolta
-l'onda in tutto il suo dettaglio, qualcuno sfocata, a grana più grossa, e
-qualcuno la ascolta a intervalli regolari, per cogliere le ripetizioni che
-stanno sotto una vocale. Un difetto che sfugge all'uno salta all'orecchio
-dell'altro, e quindi il falsario deve ingannarli tutti.
+Gli esperti sono parecchi, perché uno solo sarebbe facile da ingannare. Alcuni
+esaminano l'onda in tutto il suo dettaglio, altri la sentono sfocata, a grana
+più grossa, e altri ancora la ascoltano a intervalli regolari, per cogliere le
+ripetizioni che stanno alla base di una vocale. Un difetto che sfugge all'uno
+salta all'orecchio dell'altro, e quindi il falsario deve ingannarli tutti.
 
-C'è poi un controllo in più. Dall'onda appena fabbricata si ridisegna l'immagine
-a bande e la si confronta con quella di partenza, così il falsario non può
-cavarsela con una voce bellissima che dice un'altra frase. Falsario ed esperti
-si allenano a vicenda finché il falso non si distingue più.
+C'è poi un controllo in più: dall'onda appena fabbricata si ricostruisce
+l'immagine a bande e la si confronta con quella di partenza. In questo modo il
+falsario non può limitarsi a produrre una voce bellissima che pronuncia
+un'altra frase. Falsario ed esperti si allenano a vicenda, finché il falso non
+si distingue più dal vero.
 
-Risultato: [qualità paragonabile a WaveNet, ma molto più veloce del tempo
-reale]{.pt-matita}: per fabbricare un secondo di parlato ci mette molto meno di
-un secondo, tanto che in un secondo di calcolo ne produce minuti. Il conto gira
-su una scheda grafica, che qui non disegna niente: fa migliaia di
-moltiplicazioni insieme.
+Il risultato è [una qualità paragonabile a quella di WaveNet, con una
+generazione molto più veloce del tempo reale]{.pt-matita}: per fabbricare un
+secondo di parlato HiFi-GAN impiega molto meno di un secondo, tanto che in un
+secondo di calcolo ne produce minuti. Il calcolo si svolge su una scheda
+grafica, che qui non disegna niente ma esegue migliaia di moltiplicazioni
+contemporaneamente.
 
 `````
 
 `````{tab} Superiore
 
 WaveNet {cite}`oord2016wavenet` è la stessa rete di {doc}`Generare suono e
-musica </Audio/generazione-audio>`; qui compare condizionata sul mel e con i
-campioni chiamati $a$, perché in questo capitolo $\mathbf{x}$ è già il vettore
-acustico di un frame. Modella l'onda in modo autoregressivo:
+musica </Audio/generazione-audio>`. Qui compare condizionata sul
+mel-spettrogramma, e i campioni sono indicati con $a$ perché in questo capitolo
+$\mathbf{x}$ è già il vettore acustico di un frame. La rete modella l'onda in
+modo autoregressivo:
 
 $$
 p(\mathbf{a} \mid \mathbf{M}) =
 \prod_{t=1}^{T'} p(a_t \mid a_1, \dots, a_{t-1}, \mathbf{M}),
 $$
 
-dove $\mathbf{a}$ è l'onda intera, $a_t$ il campione audio al passo $t$
-(quantizzato su 256 livelli con compansione $\mu$-law nella versione originale;
-il vocoder di Tacotron 2 sostituisce la softmax sui 256 livelli con una mistura
-di dieci distribuzioni logistiche su campioni a 16 bit, come Parallel WaveNet
-{cite}`shen2018natural`), $T'$ è il numero di campioni dell'onda (da non
-confondere con il $T$ delle colonne di mel: qui i campioni sono centinaia di
-volte più numerosi) e $\mathbf{M}$ è il mel-spettrogramma che condiziona la
-generazione.
+dove $\mathbf{a}$ è l'onda intera, $a_t$ il campione audio al passo $t$, $T'$
+il numero di campioni dell'onda e $\mathbf{M}$ il mel-spettrogramma che
+condiziona la generazione. Questo numero di campioni non va confuso con il $T$
+delle colonne del mel-spettrogramma, perché i campioni sono centinaia di volte
+più numerosi delle colonne. Nella versione originale ogni campione è
+quantizzato su 256 livelli con compansione $\mu$-law; il vocoder di Tacotron 2
+sostituisce la softmax sui 256 livelli con una mistura di dieci distribuzioni
+logistiche su campioni a 16 bit, come Parallel WaveNet {cite}`shen2018natural`.
 
-L'architettura usa convoluzioni causali dilatate, con dilatazione che raddoppia
-a ogni strato fino a un tetto e poi riparte da uno: dentro un ciclo il campo
-recettivo cresce esponenzialmente, e i cicli impilati lo portano a un paio di
-centinaia di millisecondi. Il limite è strutturale: $T'$ passi sequenziali, cioè
-ventiquattromila per ogni secondo di audio alla frequenza di campionamento del
-paper di Tacotron 2 (24 kHz; il corpus pubblico LJSpeech è a 22.050 Hz). Su una
-GPU P100 la WaveNet autoregressiva ne genera $172$ al secondo, cioè circa
-centoquaranta secondi di calcolo per un secondo di voce
-{cite}`oord2018parallel`.
+L'architettura usa convoluzioni causali dilatate, con una dilatazione che
+raddoppia a ogni strato fino a un valore massimo e poi riparte da uno.
+All'interno di un ciclo il campo recettivo cresce quindi in modo esponenziale,
+e impilando più cicli lo si porta a un paio di centinaia di millisecondi. Il
+limite è strutturale: la generazione richiede $T'$ passi sequenziali, cioè
+ventiquattromila per ogni secondo di audio alla frequenza di campionamento
+dell'articolo di Tacotron 2 (24 kHz; il corpus pubblico LJSpeech è a 22.050
+Hz). Su una GPU P100 la WaveNet autoregressiva genera $172$ campioni al
+secondo, cioè impiega circa centoquaranta secondi di calcolo per un secondo di
+voce {cite}`oord2018parallel`.
 
 HiFi-GAN {cite}`kong2020hifi` sostituisce l'autoregressione con il gioco
-avversario del capitolo sulle GAN, con una differenza nella perdita: al posto
-dell'entropia incrociata binaria del GAN originale usa i minimi quadrati
-(LSGAN), che non lasciano spegnere i gradienti. Il generatore è una pila di
-convoluzioni trasposte che sovracampiona il mel fino alla frequenza dell'onda; i
-discriminatori sono due famiglie: *multi-period*, che riorganizzano l'onda per
-periodi diversi per coglierne le periodicità, e *multi-scale*, che la ascoltano
-a risoluzioni diverse. Alla loss avversaria si sommano una *feature matching
-loss* e una loss L1 tra i mel-spettrogrammi dell'audio vero e di quello
+avversario del capitolo sulle GAN, con una differenza nella funzione di
+perdita: al posto dell'entropia incrociata binaria del GAN originale usa i
+minimi quadrati (LSGAN), che impediscono ai gradienti di annullarsi. Il
+generatore è una pila di convoluzioni trasposte che sovracampiona il
+mel-spettrogramma fino alla frequenza dell'onda. I discriminatori appartengono
+a due famiglie: i *multi-period*, che riorganizzano l'onda secondo periodi
+diversi per coglierne le periodicità, e i *multi-scale*, che la analizzano a
+risoluzioni diverse. Alla loss avversaria si sommano una *feature matching
+loss* e una loss L1 fra i mel-spettrogrammi dell'audio vero e di quello
 generato, che stabilizzano l'addestramento.
 
-In definitiva, [la differenza di costo è strutturale: WaveNet esegue $T'$ passi
-sequenziali, HiFi-GAN uno solo]{.pt-matita}, e la velocità misurata dagli
-autori sta due ordini di grandezza sopra il tempo reale su una singola GPU, con
-naturalezza percepita alla pari dei vocoder autoregressivi.
+In definitiva, [la differenza di costo è strutturale: WaveNet esegue $T'$
+passi sequenziali, HiFi-GAN uno solo]{.pt-matita}. Su una singola GPU la
+velocità misurata dagli autori supera di due ordini di grandezza il tempo
+reale, con una naturalezza percepita pari a quella dei vocoder autoregressivi.
 
 `````
 
 ## Quanto è naturale? L'orecchio come giudice
 
-Per il riconoscimento avevamo il WER, il tasso di errore sulle parole: si
-confronta la trascrizione con quella giusta e si contano le correzioni che
-servono. Per la sintesi una «trascrizione giusta» non esiste: la stessa frase
-si può pronunciare bene in mille modi diversi, e nessuno di quei modi è più
-vero degli altri.
+Per il riconoscimento avevamo una misura di qualità, il WER, cioè il tasso di
+errore sulle parole: si confronta la trascrizione con quella corretta e si
+contano le correzioni necessarie. Per la sintesi, invece, una «trascrizione
+corretta» non esiste, perché la stessa frase si può pronunciare bene in mille
+modi diversi e nessuno di questi modi è più vero degli altri.
 
 `````{tab} Elementare
 
-Come si giudica un doppiatore? Lo si ascolta. Il **MOS** (*mean opinion score*,
-punteggio medio di opinione) funziona così: si fa ascoltare la stessa frase a
-un gruppo di persone e si chiede un voto da 1 («pessima») a 5 («eccellente»);
-il MOS è la media. [Un voto isolato, però, non dice niente]{.pt-matita}: per
-leggerlo serve il termine di paragone, cioè quanto hanno preso, nella stessa
-prova, delle registrazioni di voce umana vera, infilate fra le altre senza
-dirlo a nessuno. Ad esempio, se il sistema prende 4,2 e le registrazioni, nella
+Per giudicare un doppiatore lo si ascolta, e la sintesi si giudica allo stesso
+modo. Il **MOS** (*mean opinion score*, punteggio medio di opinione) funziona
+così: si fa ascoltare la stessa frase a un gruppo di persone, si chiede a
+ciascuna un voto da 1 («pessima») a 5 («eccellente») e si calcola la media dei
+voti.
+
+[Un voto isolato, però, non dice niente]{.pt-matita}. Per interpretarlo serve
+un termine di paragone, cioè il voto ottenuto, nella stessa prova, da alcune
+registrazioni di voce umana vera, inserite fra le altre senza dirlo agli
+ascoltatori. Ad esempio, se il sistema prende 4,2 e le registrazioni, nella
 stessa prova, 4,5, la voce sintetica sta tre decimi sotto quella vera. Se
-invece le registrazioni prendono 3,9, lo stesso 4,2 vuol dire che la voce
+invece le registrazioni prendono 3,9, lo stesso 4,2 significa che la voce
 sintetica è piaciuta più di quella vera.
 
-C'è una ragione precisa per cui quel paragone deve stare dentro la stessa prova.
-Trenta persone in una stanza con le cuffie giudicano in un modo, trenta
-persone a casa propria in un altro, e lo stesso sistema può prendere 4,5 in uno
-studio e 3,7 in un altro senza essere cambiato di una virgola. Confrontare il
-MOS di un articolo con quello di un altro, quindi, non dice niente: è come
-confrontare i voti di due professori diversi.
+Il paragone deve stare dentro la stessa prova perché il voto dipende da chi
+ascolta e da come ascolta: trenta persone in una stanza con le cuffie giudicano
+in un modo, trenta persone a casa propria in un altro. Lo stesso sistema può
+quindi prendere 4,5 in uno studio e 3,7 in un altro senza essere cambiato in
+alcun modo. Per la stessa ragione, confrontare il MOS di un articolo con quello
+di un altro non dice nulla: è come confrontare i voti di due professori diversi.
 
-Lo stesso tremolio, in piccolo, c'è anche dentro una prova sola: cambia il
-gruppo di ascoltatori e i voti si spostano di qualche centesimo. Tre decimi sono
-un divario; tre centesimi sono rumore.
+Una variazione simile, più piccola, si osserva anche all'interno di una sola
+prova: se cambia il gruppo di ascoltatori, i voti si spostano di qualche
+centesimo. Di conseguenza, una differenza di tre decimi indica un divario reale,
+mentre una differenza di tre centesimi è soltanto rumore.
 
-L'alternativa più affidabile è il test A/B: due versioni della stessa frase,
-«quale preferisci?». Chiedere quale delle due si preferisce è una domanda più
-facile, e più fine, che chiedere un voto in assoluto.
+L'alternativa più affidabile è il test A/B: si fanno ascoltare due versioni
+della stessa frase e si chiede «quale preferisci?». Scegliere fra due versioni
+è più facile che dare un voto in assoluto, e permette di cogliere differenze
+più piccole.
 
-Un'altra verifica è a buon mercato: si fa trascrivere la voce sintetica a un
-riconoscitore e si guarda se torna il testo di partenza. Non dice se la voce è
-bella, ma scopre subito chi salta o ripete le parole. Non esiste comunque una
-formula che sostituisca le orecchie. La naturalezza è un giudizio umano, e due
-onde matematicamente diversissime possono suonare entrambe perfette.
+Un'altra verifica è molto semplice: si fa trascrivere la voce sintetica da un
+riconoscitore e si controlla se la trascrizione coincide con il testo di
+partenza. Questa verifica non dice se la voce è bella, ma scopre subito i
+sistemi che saltano o ripetono le parole. Nessuna formula, comunque, può
+sostituire l'orecchio: la naturalezza è un giudizio umano, e due onde
+matematicamente diversissime possono suonare entrambe perfette.
 
 `````
 
 `````{tab} Superiore
 
-Il **MOS** è la media dei giudizi su scala 1–5,
+Il **MOS** è la media dei giudizi su una scala da 1 a 5,
 $\mathrm{MOS} = \frac{1}{N}\sum_{i=1}^{N} s_i$, dove $s_i$ è il voto
-dell'ascoltatore $i$-esimo e $N$ il numero di ascoltatori (e non le parole del
-riferimento, come nel WER); si riporta con l'intervallo di confidenza al 95% e
-richiede un protocollo rigoroso (frasi fuori dal training, ascoltatori
-madrelingua, cuffie, campioni mescolati con parlato reale come ancoraggio). Le
-alternative sono i test di preferenza A/B e ABX. Due debolezze strutturali: [il
-MOS è relativo al gruppo di ascoltatori e alle condizioni della prova, quindi i
-numeri di studi diversi non sono confrontabili]{.pt-matita}.
+dell'ascoltatore $i$-esimo e $N$ è il numero di ascoltatori (e non il numero di
+parole del riferimento, come nel WER). Si riporta con l'intervallo di
+confidenza al 95% e richiede un protocollo rigoroso: frasi escluse
+dall'addestramento, ascoltatori madrelingua, cuffie, campioni mescolati con
+parlato reale che fa da ancoraggio. Le alternative sono i test di preferenza
+A/B e ABX.
 
-Ad esempio, nel paper di Tacotron 2 il *parlato umano registrato* prende
-$4{,}58$, in quello di FastSpeech 2 tre anni dopo prende $4{,}30$: ventotto
-centesimi fra due righe che portano la stessa etichetta, e dietro le quali c'è
-tutto un altro esperimento, una professionista registrata in studio contro il
-corpus pubblico LJSpeech, altri ascoltatori, un altro protocollo. Lo stesso
-corpus non aiuta: il parlato registrato di LJSpeech, $4{,}30$ in FastSpeech 2,
-prende $4{,}46$ nel paper di VITS {cite}`kim2021vits`. E nemmeno due numeri
-della stessa tabella si leggono per differenza se i loro intervalli di
-confidenza si sovrappongono, come succede fra Tacotron 2 e il parlato
-registrato; e le metriche oggettive (come la distorsione mel-cepstrale dal
-riferimento) correlano male con la qualità percepita, perché il TTS è un
-problema *uno-a-molti* e penalizzano pronunce legittime solo perché diverse.
+Il MOS ha due debolezze strutturali. La prima è che [il MOS è relativo al
+gruppo di ascoltatori e alle condizioni della prova, quindi i numeri di studi
+diversi non sono confrontabili]{.pt-matita}. Ad esempio, nell'articolo di
+Tacotron 2 il *parlato umano registrato* ottiene $4{,}58$, mentre in quello di
+FastSpeech 2, tre anni dopo, ottiene $4{,}30$. Sono ventotto centesimi di
+differenza fra due righe che portano la stessa etichetta, ma dietro le quali ci
+sono esperimenti del tutto diversi: una professionista registrata in studio
+contro il corpus pubblico LJSpeech, altri ascoltatori, un altro protocollo.
+Usare lo stesso corpus non risolve il problema: il parlato registrato di
+LJSpeech, che ottiene $4{,}30$ in FastSpeech 2, prende $4{,}46$ nell'articolo di
+VITS {cite}`kim2021vits`.
 
-Per separare due sistemi vicini si usa il confronto appaiato: il CMOS
-(*comparative MOS*) chiede, per la stessa frase resa dai due, un voto da $-3$ a
-$+3$, ed è la misura con cui FastSpeech 2 valuta le proprie scelte di progetto e
-VALL-E si confronta con gli altri.
+La seconda debolezza riguarda i numeri di una stessa tabella: nemmeno questi si
+leggono per differenza se i loro intervalli di confidenza si sovrappongono,
+come accade fra Tacotron 2 e il parlato registrato. Le metriche oggettive,
+d'altra parte, come la distorsione mel-cepstrale dal riferimento, correlano
+male con la qualità percepita: il TTS è un problema *uno-a-molti*, e quelle
+metriche penalizzano pronunce legittime solo perché diverse dal riferimento.
 
-Un riconoscitore, poi, torna utile anche qui: si trascrive il parlato sintetico
-e si calcola il WER rispetto al testo di partenza, che misura l'intelligibilità
-e non la naturalezza, e scopre i sistemi che saltano o ripetono parole. VALL-E
-lo riporta con un HuBERT-Large rifinito con una testa CTC, senza modello di
-linguaggio, accanto a una somiglianza del parlante calcolata da un modello di
-verifica {cite}`wang2023neural`. La naturalezza, però, passa ancora
-dall'orecchio umano.
+Per distinguere due sistemi di qualità vicina si usa il confronto appaiato. Il
+CMOS (*comparative MOS*) chiede agli ascoltatori un voto da $-3$ a $+3$ sulla
+stessa frase prodotta dai due sistemi; è la misura con cui gli autori di
+FastSpeech 2 valutano le proprie scelte di progetto e quelli di VALL-E
+confrontano il loro sistema con gli altri.
+
+Anche un riconoscitore è utile in questo contesto: si trascrive il parlato
+sintetico e si calcola il WER rispetto al testo di partenza. Questa misura
+riguarda l'intelligibilità e non la naturalezza, ma individua i sistemi che
+saltano o ripetono parole. Gli autori di VALL-E la calcolano usando come
+riconoscitore un HuBERT-Large rifinito con una testa CTC, senza modello di
+linguaggio, e la affiancano a una misura di somiglianza del parlante calcolata
+da un modello di verifica {cite}`wang2023neural`. La naturalezza, tuttavia,
+resta affidata all'orecchio umano.
 
 `````
 
 ## La voce di chi? Cloni, truffe e consenso
 
-La sintesi ha anche un rovescio. Gli stessi modelli, addestrati sulla voce di
-una persona specifica, producono un **clone vocale**. La quantità di
-registrazione che serve è crollata da ore a secondi da quando la voce non si
-riaddestra più ma si *condiziona*: un secondo modello, addestrato a riconoscere
-chi parla, ricava da un campione di pochi secondi un vettore che descrive quel
-timbro, e il sintetizzatore lo riceve come riceve il testo
-{cite}`jia2018transfer`.
+La sintesi vocale ha anche un rovescio: gli stessi modelli, addestrati sulla
+voce di una persona specifica, producono un **clone vocale**. La quantità di
+registrazioni necessaria è crollata da ore a secondi da quando, per imitare una
+voce nuova, il modello non si riaddestra più, ma si *condiziona*. Un secondo
+modello, addestrato a riconoscere chi parla, ricava da un campione di pochi
+secondi un vettore che descrive il timbro di quella voce, e il sintetizzatore
+riceve questo vettore come riceve il testo {cite}`jia2018transfer`.
 
-Il passo successivo viene dalla strada dei token di {doc}`Generare suono e
-musica </Audio/generazione-audio>`. VALL-E {cite}`wang2023neural` tratta la
+Il passo successivo segue la strada dei token descritta in {doc}`Generare suono
+e musica </Audio/generazione-audio>`. VALL-E {cite}`wang2023neural` tratta la
 sintesi come un modello di linguaggio che, invece di parole, scrive i token di
 un codec neurale, EnCodec, quello di {doc}`Codec neurali
 </Audio/codec-neurali>`. Riceve i fonemi del testo e tre secondi di una voce mai
-sentita, già tradotti in token, e continua la fila nella stessa voce, con lo
-stesso ambiente acustico e la stessa emozione: è la continuazione di AudioLM,
-guidata da un testo. (Ogni istante, nel codec, è una pila di otto token: il
-primo livello lo scrive un Transformer autoregressivo, un istante dopo l'altro;
-gli altri sette li scrive un secondo Transformer, un livello alla volta ma su
-tutti gli istanti in parallelo.)
+sentita, già convertiti in token, e prosegue la sequenza nella stessa voce, con
+lo stesso ambiente acustico e la stessa emozione: è la continuazione di
+AudioLM, guidata da un testo.
 
-Addestrato su sessantamila ore di audiolibri inglesi, si porta dietro due
-difetti già incontrati. Nessuno ha scritto i fonemi di quelle ore: li ha
-ricavati dall'audio un riconoscitore della vecchia catena, un DNN-HMM, con i
-suoi errori. E come ogni modello che scrive rileggendosi, a volte salta o ripete
-una parola, come dichiarano gli stessi autori.
+Nel codec ogni istante è rappresentato da una pila di otto token. Un
+Transformer autoregressivo scrive il primo livello, un istante dopo l'altro; un
+secondo Transformer scrive gli altri sette, un livello alla volta ma su tutti
+gli istanti in parallelo.
 
-Le truffe sono già successe. Nel 2019 il *Wall Street Journal* raccontò
-un caso: l'amministratore delegato di un'azienda energetica britannica riceve
-una telefonata, e dall'altra parte c'è la voce del capo della casa madre
-tedesca, che gli chiede di pagare con urgenza un fornitore ungherese.
-Riconosce la voce e trasferisce 220.000 euro. La voce era fabbricata. Da
-allora lo schema si è ripetuto in tutte le taglie, fino
-alle telefonate che imitano la voce di un familiare in difficoltà.
+VALL-E è addestrato su sessantamila ore di audiolibri inglesi, e presenta due
+difetti già incontrati. Il primo riguarda i fonemi di quelle registrazioni:
+nessuno li ha trascritti a mano, e a ricavarli dall'audio è stato un
+riconoscitore della vecchia catena, un DNN-HMM, con i suoi errori. Il secondo è
+comune a ogni modello che produce l'uscita rileggendo ciò che ha già scritto: a
+volte salta o ripete una parola, come dichiarano gli stessi autori.
 
-La questione di fondo è il consenso. La voce identifica una persona, e quando
-la si tratta per riconoscere chi parla la legge europea sulla
-protezione dei dati la conta fra i dati biometrici, come un volto o un'impronta
-digitale; e fa parte della sua identità: Hawking, che rifiutò per
-trent'anni voci «migliori» della sua, lo sapeva bene. [Clonarla senza permesso
-fa parlare qualcuno senza che l'abbia deciso]{.pt-matita}.
+Le truffe con voci clonate sono già avvenute. Nel 2019 il *Wall Street Journal*
+raccontò il caso dell'amministratore delegato di un'azienda energetica
+britannica che riceve una telefonata: dall'altra parte c'è la voce del capo
+della casa madre tedesca, che gli chiede di pagare con urgenza un fornitore
+ungherese. L'amministratore riconosce la voce e trasferisce 220.000 euro, ma
+quella voce era fabbricata. Da allora lo schema si è ripetuto in casi di ogni
+entità, fino alle telefonate che imitano la voce di un familiare in difficoltà.
+
+La questione di fondo è il consenso. La voce identifica una persona: quando la
+si elabora per riconoscere chi parla, la legge europea sulla protezione dei
+dati la classifica fra i dati biometrici, come un volto o un'impronta digitale.
+La voce, inoltre, fa parte dell'identità di una persona, e Hawking, che per
+trent'anni rifiutò voci «migliori» della sua, lo sapeva bene. [Clonare una voce
+senza permesso significa far parlare qualcuno senza che lo abbia
+deciso]{.pt-matita}.
 
 Una contromisura tecnica è il **watermarking**, una filigrana inudibile
-incorporata nell'onda sintetica per riconoscerla dopo, come il filo di sicurezza
-in una banconota. Funziona però soltanto sulle voci fabbricate da chi la
-applica, e chi vuole può provare a toglierla. Per questo la difesa più efficace
-è anche la più vecchia, e non è tecnica: se una voce chiede soldi o dati con
-urgenza, si riattacca e si richiama il numero che si conosce. Una parola
-d'ordine concordata in famiglia è gratuita e non si clona.
+inserita nell'onda sintetica per poterla riconoscere in seguito, come il filo
+di sicurezza di una banconota. La filigrana funziona però soltanto sulle voci
+generate da chi la applica, e chi vuole può tentare di rimuoverla. Per questo
+la difesa più efficace è anche la più antica, e non è tecnica: se una voce
+chiede con urgenza denaro o dati, si riattacca e si richiama il numero che si
+conosce. Serve anche una parola d'ordine concordata in famiglia, che non costa
+nulla e non si può clonare.
 
-La stessa tecnologia può invece restituire la voce a chi la sta perdendo per
-una malattia neurodegenerativa, se la si registra prima che scompaia.
+La stessa tecnologia, d'altra parte, può restituire la voce a chi la sta
+perdendo a causa di una malattia neurodegenerativa, purché la si registri prima
+che scompaia.
 
 ## In pratica: sintetizzare una frase
 
-Tutto questo si può anche, semplicemente, ascoltare. `torchaudio` tiene pronti
-i due stadi già addestrati, e bastano una decina di righe per collegarli:
-qui Tacotron 2 disegna l'immagine a bande, e un vocoder di nome WaveRNN (un
-parente alleggerito di WaveNet, che scrive anche lui un campione alla volta) la
-trasforma in onda. La frase da pronunciare è la traduzione inglese di «il gatto
-nero salta sul
-muro», che ci accompagna dal {doc}`capitolo sul linguaggio naturale
-</NaturalLanguageProcessing/overview>`.
+Per ascoltare una voce sintetica non serve molto: la libreria `torchaudio`
+mette a disposizione i due stadi già addestrati, e per collegarli bastano una
+decina di righe. Nell'esempio Tacotron 2 produce il mel-spettrogramma, e un
+vocoder chiamato WaveRNN lo trasforma in onda. WaveRNN è un modello più leggero
+della stessa famiglia di WaveNet, e come WaveNet genera un campione alla volta.
+La frase da pronunciare è la traduzione inglese di «il gatto nero salta sul
+muro», che ci accompagna dal {doc}`capitolo sul linguaggio
+naturale </NaturalLanguageProcessing/overview>`.
 
 ```python
 import torch
@@ -707,28 +767,31 @@ In `gatto.wav` ci sono un paio di secondi di voce sintetica, e vanno
 ascoltati: nessuna descrizione scritta dice quello che dicono.
 :::
 
-Un **bundle** è la confezione già pronta: i due modelli e i numeri che hanno
-imparato (i pesi), scaricati insieme. Quei pesi sono addestrati su una voce
-inglese, quindi una frase italiana la leggerà con un buffo accento anglofono.
+Un **bundle** è un pacchetto già pronto, che contiene i due modelli e i numeri
+che hanno imparato, cioè i pesi, scaricati insieme. I pesi sono stati
+addestrati su una voce inglese, quindi una frase italiana verrà letta con un
+buffo accento anglofono.
 
-Il numero stampato in fondo, 22.050, è la frequenza di campionamento della voce
-su cui il modello è addestrato, e di frequenze se ne sono incontrate tre: 16.000
-Hz per il riconoscimento (e per Whisper), 24.000 Hz per Tacotron 2 nell'articolo
-che lo presenta, e 22.050 Hz per le registrazioni LJSpeech di questo modello.
-Sono scelte di progetto: più campioni al secondo danno più acuti ma anche più
-dati da trattare. Non vanno mescolate, perché un modello addestrato a una
-frequenza va usato a quella.
+L'ultimo numero stampato dal programma, 22.050, è la frequenza di
+campionamento della voce su cui il modello è stato addestrato. Le frequenze
+incontrate finora sono tre: 16.000 Hz per il riconoscimento (e per Whisper),
+24.000 Hz per Tacotron 2 nell'articolo che lo presenta e 22.050 Hz per le
+registrazioni LJSpeech di questo modello. Sono scelte di progetto: più campioni
+al secondo permettono di rappresentare suoni più acuti, ma producono anche più
+dati da elaborare. Le frequenze non vanno mescolate, perché un modello
+addestrato a una frequenza va usato a quella stessa frequenza.
 
-Per l'italiano esistono modelli aperti (cioè scaricabili e usabili da
-chiunque, pesi compresi) addestrati su registrazioni nostrane, in particolare
-della famiglia **VITS** {cite}`kim2021vits`, che fonde i due stadi in un
-modello solo, addestrato tutto insieme dal testo all'onda, e stima al proprio
-interno dove comincia e dove finisce ogni suono.
+Per l'italiano esistono modelli aperti, cioè scaricabili e utilizzabili da
+chiunque, pesi compresi, addestrati su registrazioni in lingua italiana. Fra
+questi ci sono in particolare i modelli della famiglia **VITS**
+{cite}`kim2021vits`, che fonde i due stadi in un unico modello, addestrato
+tutto insieme dal testo all'onda, e stima al proprio interno dove comincia e
+dove finisce ogni suono.
 
-Riconoscimento e sintesi, con in mezzo un modello che decide che cosa
-rispondere, sono lo scheletro di un assistente vocale: la catena che parte
-quando chiedi «che ore sono?» al telefono e termina con una voce sintetica che
-ti risponde.
+Riconoscimento e sintesi, collegati da un modello che decide che cosa
+rispondere, formano lo scheletro di un assistente vocale: la catena che si
+attiva quando chiedi al telefono «che ore sono?» e termina con una voce
+sintetica che ti risponde.
 
 
 
@@ -736,39 +799,39 @@ ti risponde.
 
 ```{admonition} Da ricordare
 :class: important
-- La sintesi vocale rifà la strada del riconoscimento al contrario: testo
-  → si sciolgono numeri e sigle → si scrivono i suoni → si disegna
-  l'immagine a bande del suono → si costruisce l'onda. Quell'immagine a bande
-  (il mel-spettrogramma) è il punto in cui i due viaggi si toccano, ma
-  calcolata con finestre diverse dalle due parti: quella che esce da un
-  sintetizzatore non si passa a un riconoscitore.
-- Il modello acustico fa nei due viaggi lavori opposti:
-  all'andata ascolta i suoni e dice quali sono, al ritorno legge il testo e
-  decide quali suoni produrre. Stesso nome, freccia rovesciata.
-- Sciogliere il testo (la normalizzazione) è il lavoro meno appariscente e
-  quello dove un errore si nota di meno: «1901» è «millenovecentouno» o «uno
-  nove zero uno» a seconda di cosa sia. Poi si passa dalle lettere ai suoni
-  veri, i fonemi, e il passaggio si chiama G2P: la c di *casa* e la c di *ciao*
-  sono la stessa lettera e due fonemi diversi. Sopra tutto c'è la prosodia, la
-  musica della frase: pause, durate, intonazione.
-- Le generazioni delle macchine parlanti: quella per formanti (fabbrica i suoni
-  da zero seguendo regole, ed è la voce robotica di Hawking), quella
-  concatenativa (ritagli di voce vera ricuciti insieme), quella neurale, di
-  oggi; in mezzo, per quindici anni, quella parametrica, che impara dalle
-  registrazioni i numeri di ogni suono.
+- La sintesi vocale percorre al contrario la strada del riconoscimento: dal
+  testo si sciolgono numeri e sigle, si scrivono i suoni, si disegna l'immagine
+  a bande e infine si costruisce l'onda. L'immagine a bande (il
+  mel-spettrogramma) è il punto d'incontro dei due viaggi, ma le due parti la
+  calcolano con finestre diverse, e quella prodotta da un sintetizzatore non va
+  data a un riconoscitore.
+- Il modello acustico svolge nei due viaggi lavori opposti: nel riconoscimento
+  ascolta i suoni e dice quali sono, nella sintesi legge il testo e decide
+  quali suoni produrre.
+- Sciogliere il testo (la normalizzazione) è il lavoro meno appariscente, e i
+  suoi errori si notano di meno: «1901» si legge «millenovecentouno» o «uno
+  nove zero uno» a seconda di che cosa rappresenta. Poi si passa dalle lettere
+  ai suoni della lingua, i fonemi, con il passaggio detto G2P: la c di *casa* e
+  la c di *ciao* sono la stessa lettera, ma due fonemi diversi. Sopra i fonemi
+  c'è la prosodia, la musica della frase: pause, durate, intonazione.
+- Le macchine parlanti si dividono in generazioni: quella per formanti, che
+  produce i suoni da zero seguendo regole ed è la voce robotica di Hawking;
+  quella concatenativa, che unisce frammenti di voce vera; quella neurale, di
+  oggi. In mezzo, per quindici anni, c'è stata quella parametrica, che impara
+  dalle registrazioni i numeri che descrivono ogni suono.
 - Oggi il lavoro è diviso in due: un modello scrive l'immagine del suono
   (Tacotron 2 una colonna alla volta, FastSpeech 2 tutte insieme e
   senza balbettare) e un secondo modello, il vocoder, la trasforma in
   onda (WaveNet un campione alla volta e lentissimo, HiFi-GAN tutto in
   un colpo e velocissimo).
-- Se la qualità è buona lo decide l'orecchio: si fa votare la gente (MOS)
-  o le si chiede quale delle due versioni preferisce (test A/B). Un voto
-  isolato non dice niente: si legge accanto a quanto hanno preso, nella
-  stessa prova, delle registrazioni di voce vera. E nessun conto automatico
+- Se la qualità è buona lo decide l'orecchio: si chiede a un gruppo di persone
+  di dare un voto (MOS) o di dire quale fra due versioni preferisce (test A/B).
+  Un voto isolato non dice niente: va letto accanto al voto ottenuto, nella
+  stessa prova, dalle registrazioni di voce vera. Nessun calcolo automatico
   basta, perché la stessa frase si può dire bene in mille modi diversi.
-- Clonare una voce è facile e serve già alle truffe. La voce è un pezzo di
-  identità: il permesso di chi parla è il minimo, e al telefono la difesa che
-  funziona è riattaccare e richiamare il numero vero.
+- Clonare una voce è facile, e le truffe lo sfruttano già. La voce fa parte
+  dell'identità di una persona: il permesso di chi parla è il minimo, e al
+  telefono la difesa efficace è riattaccare e richiamare il numero vero.
 ```
 
 `````
@@ -793,7 +856,7 @@ ti risponde.
 - Il TTS neurale lavora in due stadi: un modello acustico testo→mel
   (Tacotron 2, seq2seq con attenzione; FastSpeech 2, parallelo e più
   stabile, ma con le durate fornite da un allineatore forzato esterno, un
-  debito che VITS salda stimando l'allineamento dentro un modello unico) e un
+  limite che VITS supera stimando l'allineamento dentro un modello unico) e un
   vocoder mel→onda (WaveNet, autoregressivo e lento; HiFi-GAN,
   avversario e di ordini di grandezza più veloce).
 - La naturalezza si misura con l'orecchio: MOS, test A/B, CMOS; nessuna
@@ -810,28 +873,30 @@ ti risponde.
 
 `````
 
-Quando le risposte accettabili sono molte, nessun conto automatico dice quale
-valga, e a decidere se una voce sintetica è buona resta l'orecchio. È la
-condizione di chi fabbrica dati nuovi invece di riconoscerli, e i due capitoli
-che seguono la affrontano da due lati.
+Quando le risposte accettabili sono molte, nessun calcolo automatico stabilisce
+quale sia valida, e a giudicare se una voce sintetica è buona resta l'orecchio.
+È la condizione di ogni modello che genera dati nuovi invece di riconoscerli, e
+i due capitoli che seguono la affrontano da due lati diversi.
 
 Il {doc}`capitolo sui modelli latenti </ModelliLatenti/overview>` parte da un
-problema più vecchio, i fattori nascosti dietro dati che si somigliano, e fra le
-sue macchine ritrova la clessidra dei {doc}`codec neurali
+problema più antico, i fattori nascosti dietro dati che si somigliano. Fra i
+suoi modelli ritrova la clessidra dei {doc}`codec neurali
 </Audio/codec-neurali>`, l'autoencoder che stringe il suono in un pugno di
-numeri: basta imparare a pescare a caso un pugno di numeri nuovo e lasciare che
-il decoder lo trasformi in un dato mai visto.
+numeri: per generare un dato mai visto basta imparare a estrarre a caso un
+nuovo gruppo di numeri e lasciare che il decoder lo trasformi.
 
-Il {doc}`capitolo sulle GAN </GAN/overview>` sceglie la strada opposta e mette
-un giudice. Un esempio l'hai già visto, la gara fra falsario ed esperti che
-permette a HiFi-GAN di scrivere l'onda in un colpo solo, e quel capitolo la
-smonta per mostrare a quali condizioni un duello del genere si tiene in piedi.
+Il {doc}`capitolo sulle GAN </GAN/overview>` sceglie la strada opposta e
+introduce un giudice. Ne hai già visto un esempio nella gara fra generatore e
+discriminatori che permette a HiFi-GAN di scrivere l'onda in un colpo solo;
+quel capitolo ne analizza il meccanismo per mostrare a quali condizioni una
+gara di questo tipo resta stabile.
 
-[^stesso-tipo]: Chi riconosce e chi sintetizza ritagliano il suono in modo
-    diverso, perché hanno scopi diversi. Il riconoscimento misura
-    una finestra di venticinque millesimi di secondo e ne comincia una nuova
-    ogni dieci; Tacotron 2, il modello di sintesi di riferimento, usa
-    finestre di cinquanta millesimi e una nuova ogni dodici e mezzo. Sono
-    immagini a bande fatte con finestre e passi diversi, e infatti quella
-    prodotta da un sintetizzatore non si passa a un riconoscitore addestrato
-    sulle altre: le colonne non cadono dove se le aspetta.
+[^stesso-tipo]: Riconoscimento e sintesi suddividono il suono in modo diverso,
+    perché hanno scopi diversi. Il riconoscimento analizza finestre di
+    venticinque millesimi di secondo e ne comincia una nuova ogni dieci;
+    Tacotron 2, il modello di sintesi di riferimento, usa finestre di cinquanta
+    millesimi e ne comincia una nuova ogni dodici e mezzo. Le immagini a bande
+    che ne risultano sono costruite con finestre e passi diversi, e per questo
+    quella prodotta da un sintetizzatore non va data a un riconoscitore
+    addestrato sulle altre: le colonne non cadono dove il riconoscitore se le
+    aspetta.

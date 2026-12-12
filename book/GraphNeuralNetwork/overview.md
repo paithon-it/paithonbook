@@ -18,75 +18,81 @@ descrizione: "Come ragionare sui dati che non sono né una griglia né una
 :alt: Quattro nodi collegati da sette archi sopra un fiume: i sette ponti di Königsberg disegnati come grafo.
 ```
 
-Nella Königsberg del primo Settecento (oggi Kaliningrad, in Russia) c'era un
-passatempo cittadino. Il fiume Pregel divideva la città prussiana in quattro
-lembi di terra, due sponde e due isole, cuciti insieme da sette ponti; e la
-domanda che circolava era se esistesse una passeggiata che attraversasse ogni
-ponte una e una sola volta. Nessuno ci riusciva, ma nessuno sapeva dire se
-fosse impossibile o solo difficile.
+Nella Königsberg del primo Settecento (oggi Kaliningrad, in Russia) gli
+abitanti si divertivano con un rompicapo. Il fiume Pregel divideva la città
+prussiana in quattro zone di terra, due sponde e due isole, collegate fra loro
+da sette ponti, e la domanda era se esistesse una passeggiata che
+attraversasse ogni ponte una e una sola volta. Nessuno ci riusciva, ma nessuno
+sapeva dire se la passeggiata fosse impossibile o soltanto difficile da
+trovare.
 
-A rispondere fu il matematico svizzero Leonhard Euler, che cominciò buttando
-via la mappa. Le distanze, la forma delle isole, la lunghezza dei ponti:
-niente di tutto questo contava. Contava solo *quale lembo di terra fosse
-collegato a quale*. Euler ridusse allora la città a quattro lettere, una per
-lembo di terra, e a sette ponti fra quelle lettere, e su quello scheletro
-dimostrò che la passeggiata non poteva esistere.
+A dare la risposta fu il matematico svizzero Leonhard Euler, che come primo
+passo mise da parte la mappa. Per il problema non contavano le distanze, né la
+forma delle isole, né la lunghezza dei ponti: contava soltanto *quale zona
+fosse collegata a quale*. Euler ridusse allora la città a quattro lettere, una
+per ogni zona, e a sette collegamenti fra quelle lettere, uno per ogni ponte.
+Su questo schema dimostrò che la passeggiata non poteva esistere.
 
-Il ragionamento è breve. Chi entra in un lembo di terra passando su un ponte
-ne deve prendere un altro per uscirne, quindi i ponti di ogni lembo vanno a
-coppie, salvo quello da cui si parte e quello in cui si arriva. I lembi con un
-numero dispari di ponti possono essere al massimo due; a Königsberg erano
-quattro su quattro.
+Il ragionamento di Euler sta in poche righe. Chi entra in una zona passando su
+un ponte deve prenderne un altro per uscirne. I ponti di ogni zona si usano
+dunque a coppie, uno per entrare e uno per uscire, e il loro numero deve essere
+pari. Fanno eccezione soltanto la zona da cui si parte e quella in cui si
+arriva, e di conseguenza le zone con un numero dispari di ponti possono essere
+al massimo due; a Königsberg erano quattro su quattro.
 
-Nel suo articolo non ci sono punti e linee, quelli che oggi chiamiamo **nodi**
-e **archi**: la parola *grafo* la introdurrà nel 1878 il matematico inglese
-James Joseph Sylvester, che la prese dai diagrammi con cui i chimici
-disegnavano le molecole. L'astrazione, però, è di Euler, e
-il suo articolo, *Solutio Problematis ad Geometriam Situs Pertinentis*, letto
+Nell'articolo di Euler non compaiono i punti e le linee che oggi chiamiamo
+**nodi** e **archi**. Manca anche la parola *grafo*, che il matematico inglese
+James Joseph Sylvester introdusse soltanto nel 1878, ricavandola dai diagrammi
+con cui i chimici disegnavano le molecole. L'astrazione, però, è di Euler. Il
+suo articolo, *Solutio Problematis ad Geometriam Situs Pertinentis*, letto
 all'Accademia di San Pietroburgo nel 1735 e stampato sei anni dopo, è
-considerato l'atto di nascita della **teoria dei grafi**: la matematica delle
-cose collegate tra loro.
+considerato l'atto di nascita della **teoria dei grafi**, la matematica degli
+oggetti collegati fra loro.
 
-Quasi tre secoli dopo, quella stessa astrazione fa cose che Euler non avrebbe
-immaginato. Nel 2020 il gruppo del MIT di James Collins e Regina Barzilay
-pubblica sulla rivista *Cell*, con Jonathan Stokes primo fra gli autori, la
-scoperta di un nuovo antibiotico: hanno addestrato una rete neurale a leggere
-le molecole come grafi (atomi nei nodi, legami chimici negli archi) e a
-prevedere quali fermassero la crescita dei batteri. Le hanno poi fatto passare
-al setaccio un archivio di migliaia di sostanze già preparate, e la rete ne ha
-segnalata una che nessuno associava agli antibiotici; nei topi ha curato anche
-un'infezione da *Acinetobacter baumannii* resistente a tutti gli antibiotici
-provati {cite}`stokes2020deep`. L'hanno chiamata halicin, in omaggio a HAL
-9000, il computer di *2001: Odissea nello spazio*. Il filo che unisce i sette
-ponti di Königsberg a un antibiotico del XXI secolo ha un nome: le **reti
-neurali su grafo** (*Graph Neural Networks*, GNN).
+Quasi tre secoli dopo, la stessa astrazione trova applicazioni che Euler non
+avrebbe potuto immaginare. Nel 2020 il gruppo del MIT di James Collins e
+Regina Barzilay, con Jonathan Stokes come primo autore, pubblica sulla
+rivista *Cell* la scoperta di un nuovo antibiotico. Gli autori hanno addestrato
+una rete neurale a leggere le molecole come grafi, con gli atomi nei nodi e i
+legami chimici negli archi, e a prevedere quali molecole fermassero la crescita
+dei batteri. Poi le hanno fatto esaminare un archivio di migliaia di sostanze
+già preparate, e la rete ne ha segnalata una che nessuno associava agli
+antibiotici. Nei topi la sostanza ha curato anche un'infezione da
+*Acinetobacter baumannii* resistente a tutti gli antibiotici provati
+{cite}`stokes2020deep`. Il gruppo l'ha chiamata halicin, in omaggio a HAL 9000,
+il computer di *2001: Odissea nello spazio*. Ciò che collega i sette ponti di
+Königsberg a un antibiotico del XXI secolo sono le **reti neurali su grafo**
+(*Graph Neural Networks*, GNN).
 
 In questo capitolo vediamo perché i grafi richiedono un'architettura propria,
-in che cosa consiste l'idea del message passing e quali domande permette di
-porre a un grafo. Le sezioni successive sviluppano il meccanismo, i knowledge
-graph e le architetture che ne derivano.
+in che cosa consiste l'idea del *message passing*, lo scambio di messaggi fra
+nodi vicini, e quali domande si possono porre a un grafo. Le sezioni
+successive trattano il meccanismo in dettaglio, poi i knowledge graph e infine
+le architetture che ne derivano.
 
 ## Né griglia né sequenza
 
 Le reti viste finora lavorano su due forme di dato molto ordinate. Le reti
 convoluzionali del {doc}`capitolo sul deep learning </DeepLearning/overview>`
-suppongono una griglia: i pixel di un'immagine hanno vicini fissi,
-sopra-sotto-destra-sinistra, sempre lo stesso numero. Le reti ricorrenti
-suppongono una sequenza: le parole di una frase arrivano in un ordine, una dopo
-l'altra. Sono ipotesi comode e per immagini e testo anche giuste, ma
-moltissimi dati del mondo non sono né una griglia né una sequenza. Sono
-fatti di cose e dei legami fra quelle cose: si dice che sono dati
-**relazionali**, perché quel che conta non sono i pezzi ma le relazioni.
+presuppongono una griglia, in cui ogni pixel di un'immagine ha vicini fissi
+(sopra, sotto, a destra e a sinistra), sempre nello stesso numero. Le reti
+ricorrenti presuppongono una sequenza, in cui le parole di una frase arrivano
+in un ordine preciso, una dopo l'altra. Per le immagini e per il testo queste
+ipotesi sono comode e anche giuste, ma moltissimi dati del mondo non formano
+né una griglia né una sequenza. Sono fatti di oggetti e dei legami fra quegli
+oggetti, e per questo si dicono dati **relazionali**: ciò che conta non sono i
+singoli elementi, ma le relazioni fra loro.
 
-- Una molecola è un insieme di atomi tenuti insieme da legami.
-- Un social network è un insieme di persone tenute insieme da amicizie.
-- Una mappa stradale è un insieme di incroci tenuti insieme da strade.
-- Una rete di transazioni collega conti che si scambiano denaro; un
-  knowledge graph, cioè un archivio di fatti, collega concetti («Roma»
-  (*è capitale di*) «Italia»).
+- Una molecola è un insieme di atomi uniti da legami chimici.
+- Un social network è un insieme di persone legate da amicizie.
+- Una mappa stradale è un insieme di incroci collegati da strade.
+- Una rete di transazioni è un insieme di conti collegati dal denaro che si
+  scambiano.
+- Un knowledge graph, cioè un archivio di fatti, è un insieme di concetti
+  collegati da relazioni, come in «Roma» (*è capitale di*) «Italia».
 
-Sotto la superficie, tutte queste cose hanno la stessa struttura: nodi e
-archi. È ciò che Euler aveva capito guardando i ponti.
+Al di là delle apparenze, tutti questi oggetti hanno la stessa struttura, fatta
+di nodi e archi, ed è proprio ciò che Euler aveva capito studiando i ponti.
 
 ```{figure} ../figures/grafo-esempi.svg
 :name: fig-grafo-esempi
@@ -98,117 +104,123 @@ condividono lo stesso scheletro di nodi e archi (in basso). La GNN lavora su
 quello scheletro, qualunque cosa rappresenti.
 ```
 
-Come mostra {numref}`fig-grafo-esempi`, se spogliamo questi oggetti delle loro
-apparenze resta la stessa figura astratta. Da qui il problema tecnico: un
-grafo è difficile da dare in ingresso a una rete neurale ordinaria, per tre
-motivi.
+Come mostra la {numref}`fig-grafo-esempi`, se si tolgono a questi oggetti i
+dettagli che li distinguono resta la stessa figura astratta. Questa figura,
+però, è difficile da dare in ingresso a una rete neurale ordinaria, per tre
+motivi: l'ordine in cui si elencano i nodi non ha significato, il numero dei
+vicini cambia da un nodo all'altro e il numero dei nodi cambia da un grafo
+all'altro.
 
 `````{tab} Elementare
 
-Elenchi gli invitati a una cena e chi è amico di chi. In
-che ordine scrivi i nomi? Non c'è un ordine giusto: Anna prima o dopo
-Bruno è indifferente, l'importante è *chi conosce chi*. Se una rete neurale
-si accorgesse dell'ordine in cui le passi i nomi, imparerebbe una sciocchezza,
-perché quell'ordine non significa nulla. Una griglia di pixel e una frase, al
-contrario, un ordine ce l'hanno eccome: il pixel in alto a sinistra è sempre
-in alto a sinistra, la prima parola è sempre la prima.
+Devi scrivere l'elenco degli invitati a una cena e annotare chi è amico di
+chi. In che ordine scrivi i nomi? Un ordine giusto non esiste: che Anna venga
+prima o dopo Bruno è indifferente, perché conta soltanto *chi conosce chi*. Una
+rete neurale che tenesse conto dell'ordine in cui le passi i nomi imparerebbe
+quindi una regola priva di senso. Una griglia di pixel e una frase, invece,
+hanno un ordine preciso: il pixel in alto a sinistra resta sempre in alto a
+sinistra, e la prima parola di una frase resta sempre la prima.
 
-Riscrivi la stessa lista in ordine alfabetico, poi fai due domande. «Alla cena
-ci si diverte?» riguarda la serata intera, e la risposta è una sola: deve
-essere quella di prima, perché la serata non cambia se scrivi i nomi in un
-altro ordine. «Chi rischia di restare in disparte?» riguarda invece ciascun
-invitato, e di risposte ne dà una per ognuno: devono essere gli stessi nomi di
-prima, e ciascuna deve restare attaccata alla sua persona anche adesso che il
-nome sta su un'altra riga.
+Ora riscrivi lo stesso elenco in ordine alfabetico e fai due domande. La prima,
+«alla cena ci si diverte?», riguarda la serata intera e ha una sola risposta,
+che deve essere la stessa di prima: la serata, infatti, non cambia se scrivi i
+nomi in un altro ordine. La seconda, «chi rischia di restare in disparte?»,
+riguarda invece ciascun invitato e ha una risposta per ognuno. Anche qui le
+persone indicate devono essere le stesse di prima, e ogni risposta deve
+rimanere associata alla sua persona, anche se ora il suo nome sta su un'altra
+riga.
 
-Le difficoltà non finiscono qui: a una cena ognuno ha un numero diverso di
-amici (c'è chi ne ha due e chi dieci), mentre in un'immagine ogni pixel ha lo
-stesso numero di vicini (salvo quelli del bordo). Ogni cena ha poi un numero
-diverso di invitati, mentre le foto le possiamo tagliare tutte alla stessa
-misura, e lo stesso modo di fare deve andare bene per una tavolata da sei e per
-una da sessanta. Ordine che non conta, vicini in numero variabile, dimensione
-variabile: [ecco perché un grafo non è né una griglia né una sequenza, e serve
-un'idea nuova]{.pt-matita}.
+Restano altre due difficoltà. La prima è che a una cena ognuno ha un numero
+diverso di amici (c'è chi ne ha due e chi dieci), mentre in un'immagine ogni
+pixel ha lo stesso numero di vicini, salvo quelli sul bordo. La seconda è che
+ogni cena ha un numero diverso di invitati, mentre le foto si possono
+ritagliare tutte nella stessa misura: lo stesso procedimento deve quindi
+funzionare sia per una tavolata da sei persone sia per una da sessanta. Un
+ordine che non conta, un numero di vicini che cambia da persona a persona, un
+numero di invitati che cambia da cena a cena: [ecco perché un grafo non è né
+una griglia né una sequenza, e serve un'idea nuova]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
 **Definizione (grafo).** Un grafo è una coppia $G = (V, E)$, dove $V$ è
-l'insieme dei nodi e $E \subseteq V \times V$ quello degli archi. Lo si
+l'insieme dei nodi ed $E \subseteq V \times V$ è l'insieme degli archi. Lo si
 rappresenta spesso con la **matrice di adiacenza** $\mathbf{A} \in \{0,1\}^{N
-\times N}$ (con $N = |V|$), in cui $A_{ij} = 1$ se esiste l'arco $(i,j)$. Si
+\times N}$, con $N = |V|$, in cui $A_{ij} = 1$ se esiste l'arco $(i,j)$. Si
 noti che questa rappresentazione dipende dall’ordine con cui numeriamo i nodi:
-infatti rietichettare i nodi con una permutazione $\mathbf{P}$ trasforma
-$\mathbf{A}$ in $\mathbf{P} \mathbf{A} \mathbf{P}^\top$ senza cambiare il
-grafo. Un modello sensato deve quindi essere **invariante alla permutazione**
-(se produce un'etichetta per l'intero grafo, non deve cambiare quando
-rinumeriamo i nodi) o **equivariante** (se produce un'etichetta per ogni nodo,
-le etichette devono seguire la permutazione). [Questa è la simmetria che le CNN
-hanno per la traslazione e che le GNN devono avere per la
-permutazione]{.pt-matita}.
+rietichettare i nodi con una permutazione $\mathbf{P}$ trasforma $\mathbf{A}$
+in $\mathbf{P} \mathbf{A} \mathbf{P}^\top$, mentre il grafo resta lo stesso.
+Un modello sensato deve quindi rispettare questa simmetria, in una forma che
+dipende da ciò che produce. Se produce un'etichetta per l'intero grafo, deve
+essere **invariante alla permutazione**, cioè l'etichetta non deve cambiare
+quando rinumeriamo i nodi. Se produce un'etichetta per ogni nodo, deve essere
+**equivariante**, cioè le etichette devono permutarsi insieme ai nodi. [Questa
+è la simmetria che le CNN hanno per la traslazione e che le GNN devono avere
+per la permutazione]{.pt-matita}.
 
-A ciò si aggiungono due irregolarità che rompono le architetture a griglia: il
-grado dei nodi è variabile ($\deg(v)$ diverso da nodo a nodo), quindi non
-esiste un «vicinato di dimensione fissa» su cui far scorrere un filtro; e la
-dimensione $N$ del grafo cambia da esempio a esempio, quindi il modello deve
-funzionare su grafi di taglia qualunque con gli stessi parametri
+A questa simmetria si aggiungono due irregolarità che le architetture a griglia
+non sanno trattare. La prima riguarda il grado dei nodi, che è variabile
+($\deg(v)$ diverso da nodo a nodo), e di conseguenza non esiste un «vicinato
+di dimensione fissa» su cui far scorrere un filtro. La seconda riguarda la
+dimensione $N$ del grafo, che cambia da esempio a esempio, per cui il modello
+deve funzionare su grafi di qualunque dimensione con gli stessi parametri
 $\theta$.
 
 `````
 
 ## L'idea in una frase
 
-Il rimedio si enuncia in una frase:
+Alle tre difficoltà le reti su grafo rispondono con un'idea sola:
 
 > dare a ogni nodo (o a ogni arco, o all'intero grafo) una fila di numeri
 > che lo descrive, e costruirla facendo circolare l'informazione lungo gli
 > archi: [ogni nodo ascolta i suoi vicini e si aggiorna, e si
 > ricomincia]{.pt-matita}.
 
-Quella fila di numeri si chiama **rappresentazione** del nodo, e indica sempre
-la fila di numeri con cui il modello descrive un nodo in un certo momento.
-All'inizio non contiene niente di speciale: sono le informazioni che sul nodo
-abbiamo già noi (per una persona l'età, per un atomo il tipo di elemento); a
-ogni passo di ascolto diventa qualcosa di più.
+Questa fila di numeri si chiama **rappresentazione** del nodo: è il modo in
+cui il modello descrive il nodo in un dato momento. All'inizio la
+rappresentazione contiene soltanto le informazioni sul nodo che abbiamo già
+(per una persona l'età, per un atomo il tipo di elemento). A ogni passo, poi,
+si arricchisce dell'informazione raccolta dai vicini.
 
-Il resto è la macchina di sempre. Ogni operazione di un passo è derivabile
-(quasi ovunque, nel caso del massimo), quindi la rete si addestra
-dall'ingresso all'uscita con la retropropagazione e la discesa del gradiente
-della {doc}`sezione sulla backpropagation </RetiNeurali/backpropagation>`,
-come ogni altro modello visto finora. Ai grafi basta un modo di far parlare i
-nodi fra loro.
+Oltre a un modo di far circolare l'informazione fra i nodi, i grafi non
+richiedono niente di nuovo. Ogni operazione di un passo è derivabile (quasi
+ovunque, se il passo prende il massimo fra più valori), quindi la rete si
+addestra dall'ingresso all'uscita con la retropropagazione e la discesa del
+gradiente, descritte nella {doc}`sezione sulla backpropagation
+</RetiNeurali/backpropagation>`, come ogni altro modello visto finora.
 
 `````{tab} Elementare
 
 Di una persona che non conosci ti fai un’idea guardando le compagnie che
-frequenta. «Dimmi con chi vai e ti dirò chi sei.» Una rete su grafo fa
-questo, a giri. All'inizio ogni nodo sa solo di sé; poi, a ogni
-giro, ciascun nodo guarda i suoi vicini, raccoglie le file di numeri che
-ciascuno di loro ha in quel momento e le riduce a una sola, per esempio
-facendone la media. Di quanto ha sentito gli resta quell'unica impressione
-d'insieme, e chi ha parlato per primo non lascia traccia, perché una media non
-sa in che ordine le sono arrivati i numeri. Poi il nodo mescola quell'unica
-fila con quella che aveva già.
+frequenta: «dimmi con chi vai e ti dirò chi sei». Una rete su grafo fa la
+stessa cosa, ripetendola a giri. All'inizio ogni nodo ha soltanto le
+informazioni su sé stesso. Poi, a ogni giro, ciascun nodo guarda i suoi vicini,
+raccoglie le file di numeri che ognuno di loro ha in quel momento e le riduce a
+una sola, per esempio facendone la media. Di tutto ciò che ha sentito gli resta
+quell'unica impressione d'insieme, e non importa chi ha parlato per primo,
+perché la media non cambia se i numeri arrivano in un altro ordine. Infine il
+nodo combina questa fila con quella che aveva già.
 
-La regola per ascoltare e per aggiornarsi è una
-sola, la stessa per il più popolare e per il più schivo, e la stessa a ogni
-cena nuova. Dopo un giro, ogni nodo ha assorbito qualcosa dagli amici diretti;
-dopo due giri, anche dagli amici degli amici; e così l'informazione si diffonde
-per la rete come una voce che circola. Alla fine, la fila di numeri di ogni
-nodo descrive ormai il nodo
-*immerso nel suo pezzo di mondo*. Questo passaparola tra vicini ha un nome
-(**message passing**, «scambio di messaggi») ed è il cuore delle reti su grafo.
+La regola con cui ogni nodo ascolta e si aggiorna è una sola: è la stessa per
+l'invitato più popolare e per il più schivo, e resta la stessa a ogni cena
+nuova. Dopo un giro, ogni nodo ha raccolto qualcosa dagli amici diretti; dopo
+due giri, anche dagli amici degli amici. Così l'informazione si diffonde nella
+rete come una voce che circola, e alla fine la fila di numeri di ogni nodo
+descrive il nodo *immerso nel suo pezzo di mondo*. Questo passaparola fra
+vicini si chiama **message passing** («scambio di messaggi») ed è il cuore
+delle reti su grafo.
 
 `````
 
 `````{tab} Superiore
 
 A ogni nodo $v$ si associa un vettore di stato $\mathbf{h}_v^{(k)}$, che parte
-dalle sue *feature* iniziali $\mathbf{h}_v^{(0)} = \mathbf{x}_v$ e viene
-raffinato per $K$ iterazioni. Ogni iterazione ha la stessa forma: raccogliere
-($\mathrm{AGGREGATE}$) i vettori dei vicini $\mathcal{N}(v)$ e fonderli con il
-proprio ($\mathrm{UPDATE}$),
+dalle *feature* iniziali del nodo, $\mathbf{h}_v^{(0)} = \mathbf{x}_v$, e si
+raffina nel corso di $K$ iterazioni. Tutte le iterazioni hanno la stessa forma:
+il nodo raccoglie ($\mathrm{AGGREGATE}$) i vettori dei vicini $\mathcal{N}(v)$
+e li combina con il proprio ($\mathrm{UPDATE}$),
 
 $$
 \mathbf{h}_v^{(k)} = \mathrm{UPDATE}^{(k)}\!\Big(
@@ -217,206 +229,217 @@ $$
 \Big),
 $$
 
-dove $\mathcal{N}(v)$ è l'insieme dei vicini di $v$ e le parentesi doppie
-segnano un **multinsieme**, non un insieme: due vicini con lo stesso vettore
-contano due volte, e senza questa distinzione cade il risultato di
+dove $\mathcal{N}(v)$ è l'insieme dei vicini di $v$. Le parentesi graffe doppie
+indicano un **multinsieme** (*multiset*) e non un insieme: due vicini con lo
+stesso vettore contano due volte. Senza questa distinzione cade il risultato di
 espressività che la {doc}`sezione sulle architetture
 </GraphNeuralNetwork/architetture-applicazioni>` ricava dal test di
-Weisfeiler-Lehman. $\mathrm{AGGREGATE}$ è
-un'operazione che non cambia se i vicini le arrivano in un altro ordine (una
-somma, una media, un massimo), proprio perché i vicini non hanno un ordine
-canonico; e accetta in ingresso un numero variabile di vettori
-restituendone sempre uno solo, che è ciò che rende il modello indipendente
-dalla taglia del grafo.
+Weisfeiler-Lehman.
 
-Si noti che dopo $K$ passi, $\mathbf{h}_v^{(K)}$ dipende soltanto dal
-sottografo entro distanza $K$ da $v$. Le funzioni $\mathrm{AGGREGATE}$ e
+L'operazione $\mathrm{AGGREGATE}$ dà lo stesso risultato qualunque sia l'ordine
+in cui le arrivano i vicini, come accade per una somma, una media o un massimo,
+e questa proprietà è necessaria perché i vicini non hanno un ordine canonico.
+Accetta inoltre in ingresso un numero variabile di vettori e ne
+restituisce sempre uno solo, ed è questo che risolve il grado variabile dei
+nodi: non serve un vicinato di dimensione fissa.
+
+Si noti che dopo $K$ passi il vettore $\mathbf{h}_v^{(K)}$ dipende soltanto
+dal sottografo entro distanza $K$ da $v$. Le funzioni $\mathrm{AGGREGATE}$ e
 $\mathrm{UPDATE}$ sono reti neurali con parametri $\theta$ condivisi da tutti i
-nodi, e questa condivisione, unita all'indifferenza all'ordine di
-$\mathrm{AGGREGATE}$, garantisce l'equivarianza alla permutazione; gli stessi
-parametri valgono anche da un grafo all'altro, e permettono di addestrare su
-certi grafi e usare il modello su altri. La sezione sul message passing svolge
-questo schema e ne ricava l'incarnazione più celebre, la *Graph Convolutional
-Network* (GCN).
+nodi. Questa condivisione, insieme all'indipendenza di $\mathrm{AGGREGATE}$
+dall'ordine dei vicini, garantisce l'equivarianza alla permutazione. Gli stessi
+parametri valgono anche da un grafo all'altro, qualunque sia il numero dei
+nodi: è questo che rende il modello indipendente dalla dimensione del grafo, e
+che permette di addestrarlo su certi grafi e di usarlo su altri. La
+{doc}`sezione sul message passing </GraphNeuralNetwork/message-passing>`
+sviluppa questo schema e ne ricava la realizzazione più nota, la *Graph
+Convolutional Network* (GCN).
 
 `````
 
-L'idea non è nuova, e ha una storia in buona parte italiana. La
-prima forma sono le *reti neurali ricorsive* di fine anni Novanta, nei lavori
-di Alessandro Sperduti e Antonina Starita (1997) e di Paolo Frasconi, Marco Gori
-e Sperduti (1998). Trattavano però soltanto grafi senza cicli, in cui gli
-archi hanno un verso e, seguendo le frecce, non si torna mai al punto di
-partenza: un albero genealogico sì, una rete di amicizie no. Un grafo
-qualunque si tratta solo dalla metà degli anni Duemila, e per due strade
-italiane che nel 2009 escono a pochi mesi l'una dall'altra sulla stessa
-rivista: il modello del gruppo di Siena di Franco Scarselli e Marco Gori
-{cite}`scarselli2009graph` e la rete di Alessio Micheli, a Pisa
-{cite}`micheli2009neural`. L'idea è diventata centrale solo nell'ultimo
-decennio, quando si è capito come farla girare in fretta anche su grafi enormi
-{cite}`hamilton2020graph`.
+L'idea non è nuova, e la sua storia è in buona parte italiana. La prima forma
+sono le *reti neurali ricorsive* della fine degli anni Novanta, nei lavori di
+Alessandro Sperduti e Antonina Starita (1997) e di Paolo Frasconi, Marco Gori e
+Sperduti (1998). Queste reti trattavano però soltanto i grafi senza cicli, in
+cui gli archi hanno un verso e, seguendo le frecce, non si torna mai al punto
+di partenza: un albero genealogico sì, una rete di amicizie no. Un grafo
+qualunque si riesce a trattare soltanto dalla metà degli anni Duemila, con il
+lavoro di due gruppi italiani che nel 2009 pubblicano i loro modelli sulla
+stessa rivista, a pochi mesi l'uno dall'altro: il modello del gruppo di Franco
+Scarselli e Marco Gori, a Siena {cite}`scarselli2009graph`, e la rete di
+Alessio Micheli, a Pisa {cite}`micheli2009neural`. L'idea è diventata
+centrale soltanto nell'ultimo decennio, quando si è capito come applicarla in
+modo efficiente anche a grafi enormi {cite}`hamilton2020graph`.
 
-Una volta che ogni nodo ha la sua rappresentazione, che cosa ce ne facciamo? Le
-domande che si fanno più spesso a un grafo sono di tre tipi. Accanto a queste
-ce ne sono altre, come generare un grafo nuovo (progettare una molecola invece
-di giudicarla) o raggruppare i nodi in comunità senza etichette, ma queste tre
-coprono i compiti con cui si addestra una GNN supervisionata.
+Una volta che ogni nodo ha la sua rappresentazione, a che cosa serve? Le
+domande che si pongono più spesso a un grafo sono di tre tipi: domande su un
+singolo nodo, su un arco o sull'intero grafo. Esistono anche compiti di altro
+genere, come generare un grafo nuovo (progettare una molecola invece di
+valutarla) o raggruppare i nodi in comunità senza etichette; i tre tipi di
+domanda, però, coprono i compiti con cui si addestra una GNN supervisionata.
 
 `````{tab} Elementare
 
 Il primo tipo di domanda riguarda un singolo nodo: «questo account è un
-bot?», «questo utente a quale categoria appartiene?». Il secondo riguarda un
-arco che ancora non c'è: «queste due persone diventeranno amiche?», «a
-questo cliente piacerà questo prodotto?»; è la domanda che sta dietro ai
-suggerimenti di amicizia e alle raccomandazioni, e indovinare un collegamento
-che non c'è ancora si chiama *link prediction*, «previsione dei
-collegamenti». Il terzo riguarda l’intero grafo preso come un tutt'uno:
-«questa molecola è tossica?», «questo composto uccide i batteri?», ed eccoci di
-nuovo ad halicin.
+bot?», «a quale categoria appartiene questo utente?». Il secondo riguarda un
+arco che ancora non c'è: «queste due persone diventeranno amiche?», «a questo
+cliente piacerà questo prodotto?». È la domanda che sta dietro ai suggerimenti
+di amicizia e alle raccomandazioni. Prevedere un arco di questo tipo si chiama
+*link prediction*, «previsione dei collegamenti». Il terzo
+tipo riguarda l’intero grafo, considerato come un tutt'uno: «questa molecola è
+tossica?», «questo composto uccide i batteri?». È la stessa domanda da cui è
+nata la scoperta di halicin.
 
-Cambia anche l'informazione di partenza. Sul singolo nodo la
-risposta qualcuno l'ha già data, ma per pochi account: si impara da quei
-pochi, e tutti gli altri intorno fanno da contesto. Sull'arco si conoscono
-soltanto le amicizie che ci sono: per insegnare alla rete che aspetto ha una
-coppia di sconosciuti se ne pescano a caso fra quelle non collegate, sapendo
-che qualcuna diventerà amicizia domani. Sull'intero grafo un nodo
-solo non dice niente, quindi le file di numeri di tutti gli atomi si mettono
-insieme in un unico riassunto della molecola, e su quel riassunto si risponde;
-e la molecola che arriva sul tavolo quasi mai è una di quelle su cui si è
-imparato. Nodo, arco, grafo intero: la stessa macchina, tre domande diverse.
+Nei tre casi cambia anche l'informazione da cui si parte. Per le domande sul
+singolo nodo qualcuno ha già dato la risposta, ma soltanto per pochi account:
+la rete impara da quei pochi, e tutti gli altri account intorno le fanno da
+contesto. Per le domande sull'arco si conoscono soltanto le amicizie che
+esistono già, ma alla rete bisogna mostrare anche come appare una coppia di
+sconosciuti. Queste coppie si scelgono a caso fra quelle non collegate, pur
+sapendo che qualcuna domani diventerà un'amicizia. Per le domande
+sull'intero grafo, infine, un nodo da solo non dice niente: le file di numeri
+di tutti gli atomi si riuniscono in un unico riassunto della molecola, e la
+risposta si dà su quel riassunto. E la molecola da esaminare, quasi sempre, non
+è una di quelle su cui la rete ha imparato. La rete, invece, è la stessa in
+tutti e tre i casi.
 
 `````
 
 `````{tab} Superiore
 
 I tre livelli corrispondono ad altrettante famiglie di compiti. A livello di
-nodo: classificazione o regressione dei nodi (per esempio l'assegnazione di
-una categoria a partire dallo stato finale $\mathbf{h}_v^{(K)}$), tipicamente
-in regime *semi-supervisionato* (pochi nodi etichettati, il grafo intero come
-contesto). A livello di arco: *link prediction*, cioè stimare la
-probabilità che esista un arco $(u,v)$ a partire dalla coppia
-$(\mathbf{h}_u^{(K)}, \mathbf{h}_v^{(K)})$. A livello di grafo: si
-aggregano ($\mathrm{READOUT}$) tutti i vettori dei nodi in un unico vettore del
-grafo, su cui fare classificazione o regressione; qui il regime è di norma
-*induttivo*, perché ogni esempio è un grafo a sé e a test se ne incontrano di
-mai visti in addestramento.
+nodo il compito è la classificazione o la regressione dei nodi, ad esempio
+l'assegnazione di una categoria a partire dallo stato finale
+$\mathbf{h}_v^{(K)}$, e di solito il regime è *semi-supervisionato*: pochi
+nodi sono etichettati, e il grafo intero fa da contesto. A livello di arco il
+compito è la *link prediction*, cioè la stima della probabilità che esista un
+arco $(u,v)$ a partire dalla coppia $(\mathbf{h}_u^{(K)},
+\mathbf{h}_v^{(K)})$. A livello di grafo tutti i vettori dei nodi si
+aggregano in un unico vettore del grafo ($\mathrm{READOUT}$), su cui si esegue
+la classificazione o la regressione. In questo caso il regime è di norma
+*induttivo*, perché ogni esempio è un grafo a sé e in fase di test se ne
+incontrano di mai visti in addestramento.
 
-Per la *link prediction* c'è una complicazione in più: gli esempi negativi nei
-dati non ci sono, e si campionano fra le coppie non collegate. Quanti se ne
-mettono contro ogni positivo cambia il valore della *average precision* e
-delle metriche di rango (non quello dell'AUC, che confronta coppie
-positivo-negativo e non dipende dalle proporzioni), e come li si sceglie (a
-caso, o fra le coppie vicine nel grafo, che sono le più difficili) cambia
-tutte e tre: il protocollo va dichiarato insieme al numero.
+La *link prediction* presenta una complicazione in più: i dati non contengono
+esempi negativi, che vanno quindi campionati fra le coppie non collegate. Il
+numero di negativi per ogni positivo modifica il valore della *average
+precision* e delle metriche di rango, ma non quello dell'AUC, che confronta
+coppie positivo-negativo e non dipende dalle proporzioni. Il modo in cui i
+negativi si scelgono (a caso, oppure fra le coppie vicine nel grafo, che sono
+le più difficili) modifica invece tutte e tre le misure. Per questo il
+protocollo va dichiarato insieme al valore ottenuto.
 
 `````
 
 ## Dal dato all'architettura
 
-- Il mondo come grafo. Come si mette un problema «in forma di grafo»: cosa
-  sono nodi e archi, e che cosa c'è scritto su ciascuno (le loro
-  caratteristiche, in gergo le *feature*); collegamenti con e senza verso, con
-  e senza peso, di più tipi; e i tre tipi di domanda appena visti, con esempi
-  concreti.
-- Message passing. Il meccanismo di propagazione vicino-per-vicino nella
-  sua forma generale, e da lì, passo dopo passo, la *Graph Convolutional
-  Network* (GCN): il modello che ha fatto delle GNN uno strumento pratico,
-  presentato nel 2017 da Thomas Kipf e Max Welling.
-- I knowledge graph, cioè i grafi di fatti. Che cosa cambia quando ogni
-  arco porta scritto sopra un verbo, e la coppia di nodi con il verbo in mezzo
-  è un fatto sul mondo: («Roma», *è capitale di*, «Italia»). Come si mettono in
-  numeri quei fatti, perché un arco assente dice «non lo so» e non «è
-  falso», e perché a una domanda si può rispondere camminando sul grafo da
-  un fatto all'altro invece di cercare la pagina che la contiene.
-- Oltre la GCN: GraphSAGE, GAT e applicazioni. Le due varianti che hanno
-  reso le GNN utilizzabili su scala reale: *GraphSAGE*, che guarda solo un
-  campione dei vicini e si applica così a grafi enormi, e la *Graph Attention
-  Network* (GAT), che pesa i vicini con l'attenzione incontrata nel
-  {doc}`capitolo sui Transformer </Transformers/overview>`. Poi come si passa
-  dai nodi a un verdetto sull'intero grafo, e la sorpresa che ne viene fuori:
+- Il mondo come grafo. Come si formula un problema in forma di grafo: che cosa
+  sono i nodi e gli archi, e quali informazioni porta ciascuno (le loro
+  caratteristiche, in gergo le *feature*); i collegamenti con e senza verso,
+  con e senza peso, di più tipi; e i tre tipi di domanda appena descritti, con
+  esempi concreti.
+- Message passing. Il meccanismo con cui l'informazione si propaga da ogni
+  nodo ai suoi vicini, nella sua forma generale. Da questa forma si ricava
+  poi, passo dopo passo, la *Graph Convolutional Network* (GCN), presentata nel
+  2017 da Thomas Kipf e Max Welling: il modello che ha reso le GNN uno
+  strumento di uso pratico.
+- I knowledge graph, cioè i grafi di fatti. Che cosa cambia quando ogni arco
+  porta come etichetta un verbo, e la coppia di nodi con il verbo in mezzo è un
+  fatto sul mondo, come («Roma», *è capitale di*, «Italia»). Come si traducono
+  quei fatti in numeri, perché un arco assente significa «non lo so» e non «è
+  falso», e perché a una domanda si può rispondere percorrendo il grafo da un
+  fatto all'altro, invece di cercare la pagina che contiene la risposta.
+- Oltre la GCN: GraphSAGE, GAT e applicazioni. Due varianti della GCN:
+  *GraphSAGE*, che considera soltanto un campione dei vicini e per questo si
+  applica anche a grafi enormi, e la *Graph Attention Network* (GAT), che pesa
+  i vicini con l'attenzione incontrata nel {doc}`capitolo sui
+  Transformer </Transformers/overview>`. Poi il passaggio dai nodi a un
+  verdetto sull'intero grafo, con il risultato sorprendente che ne deriva:
   esistono coppie di grafi diversi che nessuna di queste reti riuscirà mai a
-  distinguere. Una carrellata di applicazioni, dalla chimica alla frode, dalle
-  mappe ai sistemi di raccomandazione; i limiti; e infine i
-  *Graph Transformer*, che rifanno la strada in senso inverso: un Transformer
-  messo a lavorare su un grafo, invece di una rete su grafo che assomiglia a un
-  Transformer.
+  distinguere. Infine una rassegna di applicazioni (dalla chimica alle frodi,
+  dalle mappe ai sistemi di raccomandazione), i limiti di queste reti e i
+  *Graph Transformer*. Questi ultimi percorrono la strada in senso inverso:
+  sono un Transformer applicato a un grafo, e non una rete su grafo che
+  assomiglia a un Transformer.
 
 ## Tre fili che tornano
 
-Il primo è la convoluzione. Nella {doc}`sezione sulle reti
+Il primo dei tre fili è la convoluzione. Nella {doc}`sezione sulle reti
 convoluzionali </DeepLearning/reti-convoluzionali>` abbiamo visto un filtro
-scorrere su una griglia di pixel, combinando ogni pixel con i suoi
-vicini. Il message passing è la stessa idea (combinare un elemento con i suoi
-vicini) liberata dal vincolo della griglia: i «vicini» sono i nodi collegati da
-un arco, in numero variabile, e non più i quattro pixel adiacenti. In questo
-senso la rete su grafo generalizza la rete convoluzionale, la CNN dei
-capitoli sulle immagini, a dati che una griglia non la formano.
+scorrere su una griglia di pixel e combinare ogni pixel con i suoi vicini. Il
+message passing applica la stessa idea, combinare un elemento con i suoi
+vicini, ma senza il vincolo della griglia: i vicini sono i nodi collegati da un
+arco, in numero variabile, e non più i pixel di una finestra fissa. In questo
+senso la rete su grafo generalizza la rete convoluzionale, la CNN dei capitoli
+sulle immagini, a dati che non formano una griglia.
 
-Questo modo di guardare le cose ha un nome, *geometric deep learning*, cioè
-l'apprendimento profondo visto dalla parte della geometria
-{cite}`bronstein2021geometric`. Parte da una domanda sola: che cosa si può fare
-a un dato senza cambiarne il significato? Ad esempio, un'immagine spostata di
-un pixel contiene sempre lo stesso gatto; una frase pronunciata un minuto più
-tardi è sempre la stessa frase; un grafo con i nodi rinumerati è sempre lo
-stesso grafo.
+Questo punto di vista si chiama *geometric deep learning*, cioè l'apprendimento
+profondo visto dalla parte della geometria {cite}`bronstein2021geometric`, e
+parte da una sola domanda: quali trasformazioni si possono applicare a un dato
+senza cambiarne il significato? Ad esempio, un'immagine spostata di un pixel
+contiene sempre lo stesso gatto, una frase pronunciata un minuto più tardi
+resta la stessa frase e un grafo con i nodi rinumerati resta lo stesso grafo.
 
-Queste trasformazioni che non cambiano la risposta si chiamano
-**simmetrie** del dato, e una volta elencate dicono come deve essere fatta la
-rete che ci lavora sopra. Se la risposta riguarda il dato intero, applicare la
-simmetria prima della rete non deve cambiarla; se ha una posizione
-(un'etichetta per pixel, per parola, per nodo), deve spostarsi insieme al dato.
-Il modo più semplice di garantirlo è usare gli stessi pesi in tutte le
-posizioni che la simmetria scambia fra loro. La rete convoluzionale passa lo
-stesso filtro su ogni pixel, la rete ricorrente applica la stessa regola a ogni
-istante della sequenza, la rete su grafo la stessa regola a ogni nodo: la
-stessa idea, applicata a tre elenchi di simmetrie diversi.
+Le trasformazioni che non cambiano la risposta si chiamano **simmetrie** del
+dato, e una volta elencate stabiliscono come deve essere fatta la rete che
+elabora quel dato. Se la risposta riguarda il dato intero, applicare una
+simmetria al dato prima di darlo alla rete non deve cambiarla. Se invece la
+risposta ha una posizione, come un'etichetta per ogni pixel, per ogni parola o
+per ogni nodo, deve spostarsi insieme al dato. Il modo più semplice di
+garantire entrambe le proprietà è usare gli stessi pesi in tutte le posizioni
+che la simmetria scambia fra loro. La rete convoluzionale applica lo stesso
+filtro a ogni pixel, la rete ricorrente applica la stessa regola a ogni istante
+della sequenza e la rete su grafo applica la stessa regola a ogni nodo: è la
+stessa idea, adattata a tre insiemi diversi di simmetrie.
 
-Il secondo filo porta ai sistemi di raccomandazione. Lì il dato è, per sua
-natura, un grafo: da un lato gli utenti, dall'altro gli oggetti, e un arco ogni
-volta che un utente interagisce con un oggetto. Un grafo fatto così, con i nodi
-divisi in due squadre e archi solo fra una squadra e l'altra (mai fra due
-utenti, mai fra due prodotti), si dice **bipartito**. La *link prediction* su
-questo grafo è, letteralmente, il problema della raccomandazione: prevedere gli
-archi che ancora non ci sono. Ed è la lettura che mette a disposizione della
-raccomandazione tutto l'armamentario delle reti su grafo, portata in produzione
-da alcuni grandi servizi.
+Il secondo filo porta ai sistemi di raccomandazione, dove il dato è per sua
+natura un grafo: da un lato ci sono gli utenti, dall'altro i prodotti, e un
+arco collega un utente a un prodotto ogni volta che l'utente interagisce con
+quel prodotto. Un grafo di questo tipo, con i nodi divisi in due gruppi e archi
+soltanto fra un gruppo e l'altro (mai fra due utenti, mai fra due prodotti), si
+dice **bipartito**. Su questo grafo la *link prediction* coincide alla lettera
+con il problema della raccomandazione, perché raccomandare significa prevedere
+gli archi che ancora non ci sono. Questa lettura mette a disposizione della
+raccomandazione tutti gli strumenti delle reti su grafo, e alcuni grandi
+servizi l'hanno portata in produzione.
 
-Non è però la definizione del problema, e la
+La lettura a grafo, però, è soltanto uno dei modi di formulare il problema. La
 {doc}`sezione sulla raccomandazione neurale
 </SistemiRaccomandazione/raccomandazione-neurale>` riprende il filo da vicino,
-dicendo anche perché i sistemi in produzione restano organizzati attorno
-al confronto fra due rappresentazioni, una per l'utente e una per il prodotto.
+e spiega anche perché i sistemi in produzione restano organizzati attorno al
+confronto fra due rappresentazioni, una per l'utente e una per il prodotto.
 
-Il terzo filo è il meno ovvio dei tre e il più utile, perché porta a un
-capitolo che sembrava parlare d'altro: quello sui Transformer, i modelli
+Il terzo filo è il più utile dei tre e il meno ovvio, perché porta a un
+capitolo che sembrava trattare tutt'altro: quello sui Transformer, i modelli
 che leggono e scrivono il linguaggio.
 
 `````{tab} Elementare
 
-Nel capitolo sui Transformer si è visto come un modello legge una frase. Anche
-lì ogni parola ha la sua fila di numeri, la sua rappresentazione. Per farsi
-un'idea di una parola il modello non guarda solo quella: la confronta con tutte
-le altre della frase e decide quanto ciascuna conta, dando a ognuna un peso;
-poi la nuova rappresentazione di quella parola è il miscuglio di quelle delle
-altre, dosato secondo quei pesi. È il meccanismo che lì si chiama
-attenzione.
+Nel capitolo sui Transformer hai visto come un modello legge una frase. Anche
+lì ogni parola ha la sua fila di numeri, cioè la sua rappresentazione. Per
+farsi un'idea di una parola il modello non guarda soltanto quella: la confronta
+con tutte le altre parole della frase e decide quanto conta ciascuna,
+assegnandole un peso. La nuova rappresentazione della parola è poi una miscela
+delle rappresentazioni delle altre, dosata secondo quei pesi. È il meccanismo
+che in quel capitolo prende il nome di attenzione.
 
-Adesso rileggi la stessa cosa con il vocabolario dei grafi. «Ogni parola guarda
-tutte le altre» descrive un grafo in cui ogni parola è un nodo collegato a
-tutti gli altri (un grafo così si chiama **completo**) e a sé stesso, perché
-ogni parola pesa anche la propria. In «decide quanto ciascuna conta» ogni
-collegamento porta un peso. Il miscuglio delle altre che diventa la nuova
-rappresentazione è, parola per parola, il passaparola fra vicini. Un
-[Transformer, insomma, sta già facendo message passing]{.pt-matita}: solo che
-il grafo non glielo dà nessuno, se lo fabbrica collegando tutti con tutti.
+Ora rileggi la stessa descrizione con il vocabolario dei grafi. «Ogni parola
+guarda tutte le altre» descrive un grafo in cui ogni parola è un nodo collegato
+a tutti gli altri (un grafo così si chiama **completo**) e a sé stesso, perché
+ogni parola dà un peso anche a sé stessa. «Decide quanto conta ciascuna» vuol
+dire che ogni collegamento porta un peso. E la miscela delle altre parole che
+diventa la nuova rappresentazione è, punto per punto, il passaparola fra
+vicini. [Un Transformer, insomma, sta già facendo message passing]{.pt-matita},
+con una sola differenza: il grafo non glielo fornisce nessuno, e il modello se
+lo costruisce da solo collegando ogni parola con tutte le altre.
 
-Questo ha un vantaggio e un costo. Il vantaggio è che non gli serve sapere
-niente su chi è collegato a chi: funziona anche quando i collegamenti veri
-nessuno li conosce. Il costo è di calcolo: ogni parola va confrontata con ogni
-altra, quindi con dieci parole sono dieci per dieci, cento confronti, e con
-mille parole un milione. Da qui una
-cosa che a prima vista non c'entra niente: buona parte della ricerca su come
-rendere l'attenzione meno costosa consiste, alla lettera, nel togliere
-archi da quel grafo completo.
+Questa scelta ha un vantaggio e un costo. Il vantaggio è che al Transformer non
+serve sapere niente su chi è collegato a chi, e per questo funziona anche
+quando nessuno conosce i collegamenti veri. Il costo è di calcolo, perché ogni
+parola va confrontata con ogni altra: con dieci parole i confronti sono dieci
+per dieci, cioè cento, e con mille parole diventano un milione. Per questo
+buona parte della ricerca su come rendere l'attenzione meno costosa consiste,
+alla lettera, nel togliere archi da quel grafo completo.
 
 `````
 
@@ -424,65 +447,67 @@ archi da quel grafo completo.
 
 Nel Transformer ogni token calcola la propria nuova rappresentazione come somma
 pesata dei valori di tutti i token della sequenza, sé compreso, con pesi
-appresi. Detto così è una frase su un'architettura per il linguaggio; riletta
-con il vocabolario delle reti su grafo è la definizione di un passo di message
-passing, con l'unica particolarità che il grafo è completo e porta un cappio su
-ogni nodo: ogni token è collegato a ogni altro e a sé stesso, e i coefficienti
-di attenzione sono i pesi degli archi. Vale per l'attenzione senza maschera
-causale; in un decoder ogni token vede solo sé stesso e quelli che lo
-precedono, e il grafo, invece che completo, ha soltanto gli archi che puntano
-in avanti nella sequenza.
+calcolati confrontando la sua query con le chiavi di tutti i token. Detta così,
+è una frase su un'architettura per il linguaggio; riletta
+con il vocabolario delle reti su grafo, è la definizione di un passo di message
+passing. L'unica particolarità è che il grafo è completo e ha un cappio su ogni
+nodo, perché ogni token è collegato a ogni altro e a sé stesso; i
+coefficienti di attenzione sono i pesi degli archi. Questo vale per
+l'attenzione senza maschera causale. In un decoder ogni token vede solo sé
+stesso e i token che lo precedono, e il grafo, invece che completo, ha soltanto
+gli archi che puntano in avanti nella sequenza.
 
-Non è un'analogia costruita a posteriori. Le rassegne che hanno unificato il
-campo lo dicono esplicitamente: il quadro delle *message passing neural
-network* {cite}`gilmer2017neural` copre le GNN, quello delle *non-local neural
-network* {cite}`wang2018non` copre i metodi «in stile self-attention» a partire
-dal Transformer, e le *graph network* di Battaglia e colleghi
-{cite}`battaglia2018relational` li tengono insieme in un'unica formulazione,
-elencando fra i metodi coperti anche la GAT che incontreremo fra poco. Ne
-discende una lettura che vale in entrambe le direzioni: la GAT è la
-self-attention applicata a un grafo sparso invece che completo; e [uno strato
-di self-attention è una GNN che ha rinunciato alla struttura]{.pt-matita},
-pagando in costo quadratico la libertà di non doverla conoscere. Vale dello
-strato, non del Transformer intero: la struttura che serve al linguaggio, cioè
-l'ordine delle parole, un Transformer la reinserisce nelle feature dei nodi con
-la codifica posizionale. Da lì si capisce anche perché tanta ricerca
-sull'efficienza dell'attenzione somigli a teoria dei grafi: renderla sparsa è,
-alla lettera, togliere archi.
+Non si tratta di un'analogia costruita a posteriori, e i lavori che hanno
+unificato il campo lo dicono esplicitamente. Il quadro delle *message passing
+neural network* {cite}`gilmer2017neural` copre le GNN, quello delle *non-local
+neural network* {cite}`wang2018non` copre i metodi «in stile self-attention» a
+partire dal Transformer, e le *graph network* di Battaglia e colleghi
+{cite}`battaglia2018relational` li riuniscono in un'unica formulazione, che
+comprende anche la GAT (la incontreremo fra poco). Ne discende una
+lettura valida in entrambe le direzioni. Da un lato la GAT è la self-attention
+applicata a un grafo sparso invece che completo; dall'altro [uno strato di
+self-attention è una GNN che ha rinunciato alla struttura]{.pt-matita}, e la
+libertà di non doverla conoscere comporta un costo quadratico.
+
+Questo vale per il singolo strato, non per il Transformer intero: un
+Transformer reinserisce la struttura che serve al linguaggio, cioè l'ordine
+delle parole, nelle feature dei nodi, attraverso la codifica posizionale.
+L'equivalenza con il message passing spiega anche perché tanta ricerca
+sull'efficienza dell'attenzione somigli alla teoria dei grafi: rendere
+l'attenzione sparsa significa, alla lettera, togliere archi.
 
 `````
 
-Questo terzo filo tornerà due volte: quando incontreremo la GAT, che pesa i
-vicini con l'attenzione, e nella {doc}`sezione sulle architetture
-</GraphNeuralNetwork/architetture-applicazioni>`, dove si prova a fare la
-strada al contrario e a mettere un Transformer su un grafo qualunque.
+Il terzo filo tornerà due volte: con la GAT, che pesa i vicini con
+l'attenzione, e nella {doc}`sezione sulle architetture
+</GraphNeuralNetwork/architetture-applicazioni>`, dove si prova a percorrere
+la strada al contrario, mettendo un Transformer su un grafo qualunque.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Moltissimi dati sono fatti di cose collegate fra loro (molecole, reti di
-  amicizie, mappe stradali, pagamenti, fatti sul mondo): tutti hanno la stessa
-  struttura di puntini e linee, cioè nodi e archi, l'astrazione che
-  Euler inventò sui ponti di Königsberg.
-- Un grafo non è né una griglia di pixel né una fila di parole, e per tre
-  motivi: l'ordine in cui si elencano i nodi non conta, ogni nodo ha un
-  numero diverso di vicini e ogni grafo ha un numero diverso di nodi.
-  Serve un modello per cui riordinare l'elenco non cambi la risposta che
-  riguarda il grafo intero, e tenga attaccata a ogni nodo la risposta che
-  riguarda lui.
+- Moltissimi dati sono fatti di oggetti collegati fra loro (molecole, reti di
+  amicizie, mappe stradali, pagamenti, fatti sul mondo), e hanno tutti la
+  stessa struttura di punti e linee, cioè di nodi e archi: è l'astrazione che
+  Euler inventò studiando i ponti di Königsberg.
+- Un grafo non è né una griglia di pixel né una fila di parole, per tre
+  motivi: l'ordine in cui si elencano i nodi non conta, ogni nodo ha un numero
+  diverso di vicini e ogni grafo ha un numero diverso di nodi. Serve quindi un
+  modello in cui riordinare l'elenco non cambi la risposta che riguarda il
+  grafo intero, e che lasci associata a ogni nodo la risposta che lo riguarda.
 - L'idea delle GNN è dare a ogni nodo una fila di numeri che lo descrive, e
   costruirla facendo circolare l'informazione lungo i collegamenti: a ogni
-  giro ogni nodo ascolta i vicini e si aggiorna. Il meccanismo si chiama
-  message passing, «dimmi con chi vai e ti dirò chi sei».
+  giro, ogni nodo ascolta i vicini e si aggiorna. Il meccanismo si chiama
+  message passing, e mette in pratica il proverbio «dimmi con chi vai e ti
+  dirò chi sei».
 - Le domande sono di tre tipi: su un nodo, su un collegamento che ancora non
-  c'è (prevederlo si chiama *link prediction*), sull'intero grafo.
-- Le GNN stanno ai grafi come le reti convoluzionali alle
-  immagini, e alla raccomandazione danno un modo nuovo di guardarla:
-  consigliare un prodotto diventa indovinare un collegamento che ancora non
-  c'è, in un grafo con gli utenti da una parte e i prodotti dall'altra. Non è
-  però l'unico modo, né quello con cui sono fatti i sistemi in
-  produzione.
+  c'è (prevederlo si chiama *link prediction*) e sull'intero grafo.
+- Le GNN stanno ai grafi come le reti convoluzionali stanno alle immagini, e
+  offrono un modo nuovo di guardare la raccomandazione: consigliare un
+  prodotto diventa prevedere un collegamento che ancora non c'è, in un grafo
+  con gli utenti da una parte e i prodotti dall'altra. Non è però l'unico
+  modo, né quello su cui sono costruiti i sistemi in produzione.
 ```
 
 `````
@@ -493,20 +518,21 @@ strada al contrario e a mettere un Transformer su un grafo qualunque.
 :class: important
 - Moltissimi dati sono relazionali (molecole, social network, mappe,
   transazioni, knowledge graph) e hanno tutti la stessa struttura di nodi e
-  archi, l'astrazione che Euler inventò sui ponti di Königsberg.
-- Un grafo non è né una griglia (come per le CNN) né una sequenza (come per le
-  RNN): i nodi non hanno ordine canonico, hanno grado variabile, e il
-  grafo ha dimensione variabile. Serve un modello invariante alla
-  permutazione se l'etichetta è dell'intero grafo, equivariante se è una
-  per nodo.
-- L'idea delle GNN è imparare una rappresentazione di nodi/archi/grafo
-  facendo propagare l'informazione lungo gli archi, in modo differenziabile
-  ed end-to-end. Il meccanismo si chiama message passing.
+  archi, l'astrazione che Euler introdusse studiando i ponti di Königsberg.
+- Un grafo non è né una griglia (come per le CNN) né una sequenza (come per
+  le RNN): i nodi non hanno un ordine canonico e hanno grado variabile, e il
+  grafo ha dimensione variabile. Il modello deve essere invariante alla
+  permutazione se l'etichetta riguarda l'intero grafo, equivariante se ce n'è
+  una per nodo.
+- L'idea delle GNN è apprendere una rappresentazione dei nodi, degli archi o
+  del grafo facendo propagare l'informazione lungo gli archi, in modo
+  differenziabile ed end-to-end. Il meccanismo si chiama message passing.
 - I compiti sono a tre livelli: nodo (classificazione), arco (*link
-  prediction*), grafo intero (classificazione o regressione).
-- Le GNN generalizzano la convoluzione a domini non a griglia e portano la
-  raccomandazione sul terreno della link prediction (grafo bipartito
-  utente-prodotto), che non è però la definizione del problema.
+  prediction*) e grafo intero (classificazione o regressione).
+- Le GNN generalizzano la convoluzione a domini che non sono griglie, e
+  permettono di leggere la raccomandazione come link prediction su un grafo
+  bipartito utente-prodotto, lettura che non è però la definizione del
+  problema.
 ```
 
 `````

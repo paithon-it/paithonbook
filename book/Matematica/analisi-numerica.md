@@ -6,7 +6,7 @@ descrizione: "Perché i computer sbagliano i conti: virgola mobile, overflow,
 ---
 # Analisi numerica: quando i numeri hanno precisione finita
 
-Apri un terminale Python e somma due decimali semplici:
+Apri un terminale Python e somma due numeri decimali semplici:
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -15,89 +15,97 @@ Apri un terminale Python e somma due decimali semplici:
 0.30000000000000004
 ```
 
-Succede in qualunque linguaggio che usi i numeri binari in virgola mobile (lo
-standard IEEE 754), e non per un difetto di Python. Un computer, infatti, non
-conserva i numeri reali, ma loro approssimazioni con un numero finito di cifre.
-Di solito la differenza è invisibile; a volte no.
+Il risultato non dipende da un difetto di Python: si ottiene lo stesso in
+qualunque linguaggio che rappresenti i numeri in virgola mobile binaria secondo
+lo standard IEEE 754. Un computer, infatti, non conserva i numeri reali, ma
+loro approssimazioni con un numero finito di cifre. Di solito la differenza fra
+un numero e la sua approssimazione è invisibile, ma non sempre.
 
 Il 4 giugno 1996, a bordo del razzo europeo Ariane 5, un valore in virgola
-mobile a 64 bit fu convertito in un intero a 16 bit e superò il massimo che
-questo poteva contenere ("straripò"). Il sistema che calcolava l'assetto del
-lanciatore si arrestò a $37$ secondi dall'avvio della sequenza di accensione
-del motore principale; due secondi più tardi il lanciatore, ormai fuori
-assetto, si disintegrò e fu fatto esplodere dal sistema di autodistruzione
-{cite}`lions1996ariane`. Il danno fu di centinaia di milioni di dollari.
+mobile a 64 bit fu convertito in un intero a 16 bit, ma superava il massimo che
+un intero di quel formato può contenere (il valore "straripò"). Il sistema che
+calcolava l'assetto del lanciatore si arrestò $37$ secondi dopo l'avvio della
+sequenza di accensione del motore principale. Due secondi più tardi il
+lanciatore, ormai fuori assetto, si disintegrò e fu fatto esplodere dal sistema
+di autodistruzione {cite}`lions1996ariane`. Il danno fu di centinaia di milioni
+di dollari.
 
-L'analisi numerica studia questi limiti e le tecniche per aggirarli. Nel
-machine learning se ne accorge chiunque abbia visto un addestramento fermarsi
-su `NaN`, la sigla (dall'inglese *not a number*) con cui un computer segnala il
-risultato di un'operazione priva di senso, come zero diviso zero.
+L’analisi numerica studia questi limiti e le tecniche per aggirarli. Nel
+machine learning li incontra chiunque abbia visto un addestramento fermarsi su
+`NaN`, la sigla (dall'inglese *not a number*, «non è un numero») con cui un
+computer segnala il risultato di un'operazione priva di senso, come zero diviso
+zero.
 
 ## La virgola mobile: un budget fisso di cifre
 
-Un computer conserva ogni numero in una sequenza di cifre binarie, i *bit*,
-ciascuna con valore $0$ o $1$. Il bit di memoria e il bit della {doc}`teoria
-dell'informazione <teoria-informazione>` coincidono quando le due cifre sono
-ugualmente probabili; in generale, una cifra binaria porta al più un bit di
-informazione.
+Un computer conserva ogni numero come una sequenza di cifre binarie, i *bit*,
+ciascuna delle quali vale $0$ oppure $1$. È la stessa parola della {doc}`teoria
+dell'informazione <teoria-informazione>`, e i due significati coincidono quando
+le due cifre sono ugualmente probabili; in generale, una cifra binaria in
+memoria porta al più un bit di informazione.
 
-La sequenza ha lunghezza fissata: trentadue bit nel formato `float32`, il più
-usato nel deep learning (Python e NumPy usano invece `float64`, a
-sessantaquattro), sedici nei formati ridotti. I bit sono ripartiti in tre
-campi, come nella notazione scientifica $3{,}0\cdot10^8$, qui con la base due
-al posto della dieci:
+La lunghezza della sequenza è fissata dal formato: trentadue bit nel `float32`,
+il più usato nel deep learning, e sedici nei formati ridotti. Python e NumPy
+usano invece il `float64`, a sessantaquattro bit. I bit sono divisi in tre
+campi, che corrispondono alle parti di un numero scritto in notazione
+scientifica come $3{,}0\cdot10^8$, con la base due al posto della dieci:
 
-- un bit di segno, positivo o negativo;
-- un campo per l'esponente, la potenza di due per cui si moltiplica, che fissa
-  la portata (quanto grande e quanto piccolo può essere il numero);
-- il campo più lungo per la mantissa, le cifre significative ($3{,}0$
-  nell'esempio), che fissa la precisione (con quanta finezza il numero è
-  descritto).
+- un bit per il segno, che dice se il numero è positivo o negativo;
+- un campo per l'esponente, cioè la potenza di due per cui si moltiplicano le
+  cifre significative, che stabilisce la **portata** del formato (quanto grande
+  e quanto piccolo può essere un numero);
+- il campo più lungo per la mantissa, che contiene le cifre significative
+  ($3{,}0$ nell'esempio) e stabilisce la **precisione** (con quanta finezza il
+  numero è descritto).
 
-Ripartire i bit è un compromesso, perché quelli dati all'esponente non sono
-dati alla mantissa.
+La ripartizione dei bit fra i campi è un compromesso, perché ogni bit assegnato
+all'esponente è un bit sottratto alla mantissa.
 
 ```{figure} ../figures/float16-precisione-stabilita-numerica.svg
 :name: fig-formati-virgola-mobile
 :alt: "Tre barre che mostrano come si spartiscono i bit in tre formati. Il float32 ha un bit di segno, 8 bit di esponente (la portata) e 23 bit di mantissa (la precisione). Il float16 ha 5 bit di esponente e 10 di mantissa, con portata ridotta a un massimo di circa 65.504. Il bfloat16 ha 8 bit di esponente, la stessa portata del float32, e solo 7 bit di mantissa, cioè una grana più grossa."
 :width: 96%
 
-Lo stesso budget di sedici bit, speso in due modi. Rispetto al `float32` tutti
-e due perdono qualcosa, perché hanno metà dei bit, e la scelta riguarda *che
-cosa* perdere. Il `float16` sacrifica la portata e conserva più cifre; il
-`bfloat16` fa l'opposto, tiene la stessa portata del `float32` al prezzo di una
-grana più grossa, e per addestrare una rete è quasi sempre il compromesso
-giusto. (La `b` sta per *brain*: il formato nasce nel gruppo Google Brain, non
-è una sigla tecnica.)
+Due modi di ripartire gli stessi sedici bit. Rispetto al `float32` entrambi i
+formati perdono qualcosa, perché hanno metà dei bit, e la scelta riguarda *che
+cosa* perdere. Il `float16` rinuncia a una parte della portata e conserva più
+cifre significative; il `bfloat16`, al contrario, conserva la portata del
+`float32` e rinuncia a una parte della precisione, e per addestrare una rete è
+quasi sempre il compromesso giusto. (La `b` sta per *brain*, perché il formato
+è nato nel gruppo Google Brain, e non indica una caratteristica tecnica.)
 ```
 
-**Portata** e **precisione**, distinte in {numref}`fig-formati-virgola-mobile`,
-sono due budget separati, e [gli errori del calcolo in virgola mobile vengono
-dall'esaurirsi dell'uno (il risultato esce dai numeri rappresentabili) o
-dell'altro (restano troppo poche cifre buone)]{.pt-matita}.
+La {numref}`fig-formati-virgola-mobile` mostra che portata e precisione
+dipendono da campi diversi, e sono quindi due risorse separate. [Gli errori del
+calcolo in virgola mobile nascono quando si esaurisce l'una (il risultato esce
+dall'intervallo dei numeri rappresentabili) o l'altra (restano troppo poche
+cifre affidabili)]{.pt-matita}.
 
-Il `bfloat16` della terza barra ha lo stesso esponente del `float32` (quindi
-la stessa portata) ma sette bit di mantissa invece di ventitré, cioè un terzo
-della precisione, se si conta anche l'uno implicito (otto bit contro
-ventiquattro). Per l'addestramento conviene conservare la portata, perché i
-gradienti coprono molti ordini di grandezza.
+Il `bfloat16` della terza barra ha lo stesso esponente del `float32`, e quindi
+la stessa portata, ma sette bit di mantissa invece di ventitré. Se si conta
+anche la cifra iniziale implicita, un uno che il formato non memorizza, sono
+otto bit contro ventiquattro, cioè un terzo delle cifre significative. Per
+l'addestramento conviene conservare la portata, perché i gradienti coprono
+molti ordini di grandezza.
 
 `````{tab} Elementare
 
-Il display di una calcolatrice tascabile mostra solo una decina di cifre. Se le
-chiedi $1/3$ ti risponde $0{,}3333333$ e si ferma, perché butta via le altre
-cifre. I computer fanno lo stesso, in binario, con un budget fisso di cifre per
-ogni numero.
+Il display di una calcolatrice tascabile mostra soltanto una decina di cifre.
+Se le chiedi $1/3$, risponde $0{,}3333333$ e si ferma, perché per le cifre
+successive non c'è posto e vengono scartate. Un computer fa lo stesso, in
+binario: per ogni valore conserva sempre la stessa quantità di cifre.
 
-Con questo budget si scrive un numero come nella notazione scientifica ("tante
-cifre significative, moltiplicate per una potenza"), così lo stesso formato
-copre sia $0{,}0000001$ sia $10^{30}$. Resta però sempre, tra due numeri
-vicini, un piccolo "gradino" vuoto.
+Queste cifre si usano come nella notazione scientifica: alcune cifre
+significative, moltiplicate per una potenza. In questo modo lo stesso formato
+può scrivere sia $0{,}0000001$ sia $10^{30}$. I numeri che si possono scrivere,
+però, sono come i gradini di una scala: fra due gradini vicini resta sempre un
+piccolo salto, e il formato non sa scrivere i valori che cadono nel mezzo.
 
-Un numero come $0{,}1$, semplice da scrivere in decimale, in binario non
-finisce mai, come $1/3$ in decimale; il computer ne tiene un pezzo, quindi già
-$0{,}1$ e $0{,}2$ sono un poco diversi da quelli veri. Sommati, cadono tra due
-gradini e vengono arrotondati, ed ecco lo `0.30000000000000004`.
+Un numero come $0{,}1$, semplice da scrivere in decimale, in binario ha infinite
+cifre, come $1/3$ in decimale. Il computer ne conserva soltanto le prime, quindi
+i valori che memorizza per $0{,}1$ e $0{,}2$ sono già un poco diversi da quelli
+veri. La loro somma cade fra due gradini e viene arrotondata a uno dei due: il
+risultato è lo `0.30000000000000004` che Python ha stampato.
 
 `````
 
@@ -109,202 +117,219 @@ $$
 x = \pm\, (1 + f)\cdot 2^{e},
 $$
 
-dove $1+f$ è la **mantissa** (o *significando*: le cifre significative) ed $e$
-l’**esponente** (la scala). Di quel numero si memorizza solo la parte
-frazionaria $f$, con $0 \le f < 1$, perché l’$1$ davanti è implicito e non
-serve scriverlo. Per questo il formato `float32` spende 1 bit di segno, 8 di
-esponente e 23 per $f$. Da quei 23 bit (non dai 24 del significando, che
-comprendono l'uno implicito) dipende la granularità del formato. In
-particolare, a $x=1$ l'esponente è nullo, quindi il numero rappresentabile
-successivo è $1+2^{-23}$. Il `float64` (doppia precisione) dà 52 bit a $f$.
+dove $1+f$ è la **mantissa**, detta anche *significando*, che contiene le cifre
+significative, ed $e$ è l’**esponente**, che fissa la scala. Del numero si
+memorizza soltanto la parte frazionaria $f$, con $0 \le f < 1$, perché l’$1$
+iniziale è implicito e non occorre scriverlo. Per questo il formato `float32`
+assegna 1 bit al segno, 8 all'esponente e 23 a $f$. La granularità del formato
+dipende da questi 23 bit, e non dai 24 del significando, che comprendono anche
+l'uno implicito. In particolare, per $x=1$ l'esponente è nullo, quindi il
+numero rappresentabile successivo è $1+2^{-23}$. Il `float64`, il formato
+in doppia precisione, assegna 52 bit a $f$.
 
-La granularità relativa è l’**epsilon macchina** $\varepsilon$, cioè la
-distanza fra $1$ e il numero rappresentabile immediatamente successivo, pari a
-$2^{-23}\approx 1{,}19\cdot10^{-7}$ per `float32` e $2^{-52}\approx
-2{,}22\cdot10^{-16}$ per `float64`. Ogni operazione arrotonda al numero
-rappresentabile più vicino, e l'errore relativo che ne deriva è limitato
-dall’unità di arrotondamento $u=\varepsilon/2$ (metà della granularità, perché
-si arrotonda all'estremo più vicino), purché il risultato non cada fuori dalla
-portata. Per i formati da sedici bit gli stessi calcoli danno: il `float16`
-ha $\varepsilon=2^{-10}\approx 9{,}8\cdot10^{-4}$ e un massimo di $65\,504$,
-il `bfloat16` ha $\varepsilon=2^{-7}\approx 7{,}8\cdot10^{-3}$ e la portata
+La granularità relativa del formato si misura con l’**epsilon macchina**
+(*machine epsilon*) $\varepsilon$, cioè la distanza fra $1$ e il numero
+rappresentabile immediatamente successivo, che vale $2^{-23}\approx
+1{,}19\cdot10^{-7}$ per `float32` e $2^{-52}\approx 2{,}22\cdot10^{-16}$ per
+`float64`. Ogni operazione arrotonda il risultato al numero rappresentabile più
+vicino, e l'errore relativo che ne deriva è limitato dall’**unità di
+arrotondamento** (*unit roundoff*) $u=\varepsilon/2$, purché il risultato non
+cada fuori dalla portata. Il limite è la metà della granularità perché,
+arrotondando all'estremo più vicino, ci si sposta al più di mezzo intervallo.
+Per i formati a sedici bit gli stessi calcoli danno questi valori: il `float16`
+ha $\varepsilon=2^{-10}\approx 9{,}8\cdot10^{-4}$ e un massimo di $65\,504$; il
+`bfloat16` ha $\varepsilon=2^{-7}\approx 7{,}8\cdot10^{-3}$ e la stessa portata
 del `float32`.
 
-Il `float16` ha anche il più piccolo normalizzato a $2^{-14}\approx
-6{,}1\cdot10^{-5}$; sotto quella soglia i numeri diventano *subnormali*,
-perdono cifre fino a $2^{-24}\approx 6\cdot10^{-8}$ e poi finiscono a zero, e
-molti gradienti di una rete cadono in quell'intervallo. L'addestramento in
-precisione mista tiene allora una copia `float32` dei pesi, calcola in
-`float16` e moltiplica la loss per un fattore di scala prima della
-retropropagazione, per poi annullarlo dividendo i gradienti per lo stesso
-fattore {cite}`micikevicius2018mixed`. Col `bfloat16` quel fattore di norma non
-serve, e per questo in pratica lo si preferisce.
+Nel `float16` il più piccolo numero normalizzato vale $2^{-14}\approx
+6{,}1\cdot10^{-5}$. Sotto questa soglia i numeri diventano *subnormali*:
+perdono progressivamente cifre fino a $2^{-24}\approx 6\cdot10^{-8}$, e al di
+sotto diventano zero. Molti gradienti di una rete cadono in questo
+intervallo. Per questo l'addestramento in precisione mista (*mixed precision*)
+conserva una copia `float32` dei pesi ed esegue i calcoli in `float16`; prima
+della backpropagation moltiplica la loss per un fattore di scala, e poi ne
+annulla l'effetto dividendo i gradienti per lo stesso fattore
+{cite}`micikevicius2018mixed`. Con il `bfloat16` questo fattore di norma non
+serve, e per questa ragione in pratica lo si preferisce.
 
-L'esempio $0{,}1+0{,}2$ si spiega completamente. In `float64`, $0{,}1$ e $0{,}2$
-non sono rappresentabili (il loro sviluppo binario è periodico) e diventano
-$0{,}1000000000000000055511\ldots$ e $0{,}2000000000000000111022\ldots$. La
-loro somma esatta, $0{,}3000000000000000166533\ldots$, sta esattamente a metà
-fra i due numeri rappresentabili vicini, $0{,}29999999999999998889\ldots$ e
-$0{,}30000000000000004441\ldots$; l'arrotondamento al pari sceglie il secondo,
-che ha la mantissa pari e che Python stampa come
-`0.30000000000000004`. Il numero $0{,}3$ scritto nel codice è invece il primo
-dei due.
+Con questi elementi l'esempio $0{,}1+0{,}2$ si spiega completamente. In
+`float64` i numeri $0{,}1$ e $0{,}2$ non sono rappresentabili, perché il loro
+sviluppo binario è periodico, e diventano $0{,}1000000000000000055511\ldots$ e
+$0{,}2000000000000000111022\ldots$. La loro somma esatta,
+$0{,}3000000000000000166533\ldots$, cade proprio a metà fra i due numeri
+rappresentabili vicini, $0{,}29999999999999998889\ldots$ e
+$0{,}30000000000000004441\ldots$. In caso di parità l'arrotondamento al pari
+sceglie il numero con la mantissa pari, che qui è il secondo, e Python lo stampa
+come `0.30000000000000004`. Il numero $0{,}3$ scritto nel codice corrisponde
+invece al primo dei due.
 
 `````
 
 ```{admonition} Quando un bit si gira da solo
 :class: seealso
 
-Le tre parti di un numero in virgola mobile (segno, esponente, mantissa) non
-sono soltanto un modo di ripartire lo spazio: decidono anche quanto è grave un
-errore, una conseguenza che di solito non si associa alla matematica.
+Le tre parti di un numero in virgola mobile (segno, esponente e mantissa) non
+servono soltanto a ripartire lo spazio: stabiliscono anche quanto è grave
+l'errore quando un bit cambia valore.
 
-I bit in memoria non sono eterni. Una particella ionizzante, un disturbo
-elettromagnetico, una cella difettosa: ogni tanto un bit si ribalta senza che
-nessuno lo abbia chiesto, passando da $0$ a $1$ o viceversa. Su un computer
-da scrivania è un evento raro; su decine di migliaia di acceleratori (le
-schede di calcolo specializzate su cui si addestrano i modelli grandi) in
-funzione per settimane diventa ordinario, e i grandi operatori lo trattano
-come tale.
+Un bit in memoria può cambiare valore anche senza che nessun programma lo abbia
+scritto. Per effetto di una particella ionizzante, di un disturbo
+elettromagnetico o di una cella difettosa, ogni tanto un bit si ribalta da solo,
+passando da $0$ a $1$ o viceversa. Su un computer da scrivania è un evento raro.
+Su decine di migliaia di acceleratori (le schede di calcolo specializzate su cui
+si addestrano i modelli grandi) in funzione per settimane diventa invece un
+evento ordinario, e chi gestisce impianti di queste dimensioni lo tratta come
+tale.
 
-Non tutti i bit sono uguali, e la differenza è enorme. Se a girarsi è l'ultimo
-della mantissa, l'effetto è invisibile, perché il numero cambia nella settima
-cifra (un peso che valeva $0{,}5$ diventa $0{,}50000006$). Se a girarsi è il
-bit del segno, quel peso diventa $-0{,}5$, con il verso cambiato e lo stesso
-valore assoluto, e una rete se ne accorge poco.
+Le conseguenze, però, cambiano enormemente a seconda del bit coinvolto. Se si
+ribalta l'ultimo bit della mantissa, l'effetto è invisibile, perché il numero
+cambia soltanto nell'ottava cifra decimale: un peso che valeva $0{,}5$ diventa
+$0{,}50000006$. Il ribaltamento del bit del segno, invece, trasforma il peso in
+$-0{,}5$, che ha il segno opposto ma lo stesso valore assoluto, e una rete ne
+risente poco.
 
-Il caso decisivo è il terzo. Se a passare da $0$ a $1$ è il bit più alto
-dell'esponente, il peso non cambia un po’, cambia scala. Da $0{,}5$ salta a
-$1{,}7\cdot10^{38}$, pari a metà del più grande numero che quel formato riesca
-a scrivere. Quel singolo numero, entrando nei calcoli dello strato successivo,
-sovrasta tutti gli altri contributi, e da lì in poi la risposta della rete non
-ha più niente a che vedere con l'immagine che ha davanti.
+Il caso decisivo è il terzo, quello in cui a passare da $0$ a $1$ è il bit più
+alto dell'esponente: il peso allora non cambia di poco, ma cambia di scala, e da
+$0{,}5$ salta a $1{,}7\cdot10^{38}$, pari alla metà del più grande numero che
+quel formato riesce a scrivere. Questo singolo numero, quando entra nei calcoli
+dello strato successivo, sovrasta tutti gli altri contributi, e da quel punto in
+poi la risposta della rete non ha più alcun rapporto con l'immagine che ha in
+ingresso.
 
 Hong e colleghi hanno misurato l'effetto ribaltando i bit di diciannove reti
-addestrate {cite}`hong2019terminal`: uno per uno e in tutte e due le direzioni
-sulle otto più piccole, a campione sulle più grandi, dove non si potevano
-provare tutti (per una sola rete da 138 milioni di parametri la verifica
-completa avrebbe richiesto più di due anni e mezzo di calcolo).
+addestrate {cite}`hong2019terminal`. Nelle otto reti più piccole hanno
+ribaltato i bit uno per uno, in entrambe le direzioni; nelle più grandi si sono
+limitati a un campione, perché provarli tutti non era possibile: per una sola
+rete da 138 milioni di parametri la verifica completa avrebbe richiesto più di
+due anni e mezzo di calcolo.
 
-Il danno indiscriminato viene dai bit dell'esponente, e in una sola direzione,
-da $0$ a $1$, quella che fa crescere il numero; il bit del segno, che ribalta
-il verso di un peso senza toccarne il valore assoluto, non produce danni
-sistematici. Inoltre, tutte e diciannove le reti avevano almeno un parametro in
-cui ribaltare un solo bit basta a far perdere oltre il novanta per cento
-dell'accuratezza di partenza.
+Il danno indiscriminato viene dai bit dell'esponente, e soltanto quando passano
+da $0$ a $1$, la direzione che fa crescere il numero; il bit del segno, invece,
+non produce danni sistematici. Inoltre, tutte e diciannove le reti avevano
+almeno un parametro in cui il ribaltamento di un solo bit bastava a far perdere
+oltre il novanta per cento dell'accuratezza di partenza.
 
-Ad esempio, una ResNet50 (una rete per il riconoscimento di immagini, fra le
-più usate come termine di paragone) parte dal $76\%$ di risposte corrette su
+Ad esempio, una ResNet50, una rete per il riconoscimento di immagini fra le più
+usate come termine di paragone, risponde correttamente nel $76\%$ dei casi su
 ImageNet, la raccolta di fotografie etichettate su cui si misurano questi
-modelli. Perdere il novanta per cento di quell'accuratezza significa scendere
-sotto l’$8\%$, con un unico bit.
+modelli. Perdere il novanta per cento di questa accuratezza significa scendere
+sotto l’$8\%$, per effetto di un unico bit.
 
-A differenza di quanto accade nel software tradizionale, qui l'errore non si
-vede. Un bit sbagliato in un programma normale di solito produce un crash o un
-risultato palesemente assurdo; in una rete produce una risposta plausibile e
-sbagliata, indistinguibile da una giusta se non si conosce quella giusta. Per
-questo il tema ha un nome suo, *corruzione silenziosa dei dati*, e la
-robustezza di un sistema di ML ha due facce distinte.
+A differenza di quanto accade nel software tradizionale, in una rete l'errore
+non si vede. In un programma normale un bit sbagliato di solito provoca un
+arresto (*crash*) o un risultato palesemente assurdo; in una rete produce una
+risposta plausibile e sbagliata, che non si distingue da una giusta se non si
+conosce già la risposta corretta. Per questo il fenomeno ha un nome proprio,
+*corruzione silenziosa dei dati* (*silent data corruption*). La robustezza di
+un sistema di machine learning, quindi, va considerata sotto due aspetti
+distinti.
 
-C'è quella ai dati, che a sua volta si sdoppia: il mondo può cambiare sotto il
-modello (è la *deriva*, e ne parla {doc}`Quando i dati cambiano
-</MachineLearning/dati-che-cambiano>`) oppure qualcuno può sottoporgli apposta
-immagini costruite per ingannarlo (sono gli *esempi avversari*, e ne parla
-{doc}`Privacy e robustezza </AIResponsabile/privacy-e-robustezza>`). L'altra è
-quella all’hardware, che non riguarda il modello ma il silicio su cui gira.
+Il primo è la robustezza ai dati, che a sua volta comprende due casi. Il mondo
+può cambiare mentre il modello resta lo stesso (è la *deriva*, di cui parla
+{doc}`Quando i dati cambiano </MachineLearning/dati-che-cambiano>`), oppure
+qualcuno può sottoporgli di proposito immagini costruite per ingannarlo (sono
+gli *esempi avversari*, di cui parla {doc}`Privacy e robustezza
+</AIResponsabile/privacy-e-robustezza>`). Il secondo aspetto è la robustezza
+all’hardware, che non riguarda il modello ma il silicio su cui il modello viene
+eseguito.
 ```
 
 ## Overflow e underflow: i bordi del mondo rappresentabile
 
-Il budget di cifre ha due confini. Oltre il più grande numero rappresentabile
-si va in **overflow** (il risultato diventa $\pm\infty$); sotto il più piccolo
-si va in **underflow** (il risultato collassa a $0$).
+La portata di un formato ha due confini. Un risultato che supera il più grande
+numero rappresentabile va in **overflow** e diventa $\pm\infty$; un risultato
+che scende sotto il più piccolo va in **underflow** e diventa $0$.
 
 `````{tab} Elementare
 
-È come un contachilometri con un numero fisso di caselle; superato il massimo,
-il valore "sballa". Il formato a trentadue caselle, il `float32`, arriva a
-circa $3{,}4\cdot10^{38}$, un $34$ seguito da trentasette zeri: sembra enorme,
-e invece lo sfonda già $e^{89}$, perché la crescita esponenziale arriva in
-fretta dove l'intuizione non se l'aspetta.
+Un contachilometri ha un numero fisso di caselle, e quando la strada percorsa
+supera il massimo che le caselle possono mostrare, il valore che segna non è
+più quello giusto. Il formato a trentadue caselle, il `float32`, arriva a circa
+$3{,}4\cdot10^{38}$, un $34$ seguito da trentasette zeri. Sembra un numero
+enorme, eppure lo supera già $e^{89}$, perché la crescita esponenziale arriva
+in fretta a valori che l'intuizione non si aspetta.
 
 All'estremo opposto, $e^{-120}$ è così vicino a zero che un `float32` lo
-registra come $0$, non come «molto piccolo». Da lì nascono due problemi, perché
-con lo zero ci sono operazioni che non si possono fare. Se *dividi* per quel
-numero diventato zero, il risultato è infinito; se ne fai il logaritmo, e
-quindi chiedi «a che esponente devo elevare per ottenere zero», la risposta non
-esiste. In entrambi i casi esce infinito o `NaN`, e un `NaN` contagia ogni
-conto in cui entra. L'addestramento si rompe, e spesso senza dire dove.
+registra come $0$, e non come un numero «molto piccolo». Da qui nascono due
+problemi, perché con lo zero alcune operazioni non si possono fare. Se *dividi*
+per quel numero diventato zero, il risultato è infinito; il logaritmo, invece,
+risponde alla domanda «a quale esponente devo elevare la base per ottenere
+quel numero?», e per lo zero questa domanda non ha risposta. In entrambi i casi
+il risultato è infinito o `NaN`, e un `NaN` contamina ogni calcolo in cui entra.
+L'addestramento fallisce, e spesso senza indicare dove sia nato il problema.
 
-A zero non si arriva solo con numeri estremi come $e^{-120}$; bastano tante
-moltiplicazioni per numeri più piccoli di uno. Ad esempio, la probabilità di
-ottenere duecento teste consecutive lanciando una moneta è un prodotto di
-duecento fattori $0{,}5$; il risultato vero è un numero minuscolo e positivo,
-eppure un `float32` registra zero tondo, senza avvisare.
+Per arrivare a zero non servono numeri estremi come $e^{-120}$: basta
+moltiplicare molte volte per numeri più piccoli di uno. Ad esempio, la
+probabilità di ottenere duecento teste consecutive lanciando una moneta è il
+prodotto di duecento fattori $0{,}5$. Il risultato vero è un numero minuscolo
+ma positivo, eppure un `float32` lo registra come zero, senza alcun avviso.
 
-La difesa usa la notazione scientifica di prima: invece di moltiplicare i
-numeri, si sommano i loro «per dieci alla…», e duecento dimezzamenti, che
-abbassano l'esponente di circa tre decimi ciascuno, diventano un esponente di
-circa $-60$, un numero qualunque, che si scrive senza fatica. [Il conto è lo
-stesso, fatto per una strada che non passa mai da quantità fuori
-portata]{.pt-matita}.
+Il rimedio sfrutta ancora la notazione scientifica. Invece di moltiplicare i
+numeri, se ne sommano gli esponenti, i «per dieci alla…». Ogni dimezzamento
+abbassa l'esponente di circa tre decimi, quindi duecento dimezzamenti danno un
+esponente di circa $-60$, un numero qualunque, che si scrive senza difficoltà.
+[Il calcolo è lo stesso, ma segue una strada che non passa mai per quantità
+fuori portata]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Per `float32` l'estremo superiore è $(2-2^{-23})\,2^{127}\approx
-3{,}40\cdot10^{38}$ e il più piccolo positivo normalizzato è $2^{-126}\approx
-1{,}18\cdot10^{-38}$; sotto quella soglia i numeri subnormali perdono cifre
-fino a $2^{-149}\approx 1{,}4\cdot10^{-45}$, e solo dopo si arriva a $0$. In
-`float64` le soglie sono $\approx 1{,}8\cdot10^{308}$ e $\approx
-2{,}2\cdot10^{-308}$.
+Per il `float32` l'estremo superiore è $(2-2^{-23})\,2^{127}\approx
+3{,}40\cdot10^{38}$, e il più piccolo numero positivo normalizzato è
+$2^{-126}\approx 1{,}18\cdot10^{-38}$. Sotto questa soglia i numeri subnormali
+perdono progressivamente cifre fino a $2^{-149}\approx 1{,}4\cdot10^{-45}$, e
+soltanto al di sotto si arriva a $0$. In `float64` le due soglie sono $\approx
+1{,}8\cdot10^{308}$ e $\approx 2{,}2\cdot10^{-308}$.
 
-Poiché $\exp$ compare ovunque (softmax, verosimiglianze gaussiane, funzioni di
-partizione), è la sorgente tipica di overflow: $e^{z}$ supera il limite già per
-$z \gtrsim 88{,}7$ in `float32` e per $z \gtrsim 709{,}8$ in `float64`. Lo
-standard IEEE 754 fa restituire $\pm\infty$ a un overflow; un `NaN` nasce da
-$\infty-\infty$, $0\cdot\infty$ o $0/0$, e di norma si propaga attraverso ogni
-operazione aritmetica che lo tocca. L'underflow, invece, è insidioso perché
+La funzione $\exp$ compare ovunque (nella softmax, nelle verosimiglianze
+gaussiane, nelle funzioni di partizione), ed è quindi la sorgente tipica di
+overflow: $e^{z}$ supera il limite già per $z \gtrsim 88{,}7$ in `float32` e
+per $z \gtrsim 709{,}8$ in `float64`. In caso di overflow lo standard IEEE 754
+prescrive di restituire $\pm\infty$. Un `NaN` nasce invece da $\infty-\infty$,
+$0\cdot\infty$ o $0/0$, e di norma si propaga a ogni operazione aritmetica in
+cui compare. L'underflow è insidioso per un'altra ragione, perché è
 *silenzioso*: un prodotto di molte probabilità, $\prod_i p_i$ con $p_i < 1$,
-tende esponenzialmente a zero e sparisce senza segnalazioni. [La difesa standard
-è lavorare nel dominio logaritmico, dove i prodotti diventano somme]{.pt-matita}.
+tende a zero esponenzialmente e si annulla senza alcuna segnalazione. [La
+difesa standard consiste nel lavorare nel dominio logaritmico, dove i prodotti
+diventano somme]{.pt-matita}.
 
 `````
 
 ## Il trucco log-sum-exp
 
-I punteggi grezzi che escono dagli ultimi strati di un modello che sceglie fra
-alternative sono i *logit*, logaritmi delle probabilità a meno di una costante.
-La **softmax** li trasforma in una distribuzione di probabilità, con componenti
-positive e somma uno. La funzione contiene esponenziali, che in `float32` vanno
-in overflow già per punteggi sopra $88{,}7$, ma una riscrittura esatta lo
-evita.
+Un modello che sceglie fra più alternative produce, nei suoi ultimi strati, un
+punteggio grezzo per ciascuna alternativa. Questi punteggi si chiamano *logit*,
+e sono i logaritmi delle probabilità a meno di una costante. La **softmax** li
+trasforma in una distribuzione di probabilità, con componenti positive e somma
+uno. Poiché la funzione contiene degli esponenziali, in `float32` va in
+overflow già per punteggi superiori a $88{,}7$; una riscrittura esatta della
+formula, però, evita il problema.
 
 `````{tab} Elementare
 
-La softmax risponde alla domanda "che quota di probabilità spetta a ciascuna
-classe?", e la ricetta è: eleva $e$ a ciascun punteggio, poi dividi ognuno di
-quei risultati per la loro somma, così il totale fa uno.
+La softmax risponde alla domanda "quale quota di probabilità spetta a ciascuna
+classe?". Per rispondere eleva $e$ a ciascun punteggio, poi divide ognuno dei
+risultati per la loro somma, così che il totale faccia uno.
 
-Se i punteggi sono $1000$, $1001$ e $1002$ la ricetta fallisce,
-perché $e^{1000}$ è ben oltre il massimo di un `float32`, e tutti e tre gli
-esponenziali vanno in overflow, quindi il calcolo non si può eseguire.
+Se i punteggi sono $1000$, $1001$ e $1002$, il procedimento fallisce: $e^{1000}$
+supera di molto il massimo di un `float32`, tutti e tre gli esponenziali vanno
+in overflow e il calcolo non si può eseguire.
 
-Esiste una scappatoia, perché alla fine si divide. Se moltiplichi tutti e tre
-gli esponenziali per uno stesso numero, sopra e sotto la frazione compare lo
-stesso fattore e le quote non cambiano: è la stessa ragione per cui
-$\tfrac{2}{4}$ e $\tfrac{20}{40}$ sono lo stesso numero. Ora, [moltiplicare
-tutti gli $e^{z}$ per una stessa quantità equivale a sottrarre uno stesso
-numero a tutti i punteggi prima di esponenziare]{.pt-matita}, come prevedono le
-proprietà delle potenze.
+C'è però una via d'uscita, che sfrutta la divisione finale. Se moltiplichi tutti
+e tre gli esponenziali per uno stesso numero, quel fattore compare sopra e sotto
+la frazione e si semplifica, quindi le quote non cambiano: è la stessa ragione
+per cui $\tfrac{2}{4}$ e $\tfrac{20}{40}$ sono lo stesso numero. Per le
+proprietà delle potenze, poi, [moltiplicare tutti gli $e^{z}$ per una stessa
+quantità equivale a sottrarre uno stesso numero a tutti i punteggi prima di
+calcolare gli esponenziali]{.pt-matita}.
 
-Sottraendo il massimo, $1002$, i punteggi diventano $(-2,\ -1,\ 0)$, e adesso
-gli esponenziali sono tre numeri comodissimi: $e^{-2}=0{,}135$,
-$e^{-1}=0{,}368$, $e^{0}=1$. La loro somma fa $1{,}503$, e dividendo ciascuno
-per la somma vengono le tre probabilità: $9{,}0\%$, $24{,}5\%$ e $66{,}5\%$.
-Sono le stesse che sarebbero uscite dal calcolo impossibile di prima, e ora si
-ottengono perché il massimo è stato sottratto prima di esponenziare.
+Sottraendo il punteggio massimo, $1002$, i punteggi diventano $(-2,\ -1,\ 0)$,
+e i loro esponenziali sono tre numeri del tutto maneggevoli: $e^{-2}=0{,}135$,
+$e^{-1}=0{,}368$, $e^{0}=1$. La loro somma è $1{,}503$, e dividendo ciascuno
+per la somma si ottengono le tre probabilità: $9{,}0\%$, $24{,}5\%$ e
+$66{,}5\%$. Sono le stesse probabilità che avrebbe dato il calcolo diretto, se
+si fosse potuto eseguire.
 
 `````
 
@@ -316,78 +341,83 @@ $$
 \text{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j} e^{z_j}} ,
 $$
 
-dove $\mathbf{z}$ è il vettore dei logit e $z_i$ la sua componente $i$-esima.
+dove $\mathbf{z}$ è il vettore dei logit e $z_i$ è la sua componente $i$-esima.
 Sia $m = \max_j z_j$. [Moltiplicando numeratore e denominatore per $e^{-m}$ il
-valore non cambia, ma ogni esponente diventa $\le 0$]{.pt-matita}:
+valore della frazione non cambia, mentre ogni esponente diventa
+$\le 0$]{.pt-matita}:
 
 $$
 \text{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_{j} e^{z_j - m}} .
 $$
 
-La stessa sottrazione stabilizza il logaritmo della somma di esponenziali,
-l'identità **log-sum-exp**:
+La stessa sottrazione rende stabile anche il logaritmo di una somma di
+esponenziali, attraverso l'identità detta **log-sum-exp**:
 
 $$
 \log \sum_j e^{z_j} = m + \log \sum_j e^{z_j - m} .
 $$
 
-Da qui la log-probabilità della classe corretta, $\log \hat{p}_i = z_i -
-\operatorname{logsumexp}(\mathbf{z})$, si calcola senza mai formare
-esplicitamente $e^{z_i}$; la cross-entropia è semplicemente il suo opposto,
-$\operatorname{logsumexp}(\mathbf{z}) - z_i$. Si noti che calcolare prima la
-softmax e poi il logaritmo non basterebbe: se $z_i-m$ è molto negativo,
-$e^{z_i-m}$ va in underflow, vale $0$ e il logaritmo restituisce $-\infty$
-{cite}`goodfellow2016deep`. Per questo i framework espongono `log_softmax` e
-perdite che lavorano direttamente sui logit (come la `nn.CrossEntropyLoss` di
-PyTorch, che torna nella {doc}`sezione sul training loop
-</PyTorch/addestramento>`).
+Ne segue che la log-probabilità della classe corretta,
+$\log \hat{p}_i = z_i - \operatorname{logsumexp}(\mathbf{z})$, si calcola senza
+mai formare esplicitamente $e^{z_i}$, e che la cross-entropia, il suo opposto,
+vale $\operatorname{logsumexp}(\mathbf{z}) - z_i$. Si noti che calcolare prima
+la softmax e poi il logaritmo non basterebbe: se $z_i-m$ è molto negativo,
+$e^{z_i-m}$ va in underflow e vale $0$, e il logaritmo restituisce $-\infty$
+{cite}`goodfellow2016deep`. Per questo i framework mettono a disposizione
+`log_softmax` e funzioni di perdita che lavorano direttamente sui logit, come la
+`nn.CrossEntropyLoss` di PyTorch, che ritorna nella {doc}`sezione sul training
+loop </PyTorch/addestramento>`.
 
 `````
 
 ## Arrotondamento e cancellazione
 
-Ogni operazione arrotonda, e di solito l'errore relativo resta dell'ordine
-dell'epsilon macchina. La **cancellazione** fa eccezione: sottraendo due numeri
-quasi uguali le cifre significative comuni si annullano, e l'errore che i due
-operandi già portavano diventa grande rispetto al risultato.
+Ogni operazione arrotonda il proprio risultato, e di solito l'errore relativo
+resta dell'ordine dell'epsilon macchina, la distanza fra uno e il numero
+rappresentabile successivo. Fa eccezione la **cancellazione**
+(*cancellation*): quando si sottraggono due numeri quasi uguali, le cifre
+significative che hanno in comune si annullano, e l'errore che i due operandi
+portavano già diventa grande rispetto al risultato.
 
 `````{tab} Elementare
 
-Si pesa un capitano *con la sua barca* ($80\,000$ kg), poi si pesa la sola
-barca ($79\,930$ kg), ciascuna misura accurata al chilo. La differenza (il peso
-del capitano) è $70$ kg, ma l'incertezza di un chilo su ciascuna misura ora
-pesa tantissimo *in proporzione*. In altre parole, le cifre affidabili si sono
-"cancellate": l'errore possibile, due chili su settanta, in proporzione è oltre
-duemila volte più grande di quello di ciascuna pesata.
+Una bilancia pesa un capitano *insieme alla sua barca* e segna $80\,000$ kg; poi
+pesa la sola barca e segna $79\,930$ kg. Ciascuna misura è accurata al chilo. La
+differenza (il peso del capitano) è $70$ kg, ma l'incertezza di un chilo su
+ciascuna pesata ora conta moltissimo *in proporzione*. Le imprecisioni delle
+due pesate, infatti, possono sommarsi, e l'errore possibile sulla differenza
+arriva a due chili su settanta: in proporzione, oltre duemila volte più grande
+di quello di ciascuna pesata. Le cifre affidabili si sono "cancellate".
 
-Al posto del capitano metti un gabbiano, e succede di peggio: due pesate
-sbagliate di un chilo in versi opposti possono dare una differenza sotto zero,
-cioè un peso negativo, che è una risposta impossibile.
+Se al posto del capitano metti un gabbiano, succede di peggio: due pesate
+sbagliate di un chilo in versi opposti possono dare perfino un peso negativo,
+che è una risposta impossibile.
 
-La via d'uscita esiste. Il capitano sale sulla bilancia da solo, e con una
-pesata sola l'errore torna a un chilo su settanta. [In pratica evita di
-calcolare una quantità piccola come differenza di due quantità
-grandi]{.pt-matita}; quando puoi, misura direttamente la grandezza piccola.
+La via d'uscita è far salire il capitano da solo sulla bilancia: con una pesata
+sola l'errore torna a un chilo su settanta. [In pratica, evita di calcolare una
+quantità piccola come differenza di due quantità grandi]{.pt-matita}, e quando
+puoi misura direttamente la grandezza piccola.
 
 `````
 
 `````{tab} Superiore
 
-Il caso da manuale è la varianza stimata da un campione, $s^2$, calcolata con
-la formula "ingenua" $s^2 \propto \overline{x^2}-\bar{x}^2$ (è lo stimatore
-della sezione su probabilità e statistica, non la $\mathrm{Var}(X)$ della
-distribuzione). Con dati grandi e varianza piccola i due termini sono quasi
-uguali, e la sottrazione perde quasi tutte le cifre significative (può perfino
-dare un valore negativo). Per questo le librerie evitano la formula ingenua.
-NumPy, ad esempio, calcola prima la media e poi la media degli scarti
-quadratici, in due passate; quando i dati arrivano in flusso e si può fare una
-passata sola, si usa l'algoritmo di Welford, numericamente stabile. In generale
-[conviene riformulare le espressioni per non sottrarre grandezze
-vicine]{.pt-matita}, perché la stessa quantità matematica può perdere molte o
-poche cifre a seconda di *come* la si calcola.
+L'esempio classico è la varianza campionaria $s^2$, calcolata con la formula
+"ingenua" $s^2 \propto \overline{x^2}-\bar{x}^2$ (si tratta dello stimatore
+della sezione su probabilità e statistica, non della $\mathrm{Var}(X)$ della
+distribuzione). Se i dati hanno valori grandi e varianza piccola, i due termini
+sono quasi uguali, e la sottrazione perde quasi tutte le cifre significative;
+può perfino dare un valore negativo. Per questo le librerie evitano la formula
+ingenua. NumPy, ad esempio, calcola prima la media e poi la media degli scarti
+quadratici, con due passate sui dati; quando i dati arrivano in flusso e si può
+fare una sola passata, si usa l'algoritmo di Welford, che è numericamente
+stabile. In generale [conviene riformulare le espressioni in modo da non
+sottrarre grandezze vicine]{.pt-matita}, perché la stessa quantità matematica
+può perdere molte o poche cifre a seconda di *come* la si calcola.
 
-Per quantificare la perdita, supponiamo $\tilde{x}=x(1+\delta_1)$ e
-$\tilde{y}=y(1+\delta_2)$, con $|\delta_i|\le u$; allora
+Per quantificare la perdita, supponiamo che i due operandi portino un errore
+relativo, $\tilde{x}=x(1+\delta_1)$ e $\tilde{y}=y(1+\delta_2)$, con
+$|\delta_i|\le u$; allora
 
 $$
 \left|\frac{(\tilde{x}-\tilde{y})-(x-y)}{x-y}\right|
@@ -395,30 +425,31 @@ $$
 $$
 
 e il fattore $(|x|+|y|)/|x-y|$ è il numero di condizionamento della
-sottrazione: per due pesate di $80\,000$ e $79\,930$ kg vale
+sottrazione. Per due pesate di $80\,000$ e $79\,930$ kg, ad esempio, vale
 $159\,930/70\approx 2\,300$. La sottrazione di per sé non sbaglia (per il lemma
-di Sterbenz, due numeri in virgola mobile entro un fattore due l'uno dall'altro
-si sottraggono esattamente), ma amplifica l'errore che gli operandi portano
-già. Per la stessa ragione le librerie offrono `log1p(x)` ed `expm1(x)`, che
-calcolano $\log(1+x)$ ed $e^x-1$ per $x$ piccolo senza formare $1+x$, e con
-queste funzioni si scrivono in modo stabile la *softplus* e la perdita
-logistica.
+di Sterbenz, due numeri in virgola mobile che stanno entro un fattore due l'uno
+dall'altro si sottraggono esattamente), ma amplifica l'errore che gli operandi
+portano già. Per la stessa ragione le librerie offrono `log1p(x)` ed
+`expm1(x)`, che calcolano $\log(1+x)$ ed $e^x-1$ per $x$ piccolo senza formare
+$1+x$; con queste funzioni si scrivono in modo stabile la *softplus* e la
+perdita logistica.
 
 `````
 
 ## Lo stesso programma, due computer, due risultati
 
-Stesso codice, stessi dati, stesso seme del generatore casuale, librerie alla
-stessa versione fino all'ultima cifra: su due computer diversi i numeri
-stampati possono non combaciare. Quasi sempre la differenza resta in fondo,
-nella quindicesima o sedicesima cifra significativa; se arriva alle prime
-cifre, serve capire da dove viene.
+Anche con lo stesso codice, gli stessi dati, lo stesso seme del generatore
+casuale e le librerie nella stessa identica versione, due computer diversi
+possono stampare numeri che non coincidono. Quasi sempre la differenza
+riguarda soltanto le ultime cifre, la quindicesima o la sedicesima cifra
+significativa; se arriva alle prime cifre, bisogna capire da dove viene.
 
-Il fenomeno si riproduce anche su una macchina sola, cambiando soltanto
-l'ordine in cui si somma, perché [l'addizione in virgola mobile non è
-associativa]{.pt-matita}: $(a+b)+c$ e $a+(b+c)$ sono lo stesso numero in
-matematica e in generale due numeri diversi nel computer. Infatti ogni somma
-parziale viene arrotondata, e le somme parziali dei due ordini sono diverse.
+Il fenomeno si riproduce anche su un solo computer, cambiando soltanto l'ordine
+in cui si sommano i numeri, perché [l'addizione in virgola mobile non è
+associativa]{.pt-matita}: in matematica $(a+b)+c$ e $a+(b+c)$ sono lo stesso
+numero, mentre nel computer sono in generale due numeri diversi. Ogni somma
+parziale, infatti, viene arrotondata, e i due ordini producono somme parziali
+diverse.
 
 ```python
 import numpy as np
@@ -448,172 +479,185 @@ uguali? False
 differenza:   4.547e-12
 ```
 
-Gli addendi sono gli stessi e cambia solo l’ordine: i due totali differiscono
-di $4{,}5\cdot10^{-12}$, pari a cinque unità dell'ultima cifra. (Il ciclo è
-scritto a mano perché da Python 3.12 la funzione `sum()` applica ai numeri in
-virgola mobile la somma compensata di Neumaier, che recupera le cifre perse, e
-con lei i due totali tornerebbero uguali.)
+Gli addendi sono gli stessi e cambia soltanto l’ordine, eppure i due totali
+differiscono di $4{,}5\cdot10^{-12}$, pari a cinque unità nell'ultima cifra. Il
+ciclo è scritto a mano perché da Python 3.12 la funzione `sum()` applica ai
+numeri in virgola mobile la somma compensata di Neumaier, che recupera le cifre
+perse, e con essa i due totali tornerebbero uguali.
 
 Perché due computer dovrebbero sommare in ordine diverso, se il programma è lo
 stesso?
 
 `````{tab} Elementare
 
-Un negozio vende a peso, con prezzi al millesimo di euro, e deve totalizzare
-uno scontrino lunghissimo; la cassa arrotonda al centesimo ogni volta che
-aggiorna un totale.
+Un negozio vende merce a peso, con prezzi al millesimo di euro, e deve
+calcolare il totale di uno scontrino lunghissimo. La cassa arrotonda al
+centesimo ogni volta che aggiorna un totale.
 
-Due cassiere fanno lo stesso conto in due modi. La prima somma gli articoli uno
-dopo l’altro, tenendo un totale solo. La seconda divide lo scontrino in otto
-colonne, fa il totale di ogni colonna e alla fine somma gli otto totali. Stessi
-prezzi, e perfino lo stesso numero di addizioni; ma gli arrotondamenti non
-cadono negli stessi punti, e i due totali possono differire di un centesimo.
+Due cassiere fanno lo stesso calcolo in due modi diversi. La prima somma gli
+articoli uno dopo l’altro, tenendo un solo totale. La seconda divide lo
+scontrino in otto colonne, calcola il totale di ogni colonna e alla fine somma
+gli otto totali. I prezzi sono gli stessi, e perfino il numero di addizioni è
+lo stesso; gli arrotondamenti, però, cadono in punti diversi, e i due totali
+possono differire di un centesimo.
 
-Nel computer i centesimi sono l’ultima cifra che il formato riesce a tenere, e
-a decidere in quante colonne si divide la somma è il processore: le sue
-istruzioni lavorano su due, quattro o otto numeri per volta, e la libreria di
-calcolo, appena parte, sceglie la versione fatta apposta per il processore che
-si trova sotto.
+Nel computer i centesimi corrispondono all’ultima cifra che il formato riesce a
+conservare, e il numero di colonne in cui si divide la somma dipende dal
+processore. Le sue istruzioni lavorano su due, quattro o otto numeri alla
+volta, e la libreria di calcolo, appena viene avviata, sceglie fra le sue
+versioni quella costruita apposta per il processore su cui si trova.
 
-Quella versione si chiama **kernel**, la stessa parola che il {doc}`capitolo
-sulle GPU </GPU/overview>` userà per il programma che gira sulla scheda
-grafica. In entrambi i casi è un pezzo di codice specializzato per la macchina
-su cui deve girare.
+Questa versione si chiama **kernel**, la stessa parola che il {doc}`capitolo
+sulle GPU </GPU/overview>` userà per il programma eseguito sulla scheda
+grafica: in entrambi i casi indica un pezzo di codice specializzato per la
+macchina su cui deve girare.
 
 `````
 
 `````{tab} Superiore
 
 Una libreria di algebra lineare non contiene una sola implementazione di
-ciascuna routine: ne contiene molte, compilate ciascuna per un insieme di
-istruzioni vettoriali, cioè per una delle SIMD di cui parla la {doc}`sezione su
-NumPy </Python/numpy>`. Su un processore x86 sono generazioni successive, e a
-distinguerle è la larghezza dei registri su cui lavorano: 128 bit per SSE2, 256
-per AVX2, 512 per AVX-512 (solo in quest'ultimo il numero nel nome è la
-larghezza; negli altri due indica la generazione).
-In doppia precisione sono due, quattro e otto numeri per istruzione.
+ciascuna routine, ma molte, ognuna compilata per un diverso insieme di
+istruzioni vettoriali (le istruzioni SIMD di cui parla la {doc}`sezione su
+NumPy </Python/numpy>`). Sui processori x86 questi insiemi corrispondono a
+generazioni successive, che si distinguono per la larghezza dei registri su cui
+lavorano: 128 bit per SSE2, 256 per AVX2, 512 per AVX-512. Soltanto
+nell'ultimo il numero nel nome indica la larghezza; negli altri due indica la
+generazione. In doppia precisione, quindi, un'istruzione opera rispettivamente
+su due, quattro e otto numeri.
 
-Al caricamento la libreria sceglie la variante adatta alle istruzioni che la
-CPU dichiara di supportare; in OpenBLAS, ad esempio, il meccanismo si chiama
-`DYNAMIC_ARCH`. Allo stesso modo {doc}`PyTorch </PyTorch/overview>`, la
-libreria usata per addestrare le reti neurali, smista le proprie operazioni su
-CPU fra più varianti compilate.
+Quando viene caricata, la libreria sceglie la variante adatta alle istruzioni
+che la CPU dichiara di supportare; in OpenBLAS, ad esempio, questo meccanismo
+si chiama `DYNAMIC_ARCH`. Allo stesso modo {doc}`PyTorch </PyTorch/overview>`,
+la libreria usata per addestrare le reti neurali, indirizza ciascuna delle
+proprie operazioni su CPU verso una fra più varianti compilate.
 
-La larghezza dei registri decide quanti accumulatori parziali la riduzione
-tiene aperti insieme: sommare $N$ numeri con quattro accumulatori è un albero
-di somme diverso dal sommarli con otto, e due alberi diversi arrotondano in
-punti diversi. Si noti che lo standard IEEE 754 garantisce che ogni singola
-operazione sia arrotondata correttamente, non che una riduzione abbia un ordine
-canonico. Per la stessa ragione conta anche il numero di thread, perché una
-riduzione parallela spezza la somma in tanti pezzi quanti sono gli esecutori.
+La larghezza dei registri determina quanti accumulatori parziali una riduzione
+tiene aperti contemporaneamente. Sommare $N$ numeri con quattro accumulatori
+produce un albero di somme diverso da quello che si ottiene con otto, e due
+alberi diversi arrotondano in punti diversi. Per la stessa ragione conta anche
+il numero di thread, perché una riduzione parallela divide la somma in tanti
+blocchi quanti sono i thread che la eseguono. Si noti che lo standard IEEE 754
+garantisce che ogni singola operazione sia arrotondata correttamente, ma non
+prescrive un ordine canonico per una riduzione.
 
-La scelta si può fissare dall’esterno, con `OPENBLAS_CORETYPE` per OpenBLAS e
-`ATEN_CPU_CAPABILITY` per le operazioni su CPU di PyTorch, e fissarla rimette
-d'accordo la parte di calcolo che passa da quelle due strade.
+La scelta della variante si può fissare dall’esterno, con `OPENBLAS_CORETYPE`
+per OpenBLAS e con `ATEN_CPU_CAPABILITY` per le operazioni su CPU di PyTorch.
+Fissarla rende di nuovo uguali, da un computer all'altro, i risultati della
+parte di calcolo che passa per queste due strade.
 
-Fissare queste variabili non basta però a garantire l'accordo in generale. I
-prodotti fra matrici di PyTorch su CPU x86, che sono la parte di calcolo che
-conta di più, non passano da OpenBLAS ma da Intel MKL, che ignora quelle
-variabili e usa le proprie (per la riproducibilità condizionale, `MKL_CBWR`); e
-basta una terza macchina, con le stesse variabili fissate, perché l’ultima
-cifra ricominci a discostarsi.
+Queste due variabili, però, non bastano a garantire l'accordo in generale. I
+prodotti fra matrici di PyTorch su CPU x86, che sono la parte di calcolo più
+importante, non passano per OpenBLAS ma per Intel MKL, che ignora quelle
+variabili e ne usa di proprie (per la riproducibilità condizionale,
+`MKL_CBWR`). Inoltre basta una terza macchina, con le stesse variabili fissate,
+perché l’ultima cifra torni a differire.
 
-La riproducibilità bit a bit fra computer diversi si perde di nuovo appena
-una parte del calcolo passa da una libreria con regole proprie, e per questo
-due esecuzioni su macchine diverse si confrontano con una tolleranza, non con
-l’uguaglianza.
+In generale, la riproducibilità bit a bit fra computer diversi si perde di
+nuovo non appena una parte del calcolo passa per una libreria con regole
+proprie. Per questo due esecuzioni su macchine diverse si confrontano con una
+tolleranza, e non verificandone l’uguaglianza.
 
-Quanto può cambiare una somma cambiando ordine? Nel caso peggiore l'errore
-della somma sequenziale di $n$ numeri è al più circa $(n-1)\,u\sum_i|x_i|$; la
-somma a coppie, che è quella di `np.sum`, lo riduce a circa $\log_2 n\cdot
-u\sum_i|x_i|$, e la somma compensata (Kahan, Neumaier) a circa $2u\sum_i|x_i|$
-più termini di ordine $u^2$, indipendente da $n$ al primo ordine
-{cite}`higham2002accuracy`. Con i diecimila numeri sommati in avanti e
-all'indietro, la cui somma dei valori assoluti è circa $5\cdot10^3$, il caso
-peggiore sequenziale sarebbe $5\cdot10^{-9}$, mentre la differenza misurata è
-$4{,}5\cdot10^{-12}$.
+Quanto può cambiare una somma se si cambia l'ordine degli addendi? Nel caso
+peggiore l'errore della somma sequenziale di $n$ numeri è al più circa
+$(n-1)\,u\sum_i|x_i|$. La somma a coppie, che è quella usata da `np.sum`, lo
+riduce a circa $\log_2 n\cdot u\sum_i|x_i|$, e la somma compensata (di Kahan o
+di Neumaier) a circa $2u\sum_i|x_i|$ più termini di ordine $u^2$, una
+quantità che al primo ordine non dipende da $n$ {cite}`higham2002accuracy`. Per
+i diecimila numeri sommati in avanti e all'indietro, la cui somma dei valori
+assoluti è circa $5\cdot10^3$, il caso peggiore della somma sequenziale sarebbe
+$5\cdot10^{-9}$, mentre la differenza misurata è $4{,}5\cdot10^{-12}$.
 
 `````
 
-Una differenza nella sedicesima cifra è quasi sempre irrilevante. Smette di
-esserlo quando il numero serve da ingresso a un calcolo lungo che amplifica le
+Una differenza nella sedicesima cifra è quasi sempre irrilevante, ma smette di
+esserlo quando il numero fa da ingresso a un calcolo lungo che amplifica le
 differenze.
 
 La discesa del gradiente su una funzione convessa e liscia, con un passo
-abbastanza piccolo, non le amplifica: due traiettorie partite a distanza
-$10^{-16}$ restano entro quella distanza. Nell'addestramento di una rete, che
-non è convesso, le traiettorie possono invece separarsi di molti ordini di
-grandezza in migliaia di passi, e due esecuzioni con lo stesso codice e gli
-stessi dati arrivano a pesi che differiscono molto più dell'ultima cifra.
+abbastanza piccolo, non le amplifica: due traiettorie che partono a distanza
+$10^{-16}$ restano entro quella distanza. L'addestramento di una rete, invece,
+non è un problema convesso, e in migliaia di passi le traiettorie possono
+separarsi di molti ordini di grandezza; così due esecuzioni con lo stesso
+codice e gli stessi dati arrivano a pesi che differiscono ben oltre l'ultima
+cifra.
 
-Ne seguono tre abitudini. Un numero che esce da un calcolo lungo si riporta con
-le cifre affidabili, non con tutte quelle che il computer stampa. Due risultati
-in virgola mobile non si confrontano con `==` ma con una tolleranza dichiarata,
-che `np.allclose` prende come argomento. Le cifre di un residuo di
-arrotondamento non si leggono come un risultato: un residuo dell'ordine di
-$10^{-16}$ è zero a meno dell’epsilon macchina, e le sue cifre sono l’impronta
-del processore che ha fatto il calcolo, non un’informazione sul problema.
+Da qui vengono alcune regole pratiche. Un numero che esce da un calcolo lungo si
+riporta con le sole cifre affidabili, non con tutte quelle che il computer
+stampa. Due risultati in virgola mobile non si confrontano con `==`, ma con una
+tolleranza dichiarata, che `np.allclose` riceve come argomento. Infine, le
+cifre di un residuo di arrotondamento non vanno lette come un risultato: un
+residuo dell'ordine di $10^{-16}$ è zero a meno dell’epsilon macchina, e le sue
+cifre dipendono dal processore che ha eseguito il calcolo, ma non dicono niente
+sul problema.
 
 ## Condizionamento: quanto un problema amplifica gli errori
 
-Il **condizionamento** misura quanto un problema amplifica le perturbazioni
-dell'input. Un problema è **ben condizionato** se a piccole variazioni
-dell'input corrispondono piccole variazioni dell'output, **mal condizionato**
-se le amplifica molto. È una proprietà del problema e non dell'algoritmo. La
-cancellazione ne è un esempio (la sottrazione di numeri vicini è mal
-condizionata), mentre l'overflow della softmax è un difetto dell'algoritmo.
+Il **condizionamento** di un problema misura quanto il problema amplifica le
+perturbazioni dei dati in ingresso. Un problema è **ben condizionato** se a
+piccole variazioni dell'ingresso corrispondono piccole variazioni del
+risultato, ed è **mal condizionato** se le amplifica molto. Il condizionamento
+è quindi una proprietà del problema, e non dell'algoritmo che lo risolve. La
+cancellazione ne è un esempio, perché la sottrazione di due numeri vicini è un
+problema mal condizionato; l'overflow della softmax, invece, è un difetto
+dell'algoritmo.
 
 `````{tab} Elementare
 
-La bilancia del capitano e della barca risponde a due domande molto diverse. Se
-ti chiedo quanto pesa la barca, un chilo di errore sulla misura ti dà un chilo
-di errore sulla risposta. Un chilo su ottantamila è lo $0{,}00125\%$, poco più
-di un millesimo di punto percentuale, quindi la domanda è ben condizionata.
+La bilancia del capitano e della barca può rispondere a due domande molto
+diverse. Se ti chiedo quanto pesa la barca, un chilo di errore sulla misura
+diventa un chilo di errore sulla risposta. Un chilo su ottantamila è lo
+$0{,}00125\%$, poco più di un millesimo di punto percentuale, quindi la domanda
+è ben condizionata.
 
-Se ti chiedo quanto pesa il capitano, invece, ricavo la risposta da due pesate,
-e le due imprecisioni si sommano: nel caso peggiore sbaglio di un chilo in un
-verso sulla prima e di un chilo nell'altro sulla seconda, per un totale di due
-chili sulla differenza. Due chili su settanta sono il due virgola nove per
-cento. La *stessa* imprecisione, sulla *stessa* bilancia, in proporzione pesa
-più di duemila volte tanto ($2{,}9$ diviso $0{,}00125$ fa circa $2\,300$). La
-bilancia e chi misura non c'entrano: è la domanda stessa ad amplificare
-l'errore.
+Se invece ti chiedo quanto pesa il capitano, la risposta si ricava da due
+pesate, e le due imprecisioni si sommano. Nel caso peggiore la prima pesata
+sbaglia di un chilo in un verso e la seconda di un chilo nell'altro, per un
+totale di due chili di errore sulla differenza. Due chili su settanta sono il
+due virgola nove per cento. La *stessa* imprecisione, sulla *stessa* bilancia,
+in proporzione conta più di duemila volte tanto ($2{,}9$ diviso $0{,}00125$ fa
+circa $2\,300$). La bilancia e chi misura non hanno alcuna responsabilità: ad
+amplificare l'errore è la domanda stessa.
 
-[Quando un risultato numerico esce sbagliato, le cause possibili sono due e si
-confondono spesso]{.pt-matita}. Una è che il problema amplifichi gli errori di
-per sé, e allora non c'è programma che tenga; bisogna cambiare domanda. L'altra
-è che il programma sia scritto male e ne introduca di suoi, e allora si
-riscrive il programma (la softmax senza il trucco del massimo è un caso di
-questo tipo).
+[Quando un risultato numerico è sbagliato, le cause possibili sono due, e
+spesso si confondono]{.pt-matita}. La prima è che il problema amplifichi gli
+errori di per sé: allora nessun programma può rimediare, e bisogna cambiare
+domanda. La seconda è che il programma sia scritto male e introduca errori
+propri; in questo caso il rimedio è riscrivere il programma, come per la softmax
+calcolata senza il trucco del massimo.
 
 La regola «evita di calcolare una quantità piccola come differenza di due
-quantità grandi» funziona nei due modi: se le due quantità sono dati misurati,
-come le due pesate, la cura è cambiare misura (pesare il capitano da solo); se
-sono risultati intermedi del programma, la cura è riscrivere il programma.
-Standardizzare i dati è una cura del primo tipo, il trucco del massimo nella
-softmax del secondo.
+quantità grandi» vale in entrambi i casi, ma in modi diversi. Se le due
+quantità sono dati misurati, come le due pesate, si cambia misura e si pesa il
+capitano da solo; se sono risultati intermedi del programma, si riscrive il
+programma. Standardizzare i dati, cioè riportarli tutti su una scala comune,
+è una cura del primo tipo; il trucco del massimo nella softmax è una cura del
+secondo.
 
 `````
 
 `````{tab} Superiore
 
-Su un problema mal condizionato anche il codice perfetto fatica, perché eredita
-l'errore di arrotondamento già presente negli input. Per un sistema lineare
-$\mathbf{A}\mathbf{x} = \mathbf{b}$ lo si misura con il **numero di
-condizionamento** di $\mathbf{A}$, il rapporto tra la massima e la minima
-"amplificazione" che la matrice può imprimere a un vettore. In norma $2$ è
+Su un problema mal condizionato anche un codice perfetto ottiene risultati poco
+precisi, perché eredita l'errore di arrotondamento già presente nei dati in
+ingresso. Per un sistema lineare $\mathbf{A}\mathbf{x} = \mathbf{b}$ questo
+effetto si misura con il **numero di condizionamento** (*condition number*) di
+$\mathbf{A}$, cioè il rapporto tra la massima e la minima "amplificazione" che
+la matrice può imprimere a un vettore. In norma $2$ è
 
 $$
 \kappa_2(\mathbf{A}) = \frac{\sigma_{\max}}{\sigma_{\min}},
 $$
 
-il rapporto fra il più grande e il più piccolo dei valori singolari. La norma
-$2$ va dichiarata, perché $\kappa(\mathbf{A}) =
-\lVert\mathbf{A}\rVert\,\lVert\mathbf{A}^{-1}\rVert$ dipende dalla norma
-scelta; su $\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, ad esempio, vale
-$14{,}9$ in norma $2$ e $21$ in norma $1$. `np.linalg.cond` restituisce il
-primo solo perché è il default; LAPACK stima abitualmente il secondo, che
-richiede meno calcoli. Il valore cambia, il significato no.
+pari al quoziente fra il più grande e il più piccolo dei valori singolari. La
+norma $2$ va dichiarata, perché in generale
+$\kappa(\mathbf{A}) = \lVert\mathbf{A}\rVert\,\lVert\mathbf{A}^{-1}\rVert$
+dipende dalla norma scelta. Per
+$\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, ad esempio, vale $14{,}9$ in
+norma $2$ e $21$ in norma $1$. `np.linalg.cond` restituisce il primo valore
+soltanto perché è la sua scelta predefinita; LAPACK stima abitualmente il
+secondo, che richiede meno calcoli. Il valore cambia con la norma, ma il
+significato resta lo stesso.
 
 Se il termine noto è perturbato,
 $\mathbf{A}(\mathbf{x}+\delta\mathbf{x})=\mathbf{b}+\delta\mathbf{b}$, allora
@@ -623,28 +667,29 @@ $$
 \le\kappa(\mathbf{A})\,\frac{\lVert\delta\mathbf{b}\rVert}{\lVert\mathbf{b}\rVert} .
 $$
 
-Infatti $\delta\mathbf{x}=\mathbf{A}^{-1}\delta\mathbf{b}$ dà
+Infatti da $\delta\mathbf{x}=\mathbf{A}^{-1}\delta\mathbf{b}$ segue
 $\lVert\delta\mathbf{x}\rVert\le\lVert\mathbf{A}^{-1}\rVert\,\lVert\delta\mathbf{b}\rVert$,
-e $\mathbf{b}=\mathbf{A}\mathbf{x}$ dà
-$\lVert\mathbf{b}\rVert\le\lVert\mathbf{A}\rVert\,\lVert\mathbf{x}\rVert$; si
-dividono membro a membro. In norma $2$ la maggiorazione è raggiunta, con
-$\mathbf{b}$ lungo il vettore singolare sinistro di $\sigma_{\max}$ e
-$\delta\mathbf{b}$ lungo quello di $\sigma_{\min}$.
+e da $\mathbf{b}=\mathbf{A}\mathbf{x}$ segue
+$\lVert\mathbf{b}\rVert\le\lVert\mathbf{A}\rVert\,\lVert\mathbf{x}\rVert$.
+Passando ai reciproci nella seconda disuguaglianza e moltiplicandola membro a
+membro per la prima si ottiene la tesi. In norma $2$ la maggiorazione è
+raggiunta quando $\mathbf{b}$ è diretto lungo il vettore singolare sinistro di
+$\sigma_{\max}$ e $\delta\mathbf{b}$ lungo quello di $\sigma_{\min}$.
 
-Poiché gli ingressi portano già un errore relativo dell'ordine di $u$, se ne
-ricava la regola pratica: si perdono circa $\log_{10}\kappa$ cifre decimali.
-Con $\kappa=10^{8}$, ad esempio, un `float64` ne conserva otto e un `float32`
-nessuna. Per questo si preferisce la QR alle equazioni normali, dove $\kappa$
-si eleva al quadrato.
+Poiché i dati in ingresso portano già un errore relativo dell'ordine di $u$, se
+ne ricava una regola pratica: si perdono circa $\log_{10}\kappa$ cifre
+decimali. Con $\kappa=10^{8}$, ad esempio, un `float64` conserva otto cifre e un
+`float32` nessuna. Per questo si preferisce la fattorizzazione QR alle
+equazioni normali, nelle quali $\kappa$ si eleva al quadrato.
 
-L'altra metà del binomio riguarda invece l'algoritmo, e senza di essa si
-attribuisce al problema ogni errore numerico. Un algoritmo si dice **stabile
-all'indietro** (*backward stable*) se il risultato che produce è la soluzione
-*esatta* di un problema di poco perturbato rispetto a quello dato. La regola
-che tiene insieme le due cose: se l'algoritmo restituisce una
-$\hat{\mathbf{x}}$ che risolve esattamente
-$(\mathbf{A}+\delta\mathbf{A})\hat{\mathbf{x}}=\mathbf{b}$, con errore
-all'indietro $\eta=\lVert\delta\mathbf{A}\rVert/\lVert\mathbf{A}\rVert$,
+Il condizionamento, però, descrive soltanto il problema, e l'altra metà del
+quadro riguarda l'algoritmo; senza di essa si finisce per attribuire al problema
+ogni errore numerico. Un algoritmo si dice **stabile all'indietro** (*backward
+stable*) se il risultato che produce è la soluzione *esatta* di un problema
+poco perturbato rispetto a quello dato. Le due proprietà si combinano in una
+regola: se l'algoritmo restituisce una $\hat{\mathbf{x}}$ che risolve
+esattamente $(\mathbf{A}+\delta\mathbf{A})\hat{\mathbf{x}}=\mathbf{b}$, con
+errore all'indietro $\eta=\lVert\delta\mathbf{A}\rVert/\lVert\mathbf{A}\rVert$,
 allora, finché $\kappa\eta\ll 1$,
 
 $$
@@ -654,112 +699,116 @@ $$
 \underbrace{\eta}_{\text{dell'algoritmo}} .
 $$
 
-Un algoritmo stabile all'indietro ha $\eta=O(u)$: la fattorizzazione QR di
+Un algoritmo stabile all'indietro ha $\eta=O(u)$. La fattorizzazione QR di
 Householder lo è sempre, l'eliminazione di Gauss con pivoting parziale lo è in
-pratica. Con questi algoritmi l'errore relativo finale è quindi dell'ordine di
-$\kappa(\mathbf{A})\,u$, e per fare di meglio bisogna cambiare problema oppure
-calcolare il residuo in precisione più alta, come fa il raffinamento iterativo
-{cite}`higham2002accuracy`.
+pratica. Con questi algoritmi, quindi, l'errore relativo finale è al più
+dell'ordine di $\kappa(\mathbf{A})\,u$, e per ottenere di meglio bisogna
+cambiare problema oppure calcolare il residuo in precisione più alta, come fa
+il raffinamento iterativo {cite}`higham2002accuracy`.
 
-In definitiva, [condizionamento e stabilità sono due cause
-indipendenti]{.pt-matita}. Welford e il *log-sum-exp* intervengono
-sull'algoritmo, non sul problema; standardizzare i dati interviene sul
-problema, non sull'algoritmo.
+In definitiva, [condizionamento e stabilità sono due cause di errore
+indipendenti]{.pt-matita}. Welford e il *log-sum-exp* agiscono sull'algoritmo e
+non sul problema; la standardizzazione dei dati agisce sul problema e non
+sull'algoritmo.
 
 `````
 
 ## Perché normalizzare i dati aiuta
 
-Il condizionamento ha una conseguenza pratica immediata: la standardizzazione
-dei dati prima dell'addestramento.
+Il condizionamento spiega una pratica comune prima dell'addestramento, la
+standardizzazione dei dati.
 
 `````{tab} Elementare
 
-L'appartamento di sempre, descritto questa volta dal valore catastale in euro,
-dai metri quadri e dal numero di stanze, porta con sé un problema che non si
-vede a occhio: quei tre numeri vivono su scale lontanissime. Il valore
-catastale è nell'ordine delle centinaia di migliaia, le stanze sono tre.
-Ciascuna di queste caratteristiche (*feature*) parla una lingua sua.
+L'appartamento di sempre questa volta è descritto dal valore catastale in euro,
+dai metri quadri e dal numero di stanze. Questi tre numeri hanno un problema
+che a prima vista non si nota: stanno su scale lontanissime. Il valore
+catastale è dell'ordine delle centinaia di migliaia, le stanze sono tre.
+Ciascuna di queste caratteristiche (*feature*) si misura in un'unità tutta sua.
 
-Per il modello è un problema di condizionamento. Il modello, infatti,
-moltiplica ogni caratteristica per un peso, e il peso è una delle sue manopole.
-Ma il valore catastale arriva in centinaia di migliaia, quindi al suo peso
-basta muoversi di un pelo perché il risultato cambi moltissimo; il numero di
-stanze arriva in unità, quindi al suo peso tocca muoversi parecchio per farsi
-sentire.
+Per il modello si tratta di un problema di condizionamento. Il modello, infatti,
+moltiplica ogni caratteristica per un peso, e ogni peso è una delle sue
+manopole. Poiché il valore catastale è un numero così grande, basta che il suo
+peso si sposti di pochissimo perché il risultato cambi moltissimo; il numero di
+stanze, invece, è un numero piccolo, e il suo peso deve spostarsi parecchio
+perché l'effetto si senta.
 
-Ne escono una manopola sensibilissima e una insensibile, da regolare insieme e
-con lo stesso passo, ed è come cercare il fondo di una valle lunga trenta
-chilometri e larga dieci metri. Lì la direzione più ripida punta quasi sempre
-contro la parete più vicina e non verso il fondo, e la discesa del gradiente
-passa il tempo a rimbalzare da un fianco all'altro invece di avanzare
-({numref}`fig-condizionamento`).
+Si ottengono così una manopola sensibilissima e una insensibile, che vanno
+regolate insieme e con lo stesso passo. È come cercare il fondo di una valle
+lunga trenta chilometri e larga dieci metri: in una valle così la direzione più
+ripida punta quasi sempre verso la parete più vicina, e non verso il fondo. Per
+questo la discesa del gradiente passa il tempo a rimbalzare da un fianco
+all'altro invece di avanzare ({numref}`fig-condizionamento`).
 
-Il rimedio si chiama **standardizzare** e consiste in due operazioni su
-ciascuna colonna di dati, presa una alla volta: togliere a tutti i valori la
-loro media, così che il nuovo centro sia lo zero, e poi dividerli tutti per lo
-scarto tipico, così che sparpagliamenti diversi diventino confrontabili.
+Il rimedio si chiama **standardizzazione** e consiste in due operazioni,
+eseguite su ciascuna colonna di dati separatamente. Prima si sottrae a tutti i
+valori la loro media, in modo che il nuovo centro sia lo zero; poi si dividono
+tutti i valori per la deviazione standard, così che colonne con dispersioni
+diverse diventino confrontabili.
 
-Alla fine ogni caratteristica è centrata sullo zero e larga circa uno, e gli
-euro del valore catastale e il numero di stanze sono finalmente sulla stessa
-scala. Di conseguenza [la valle diventa molto più tonda e la discesa punta quasi
-dritta al fondo]{.pt-matita}.
+Alla fine ogni caratteristica è centrata sullo zero e ha una dispersione di
+circa uno, e gli euro del valore catastale e il numero di stanze stanno
+finalmente sulla stessa scala. Di conseguenza [la valle diventa molto più
+tonda, e la discesa punta quasi dritta verso il fondo]{.pt-matita}.
 
-Non è una cura completa. Mette tutte le caratteristiche sulla stessa scala, ma
-non cambia il modo in cui si somigliano fra loro: se due di esse crescono e
-calano quasi sempre insieme (i metri quadri e il numero di stanze, per dire) la
-valle resta un po’ storta e la discesa fa ancora qualche zig-zag. Resta
-comunque il rimedio più economico che ci sia: due righe di codice.
+La standardizzazione, però, non risolve tutto. Porta le caratteristiche sulla
+stessa scala, ma non cambia il modo in cui si somigliano fra loro: se due di
+esse crescono e calano quasi sempre insieme, come i metri quadri e il numero di
+stanze, la valle resta un po’ storta e la discesa fa ancora qualche zig-zag.
+Rimane comunque il rimedio più semplice che ci sia, perché richiede due righe di
+codice.
 
 `````
 
 `````{tab} Superiore
 
-Prima di dare i dati a un modello quasi sempre li standardizziamo, sottraendo
-la media e dividendo per la deviazione standard: al posto di ogni valore $x$ si
-scrive $(x - \mu)/\sigma$, dove $\mu$ e $\sigma$ sono la media e la deviazione
-standard della colonna. Così ogni caratteristica (*feature*) ha media
-$0$ e scala $1$. Il motivo è il condizionamento: è un intervento sul problema,
-non sull'algoritmo.
+Prima di fornire i dati a un modello, quasi sempre li standardizziamo: al posto
+di ogni valore $x$ si scrive $(x - \mu)/\sigma$, dove $\mu$ e $\sigma$ sono la
+media e la deviazione standard della colonna. In questo modo ogni
+caratteristica (*feature*) ha media $0$ e scala $1$. La ragione è il
+condizionamento, e la standardizzazione è un intervento sul problema, non
+sull'algoritmo.
 
-Se una feature vale in centinaia di migliaia di euro e un'altra in numero di
-stanze, i loro prodotti dentro la rete stanno su scale lontanissime e la
-superficie della *loss* si allunga in una valle stretta, mal condizionata. La
-discesa del gradiente vi rimbalza da una parete all'altra a zig-zag,
-convergendo molto lentamente. [Standardizzare rende le curve di livello molto
-più tonde: il gradiente punta quasi dritto verso il minimo]{.pt-matita}
+Se una feature si misura in centinaia di migliaia di euro e un'altra in numero
+di stanze, i loro prodotti dentro la rete stanno su scale lontanissime, e la
+superficie della *loss* si allunga in una valle stretta e mal condizionata.
+La discesa del gradiente vi rimbalza a zig-zag da una parete all'altra e
+converge molto lentamente. [Standardizzare rende le curve di livello molto più
+tonde, e il gradiente punta quasi dritto verso il minimo]{.pt-matita}
 ({numref}`fig-condizionamento`).
 
-Per misurare l'effetto con il numero di condizionamento, consideriamo un
-modello lineare con $m$ esempi e perdita
+Per misurare l'effetto con il numero di condizionamento consideriamo un modello
+lineare con $m$ esempi e funzione di perdita
 $\frac{1}{2m}\lVert\mathbf{X}\mathbf{w}-\mathbf{y}\rVert^2$. La sua hessiana è
-$\mathbf{X}^\top\mathbf{X}/m$, e dopo la standardizzazione diventa la matrice
-di correlazione delle feature, con diagonale di soli $1$ (senza il $\tfrac12$ è
-il doppio, e $\kappa$ non cambia). Il suo
-$\kappa=\lambda_{\max}/\lambda_{\min}$ fissa il fattore di contrazione
-$(\kappa-1)/(\kappa+1)$ della discesa del gradiente visto nella {doc}`sezione
-su analisi e ottimizzazione <analisi-ottimizzazione>`.
+$\mathbf{X}^\top\mathbf{X}/m$, e dopo la standardizzazione coincide con la
+matrice di correlazione delle feature, che ha sulla diagonale soltanto $1$
+(senza il fattore $\tfrac12$ la hessiana raddoppia, ma $\kappa$ non cambia). Il
+suo numero di condizionamento $\kappa=\lambda_{\max}/\lambda_{\min}$ determina
+il fattore di contrazione $(\kappa-1)/(\kappa+1)$ della discesa del gradiente,
+visto nella {doc}`sezione su analisi e ottimizzazione <analisi-ottimizzazione>`.
 
-Per un teorema di van der Sluis la standardizzazione non garantisce l'ottimo ma
-ci va vicino: fra tutte le riscalature diagonali delle colonne di $\mathbf{X}$
-(già centrate), quella che le rende di norma uguale ha un
-$\kappa_2(\mathbf{X})$ al più $\sqrt{p}$ volte l'ottimo, dove $p$ è il numero
-di colonne. Se ne ricava un'hessiana con $\kappa$ al più $p$ volte l'ottimo,
-perché $\kappa(\mathbf{X}^\top\mathbf{X})=\kappa_2(\mathbf{X})^2$
+Un teorema di van der Sluis mostra che la standardizzazione non garantisce il
+condizionamento ottimo, ma ci va vicino. Fra tutte le riscalature diagonali
+delle colonne di $\mathbf{X}$ (già centrate), quella che rende le colonne di
+norma uguale ha un $\kappa_2(\mathbf{X})$ al più $\sqrt{p}$ volte quello
+ottimo, dove $p$ è il numero di colonne. Ne segue che la hessiana ha un $\kappa$
+al più $p$ volte quello ottimo, perché
+$\kappa(\mathbf{X}^\top\mathbf{X})=\kappa_2(\mathbf{X})^2$
 {cite}`higham2002accuracy`.
 
-Non è una cura completa, perché mette tutte le feature sulla stessa scala ma
-non cambia la loro correlazione: se due di esse crescono e calano quasi sempre
-insieme, la matrice resta mal condizionata fuori dagli assi, la valle resta
-un po’ storta e la discesa fa ancora qualche zig-zag (a togliere anche quella
-servirebbe una trasformazione che decorrela, come lo *sbiancamento*). Resta
-comunque il rimedio più economico (due righe di codice), e il problema è molto
-meglio condizionato di prima.
+La standardizzazione non è però un rimedio completo, perché porta le feature
+sulla stessa scala ma non ne cambia la correlazione. Se due feature crescono e
+calano quasi sempre insieme, la matrice resta mal condizionata lungo direzioni
+oblique rispetto agli assi, e la discesa del gradiente conserva, attenuato,
+l'andamento a zig-zag. Per eliminare anche questo effetto servirebbe una
+trasformazione che decorrela le feature, come lo *sbiancamento* (*whitening*).
+Resta comunque il rimedio più semplice, perché richiede due righe di codice, e
+dopo la standardizzazione il problema è molto meglio condizionato di prima.
 
-Media e deviazione standard, però, si calcolano sul solo training set e si
-riusano invariate su validazione e test, altrimenti si travasa
-nell'addestramento un'informazione che al momento della previsione non ci
-sarebbe.
+Media e deviazione standard si calcolano soltanto sul training set, e si
+riusano invariate sui dati di validazione e di test; altrimenti
+nell'addestramento entra un'informazione che al momento della previsione non
+sarebbe disponibile.
 
 `````
 
@@ -773,8 +822,9 @@ rimbalza a zig-zag; standardizzando (destra) le curve di livello diventano
 molto più tonde e la discesa punta quasi dritta al minimo.
 ```
 
-Con tre appartamenti in tabella (una riga per appartamento, una colonna per
-caratteristica), la standardizzazione è una riga di `scikit-learn`:
+Per tre appartamenti disposti in tabella (una riga per appartamento, una
+colonna per caratteristica), la standardizzazione si fa con una riga di
+`scikit-learn`:
 
 ```python
 import numpy as np
@@ -792,59 +842,62 @@ print(X_std.round(2))
 #     [ 1.35  1.38  1.34]]
 ```
 
-Le tre colonne, che prima andavano da $2$ a $410\,000$, ora vivono tutte nello
-stesso intervallo: il valore catastale non domina più il calcolo solo perché è
-scritto in euro.
+Le tre colonne, i cui valori prima andavano da $2$ a $410\,000$, ora stanno
+tutte nello stesso intervallo, e il valore catastale non domina più il calcolo
+soltanto perché è espresso in euro.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
 - Un computer non conserva i numeri con tutte le loro cifre, ma con un numero
-  fisso di caselle: per questo `0.1 + 0.2` non fa esattamente `0.3`, e per
-  questo esistono un numero troppo grande da scrivere (si va in overflow) e uno
-  troppo piccolo, che diventa zero (underflow).
-- Le caselle si dividono fra portata (fin dove si arriva) e precisione
-  (con quante cifre): più caselle all'una sono meno caselle all'altra,
-  e questa scelta distingue i formati ridotti fra loro.
-- Due conti si riscrivono sempre nello stesso modo, per non uscire di strada:
-  la softmax si calcola sottraendo prima il punteggio più grande
-  (log-sum-exp), e le quantità piccole non si ricavano mai come differenza
-  di due quantità grandi (la barca e il capitano).
+  fisso di caselle. Per questo `0.1 + 0.2` non fa esattamente `0.3`, e per
+  questo esistono un limite oltre il quale un numero è troppo grande per essere
+  scritto (overflow) e uno sotto il quale è così piccolo da diventare zero
+  (underflow).
+- Le caselle si dividono fra la portata (fin dove si arriva) e la precisione
+  (con quante cifre): ogni casella data all'una è tolta all'altra, e il modo di
+  dividerle distingue fra loro i formati ridotti.
+- Due calcoli si scrivono sempre in una forma sicura, per non uscire dalla
+  portata e non perdere cifre: la softmax si calcola sottraendo prima il
+  punteggio più grande (log-sum-exp), e una quantità piccola non si ricava mai
+  come differenza di due quantità grandi (la barca e il capitano).
 - Standardizzare i dati, cioè portare ogni caratteristica a centro zero e
-  larghezza uno, rende la valle da scendere più tonda, e quindi la discesa più
-  svelta.
+  dispersione uno, rende più tonda la valle, e quindi più rapida la discesa del
+  gradiente.
 - Lo stesso programma, sugli stessi dati, può stampare ultime cifre diverse su
-  due computer diversi, e non indica un malfunzionamento: cambia l’ordine in
-  cui il processore somma. Un numero che cambia solo in fondo di solito non è
-  cambiato, a meno che non serva da ingresso a un calcolo lungo che amplifica
-  le differenze.
+  due computer diversi, e questo non indica un malfunzionamento: cambia l’ordine
+  in cui il processore somma. Un numero che cambia soltanto nelle ultime cifre
+  di solito non è cambiato davvero, a meno che non faccia da ingresso a un
+  calcolo lungo che amplifica le differenze.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- I numeri in virgola mobile hanno precisione finita: `0.1 + 0.2` non fa
-  esattamente `0.3`, ed esiste un limite oltre il quale si va in overflow
-  o underflow.
-- La softmax e le verosimiglianze si calcolano nel dominio logaritmico con il
-  trucco log-sum-exp (sottrai il massimo) per evitare che gli esponenziali
+- I numeri in virgola mobile hanno precisione finita, per cui `0.1 + 0.2` non
+  fa esattamente `0.3`, e la loro portata ha due limiti, oltre i quali si va in
+  overflow o in underflow.
+- La softmax e le verosimiglianze si calcolano nel dominio logaritmico, con il
+  trucco log-sum-exp (si sottrae il massimo), per evitare che gli esponenziali
   vadano in overflow.
-- La sottrazione di due numeri vicini amplifica l'errore relativo degli
-  operandi del fattore $(|x|+|y|)/|x-y|$ (cancellazione).
+- La sottrazione di due numeri vicini (cancellazione) amplifica l'errore
+  relativo degli operandi di un fattore $(|x|+|y|)/|x-y|$.
 - Condizionamento e stabilità sono due cause indipendenti di un risultato
-  sbagliato: il primo è del problema ($\kappa_2 = \sigma_{\max}/\sigma_{\min}$),
-  la seconda dell'algoritmo, e finché il loro prodotto resta piccolo l'errore
-  finale è circa $\kappa$ per l'errore all'indietro.
-- Standardizzare i dati riduce il condizionamento del problema (la hessiana
-  diventa la matrice di correlazione) e accelera la discesa del gradiente.
-- L’addizione in virgola mobile non è associativa: l’ordine della riduzione
-  dipende dal kernel che la libreria sceglie per la CPU e dal numero di thread,
-  quindi la riproducibilità bit a bit fra macchine diverse non è garantita. Due
-  risultati si confrontano con una tolleranza, non con `==`.
+  sbagliato: il primo dipende dal problema
+  ($\kappa_2 = \sigma_{\max}/\sigma_{\min}$), la seconda dall'algoritmo.
+  Finché il prodotto del numero di condizionamento per l'errore all'indietro
+  resta piccolo, l'errore finale è al più circa $\kappa$ volte quest'ultimo.
+- Standardizzare i dati riduce il numero di condizionamento del problema (la
+  hessiana diventa la matrice di correlazione) e accelera la discesa del
+  gradiente.
+- L’addizione in virgola mobile non è associativa, e l’ordine della riduzione
+  dipende dal kernel che la libreria sceglie per la CPU e dal numero di thread;
+  per questo la riproducibilità bit a bit fra macchine diverse non è garantita,
+  e due risultati si confrontano con una tolleranza, non con `==`.
 ```
 `````
 
-Con l'analisi numerica gli strumenti sono al completo. Resta da vederli
-lavorare insieme su un oggetto solo, un modello linguistico, in {doc}`La
-matematica di un LLM <matematica-llm>`.
+Con l'analisi numerica la raccolta degli strumenti matematici è completa. Resta
+da vederli lavorare insieme su un unico oggetto, un modello linguistico, in
+{doc}`La matematica di un LLM <matematica-llm>`.

@@ -5,105 +5,110 @@ descrizione: "Se i video generativi come Sora siano world model, se gli LLM ne
 ---
 # Simulare il mondo: video generativi e un dibattito aperto
 
-Il 15 febbraio 2024 OpenAI presenta Sora, un modello che da una descrizione
-testuale genera video fotorealistici fino a un minuto. Come sia fatto dentro
-l'ha già raccontato la {doc}`sezione sui diffusion transformer
-</ModelliDiffusione/diffusion-transformer>`; qui interessa che cosa dimostra. Il
-rapporto che lo accompagna {cite}`brooks2024video` ha un titolo che è una tesi:
-*Video generation models as world simulators*, i modelli di generazione video
-come simulatori di mondo. È un documento aziendale con
-dimostrazioni scelte da chi le pubblica, non un articolo passato da revisione.
+Il 15 febbraio 2024 OpenAI presenta Sora, un modello che, a partire da una
+descrizione testuale, genera video fotorealistici della durata massima di un
+minuto. La sua architettura è già stata descritta nella {doc}`sezione sui
+diffusion transformer </ModelliDiffusione/diffusion-transformer>`; qui
+interessa che cosa Sora dimostri. Il rapporto tecnico che lo accompagna
+{cite}`brooks2024video` ha per titolo una tesi: *Video generation models as
+world simulators*, i modelli di generazione video come simulatori di mondo. Si
+tratta di un documento aziendale, non di un articolo sottoposto a revisione, e
+chi lo pubblica ha scelto anche le dimostrazioni che contiene.
 
-La scommessa è dichiarata nell'ultima riga: continuare a scalare i modelli
-video è «una strada promettente verso lo sviluppo di simulatori capaci del
-mondo fisico e digitale». A sostegno, il rapporto elenca capacità che dichiara
-*emerse* senza essere state programmate, ad esempio la coerenza tridimensionale
-delle scene, gli oggetti che continuano a esistere quando escono
-dall'inquadratura, un pittore che lascia sulla tela pennellate che restano.
+La tesi è dichiarata nell'ultima riga del rapporto: aumentare ancora la scala
+dei modelli video è «una strada promettente verso lo sviluppo di simulatori
+capaci del mondo fisico e digitale». A sostegno, il rapporto elenca alcune
+capacità che a suo dire sono *emerse* senza essere state programmate: la
+coerenza tridimensionale delle scene, gli oggetti che continuano a esistere
+quando escono dall'inquadratura, le pennellate che un pittore lascia sulla tela
+e che restano al loro posto.
 
-Lo stesso rapporto, però, poco più in basso mostra il video in cui la
-scommessa incespica: un bicchiere si solleva da solo e si inclina, il liquido
-si stende sul tavolo come una lastra, e il liquido rimasto nel bicchiere non
-cade nemmeno quando il vetro, a mezz'aria, è coricato su un fianco; poi il
-bicchiere ricade senza rompersi. Gli autori lo ammettono senza giri di parole:
-il modello «non simula accuratamente la fisica di molte interazioni di base,
-come il vetro che va in frantumi», e mangiare qualcosa «non produce sempre il
-cambiamento di stato corretto».
+Poco più in basso, però, lo stesso rapporto mostra un video in cui la tesi
+vacilla. Un bicchiere si solleva da solo e si inclina; il liquido si stende sul
+tavolo come una lastra, mentre quello rimasto nel bicchiere non cade nemmeno
+quando il vetro, a mezz'aria, è coricato su un fianco; infine il bicchiere
+ricade senza rompersi. Gli autori lo ammettono apertamente: il modello «non
+simula accuratamente la fisica di molte interazioni di base, come il vetro che
+va in frantumi», e quando nella scena qualcuno mangia qualcosa l'azione «non
+produce sempre il cambiamento di stato corretto».
 
-In quell'immagine c'è la domanda centrale del campo: un video che *sembra* vero
+Quel video pone la domanda centrale del campo: un video che *sembra* vero
 dimostra che il modello ha *capito* il mondo, o soltanto che ha imparato a
-imitarne le apparenze? I pittori fiamminghi del Quattrocento rendevano la luce
-nel vetro quasi due secoli prima che Snell scrivesse la legge della rifrazione,
-nel 1621: [copiare bene un fenomeno e possederne il meccanismo sono due cose
-diverse]{.pt-matita}, e distinguere l'una dall'altra, in una rete neurale, è
-più difficile che in un quadro.
+imitarne le apparenze? La storia della pittura offre un esempio della
+differenza: i pittori fiamminghi del Quattrocento rendevano la luce nel vetro
+quasi due secoli prima che Snell scrivesse la legge della rifrazione, nel 1621.
+[Copiare bene un fenomeno e possederne il meccanismo sono due cose
+diverse]{.pt-matita}, e in una rete neurale distinguere l'una dall'altra è più
+difficile che in un quadro.
 
 ## Mondi da guardare, mondi da giocare
 
-Un video, per quanto perfetto, si può solo guardare: il futuro che mostra è
-già deciso. Nel 2024 un gruppo di Google DeepMind compie il passo successivo con
-**Genie** {cite}`bruce2024genie`, presentato alla conferenza ICML e premiato
-fra i migliori articoli dell'anno: non generare *video*, ma **ambienti
-interattivi**, cioè mondi in cui a ogni fotogramma è chi gioca a decidere la
-mossa, e il modello risponde generando il fotogramma coerente con quella
-mossa.
+Un video, per quanto perfetto, si può soltanto guardare: il futuro che mostra è
+già deciso. Nel 2024 un gruppo di Google DeepMind compie il passo successivo
+con **Genie** {cite}`bruce2024genie`, presentato alla conferenza ICML e
+premiato fra i migliori articoli dell'anno. Genie non genera *video*, ma
+**ambienti interattivi**: mondi in cui, a ogni fotogramma, è chi gioca a
+decidere la mossa, e il modello risponde generando il fotogramma coerente con
+quella mossa.
 
-Il materiale di partenza è sorprendentemente povero: circa 30.000 ore di video
-di videogiochi a piattaforme, quelli in due dimensioni con i personaggi che
-corrono e saltano alla Super Mario, setacciate da un mucchio iniziale di
-244.000 ore raccolte da internet. Sono soltanto video: nessuno ha detto al
-modello quali tasti premevano i giocatori.
+I dati di addestramento sono sorprendentemente poveri: soltanto video, e
+nessuno ha detto al modello quali tasti premessero i giocatori. Sono circa
+30.000 ore di videogiochi a piattaforme, quelli in due dimensioni in cui i
+personaggi corrono e saltano come in Super Mario, selezionate da una raccolta
+iniziale di 244.000 ore scaricate da internet.
 
 `````{tab} Elementare
 
-La differenza tra guardare un film e giocare a un videogioco è tutta qui: il
-film va avanti da solo, il videogioco deve rispondere alle *tue* mosse. Per
-rispondere a una mossa che nessuno ha previsto (premi «salta» sull'orlo di un
-burrone), il gioco deve sapere *che cosa succede dopo* in ogni situazione
+Guardare un film e giocare a un videogioco sono due cose diverse: il film va
+avanti da solo, mentre il videogioco deve rispondere alle *tue* mosse. Se premi
+«salta» sull'orlo di un burrone, una mossa che nessuno aveva previsto, il gioco
+deve sapere *che cosa succede dopo*, e deve saperlo in ogni situazione
 possibile: deve avere, in qualche forma, un modello del suo piccolo mondo.
-Genie è un videogioco senza motore di gioco: dietro non c'è un programma con le
-regole scritte da qualcuno, c'è una rete che le regole le ha assorbite
+Genie è un videogioco senza motore di gioco. Dietro non c'è un programma con le
+regole scritte da qualcuno, ma una rete che ha imparato quelle regole
 guardando.
 
-Il colpo di scena è che nessuno gli ha mai mostrato un joystick. Come fa a
-sapere quali comandi esistono? I ricercatori gli impongono una regola severa:
-per spiegare che cosa cambia tra un fotogramma e il successivo può usare
+La sorpresa è che a Genie nessuno ha mai mostrato un joystick. Come fa, allora,
+a sapere quali comandi esistono? I ricercatori gli impongono una regola severa:
+per spiegare che cosa cambia fra un fotogramma e il successivo può usare
 soltanto otto «mosse tipiche», e quali siano le otto più utili deve scoprirlo
-guardando migliaia di ore di partite.
+da solo, guardando migliaia di ore di partite. Otto è un numero scelto da loro,
+pensando a chi poi avrebbe giocato: un joystick con cento pulsanti sarebbe
+ingovernabile.
 
-Il numero otto lo hanno deciso loro, pensando a chi poi giocherà: un joystick
-con cento pulsanti sarebbe ingovernabile.
+Da un fotogramma all'altro cambiano molte più cose di otto: l'acqua che scorre
+sullo sfondo, il nemico che avanza, il corpo che ricade a terra dopo il salto.
+Per questo nelle otto mosse [entra soltanto ciò che dipende da chi
+gioca]{.pt-matita}. Al resto pensa la parte della rete che disegna il
+fotogramma successivo, che ha visto migliaia di cadute. Le otto mosse diventano
+così i pulsanti di un joystick che Genie si è costruito senza istruzioni.
 
-Da un fotogramma all'altro cambiano molte più cose di otto, come l'acqua che
-scorre sul fondale, il nemico che avanza, il corpo che ricade a terra dopo il
-salto. Nelle otto, quindi, [ci finisce soltanto quel che dipende da chi
-gioca]{.pt-matita}; il resto lo prosegue la parte di rete che disegna il
-fotogramma dopo, che di cadute ne ha viste migliaia. Quelle mosse diventano i
-pulsanti di un joystick che Genie si è costruito senza istruzioni.
-
-Quando giochi, scegli un numero da 1 a 8: che il pulsante 3 significhi «salta»
-lo scopri provando, come davanti a una console senza libretto di istruzioni.
+Quando giochi, scegli un numero da 1 a 8, e scopri provando che il pulsante 3
+vuol dire «salta», come succede davanti a una console senza libretto di
+istruzioni.
 
 `````
 
 `````{tab} Superiore
 
-Genie (circa 11 miliardi di parametri in totale) è composto da tre moduli: un
-*tokenizer* video che comprime i fotogrammi in token discreti, un **modello di
-azioni latenti** e un **modello di dinamica** (di gran lunga il più grande dei
-tre) che predice i token del fotogramma successivo. Tutti e tre sono
-trasformatori spazio-temporali, con l'attenzione causale nel tempo: il
-tokenizer è un autoencoder a quantizzazione vettoriale (VQ-VAE), il modello di
-azioni latenti è anch'esso un VQ-VAE, addestrato a ricostruire il fotogramma
-successivo dai precedenti e da un'azione scelta in un codebook minuscolo, e il
-modello di dinamica è un trasformatore di tipo MaskGIT, che riempie i token
-mascherati del fotogramma successivo in più passate invece che uno alla volta.
-L'addestramento ha due fasi: prima il tokenizer, poi azioni latenti e dinamica
-insieme {cite}`bruce2024genie`.
+Genie, con circa 11 miliardi di parametri in totale, è composto da tre moduli:
+un *tokenizer* video, che comprime i fotogrammi in token discreti; un **modello
+di azioni latenti**; e un **modello di dinamica**, di gran lunga il più grande
+dei tre, che predice i token del fotogramma successivo. Tutti e tre sono
+Transformer spazio-temporali, con l'attenzione causale nel tempo. Il
+tokenizer è un autoencoder a quantizzazione vettoriale (VQ-VAE). Anche il
+modello di azioni latenti è un VQ-VAE, addestrato a ricostruire il fotogramma
+successivo a partire dai precedenti e da un'azione scelta in un codebook
+minuscolo. Il modello di dinamica, infine, è un Transformer di tipo MaskGIT:
+riempie i token mascherati del fotogramma successivo in più passate, anziché
+uno alla volta. L'addestramento procede in due fasi: prima si addestra il
+tokenizer, poi il modello di azioni latenti e quello di dinamica insieme
+{cite}`bruce2024genie`.
 
-Il cuore concettuale è il secondo modulo, che affronta il problema dell'assenza
-di etichette: i video di internet non dicono quale azione è stata
-premuta. La soluzione è inferirla come variabile latente *discreta*:
+Dal punto di vista concettuale il modulo centrale è il secondo, che affronta
+l'assenza di etichette: i video di internet non dicono quale azione sia stata
+eseguita. Genie tratta questa azione come una variabile latente *discreta*, e
+la inferisce:
 
 $$
 \mathbf{z}_t = \mathrm{tok}(\mathbf{x}_{1:t}),
@@ -113,378 +118,410 @@ $$
 \hat{\mathbf{z}}_{t+1} = g_\theta\big(\mathbf{z}_{1:t},\, \tilde{a}_{1:t}\big),
 $$
 
-dove $\mathbf{x}_{1:t+1}$ sono i fotogrammi osservati fino al tempo $t+1$;
-$\mathrm{tok}$ è il tokenizer, il primo dei tre moduli, che di ogni fotogramma
-fa una manciata di token discreti $\mathbf{z}_t$ guardando anche quelli che lo
-precedono (è causale nel tempo, non lavora un'immagine per volta: ha il ruolo
-del VAE nel world model di Ha e Schmidhuber, ma con
-un vocabolario finito invece di 32 numeri continui); $f_\phi$ è un encoder che
-riassume la transizione dal fotogramma $t$ al $t+1$; $q$ è una quantizzazione
-vettoriale su un codebook di appena $|\mathcal{A}| = 8$ codici (un tetto
-fissato dagli autori perché il joystick resti maneggiabile per un giocatore
-umano); e $g_\theta$ è il modello di dinamica, che predice i token del
-fotogramma successivo a partire dai token del passato *e* dall'azione latente
-$\tilde{a}_t$.
+dove $\mathbf{x}_{1:t+1}$ sono i fotogrammi osservati fino al tempo $t+1$, e
+$\mathrm{tok}$ è il tokenizer, il primo dei tre moduli. Il tokenizer è causale
+nel tempo: trasforma ogni fotogramma in un piccolo numero di token discreti
+$\mathbf{z}_t$ tenendo conto anche dei fotogrammi che lo precedono, anziché
+elaborare un'immagine alla volta. Ha il ruolo del VAE nel world model di Ha e
+Schmidhuber, ma con un vocabolario finito invece di 32 numeri continui. La
+funzione $f_\phi$ è un encoder che riassume la transizione dal fotogramma $t$
+al $t+1$, e $q$ è una quantizzazione vettoriale su un codebook di appena
+$|\mathcal{A}| = 8$ codici, un tetto fissato dagli autori perché le azioni
+restino poche e gestibili da un giocatore umano. Infine $g_\theta$ è il
+modello di dinamica, che predice i token del fotogramma successivo a partire
+dai token del passato *e* dall'azione latente $\tilde{a}_t$.
 
-A riportare i token in pixel è il decoder del tokenizer: il modello di dinamica
-non vede mai un pixel e non ne produce mai uno. Il collo di bottiglia è la
-chiave: potendo trasmettere a $g_\theta$ solo tre bit per passo, [$\tilde{a}_t$
-è spinta a codificare il *cambiamento controllabile* (la mossa) e a lasciare
-tutto il resto (sfondo, fisica, inerzia) al modello di dinamica]{.pt-matita}.
+È il decoder del tokenizer a riportare i token in pixel: il modello di dinamica
+non vede mai un pixel e non ne produce mai uno. Il ruolo decisivo spetta al
+collo di bottiglia. L'azione latente può trasmettere a $g_\theta$ solo tre bit
+per passo, quanti ne servono per distinguere otto codici, e per questo
+[$\tilde{a}_t$ è spinta a codificare il *cambiamento controllabile* (la mossa)
+e a lasciare tutto il resto (sfondo, fisica, inerzia) al modello di
+dinamica]{.pt-matita}. In inferenza del modello di azioni latenti si conserva
+soltanto il codebook, e a scegliere l'azione, fotogramma per fotogramma, è
+l'utente.
 
-In inferenza il modello di azioni sparisce e l'azione è fornita dall'utente,
-fotogramma per fotogramma.
+Le azioni apprese mantengono un significato coerente anche in ambienti mai
+visti. Inoltre, se si addestra lo stesso schema su video di manipolazione
+robotica (il dataset RT-1), emergono allo stesso modo azioni coerenti senza
+alcuna etichetta: è un indizio che il procedimento non è legato ai videogiochi
+a piattaforme.
 
-Le azioni apprese risultano semanticamente coerenti tra ambienti mai visti;
-addestrando lo stesso schema su video di manipolazione robotica (il dataset
-RT-1), emergono allo stesso modo azioni coerenti senza alcuna etichetta:
-indizio che il procedimento non è legato ai platform.
-
-GameNGen di Valevski e colleghi {cite}`valevski2025diffusion` fa il contrario di
-Genie, e per questo aiuta a capirlo: un modello di diffusione condizionato sulle
-azioni, addestrato sulle partite registrate di un agente di reinforcement
-learning a *DOOM*, che simula il gioco a 20 fotogrammi al secondo su una sola
-TPU e produce brevi clip che i valutatori umani distinguono da quelle vere poco
-meglio del caso. Qui le azioni sono osservate e non inferite, e il gioco è
-uno solo: è un motore di gioco neurale, non un modello
-che impara da video qualsiasi.
+GameNGen di Valevski e colleghi {cite}`valevski2025diffusion` segue la strada
+opposta, e per contrasto aiuta a capire Genie. Si tratta di un modello di
+diffusione condizionato sulle azioni, addestrato sulle partite registrate di un
+agente di reinforcement learning che gioca a *DOOM*. Simula il gioco a 20
+fotogrammi al secondo su una sola TPU e produce brevi clip che i valutatori
+umani distinguono da quelle vere poco meglio del caso. In GameNGen le azioni
+sono osservate e non inferite, e il gioco è uno solo: è un motore di gioco
+neurale, non un modello che impara da video qualsiasi.
 
 `````
 
-La discendenza di Genie è andata avanti a passo rapido, e interessa solo per la
-sua struttura: il resto invecchia in fretta. Come per Sora, serve cautela: la
-fonte sono annunci sul blog di DeepMind, senza un articolo che
-descriva il modello. Due passi contano. Il primo, **Genie 2** (4 dicembre
-2024), esce dal piatto del disegno a due dimensioni: da una singola immagine
-genera mondi a tre dimensioni, esplorabili con tastiera e mouse, con acqua,
-fumo e gravità, e coerenti fino a un minuto {cite}`parkerholder2024genie2`. Il
-secondo, **Genie 3** (5 agosto 2025), genera il mondo in tempo reale, a 24
-fotogrammi al secondo, mentre lo si attraversa, lo tiene coerente per qualche
-minuto, e accetta eventi richiesti con una frase («fa’ piovere», «aggiungi un
-cane») {cite}`parkerholder2025genie3`.
+I successori di Genie sono arrivati in fretta, e di loro conta soltanto la
+struttura, perché i dettagli invecchiano presto. Come per Sora serve cautela:
+la fonte sono annunci sul blog di DeepMind, e manca un articolo che descriva il
+modello. Due tappe sono importanti. La prima è **Genie 2** (4 dicembre 2024),
+che abbandona il disegno piatto a due dimensioni: a partire da una singola
+immagine genera mondi a tre dimensioni, esplorabili con tastiera e mouse, con
+acqua, fumo e gravità, e coerenti fino a un minuto
+{cite}`parkerholder2024genie2`. La seconda è **Genie 3** (5 agosto 2025), che
+genera il mondo in tempo reale, a 24 fotogrammi al secondo, mentre lo si
+attraversa; lo mantiene coerente per qualche minuto e accetta eventi richiesti
+con una frase, come «fa’ piovere» o «aggiungi un cane»
+{cite}`parkerholder2025genie3`.
 
-I limiti li elencano gli autori stessi, e contano più delle immagini
-spettacolari. Le sessioni si misurano in minuti. Il repertorio di
-comandi è ristretto: quel che scarseggia sono le azioni possibili, non i posti
-dove andare. Un testo leggibile compare in scena quasi solo se lo si è
-scritto nella descrizione di partenza. Infine, mettere più agenti autonomi
-nello stesso mondo resta problematico. È l'elenco che separa una dimostrazione
-da un prodotto.
+I limiti, che gli autori stessi elencano, contano più delle immagini
+spettacolari: sono loro a separare una dimostrazione da un prodotto. Le
+sessioni durano qualche minuto. Il repertorio dei comandi è ristretto:
+scarseggiano le azioni possibili, non i luoghi in cui andare. Un testo
+leggibile compare nella scena quasi soltanto se è stato scritto nella
+descrizione di partenza. Infine, far agire più agenti autonomi nello stesso
+mondo resta difficile.
 
 ## La scacchiera nella macchina: gli LLM hanno un world model?
 
-Genie *deve* avere un modello del suo mondo, per costruzione, perché è la sua
-unica funzione. La domanda si fa più spinosa quando la voltiamo verso i modelli
-di linguaggio, gli LLM {cite}`brown2020language`, addestrati a fare una cosa
-sola: indovinare la parola che viene dopo (per la precisione il token
-successivo, cioè il pezzetto di parola con cui questi modelli lavorano). Il
-tentativo più pulito di rispondere con i dati anziché con gli slogan è un
-esperimento su un gioco da tavolo.
+Genie *deve* avere un modello del suo mondo per costruzione, perché questa è
+la sua unica funzione. La domanda diventa più difficile quando la
+rivolgiamo ai modelli di linguaggio, gli LLM {cite}`brown2020language`. Questi
+modelli sono addestrati a fare una cosa sola: prevedere la parola successiva,
+o per la precisione il token successivo, cioè il frammento di parola con cui
+lavorano. Il tentativo meglio controllato di rispondere con i dati,
+anziché con gli slogan, è un esperimento su un gioco da tavolo.
 
-Nel 2023 Kenneth Li e colleghi (tra gli altri David Bau, Fernanda Viégas e
-Martin Wattenberg, nomi noti dell'interpretabilità, il campo che studia che
-cosa succede dentro una rete) pubblicano a
-ICLR l'esperimento oggi noto come **Othello-GPT** {cite}`li2023emergent`.
+Nel 2023 Kenneth Li e colleghi pubblicano alla conferenza ICLR l'esperimento
+oggi noto come **Othello-GPT** {cite}`li2023emergent`. Fra gli autori ci sono
+David Bau, Fernanda Viégas e Martin Wattenberg, nomi noti
+dell'interpretabilità, il campo che studia che cosa succede dentro una rete.
 
-Prendono un piccolo GPT (8 strati, la stessa architettura dei modelli di
-linguaggio) e lo addestrano su un solo tipo di testo: sequenze di mosse del
-gioco dell'Otello, scritte come liste di caselle («E3, D2, …»), per venti
-milioni di partite generate a tavolino da un programma.
+I ricercatori prendono un piccolo GPT, con 8 strati e la stessa architettura
+dei modelli di linguaggio, e lo addestrano su un solo tipo di testo: sequenze
+di mosse del gioco dell'Otello, scritte come elenchi di caselle («E3, D2, …»).
+Le partite sono venti milioni, tutte generate da un programma.
 
-Le regole contano, perché tutto l'esperimento poggia lì: nell'Otello si posano
-pedine su una griglia di 64 caselle, e una mossa vale soltanto se accerchia
-almeno una pedina avversaria, che allora cambia colore. Le caselle in cui è
-consentito posare cambiano quindi a ogni turno, e dipendono da com'è messa
-l'intera scacchiera.
+Tutto l'esperimento si fonda sulle regole del gioco. Nell'Otello si posano
+pedine su una griglia di 64 caselle, e una mossa è valida soltanto se accerchia
+almeno una pedina avversaria, che allora cambia colore. Per questo le caselle
+in cui si può posare una pedina cambiano a ogni turno, e dipendono dalla
+disposizione dell'intera scacchiera.
 
-Il modello non ha mai visto una scacchiera, non conosce le regole,
-non sa che esistono pedine bianche e nere: per lui le mosse sono token, come
-parole. Eppure, a fine addestramento, propone mosse *legali* con un tasso
-d'errore dello 0,01%: una mossa illegale ogni diecimila.
+Il modello, però, non ha mai visto una scacchiera, non conosce le regole e non
+sa che esistono pedine bianche e nere: per lui le mosse sono token, come le
+parole di una frase. Eppure, alla fine dell'addestramento, propone mosse
+*legali* con un tasso d'errore dello 0,01%: una mossa illegale ogni diecimila.
 
-La domanda, a quel punto, è una sola: il modello ci riesce accumulando
-statistiche di superficie sulle sequenze (dopo «E3, D2» viene spesso «C4») o si
-è costruito dentro, da qualche parte, una scacchiera?
+A questo punto la domanda è come ci riesca: accumulando statistiche
+superficiali sulle sequenze (dopo «E3, D2» viene spesso «C4»), oppure
+costruendosi dentro, da qualche parte, una scacchiera?
 
 `````{tab} Elementare
 
-C'è una persona che non ha mai visto una scacchiera e ha soltanto
-*ascoltato* migliaia di radiocronache di partite: nomi di caselle in fila,
-nient'altro. Dopo anni di ascolto sa proseguire una radiocronaca con mosse che
-non fanno mai arrabbiare gli arbitri. Ha in testa una scacchiera immaginata, o
-solo un enorme orecchio per le frasi tipiche?
+C'è una persona che non ha mai visto una scacchiera e ha soltanto *ascoltato*
+migliaia di radiocronache di partite: lunghe file di nomi di caselle, e
+nient'altro. Dopo anni di ascolto sa continuare una radiocronaca con mosse che
+gli arbitri non contestano mai. Nella sua testa c'è una scacchiera immaginaria,
+o soltanto un orecchio straordinario per le frasi tipiche?
 
-Con una persona non potremmo saperlo. Con una rete sì, perché possiamo
-guardarle dentro. La rete lavora una mossa in otto tappe di calcolo una dopo
-l'altra (gli *strati*), e ogni tappa produce una fila di numeri che si può
-leggere uno per uno: è l'attività interna, la sola cosa che la rete abbia in
-testa. Gli autori la usano in due passi. Primo passo: addestrano un piccolo
-«lettore del pensiero», una seconda rete che guardando soltanto quei numeri
-deve indovinare dove sono le pedine. Ne provano due. Il lettore più semplice fa
-soltanto somme pesate di quei numeri, e ci capisce poco: sbaglia circa una
-casella su cinque, poco meglio di quanto sbaglierebbe davanti a una rete che
-non ha mai imparato niente. Uno con un passaggio di calcolo in più scende sotto
-le 2 caselle su 100. Poco dopo si è visto che al lettore semplice bastava
-cambiare la domanda: non «questa pedina di che colore è» ma «è mia o
-dell'avversario». Dunque l'informazione «com'è messa la scacchiera» *dentro
-la rete c'è*, anche se nessuno gliel'ha mai chiesta; quanto sia facile tirarla
-fuori dipende però da chi la cerca e da come la chiede.
+Con una persona non potremmo saperlo; con una rete sì, perché possiamo
+guardarle dentro. La rete elabora ogni mossa in otto tappe di calcolo, una dopo
+l'altra, che si chiamano *strati*. Ogni strato produce una fila di numeri che
+si possono leggere uno per uno: è l'attività interna della rete, l'unica cosa
+che la rete abbia in testa. Gli autori la studiano in due passi.
 
-Secondo passo, il più bello: il test del falso ricordo. Gli sperimentatori
-entrano in quei numeri e li ritoccano, spostando una pedina *nella mente* della
-rete: non nella sequenza di mosse, che resta identica. Se la scacchiera interna
-fosse un ornamento, le mosse proposte non cambierebbero. Invece cambiano, e in
-modo coerente con la scacchiera contraffatta: la rete gioca in base a ciò che
-«crede» di vedere. [Non è un pappagallo di sequenze: dentro c'è un piccolo
-mondo, e lo usa]{.pt-matita}.
+Nel primo passo addestrano un piccolo «lettore del pensiero», una seconda rete
+che, guardando soltanto quei numeri, deve indovinare dove sono le pedine. Ne
+provano due. Il lettore più semplice si limita a fare somme pesate di quei
+numeri, e capisce poco: sbaglia circa una casella su cinque, poco meglio di
+quanto sbaglierebbe leggendo una rete che non ha mai imparato niente. Un
+lettore con un passaggio di calcolo in più, invece, scende sotto le 2 caselle
+su 100.
+
+Poco dopo si è scoperto che al lettore semplice bastava cambiare domanda:
+invece di chiedere «di che colore è questa pedina?», doveva chiedere «questa
+pedina è mia o dell'avversario?». L'informazione su come è disposta la
+scacchiera, dunque, *dentro la rete c'è*, anche se l'addestramento non l'ha
+mai richiesta; quanto sia facile estrarla, però, dipende da chi la cerca e da
+come la chiede.
+
+Il secondo passo, il più bello, è il test del falso ricordo. Gli sperimentatori
+intervengono su quei numeri e li ritoccano in modo da spostare una pedina
+*nella mente* della rete, mentre la sequenza di mosse resta identica. Se la
+scacchiera interna fosse un semplice ornamento, le mosse proposte non
+cambierebbero. Invece cambiano, e cambiano in modo coerente con la scacchiera
+contraffatta: la rete gioca in base a ciò che «crede» di vedere. [La rete,
+quindi, non ripete sequenze a pappagallo: dentro di sé ha un piccolo mondo, e
+lo usa]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Lo strumento è il **probing**: una sonda $p_\psi$ (un classificatore addestrato
-a parte) riceve le attivazioni $\mathbf{h}_t^{(\ell)}$ dello strato $\ell$ al
-passo $t$ e deve predire lo stato di ciascuna delle 64 caselle (vuota, nera,
-bianca). Le sonde *lineari* falliscono (errore fra il 20,4% e il 23,1% a
-seconda dello strato, appena meglio del 26,7-28,9% che si ottiene sondando una
-rete con pesi casuali), quelle *non lineari* (un MLP a uno strato nascosto)
-arrivano all’1,7% di errore al settimo strato degli otto: lo stato della
-partita è ricostruibile quasi del tutto dalle attivazioni.
+Lo strumento è il **sondaggio** (*probing*). Una sonda $p_\psi$ (un
+classificatore addestrato a parte) riceve le attivazioni
+$\mathbf{h}_t^{(\ell)}$ dello strato $\ell$ al passo $t$ e deve predire lo
+stato di ciascuna delle 64 caselle (vuota, nera, bianca). Le sonde *lineari*
+falliscono: il loro errore è fra il 20,4% e il 23,1% a seconda dello strato,
+appena inferiore al 26,7-28,9% che si ottiene sondando una rete con pesi
+casuali. Le sonde *non lineari*, realizzate con un MLP a uno strato nascosto,
+arrivano invece all’1,7% di errore al settimo degli otto strati. Ne segue che
+lo stato della partita si può ricostruire quasi per intero dalle attivazioni.
 
-Il caso sintetico è anche il più favorevole: addestrato su partite di
-campionato, poco più di centomila invece dei venti milioni generati a tavolino,
-lo stesso GPT sbaglia il 5,17% delle mosse legali, e le sonde non lineari non
-scendono sotto il 9,4% di errore.
+I dati sintetici sono però il caso più favorevole. Addestrato su partite di
+campionato, poco più di centomila invece dei venti milioni generati da un
+programma, lo stesso GPT propone una mossa illegale nel 5,17% dei casi, e le
+sonde non lineari non scendono sotto il 9,4% di errore.
 
-Poiché una sonda potrebbe leggere una correlazione senza ruolo
-causale, il passo decisivo è l’intervento: si modificano le attivazioni con una
-discesa di gradiente finché la sonda vi legge una scacchiera contraffatta, si
-lascia proseguire il calcolo e si osserva che la distribuzione sulle mosse
-legali si adegua alla scacchiera modificata, non alla sequenza di input. [La
-rappresentazione, dunque, *guida* la predizione]{.pt-matita}.
+Una sonda, tuttavia, potrebbe leggere una correlazione priva di ruolo causale,
+e per questo il passo decisivo è l’intervento. Si modificano le attivazioni con
+una discesa di gradiente finché la sonda non vi legge una scacchiera
+contraffatta; poi si lascia proseguire il calcolo e si osserva che la
+distribuzione sulle mosse legali si adegua alla scacchiera modificata, e non
+alla sequenza di input. [La rappresentazione, dunque, *guida* la
+predizione]{.pt-matita}.
 
-Neel Nanda e collaboratori (2023) {cite}`nanda2023emergent` hanno mostrato che
-la rappresentazione è in realtà *lineare*, purché la si cerchi nel sistema di
-riferimento giusto: non «nero/bianco» ma «mia/dell'avversario», relativo a chi
-muove. L’1,7% delle sonde non lineari, quindi, non diceva che l'informazione
-fosse codificata in modo intricato: quelle sonde stavano compensando una scelta
-di coordinate. Nel loro GPT, la sonda lineare su «mia/dell'avversario» arriva
-fino al 99,6% di accuratezza, contro il 75% circa di quella su «nero/bianco», e
-intervenire lungo le direzioni che trova cambia le mosse previste. Il monito
-vale per ogni probing, come per le sonde di V-JEPA: quel che una sonda estrae
-dipende dalle coordinate in cui la si fa guardare e da quanto la si lascia
-lavorare, e va dichiarato insieme al risultato.
+Neel Nanda e collaboratori (2023) {cite}`nanda2023emergent` hanno poi mostrato
+che la rappresentazione è in realtà *lineare*, purché la si cerchi nel sistema
+di riferimento giusto, che è relativo a chi muove: «mia/dell'avversario» al
+posto di «nero/bianco». L’1,7% delle sonde non lineari, quindi, non indicava
+che l'informazione fosse codificata in modo intricato: quelle sonde stavano
+compensando una scelta di coordinate. Nel loro GPT la sonda lineare su
+«mia/dell'avversario» arriva fino al 99,6% di accuratezza, contro circa il 75%
+di quella su «nero/bianco», e intervenire lungo le direzioni che individua
+cambia le mosse previste.
+
+Il caso vale come avvertimento per ogni sondaggio, comprese le sonde di
+V-JEPA: ciò che una sonda estrae dipende dalle coordinate in cui la si fa
+guardare e da quanto la si lascia lavorare, e queste due scelte vanno
+dichiarate insieme al risultato.
 
 `````
 
-Il dibattito ha due letture, e nessuna delle due ha vinto.
+Sulla domanda se gli LLM abbiano un world model esistono due letture, e nessuna
+delle due ha prevalso. Secondo la prima, Othello-GPT dimostra che la sola
+predizione del token successivo *può* far emergere una rappresentazione interna
+dello stato del mondo: almeno in questo caso controllato, la caricatura del
+modello che «rimescola frasi senza rappresentarsi nulla» è smentita dai fatti.
 
-La prima: Othello-GPT dimostra che la pura predizione del token successivo
-*può* far emergere una rappresentazione interna dello stato del mondo. La
-caricatura del modello che «rimescola frasi senza rappresentarsi nulla»,
-almeno in questo caso controllato, è smentita dai fatti.
+La seconda lettura osserva che un mondo di 64 caselle con regole fisse è
+lontanissimo dal mondo fisico, e si appoggia a un secondo esperimento che
+ridimensiona gli entusiasmi. Un gruppo guidato da Keyon Vafa
+{cite}`vafa2024evaluating` ha addestrato una rete sui percorsi dei taxi di New
+York. Le indicazioni che la rete fornisce, svolta per svolta, sono valide quasi
+sempre. Se però dalle sue previsioni si ricostruisce la mappa che la rete ha in
+testa, compaiono strade che non esistono e cavalcavia impossibili, e basta
+imporre qualche deviazione perché la rete smetta di funzionare.
 
-La seconda: un mondo di 64 caselle con regole fisse è lontanissimo dal mondo
-fisico, e c'è un secondo esperimento che raffredda gli entusiasmi. Un gruppo
-guidato da Keyon Vafa {cite}`vafa2024evaluating` ha addestrato una rete sui
-percorsi dei taxi di New York. Le indicazioni che dà, svolta per svolta, sono
-valide quasi sempre; ma se dalle sue previsioni si ricostruisce la mappa che ha
-in testa, vengono fuori strade che non esistono e cavalcavia impossibili, e
-basta imporre qualche deviazione perché smetta di funzionare. Le
-rappresentazioni emerse per questa via, insomma, possono essere frammentarie:
-buone finché si resta nelle situazioni su cui la rete si è addestrata, fragili
-appena se ne esce (**fuori distribuzione** si dice appunto di tutto ciò che al
-momento dell'addestramento non c'era).
+Le rappresentazioni che emergono in questo modo, quindi, possono essere
+frammentarie: funzionano finché si resta nelle situazioni su cui la rete si è
+addestrata, e diventano fragili appena se ne esce. Un caso mai visto, ma
+estratto dalla stessa distribuzione dei dati di addestramento, resta dentro la
+distribuzione; un caso che se ne discosta si dice invece **fuori
+distribuzione** (*out of distribution*).
 
-È l'eco di una prudenza già incontrata nella {doc}`sezione su tendenze e limiti
+La stessa prudenza si è già incontrata nella {doc}`sezione su tendenze e limiti
 dei Transformer </Transformers/tendenzefuture>`, a proposito di allucinazioni e
 comprensione: su che cosa i modelli capiscano, il dibattito scientifico è
 tutt'altro che chiuso. Da una parte c'è chi, come LeCun, ritiene che serva
-un'architettura pensata apposta per prevedere il mondo, la strada della JEPA.
-Dall'altra c'è chi scommette che a far maturare un modello del mondo dentro i
-modelli di linguaggio basteranno la taglia dei modelli e la quantità di dati, e
-si appoggia alle leggi di scala, secondo cui la loss scende in modo prevedibile
+un'architettura progettata apposta per prevedere il mondo, la strada della
+JEPA. Dall'altra c'è chi scommette che basterà far crescere le dimensioni dei
+modelli di linguaggio e la quantità di dati perché al loro interno maturi un
+modello del mondo. A sostegno porta le leggi di scala, secondo cui la loss
+diminuisce in modo prevedibile al crescere del modello e dei dati
 {cite}`kaplan2020scaling`.
 
 ## Dove i world model lavorano già
 
-Mentre il dibattito continua, i world model lavorano. Ad esempio, in robotica
+Mentre il dibattito continua, i world model sono già al lavoro. In robotica
 V-JEPA 2, nella variante condizionata sulle azioni descritta nella
 {doc}`sezione sulla JEPA </WorldModels/jepa>`, usa le previsioni nello spazio
-delle rappresentazioni per *pianificare* (provare mentalmente i comandi
-possibili e scegliere quello che avvicina il braccio all'obiettivo) su bracci
-robotici in laboratori i cui ambienti non compaiono nei dati di addestramento.
+delle rappresentazioni per *pianificare*: prova mentalmente i comandi possibili
+e sceglie quello che avvicina il braccio all'obiettivo. Lo
+fa su bracci robotici collocati in laboratori i cui ambienti non compaiono nei
+dati di addestramento.
 
-Nella guida autonoma il problema sono gli scenari rari: il bambino che sbuca
-tra due auto, il carico che cade dal camion. Raccoglierli su strada è
-impraticabile, oltre che inaccettabile; un world model generativo li produce in
-quantità e in sicurezza. Un esempio pubblico è GAIA-1, presentato dalla società
-inglese Wayve nel settembre 2023: impara da video di guida, insieme al testo
-che li descrive e ai comandi dell'auto, e genera scene nuove in cui si possono
-scegliere il comportamento del veicolo e gli elementi della strada
-{cite}`hu2023gaia`.
+Nella guida autonoma la difficoltà sta negli scenari rari, come il bambino che
+sbuca fra due auto o il carico che cade da un camion. Raccogliere esempi di
+questi scenari su strada è impraticabile, oltre che inaccettabile, mentre un
+world model generativo può produrne in gran numero e senza rischi. Un esempio
+pubblico è GAIA-1, presentato dalla società inglese Wayve nel settembre 2023:
+il modello impara da video di guida, insieme al testo che li descrive e ai
+comandi dell'auto, e genera scene nuove in cui si possono scegliere il
+comportamento del veicolo e gli elementi della strada {cite}`hu2023gaia`.
 
 Nei videogiochi e negli ambienti di addestramento, infine, il cerchio si
-chiude: DeepMind presenta Genie 2 esplicitamente come generatore di ambienti
-illimitati in cui addestrare e valutare agenti, il rimedio a un vizio storico
-dell'apprendimento per rinforzo, dove i programmi che imparano per tentativi
-finiscono per sapere a memoria i pochi ambienti disponibili invece di imparare
-ad adattarsi.
+chiude: DeepMind presenta Genie 2 esplicitamente come un generatore di ambienti
+illimitati in cui addestrare e valutare agenti. È il rimedio a un difetto
+storico dell'apprendimento per rinforzo, in cui i programmi che imparano per
+tentativi finiscono per conoscere a memoria i pochi ambienti disponibili,
+invece di imparare ad adattarsi.
 
-C'è poi una ragione strutturale per cui i video sono un candidato naturale
-all'apprendimento auto-supervisionato su larga scala.
+C'è poi una ragione strutturale per cui i video sono un candidato naturale per
+l'apprendimento auto-supervisionato su larga scala.
 
 `````{tab} Elementare
 
-Qualcuno deve scrivere «gatto» sotto la foto del gatto, tradurre la frase,
-assegnare il voto: i dati con le etichette hanno un costo, il collo di
-bottiglia di sempre. Il video no: è un giacimento sterminato in cui la
-correzione è *gratis*. Vuoi sapere se il modello ha previsto bene? Aspetta il
-fotogramma successivo: la risposta esatta arriva da sola, trenta volte al
-secondo, centomila volte per ogni ora di filmato. Per giunta ogni video è un
-piccolo esperimento di fisica già eseguito (bicchieri che cadono, palle che
-rimbalzano, porte che sbattono) registrato senza che nessuno lo abbia
-allestito.
+Perché un modello impari dagli esempi, di solito qualcuno deve scrivere «gatto»
+sotto la foto del gatto, tradurre la frase, assegnare il voto. I dati con le
+etichette richiedono tutto questo lavoro, e da sempre sono il collo di
+bottiglia dell'apprendimento. Il video non ne ha bisogno: è un giacimento
+sterminato in cui la correzione è *gratis*. Vuoi sapere se il
+modello ha previsto bene? Aspetta il fotogramma successivo: la risposta esatta
+arriva da sola, trenta volte al secondo, centomila volte per ogni ora di
+filmato. In più, ogni video è un piccolo esperimento di fisica già eseguito
+(bicchieri che cadono, palle che rimbalzano, porte che sbattono), registrato
+senza che nessuno lo abbia preparato.
 
-Il testo, invece, non è infinito. La {doc}`sezione su tendenze e
-limiti dei Transformer </Transformers/tendenzefuture>` lo dice: più un modello
-è grande, più testo pretende per essere addestrato come si deve, e le raccolte
-prese dal web potrebbero esaurirsi come fonte di scrittura di qualità. Le
-pagine scritte dagli esseri umani restano quelle che sono. Il video è la più
-grande riserva di esperienza del mondo non ancora spremuta: per questo tutti
-scavano qui.
+Il testo, invece, non è infinito. Come spiega la {doc}`sezione su tendenze e
+limiti dei Transformer </Transformers/tendenzefuture>`, più un modello è
+grande, più testo richiede per essere addestrato bene. Le pagine scritte dagli
+esseri umani sono in quantità limitata, e le raccolte prese dal web potrebbero
+esaurirsi come fonte di testo di qualità. Il video, al contrario, è la più
+grande riserva di esperienza del mondo non ancora sfruttata, ed è per questo
+che tutti scavano proprio lì.
 
-Il giacimento però non regala tutto. Chi si mette a prevedere ogni puntino
-dello schermo passa il tempo anche sui riflessi del pavimento, che di quel che
-sta succedendo non dicono nulla. [Indovinare il fotogramma dopo in una scena
-vista mille volte non equivale ad aver capito perché le cose cadono]{.pt-matita}:
-il bicchiere che si rovescia e tiene il succo dentro anche coricato a mezz'aria
-sta lì a ricordarlo.
+Il giacimento, però, ha due limiti. Un modello che cerca di prevedere ogni
+puntino dello schermo dedica attenzione anche ai riflessi del pavimento, che su
+ciò che sta succedendo non dicono nulla. Inoltre [indovinare il fotogramma
+successivo in una scena vista mille volte non equivale ad aver capito perché le
+cose cadono]{.pt-matita}: lo ricorda il bicchiere che si rovescia e trattiene
+il succo anche quando è coricato a mezz'aria.
 
 `````
 
 `````{tab} Superiore
 
-È la stessa logica auto-supervisionata che ha alimentato gli LLM (il bersaglio
-dell'addestramento è il dato stesso, spostato nel tempo) applicata a un
-serbatoio più grande di ordini di grandezza: il target è $\mathbf{x}_{t+1}$ (o
-una sua rappresentazione $\mathbf{s}_{t+1}$, nella scelta JEPA), la loss una
-verosimiglianza o una distanza predittiva, l'annotatore nessuno. Se la lezione
-delle leggi di scala {cite}`kaplan2020scaling` è che le prestazioni crescono con
-dati e calcolo secondo regolarità prevedibili, i video sono il posto naturale
-dove proseguire la curva quando il testo si esaurisce.
+È la stessa logica auto-supervisionata che ha alimentato gli LLM, applicata a
+una riserva di dati più grande di ordini di grandezza: il bersaglio
+dell'addestramento è il dato stesso, spostato nel tempo. In formule, il
+bersaglio è $\mathbf{x}_{t+1}$, oppure una sua rappresentazione
+$\mathbf{s}_{t+1}$ nella scelta JEPA; la loss è una verosimiglianza o una
+distanza predittiva; e non serve alcun annotatore. Se la lezione delle leggi di
+scala {cite}`kaplan2020scaling` è che le prestazioni crescono con i dati e il
+calcolo secondo regolarità prevedibili, i video sono il terreno naturale su cui
+proseguire la curva quando il testo si esaurisce.
 
-Le incognite però sono due: *dove* predire (lo spazio dei pixel obbliga a
-modellare dettagli irrilevanti; lo spazio latente rischia il collasso e va
-regolarizzato) e *che cosa* la predizione garantisce. Sulla seconda i dati
-cominciano a esserci, e non vengono dagli annunci.
+Restano però due incognite. La prima riguarda *dove* predire: lo spazio dei
+pixel obbliga a modellare dettagli irrilevanti, mentre lo spazio latente
+rischia il collasso e va regolarizzato. La seconda riguarda *che cosa* la
+predizione garantisca, e su questa cominciano a esserci risultati sperimentali,
+non soltanto annunci.
 
-Kang e colleghi addestrano generatori video di taglia
-crescente su un mondo bidimensionale sintetico, governato da leggi della
-meccanica note, e misurano se i video generati le rispettano. I regimi sono
-tre: dentro la distribuzione d'addestramento la generalizzazione è quasi
-perfetta; nella ricombinazione di fattori già visti, ma mai insieme, migliora
-in modo misurabile con la scala; fuori dalla distribuzione non migliora. Il
-modello si comporta come chi richiama il caso d'addestramento più simile invece
-di applicare la legge, dando più peso al colore di un oggetto che alla sua
-velocità {cite}`kang2024far`. Il banco Physics-IQ, costruito su riprese vere di
-esperimenti di meccanica, fluidi e ottica, trova lo stesso sui generatori più
-noti: il realismo visivo non predice la correttezza fisica
-{cite}`motamed2025generative`. [Prevedere bene i fotogrammi tipici, insomma, non
+Kang e colleghi addestrano generatori video di dimensione crescente su un mondo
+bidimensionale sintetico, governato da leggi note della meccanica, e misurano
+se i video generati le rispettano. I regimi osservati sono tre. Dentro la
+distribuzione d'addestramento la generalizzazione è quasi perfetta; nella
+ricombinazione di fattori già visti, ma mai insieme, migliora in modo
+misurabile con la scala; fuori dalla distribuzione non migliora. Il modello si
+comporta come chi richiama il caso d'addestramento più simile invece di
+applicare la legge, e dà più peso al colore di un oggetto che alla sua velocità
+{cite}`kang2024far`.
+
+Il banco di prova Physics-IQ, costruito su riprese reali di esperimenti di
+meccanica, fluidi e ottica, trova lo stesso risultato sui generatori più noti:
+il realismo visivo non predice la correttezza fisica
+{cite}`motamed2025generative`. [Prevedere bene i fotogrammi tipici, dunque, non
 equivale ad aver interiorizzato le leggi che li generano]{.pt-matita}.
 
 `````
 
 ## Il filo del capitolo
 
-Kenneth Craik, 1943: un organismo con un «modello in scala ridotta» della
-realtà può provare le alternative nella testa e reagire al futuro prima che
-arrivi. Ha e Schmidhuber, 2018: un agente si allena dentro il proprio sogno e
-torna nel gioco vero più bravo di prima, e i Dreamer fanno di quel sogno un
-metodo generale. Le JEPA: prevedere sì, ma nello spazio delle rappresentazioni,
-lasciando cadere i dettagli che non contano; la lingua in cui LeCun le ha
-scritte è quella del {doc}`capitolo sui modelli a energia
-</ModelliEnergia/overview>`, un voto di compatibilità dato a ogni coppia di
-presente e futuro, la tradizione che nelle reti neurali parte dal lavoro di
-Hopfield del 1982. L'inferenza attiva: percepire, agire e imparare come tre
-modi di tenere bassa la stessa quantità, con quel che si desidera scritto
-dentro il modello invece che in un premio a parte. Infine Sora e Genie: la
-previsione fatta spettacolo, fotogrammi interi di futuro. Il filo che
-attraversa ottant'anni è uno solo: [in questa tradizione di ricerca
-l'intelligenza è la capacità di prevedere, e di usare le previsioni per
-agire]{.pt-matita}.
+Nel 1943 Kenneth Craik sostiene che un organismo dotato di un «modello in scala
+ridotta» della realtà può provare le alternative nella propria testa e reagire
+al futuro prima che arrivi. Nel 2018 Ha e Schmidhuber mostrano un agente che si
+allena dentro il proprio sogno e torna nel gioco vero più bravo di prima; i
+Dreamer, in seguito, fanno di quel sogno un metodo generale. Le JEPA conservano
+l'idea di prevedere, ma spostano la previsione nello spazio delle
+rappresentazioni e lasciano cadere i dettagli che non contano. LeCun le ha
+formulate nel linguaggio del {doc}`capitolo sui modelli a energia
+</ModelliEnergia/overview>`: in quel linguaggio ogni coppia di presente e
+futuro riceve un voto di compatibilità. Nelle reti neurali la tradizione dei
+modelli a energia parte dal lavoro di Hopfield del 1982.
 
-Manca ancora la composizionalità: i simulatori attuali sanno muoversi *fra* le
-scene che hanno visto, mescolandole e sfumando dall'una all'altra (in gergo si
-dice che le **interpolano**); ricombinare pezzi noti in modi nuovi migliora con
-la scala ma resta imperfetto, e le situazioni inedite, fuori dal loro
-repertorio, che sono il forte delle menti biologiche, restano fuori portata.
+L'inferenza attiva tratta percepire, agire e imparare come tre modi di tenere
+bassa la stessa quantità, e scrive ciò che si desidera dentro il modello,
+invece che in un premio a parte. Infine Sora e Genie fanno della previsione uno
+spettacolo, generando fotogrammi interi di futuro. Il filo che attraversa
+questi ottant'anni è uno solo: [in questa tradizione di ricerca l'intelligenza
+è la capacità di prevedere, e di usare le previsioni per agire]{.pt-matita}.
 
-Manca la causalità: prevedere ciò che *segue* non è capire ciò che *provoca*. Un
-bambino esplora la differenza rovesciando bicchieri apposta: vedere due cose che
-vanno sempre insieme è diverso dal toccarne una per vedere che ne è dell'altra.
-Nei modelli quella differenza è ancora poco marcata.
+Ai simulatori attuali manca ancora, anzitutto, la **composizionalità**, cioè la
+capacità di ricombinare elementi noti in modi nuovi. Sanno muoversi *fra* le
+scene che hanno visto, mescolandole e passando gradualmente dall'una all'altra,
+e in termini tecnici si dice che le **interpolano**. La capacità di ricombinare
+migliora con la scala, ma è ancora imperfetta. Restano invece fuori portata le
+situazioni inedite, estranee al loro repertorio, nelle quali le menti
+biologiche eccellono.
 
-Manca, infine, la
-pianificazione a lungo orizzonte: l'errore dei modelli si accumula passo dopo
-passo, il difetto della {doc}`sezione sui mondi in miniatura
-</WorldModels/mondi-in-miniatura>`, quando l'agente si allenava dentro una copia
-imprecisa del gioco (in gergo *model bias*, la piega sistematica del modello).
+Manca poi la causalità: prevedere ciò che *segue* un evento non equivale a
+capire ciò che lo *provoca*. Un bambino esplora questa differenza rovesciando
+bicchieri di proposito: vedere due cose che si presentano sempre insieme è
+diverso dall'intervenire su una delle due per vedere che cosa accade all'altra.
+Nei modelli questa distinzione è ancora poco marcata.
 
-I sogni dentro cui si può ancora pianificare sono corti: una quindicina di passi
-immaginati per i Dreamer, gli eredi del sogno di Ha e Schmidhuber, e un passo
-solo per il world model che guida il braccio robotico. I minuti di cui si parla
-per i simulatori generativi sono un'altra cosa: sono la lunghezza di un video da
-*guardare*, non di un piano da eseguire.
+Manca, infine, la pianificazione a lungo orizzonte: l'errore dei modelli si
+accumula passo dopo passo. È lo stesso difetto incontrato nella {doc}`sezione
+sui mondi in miniatura </WorldModels/mondi-in-miniatura>`, dove l'agente si
+allenava dentro una copia imprecisa del gioco: il *model bias*, l'errore
+sistematico del modello.
 
-Nessuna di queste lacune autorizza il catastrofismo («è tutto un trucco») né il
-trionfalismo («è fatta, questione di mesi»): autorizzano un cantiere. Le date
-mostrano quanto spesso un'idea preceda di decenni lo strumento che la rende
-utilizzabile: il modello in scala ridotta di Craik è del 1943, l'agente che si
-allena nel proprio sogno del 2018; la rete di Hopfield, del 1982, ha ricevuto
-il Nobel per la fisica nel 2024.
+I sogni dentro cui si riesce ancora a pianificare, infatti, sono brevi: una
+quindicina di passi immaginati per i Dreamer, gli eredi del sogno di Ha e
+Schmidhuber, e un passo solo per il world model che guida il braccio robotico.
+I minuti di cui si parla per i simulatori generativi misurano un'altra cosa: la
+durata di un video da *guardare*, e non quella di un piano da eseguire.
+
+Nessuna di queste lacune giustifica il catastrofismo («è tutto un trucco») né
+il trionfalismo («è fatta, questione di mesi»): indicano piuttosto un lavoro
+ancora aperto. Le date mostrano quanto spesso un'idea preceda di decenni lo
+strumento che la rende utilizzabile: il modello in scala ridotta di Craik è del
+1943, l'agente che si allena nel proprio sogno è del 2018, e Hopfield ha
+ricevuto il Nobel per la fisica nel 2024 per la rete del 1982 che porta il suo
+nome.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
 - Nel 2024 OpenAI presenta i propri generatori di video come «simulatori di
-  mondo» {cite}`brooks2024video`, ma è il documento stesso a mostrare dove il
-  trucco si vede: il bicchiere che si rovescia e tiene il succo dentro anche
+  mondo» {cite}`brooks2024video`, ma è lo stesso documento a mostrare dove
+  l'illusione cede: il bicchiere che si rovescia e trattiene il succo anche
   coricato a mezz'aria. Copiare bene un fenomeno e possederne il meccanismo
-  restano due cose diverse, come per i pittori fiamminghi che rendevano la luce
-  nel vetro due secoli prima che qualcuno scrivesse la legge della rifrazione.
-- Genie {cite}`bruce2024genie` è un videogioco senza motore di gioco:
-  guardando trentamila ore di partite altrui, e senza che nessuno gli abbia
-  mai detto quali tasti premevano i giocatori, si è costruito un joystick a
-  otto pulsanti. Le versioni successive (dicembre 2024 e agosto 2025) fanno lo
-  stesso in tre dimensioni e in tempo reale, ma sono dimostrazioni scelte da
+  restano due cose diverse, come mostrano i pittori fiamminghi, che rendevano
+  la luce nel vetro quasi due secoli prima che qualcuno scrivesse la legge
+  della rifrazione.
+- Genie {cite}`bruce2024genie` è un videogioco senza motore di gioco: ha
+  guardato trentamila ore di partite giocate da altri e, senza che nessuno gli
+  dicesse quali tasti premevano i giocatori, si è costruito un joystick a otto
+  pulsanti. Le versioni successive (dicembre 2024 e agosto 2025) fanno lo
+  stesso in tre dimensioni e in tempo reale, ma restano dimostrazioni scelte da
   chi le pubblica, non prodotti.
-- Othello-GPT è l'esempio più istruttivo: una rete che ha solo «ascoltato»
-  radiocronache di partite si è costruita in testa una scacchiera. Lo si
-  dimostra in due mosse, e la seconda è quella che conta: prima un lettore del
-  pensiero indovina dove sono le pedine guardando l'attività interna della rete
-  (uno semplice sbaglia una casella su cinque se chiede «bianca o nera», molto
-  meno se chiede «mia o dell'avversario»; uno con un passaggio di calcolo in
-  più meno di 2 su 100), poi il test del falso ricordo, in cui gli
-  sperimentatori spostano una pedina *nella mente* della rete e le mosse
-  cambiano di conseguenza. Non è un pappagallo: dentro c'è un piccolo mondo, e
-  lo usa.
-- Ma un'altra rete, allenata sui percorsi dei taxi di New York, dà indicazioni
-  quasi sempre giuste e ha in testa una mappa piena di strade che non esistono.
-  Un modello del mondo, dunque, può nascere da solo; quanto sia coerente e
-  quanto resista fuori dai casi su cui si è allenato è la vera posta del
-  dibattito, che resta aperto.
-- Intanto queste cose lavorano: robot che pianificano immaginando, scenari
-  rari generati per addestrare le auto a guida autonoma, ambienti illimitati
-  in cui allenare programmi che imparano.
-- Perché tutti scavano nei video: sono il grande giacimento non ancora
-  spremuto in cui la correzione è gratis. Vuoi sapere se il modello ha
-  previsto bene? Aspetta il fotogramma successivo.
-- Il filo del capitolo, da Craik (1943) ai simulatori video: l'intelligenza
-  come capacità di prevedere. Mancano ancora la capacità di ricombinare i
-  pezzi in situazioni inedite, quella di distinguere che cosa *provoca*
-  che cosa, e quella di immaginare lontano. Un cantiere, non un verdetto.
+- Othello-GPT è l'esempio più istruttivo: una rete che ha soltanto «ascoltato»
+  radiocronache di partite si è costruita in testa una scacchiera. La prova si
+  svolge in due passi, e il secondo è quello decisivo. Nel primo un lettore del
+  pensiero indovina dove sono le pedine guardando l'attività interna della
+  rete: un lettore semplice sbaglia una casella su cinque se chiede «bianca o
+  nera», molto meno se chiede «mia o dell'avversario», e uno con un passaggio
+  di calcolo in più ne sbaglia meno di 2 su 100. Nel secondo, il test del falso
+  ricordo, gli sperimentatori spostano una pedina *nella mente* della rete, e
+  le mosse cambiano di conseguenza. La rete, quindi, non ripete a pappagallo:
+  dentro di sé ha un piccolo mondo, e lo usa.
+- Un'altra rete, però, addestrata sui percorsi dei taxi di New York, dà
+  indicazioni quasi sempre giuste e ha in testa una mappa piena di strade che
+  non esistono. Un modello del mondo, dunque, può nascere da solo; quanto sia
+  coerente e quanto resista fuori dai casi su cui si è allenato è la vera
+  questione del dibattito, che resta aperto.
+- Intanto questi modelli sono già al lavoro: robot che pianificano immaginando,
+  scenari rari generati per addestrare le auto a guida autonoma, ambienti
+  illimitati in cui allenare programmi che imparano.
+- Tutti scavano nei video perché sono il grande giacimento non ancora sfruttato
+  in cui la correzione è gratis: per sapere se il modello ha previsto bene
+  basta aspettare il fotogramma successivo.
+- Da Craik (1943) ai simulatori video, la stessa idea attraversa tutta questa
+  tradizione: l'intelligenza come capacità di prevedere. Mancano ancora la
+  capacità di ricombinare gli elementi noti in situazioni inedite, quella di
+  distinguere che cosa *provoca* che cosa, e quella di immaginare lontano. Il
+  lavoro è ancora aperto, e un verdetto sarebbe prematuro.
 ```
 
 `````
@@ -494,53 +531,58 @@ il Nobel per la fisica nel 2024.
 ```{admonition} Da ricordare
 :class: important
 - Nel 2024 OpenAI presenta i modelli di generazione video come «simulatori di
-  mondo» {cite}`brooks2024video`, ma nel rapporto stesso ne documenta i limiti:
-  fisica delle interazioni di base sbagliata (il bicchiere che si rovescia e
-  trattiene il liquido anche coricato, senza rompersi). È un documento
-  aziendale con dimostrazioni scelte, non un
-  articolo passato da revisione. Imitare le apparenze non equivale a
+  mondo» {cite}`brooks2024video`, ma nello stesso rapporto ne documenta i
+  limiti, a cominciare da una fisica sbagliata nelle interazioni di base (il
+  bicchiere che si rovescia, trattiene il liquido anche coricato e non si
+  rompe). Il rapporto è un documento aziendale con dimostrazioni selezionate,
+  non un articolo sottoposto a revisione. Imitare le apparenze non equivale a
   possedere il meccanismo.
-- Genie {cite}`bruce2024genie` genera *ambienti interattivi* da 30.000 ore
-  di video di platform senza etichette: 8 azioni latenti apprese da sole
-  (un VQ-VAE con collo di bottiglia) più un modello di dinamica di tipo
-  MaskGIT che vive sui token del tokenizer video, non sui pixel. GameNGen,
-  all'opposto, simula un solo gioco con azioni osservate. Genie 2, del
-  dicembre 2024, e Genie 3, dell'agosto 2025, estendono a mondi 3D in tempo
-  reale: annunci via blog con demo selezionate, non ancora prodotti.
-- Othello-GPT {cite}`li2023emergent`: un GPT addestrato solo su sequenze
-  di mosse sviluppa una rappresentazione interna della scacchiera, leggibile
-  con sonde (1,7% di errore con sonde non lineari, sui dati sintetici; 9,4%
-  sulle partite di campionato) e *causalmente* efficace
-  (interventi sulle attivazioni cambiano le mosse). La rappresentazione è poi
-  risultata lineare nel sistema di riferimento «mia/dell'avversario»
-  {cite}`nanda2023emergent`, il che ricorda quanto il probing dipenda dalle
+- Genie {cite}`bruce2024genie` genera *ambienti interattivi* a partire da
+  30.000 ore di video di videogiochi a piattaforme, privi di etichette. Combina
+  8 azioni latenti che il modello scopre da solo (un VQ-VAE con collo di
+  bottiglia) e un modello
+  di dinamica di tipo MaskGIT, che opera sui token del tokenizer video e non
+  sui pixel. GameNGen, all'opposto, simula un solo gioco con azioni osservate.
+  Genie 2, del dicembre 2024, e Genie 3, dell'agosto 2025, estendono
+  l'approccio a mondi 3D in tempo reale, ma sono annunci via blog con
+  dimostrazioni selezionate, non ancora prodotti.
+- In Othello-GPT {cite}`li2023emergent` un GPT addestrato soltanto su sequenze
+  di mosse sviluppa una rappresentazione interna della scacchiera. La
+  rappresentazione si legge con sonde (1,7% di errore con sonde non lineari sui
+  dati sintetici, 9,4% sulle partite di campionato) ed è *causalmente*
+  efficace: intervenire sulle attivazioni cambia le mosse. In seguito si è
+  visto che è lineare nel sistema di riferimento «mia/dell'avversario»
+  {cite}`nanda2023emergent`, e questo ricorda quanto il sondaggio dipenda dalle
   coordinate scelte.
-- Qualche world model emerge dunque dalla sola predizione; quanto sia coerente
-  e generale è la vera posta, e i taxi di Manhattan {cite}`vafa2024evaluating`
-  mostrano il caso opposto: accuratezza locale altissima, mappa implicita
-  incoerente, crollo appena si esce dalla distribuzione d'addestramento.
-- Applicazioni già al lavoro: pianificazione robotica (V-JEPA 2), scenari
-  rari per la guida autonoma, ambienti illimitati per addestrare agenti.
-- I video sono il candidato naturale all'auto-supervisione su larga scala:
-  dati sterminati, il bersaglio è il fotogramma successivo (o una sua
-  rappresentazione, nella scelta JEPA). Quello che la predizione garantisce lo
-  misurano Kang e colleghi: generalizzazione quasi perfetta dentro la
-  distribuzione, migliorabile con la scala nelle ricombinazioni, assente
-  fuori.
-- Il filo del capitolo, da Craik (1943) ai simulatori video: l'intelligenza
-  come capacità di prevedere. Mancano ancora composizionalità, causalità e
-  pianificazione lunga: un cantiere, non un verdetto.
+- Dalla sola predizione, dunque, qualche world model emerge; la vera questione
+  è quanto sia coerente e generale. I taxi di Manhattan
+  {cite}`vafa2024evaluating` mostrano il caso opposto: accuratezza locale
+  altissima, mappa implicita incoerente e crollo delle prestazioni appena si
+  esce dalla distribuzione d'addestramento.
+- Le applicazioni già operative comprendono la pianificazione robotica con
+  V-JEPA 2, la generazione di scenari rari per la guida autonoma e quella di
+  ambienti illimitati per addestrare agenti.
+- I video sono il candidato naturale per l'auto-supervisione su larga scala: i
+  dati sono sterminati, e il bersaglio è il fotogramma successivo (o una sua
+  rappresentazione, nella scelta JEPA). Kang e colleghi misurano che cosa la
+  predizione garantisca: una generalizzazione quasi perfetta dentro la
+  distribuzione, migliorabile con la scala nelle ricombinazioni, assente fuori.
+- Da Craik (1943) ai simulatori video, la tradizione dei world model concepisce
+  l'intelligenza come capacità di prevedere. Mancano ancora composizionalità,
+  causalità e pianificazione a lungo orizzonte: il lavoro è aperto, e un
+  verdetto sarebbe prematuro.
 ```
 
 `````
 
 Un modello del mondo può nascere dalla sola previsione e restare incoerente in
 punti che nessuno ha messo alla prova, e per accorgersene bisogna interrogarlo
-fuori da ciò su cui è stato addestrato. La mappa dei taxi lo mostra: quali
-strade siano collegate a quali, la rete doveva ricostruirlo a forza di
-previsioni, e l'ha sbagliato. Per i generatori di video la domanda resta
-aperta, ma come sono fatti si può dire con precisione: come si comprime un
-minuto di immagini, come un'attenzione guarda insieme lo spazio e il tempo, come
-si genera il fotogramma che risponde al tasto appena premuto. Lo racconta il
-{doc}`capitolo sulla generazione di video </GenerazioneVideo/overview>`, che
-da Genie riparte per spiegare il meccanismo del tempo reale.
+fuori dai casi su cui è stato addestrato. Lo mostra la mappa dei taxi: la rete
+doveva ricostruire, a forza di previsioni, quali strade fossero collegate fra
+loro, e il risultato è sbagliato. Per i generatori di video la domanda resta
+aperta, ma si può dire con precisione come siano fatti: come si
+comprime un minuto di immagini, come un meccanismo di attenzione considera
+insieme lo spazio e il tempo, come si genera il fotogramma che risponde al
+tasto appena premuto. Lo spiega il {doc}`capitolo sulla generazione di video
+</GenerazioneVideo/overview>`, che riparte da Genie per descrivere il
+meccanismo del tempo reale.

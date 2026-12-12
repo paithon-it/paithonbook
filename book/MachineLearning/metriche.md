@@ -7,153 +7,172 @@ descrizione: "Come si valuta un modello: matrice di confusione, precision e
 # Valutare un modello: le metriche
 
 Un modello deve diagnosticare una malattia che colpisce una persona su cento.
-Il modello più pigro, che risponde sempre «sano», indovina il 99% delle volte e
-non riconosce un solo malato. Il punteggio è quasi perfetto, ma il modello è
-inutile, perché la metrica premia qualcosa di diverso da ciò che interessa.
-L'accuratezza, cioè la quota di risposte giuste, non dice *dove* un modello
-sbaglia, e per saperlo servono strumenti più fini.
+Il modello più pigro risponde sempre «sano»: ha ragione nel 99% dei casi, ma
+non riconosce un solo malato. Il suo punteggio è quasi perfetto, eppure il
+modello è inutile, perché la misura con cui lo si giudica premia qualcosa di
+diverso da ciò che interessa. Questa misura è l’**accuratezza** (*accuracy*),
+cioè la frazione di risposte giuste: dice quante volte un modello sbaglia, ma
+non *dove* sbaglia, e per saperlo servono strumenti più fini.
 
 ## La matrice di confusione
 
-Nella valutazione di un classificatore tutto parte dal conteggio dei quattro
-esiti possibili di una previsione binaria, cioè con due sole risposte in gioco,
-sì o no.
+La valutazione di un classificatore comincia sempre contando i quattro esiti
+possibili di una previsione binaria, cioè di una previsione con due sole
+risposte, sì o no.
 
-Delle due risposte, una si chiama **positiva** e l'altra **negativa**, e i due
-aggettivi non hanno niente a che vedere con «buona» e «cattiva»: positiva è il
-caso che si cerca, quasi sempre quello brutto. Un incendio è positivo, un
-tumore è positivo, una frode è positiva. Il malato è il caso positivo e il sano
-è il negativo, e per questo un referto medico «positivo» è una brutta notizia.
+Delle due risposte, una si chiama **positiva** e l'altra **negativa**. I due
+aggettivi non hanno niente a che vedere con «buona» e «cattiva»: positivo è il
+caso che si cerca, e quasi sempre è quello sfavorevole. Sono positivi un
+incendio, un tumore, una frode; nella diagnosi il malato è il caso positivo e
+il sano quello negativo, ed è per questo che un referto medico «positivo» è
+una cattiva notizia.
 
 `````{tab} Elementare
 
 Un rilevatore di fumo ha quattro esiti possibili, due giusti e due sbagliati:
 
-- c'è un incendio e l'allarme suona → **vero positivo** (VP): giusto;
-- non c'è incendio ma l'allarme suona → **falso positivo** (FP): falso allarme;
-- c'è un incendio ma l'allarme resta muto → **falso negativo** (FN): il caso
-  più pericoloso;
-- non c'è incendio e l'allarme tace → **vero negativo** (VN): giusto.
+- c'è un incendio e l'allarme suona: è un **vero positivo** (VP), e la
+  risposta è giusta;
+- non c'è nessun incendio ma l'allarme suona: è un **falso positivo** (FP),
+  cioè un falso allarme;
+- c'è un incendio ma l'allarme resta muto: è un **falso negativo** (FN), il
+  caso più pericoloso;
+- non c'è nessun incendio e l'allarme tace: è un **vero negativo** (VN), e la
+  risposta è giusta.
 
-La matrice di confusione è questa tabella: quante volte il
-modello ha azzeccato (VP e VN) e, soprattutto, *in che modo* ha sbagliato
-(falso allarme o incendio mancato). Non è mai indifferente quale dei due.
+Questi conteggi, messi in una tabella, formano la matrice di confusione:
+dicono quante volte il modello ha dato la risposta giusta (VP e VN) e,
+soprattutto, *in che modo* ha sbagliato, se con un falso allarme o con un
+incendio mancato. I due errori non hanno mai lo stesso peso.
 
-[Da questi quattro numeri si ricava tutto il resto]{.pt-matita}. Il primo e più
-ovvio è l’accuratezza: la quota di volte in cui il modello ha risposto giusto,
-cioè i due casi buoni (VP e VN) divisi per il totale delle risposte. Ad
-esempio, su cento allarmi novantanove giusti danno un'accuratezza del 99%.
+[Da questi quattro numeri si ricavano tutte le altre misure]{.pt-matita}. La
+prima, e la più ovvia, è l'accuratezza, cioè la frazione di risposte giuste:
+si sommano i due casi in cui il modello ha ragione (VP e VN) e si divide per
+il numero totale delle risposte. Ad esempio, se su cento risposte del
+rilevatore novantanove sono giuste, l'accuratezza è del 99%.
 
-Il calcolo vale anche quando le risposte in gioco sono più di due (silenzio,
-fumo di padella, incendio vero). La tabellina cresce, ma l'accuratezza resta le
-risposte giuste divise per tutte. È anche il numero più facile da prendere per
-buono a torto.
+Lo stesso calcolo vale quando le risposte possibili sono più di due, ad
+esempio silenzio, fumo di padella e incendio vero. La tabella diventa più
+grande, ma l'accuratezza resta il numero delle risposte giuste diviso per il
+numero di tutte le risposte. È anche la misura di cui è più facile fidarsi a
+torto.
 
 `````
 
 `````{tab} Superiore
 
-Per un problema binario con classe *positiva* e *negativa*, ogni predizione
-cade in una delle quattro celle: $\text{VP}$, $\text{FP}$, $\text{FN}$,
-$\text{VN}$ (con $m = \text{VP}+\text{FP}+\text{FN}+\text{VN}$ esempi totali).
-[Da questi quattro numeri si ricava ogni metrica di
-classificazione]{.pt-matita}. La prima, l’accuratezza, è semplicemente la
-frazione di predizioni corrette:
+Consideriamo un problema binario, con una classe *positiva* e una *negativa*.
+Ogni predizione cade in una delle quattro celle $\text{VP}$, $\text{FP}$,
+$\text{FN}$, $\text{VN}$, e il numero totale degli esempi è
+$m = \text{VP}+\text{FP}+\text{FN}+\text{VN}$. [Da questi quattro numeri si
+ricava ogni metrica di classificazione]{.pt-matita}. La prima è
+l'accuratezza, la frazione di predizioni corrette:
 
 $$
 \text{accuratezza} = \frac{\text{VP}+\text{VN}}{\text{VP}+\text{FP}+\text{FN}+\text{VN}} .
 $$
 
-Il numeratore è la diagonale della matrice, il denominatore il totale. Per
-problemi con più di due classi la matrice diventa $K \times K$ e l'accuratezza
-resta la somma della diagonale sul totale. Le metriche che seguono, invece,
-sono definite sul caso binario, e per estenderle a $K$ classi bisogna scegliere
-come mediarle; si noti che la scelta cambia il verdetto.
+Il numeratore è la somma della diagonale della matrice, il denominatore il
+totale. Con più di due classi la matrice diventa $K \times K$, e
+l'accuratezza resta la somma della diagonale divisa per il totale. Le metriche
+che seguono sono invece definite sul caso binario: per estenderle a $K$
+classi occorre scegliere come mediarle, e la scelta cambia il risultato.
 
 `````
 
-Messi in tabella, quei quattro numeri sono la **matrice di confusione**
-({numref}`fig-matrice-confusione`).
+La tabella che raccoglie i quattro conteggi si chiama **matrice di
+confusione** (*confusion matrix*), ed è disegnata in
+{numref}`fig-matrice-confusione`.
 
 ```{figure} ../figures/matrice-confusione.svg
 :name: fig-matrice-confusione
 :alt: Matrice due per due; colonne valore reale positivo/negativo, righe predizione positivo/negativo; celle VP, FP, FN, VN.
 :width: 75%
 
-La matrice di confusione confronta la predizione del modello con la verità.
-Sulla diagonale (i veri positivi e i veri negativi) le risposte esatte; fuori
-(i falsi positivi e i falsi negativi) i due tipi di errore.
+La matrice di confusione confronta la predizione del modello con il valore
+reale. Sulla diagonale stanno le risposte esatte (i veri positivi e i veri
+negativi), fuori dalla diagonale i due tipi di errore (i falsi positivi e i
+falsi negativi).
 ```
 
-Non c'è una convenzione universale sull'orientamento della tabella. In
-{numref}`fig-matrice-confusione` le colonne sono la verità, le righe sono la
-predizione, e la classe positiva viene per prima, quindi il vero positivo
-finisce in alto a sinistra. In `scikit-learn`, invece, l'orientamento è
-l'opposto su entrambi i fronti, un dettaglio da sapere prima di leggere quattro
-numeri stampati a schermo. Il senso non cambia mai: sulla diagonale le
-risposte giuste, fuori gli errori.
+Sull'orientamento della tabella non esiste una convenzione universale. In
+{numref}`fig-matrice-confusione` le colonne sono il valore reale, le righe la
+predizione, e la classe positiva viene per prima, per cui il vero positivo si
+trova in alto a sinistra. In `scikit-learn`, invece, entrambe le scelte sono
+rovesciate: la verità sta nelle righe, la predizione nelle colonne, e la
+classe negativa viene per prima. È bene saperlo prima di leggere quattro
+numeri stampati a schermo. Il significato, però, non cambia: sulla diagonale
+stanno le risposte giuste, fuori dalla diagonale gli errori.
 
 ## Perché l'accuratezza inganna
 
-Consideriamo di nuovo il modello che dice sempre «sano», su 100 pazienti con 99
-sani e 1 malato. Ha $\text{VN}=99$, $\text{FN}=1$ e $\text{VP}=\text{FP}=0$,
-cioè un'accuratezza del 99% e nessun malato trovato. In generale, quando le
-classi sono sbilanciate (una molto più frequente dell'altra), [l'accuratezza
-premia chi predice sempre la classe maggioritaria]{.pt-matita}, perché conta il
-caso raro per la sua frequenza, un centesimo del totale, anche quando è l'unico
-che interessa. Servono quindi metriche che guardino separatamente i due tipi di
-errore.
+Torniamo al modello che dice sempre «sano», applicato a 100 pazienti, di cui
+99 sani e 1 malato. I suoi conteggi sono $\text{VN}=99$, $\text{FN}=1$ e
+$\text{VP}=\text{FP}=0$: l'accuratezza è del 99%, e nessun malato è stato
+trovato. In generale, quando le classi sono sbilanciate, cioè una è molto più
+frequente dell'altra, [l'accuratezza premia chi predice sempre la classe
+maggioritaria]{.pt-matita}. Il motivo è che nell'accuratezza il caso raro pesa
+quanto la sua frequenza, qui un centesimo del totale, anche quando è l'unico
+che interessa. Servono quindi metriche che guardino separatamente i due tipi
+di errore.
 
 ## Precision e recall: due domande diverse
 
-Precision e recall isolano i due errori della matrice e rispondono a due
-domande distinte.
+La precision e la recall guardano ciascuna uno dei due errori della matrice, e
+rispondono a due domande distinte.
 
 `````{tab} Elementare
 
-Il filtro antispam sposta dieci email nel cestino, e otto erano spam. Otto su
-dieci è la sua **precision**: quando dice positivo, quanto spesso ci azzecca.
-La **recall** (o *sensibilità*), invece, guarda l'altra metà della storia, cioè
-quanti dei positivi che esistono riesce a pescare. Un esame medico che su venti
-malati ne individua quindici ha una recall di $15/20$.
+Un filtro antispam sposta dieci email nel cestino, e otto di queste erano
+spam. Otto su dieci è la sua **precision**: quando il filtro dice
+«positivo», è la frazione di volte in cui ha ragione. La **recall** (o
+*sensibilità*) guarda invece l'altro lato del problema, cioè quanti dei
+positivi presenti il filtro riesce a trovare. Ad esempio, un esame medico che
+su venti malati ne individua quindici ha una recall di $15/20$.
 
-Il medico che non vuole lasciarsene scappare nessuno diventa sospettoso e
-segnala al minimo dubbio. Ormai li prende quasi tutti e la recall
-sale, ma fra i segnalati finiscono anche parecchi sani, e la precision scende.
-Il collega che manda a fare gli esami solo i casi lampanti fa il percorso
-opposto, e ci azzecca quasi sempre, mentre parecchi malati escono
-dall'ambulatorio senza che nessuno si sia accorto di niente. Sono i due piatti
-di una bilancia, e a spostarla basta un numero.
+Le due misure variano in senso opposto. Un medico che non vuole lasciarsi
+sfuggire nessun malato diventa sospettoso, e manda a fare gli esami al minimo
+dubbio: trova quasi tutti i malati e la recall sale, ma fra le persone
+segnalate finiscono anche parecchi sani, e la precision scende. Un collega
+che manda a fare gli esami solo i casi evidenti fa il contrario: quando
+segnala qualcuno ha quasi sempre ragione, ma parecchi malati escono
+dall'ambulatorio senza che nessuno se ne sia accorto. Precision e recall sono
+come i due piatti di una bilancia, e a spostare l'equilibrio basta un numero,
+la soglia oltre la quale si segnala un caso.
 
-La **F1** è il voto unico che tiene conto di tutti e due i piatti, e [resta
-alto solo quando lo sono entrambi]{.pt-matita}. Prendiamo un filtro prudente,
-che azzecca nove volte su dieci quando cestina ma di spam ne pesca solo quattro
-su dieci, cioè precision $0{,}9$ e recall $0{,}4$. La sua F1 vale $0{,}55$ (si
-moltiplicano i due valori, si raddoppia il prodotto e lo si divide per la loro
-somma: $0{,}72$ diviso $1{,}3$). Si noti che non è $0{,}65$, la media dei due,
-ma un valore molto più vicino al piatto peggiore. Se la recall crollasse a
-$0{,}1$, la F1 crollerebbe con lei anche con la precision al massimo.
+La **F1** è un voto unico che tiene conto di entrambi i piatti, e [resta alto
+solo quando sono alti tutti e due]{.pt-matita}. Prendiamo un filtro prudente:
+quando cestina un'email ha ragione nove volte su dieci, ma degli spam presenti
+ne trova solo quattro su dieci, cioè ha precision $0{,}9$ e recall $0{,}4$. La
+sua F1 vale $0{,}55$: si moltiplicano i due valori, si raddoppia il prodotto e
+lo si divide per la loro somma, cioè $0{,}72$ diviso $1{,}3$. Si noti che il
+risultato non è $0{,}65$, la media dei due valori, ma un numero molto più
+vicino al piatto peggiore. Se la recall scendesse a $0{,}1$, la F1
+scenderebbe con lei, anche con la precision al massimo.
 
-Il voto si può anche sbilanciare apposta, dichiarando quante volte un malato
-mancato pesa più di un falso allarme. In questo modo premia chi non se ne
-lascia scappare nessuno, e qualche esame fatto per niente non basta più ad
-abbassarlo.
+Il voto si può anche sbilanciare di proposito, dichiarando quante volte un
+malato mancato pesa più di un falso allarme. Il voto così costruito premia chi
+non si lascia sfuggire nessun malato, e qualche esame prescritto inutilmente
+non basta più ad abbassarlo.
 
-Con più di due risposte in gioco bisogna decidere come mediare i voti, e la
-decisione cambia il risultato. Ad esempio, un rilevatore a tre risposte passa
-cento notti in casa: novantaquattro volte non succede niente, tre volte c'è del
-fumo di padella, tre volte un incendio vero, e lui dice sempre «niente». Alla
-risposta «niente» tocca una F1 altissima, $0{,}97$, perché delle novantaquattro
-notti tranquille non se ne lascia sfuggire una e la dà a sproposito soltanto
-nelle sei rimanenti. Alle altre due tocca zero, dato che non le nomina mai.
+Quando le risposte possibili sono più di due, ogni risposta ha il suo voto, e
+bisogna decidere come farne la media; la decisione cambia il risultato. Ad
+esempio, un rilevatore con tre risposte resta acceso per cento notti in una
+casa: in novantaquattro non succede niente, in tre c'è del fumo di padella, in
+tre un incendio vero, e il rilevatore risponde sempre «niente». La risposta
+«niente» riceve una F1 altissima, $0{,}97$, perché nessuna delle novantaquattro
+notti tranquille sfugge al rilevatore, e quella risposta è data a sproposito
+soltanto nelle sei notti rimanenti. Le altre due risposte ricevono zero,
+perché il rilevatore non le dà mai.
 
-Chi fa la media dei tre voti (la media *macro*) ottiene $0{,}32$. Chi butta
-tutte le risposte in un mucchio solo e dà un voto al mucchio (la media *micro*)
-ottiene $0{,}94$, cioè la percentuale di notti indovinate, e così l'accuratezza
-rientra in una metrica scelta per evitarla. Chi pesa i tre voti per quanto
-spesso ciascuna risposta capita (la media *weighted*) ottiene $0{,}91$, di
-nuovo a un soffio dall'accuratezza. Stesso apparecchio, stesse cento notti;
-cambia solo come si è deciso di fare la somma.
+Con la media semplice dei tre voti (la media *macro*) si ottiene $0{,}32$. Se
+invece si mettono tutte le risposte in un unico insieme e si dà un voto
+all'insieme (la media *micro*), si ottiene $0{,}94$, cioè la frazione di notti
+indovinate: l'accuratezza rientra così in una metrica scelta proprio per
+evitarla. Pesando infine i tre voti per quanto spesso capita ciascuna
+risposta (la media *weighted*), si ottiene $0{,}91$, di nuovo molto vicino
+all'accuratezza. L'apparecchio e le cento notti sono gli stessi: cambia
+soltanto il modo in cui si combinano i voti.
 
 `````
 
@@ -164,116 +183,121 @@ $$
 \text{recall} = \frac{\text{VP}}{\text{VP}+\text{FN}} .
 $$
 
-La precision penalizza i falsi positivi (denominatore con $\text{FP}$), la
-recall i falsi negativi (denominatore con $\text{FN}$). Per combinarle si usa la
-loro media armonica, la $F_1$:
+La precision penalizza i falsi positivi, perché $\text{FP}$ compare al suo
+denominatore; la recall penalizza i falsi negativi, perché al suo denominatore
+compare $\text{FN}$. Per combinarle in un solo numero si usa la loro media
+armonica, detta $F_1$:
 
 $$
 F_1 = 2\cdot\frac{\text{precision}\cdot\text{recall}}{\text{precision}+\text{recall}} .
 $$
 
 [La media armonica, a differenza di quella aritmetica, resta bassa se anche
-solo uno dei due valori è basso]{.pt-matita}. In altri termini, non basta
-eccellere in una per avere una buona $F_1$. Quando i due errori non hanno lo
-stesso costo si usa la versione generale, che sposta il peso da una parte:
+solo uno dei due valori è basso]{.pt-matita}: per avere una buona $F_1$ non
+basta eccellere in una sola delle metriche. Quando i due errori non hanno lo
+stesso costo si usa una versione più generale, che sposta il peso da una
+parte:
 
 $$
 F_\beta = (1+\beta^2)\,\frac{\text{precision}\cdot\text{recall}}
 {\beta^2\,\text{precision} + \text{recall}},
 $$
 
-dove $\beta$ regola il peso della recall rispetto alla precision. Nella media
-armonica pesata il reciproco della recall pesa $\beta^2$ volte quello
-della precision. Di conseguenza, partendo da precision e recall uguali, con
-$\beta = 2$ un punto di recall in più vale quattro punti di precision. La
-formulazione tradizionale di van Rijsbergen dice invece che $\beta$ è il
-rapporto fra recall e precision al quale i due errori pesano uguale, e in quel
-senso $\beta = 2$ equivale a «recall due volte più importante». Allo stesso
-$\beta$ corrispondono due letture, e va dichiarato quale si adotta. Per
-$\beta = 1$ coincidono e si ritrova la $F_1$.
+dove $\beta$ regola il peso della recall rispetto alla precision. In questa
+media armonica pesata il reciproco della recall pesa $\beta^2$ volte il
+reciproco della precision; di conseguenza, partendo da precision e recall
+uguali, con $\beta = 2$ un punto di recall in più vale quattro punti di
+precision. La formulazione tradizionale di van Rijsbergen interpreta invece
+$\beta$ come il rapporto fra recall e precision al quale i due errori pesano
+ugualmente, e in quel senso $\beta = 2$ significa «recall due volte più
+importante». Allo stesso $\beta$ corrispondono quindi due letture, e occorre
+dichiarare quale si adotta. Per $\beta = 1$ coincidono, e si ritrova la
+$F_1$.
 
-Con più di due classi va scelta una media. Precision, recall e $F_\beta$
-presuppongono una classe «positiva», per cui con $K$ classi si calcolano
-precision, recall e $F_1$ una per classe e poi si aggregano. I modi di
-aggregare sono tre, e non sono intercambiabili:
+Con più di due classi occorre scegliere una media. Precision, recall e
+$F_\beta$ presuppongono una classe «positiva», per cui con $K$ classi si
+calcolano precision, recall e $F_1$ per ciascuna classe, considerandola di
+volta in volta come positiva, e poi si aggregano i risultati. I modi di
+aggregarli sono tre, e non sono intercambiabili:
 
-- **micro**: si sommano VP, FP e FN su tutte le classi *prima* di fare il
-  rapporto. Con etichetta singola (ogni esempio appartiene a una sola
-  classe) $\text{micro-}F_1$ coincide con l'accuratezza, e
-  ne eredita quindi tutti i difetti. Per questo motivo
-  `classification_report` non stampa nessuna riga «micro» e al suo posto scrive
-  `accuracy`.
-- **macro**: media aritmetica delle $F_1$ per classe. Dà a una classe da
-  trenta esempi lo stesso peso di una da trentamila, quindi è la scelta giusta
-  quando contano le classi rare.
-- **weighted**: media pesata per il numero di esempi di ciascuna classe, e per
-  questo più vicina all'accuratezza.
+- **micro**: si sommano VP, FP e FN su tutte le classi *prima* di calcolare il
+  rapporto. Quando ogni esempio appartiene a una sola classe (etichetta
+  singola), la $\text{micro-}F_1$ coincide con l'accuratezza e ne eredita
+  tutti i difetti; per questo `classification_report` non stampa nessuna riga
+  «micro», e al suo posto scrive `accuracy`.
+- **macro**: è la media aritmetica delle $F_1$ delle singole classi. Dà a una
+  classe di trenta esempi lo stesso peso di una classe di trentamila, ed è
+  quindi la scelta giusta quando contano le classi rare.
+- **weighted**: è la media pesata per il numero di esempi di ciascuna classe,
+  e per questo è più vicina all'accuratezza.
 
-Consideriamo un caso minimo, con tre classi in proporzione $94/3/3$ e un
-modello che risponde sempre la classe frequente e quindi non trova mai le due
-rare. Accuratezza $0{,}940$, micro-$F_1$ $0{,}940$ (identica), weighted-$F_1$
-$0{,}911$, macro-$F_1$ $0{,}323$. Fra l'accuratezza e la macro, sullo stesso
-modello, ci sono più di sessanta punti.
+Consideriamo un caso minimo: tre classi in proporzione $94/3/3$ e un modello
+che risponde sempre con la classe frequente, e quindi non trova mai le due
+rare. Si ottengono un'accuratezza di $0{,}940$, una micro-$F_1$ di $0{,}940$
+(identica), una weighted-$F_1$ di $0{,}911$ e una macro-$F_1$ di $0{,}323$.
+Sullo stesso modello, fra l'accuratezza e la media macro ci sono più di
+sessanta punti.
 
 `````
 
-Quale privilegiare dipende da quale errore fa più male. Nello screening di una
-malattia grave, ad esempio, un falso negativo (un malato dichiarato sano) è
-inaccettabile, per cui si punta sulla recall, accettando qualche falso allarme
-in più. In un filtro antispam è il contrario: un falso positivo butta nel
-cestino un'email importante, quindi si privilegia la precision, tollerando che
-qualche spam passi.
+Quale metrica privilegiare dipende da quale errore ha le conseguenze peggiori.
+Nello screening di una malattia grave, ad esempio, un falso negativo (un
+malato dichiarato sano) è inaccettabile, per cui si punta sulla recall e si
+accetta qualche falso allarme in più. In un filtro antispam vale il contrario:
+un falso positivo manda nel cestino un'email importante, quindi si privilegia
+la precision e si tollera che qualche spam passi.
 
 ### Perché la media armonica: la catena delle medie
 
-La $F_1$ è una media di precision e recall, ma non quella che si fa di solito:
-è la media **armonica**, il reciproco della media dei reciproci. Le medie di
-due numeri sono più d’una (armonica, geometrica, aritmetica, quadratica),
-stanno sempre nello stesso ordine, e la scelta decide quanto la media dia retta
-al numero peggiore.
+La $F_1$ è una media di precision e recall, ma non la media che si usa di
+solito: è la media **armonica**, cioè il reciproco della media dei reciproci.
+Di due numeri si possono calcolare più medie (armonica, geometrica,
+aritmetica, quadratica), che stanno sempre nello stesso ordine, e la scelta
+fra loro decide quanto conti il numero peggiore.
 
 `````{tab} Elementare
 
-Il filtro prudente ha precision 0,9 e recall 0,4. La media che si fa a scuola,
-la somma divisa per due, dà 0,65. La media geometrica è il numero che,
-moltiplicato per sé stesso, dà il prodotto dei due: 0,9 per 0,4 fa 0,36, e 0,6
-per 0,6 fa 0,36, quindi la geometrica è 0,6.
+Il filtro prudente ha precision 0,9 e recall 0,4. La media che si impara a
+scuola, la somma divisa per due, dà 0,65. La media geometrica è invece il
+numero che, moltiplicato per sé stesso, dà il prodotto dei due valori: 0,9 per
+0,4 fa 0,36, e anche 0,6 per 0,6 fa 0,36, quindi la media geometrica è 0,6.
 
-La media armonica è la F1, e si calcola come due volte il prodotto diviso la
-somma: 0,72 diviso 1,3, cioè 0,55. Ce n’è una che sta sopra tutte, la
+La media armonica è la F1, e si calcola come due volte il prodotto diviso
+per la somma: 0,72 diviso 1,3, cioè 0,55. Sopra tutte sta la media
 quadratica, che fa la media dei quadrati e ne prende la radice: 0,81 e 0,16
-fanno in media 0,485, e la radice è poco meno di 0,7, perché 0,7 per 0,7 fa
-0,49.
+hanno per media 0,485, e la radice di questa media è poco meno di 0,7, perché
+0,7 per 0,7 fa 0,49.
 
-Stanno sempre in quest’ordine, dall’armonica alla quadratica, e tutte fra il più
-piccolo e il più grande dei due numeri. Il perché, in breve, è in che cosa
-ciascuna fa pesare di più: la quadratica lavora sui quadrati, dove il numero
-grande si ingrandisce ancora; l’armonica lavora sui rovesci (1 diviso il
-numero), dove è il numero piccolo a diventare grosso. Coincidono soltanto quando
-i due numeri sono uguali, e più i due voti sono lontani, più si aprono a
-ventaglio.
+Queste medie stanno sempre in quest'ordine, dall'armonica alla quadratica, e
+cadono tutte fra il più piccolo e il più grande dei due numeri. La ragione sta
+in ciò che ciascuna fa pesare di più. La quadratica lavora sui quadrati, e nei
+quadrati il numero grande diventa ancora più grande; l'armonica lavora sui
+reciproci (1 diviso il numero), e nei reciproci è il numero piccolo a
+diventare grande. Coincidono soltanto quando i due numeri sono uguali, e più
+i due voti sono lontani, più le medie si distanziano fra loro.
 
-Le medie si distinguono per l'estremo verso cui pendono. L’aritmetica non
-scende mai sotto metà del voto migliore: un filtro con precision 0,9 e recall
-0,05, che lascia passare diciannove spam su venti, prende 0,475, un voto che
-sembra quasi dignitoso. L’armonica, invece, sta dall’altra parte: non va mai
-sotto il voto peggiore e non supera mai il suo doppio. Così, con una recall di
-0,4 la F1 non passa 0,8, qualunque sia la precision, e con 0,05 non arriva a
-0,1: il voto cattivo comanda.
+Le medie si distinguono anche per l'estremo verso cui pendono. L'aritmetica
+non scende mai sotto la metà del voto migliore: un filtro con precision 0,9 e
+recall 0,05, che lascia passare diciannove spam su venti, prende 0,475, un
+voto che sembra quasi accettabile. L'armonica, invece, pende dall'altra
+parte: non scende mai sotto il voto peggiore e non supera mai il suo doppio.
+Così, con una recall di 0,4 la F1 non supera 0,8, qualunque sia la precision,
+e con una recall di 0,05 non arriva a 0,1: a decidere è il voto peggiore.
 
-L’armonica è la scelta giusta per una ragione che sta nei conteggi. Il filtro
-prudente ha preso 36 spam, ne ha cestinati 40 e ce n’erano 90: la precision è
-36 su 40, la recall 36 su 90, stesso numero sopra e due numeri diversi sotto.
-La media armonica lavora sui rovesci, e i rovesci sono 40 su 36 e 90 su 36. La
-loro media è 65 su 36, perché sotto resta lo stesso numero e sopra si fa la
-media dei due; rovesciata di nuovo, dà 36 su 65.
+Per la F1 l'armonica è la scelta giusta, e la ragione sta nei conteggi. Il
+filtro prudente ha cestinato 40 email, di cui 36 erano spam, e gli spam
+presenti erano 90: la precision è 36 su 40 e la recall 36 su 90, cioè due
+frazioni con lo stesso numeratore e denominatori diversi. La media armonica
+lavora sui reciproci, che sono 40 su 36 e 90 su 36. La loro media è 65 su 36,
+perché il denominatore resta lo stesso e al numeratore si fa la media dei due
+numeri; prendendo di nuovo il reciproco si ottiene 36 su 65.
 
-In generale, con lo stesso numero sopra, la media armonica è la frazione che
-sotto ha la media dei due numeri di sotto. Nel filtro prudente 36 su 65 è 72 su
-130: sopra, gli spam presi contati due volte; sotto, gli stessi più tutti gli
-errori, i 4 falsi allarmi e i 54 spam mancati. In definitiva, [la F1 è un
-calcolo unico sugli stessi casi, e non una media di due voti fatta
-dopo]{.pt-matita}.
+In generale, con lo stesso numeratore, la media armonica è la frazione che ha
+quel numeratore e, al denominatore, la media dei due denominatori. Nel filtro
+prudente 36 su 65 è uguale a 72 su 130: al numeratore ci sono gli spam presi,
+contati due volte; al denominatore gli stessi spam più tutti gli errori, cioè
+i 4 falsi allarmi e i 54 spam mancati. In definitiva, [la F1 è un calcolo
+unico sugli stessi casi, e non una media di due voti fatta dopo]{.pt-matita}.
 
 `````
 
@@ -286,30 +310,32 @@ H = \frac{2ab}{a+b}, \qquad G = \sqrt{ab}, \qquad A = \frac{a+b}{2}, \qquad
 Q = \sqrt{\frac{a^2+b^2}{2}}
 $$
 
-sono i casi $p = -1, 0, 1, 2$ della media di potenza
-$M_p = \big((a^p + b^p)/2\big)^{1/p}$, con $M_0 = \lim_{p\to 0} M_p = G$.
-$M_p$ è non decrescente in $p$ e tende a $\min(a,b)$ per $p \to -\infty$ e a
-$\max(a,b)$ per $p \to +\infty$, da cui la catena
+sono i casi $p = -1, 0, 1, 2$ della media di potenza (*power mean*)
+$M_p = \big((a^p + b^p)/2\big)^{1/p}$, con la convenzione
+$M_0 = \lim_{p\to 0} M_p = G$. La media $M_p$ è non decrescente in $p$, e
+tende a $\min(a,b)$ per $p \to -\infty$ e a $\max(a,b)$ per $p \to +\infty$;
+ne segue la catena
 
 $$
 \min(a,b) \le H \le G \le A \le Q \le \max(a,b),
 $$
 
-con uguaglianza in ogni passo se e solo se $a = b$. Per due numeri bastano due
-quadrati: $A - G = (\sqrt a - \sqrt b)^2/2 \ge 0$ e
-$Q^2 - A^2 = (a - b)^2/4 \ge 0$; e siccome $H = 2ab/(a+b) = ab/A = G^2/A$, da
-$G \le A$ segue $H \le G$.
+con uguaglianza in ogni passo se e solo se $a = b$. Per due numeri la catena
+si dimostra con due soli quadrati: $A - G = (\sqrt a - \sqrt b)^2/2 \ge 0$ e
+$Q^2 - A^2 = (a - b)^2/4 \ge 0$. Inoltre, poiché
+$H = 2ab/(a+b) = ab/A = G^2/A$, da $G \le A$ segue $H \le G$.
 
-Per la $F_1$, con $a = P$ la precision e $b = R$ la recall, contano i due
-estremi. Da $H = 2ab/(a+b) \le 2ab/\max(a,b)$ segue $H \le 2\min(a,b)$, quindi
+Per la $F_1$, con $a = P$ la precision e $b = R$ la recall, interessano i due
+estremi della catena. Da $H = 2ab/(a+b) \le 2ab/\max(a,b)$ segue
+$H \le 2\min(a,b)$, e quindi
 
 $$
 \min(P, R) \le F_1 \le 2\min(P, R),
 $$
 
-e a meno di un fattore due la $F_1$ è la peggiore delle due. La media
-aritmetica invece soddisfa $A \ge \max(a,b)/2$, e con $P = 0{,}9$ e
-$R = 0{,}05$ vale $0{,}475$ contro una $F_1$ di $0{,}095$.
+cioè, a meno di un fattore due, la $F_1$ è la peggiore delle due
+metriche. La media aritmetica soddisfa invece $A \ge \max(a,b)/2$, e con
+$P = 0{,}9$ e $R = 0{,}05$ vale $0{,}475$, contro una $F_1$ di $0{,}095$.
 
 La ragione per scegliere $H$ sta nei conteggi. Precision e recall sono
 $\mathrm{VP}/(\mathrm{VP}+\mathrm{FP})$ e
@@ -330,20 +356,22 @@ F_\beta = \frac{(1+\beta^2)\,\mathrm{VP}}
 {(1+\beta^2)\,\mathrm{VP} + \beta^2\,\mathrm{FN} + \mathrm{FP}},
 $$
 
-e nei conteggi i mancati pesano $\beta^2$ volte i falsi allarmi. La forma nei
-conteggi ha anche il pregio di restare definita dove quella con $P$ e $R$ non
-lo è: con $\mathrm{VP} = 0$ dà $0$, mentre $2PR/(P+R)$ con $P = R = 0$ sarebbe
-$0/0$. Resta indefinita solo senza positivi né veri né predetti, e in quel caso
-scikit-learn restituisce il valore del parametro `zero_division`. La media
-geometrica delle stesse due quantità ha anch'essa un nome, l’indice di Fowlkes
-e Mallows, nato per confrontare due raggruppamenti contando le coppie di punti
-messe insieme {cite}`fowlkes1983method`.
+e nella forma con i conteggi i positivi mancati pesano $\beta^2$ volte i falsi
+allarmi. Questa forma ha anche il pregio di restare definita dove quella con
+$P$ e $R$ non lo è: con $\mathrm{VP} = 0$ dà $0$, mentre $2PR/(P+R)$ con
+$P = R = 0$ sarebbe $0/0$. Resta indefinita soltanto quando non ci sono
+positivi, né veri né predetti, e in quel caso scikit-learn restituisce il
+valore del parametro `zero_division`.
+
+Anche la media geometrica delle stesse due quantità ha un nome: è l'indice di
+Fowlkes e Mallows, nato per confrontare due raggruppamenti contando le coppie
+di punti messe insieme {cite}`fowlkes1983method`.
 
 `````
 
-Il codice ricostruisce il filtro prudente dai suoi conteggi, calcola le quattro
-medie e la $F_1$ di scikit-learn, e controlla la catena e i due estremi su
-centomila coppie di numeri a caso.
+Il codice ricostruisce il filtro prudente a partire dai suoi conteggi, calcola
+le quattro medie e la $F_1$ di scikit-learn, e verifica la catena e i due
+estremi su centomila coppie di numeri estratti a caso.
 
 ```python
 import numpy as np
@@ -389,383 +417,407 @@ con recall 0,05: aritmetica 0.475, armonica 0.095
 min <= H <= G <= A <= Q <= max in tutte: True; H <= 2 min: True; A >= max / 2: True
 ```
 
-Le quattro medie escono nell’ordine della catena, e la $F_1$ di scikit-learn è
-la media armonica e insieme il calcolo unico sui conteggi, alla quarta cifra.
-Con la recall a $0{,}05$ la media aritmetica resta vicina a metà, mentre
-l’armonica scende sotto un decimo. Si noti che il controllo sulle centomila
-coppie non sostituisce la dimostrazione, ma fa vedere che la catena e i due
-estremi valgono anche lontano dall’esempio.
+Le quattro medie escono nell'ordine della catena, e la $F_1$ di scikit-learn
+coincide fino alla quarta cifra sia con la media armonica sia con il calcolo
+unico sui conteggi. Con la recall a $0{,}05$ la media aritmetica resta vicina
+alla metà, mentre l'armonica scende sotto un decimo. Il controllo sulle
+centomila coppie non sostituisce la dimostrazione, ma mostra che la catena e i
+due estremi valgono anche lontano dall'esempio.
 
 ## La curva ROC e l'AUC
 
-Precision e recall dipendono da un numero che il modello non contiene: la
+Precision e recall dipendono da un numero che non fa parte del modello: la
 soglia. Come si è visto con la {doc}`regressione logistica
-<apprendimento-supervisionato>`, molti classificatori non restituiscono un
-secco «sì/no» ma una probabilità, un numero fra $0$ e $1$; sei tu a fissare la
-soglia oltre la quale dichiarare il caso positivo, e per abitudine si parte da
-$0{,}5$.
+<apprendimento-supervisionato>`, molti classificatori non restituiscono una
+risposta secca, «sì» o «no», ma una probabilità, cioè un numero fra $0$ e $1$.
+Sei tu a fissare la soglia oltre la quale il caso viene dichiarato positivo, e
+per consuetudine si parte da $0{,}5$.
 
-Spostare la soglia cambia quindi l'equilibrio tra i due errori senza toccare il
-modello, e la curva ROC (dall'inglese *receiver operating characteristic*, un
-nome ereditato dai radar) mostra in un colpo solo tutti gli equilibri
-possibili.
+Spostando la soglia si cambia quindi l'equilibrio fra i due errori senza
+modificare il modello. La curva ROC (dall'inglese *receiver operating
+characteristic*, un nome ereditato dai radar) mostra in un solo grafico tutti
+gli equilibri possibili.
 
 ```{figure} ../figures/roc-auc-valutare-a-ogni-soglia.svg
 :name: fig-curva-roc
 :alt: "Piano con il tasso di falsi positivi in ascissa e il tasso di veri positivi in ordinata. La diagonale rappresenta il caso, con area sotto la curva pari a 0,5. Sopra di essa, la curva di un buon modello con area circa 0,9 si inarca verso l'angolo in alto a sinistra; tre punti segnati lungo la curva corrispondono a soglia alta, media e bassa. L'area sotto la curva è l'AUC."
 :width: 76%
 
-Ogni punto della curva è una soglia diversa dello stesso modello. Muoversi
-lungo la curva non migliora il modello: sceglie quale dei due errori si
-preferisce pagare.
+Ogni punto della curva corrisponde a una soglia diversa dello stesso modello.
+Spostarsi lungo la curva non migliora il modello: cambia soltanto quale dei
+due errori si preferisce commettere.
 ```
 
-La diagonale di {numref}`fig-curva-roc` è il termine di paragone che rende
-leggibile tutto il resto, perché è ciò che otterrebbe un modello che tira a
-indovinare. Più la curva sale verso l'angolo in alto a sinistra, migliore è il
-modello. L’**AUC** riduce quel confronto a un numero solo, l'area che resta
-sotto la curva, e il suo pregio è di riassumere *tutte* le soglie, senza che se
-ne debba fissare una.
+La diagonale di {numref}`fig-curva-roc` è la curva che otterrebbe un modello
+che risponde a caso, ed è il termine di paragone per tutte le altre. Più la
+curva sale verso l'angolo in alto a sinistra, migliore
+è il modello. L’**AUC** riduce questo confronto a un solo numero, l'area che
+resta sotto la curva, e ha il pregio di riassumere *tutte* le soglie, senza
+che se ne debba fissare una.
 
 `````{tab} Elementare
 
-Sposta lentamente la soglia dal più basso al più alto, cioè da sospettosissimo
-(segnalo tutto, anche col $10\%$ di probabilità) a fiducioso (segnalo solo se
-sono quasi certo). Per ogni posizione segni due numeri, ed entrambi sono quote,
-non conteggi: la frazione dei malati che riesci a pescare (su tutti i malati
-che ci sono) e la frazione dei sani che disturbi per niente (su tutti i sani
-che ci sono). Per questo negli assi della figura si legge «tasso»: sono
-percentuali, e stanno tutte e due fra $0$ e $1$.
+Sposta lentamente la soglia dal valore più basso al più alto, cioè da un
+atteggiamento molto sospettoso (segnalo tutto, anche con il $10\%$ di
+probabilità) a uno fiducioso (segnalo solo se sono quasi certo). Per ogni
+posizione della soglia annoti due numeri, che sono frazioni e non conteggi: la
+frazione dei malati che riesci a individuare, su tutti i malati presenti, e la
+frazione dei sani che disturbi inutilmente, su tutti i sani presenti. Per
+questo sugli assi della figura si legge «tasso»: i due numeri stanno sempre
+fra $0$ e $1$.
 
 Unendo i punti ottieni la **curva ROC**. Un modello che distingue bene le due
-classi disegna una curva che sale subito verso l'angolo in alto a sinistra; uno
-che tira a caso segue la diagonale.
+classi disegna una curva che sale subito verso l'angolo in alto a sinistra,
+mentre un modello che risponde a caso segue la diagonale.
 
-L’AUC è semplicemente l'area sotto quella curva. Siccome il grafico è un
-quadrato di lato $1$, l'area totale disponibile vale $1$, e la diagonale lo
-taglia a metà, per cui chi tira a caso prende $0{,}5$ e non $0$. È un voto
-unico fra $0$ e $1$, dove $1$ è la separazione perfetta e $0{,}5$ non è il
-minimo ma il punteggio di chi risponde a caso. Sotto quella linea si può
-scendere, e vuol dire che il modello ha invertito le due classi (uno che prende
-$0{,}2$, letto al contrario, ne vale $0{,}8$).
+L'AUC è l'area sotto quella curva. Il grafico è un quadrato di lato $1$, per
+cui l'area totale vale $1$; la diagonale lo divide a metà, e chi risponde a
+caso prende quindi $0{,}5$, non $0$. L'AUC è dunque un voto unico fra $0$ e
+$1$, in cui $1$ è la separazione perfetta. Il punteggio del caso, però, non
+è il minimo. Sotto $0{,}5$ si può scendere, e vuol dire che il modello ha
+invertito le due classi: un modello che prende $0{,}2$, letto al contrario,
+vale $0{,}8$.
 
-C'è un secondo modo di leggere quel numero, più maneggevole: pesca a caso un
-malato e a caso un sano, e guarda a quale dei due il modello ha dato il
-sospetto più alto. [L'AUC è la quota di coppie in cui vince il
-malato]{.pt-matita}, con una regola in più per i pari merito, che valgono mezza
-vittoria.
+Lo stesso numero si può leggere anche in un secondo modo, più comodo: estrai a
+caso un malato e un sano, e guarda a quale dei due il modello ha assegnato il
+sospetto più alto. [L'AUC è la frazione di coppie in cui il sospetto più alto
+va al malato]{.pt-matita}, con una regola in più per i pari merito, che
+valgono mezza vittoria.
 
 I pari merito non sono una rarità: un modello che risponde soltanto «sì» o
-«no», senza sfumature, ne produce di continuo. Ad esempio, uno che segnala il
-$70\%$ dei malati e il $20\%$ dei sani vince le coppie in cui il malato ha il
-«sì» e il sano il «no», che sono $0{,}7 \times 0{,}8 = 0{,}56$, poco più della
-metà; le coppie pari (tutti e due «sì», o tutti e due «no») sono un altro
-$0{,}38$, e la loro metà porta il totale a $0{,}75$. Chi si dimenticasse i pari
-merito si fermerebbe a $0{,}56$ e darebbe del bugiardo al computer.
+«no», senza sfumature, ne produce di continuo. Ad esempio, un modello che
+segnala il $70\%$ dei malati e il $20\%$ dei sani vince le coppie in cui il
+malato riceve il «sì» e il sano il «no», che sono
+$0{,}7 \times 0{,}8 = 0{,}56$, poco più della metà. Le coppie pari (tutti e
+due «sì», o tutti e due «no») sono un altro $0{,}38$, e la loro metà porta il
+totale a $0{,}75$. Chi dimenticasse i pari merito si fermerebbe a $0{,}56$, e
+crederebbe sbagliato il valore calcolato dal computer.
 
 `````
 
 `````{tab} Superiore
 
-La curva ROC (*Receiver Operating Characteristic*) traccia il tasso di veri
-positivi contro il tasso di falsi positivi al variare della soglia:
+La curva ROC (*Receiver Operating Characteristic*) rappresenta il tasso di
+veri positivi (*true positive rate*) in funzione del tasso di falsi positivi
+(*false positive rate*), al variare della soglia:
 
 $$
 \text{TPR} = \frac{\text{VP}}{\text{VP}+\text{FN}} \;(=\text{recall}), \qquad
 \text{FPR} = \frac{\text{FP}}{\text{FP}+\text{VN}} .
 $$
 
-L’AUC (*Area Under the Curve*) è l'area sottesa, in $[0,1]$. Ha una lettura
-probabilistica: [è la probabilità che il modello assegni a un positivo scelto a
-caso uno score più alto che a un negativo scelto a caso]{.pt-matita}, contando
-mezzo punto quando i due score coincidono:
+L'AUC (*Area Under the Curve*) è l'area sottesa alla curva, e assume valori
+in $[0,1]$. Ammette una lettura probabilistica: [è la probabilità che il
+modello assegni a un positivo scelto a caso uno score più alto che a un
+negativo scelto a caso]{.pt-matita}, contando mezzo punto quando i due score
+coincidono:
 
 $$
 \text{AUC} = P(s^+ > s^-) + \tfrac{1}{2}\,P(s^+ = s^-),
 $$
 
-dove $s^+$ è lo score che il modello dà a un positivo estratto a caso e $s^-$
-quello che dà a un negativo estratto a caso.
+dove $s^+$ è lo score che il modello assegna a un positivo estratto a caso e
+$s^-$ quello che assegna a un negativo estratto a caso.
 
-Il termine dei pareggi viene dalla statistica di Mann–Whitney e conta, perché
-gli score pari sono frequenti appena il modello produce pochi valori distinti
-(un albero poco profondo, un punteggio a gradini, un `predict` secco). Su un
-classificatore che risponde solo $0$ o $1$ (quindi con moltissimi pareggi) il
-calcolo si fa a mano. Se segnala il $70\%$ dei positivi e il $20\%$ dei
-negativi, la coppia in cui il positivo prende lo score più alto capita nel
-$0{,}7 \cdot 0{,}8 = 0{,}56$ dei casi, e la definizione senza il mezzo punto si
-ferma lì; i pareggi sono un altro $0{,}38$, e la loro metà porta a $0{,}75$,
-che è quanto restituisce `roc_auc_score`.
+Il termine dei pareggi viene dalla statistica di Mann–Whitney, e non è
+trascurabile: gli score pari sono frequenti non appena il modello produce
+pochi valori distinti (un albero poco profondo, un punteggio a gradini, un
+`predict` secco). Su un classificatore che risponde solo $0$ o $1$, e che
+quindi produce moltissimi pareggi, il calcolo si può fare a mano. Se il
+classificatore segnala il $70\%$ dei positivi e il $20\%$ dei negativi, la
+coppia in cui il positivo riceve lo score più alto ha probabilità
+$0{,}7 \cdot 0{,}8 = 0{,}56$, e la definizione senza il mezzo punto si ferma
+lì. I pareggi hanno probabilità $0{,}38$, e la loro metà porta il totale a
+$0{,}75$, che è il valore restituito da `roc_auc_score`.
 
-$0{,}5$ equivale al caso, $1$ alla separazione perfetta. A differenza
-dell'accuratezza, l'AUC non dipende dalla soglia, e nemmeno dalla prevalenza.
-TPR e FPR, infatti, sono frequenze condizionate alla classe vera, quindi
-cambiare la proporzione fra positivi e negativi lascia la curva dov'è.
+Il valore $0{,}5$ corrisponde al caso, il valore $1$ alla separazione
+perfetta. A differenza dell'accuratezza, l'AUC non dipende dalla soglia, e
+nemmeno dalla prevalenza, cioè dalla frazione di positivi nella popolazione.
+TPR e FPR sono infatti frequenze condizionate alla classe vera, e cambiare la
+proporzione fra positivi e negativi lascia quindi la curva invariata.
 
-È un pregio e un limite, perché la precision invece ne dipende,
-$\text{precision} = \pi\,\text{TPR}/\big(\pi\,\text{TPR} +
-(1-\pi)\,\text{FPR}\big)$ con $\pi$ la prevalenza. Ad esempio, con $\pi =
-0{,}01$ un FPR del $5\%$ a recall piena dà una precision di $0{,}17$. Per
-questo su dati molto sbilanciati si guarda la curva *precision–recall* e il suo
-riassunto, l’*average precision*, $\text{AP} = \sum_t \big(\text{Rec}_t -
-\text{Rec}_{t-1}\big)\,\text{Prec}_t$, con $\text{Prec}_t$ e $\text{Rec}_t$
-precision e recall alla $t$-esima soglia (è l’`average_precision_score` di
-scikit-learn); più alta è meglio, e il termine di paragone è la prevalenza e
-non $0{,}5$, perché un modello che risponde a caso fa $\text{AP} \approx \pi$.
+Questa indipendenza è insieme un pregio e un limite, perché la precision invece
+ne dipende: $\text{precision} = \pi\,\text{TPR}/\big(\pi\,\text{TPR} +
+(1-\pi)\,\text{FPR}\big)$, dove $\pi$ è la prevalenza. Ad esempio, con $\pi =
+0{,}01$, un FPR del $5\%$ a recall piena dà una precision di $0{,}17$. Per
+questo, su dati molto sbilanciati, si guarda la curva *precision–recall* e il
+suo riassunto, l’*average precision* (in scikit-learn
+`average_precision_score`): $\text{AP} = \sum_t \big(\text{Rec}_t -
+\text{Rec}_{t-1}\big)\,\text{Prec}_t$, dove $\text{Prec}_t$ e $\text{Rec}_t$
+sono precision e recall alla $t$-esima soglia. Anche per l'AP un valore più
+alto è migliore, ma il termine di paragone è la prevalenza e non $0{,}5$,
+perché un modello che risponde a caso ottiene $\text{AP} \approx \pi$.
 
 `````
 
 ## Classi sbilanciate: cosa farci
 
-Diagnosticare non basta. Un modello antifrode che non ha mai segnalato una
-frode resta al $99\%$ di accuratezza finché ci si ferma a quel numero.
+Accorgersi che l'accuratezza inganna non basta: bisogna anche decidere che
+cosa fare. Un modello antifrode che non ha mai segnalato una frode ha
+un'accuratezza del $99\%$, e finché lo si giudica con quel numero sembra
+ottimo.
 
 ```{figure} ../figures/classi-sbilanciate.svg
 :name: fig-classi-sbilanciate
 :alt: "Una griglia di cento punti rappresenta un dataset sbilanciato 99 a 1: novantanove negativi e un solo positivo, evidenziato. Una nota indica che il modello che risponde sempre «negativo» sbaglia soltanto su quell'unico punto, ottenendo il 99% di accuratezza e uno 0% di recall."
 :width: 78%
 
-Il punto solo, in mezzo agli altri novantanove. Un modello che lo ignora
-sbaglia una volta su cento e sembra ottimo; eppure ha mancato l'unica cosa che
-gli era stata chiesta di trovare.
+Un solo punto positivo, in mezzo agli altri novantanove. Un modello che lo
+ignora sbaglia una volta su cento e sembra ottimo, eppure ha mancato l'unica
+cosa che gli era stato chiesto di trovare.
 ```
 
-{numref}`fig-classi-sbilanciate` mostra perché l'accuratezza qui non serve: è
-una media su cento casi, e il valore del modello si gioca su uno. Precision,
-recall e F1 guardano quel caso invece della media, ma resta da decidere che
-cosa fare per migliorarli. Le leve sono quattro, dalla più economica alla più
-invasiva: la metrica, la soglia, il peso delle classi, i dati.
+{numref}`fig-classi-sbilanciate` mostra perché qui l'accuratezza non serve: è
+una media su cento casi, mentre il valore del modello dipende da uno solo.
+Precision, recall e F1 guardano quel caso invece della media, ma da sole non
+dicono come migliorarle. I rimedi sono quattro, dal più semplice al più
+invasivo: cambiare la metrica, spostare la soglia, pesare diversamente le
+classi, intervenire sui dati.
 
 `````{tab} Elementare
 
-Sul tavolo di chi dà la caccia alle frodi arrivano ogni mattina le operazioni
-che il modello ha segnalato, e l'analista le apre a una a una.
+Ogni mattina, sul tavolo dell'analista che si occupa delle frodi, arrivano le
+operazioni che il modello ha segnalato, e l'analista le esamina una per una.
 
-La prima leva non tocca il modello e cambia solo il voto: al posto
-dell'accuratezza, la recall, la F1 e soprattutto la curva **precision-recall**,
-che si costruisce come la ROC spostando la soglia, ma segna la recall e la
-precision.
+Il primo rimedio non tocca il modello e cambia soltanto il voto: al posto
+dell'accuratezza si usano la recall, la F1 e soprattutto la curva
+**precision-recall**, che si costruisce come la ROC spostando la soglia, ma
+riporta sugli assi la recall e la precision.
 
-Con sbilanciamenti estremi la curva precision-recall dice di più, e dal tavolo
-si capisce perché. La ROC conta i falsi allarmi rispetto a tutti i conti
-tranquilli, che sono novantanove su cento, e mille segnalazioni a vuoto su
-centomila le sembrano una quisquilia; per l'analista sono mille pratiche da
-aprire a mano. La precision invece le conta rispetto alle sole operazioni
-segnalate, e il disastro si vede.
+Quando lo sbilanciamento è estremo la curva precision-recall è più
+informativa, e il tavolo dell'analista mostra perché. La ROC misura i falsi
+allarmi rispetto a tutte le operazioni regolari, che sono novantanove su
+cento: mille segnalazioni a vuoto su centomila le sembrano un'inezia, mentre
+per l'analista sono mille pratiche da aprire a mano. La precision invece
+misura i falsi allarmi rispetto alle sole operazioni segnalate, e così il
+problema diventa evidente.
 
-Poi c'è la soglia. Il modello non risponde «frode» o «niente», dà una
-probabilità, e quel $0{,}5$ da cui si parte per abitudine non ha niente di
-sacro. Se lo si porta a $0{,}2$ arrivano anche i casi dubbi: il tavolo si
-riempie, la recall sale e la precision scende.
+Poi viene la soglia. Il modello non risponde «frode» o «niente», ma dà una
+probabilità, e il valore $0{,}5$ da cui si parte per consuetudine non è un
+valore obbligato. Se la soglia scende a $0{,}2$ arrivano sul
+tavolo anche i casi dubbi: il tavolo si riempie, la recall sale e la precision
+scende.
 
-Dove metterlo lo decide chi dirige la banca, non lo statistico, perché dipende
-da quanto costa una pratica aperta per niente rispetto a una frode che passa, e
-il calcolo è semplice. Se una frode mancata costa cento volte un falso allarme,
-aprire la pratica di un'operazione con probabilità di frode $p$ costa un falso
+Dove mettere la soglia lo decide chi dirige la banca, non lo statistico,
+perché la scelta dipende da quanto costa una pratica aperta inutilmente
+rispetto a una frode che passa. Il calcolo è semplice. Supponiamo che una
+frode mancata costi cento volte un falso allarme, e consideriamo
+un'operazione con probabilità di frode $p$. Aprirne la pratica costa un falso
 allarme con probabilità $1-p$, mentre lasciarla passare costa cento falsi
-allarmi con probabilità $p$. I due costi si pareggiano a $p = 1/101$, quindi la
-soglia scende attorno a un sospetto su cento ($0{,}01$), lontanissima dal mezzo
-di partenza.
+allarmi con probabilità $p$. I due costi si pareggiano a $p = 1/101$, quindi
+la soglia scende attorno a un sospetto su cento ($0{,}01$), molto lontano
+dalla soglia di partenza.
 
-Il calcolo vale finché rispondere giusto non costa e non rende niente, e
-allo sportello non è mai così: un prestito concesso a chi poi restituisce
-rende, e la visita fatta a un sano si paga comunque. In quel caso nel calcolo
-entra anche la differenza fra il guadagno di chi azzecca e la perdita di chi
-sbaglia.
+Il calcolo vale finché una risposta giusta non costa e non rende niente, e
+allo sportello non è mai così: un prestito concesso a chi poi lo restituisce
+rende, e la visita fatta a un sano ha comunque un costo. In questi casi nel
+calcolo entra anche la differenza fra il guadagno di una decisione giusta e la
+perdita di una sbagliata.
 
-La terza leva è il peso delle classi. Mentre impara, il modello fa scendere un
-numero che misura quanto sbaglia; se una frode mancata pesa cento volte un
-falso allarme, quel numero cambia, e con lui ciò che al modello conviene fare.
-In scikit-learn si scrive `class_weight="balanced"`, la più comoda fra le
-correzioni che toccano l'addestramento.
+Il terzo rimedio è il peso delle classi. Mentre impara, il modello fa scendere
+un numero che misura quanto sbaglia; se una frode mancata pesa cento volte un
+falso allarme, quel numero cambia, e con lui cambia ciò che al modello
+conviene fare. In scikit-learn si scrive `class_weight="balanced"`, la più
+comoda fra le correzioni che intervengono sull'addestramento.
 
-Sul tavolo, però, le percentuali stampate sulle pratiche si gonfiano tutte
-insieme: al posto di «quattro su cento» compare «ventotto su cento», e le
-frodi nel frattempo non sono aumentate. Leggerle come probabilità vere è un
-errore, e la soglia di un sospetto su cento, messa su percentuali gonfiate,
-cade nel posto sbagliato. Lo stesso gonfiaggio, tale e quale, arriva anche
-duplicando i casi rari.
+Sul tavolo, però, le percentuali stampate sulle pratiche crescono tutte
+insieme: al posto di «quattro su cento» compare «ventotto su cento», mentre le
+frodi nel frattempo non sono aumentate. Leggere queste percentuali come
+probabilità vere è un errore, e la soglia di un sospetto su cento, applicata a
+percentuali gonfiate, cade nel posto sbagliato. Lo stesso gonfiamento,
+identico, si ottiene anche duplicando i casi rari.
 
-Solo come quarta leva si toccano i dati. L’*oversampling* aumenta il numero di
-esempi rari, duplicandoli oppure inventandone di nuovi ma verosimili. La
-tecnica più nota si chiama **SMOTE** (è il nome di un metodo, non di un
-programma): per fabbricare una frode nuova ne prende due che si somigliano e ne
-costruisce una in un punto a caso fra le due. Fra due clienti di 40 e 50 anni
-ne può spuntare uno di 43, con gli altri valori spostati della stessa frazione
-del tragitto (si dice *interpolare*). L’*undersampling* fa il contrario: scarta
-operazioni della classe frequente, e butta via informazione.
+Solo come quarto rimedio si interviene sui dati. L’*oversampling* aumenta il
+numero di esempi rari, duplicandoli oppure creandone di nuovi ma verosimili.
+La tecnica più nota si chiama **SMOTE** (è il nome di un metodo, non di un
+programma): per creare una frode nuova ne prende due che si somigliano e ne
+costruisce una in un punto a caso fra le due. Ad esempio, fra due clienti di
+40 e 50 anni può nascerne uno di 43, con gli altri valori spostati della
+stessa frazione del percorso (si dice *interpolare*). L’*undersampling* fa il
+contrario: scarta operazioni della classe frequente, e così butta via
+informazione.
 
-[Le frodi fabbricate si aggiungono dopo aver messo da parte le operazioni con
-cui si darà il voto, mai prima]{.pt-matita}. Altrimenti le copie di una stessa
-frode finiscono metà fra gli esercizi e metà fra le domande d'esame, e
-all'esame il modello ritrova facce già viste e prende un voto che non ha
-meritato. L'errore non lascia tracce, perché i conti tornano, e tornano troppo
-belli.
+[Le frodi artificiali si aggiungono dopo aver messo da parte le operazioni
+con cui si darà il voto, mai prima]{.pt-matita}. Altrimenti le copie di una
+stessa frode finiscono metà fra gli esercizi e metà fra le domande d'esame:
+all'esame il modello ritrova casi già visti, e prende un voto che non ha
+meritato. L'errore non lascia tracce, perché i risultati sembrano in ordine,
+e anzi sono migliori del vero.
 
 `````
 
 `````{tab} Superiore
 
-La prima leva è la metrica. Il tasso di falsi positivi $\text{FPR} =
-\text{FP}/(\text{FP} + \text{VN})$ ha al denominatore tutti i negativi, e se
-questi sono molti più dei positivi resta piccolo anche quando i falsi positivi
-superano di molto i veri. Di conseguenza la curva ROC si schiaccia contro
-l'asse verticale e sembra eccellente. La precision, $\text{VP}/(\text{VP} +
-\text{FP})$, mette invece i falsi positivi a confronto con i soli casi
-segnalati e dipende dalla prevalenza, che TPR e FPR ignorano; per questo con
-una classe rara la curva precision-recall e l'AP dicono di più.
+Il primo rimedio riguarda la metrica. Il tasso di falsi positivi
+$\text{FPR} = \text{FP}/(\text{FP} + \text{VN})$ ha al denominatore tutti i
+negativi; se questi sono molti più dei positivi, il tasso resta piccolo anche
+quando i falsi positivi superano di molto i veri positivi. Di conseguenza la
+curva ROC si schiaccia contro l'asse verticale e sembra eccellente. La
+precision, $\text{VP}/(\text{VP} + \text{FP})$, confronta invece i falsi
+positivi con i soli casi segnalati, e dipende dalla prevalenza, che TPR e FPR
+ignorano; per questo, con una classe rara, la curva precision-recall e l'AP
+sono più informative.
 
-Saito e Rehmsmeier lo mostrano su classificatori simulati: rendendo
-sbilanciato il campione, la ROC e la sua AUC restano identiche, mentre la curva
+Saito e Rehmsmeier lo mostrano su classificatori simulati: quando il campione
+diventa sbilanciato, la ROC e la sua AUC restano identiche, mentre la curva
 precision-recall si abbassa {cite}`saito2015precision`.
 
-Fra i ricampionamenti, SMOTE {cite}`chawla2002smote` fabbrica esempi invece di
-copiarli. Parte da un esempio $\mathbf{x}_i$ della classe rara, sceglie a caso
-uno dei suoi $k$ vicini più prossimi nella stessa classe,
-$\mathbf{x}_{\text{nn}}$, e genera
+Fra i metodi di ricampionamento, SMOTE {cite}`chawla2002smote` costruisce
+esempi sintetici invece di copiare quelli esistenti. Parte da un esempio
+$\mathbf{x}_i$ della classe rara, sceglie a caso uno dei suoi $k$ vicini più
+prossimi nella stessa classe, $\mathbf{x}_{\text{nn}}$, e genera
 
 $$
 \tilde{\mathbf{x}} = \mathbf{x}_i + \lambda\,(\mathbf{x}_{\text{nn}} - \mathbf{x}_i),
 $$
 
-con $\lambda$ estratto uniformemente fra $0$ e $1$, lo stesso per tutte le
-coordinate: un punto a caso sul segmento che unisce i due esempi. Le copie
-esatte stringono la regione di decisione della classe rara attorno ai punti
-già visti, che il modello impara a memoria; i punti interpolati la allargano
-allo spazio fra un esempio raro e l'altro.
+con $\lambda$ estratto uniformemente fra $0$ e $1$ e uguale per tutte le
+coordinate: il nuovo esempio è un punto a caso sul segmento che unisce i due.
+Le copie esatte restringono la regione di decisione della classe rara attorno
+ai punti già visti, che il modello impara a memoria; i punti interpolati,
+invece, la estendono allo spazio compreso fra un esempio raro e l'altro.
 
 [Il ricampionamento va applicato solo al training set, dentro la
-cross-validation]{.pt-matita}. Ricampionare prima dello split, infatti,
-significa che copie sintetiche dello stesso positivo finiscono sia in train sia
-in validation, per cui il modello riconosce esempi che ha già visto e la stima
-delle prestazioni diventa ottimistica in modo invisibile.
+cross-validation]{.pt-matita}. Se si ricampiona prima della suddivisione dei
+dati, copie sintetiche dello stesso positivo finiscono sia nel training set
+sia nel validation set: il modello riconosce esempi che ha già visto, e la
+stima delle prestazioni diventa ottimistica senza che nulla lo segnali.
 
-In pratica lo si ottiene con la libreria imbalanced-learn, che offre sia
-l'implementazione di SMOTE sia una `Pipeline` compatibile con scikit-learn: il
-campionatore va messo dentro quella pipeline, non applicato al dataset prima.
-La `Pipeline` di scikit-learn, da sola, non ammette passi che cambiano il
-numero di esempi.
+In pratica si usa la libreria imbalanced-learn, che offre sia
+un'implementazione di SMOTE sia una `Pipeline` compatibile con scikit-learn:
+il campionatore va inserito in questa pipeline, invece di essere applicato al
+dataset in anticipo. Serve la pipeline di imbalanced-learn perché la
+`Pipeline` di scikit-learn, da sola, non ammette passi che cambiano il numero
+di esempi.
 
-Il ricampionamento, poi, distorce le probabilità predette. Un modello
+Il ricampionamento, inoltre, distorce le probabilità predette: un modello
 addestrato su dati riequilibrati stima $P(y=1\mid x)$ rispetto alla
 distribuzione riequilibrata, non a quella reale. I pesi di classe non sono
-un'alternativa, perché distorcono allo stesso modo: contano la classe rara più
-di quanto sia. Lo mostra la tabella «come esce» dell'esempio sulla
-calibrazione, dove con `class_weight="balanced"` la probabilità media prevista
-è del $28{,}3\%$ contro una prevalenza del $4{,}2\%$, mentre un modello
-lasciato com'è la riproduce in media.
+un'alternativa, perché producono la stessa distorsione: contano la classe
+rara più di quanto sia frequente. Lo mostra la tabella «come esce»
+dell'esempio sulla calibrazione: con `class_weight="balanced"` la probabilità
+media prevista è del $28{,}3\%$, contro una prevalenza del $4{,}2\%$, mentre
+un modello addestrato senza correzioni riproduce in media la prevalenza.
 
-Duplicare i positivi fino a pareggiare le due classi gonfia le probabilità allo
-stesso modo, e le due correzioni sono indistinguibili. Se servono probabilità
-calibrate (per una soglia basata sui costi, o per combinarle con altre stime)
-va ricalibrato in ogni caso; in alternativa si lascia il modello sbilanciato
-com'è e si sposta la soglia secondo i costi.
+Duplicare i positivi fino a pareggiare le due classi gonfia le probabilità
+nello stesso modo, e le due correzioni diventano indistinguibili. Se servono
+probabilità calibrate, ad esempio per una soglia basata sui costi o per
+combinarle con altre stime, il modello va comunque ricalibrato; in
+alternativa si rinuncia alla correzione, lasciando il modello così com'è, e si
+sposta la soglia in base ai costi.
 
 Quando i costi sono noti, il criterio corretto è minimizzare il costo atteso,
-non massimizzare la $F_1$. Con $c_{\text{FN}}$ e $c_{\text{FP}}$ i costi dei
-due errori, e posto a zero il costo delle due decisioni corrette, prevedere
-«positivo» costa in media $(1-\hat p)\,c_{\text{FP}}$ e prevedere «negativo»
-costa $\hat p\,c_{\text{FN}}$, con $\hat p$ la probabilità di essere positivo
-stimata dal modello, presa come se fosse quella vera. Si prevede «positivo»
-quando il primo costo è minore del secondo, cioè per $\hat p > \tau^\star$ con
+non massimizzare la $F_1$. Siano $c_{\text{FN}}$ e $c_{\text{FP}}$ i costi dei
+due errori, e sia pari a zero il costo delle due decisioni corrette. Indicata
+con $\hat p$ la probabilità di essere positivo stimata dal modello, presa come
+se fosse quella vera, prevedere «positivo» costa in media
+$(1-\hat p)\,c_{\text{FP}}$, mentre prevedere «negativo» costa
+$\hat p\,c_{\text{FN}}$. Conviene prevedere «positivo» quando il primo costo è
+minore del secondo, cioè per $\hat p > \tau^\star$, con
 
 $$
 \tau^\star = \frac{c_{\text{FP}}}{c_{\text{FP}} + c_{\text{FN}}} ,
 $$
 
-valida solo se $\hat p$ è calibrata (un modello ricampionato o pesato non lo
-è). Ad esempio, per $c_{\text{FN}} = 100\,c_{\text{FP}}$ dà $\tau^\star \approx
-0{,}01$, molto lontano dal $0{,}5$ di default.
+che vale solo se $\hat p$ è calibrata (e un modello ricampionato o pesato non
+lo è). Ad esempio, per $c_{\text{FN}} = 100\,c_{\text{FP}}$ la formula dà
+$\tau^\star \approx 0{,}01$, molto lontano dal valore predefinito $0{,}5$.
 
-L'ipotesi che le decisioni corrette non costino niente è quasi sempre falsa nei
-domini in cui serve una soglia: un fido concesso a chi restituisce *rende*, uno
-screening negativo servito a un sano *costa* comunque la visita. Nel caso
-generale {cite}`elkan2001foundations`, detto $c_{ij}$ il costo di predire $i$
-quando il vero è $j$, la soglia è
+L'ipotesi che le decisioni corrette non costino niente è quasi sempre falsa
+nei domini in cui serve una soglia: un fido concesso a chi lo restituisce
+*rende*, e uno screening negativo fatto a un sano *costa* comunque la visita.
+Nel caso generale {cite}`elkan2001foundations`, detto $c_{ij}$ il costo di
+predire $i$ quando la classe vera è $j$, la soglia è
 
 $$
 \tau^\star = \frac{c_{10}-c_{00}}{(c_{10}-c_{00}) + (c_{01}-c_{11})},
 $$
 
-e la formula precedente è il caso particolare $c_{00} = c_{11} = 0$. Contano
-quindi le *differenze* fra il costo di sbagliare e quello di azzeccare, non i
-soli costi degli errori, e in un calcolo economico i ricavi ci sono.
+e la formula precedente ne è il caso particolare $c_{00} = c_{11} = 0$.
+Contano quindi le *differenze* fra il costo di una decisione sbagliata e
+quello della decisione corretta, non i soli costi degli errori, e in un
+calcolo economico vanno considerati anche i ricavi.
 
 `````
 
 ## Quando il modello dice novanta: la calibrazione
 
-Sul tavolo dell'antifrode arriva un'operazione che il modello ha segnato al
-novantaquattro per cento. L'analista la apre, e non c'è nessuna frode. Il
-modello ha sbagliato? No: dire «novantaquattro su cento è frode» implica anche
-«sei su cento è pulita», e quell'operazione può essere una delle sei. In
-generale, una singola affermazione probabilistica non si può smentire.
+Sul tavolo dell'antifrode arriva un'operazione a cui il modello ha assegnato
+una probabilità di frode del novantaquattro per cento. L'analista la esamina,
+e non trova nessuna frode. Il modello ha sbagliato? No: dire «novantaquattro
+su cento sono frodi» vuol dire anche «sei su cento sono regolari», e
+quell'operazione può essere una delle sei. In generale, una singola
+affermazione probabilistica non si può smentire.
 
 [L'unica cosa che si può mettere alla prova è il gruppo]{.pt-matita}. Si
-prendono tutte le operazioni segnate attorno al novantaquattro, si aprono, e si
-contano le frodi: se sono novantaquattro su cento il numero era una promessa
-mantenuta, se sono sessanta il modello si vantava.
+prendono tutte le operazioni segnate attorno al novantaquattro, si esaminano
+e si contano le frodi: se sono novantaquattro su cento, il numero dichiarato
+era corretto; se sono sessanta, il modello era troppo sicuro di sé.
 
-Quella corrispondenza fra il numero detto e la frequenza osservata si chiama
-**calibrazione**. I pesi di classe e i casi rari duplicati la rompono, perché
-gonfiano tutte le probabilità insieme, quindi dopo quelle due leve il modello
-va ricalibrato.
+La corrispondenza fra la probabilità dichiarata e la frequenza osservata si
+chiama **calibrazione**. I pesi di classe e la duplicazione dei casi rari la
+compromettono, perché gonfiano tutte le probabilità insieme: dopo questi due
+rimedi, quindi, il modello va ricalibrato.
 
 `````{tab} Elementare
 
-Alla fine del mese sul tavolo dell'antifrode si è accumulato un mazzo di
-operazioni chiuse, di cui ormai si sa com'è andata. Per giudicare i numeri che
-il modello aveva dato, si divide il mazzo in dieci cassetti, uno per ogni
-decimo della scala.
+Alla fine del mese, sul tavolo dell'antifrode si è accumulato un mazzo di
+operazioni chiuse, di cui ormai si conosce l'esito. Per giudicare le
+probabilità che il modello aveva dato, si divide il mazzo in dieci cassetti,
+uno per ogni decimo della scala.
 
-Dieci è una scelta dell'analista, non una legge: con cinque cassetti si vede
-meno, con cinquanta ciascuno resta quasi vuoto e i numeri ballano. Nel primo
-finiscono le operazioni segnate sotto il dieci per cento, nell'ultimo quelle
-sopra il novanta.
+Nel primo cassetto finiscono le operazioni segnate sotto il dieci per cento,
+nell'ultimo quelle sopra il novanta. Dieci cassetti sono una scelta
+dell'analista, non una regola: con cinque cassetti si vedono meno dettagli,
+con cinquanta ciascun cassetto resta quasi vuoto e i numeri oscillano molto.
 
-Poi, cassetto per cassetto, si scrivono due numeri accanto: la media di quello
-che il modello aveva detto, e la frazione di frodi che c'erano. Se le due
-colonne si somigliano il modello è onesto; dove si allontanano, si vede di
-quanto e in che verso.
+Poi, cassetto per cassetto, si scrivono affiancati due numeri: la media delle
+probabilità dichiarate dal modello e la frazione di frodi effettivamente
+presenti. Se le due colonne si somigliano il modello è onesto; dove si
+allontanano, si vede di quanto e in quale verso.
 
-Per avere un voto unico si prende la distanza fra le due colonne in ogni
-cassetto, la si moltiplica per la quota di mazzo che quel cassetto contiene, e
-si sommano i dieci prodotti. Nell'ultimo cassetto, ad esempio, la distanza è
-$0{,}937 - 0{,}613 = 0{,}324$, e quel cassetto tiene $181$ operazioni su
-$7500$: il suo contributo al voto è $0{,}324 \times 181 / 7500$, cioè meno di
-un centesimo. Un cassetto con duemila operazioni pesa più di uno con dieci.
-Viene un numero fra zero e uno, e più è piccolo meglio è.
+Per ottenere un voto unico si calcola in ogni cassetto la distanza fra le due
+colonne, la si moltiplica per la frazione del mazzo che quel cassetto
+contiene, e si sommano i dieci prodotti. Ad esempio, nell'ultimo cassetto la
+distanza è $0{,}937 - 0{,}613 = 0{,}324$, e il cassetto contiene $181$
+operazioni su $7500$: il suo contributo al voto è $0{,}324 \times 181 / 7500$,
+cioè meno di un centesimo. In questo modo un cassetto con duemila operazioni
+pesa più di uno con dieci. Il risultato è un numero fra zero e uno, e più è
+piccolo, meglio è.
 
-La riparazione non chiede di riaddestrare niente: si costruisce una **tavola di
-conversione**. Si prende un secondo mazzo di operazioni chiuse, che il modello
-non ha mai visto. Se fossero le stesse su cui ha imparato, gli si starebbe
-chiedendo di correggere il proprio compito con le risposte in mano. Si guarda
-cassetto per cassetto quanto sbaglia, e si scrive la regola che porta il detto
-sul vero: dove dice novantaquattro, l'ultimo cassetto dice che le frodi erano
-sessantuno, e sessantuno si scrive.
+Per correggere il modello non occorre riaddestrarlo: basta costruire una
+**tavola di conversione**. Si prende un secondo mazzo di operazioni chiuse,
+che il modello non ha mai visto; se fossero le stesse su cui ha imparato, gli
+si chiederebbe di correggere il proprio compito con le risposte in mano. Si
+guarda cassetto per cassetto quanto il modello sbaglia, e si scrive la regola
+che porta la probabilità dichiarata su quella vera: dove il modello dice
+novantaquattro, l'ultimo cassetto mostra che le frodi erano sessantuno, e
+nella tavola si scrive sessantuno.
 
-Le forme di quella tavola sono due. La prima è una curva liscia con due numeri
-da imparare, uno che allarga o stringe la scala e uno che la sposta tutta in su
-o in giù (e ne esiste una versione ridotta, con il solo primo numero); la
-seconda è una scaletta libera di salire come vuole, purché salga sempre. La
-scaletta si adatta meglio, ma con poche operazioni su cui impararla copia le
-loro coincidenze invece della regola, e allora conviene la curva.
+La tavola può avere due forme. La prima è una curva liscia con due numeri da
+imparare, uno che allarga o restringe la scala e uno che la sposta tutta verso
+l'alto o verso il basso (ne esiste anche una versione ridotta, con il solo
+primo numero). La seconda è una scaletta libera di salire come vuole, purché
+salga sempre. La scaletta si adatta meglio ai dati, ma se le operazioni su cui
+la si impara sono poche ne copia le coincidenze invece della regola, e allora
+è preferibile la curva.
 
-Il pregio della conversione è che non scavalca: quello che stava sopra resta
-sopra, quindi l'operazione più sospetta di tutte resta la più sospetta. In
-altri termini, cambiano i numeri ma non la graduatoria, e tutto ciò che si
-giudicava sulla graduatoria (la curva ROC, l'area sotto di essa) resta
-identico. Ma c'è una riserva sulla scaletta, che è fatta di gradini: due
-operazioni un po’ diverse possono finire sullo stesso gradino e diventare pari
-merito, e i pari merito nella graduatoria contano mezzo punto ciascuno.
+Il pregio della conversione è che non cambia l'ordine: un'operazione che stava
+sopra un'altra resta sopra. Cambiano i numeri ma non la graduatoria, e tutto
+ciò che si giudicava sulla graduatoria (la curva ROC, l'area sotto di essa)
+resta identico. Per la scaletta, però, c'è una riserva: poiché è fatta di
+gradini, due operazioni un po’ diverse possono finire sullo stesso gradino e
+diventare pari merito, e i pari merito nella graduatoria contano mezzo punto
+ciascuno.
 
-La calibrazione da sola, però, non basta come voto. Un modello che a ogni
-operazione risponde «quattro su cento», sempre lo stesso numero, finisce tutto
-in un cassetto solo, e in quel cassetto i conti tornano: di frodi ce ne sono
-quattro per cento. È calibrato quasi alla perfezione, eppure è del tutto
-inutile, perché non distingue un'operazione dall'altra. Onestà e capacità di
-distinguere sono due virtù separate: la prima è il minimo che si pretende, la
-seconda è quella per cui il modello viene pagato.
+La calibrazione, da sola, non basta però come voto. Un modello che a ogni
+operazione risponde «quattro su cento», sempre lo stesso numero, mette tutte
+le operazioni in un cassetto solo, e in quel cassetto i numeri corrispondono,
+perché le frodi sono il quattro per cento. Il modello è calibrato quasi alla
+perfezione, eppure è del tutto inutile, perché non distingue un'operazione
+dall'altra. Onestà e capacità di distinguere sono quindi due qualità
+separate: la prima è il minimo che si pretende, la seconda è quella che rende
+utile il modello.
 
 `````
 
@@ -779,93 +831,105 @@ P\big(y = 1 \;\big|\; \hat{p}(\mathbf{x}) = q\big) = q
 $$
 
 Osserviamo che, quando il punteggio è continuo, la condizione riguarda un
-evento di probabilità nulla; e comunque, su un campione finito, per ciascun
-valore di $q$ ci sarebbero pochissimi casi. Si stima quindi raggruppando: si
-partiziona $[0,1]$ in $M$ intervalli, e per ciascuno si confrontano la
-confidenza media $\bar{p}_b$ e la frequenza osservata $\bar{y}_b$.
+evento di probabilità nulla, e che comunque, su un campione finito, per
+ciascun valore di $q$ ci sarebbero pochissimi casi. La calibrazione si stima
+quindi per gruppi: si partiziona $[0,1]$ in $M$ intervalli, e in ciascuno si
+confrontano la confidenza media $\bar{p}_b$ e la frequenza osservata
+$\bar{y}_b$.
 
 Il grafico delle coppie $(\bar{p}_b, \bar{y}_b)$ è il **diagramma di
-affidabilità**, cioè la resa grafica della condizione di calibrazione, che
-DeGroot e Fienberg mettono al centro della valutazione di un previsore accanto
-alla capacità di discriminare {cite}`degroot1983comparison`. La sintesi in un
-numero è l’**errore atteso di calibrazione**
+affidabilità** (*reliability diagram*), cioè la rappresentazione grafica
+della condizione di calibrazione. DeGroot e Fienberg pongono questa condizione
+al centro della valutazione di un previsore, accanto alla capacità di
+discriminare {cite}`degroot1983comparison`. Il riassunto in un solo numero è
+l’**errore atteso di calibrazione**
 
 $$
 \mathrm{ECE} = \sum_{b=1}^{M} \frac{m_b}{m}\,\big|\bar{p}_b - \bar{y}_b\big| ,
 $$
 
-dove $m_b$ sono le osservazioni cadute nel $b$-esimo intervallo e $m$ il totale.
-La formula è quella di Naeini e colleghi {cite}`naeini2015obtaining`; la
-partizione a fette uguali della scala, come qui e come nella maggior parte del
-deep learning, è la convenzione di Guo e colleghi {cite}`guo2017calibration`.
+dove $m_b$ è il numero di osservazioni cadute nel $b$-esimo intervallo e $m$
+il totale. La formula è quella di Naeini e colleghi
+{cite}`naeini2015obtaining`; la partizione della scala in intervalli di
+uguale ampiezza, usata anche qui come nella maggior parte del deep learning,
+è la convenzione di Guo e colleghi {cite}`guo2017calibration`.
 
-L'ECE è una stima distorta in due versi opposti: con pochi casi per intervallo
-il rumore di conteggio la fa crescere anche su un modello impeccabile, mentre
-con intervalli larghi la media dentro l'intervallo può nascondere una
-miscalibrazione vera. Cambiando $M$, o passando da fette uguali a masse uguali,
-il numero cambia, quindi va dichiarato con la sua partizione o non è
-confrontabile.
+L'ECE è una stima distorta in due versi opposti. Con pochi casi per
+intervallo, il rumore di conteggio la fa crescere anche su un modello
+perfettamente calibrato; con intervalli larghi, invece, la media dentro
+l'intervallo può nascondere una miscalibrazione reale. Il valore cambia se si
+cambia $M$, o se si passa da intervalli di uguale ampiezza a intervalli di
+uguale numerosità; va quindi dichiarato insieme alla sua partizione, altrimenti
+non è confrontabile.
 
-Le tre ricalibrazioni post-hoc sono tutte trasformazioni monotone del punteggio
-$f(\mathbf{x})$, stimate su un insieme indipendente da quello di addestramento.
-Lo **scaling di Platt** {cite}`platt1999probabilistic` adatta una sigmoide
-$\sigma(a f + b)$ per massima verosimiglianza su bersagli leggermente
-ammorbiditi ($(N_++1)/(N_++2)$ al posto di $1$, e simmetricamente per gli
-zeri). Quei bersagli sono il freno al sovradattamento incorporato nel metodo,
-che ha due parametri.
+Le tre ricalibrazioni a posteriori (*post-hoc*) sono tutte trasformazioni
+monotone del punteggio $f(\mathbf{x})$, stimate su un insieme indipendente da
+quello di addestramento. Lo **scaling di Platt**
+{cite}`platt1999probabilistic` adatta una sigmoide $\sigma(a f + b)$ per
+massima verosimiglianza, usando bersagli leggermente smussati:
+$(N_++1)/(N_++2)$ al posto di $1$, e simmetricamente per gli zeri. Il metodo
+ha due parametri, e quei bersagli sono la sua protezione contro
+l'overfitting.
 
 Lo **scaling di temperatura** {cite}`guo2017calibration` ne fissa uno,
 $\sigma(f / T)$, e si estende al caso multiclasse dividendo per lo stesso $T$
-tutti i punteggi che entrano nella softmax (i *logit*): è la procedura abituale
-sulle reti profonde. Non può però correggere uno spostamento sistematico,
-perché $\sigma(0/T) = 1/2$ per ogni $T>0$: il centro della scala è un punto
-fisso che nessuna temperatura sposta, e quel parametro stringe o allarga
-soltanto. La **regressione isotonica** {cite}`zadrozny2002transforming` cerca
-invece una qualunque funzione non decrescente, con l'algoritmo *pool adjacent
-violators*: più espressiva, e più incline a sovradattarsi quando i dati di
-calibrazione scarseggiano.
+tutti i punteggi che entrano nella softmax (i *logit*); è la procedura
+abituale sulle reti profonde. Non può però correggere uno spostamento
+sistematico, perché $\sigma(0/T) = 1/2$ per ogni $T>0$: il centro della scala
+è un punto fisso che nessuna temperatura sposta, e il parametro può soltanto
+restringere o allargare la scala.
 
-Quale serva dipende dalla forma della distorsione. Niculescu-Mizil e Caruana
-l'hanno analizzata su dieci algoritmi {cite}`niculescu2005predicting`: i metodi
-a massimo margine (SVM, alberi con boosting) allontanano la massa da $0$ e da
-$1$, con una distorsione a forma di sigmoide che lo scaling di Platt raddrizza;
-i modelli che assumono indipendenze irrealistiche la schiacciano contro $0$ e
-$1$, e lì la sigmoide aiuta ancora ma ha la forma sbagliata, e appena ci sono
-dati l'isotonica fa meglio. Regressione logistica e alberi in bagging, invece,
-sono già calibrati. Sotto le duecento-mille osservazioni di calibrazione, la
-sigmoide batte l'isotonica su tutti e nove i metodi entrati nell'analisi delle
-curve di apprendimento (gli alberi di decisione ne restano fuori).
+La **regressione isotonica** {cite}`zadrozny2002transforming` cerca invece
+una qualunque funzione non decrescente, con l'algoritmo *pool adjacent
+violators*. È più espressiva, ma anche più incline all'overfitting quando i
+dati di calibrazione sono scarsi.
+
+Quale ricalibrazione serva dipende dalla forma della distorsione.
+Niculescu-Mizil e Caruana l'hanno analizzata su dieci algoritmi
+{cite}`niculescu2005predicting`. I metodi a massimo margine (SVM, alberi con
+boosting) allontanano la massa delle probabilità da $0$ e da $1$, con una
+distorsione a forma di sigmoide che lo scaling di Platt corregge. I modelli
+che assumono indipendenze irrealistiche la spingono invece verso $0$ e $1$: lì
+la sigmoide aiuta ancora, ma ha la forma sbagliata, e non appena ci sono dati
+a sufficienza l'isotonica dà risultati migliori. Regressione logistica e
+alberi in bagging, d'altra parte, sono già calibrati. Sotto le duecento-mille
+osservazioni di calibrazione, la sigmoide supera l'isotonica su tutti e nove i
+metodi inclusi nell'analisi delle curve di apprendimento (gli alberi di
+decisione ne restano fuori).
 
 Una trasformazione crescente in senso stretto lascia invariato ogni
-ordinamento, quindi l'AUC non cambia; l'isotonica, che è crescente ma non in
-senso stretto, può creare pareggi e spostare l'AUC di poco.
+ordinamento, e quindi non cambia l'AUC; l'isotonica, che è crescente ma non in
+senso stretto, può creare pareggi e spostare leggermente l'AUC.
 
-Inoltre, la calibrazione da sola non ordina i modelli: il predittore costante
-$\hat{p} \equiv P(y=1)$, con $P(y=1)$ la prevalenza vera, è calibrato per
-costruzione e ha AUC $0{,}5$. La formulazione corretta, dovuta a Gneiting,
-Balabdaoui e Raftery, chiede di massimizzare la finezza sotto vincolo di
-calibrazione {cite}`gneiting2007probabilistic`.
+Inoltre, la calibrazione da sola non basta a ordinare i modelli: il predittore
+costante $\hat{p} \equiv P(y=1)$, dove $P(y=1)$ è la prevalenza vera, è
+calibrato per costruzione e ha AUC $0{,}5$. La formulazione corretta, dovuta a
+Gneiting, Balabdaoui e Raftery, chiede di massimizzare la finezza sotto il
+vincolo della calibrazione {cite}`gneiting2007probabilistic`.
 
-La **finezza** è quanto le previsioni sono concentrate, cioè quanta poca
-incertezza dichiarano, ed è una proprietà delle sole previsioni; la
-calibrazione è il vincolo che impedisce di ottenerla mentendo. Sotto quel
-vincolo la finezza coincide con la dispersione delle previsioni attorno alla
-frequenza di base, ma solo sotto quel vincolo. Il modello con i pesi di classe,
-ad esempio, si allontana moltissimo dalla frequenza di base, e quello
-scostamento misura soltanto la sua distorsione. La {doc}`sezione sulla
-validazione delle serie temporali
-</SerieTemporali/validazione-e-feature>` usa la stessa
-coppia sui punteggi propri per le previsioni con banda.
+La **finezza** (*sharpness*) misura quanto le previsioni sono concentrate,
+cioè quanta poca incertezza dichiarano, ed è una proprietà delle sole
+previsioni; la calibrazione è il vincolo che impedisce di ottenerla mentendo.
+Sotto questo vincolo la finezza coincide con la dispersione delle previsioni
+attorno alla frequenza di base, ma solo sotto questo vincolo: il modello con i
+pesi di classe, ad esempio, si allontana moltissimo dalla frequenza di base, e
+quello scostamento misura soltanto la sua distorsione. La {doc}`sezione sulla
+validazione delle serie temporali </SerieTemporali/validazione-e-feature>`
+usa la stessa coppia di criteri, con i punteggi propri, per le previsioni con
+banda.
 
-Quel criterio si misura con una **regola di punteggio propria**, cioè una
-perdita il cui valore atteso è minimo solo quando la probabilità dichiarata è
-quella vera. Le due classiche sono la log-loss,
+Il criterio di Gneiting e colleghi si misura con una **regola di punteggio
+propria** (*proper scoring rule*), cioè una perdita il cui valore atteso è
+minimo solo quando la probabilità dichiarata è quella vera. Le due regole
+classiche sono la
+log-loss,
 $-\frac{1}{m}\sum_i\big[y_i\log\hat{p}_i + (1-y_i)\log(1-\hat{p}_i)\big]$, e il
-**punteggio di Brier** {cite}`brier1950verification`, $\mathrm{BS} =
-\frac{1}{m}\sum_i(\hat{p}_i - y_i)^2$. Per tutte e due più basso è meglio, e
-premiano insieme calibrazione e finezza, che l'ECE e l'AUC misurano
-separatamente. Raggruppando le previsioni negli stessi $M$ intervalli dell'ECE,
-Brier si scompone {cite}`murphy1973new` in
+**punteggio di Brier** {cite}`brier1950verification`,
+$\mathrm{BS} = \frac{1}{m}\sum_i(\hat{p}_i - y_i)^2$. Per tutte e due un valore
+più basso è migliore, ed entrambe premiano insieme calibrazione e finezza, che
+l'ECE e l'AUC misurano separatamente. Raggruppando le previsioni negli stessi
+$M$ intervalli dell'ECE, il punteggio di Brier si scompone
+{cite}`murphy1973new` in
 
 $$
 \mathrm{BS} \approx \underbrace{\sum_{b} \tfrac{m_b}{m}\big(\bar{p}_b -
@@ -874,20 +938,21 @@ $$
 \underbrace{\bar{y}\,(1-\bar{y})}_{\text{incertezza}},
 $$
 
-con $\bar{y}$ la frequenza di base, e l'uguaglianza è esatta quando dentro ogni
-intervallo la previsione è costante. Il primo termine è l'errore di
-calibrazione al quadrato, il secondo la capacità di distinguere, il terzo non
-dipende dal modello. In particolare, il predittore costante ha il termine di
-affidabilità quasi nullo e quello di risoluzione nullo, e fra i modelli
-calibrati prende il Brier più alto.
+dove $\bar{y}$ è la frequenza di base; l'uguaglianza è esatta quando dentro
+ogni intervallo la previsione è costante. Il primo termine è l'errore di
+calibrazione al quadrato, il secondo misura la capacità di distinguere, il
+terzo non dipende dal modello. In particolare, il predittore costante ha il
+termine di affidabilità quasi nullo e quello di risoluzione nullo, e fra i
+modelli calibrati ottiene il punteggio di Brier più alto.
 
 `````
 
 La prova si fa sul modello riequilibrato con i pesi di classe, in tre passi:
-guardare i dieci intervalli di probabilità (*bin*), costruire la trasformazione
-di calibrazione su dati mai visti dal modello, riguardare gli intervalli. Il
-numero unico, che pesa ogni intervallo per quanti esempi contiene, nelle tabelle
-si scrive `ECE`, dall'inglese *expected calibration error*; più basso è meglio.
+si guardano i dieci intervalli di probabilità (*bin*), si costruisce la
+trasformazione di calibrazione su dati mai visti dal modello, e si guardano di
+nuovo gli intervalli. Nelle tabelle il numero riassuntivo, che pesa ogni
+intervallo per il numero di esempi che contiene, si chiama `ECE`, dall'inglese
+*expected calibration error*; più è basso, meglio è.
 
 ```python
 import numpy as np
@@ -1005,88 +1070,92 @@ con 30 intervalli   Platt 0.0063   isotonica 0.0055
 ```
 
 Nella prima tabella le due colonne non si somigliano in nessun intervallo, e
-sbagliano tutte nello stesso verso. Ad esempio, dove il modello annuncia il
-$44{,}7\%$ le frodi sono l’$1{,}1\%$, dove annuncia il $93{,}7\%$ sono il
-$61{,}3\%$. Sull'intero campione promette il $28{,}3\%$ e di frodi ce n'è il
-$4{,}2\%$: è la distorsione che i pesi di classe avevano introdotto.
+lo scarto va sempre nello stesso verso, con la probabilità dichiarata sopra la
+frequenza vera. Ad esempio, dove il modello dichiara il $44{,}7\%$ le frodi
+sono l’$1{,}1\%$, e dove dichiara il $93{,}7\%$ sono il $61{,}3\%$.
+Sull'intero campione il modello dichiara in media il $28{,}3\%$, mentre le
+frodi sono il $4{,}2\%$: è la distorsione introdotta dai pesi di classe.
 
-Nella seconda le stesse due colonne si somigliano quasi ovunque, e il totale
-scende al $4{,}0\%$ contro un $4{,}2\%$ vero. La colonna delle quantità
-racconta l'altra metà: dopo la calibrazione gli intervalli alti si svuotano
-(undici operazioni nel penultimo, una nell'ultimo), e lo scarto più grosso che
-resta è nel penultimo, $0{,}842$ contro $0{,}636$, su undici casi.
+Nella seconda tabella le stesse due colonne si somigliano quasi ovunque, e la
+media dichiarata scende al $4{,}0\%$, contro un $4{,}2\%$ vero. La colonna
+delle quantità mostra l'altro effetto della calibrazione: gli intervalli alti
+si svuotano (undici operazioni nel penultimo, una nell'ultimo), e lo scarto
+più grande che rimane è proprio nel penultimo, $0{,}842$ contro $0{,}636$, su
+undici casi.
 
 L'ECE scende da $0{,}2409$ a $0{,}0047$ con il metodo di Platt (una curva
-liscia) e a $0{,}0035$ con la regressione isotonica (una funzione a gradini), e
-con Platt l'AUC resta $0{,}9064$, identica, perché una trasformazione crescente
-non riordina niente; l'isotonica ne perde un pelo ($0{,}9050$), a causa dei
-pari merito che introduce.
+liscia) e a $0{,}0035$ con la regressione isotonica (una funzione a gradini).
+Con Platt l'AUC resta $0{,}9064$, identica, perché una trasformazione
+crescente non cambia l'ordine; con l'isotonica scende appena, a $0{,}9050$, a
+causa dei pari merito che introduce.
 
-Fra $0{,}0047$ e $0{,}0035$ non si può scegliere, perché rifacendo lo stesso
-calcolo con cinque, quindici e trenta intervalli i due valori si muovono
-entrambi, e a quindici l'ordine si rovescia ($0{,}0038$ contro $0{,}0040$). A
-questa distanza dallo zero il numero misura anche il rumore del conteggio, non
-solo il modello. Per questo motivo, sotto una certa soglia le due calibrazioni
-vanno dichiarate pari, ed è la riserva che la formula dell'ECE si porta dietro.
+Fra $0{,}0047$ e $0{,}0035$, però, non si può scegliere. Rifacendo lo stesso
+calcolo con cinque, quindici e trenta intervalli, i due valori cambiano
+entrambi, e con quindici intervalli l'ordine si rovescia ($0{,}0038$ contro
+$0{,}0040$). A questa distanza dallo zero l'ECE misura anche il rumore del
+conteggio, e non solo il modello. Per questo, sotto una certa soglia, le due
+calibrazioni vanno dichiarate equivalenti, e il valore dell'ECE si riporta
+sempre insieme al numero di intervalli con cui è stato calcolato.
 
-La versione con un parametro solo (lo scaling di temperatura, procedura
+Lo scaling di temperatura, la versione con un solo parametro, è la procedura
 standard sulle reti del {doc}`capitolo sulle reti neurali
-</RetiNeurali/overview>` e dei successivi) qui non serve quasi a niente
-($0{,}2221$ contro $0{,}2409$), perché stringe o allarga la sicurezza, mentre
-il difetto era uno spostamento di tutta la scala, e per raddrizzarlo serve il
-secondo parametro.
+</RetiNeurali/overview>` e dei capitoli successivi, ma qui non serve quasi a
+niente ($0{,}2221$ contro $0{,}2409$). Il motivo è che la temperatura può
+soltanto restringere o allargare la scala delle probabilità, mentre il difetto
+era uno spostamento dell'intera scala, e per correggerlo serve il secondo
+parametro.
 
-Il modello costante, che risponde $0{,}0364$ a chiunque, ottiene un ECE di
-$0{,}0059$, cioè è calibrato quaranta volte meglio del modello di partenza, ma
-con un'AUC di $0{,}5000$: non distingue niente. Quel $0{,}0059$ coincide con
-$0{,}0423 - 0{,}0364$, la distanza fra ciò che dice e ciò che c'è: con un
-intervallo solo l'ECE è quella sottrazione e nient'altro. Questo valore sta
-nello stesso ordine di grandezza dei due modelli ricalibrati ($0{,}0047$ e
-$0{,}0035$), che il cambio di partizione dichiara indistinguibili fra loro. In
-definitiva, la sola calibrazione non separa il modello utile da quello che non
-distingue niente.
+Il modello costante, che risponde $0{,}0364$ a qualunque operazione, ottiene
+un ECE di $0{,}0059$: è calibrato quaranta volte meglio del modello di
+partenza, ma ha un'AUC di $0{,}5000$, cioè non distingue niente. Quel
+$0{,}0059$ coincide con $0{,}0423 - 0{,}0364$, la distanza fra ciò che il
+modello dichiara e la frequenza vera: con un solo intervallo occupato, l'ECE è
+quella sottrazione e nient'altro. Il valore è dello stesso ordine di grandezza
+di quelli dei due modelli ricalibrati ($0{,}0047$ e $0{,}0035$), che il cambio
+di partizione ha dichiarato indistinguibili fra loro. In definitiva, la sola
+calibrazione non separa il modello utile da quello che non distingue niente.
 
-Con probabilità ricalibrate la soglia che pareggia i costi si può calcolare,
-entro il rumore di stima mostrato dal cambio di partizione. Quando la risposta
-da prevedere è un numero invece di un sì o un no, le metriche cambiano.
+Con le probabilità ricalibrate si può calcolare la soglia che pareggia i
+costi, come quella dell'antifrode, e il risultato vale entro il rumore di
+stima che il cambio di partizione ha mostrato.
 
 ## Quando il target è un numero: le metriche di regressione
 
-Il valore $y$ che il modello deve riprodurre si chiama **target** (in inglese,
-il bersaglio), o anche etichetta.
-
-Se il modello non classifica ma prevede una quantità continua (il prezzo di
-una casa, la temperatura di domani), la matrice di confusione non serve:
-contano gli scarti tra valore previsto $\hat{y}$ e valore reale $y$.
+Se il modello non classifica ma prevede una quantità continua, come il prezzo
+di una casa o la temperatura di domani, la matrice di confusione non serve:
+contano gli scarti fra il valore previsto $\hat{y}$ e il valore reale $y$. Il
+valore $y$ che il modello deve riprodurre si chiama **target** (parola inglese
+per «bersaglio»), o anche etichetta.
 
 `````{tab} Elementare
 
-Le misure più usate sono tre, e le sigle sono tutte inglesi. Il **MAE** (*mean
-absolute error*, errore medio assoluto) è l'errore medio «in valore assoluto»:
-in media, di quanti euro sbagliamo il prezzo. Il **RMSE** (*root mean squared
-error*, radice dell'errore quadratico medio) è simile, ma prima di
-mediare eleva al quadrato gli errori, e alla fine ne fa la radice quadrata.
+Le misure più usate sono tre, e le prime due hanno sigle inglesi. Il **MAE**
+(*mean absolute error*, errore medio assoluto) è la media degli errori presi in
+valore assoluto, cioè senza segno: dice di quanti euro sbagliamo in media il
+prezzo. Il **RMSE** (*root mean squared error*, radice dell'errore quadratico
+medio) è simile, ma prima di fare la media eleva al quadrato gli errori, e alla
+fine prende la radice quadrata del risultato.
 
-[Il quadrato serve a
-punire di più i grandi svarioni]{.pt-matita}: sbagliare una volta di $100$ costa
-$100^2 = 10\,000$, mentre sbagliare due volte di $50$ costa
-$50^2 + 50^2 = 5\,000$, cioè la metà, benché l'errore totale sia lo stesso. La
-radice serve a rimettere il numero nell'unità di
-partenza, perché senza di lei avremmo euro al quadrato. Ecco perché MAE e RMSE
-si leggono entrambi in euro.
+[Il quadrato serve a punire di più gli errori grandi]{.pt-matita}: sbagliare
+una volta di $100$ costa $100^2 = 10\,000$, mentre sbagliare due volte di
+$50$ costa $50^2 + 50^2 = 5\,000$, cioè la metà, anche se l'errore totale è
+lo stesso. La radice serve a riportare il numero nell'unità di partenza,
+perché senza di essa avremmo euro al quadrato; per questo MAE e RMSE si
+leggono entrambi in euro.
 
-L’**R²** invece è un voto, e si legge «erre quadro». Vale $1$ se la previsione
-è perfetta e $0$ se il modello non fa meglio di chi risponde sempre la media di
-tutti i valori; e sì, può anche scendere sotto zero, se fa peggio di così. Ad
-esempio, se rispondendo sempre la media si sbaglia in media di $40\,000$ € al
-quadrato e il modello scende a $10\,000$, ne ha risparmiati tre quarti e l'R²
-vale $0{,}75$.
+L’**R²**, che si legge «erre quadro», è invece un voto. Vale $1$ se la
+previsione è perfetta e $0$ se il modello non fa meglio di chi risponde sempre
+con la media di tutti i valori; può anche scendere sotto zero, se il modello
+fa peggio di così. Ad esempio, se rispondendo sempre con la media si sbaglia
+in media di $40\,000$ € al quadrato e il modello scende a $10\,000$, l'errore
+si è ridotto di tre quarti, e l'R² vale $0{,}75$.
 
-Il vantaggio dell'R² sulle altre due è che non dipende dall'unità di misura,
-quindi non cambia passando dagli euro alle migliaia di euro. Dipende però da
-quanto sono sparpagliati i valori veri nei dati su cui si misura: lo stesso
-modello dà un R² alto su un campione molto vario e basso su uno poco vario, e
-per questo non serve a confrontare problemi diversi.
+Rispetto alle altre due misure, l'R² ha il vantaggio di non dipendere
+dall'unità di misura, e quindi non cambia passando dagli euro alle migliaia di
+euro. Dipende però da quanto sono dispersi i valori veri nei dati su cui lo si
+misura: lo stesso modello dà un R² alto su un campione molto vario e basso su
+un campione poco vario, e per questo l'R² non serve a confrontare problemi
+diversi.
 
 `````
 
@@ -1103,17 +1172,17 @@ $$
 $$
 
 [L'MSE eleva al quadrato gli scarti, quindi pesa di più gli errori
-grandi]{.pt-matita} ed è più sensibile agli *outlier*; la radice (RMSE) riporta
-il valore nell'unità del target.
+grandi]{.pt-matita}, ed è più sensibile ai valori anomali (*outlier*). La
+radice, cioè l'RMSE, riporta il valore nell'unità del target.
 
 MSE e MAE hanno minimizzatori diversi. Fra tutte le costanti $c$, infatti,
-$\sum_i(y_i-c)^2$ è minima nella media e $\sum_i|y_i-c|$ nella mediana; per
-un modello la perdita quadratica stima la media condizionata
-$\mathbb{E}[y\mid\mathbf{x}]$ e quella assoluta la mediana condizionata
-{cite}`hastie2009elements`. Per questo un solo valore anomalo sposta la retta ai
-minimi quadrati e lascia quasi ferma quella ai valori assoluti
-(`QuantileRegressor` con `quantile=0.5` e `alpha=0.0` minimizza la somma dei
-valori assoluti):
+$\sum_i(y_i-c)^2$ è minima nella media e $\sum_i|y_i-c|$ nella mediana;
+analogamente, per un modello la perdita quadratica stima la media
+condizionata $\mathbb{E}[y\mid\mathbf{x}]$ e quella assoluta la mediana
+condizionata {cite}`hastie2009elements`. Di conseguenza, un solo valore
+anomalo sposta la retta ai minimi quadrati e lascia quasi ferma quella ai
+valori assoluti (`QuantileRegressor` con `quantile=0.5` e `alpha=0.0`
+minimizza la somma dei valori assoluti):
 
 ```python
 import numpy as np
@@ -1139,87 +1208,92 @@ senza anomalo    2.12 x +0.55      2.13 x +0.44
 con un anomalo   2.58 x -0.96      2.13 x +0.44
 ```
 
-Il coefficiente di determinazione $R^2$ confronta l'errore del
-modello con quello del predittore banale "media di $y$":
+Il **coefficiente di determinazione** $R^2$ confronta l'errore del modello con
+quello del predittore banale, che risponde sempre con la media di $y$:
 
 $$
 R^2 = 1 - \frac{\sum_i \bigl(y^{(i)}-\hat{y}^{(i)}\bigr)^2}
 {\sum_i \bigl(y^{(i)}-\bar{y}\bigr)^2},
 $$
 
-dove $\bar{y}$ è la media dei valori osservati. $R^2=1$ è la previsione
-perfetta, $R^2=0$ equivale a predire sempre $\bar{y}$; valori negativi sono
-possibili e segnalano un modello peggiore della semplice media.
+dove $\bar{y}$ è la media dei valori osservati. Il valore $R^2=1$ corrisponde
+alla previsione perfetta, il valore $R^2=0$ equivale a predire sempre
+$\bar{y}$; sono possibili anche valori negativi, che segnalano un modello
+peggiore della semplice media.
 
 `````
 
 ## Quando il target ha un ordine ma non una distanza
 
-Fra la categoria e il numero c'è un caso intermedio che si incontra spesso e
-che quasi sempre viene trattato male: il **target ordinale**. Ad esempio, la
-fascia d'età, le stelle di una recensione, la classe energetica e la gravità di
-una diagnosi sono categorie, ma in fila.
+Fra la categoria e il numero c'è un caso intermedio, frequente e quasi sempre
+trattato male: il **target ordinale**. Ne sono esempi la fascia d'età, le
+stelle di una recensione, la classe energetica e la gravità di una diagnosi:
+sono categorie, ma disposte in fila.
 
 `````{tab} Elementare
 
-La risposta giusta è «30-40». Il modello dice «40-50» e ha sbagliato di poco;
-dice «over 70» e ha scambiato una ragazza per sua nonna. Fra una fascia e
-l'altra, però, non c'è una distanza scritta da nessuna parte, e si sa solo chi
-viene prima e chi dopo.
+La risposta giusta è «30-40». Se il modello dice «40-50» ha sbagliato di poco;
+se dice «over 70» ha scambiato una ragazza per sua nonna. Fra una fascia e
+l'altra, però, non c'è una distanza definita: si sa soltanto quale fascia
+viene prima e quale dopo.
 
-[L'accuratezza non vede niente di tutto questo, e conta i due sbagli come
-identici]{.pt-matita}. Peggio ancora, chi sceglie il modello guardando
-l'accuratezza può preferire quello che sbaglia di più.
+[L'accuratezza non vede niente di tutto questo, e conta i due errori come
+identici]{.pt-matita}. Per di più, chi sceglie il modello guardando
+l'accuratezza può finire per preferire quello che sbaglia di più.
 
-Con cinque fasce d'età mettiamo alla prova due modelli. Il primo sbaglia
-sempre, ma sempre di una fascia sola, e dice «40-50» quando è «30-40». Il
-secondo azzecca una volta su cinque, e nelle altre quattro spara la fascia più
-lontana che c'è. Accuratezza zero il primo, $0{,}20$ il secondo, e chi sceglie
-con l'accuratezza si porta a casa il secondo. Uno scivola nella fascia accanto,
-l'altro scambia i ventenni per gli ottantenni.
+Mettiamo alla prova due modelli su cinque fasce d'età. Il primo sbaglia
+sempre, ma sempre di una fascia sola: dice «40-50» quando la risposta giusta
+è «30-40». Il secondo indovina una volta su cinque, e nelle altre quattro
+risponde con la fascia più lontana possibile. Il primo ha accuratezza zero, il
+secondo $0{,}20$, e chi sceglie in base all'accuratezza prende il secondo.
+Eppure il primo finisce sempre nella fascia accanto, mentre il secondo
+scambia i ventenni per gli ottantenni.
 
-Ci sono due modi di rimediare, a seconda di quanto si vuole essere precisi. Il
-più semplice conta giusta anche la risposta adiacente, e chi lo usa deve dirlo
-in chiaro, perché quel confine a una fascia di distanza lo ha scelto lui. Il
-più solido pesa ogni errore per quanto è lontano (il nome da cercare è *kappa
-di Cohen pesato*), e allora lo scambio fra due fasce vicine costa molto meno
-di quello fra la prima e l'ultima.
+I rimedi sono due, a seconda della precisione che si vuole ottenere. Il più
+semplice considera giusta anche la risposta nella fascia adiacente, e chi lo
+usa deve dichiararlo, perché il confine a una fascia di distanza l'ha scelto
+lui. Il più solido pesa ogni errore in base alla sua distanza dalla risposta
+giusta (il nome da cercare è *kappa di Cohen pesato*): così lo scambio fra due
+fasce vicine costa molto meno di quello fra la prima e l'ultima.
 
-Quel voto ha un'abitudine da conoscere prima di fidarsene, e si vede portando
-lo stesso modello in due sale d'attesa diverse, con tre fasce sole invece di
-cinque. Il modello sposta la risposta di una fascia una volta su cinque, in su
-o in giù a caso, e quando gli toccherebbe uscire dalla scala lascia la persona
-dov'è. Nella prima sala le tre fasce sono ugualmente affollate, e prende
-$0{,}90$. Nella seconda novantotto persone su cento stanno nella prima fascia,
-e con gli stessi errori prende $0{,}47$. A cambiare è stata la sala d'attesa.
+Questo voto, però, dipende anche da come le persone si distribuiscono fra le
+fasce. Lo si vede portando lo stesso modello in due sale d'attesa diverse, con
+tre fasce soltanto invece di cinque. Il modello sposta la risposta di una
+fascia una volta su cinque, verso l'alto o verso il basso a caso, e quando
+dovrebbe uscire dalla scala lascia la persona dov'è. Nella prima sala le tre
+fasce sono ugualmente affollate, e il voto è $0{,}90$. Nella seconda novantotto
+persone su cento stanno nella prima fascia, e il voto scende a $0{,}47$, anche
+se gli errori sono gli stessi: a cambiare è stata soltanto la sala d'attesa.
 Per questo il kappa serve a confrontare due modelli sulle stesse persone, e non
 due sistemi che lavorano su popolazioni diverse.
 
-C'è poi una strada che lascia stare la misura e cambia il problema. Se le fasce
-stanno in fila si può predire un numero, gli anni, e poi tagliarlo in fasce,
-trattandolo come una regressione. Funziona bene quando le fasce sono
-equidistanti, e male quando non lo sono, come fra «lieve» e «moderato», dove
-può esserci molta meno distanza che fra «moderato» e «grave».
+C'è poi una strada che lascia stare la misura e cambia il problema. Se le
+fasce stanno in fila, si può trattare il compito come una regressione: si
+predice un numero, gli anni, e poi lo si divide in fasce. Il metodo funziona
+bene quando le fasce sono equidistanti, e male quando non lo sono, come fra
+«lieve» e «moderato», fra cui può esserci molta meno distanza che fra
+«moderato» e «grave».
 
-Il rimedio è non decidere a tavolino dove tagliare. Il modello sceglie i punti
-di taglio guardando i dati, e allora può accorgersi che fra due fasce c'è
+Il rimedio è non decidere a priori dove tagliare: il modello sceglie i punti
+di taglio guardando i dati, e così può accorgersi che fra due fasce c'è
 pochissimo spazio e fra altre due moltissimo.
 
 `````
 
 `````{tab} Superiore
 
-Un target ordinale ha $K$ classi con un ordine totale ma senza una metrica
-data: sappiamo che $c_1 \prec c_2 \prec c_3$ ma non che la distanza fra le
-prime due sia pari a quella fra le seconde. [Trattarlo come nominale butta via
-l'ordine; trattarlo come numerico gli impone una distanza che non ha]{.pt-matita}.
+Un target ordinale ha $K$ classi dotate di un ordine totale ma non di una
+metrica: sappiamo che $c_1 \prec c_2 \prec c_3$, ma non che la distanza fra le
+prime due sia uguale a quella fra la seconda e la terza. [Trattarlo come
+nominale significa perdere l'ordine; trattarlo come numerico significa
+imporgli una distanza che non ha]{.pt-matita}.
 
-Sul fronte delle metriche, l'accuratezza è insensibile all'ordine. Una
-correzione grossolana ma usata è l'accuratezza *one-off*, che conta corretta
-anche la classe adiacente ($|\hat{y}-y| \leq 1$), utile per dichiarare quanto
-un sistema è «quasi giusto», ma arbitraria, perché la soglia a uno non ha
-giustificazione. La misura di riferimento è il **kappa di Cohen pesato
-quadraticamente**,
+Per quanto riguarda le metriche, l'accuratezza è insensibile all'ordine. Una
+correzione grossolana ma diffusa è l'accuratezza *one-off*, che considera
+corretta anche la classe adiacente ($|\hat{y}-y| \leq 1$): è utile per
+dichiarare quanto un sistema sia «quasi giusto», ma è arbitraria, perché la
+soglia a uno non ha giustificazione. La misura di riferimento è il **kappa di
+Cohen pesato quadraticamente**,
 
 $$
 \kappa_w = 1 - \frac{\sum_{ij} w_{ij}\, O_{ij}}{\sum_{ij} w_{ij}\, E_{ij}},
@@ -1227,89 +1301,95 @@ $$
 $$
 
 dove $\mathbf{O}$ è la matrice di confusione osservata ed $\mathbf{E}$ quella
-attesa per caso date le marginali. I pesi quadratici penalizzano l'errore in
-proporzione al quadrato della distanza fra le classi, e per questo diverse
-competizioni su diagnosi a stadi hanno adottato questa misura.
+attesa per caso, date le distribuzioni marginali. I pesi quadratici
+penalizzano l'errore in proporzione al quadrato della distanza fra le classi,
+e per questo diverse competizioni su diagnosi a stadi hanno adottato questa
+misura.
 
-La normalizzazione per $\mathbf{E}$, però, corregge l'accordo dovuto al caso su
-quel dataset, e per questo il valore dipende dalle marginali. È il cosiddetto
-«paradosso del kappa» {cite}`feinstein1990high`: a parità di meccanismo
-d'errore, il kappa crolla quando le classi si sbilanciano.
+La normalizzazione per $\mathbf{E}$, però, corregge l'accordo dovuto al caso
+su quel particolare dataset, e per questo il valore dipende dalle marginali.
+È il cosiddetto «paradosso del kappa» {cite}`feinstein1990high`: a parità di
+meccanismo d'errore, il kappa cade bruscamente quando le classi si
+sbilanciano.
 
-Prendiamo un modello che sbaglia sempre allo stesso modo, cioè sposta la
-risposta di una classe nel $20\%$ dei casi, in su o in giù a sorte, con l'unica
-avvertenza che chi sta a un estremo da una parte non ha dove andare e in quella
-metà dei casi resta dov'è. Valutato in aspettativa su tre popolazioni con tre
-classi, il kappa pesato passa da $0{,}90$ con classi bilanciate a $0{,}80$ con
-proporzioni $90/5/5$ a $0{,}47$ con proporzioni $98/1/1$; l'accuratezza, in
-quegli stessi tre casi, *sale* da $0{,}867$ a $0{,}895$ a $0{,}899$, perché
-sbilanciare la popolazione significa metterci dentro sempre più esempi della
-classe estrema, che è quella su cui il modello sbaglia meno.
+Consideriamo un modello che sbaglia sempre allo stesso modo: nel $20\%$ dei
+casi sposta la risposta di una classe, verso l'alto o verso il basso a sorte.
+Fanno eccezione gli esempi che stanno a un estremo, che da una parte non hanno
+dove andare e in quella metà dei casi restano dove sono. Calcolato in
+valore atteso su tre popolazioni con tre classi, il kappa pesato passa da
+$0{,}90$ con classi bilanciate a $0{,}80$ con proporzioni $90/5/5$, e a
+$0{,}47$ con proporzioni $98/1/1$. L'accuratezza, negli stessi tre casi,
+*sale* da $0{,}867$ a $0{,}895$ e a $0{,}899$, perché sbilanciare la
+popolazione significa inserirvi sempre più esempi della classe estrema, che è
+quella su cui il modello sbaglia meno.
 
-Il kappa va quindi letto come misura interna a un dataset, non come punteggio
-trasportabile: due sistemi valutati su popolazioni con prevalenze diverse non
-hanno kappa confrontabili.
+Il kappa va quindi letto come una misura interna a un dataset, non come un
+punteggio trasferibile da un dataset all'altro: due sistemi valutati su
+popolazioni con prevalenze diverse non hanno kappa confrontabili.
 
-Sul fronte del modello, la soluzione elegante è la **regressione ordinale**:
-invece di $K$ probabilità indipendenti si stima una variabile latente continua
-e $K-1$ soglie, e la probabilità cumulata $P(y \leq k) = \sigma(\tau_k -
-f(\mathbf{x}))$ è monotona per costruzione, dove $f(\mathbf{x})$ è la variabile
-latente stimata, $\tau_1 < \dots < \tau_{K-1}$ sono le soglie apprese (un'altra
-cosa dalla soglia di decisione $\tau^\star$ dei costi) e $\sigma$ è la
-sigmoide.
+Per quanto riguarda il modello, la soluzione elegante è la **regressione
+ordinale**. Invece di $K$ probabilità indipendenti si stimano una variabile
+latente continua e $K-1$ soglie, e la probabilità cumulata
+$P(y \leq k) = \sigma(\tau_k - f(\mathbf{x}))$ è monotona per costruzione.
+Qui $f(\mathbf{x})$ è la variabile latente stimata,
+$\tau_1 < \dots < \tau_{K-1}$ sono le soglie apprese (da non confondere con la
+soglia di decisione $\tau^\star$ dei costi) e $\sigma$ è la sigmoide.
 
-Il vantaggio pratico rispetto alla regressione seguita da arrotondamento è che
-le soglie sono apprese invece che imposte equidistanti, quindi il modello può
-scoprire che fra due classi c'è poco spazio e fra altre due molto.
+Rispetto alla regressione seguita da un arrotondamento, il vantaggio pratico è
+che le soglie vengono apprese invece di essere imposte equidistanti, e il
+modello può quindi scoprire che fra due classi c'è poco spazio e fra altre due
+molto.
 
 `````
 
 ## Scegliere la metrica giusta
 
-Non esiste "la" metrica migliore: esiste quella allineata al problema. Il
-target è una categoria o un numero? Se è una categoria, le classi sono
-bilanciate (e l'accuratezza può bastare) o sbilanciate, e allora servono
-precision, recall, F1 o AUC? Dei due errori, quale costa di più: un falso
-allarme o un caso mancato? La metrica è la definizione stessa di "successo" che
-diamo al modello, e la si sceglie prima di addestrarlo.
+Una metrica migliore in assoluto non esiste: la scelta dipende dal problema, e
+si fa rispondendo ad alcune domande. Il target è una categoria o un numero? Se
+è una categoria, le classi sono bilanciate o sbilanciate? Nel primo caso
+l'accuratezza può bastare, nel secondo servono precision, recall, F1 o AUC.
+Dei due errori, quale costa di più: un falso allarme o un caso mancato? La
+metrica definisce che cosa intendiamo per «successo» del modello, e per questo
+la si sceglie prima di addestrarlo.
 
-Scelta la metrica, resta da dire quanto fidarsi del numero che dà.
+Scelta la metrica, resta da stabilire quanto ci si possa fidare del valore che
+fornisce.
 
 `````{tab} Elementare
 
-Un'accuratezza del novanta per cento misurata su mille esempi è un sondaggio
-fatto su mille persone, e come ogni sondaggio ha il suo margine: un paio di punti
-in più o in meno, come racconta la {doc}`sezione su probabilità e statistica
-</Matematica/probabilita-statistica>`. Per la recall, però, gli intervistati
-sono soltanto i positivi. Se il caso cercato è raro, uno su cento, su mille
-esempi i positivi sono una decina, e una recall di otto su dieci è un sondaggio
-su dieci persone: il valore vero può stare quasi ovunque fra la metà e quasi
-tutto.
+Un'accuratezza del novanta per cento misurata su mille esempi equivale a un
+sondaggio fatto su mille persone, e come ogni sondaggio ha il suo margine di
+errore: un paio di punti in più o in meno, come spiega la {doc}`sezione su
+probabilità e statistica </Matematica/probabilita-statistica>`. Per la recall,
+però, gli intervistati sono soltanto i positivi. Se il caso cercato è raro,
+uno su cento, su mille esempi i positivi sono una decina, e una recall di otto
+su dieci è un sondaggio su dieci persone: il valore vero può trovarsi quasi
+ovunque, fra la metà e quasi tutti i positivi.
 
-[Il numero si scrive quindi con il suo margine, contato sui casi che
-contano]{.pt-matita}. Due modelli provati sugli stessi esempi si confrontano
-guardando gli esempi su cui si comportano in modo diverso, non mettendo uno
-accanto all'altro i due margini.
+[Il numero si scrive quindi con il suo margine, calcolato sui casi che
+contano]{.pt-matita}. Due modelli provati sugli stessi esempi, poi, si
+confrontano guardando gli esempi su cui si comportano in modo diverso, non
+mettendo uno accanto all'altro i due margini.
 
 `````
 
 `````{tab} Superiore
 
-Ogni metrica calcolata su un test finito è una stima e ha il suo margine.
+Ogni metrica calcolata su un test set finito è una stima, e ha il suo margine.
 L'accuratezza su $m_{\text{te}}$ esempi indipendenti ha errore standard
 $\sqrt{p(1-p)/m_{\text{te}}}$, cioè circa un punto attorno al $90\%$ con mille
-esempi (il margine al $95\%$ ne vale due). [Per la recall il campione che conta
-è il numero dei positivi, non quello degli esempi]{.pt-matita}: con prevalenza
-dell’$1\%$ e mille esempi i positivi sono una decina, e una recall di $0{,}8$
-ha errore standard $\sqrt{0{,}8\cdot 0{,}2/10}\approx 0{,}13$; a così pochi
-casi, però, l'approssimazione normale non regge, e l'intervallo di Wilson di 8
-su 10 va da $0{,}49$ a $0{,}94$.
+esempi (il margine al $95\%$ vale due punti). [Per la recall la dimensione del
+campione è il numero dei positivi, non quello degli esempi]{.pt-matita}: con
+prevalenza dell’$1\%$ e mille esempi i positivi sono una decina, e una recall
+di $0{,}8$ ha errore standard $\sqrt{0{,}8\cdot 0{,}2/10}\approx 0{,}13$. Con
+così pochi casi, però, l'approssimazione normale non regge, e l'intervallo di
+Wilson di 8 su 10 va da $0{,}49$ a $0{,}94$.
 
-Il numero si riporta quindi con il suo intervallo (di Wilson per le
-proporzioni, per bootstrap per l'AUC e per le metriche composte come l’$F_1$),
-e due modelli valutati sullo stesso test si confrontano sugli esempi in cui si
-comportano in modo diverso, con il test di McNemar {cite}`mcnemar1947note`, non
-sovrapponendo i due intervalli.
+Il valore si riporta quindi con il suo intervallo: di Wilson per le
+proporzioni, per bootstrap per l'AUC e per le metriche composte come
+l’$F_1$. Due modelli valutati sullo stesso test set si confrontano invece
+sugli esempi in cui si comportano in modo diverso, con il test di McNemar
+{cite}`mcnemar1947note`, e non sovrapponendo i due intervalli.
 
 ```python
 import numpy as np
@@ -1335,62 +1415,69 @@ intervallo di Wilson di 8 su 10: da 0.49 a 0.94
 ## Dopo il numero: guardare dove sbaglia
 
 Una metrica riassume in un numero il comportamento del modello su migliaia di
-esempi, e per farlo li tratta tutti allo stesso modo. C'è però un ordine fra
-quegli esempi che il numero butta via: quanto il modello ha sbagliato su
-ciascuno. Recuperarlo richiede due righe e sposta l'obiettivo dal misurare al
+esempi, e per farlo li tratta tutti allo stesso modo. Così facendo, però,
+perde un'informazione: quanto il modello ha sbagliato su ciascun esempio, e
+quindi l'ordine degli esempi dal peggiore al migliore. Recuperare questo
+ordine richiede due righe di codice, e sposta l'obiettivo dal misurare al
 capire che cosa fare.
 
 `````{tab} Elementare
 
-Chi corregge trenta compiti in classe non si ferma alla media della classe.
-Prende i tre andati peggio e li apre, perché lì dentro c'è sempre una di due
-cose, e sono tutte e due utili. O la domanda era scritta male, o la griglia di
-correzione dava per giusta la risposta sbagliata: allora l'errore è del compito,
-non di chi lo ha svolto. Oppure la domanda era giusta e difficile, e
-quello è l'argomento su cui tornare la settimana dopo.
+Chi corregge trenta compiti in classe non si ferma alla media della classe:
+prende i tre compiti andati peggio e li rilegge, perché lì dentro trova
+sempre una di due cose, e sono tutte e due utili. Può darsi che la domanda
+fosse scritta male, o che la griglia di correzione desse per giusta la
+risposta sbagliata: allora l'errore è del compito, non di chi lo ha svolto.
+Oppure la domanda era giusta e difficile, e quello è l'argomento su cui
+tornare la settimana dopo.
 
-Con un modello si fa lo stesso. Alla fine di ogni esempio di prova c'è un
-numero che dice quanto quella risposta è stata sbagliata, e basta ordinarli dal
-peggiore. In cima si trovano le stesse due cose: esempi la cui etichetta è
-sbagliata (il modello ha ragione e il dato ha torto) ed esempi genuinamente
-difficili, che dicono dove serve altro materiale. Il vantaggio in più è che
-quegli esempi sono pochissimi, e trovarli a mano richiederebbe ore, mentre [la
+Con un modello si fa lo stesso. Per ogni esempio di prova c'è un numero che
+dice quanto la risposta del modello è stata sbagliata, e basta ordinare gli
+esempi dal peggiore. In cima si trovano le stesse due cose: esempi con
+l'etichetta sbagliata (il modello ha ragione e il dato ha torto) ed esempi
+davvero difficili, che indicano dove serve altro materiale. In più, quegli
+esempi sono pochissimi, e trovarli a mano richiederebbe ore, mentre [la
 graduatoria li concentra in cima]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-La quantità è la **perdita per esempio**, cioè il termine che la funzione di
-costo somma o media prima di restituire un numero solo. Per un classificatore
-probabilistico è la log-loss del singolo campione, $\ell_i = -\log
-\hat{p}_i(y_i)$, cioè la sorpresa del modello davanti all'etichetta vera.
-Cresce senza limite man mano che la probabilità assegnata a quella classe tende
-a zero, e per questo [pone in cima alla graduatoria gli esempi su cui il modello
-ha sbagliato con convinzione]{.pt-matita}.
+La quantità da ordinare è la **perdita per esempio**, cioè il termine che la
+funzione di costo somma o media prima di restituire un numero solo. Per un
+classificatore probabilistico è la log-loss del singolo campione,
+$\ell_i = -\log \hat{p}_i(y_i)$, che misura la sorpresa del modello davanti
+all'etichetta vera. La perdita cresce senza limite man mano che la
+probabilità assegnata alla classe vera tende a zero, e per questo [pone in
+cima alla graduatoria gli esempi su cui il modello ha sbagliato con
+convinzione]{.pt-matita}.
 
-L'ordinamento per $\ell_i$ decrescente separa due popolazioni che si
-riconoscono aprendo gli esempi:
+L'ordinamento per $\ell_i$ decrescente porta alla luce due popolazioni, che si
+riconoscono esaminando gli esempi:
 
-- **rumore d'etichetta**, dove $y_i$ è sbagliata: il modello ha imparato la
-  regola giusta dal resto dei dati e la applica, quindi diverge dall'etichetta
-  con alta confidenza. Sono i casi in cui la correzione va fatta sul dataset;
-- **difficoltà genuina**, dove $y_i$ è corretta ma l'esempio sta vicino al
-  confine o in una regione poco rappresentata. Sono i casi in cui la correzione
-  va fatta sul modello o sulla raccolta.
+- il **rumore d'etichetta** (*label noise*), quando $y_i$ è sbagliata: il
+  modello ha imparato la regola giusta dal resto dei dati e la applica, e
+  quindi si discosta dall'etichetta con alta confidenza. In questi casi la
+  correzione va fatta sul dataset;
+- la **difficoltà intrinseca**, quando $y_i$ è corretta ma l'esempio sta
+  vicino al confine di decisione o in una regione poco rappresentata. In
+  questi casi la correzione va fatta sul modello o sulla raccolta dei dati.
 
-La coda opposta della stessa graduatoria ha un uso suo: gli esempi con $\ell_i$
-minima sono quelli su cui il modello è più sicuro, e una $\ell_i$ quasi nulla
-su un esempio che *dovrebbe* essere difficile è la firma di una perdita di
-informazione dal futuro, cioè di una feature che contiene il bersaglio.
+Anche la coda opposta della graduatoria ha un suo uso. Gli esempi con
+$\ell_i$ minima sono quelli su cui il modello è più sicuro, e una $\ell_i$
+quasi nulla su un esempio che *dovrebbe* essere difficile è il segno di un
+*data leakage*, una fuga di informazione dal futuro: una caratteristica che
+contiene il bersaglio.
 
 La graduatoria è informativa solo se la perdita è calcolata su esempi che il
-modello non ha usato per imparare, cioè sulla validazione o su previsioni fuori
-campione (*out-of-fold*). Un modello che interpola, come un albero non potato,
-ha infatti perdita zero su tutti gli esempi di addestramento, etichette
-sbagliate comprese. Il costo è quasi nullo, perché la perdita per esempio è già
-stata calcolata per ottenere la metrica e l'unica cosa che si aggiunge è non
-sommarla. È la forma più semplice di un metodo più curato, il *confident
+modello non ha usato per imparare, cioè sulla validazione o su previsioni
+fuori campione (*out-of-fold*). Un modello che interpola, come un albero non
+potato, ha infatti perdita zero su tutti gli esempi di addestramento,
+etichette sbagliate comprese.
+
+Il costo computazionale è quasi nullo, perché la perdita per esempio è già
+stata calcolata per ottenere la metrica, e l'unica differenza è che non la si
+somma. È la forma più semplice di un metodo più elaborato, il *confident
 learning* {cite}`northcutt2021confident`, che confronta le probabilità fuori
 campione con una soglia per ciascuna classe.
 
@@ -1398,10 +1485,11 @@ campione con una soglia per ciascuna classe.
 
 ### In pratica: le etichette sbagliate salgono in cima
 
-Un modo per mettere alla prova l'ordinamento è prendere un dataset pulito,
-guastarne a mano una piccola frazione delle etichette, e vedere quante di
-quelle guaste finiscono nelle prime posizioni della graduatoria. La frazione
-guasta è nota, quindi la domanda ha una risposta esatta.
+Per mettere alla prova l'ordinamento si può prendere un dataset pulito,
+rendere sbagliata di proposito una piccola frazione delle etichette, e contare
+quante di queste etichette sbagliate finiscono nelle prime posizioni della
+graduatoria. Poiché si sa quali etichette sono state alterate, la domanda ha
+una risposta esatta.
 
 ```python
 import numpy as np
@@ -1448,21 +1536,22 @@ etichette sbagliate nella validazione: 22 su 800 (2.8%)
    in tutta la validazione (800):    22 sbagliate  (  2.8%)
 ```
 
-Le etichette guaste sono il $2{,}8\%$ della validazione, ed estraendo un
-esempio a caso sarebbe quella la probabilità di incontrarne una. Fra i dieci
-esempi con la perdita più alta sono invece l’$80\%$, circa ventinove volte più
-dense. Per decidere quanto tempo spenderci conta soprattutto la riga dei
-cinquanta: [aprendoli se ne ritrovano venti su ventidue, cioè il $91\%$ delle
-etichette guaste guardando cinquanta esempi invece di ottocento]{.pt-matita}.
+Le etichette sbagliate sono il $2{,}8\%$ della validazione, e questa è la
+probabilità di incontrarne una estraendo un esempio a caso. Fra i dieci esempi
+con la perdita più alta, invece, sono l’$80\%$, cioè circa ventinove volte
+più frequenti. Per decidere quanto tempo dedicare alla ricerca conta
+soprattutto la riga dei cinquanta: [esaminandoli se ne ritrovano venti su
+ventidue, cioè il $91\%$ delle etichette sbagliate, guardando cinquanta esempi
+invece di ottocento]{.pt-matita}.
 
-L'accuratezza, intanto, dice $0{,}899$ e non dice niente di tutto questo. Non è
-un difetto della metrica: riassume la prova in un numero, e scovare le
-etichette sbagliate è un altro compito.
+L'accuratezza, intanto, vale $0{,}899$ e non dice niente di tutto questo. Non
+si tratta di un difetto della metrica: il suo compito è riassumere la prova in
+un numero, e trovare le etichette sbagliate è un altro lavoro.
 
 ## In pratica, con scikit-learn
 
-`scikit-learn` calcola tutte queste metriche in poche righe, a partire dalle
-etichette vere e dalle predizioni.
+Con `scikit-learn` tutte queste metriche si calcolano in poche righe, a
+partire dalle etichette vere e dalle predizioni.
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -1498,46 +1587,48 @@ print("R2 :", r2_score(y_test_reg, y_pred_reg))
 
 ```{admonition} Da ricordare
 :class: important
-- Tutto parte dal contare i quattro esiti del rilevatore di fumo: allarme
-  giusto, falso allarme, incendio mancato, silenzio giusto. Da quei quattro
+- Tutto comincia contando i quattro esiti del rilevatore di fumo: allarme
+  giusto, falso allarme, incendio mancato, silenzio giusto. Da questi quattro
   numeri si ricava ogni altra misura.
-- La percentuale di risposte giuste (l’accuratezza) inganna quando una risposta
-  è molto più frequente dell'altra: il modello che dice sempre «sano» prende 99
-  su 100 e non ha mai trovato un malato. Con un caso raro le leve sono quattro,
-  dalla più economica: cambiare il voto (recall, F1, curva precision-recall),
-  spostare la soglia, pesare di più la classe rara, toccare i dati (solo dopo
-  aver messo da parte quelli del voto).
-- Due domande diverse: *quando dice sì, quanto spesso ci azzecca?* (la
-  precision) e *di tutti i casi veri, quanti ne trova?* (la recall).
-  Alzare l'una abbassa l'altra; la F1 è un voto unico, alto solo se lo sono
-  entrambe. Nello screening medico conta di più trovarli tutti, nell'antispam
-  conta di più non cestinare un'email buona.
-- Spostando la soglia si cambia il compromesso senza riaddestrare niente; la
-  curva ROC li mostra tutti insieme e l'area sotto di essa (l’AUC) è un
-  voto fra $0$ e $1$: $1$ è perfetto, $0{,}5$ è quanto prende chi tira a caso,
-  e sotto quel valore il modello sta scambiando le due classi.
-- Un «novantaquattro per cento» non si giudica su un caso solo, si giudica sul
-  gruppo: si mettono i casi in dieci cassetti secondo quello che il modello ha
-  detto e si conta, cassetto per cassetto, quanti lo erano. È la
-  calibrazione, e si ripara senza riaddestrare, con una tavola di conversione
-  imparata su casi mai visti, che non scavalca e quindi lascia la graduatoria
-  com'era (la scaletta a gradini può però creare dei pari merito). Chi risponde
-  sempre lo stesso numero è calibrato e inutile: onestà e capacità di
-  distinguere sono due virtù separate.
-- Se la risposta è un numero: MAE e RMSE dicono di quanto sbagliamo,
-  nella stessa unità del target (euro, gradi), e l'RMSE è più severo con i
-  grandi svarioni; di questi due si cerca il valore più basso. L’R²
-  invece dice quanto siamo meglio di chi risponde sempre la media, e lì si
-  cerca il più alto.
-- Per una risposta in fila (fasce d'età) l'accuratezza può premiare il modello
-  che sbaglia di più: si pesa ogni errore per quanto è lontano.
-- Ogni metrica è un sondaggio e ha il suo margine, che dipende da quanti casi
-  contano: per la recall, i soli positivi.
-- Mettere in fila gli esempi dal peggiore fa trovare le etichette sbagliate,
+- La percentuale di risposte giuste (l'accuratezza) inganna quando una
+  risposta è molto più frequente dell'altra: il modello che dice sempre «sano»
+  prende 99 su 100 e non ha mai trovato un malato. Con un caso raro i rimedi
+  sono quattro, dal più semplice: cambiare il voto (recall, F1, curva
+  precision-recall), spostare la soglia, pesare di più la classe rara,
+  intervenire sui dati (solo dopo aver messo da parte quelli del voto).
+- Precision e recall rispondono a due domande diverse: *quando dice sì, quanto
+  spesso ha ragione?* (la precision) e *di tutti i casi veri, quanti ne
+  trova?* (la recall). Alzare l'una abbassa l'altra; la F1 è un voto unico,
+  alto solo se lo sono entrambe. Nello screening medico conta di più trovare
+  tutti i malati, nell'antispam conta di più non cestinare un'email buona.
+- Spostando la soglia si cambia il compromesso senza riaddestrare il modello;
+  la curva ROC mostra tutti i compromessi insieme, e l'area sotto di essa
+  (l'AUC) è un voto fra $0$ e $1$: $1$ è perfetto, $0{,}5$ è il voto di chi
+  risponde a caso, e sotto quel valore il modello sta scambiando le due
+  classi.
+- Un «novantaquattro per cento» non si giudica su un caso solo, ma sul gruppo:
+  si mettono i casi in dieci cassetti secondo la probabilità dichiarata dal
+  modello e si conta, cassetto per cassetto, quanti erano davvero positivi. È
+  la calibrazione, e si corregge senza riaddestrare, con una tavola di
+  conversione imparata su casi mai visti, che non cambia l'ordine e quindi
+  lascia la graduatoria com'era (la scaletta a gradini può però creare dei
+  pari merito). Chi risponde sempre lo stesso numero è calibrato ma inutile:
+  onestà e capacità di distinguere sono due qualità separate.
+- Se la risposta è un numero, MAE e RMSE dicono di quanto sbagliamo, nella
+  stessa unità del target (euro, gradi), e l'RMSE è più severo con gli errori
+  grandi; per questi due si cerca il valore più basso. L'R² dice invece quanto
+  siamo migliori di chi risponde sempre con la media, e per l'R² si cerca il
+  valore più alto.
+- Per una risposta ordinata, come le fasce d'età, l'accuratezza può premiare
+  il modello che sbaglia di più: bisogna pesare ogni errore in base alla sua
+  distanza dalla risposta giusta.
+- Ogni metrica è come un sondaggio, e ha un margine che dipende dal numero dei
+  casi che contano: per la recall, i soli positivi.
+- Ordinare gli esempi dal peggiore aiuta a trovare le etichette sbagliate,
   purché la perdita sia calcolata su esempi che il modello non ha usato per
   imparare.
-- La metrica si sceglie prima di addestrare, guardando quale dei due errori
-  costa di più.
+- La metrica si sceglie prima di addestrare il modello, guardando quale dei
+  due errori costa di più.
 ```
 
 `````
@@ -1546,41 +1637,45 @@ print("R2 :", r2_score(y_test_reg, y_pred_reg))
 
 ```{admonition} Da ricordare
 :class: important
-- La matrice di confusione conta i quattro esiti (VP, FP, FN, VN): da lì
-  nasce ogni metrica di classificazione. L'orientamento non è universale:
-  `scikit-learn` usa verità in riga, predizione in colonna, classe $0$ per
-  prima.
-- L’accuratezza inganna con classi sbilanciate: premia chi predice sempre la
+- La matrice di confusione conta i quattro esiti (VP, FP, FN, VN), da cui
+  deriva ogni metrica di classificazione. L'orientamento non è universale:
+  `scikit-learn` mette la verità in riga, la predizione in colonna e la
+  classe $0$ per prima.
+- L'accuratezza inganna con classi sbilanciate: premia chi predice sempre la
   classe maggioritaria.
-- Precision (pochi falsi allarmi) vs recall (pochi casi mancati): la
-  $F_1$ le riassume. Privilegia la recall nello screening medico, la precision
-  nell'antispam. Con $K$ classi va dichiarata la media: la *micro* coincide
-  con l'accuratezza, la *macro* è quella che dà voce alle classi rare.
-- AUC: qualità del classificatore indipendente dalla soglia, in $[0,1]$,
-  con $0{,}5$ come punteggio del caso e non come minimo. È
-  $P(s^+>s^-) + \tfrac12 P(s^+=s^-)$: il mezzo punto sui pareggi non è
+- La precision penalizza i falsi allarmi, la recall i casi mancati, e la
+  $F_1$ le riassume in un solo numero. Nello screening medico si privilegia
+  la recall, nell'antispam la precision. Con $K$ classi va dichiarata la
+  media: la *micro* coincide con l'accuratezza, la *macro* dà peso alle classi
+  rare.
+- L'AUC misura la qualità del classificatore indipendentemente dalla soglia,
+  in $[0,1]$, con $0{,}5$ come punteggio del caso e non come minimo. Vale
+  $P(s^+>s^-) + \tfrac12 P(s^+=s^-)$, e il mezzo punto sui pareggi non è
   opzionale.
-- Con costi noti la soglia ottimale è $c_{\text{FP}}/(c_{\text{FP}} +
-  c_{\text{FN}})$ se le decisioni corrette non costano né rendono nulla e $\hat
-  p$ è calibrata; altrimenti contano le differenze fra costi e guadagni.
-- Calibrazione: $P(y=1\mid\hat{p}=q)=q$, stimata a intervalli con il diagramma
-  di affidabilità e riassunta dall'ECE (più basso è meglio), che dipende dalla
-  partizione e va dichiarato insieme a essa. Si corregge dopo, su dati
-  indipendenti (Platt, temperatura, isotonica); una trasformazione crescente in
-  senso stretto lascia l'AUC invariata, mentre l'isotonica può creare pari
-  merito e spostarla di poco. Da sola non ordina i modelli, perché il
-  predittore costante è calibrato con AUC $0{,}5$: il criterio è massimizzare
-  la finezza (quanta poca incertezza le previsioni dichiarano) sotto vincolo di
-  calibrazione.
-- Per la regressione: MAE e RMSE nell'unità del target (RMSE punisce di più
-  i grandi errori) si minimizzano; $R^2$, frazione di varianza spiegata, si
-  massimizza, e risulta negativo se il modello fa peggio della media.
-- Per un target ordinale, kappa di Cohen pesato quadraticamente (più alto è
-  meglio), ricordando che dipende dalle marginali e non si confronta fra
+- Con costi noti la soglia ottimale è
+  $c_{\text{FP}}/(c_{\text{FP}} + c_{\text{FN}})$, se le decisioni corrette
+  non costano né rendono nulla e se $\hat p$ è calibrata; altrimenti contano
+  le differenze fra costi e guadagni.
+- La calibrazione, $P(y=1\mid\hat{p}=q)=q$, si stima per intervalli con il
+  diagramma di affidabilità e si riassume con l'ECE (più basso è meglio), che
+  dipende dalla partizione e va dichiarato insieme a essa. Si corregge a
+  posteriori, su dati indipendenti (Platt, temperatura, isotonica); una
+  trasformazione crescente in senso stretto lascia l'AUC invariata, mentre
+  l'isotonica può creare pari merito e spostarla di poco. Da sola la
+  calibrazione non ordina i modelli, perché il predittore costante è calibrato
+  e ha AUC $0{,}5$: il criterio è massimizzare la finezza (quanta poca
+  incertezza le previsioni dichiarano) sotto il vincolo della calibrazione.
+- Per la regressione, MAE e RMSE si esprimono nell'unità del target (l'RMSE
+  punisce di più i grandi errori) e si minimizzano; l’$R^2$, frazione di
+  varianza spiegata, si massimizza, ed è negativo se il modello fa peggio
+  della media.
+- Per un target ordinale si usa il kappa di Cohen pesato quadraticamente (più
+  alto è meglio), che però dipende dalle marginali e non si confronta fra
   popolazioni diverse.
-- Ogni metrica su un test finito è una stima: la recall ha per campione i soli
-  positivi, si riporta con il suo intervallo (Wilson, bootstrap), e due modelli
-  sullo stesso test si confrontano con McNemar sui disaccordi.
+- Ogni metrica su un test finito è una stima e si riporta con il suo
+  intervallo (Wilson, bootstrap); per la recall il campione è formato dai soli
+  positivi. Due modelli sullo stesso test si confrontano con il test di
+  McNemar sui disaccordi.
 - La graduatoria delle perdite per esempio trova il rumore d'etichetta solo se
   la perdita è fuori campione (forma semplice del *confident learning*).
 - La metrica va scelta *prima*, in base al problema e al costo degli errori.

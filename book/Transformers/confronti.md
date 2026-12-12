@@ -5,18 +5,19 @@ descrizione: "Perché il Transformer ha superato le reti ricorrenti: i limiti di
 ---
 # Confronto con i modelli precedenti
 
-Ogni nuova architettura va giudicata rispetto a ciò che sostituisce; prima del
-2017 il testo era trattato dalle reti ricorrenti del {doc}`capitolo sul Natural
-Language Processing </NaturalLanguageProcessing/overview>`: la RNN
-(*recurrent neural network*) e le due varianti con porte che l'hanno
-soppiantata, LSTM e GRU. Il confronto serve a capire *perché* il Transformer
-ha vinto, e anche *dove* non vince affatto.
+Una nuova architettura si giudica confrontandola con quelle che sostituisce.
+Prima del 2017 il testo veniva elaborato dalle reti ricorrenti descritte nel
+{doc}`capitolo sul Natural Language Processing
+</NaturalLanguageProcessing/overview>`: la RNN (*recurrent neural network*) e
+le due varianti che l'hanno soppiantata, LSTM e GRU, dotate di cancelli
+(*gate*). Il confronto serve a capire *perché* il Transformer si è affermato su
+queste reti, e anche *dove* non è affatto la scelta migliore.
 
 ## Le reti ricorrenti: tre varianti, un limite
 
-Le tre varianti hanno un limite in comune: l'informazione sul passato attraversa
-uno stato che si aggiorna un passo alla volta. Il limite si vede già nella RNN
-più semplice.
+Le tre varianti hanno un limite in comune: l'informazione sulle parole
+precedenti passa attraverso uno stato, che si aggiorna un passo alla volta. Il
+limite si vede già nella RNN più semplice.
 
 ```{figure} ../figures/rnn-reti-con-memoria.svg
 :name: fig-rnn-srotolamento
@@ -28,79 +29,94 @@ riusata a ogni passo, e per questo una RNN funziona su
 sequenze di lunghezza qualsiasi.
 ```
 
-L'equivalenza di {numref}`fig-rnn-srotolamento` è anche la radice del problema.
-Lo stato, il «riassunto» che la rete si porta dietro, è un vettore
-$\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$, aggiornato a ogni parola
-dalla stessa funzione con gli stessi parametri. Il contributo di una parola
-lontana, e la correzione che durante l'addestramento torna verso di lei,
-attraversano quindi una catena di passaggi simili, uno per parola, e a ogni
-passaggio si moltiplicano per un fattore simile.
+Riusare la stessa rete a ogni passo, come nelle copie srotolate della
+{numref}`fig-rnn-srotolamento`, permette di elaborare sequenze di qualunque
+lunghezza, ma è anche la radice del problema. A ogni parola la rete
+aggiorna il proprio stato, cioè il «riassunto» delle parole precedenti che
+porta con sé, e lo fa sempre con la stessa funzione e gli stessi parametri. In
+formula lo stato è un vettore
+$\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$: il nuovo stato dipende
+dallo stato precedente e dalla parola corrente.
 
-[Ripetere una moltiplicazione svuota presto un numero]{.pt-matita}. Ad
-esempio, con un fattore di $0{,}9$ per passo, dopo cento parole ne resta
-$0{,}9^{100} \approx 0{,}000027$, meno di un trentamillesimo (la
-{doc}`sezione sui modelli di sequenza
-</NaturalLanguageProcessing/modelli-sequenza>` ha svolto il calcolo per
-esteso).
+Il contributo di una parola lontana deve quindi attraversare una catena di
+passaggi dello stesso tipo, uno per ogni parola successiva, e a ogni passaggio
+viene moltiplicato per un fattore di valore simile. Lo stesso accade, in senso
+inverso, alla correzione che durante l'addestramento torna verso quella parola.
 
-Anche $0{,}99$, che è quasi non perdere niente, dopo cento parole è sceso a
-$0{,}37$. In generale, qualunque fattore minore di uno finisce nello stesso
-posto, e per questo l'inizio di un testo lungo si attenua; un fattore maggiore
-di uno fa il contrario, e il segnale esplode.
+[Moltiplicare molte volte di seguito per un fattore minore di uno riduce
+rapidamente un numero]{.pt-matita}. Ad esempio, con un fattore di $0{,}9$ per
+passo, dopo cento parole del contributo iniziale resta
+$0{,}9^{100} \approx 0{,}000027$, meno di un trentamillesimo; il calcolo è
+svolto per esteso nella {doc}`sezione sui modelli di sequenza
+</NaturalLanguageProcessing/modelli-sequenza>`.
+
+Anche un fattore di $0{,}99$, che a ogni passo non toglie quasi niente, dopo
+cento parole ha ridotto il contributo a $0{,}37$. In generale qualunque fattore
+minore di uno porta allo stesso risultato, e per questo nella rete l'influenza
+dell'inizio di un testo lungo si attenua. Un fattore maggiore di uno ha
+l'effetto opposto, e il segnale esplode.
 
 `````{tab} Elementare
-Le RNN leggono una parola alla volta portandosi dietro un riassunto
-mentale, che però sbiadisce in fretta: alla fine di un paragrafo lungo,
-l'inizio è quasi svanito. Le LSTM aggiungono un taccuino con delle regole:
-cosa annotare, cosa cancellare, cosa rileggere (la memoria dura molto di più,
-con un meccanismo più complicato). Le GRU sono il taccuino
-semplificato: regole più snelle, quasi la stessa resa. Taccuino o no, però, si
-legge sempre una parola alla volta, e la parola dopo aspetta che sia finita
-quella prima. Il Transformer cambia tutto: niente riassunto da tenere
-aggiornato, il testo resta tutto sott'occhio e ogni parola può andare a
-rileggersi qualunque altra. La memoria non sbiadisce perché non c'è nulla da
-ricordare: basta guardare.
+Le RNN leggono una parola alla volta e portano con sé un riassunto mentale di
+ciò che hanno letto, che però sbiadisce in fretta: alla fine di un paragrafo
+lungo, dell'inizio non resta quasi niente. Le LSTM aggiungono un taccuino con
+delle regole, che stabiliscono che cosa annotare, che cosa cancellare e che cosa
+rileggere: la memoria dura molto di più, ma il meccanismo è più complicato. Le
+GRU usano un taccuino semplificato, con regole più snelle, e ottengono quasi lo
+stesso risultato. Con il taccuino o senza, la lettura procede sempre una
+parola alla volta, e ogni parola deve aspettare che sia finita quella
+precedente.
 
-Due precisazioni, perché il «qualunque altra» va preso con le pinze. La prima:
-vale per la torre che legge (l'encoder); quella che scrive (il decoder)
-ha una regola ferrea, non si sbircia avanti, e guarda solo all'indietro.
+Il Transformer legge in un altro modo: non tiene un riassunto da aggiornare, ma
+ha tutto il testo sotto gli occhi, e ogni parola può andare a rileggere
+direttamente qualunque altra. La memoria non sbiadisce perché non c'è niente da
+ricordare: ogni parola resta lì, e basta guardarla.
 
-La seconda riguarda la velocità. Il ricordo che non sbiadisce, da solo, non
-spiega la vittoria, perché il taccuino delle LSTM allungava già la memoria, ma
-nessuna macchina di prima sapeva mettere tante mani sullo stesso testo. Se le
-parole si guardano tutte insieme invece che una dopo l'altra, il lavoro si può
-spartire fra migliaia di processori che macinano in parallelo: sono i «cento
-amici», quelli che con un libro da leggere pagina
-dopo pagina non servivano a niente e qui invece servono eccome.
+Questo modo di leggere richiede però due precisazioni. La prima è che ogni
+parola può guardare qualunque altra nella torre che legge, l'encoder; la torre
+che scrive, il decoder, segue una regola ferrea: non si sbircia avanti, e ogni
+parola guarda solo all'indietro.
 
-Questo però succede solo mentre il modello studia, cioè quando ha davanti
-tutto il testo e può lavorarci in una volta sola. Quando poi scrive, le parole
-gli escono comunque una alla volta, perché per scegliere la prossima deve
-sapere quale ha appena scritto: lì i cento amici tornano a girarsi i pollici, e
-infatti generare resta lento.
+La seconda precisazione riguarda la velocità. Una memoria che non sbiadisce non
+basta, da sola, a spiegare il successo del Transformer, perché il taccuino
+delle LSTM allungava già la memoria. Ciò che nessuna rete ricorrente permetteva
+era far lavorare tante mani contemporaneamente sullo stesso testo. Se le parole
+si guardano tutte insieme, invece che una dopo l'altra, il lavoro si può
+dividere fra migliaia di processori che calcolano in parallelo. Sono i «cento
+amici», che davanti a un libro da leggere pagina dopo pagina non servivano a
+niente e che qui servono davvero.
+
+Questa divisione del lavoro funziona quando il modello ha davanti tutto il
+testo e può elaborarlo in una volta sola, come accade mentre studia, nella fase
+di addestramento. Quando invece scrive, produce le parole una alla volta,
+perché per scegliere la parola successiva deve conoscere quella che ha appena
+scritto. In quel momento i cento amici tornano inutili, e per questo la
+generazione del testo resta lenta.
 `````
 
 `````{tab} Superiore
-Le RNN mantengono uno stato
-$\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$: la dipendenza tra
-posizioni distanti $m$ passi attraversa $m$ applicazioni di $f$, e il
-gradiente retropropagato è un prodotto di $m$ jacobiane
-$\partial\mathbf{h}_s/\partial\mathbf{h}_{s-1}$. Se il massimo valore singolare
-della matrice ricorrente è inferiore a $1/\gamma$, con $\gamma$ il massimo della
-derivata della non linearità ($1$ per la tanh, $1/4$ per la sigmoide), la
-norma del prodotto decade in modo esponenziale; perché esploda è necessario che
-lo superi {cite}`pascanu2013difficulty`. La derivazione sta nella
-{doc}`sezione sui modelli di sequenza
-</NaturalLanguageProcessing/modelli-sequenza>`, che costruisce anche le LSTM
-{cite}`hochreiter1997long` e le GRU {cite}`cho2014learning`. Entrambe, grazie
-ai gate, aprono un cammino quasi lineare per il gradiente e allungano
-l'orizzonte della memoria, ma restano sequenziali: il passo $t$ attende il
-passo $t-1$, sia in addestramento sia in inferenza.
+Le RNN mantengono uno stato $\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$.
+Ne segue che la dipendenza fra due posizioni distanti $m$ passi attraversa $m$
+applicazioni di $f$, e che il gradiente retropropagato fra le due posizioni è
+un prodotto di $m$ jacobiane $\partial\mathbf{h}_s/\partial\mathbf{h}_{s-1}$.
+Sia $\gamma$ il massimo della derivata della non linearità ($1$ per la tanh,
+$1/4$ per la sigmoide). Se il massimo valore singolare della matrice ricorrente
+è inferiore a $1/\gamma$, la norma del prodotto decade in modo esponenziale;
+affinché esploda, invece, è necessario che il massimo valore singolare superi
+questa soglia {cite}`pascanu2013difficulty`.
 
-La Tabella 1 dell'articolo del 2017 mette a confronto quattro tipi di strato,
-con $n$ la lunghezza della sequenza, $d$ la dimensione delle rappresentazioni,
-$k$ l'ampiezza del filtro convoluzionale e $r$ quella del vicinato
-nell'attenzione ristretta {cite}`vaswani2017attention`:
+La derivazione completa si trova nella {doc}`sezione sui modelli di sequenza
+</NaturalLanguageProcessing/modelli-sequenza>`, che costruisce anche le LSTM
+{cite}`hochreiter1997long` e le GRU {cite}`cho2014learning`. In entrambe le
+architetture i gate aprono al gradiente un cammino quasi lineare e allungano
+l'orizzonte della memoria. Le due reti restano però sequenziali, perché il
+passo $t$ deve attendere il passo $t-1$, sia in addestramento sia in
+inferenza.
+
+Indichiamo con $n$ la lunghezza della sequenza, con $d$ la dimensione delle
+rappresentazioni, con $k$ l'ampiezza del filtro convoluzionale e con $r$
+l'ampiezza del vicinato nell'attenzione ristretta. La Tabella 1 dell'articolo
+del 2017 {cite}`vaswani2017attention` mette a confronto quattro tipi di strato:
 
 | tipo di strato | costo per strato | operazioni in sequenza | cammino massimo |
 |---|---|---|---|
@@ -109,281 +125,301 @@ nell'attenzione ristretta {cite}`vaswani2017attention`:
 | convoluzionale | $O(k n d^2)$ | $O(1)$ | $O(\log_k n)$ |
 | self-attention ristretta | $O(r n d)$ | $O(1)$ | $O(n/r)$ |
 
-Si noti che il costo della self-attention è quello della sola operazione,
-senza le proiezioni, e che il cammino $O(\log_k n)$ della convoluzione vale per
-i filtri dilatati (con filtri contigui servono $O(n/k)$ strati).
+Si noti che il costo indicato per la self-attention è quello della sola
+operazione di attenzione, escluse le proiezioni, e che il cammino
+$O(\log_k n)$ della convoluzione vale per i filtri dilatati: con filtri
+contigui servono $O(n/k)$ strati.
 
-Il Transformer porta la lunghezza del cammino tra due posizioni qualsiasi a
-$O(1)$ (ogni coppia è collegata direttamente dalla self-attention) e rende
-l'addestramento parallelo sull'intera sequenza. È questa combinazione
-(dipendenze lunghe *e* parallelismo) che le architetture ricorrenti non
-potevano offrire insieme. Il parallelismo, però, è un vantaggio soprattutto
-in addestramento, perché in inferenza la generazione autoregressiva resta
-sequenziale, un token alla volta.
+Il Transformer riduce a $O(1)$ la lunghezza del cammino fra due posizioni
+qualsiasi (la self-attention collega direttamente ogni coppia) e rende
+l'addestramento parallelo sull'intera sequenza. Le architetture ricorrenti non
+potevano offrire insieme queste due proprietà, le dipendenze a lungo termine
+*e* il parallelismo. Il parallelismo, però, è un vantaggio soprattutto in
+addestramento: in inferenza la generazione autoregressiva resta sequenziale, un
+token alla volta.
 `````
 
 ## Il costo quadratico: l’attenzione cresce col quadrato
 
-Il Transformer ha un prezzo: il suo punto debole sta nell'operazione
-che lo definisce, far guardare ogni parola a tutte le altre.
+Il punto debole del Transformer sta proprio nell'operazione che lo definisce:
+ogni parola guarda tutte le altre.
 
 `````{tab} Elementare
-Il conto è lo stesso dei cento sguardi, con delle persone al posto delle
-parole. Quattro persone in una stanza, e ognuno deve parlare con ognuno: io con
-te, io con lui, io con lei, tu con lui, tu con lei, lui con lei. Sei coppie,
-contate con le dita. Senza dita: $4 \times 3 = 12$, ognuno con tutti tranne sé,
-e $12 : 2 = 6$ perché ogni coppia è stata contata due volte. In otto, $8 \times
-7 : 2 = 28$; in mille, $1000 \times 999 : 2 = 499\,500$, quasi mezzo milione.
-[Raddoppiando i presenti le chiacchiere quadruplicano, o quasi]{.pt-matita}.
-Questa è la crescita al quadrato.
+Il conto è lo stesso dei cento sguardi fra le parole, e si capisce meglio con
+delle persone al posto delle parole. In una stanza ci sono quattro persone, e
+ciascuna deve parlare con tutte le altre: io con te, io con lui, io con lei,
+tu con lui, tu con lei, lui con lei. Contate sulle dita, le coppie sono sei.
+Si possono
+contare anche senza le dita: ognuno parla con tutti tranne sé stesso, quindi
+$4 \times 3 = 12$, e poi $12 : 2 = 6$, perché in questo modo ogni coppia è
+stata contata due volte. In otto le coppie sono $8 \times 7 : 2 = 28$; in mille
+sono $1000 \times 999 : 2 = 499\,500$, quasi mezzo milione. [Se i presenti
+raddoppiano, le conversazioni quadruplicano, o quasi]{.pt-matita}: è la
+crescita al quadrato.
 
-Per un Transformer i presenti sono le parole, con due usanze: si parla anche da
-soli, e ascoltare non conta come farsi ascoltare (che "salta" guardi "gatto" è
-una cosa, il rovescio un'altra). In quattro i confronti diventano
-$4 \times 4 = 16$, con la stessa crescita di prima. Una frase è una riunione
-svelta, dove pesa di più il lavoro che ognuno fa da solo, prima e dopo aver
-parlato; un libro è un'assemblea oceanica che nessun computer affronta
-volentieri.
+In un Transformer i presenti sono le parole, e valgono due regole in più. La
+prima è che ognuno parla anche con sé stesso. La seconda è che ascoltare non
+equivale a farsi ascoltare: che "salta" guardi "gatto" è una cosa, che "gatto"
+guardi "salta" è un'altra. In quattro, quindi, i confronti diventano
+$4 \times 4 = 16$, e crescono con il quadrato come prima. Una frase è una
+riunione breve, in cui pesa di più il lavoro che ognuno svolge da solo, prima e
+dopo aver parlato; un libro intero è un'assemblea così numerosa che
+nessun computer la affronta volentieri.
 
-Le reti ricorrenti non hanno questo problema: un presente in più è un turno in
-più. Un regolamento scritto in anticipo, con quanto ogni
-posto deve ascoltare ogni altro, varrebbe per un solo numero di presenti e
-sarebbe lunghissimo; l'attenzione calcola le coppie al momento, con le stesse
-poche regole per qualunque riunione.
+Le reti ricorrenti non hanno questo problema: per loro un presente in più vuol
+dire solo un turno in più. Un'altra strada sarebbe scrivere in anticipo un
+regolamento che stabilisca quanto ogni posto deve ascoltare ciascun altro:
+varrebbe però per un solo numero di presenti, e sarebbe lunghissimo.
+L'attenzione, invece, calcola le coppie al momento, con le stesse poche regole
+per qualunque riunione.
 
-Poi c'è il tabellone, una casella per ogni scambio: sedici in quattro, un
-milione in mille. Il tempo alla peggio lo si aspetta; il tabellone, se lo si
-appende tutto intero, o sta nella stanza o non ci sta, e a lungo ha deciso lui
-quanto testo un modello si tiene davanti. Lo si può anche riempire un
-pezzo alla volta, usarlo e cancellarlo, senza appenderlo mai intero: le
-chiacchiere restano tutte, ma la stanza basta. Gli altri rimedi tagliano invece
-le chiacchiere, e fanno parlare tutti senza convocare la plenaria.
+C'è poi il tabellone, con una casella per ogni scambio: sedici caselle in
+quattro, un milione in mille. Il tempo, nel caso peggiore, si può aspettare;
+lo spazio no, perché il tabellone, se lo si appende tutto intero, o entra nella
+stanza o non ci entra. A lungo è stato proprio il tabellone a decidere quanto
+testo un modello può tenere davanti a sé. Lo si può anche riempire un
+pezzo alla volta, usando ogni pezzo e poi cancellandolo, senza appenderlo mai
+tutto intero: le conversazioni restano tutte, ma lo spazio della stanza basta.
+Gli altri rimedi, invece, riducono le conversazioni, e fanno parlare tutti
+senza riunirli in plenaria.
 
-Il primo fissa il programma prima di entrare: ognuno con i vicini di posto
-(poniamo i tre a destra e i tre a sinistra), qualche coppia sorteggiata per
-accorciare le distanze, e due o tre persone che parlano con tutti e fanno da
-ponte. In mille, invece di mezzo milione di chiacchiere ne serve qualche
-migliaio. Si arriva ancora dove arrivava la plenaria, e lo si dimostra; la
-dimostrazione dipende dai ponti, non dai vicini.
+Il primo di questi rimedi fissa il programma prima di entrare nella stanza.
+Ognuno parla con i vicini di posto, ad esempio con i tre alla sua destra e i
+tre alla sua sinistra; qualche coppia estratta a sorte accorcia le distanze; e
+due o tre persone parlano con tutti e fanno da ponte. In mille, così, invece di
+mezzo milione di conversazioni ne basta qualche migliaio. Si dimostra che in
+questo modo si arriva ancora dove arrivava la plenaria, e la dimostrazione si
+regge sui ponti, non sui vicini.
 
-La riunione, però, si tiene a giri, uno per piano del modello, e in un giro i
-pochi ponti non ripetono tutto a tutti: c'è un compito che la plenaria sbriga
-in un giro solo, mentre il programma fisso richiede tanti più giri quanti più
-sono i presenti (se vale un'ipotesi che nessuno ha ancora dimostrato). Si
-risparmia sulle chiacchiere di ogni giro e si paga in numero di giri.
+La riunione, però, si svolge in più sessioni, una per ogni piano del modello, e
+in una sessione i pochi ponti non riescono a riferire tutto a tutti. Esiste
+infatti un compito che la plenaria risolve in una sessione sola; con il
+programma fisso, invece, lo stesso compito richiede tante più sessioni quanti
+più sono i presenti, almeno se è vera un'ipotesi che nessuno ha ancora
+dimostrato. Si risparmiano conversazioni in ogni sessione, ma le sessioni
+diventano di più.
 
-Il secondo lascia decidere alla sala. Ognuno ha da dire qualcosa a pochissimi,
-e le altre conversazioni si tengono lo stesso a vuoto. All'ingresso, allora, i
-presenti vanno a tavoli per affinità e parlano con chi si ritrovano accanto. Il
-tavolo giusto si trova solo se chi cerca e chi va trovato portano lo stesso
-cartellino, e questa è una rinuncia, perché in plenaria cercare e farsi trovare
-erano due ruoli distinti; chi l'ha sperimentato, su due compiti, non ha visto
-la riunione riuscire peggio.
+Il secondo rimedio lascia decidere alla sala. Ognuno ha qualcosa da dire
+soltanto a pochissimi, e in plenaria tutte le altre conversazioni si tengono
+lo stesso, ma a vuoto. All'ingresso, allora, i presenti si dividono in tavoli
+per affinità, e ciascuno parla con chi si ritrova accanto. Il tavolo giusto si
+trova solo se chi cerca e chi deve essere trovato portano lo stesso cartellino.
+È una rinuncia, perché in plenaria cercare e farsi trovare erano due ruoli
+distinti; chi ha provato il cartellino unico su due compiti, però, non ha
+visto la riunione dare risultati peggiori.
 
-I tavoli, però, sbagliano: due che avevano da dirsi qualcosa finiscono
-separati. Si rifanno i tavoli più volte con criteri diversi, così l'occasione
-persa in una disposizione si recupera nella successiva, ma nessuno promette che
-non ne resti fuori una.
+I tavoli, però, a volte sbagliano: due persone che avevano qualcosa da dirsi
+finiscono a tavoli diversi. Per questo i tavoli si rifanno più volte, con
+criteri diversi, così che l'incontro mancato in una disposizione si recuperi
+nella successiva, anche se nessuno garantisce che tutti gli incontri vengano
+recuperati.
 
-Gli stessi organizzatori hanno anche un accorgimento che non riguarda chi parla
-con chi. Di ogni giro si tiene un verbale, perché a riunione finita bisogna
-ripercorrerla all'indietro per capire che cosa correggere, e con più giri
-ci sono più verbali da conservare. Se però ogni giro si può ricostruire
-partendo da quello dopo, i verbali si buttano e si riscrivono quando servono,
-rifacendo i conti: spazio risparmiato, fatica in più, un baratto che nel deep
-learning torna di continuo.
+Chi ha inventato i tavoli usa anche un accorgimento che non riguarda chi parla
+con chi. Di ogni sessione si tiene un verbale, perché a riunione finita bisogna
+ripercorrerla all'indietro per capire che cosa correggere, e più sessioni
+vogliono dire più verbali da conservare. Se però ogni sessione si può
+ricostruire a partire da quella successiva, i verbali si possono buttare e
+riscrivere quando servono, rifacendo i conti. Si risparmia spazio e si fa più
+fatica: è un compromesso che nel deep learning si ripresenta di continuo.
 
-Il terzo butta la lista degli invitati invece di sfoltirla: le operazioni si
-riordinano perché le coppie non si formino mai una per una, invece di
-calcolarle tutte e scartarne poi quasi tutte. Costa una rinuncia (il modo in
-cui i punteggi diventano intensità va cambiato) e ha un capitolo suo, quello
+Il terzo rimedio, invece di sfoltire la lista degli invitati, la butta via del
+tutto. Anziché calcolare tutte le coppie e poi scartarne quasi tutte, riordina
+le operazioni in modo che le coppie non si formino mai una per una. Questo
+rimedio richiede una rinuncia (va cambiato il modo in cui i punteggi diventano
+intensità) e ha un capitolo dedicato, quello
 sull’{doc}`attenzione lineare </AttenzioneLineare/overview>`.
 `````
 
 `````{tab} Superiore
-[La matrice di attenzione ha $n \times n$ elementi]{.pt-matita}. Contando la
-sola operazione di attenzione (proiezioni escluse), il costo in tempo è $O(n^2
-\cdot d)$ nella lunghezza $n$ della sequenza, con $d = d_{\text{model}}$,
-contro l’$O(n \cdot d^2)$ di uno strato ricorrente; la memoria per i punteggi è
-$O(n^2)$, contro l’$O(n \cdot d)$ delle attivazioni ricorrenti. Dal confronto
-fra i due termini l'articolo ricava che l'operazione di attenzione costa meno
-dello strato ricorrente finché $n < d$, il caso tipico della traduzione del
-2017; le quattro proiezioni dello strato, che la sua tabella non conta, costano
-però $4nd^2$, lo stesso ordine $O(nd^2)$ dello strato ricorrente: lo strato
-intero non costa quindi meno, ma si parallelizza meglio. Dentro il Transformer,
-poi, il termine quadratico va messo accanto a quello delle proiezioni e della
-FFN: per strato il totale è $12nd^2 + 2n^2d$, e il secondo supera il primo solo
+[La matrice di attenzione ha $n \times n$ elementi]{.pt-matita}. Se si conta la
+sola operazione di attenzione, escluse le proiezioni, il costo in tempo è
+$O(n^2 \cdot d)$ nella lunghezza $n$ della sequenza, con $d = d_{\text{model}}$,
+contro l’$O(n \cdot d^2)$ di uno strato ricorrente. La memoria per i punteggi è
+$O(n^2)$, contro l’$O(n \cdot d)$ delle attivazioni ricorrenti.
+
+Dal confronto fra i due costi in tempo l'articolo ricava che l'operazione di
+attenzione costa meno dello strato ricorrente finché $n < d$, che era il caso
+tipico dei compiti di traduzione del 2017. Le quattro proiezioni dello strato,
+che la tabella dell'articolo non conta, costano però $4nd^2$, cioè sono dello
+stesso ordine $O(nd^2)$ dello strato ricorrente: lo strato intero, quindi, non
+costa meno, ma si parallelizza meglio. All'interno del Transformer, inoltre, il
+termine quadratico va confrontato con quelli delle proiezioni e della FFN. Per
+strato il totale è $12nd^2 + 2n^2d$, e il secondo addendo supera il primo solo
 per $n > 6d$, come ricava la {doc}`matematica di un modello linguistico
 </Matematica/matematica-llm>`.
 
-Un termine di paragone assente nella tabella è uno strato denso sull'intera
-sequenza, che mappi gli $nd$ numeri d'ingresso negli $nd$ d'uscita: avrebbe
-$O(n^2 d^2)$ parametri e una lunghezza fissata una volta per tutte.
-L'attenzione ne ha $O(d^2)$, condivisi fra le posizioni, e accetta qualunque
-$n$; in cambio l'interazione fra le posizioni non è parametrizzata ma
-calcolata, con $O(n^2 d)$ operazioni.
+Un termine di paragone che la tabella non riporta è uno strato denso applicato
+all'intera sequenza, che trasformi gli $nd$ numeri d'ingresso negli $nd$
+d'uscita. Uno strato simile avrebbe $O(n^2 d^2)$ parametri, e una lunghezza
+della sequenza fissata una volta per tutte. L'attenzione ne ha $O(d^2)$,
+condivisi fra le posizioni, e accetta qualunque $n$; in cambio, l'interazione
+fra le posizioni non è parametrizzata ma calcolata, con $O(n^2 d)$ operazioni.
 
-Sotto il vincolo della memoria, più ancora che del tempo, sono nate le
-finestre di contesto limitate dei grandi modelli, e una vasta letteratura di
-rimedi: attenzione sparsa o a finestre
-locali (Longformer, BigBird), approssimazioni a rango basso o kernel
-(Linformer, Performer {cite}`choromanski2021performer`), e ottimizzazioni
-esatte come FlashAttention {cite}`dao2022flashattention`, che lascia invariato
-il costo $O(n^2 d)$ ma non scrive mai la matrice $n \times n$ in memoria
-globale e porta lo spazio aggiuntivo da $O(n^2)$ a $O(n)$, come spiegato nella
-{doc}`sezione sulla FlashAttention </GPU/flash-attention>`.
+È il vincolo della memoria, più ancora di quello del tempo, ad aver imposto le
+finestre di contesto limitate dei grandi modelli e ad aver prodotto una vasta
+letteratura di rimedi. Fra questi ci sono l'attenzione sparsa o a finestre
+locali (Longformer, BigBird), le approssimazioni a rango basso o basate su
+kernel (Linformer, Performer {cite}`choromanski2021performer`) e le
+ottimizzazioni esatte come FlashAttention {cite}`dao2022flashattention`.
+FlashAttention lascia invariato il costo $O(n^2 d)$, ma non scrive mai la
+matrice $n \times n$ in memoria globale, e così riduce lo spazio aggiuntivo da
+$O(n^2)$ a $O(n)$, come spiegato nella {doc}`sezione sulla FlashAttention
+</GPU/flash-attention>`.
 
-L'attenzione sparsa nasce da un cambio di punto di vista, più che da un trucco
-di calcolo. La matrice di attenzione è la matrice di adiacenza di un
-**grafo completo** sui token, e ridurne il costo è un problema
-di sparsificazione di grafi. Longformer {cite}`beltagy2020longformer`
-toglie archi tenendo una finestra scorrevole attorno a ogni token, qualche
-finestra dilatata per allargare la portata, e alcuni **token globali**
-collegati a tutti (nel question answering, quelli della domanda): il costo
-scende da $O(n^2)$ a $O(n w)$, dove $w$ è l'ampiezza della finestra, un numero
-fissato in anticipo e molto minore di $n$. BigBird {cite}`zaheer2020big`
-prende la stessa
-strada, formalizzandola: combina una finestra ad anello (un grafo «piccolo
-mondo» alla Watts-Strogatz), archi casuali alla Erdős-Rényi e token
-globali, e dimostra che il modello risultante resta un approssimatore
-universale di funzioni su sequenze.
+L'attenzione sparsa nasce da un cambio di punto di vista, più che da un
+artificio di calcolo. La matrice di attenzione è la matrice di adiacenza di un
+**grafo completo** sui token, e ridurne il costo diventa un problema di
+sparsificazione di grafi. Longformer
+{cite}`beltagy2020longformer` elimina archi e conserva soltanto una finestra
+scorrevole attorno a ogni token, qualche finestra dilatata per allargare la
+portata e alcuni **token globali** collegati a tutti gli altri (nel question
+answering, i token della domanda). Il costo scende così da $O(n^2)$ a
+$O(n w)$, dove $w$ è l'ampiezza della finestra, un numero fissato in anticipo e
+molto minore di $n$.
 
-Il teorema richiede tuttavia ipotesi precise: vale per le funzioni continue su
-un dominio limitato e vale per qualunque schema sparso che contenga i token
-globali (sono questi ultimi a garantire la validità del risultato, non la
-finestra). Nello stesso lavoro gli autori mostrano il limite di
-questo schema: ammettendo la congettura dei vettori ortogonali, non ancora
-dimostrata, esiste un compito che l'attenzione piena risolve in un numero
-costante di strati, mentre qualunque attenzione sparsa con un numero di archi
-proporzionale a $n$ richiede una profondità crescente con $n$. L'universalità
-garantisce che la funzione si possa approssimare, non che ci si arrivi alla
-stessa profondità: la sparsificazione baratta ampiezza con altezza.
+BigBird {cite}`zaheer2020big` segue la stessa strada e la formalizza. Combina
+una finestra ad anello (il reticolo da cui parte il grafo «piccolo mondo» alla
+Watts-Strogatz), archi casuali alla Erdős-Rényi e token globali, e dimostra che
+il modello risultante resta un approssimatore universale di funzioni su
+sequenze.
+
+Il teorema vale però sotto ipotesi precise: riguarda le funzioni continue su un
+dominio limitato, e si applica a qualunque schema sparso che contenga i token
+globali, perché sono questi, e non la finestra, a garantire il risultato. Nello
+stesso lavoro gli autori mostrano anche il limite di questo schema. Se si
+ammette la congettura dei vettori ortogonali, che non è ancora dimostrata,
+esiste un compito che l'attenzione piena risolve con un solo strato.
+Qualunque attenzione sparsa con un numero di archi proporzionale a $n$,
+invece, richiede per lo stesso compito una profondità che cresce con $n$.
+L'universalità garantisce dunque che la funzione si possa approssimare, ma non
+che la si approssimi alla stessa profondità: la sparsificazione riduce gli
+archi in ogni strato, e in cambio può richiedere più strati.
 
 La {doc}`sezione sui Graph Transformer
 </GraphNeuralNetwork/architetture-applicazioni>` riprende questa lettura
-dall'altro capo, dove la fase in cui ogni nodo raccoglie i vettori dei suoi
-vicini e ne fonde la rappresentazione con la propria è il *message passing*, e
-la self-attention è il caso in cui quel grafo è completo. Ne segue che i
-**Graph Transformer** applicano questo modello a un grafo qualunque, e per non
-perdere la topologia devono reintrodurla come codifica posizionale. Quella
-codifica nasce dallo stesso ragionamento delle sinusoidi del 2017, ma non ne è
-la generalizzazione matematica: là il confronto è svolto nel dettaglio, e le
-due famiglie si somigliano senza coincidere.
+partendo dall'altro capo, dai grafi. Lì la fase in cui ogni nodo raccoglie i
+vettori dei suoi vicini e li fonde con la propria rappresentazione è il
+*message passing*, e la self-attention ne è il caso in cui il grafo è completo.
+I **Graph Transformer** applicano questo meccanismo a un grafo qualunque e, per
+non perderne la topologia, devono reintrodurla come codifica posizionale.
+Questa codifica nasce dallo stesso ragionamento delle sinusoidi del 2017, ma
+non ne è la generalizzazione matematica: in quella sezione il confronto è
+svolto nel dettaglio, e le due famiglie risultano simili senza coincidere.
 
 Longformer e BigBird decidono in anticipo quali archi tenere, in base alla
-posizione. Il **Reformer** {cite}`kitaev2020reformer` prende la strada
-opposta, e cioè non deciderlo affatto: lascia che siano i dati a dire quali
-coppie contano. L'osservazione di partenza è che dopo la softmax quasi
-tutta la
-massa di attenzione va su pochissime chiavi, quindi calcolare l'intera matrice
-è sprecare lavoro su valori destinati a essere quasi zero; e le chiavi che
-contano sono quelle con prodotto scalare grande, cioè quelle *vicine* alla
-query. Trovare i vicini senza confrontarli tutti è un problema classico, e la
-risposta classica è l’**hashing sensibile alla località** (LSH): una funzione
-$g$ che manda vettori simili nello stesso secchiello con alta probabilità.
+posizione. Il **Reformer** {cite}`kitaev2020reformer` segue la strada opposta
+e non lo decide affatto: lascia che siano i dati a indicare quali coppie
+contano. L'osservazione di partenza è che dopo la softmax quasi tutta la massa
+di attenzione si concentra su pochissime chiavi: calcolare l'intera matrice vuol
+dire quindi sprecare lavoro su valori destinati a essere quasi zero. Le chiavi
+che contano sono quelle con prodotto scalare grande, cioè quelle *vicine* alla
+query. Trovare i vicini senza confrontarli tutti è un problema classico, che si
+risolve con l’**hashing sensibile alla località** (LSH): una funzione $g$ che
+manda vettori simili nello stesso contenitore (*bucket*) con alta probabilità.
 
-Con query e chiavi distinte, però, un secchiello può raccogliere molte query e
-nessuna chiave, e se $g(\mathbf{q}_j) \neq g(\mathbf{k}_j)$ una query può
-finire dove la sua stessa chiave non c'è. Il Reformer usa quindi la stessa
-proiezione per entrambe (*shared-QK*), rinunciando alla distinzione fra il
-cercare e l'essere trovati su cui si basa la {numref}`fig-qkv`; gli autori non
-trovano perdite sui due compiti su cui la provano (testo carattere per
-carattere e immagini di $64 \times 64$ pixel).
+Se query e chiavi sono distinte, però, un contenitore può raccogliere molte
+query e nessuna chiave, e se $g(\mathbf{q}_j) \neq g(\mathbf{k}_j)$ una query
+può finire in un contenitore in cui la sua stessa chiave non c'è. Per questo il
+Reformer usa la stessa proiezione per le une e per le altre (*shared-QK*), e
+rinuncia così alla distinzione fra il cercare e l'essere trovati, illustrata
+nella {numref}`fig-qkv`. Gli autori provano questa scelta su due compiti, il
+testo carattere per carattere e le immagini di $64 \times 64$ pixel, e non
+rilevano perdite.
 
-Fatto questo, si raggruppano query e chiavi per secchiello, si calcola
-l'attenzione piena solo dentro ciascun secchiello, e il costo scende da
-$O(n^2)$ a $O(n \log n)$. L'hashing sbaglia: si ripete con più
-funzioni indipendenti per ridurre la probabilità di perdere una coppia
-importante, e la sparsità non è più garantita ma probabilistica.
+A questo punto query e chiavi si raggruppano per contenitore, e l'attenzione
+piena si calcola soltanto all'interno di ciascun contenitore: il costo scende
+così da $O(n^2)$ a $O(n \log n)$. L'hashing, però, può sbagliare: lo schema
+delle coppie calcolate non è più fissato in anticipo, e una coppia importante
+cade nello stesso contenitore soltanto con alta probabilità. Per ridurre la
+probabilità di perderla, l'hashing si ripete con più funzioni indipendenti.
 
-Il secondo ingrediente del Reformer non riguarda l'attenzione ma la memoria:
-gli **strati reversibili**. In una rete ordinaria la retropropagazione ha
-bisogno delle attivazioni di ogni strato, quindi la memoria cresce con la
-profondità. Se però ogni strato è costruito in modo da poter essere invertito
-(dalle uscite si ricalcolano gli ingressi), non occorre conservarle: si
-ricostruiscono all'indietro quando servono. È il baratto **memoria contro
-calcolo** che l'ingegneria del deep learning ripropone a ogni scala, dalla
-ricomputazione delle attivazioni al modo in cui FlashAttention evita di
-materializzare la matrice di attenzione.
+Il secondo ingrediente del Reformer non riguarda l'attenzione, ma la memoria:
+sono gli **strati reversibili**. In una rete ordinaria la retropropagazione ha
+bisogno delle attivazioni di ogni strato, quindi la memoria occupata cresce con
+la profondità. Se però ogni strato è costruito in modo da poter essere
+invertito (dalle uscite si ricalcolano gli ingressi), non occorre conservare le
+attivazioni: si ricostruiscono all'indietro quando servono. È il compromesso
+**memoria contro calcolo**, che l'ingegneria del deep learning ripropone a ogni
+scala, dalla ricomputazione delle attivazioni al modo in cui FlashAttention
+evita di materializzare la matrice di attenzione.
 `````
 
 ## Quando conviene, e quando no
 
-Il Transformer rende al meglio quando ci sono molti dati di addestramento,
-hardware che esegue molti calcoli in parallelo invece che in sequenza (come GPU
-e TPU) e legami fra parole molto distanti da catturare: sono le condizioni in
-cui si addestrano i grandi modelli linguistici. [Le architetture ricorrenti
-restano ragionevoli dove la memoria e il calcolo per ogni parola devono restare
-costanti]{.pt-matita}, con uno stato di dimensione fissa invece di una memoria
-che cresce con il testo: su un dispositivo piccolo, o davanti a un flusso che
-non finisce mai, come i sottotitoli in diretta o un traduttore che lavora
-mentre l'altro parla.
+Il Transformer dà il meglio di sé quando i dati di addestramento sono molti,
+quando l'hardware esegue molti calcoli in parallelo invece che in sequenza (come
+le GPU e le TPU) e quando bisogna cogliere legami fra parole molto distanti.
+Sono le condizioni in cui si addestrano i grandi modelli linguistici. [Le
+architetture ricorrenti restano una scelta ragionevole quando la memoria e il
+calcolo per ogni parola devono rimanere costanti]{.pt-matita}, grazie a uno
+stato di dimensione fissa invece di una memoria che cresce con il testo. È il
+caso di un dispositivo piccolo, o di un flusso che non finisce mai, come i
+sottotitoli in diretta o un traduttore che lavora mentre l'altro parla.
 
-Come idea, però, non sono tramontate: due linee di ricerca recenti
-riportano in gioco un riassunto che si aggiorna passo per passo, come facevano
-le RNN, ma costruito in modo da non pagare il costo quadratico dell'attenzione
+L'idea delle reti ricorrenti, però, non è tramontata. Due linee di ricerca
+recenti riprendono un riassunto che si aggiorna passo dopo passo, come nelle
+RNN, ma lo costruiscono in modo da evitare il costo quadratico dell'attenzione
 globale. Si chiamano *attenzioni lineari* e *state space model* (in italiano
 «modelli a spazio di stato», dove lo stato è appunto il riassunto che si
-aggiorna; il più noto si chiama Mamba), e a ciascuno è dedicato un capitolo: il
+aggiorna; il più noto è Mamba). A ciascuna è dedicato un capitolo: il
 {doc}`capitolo sull'attenzione lineare </AttenzioneLineare/overview>` e quello
 sugli {doc}`state space model </StateSpaceModel/overview>`.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Le RNN leggono in fila con un riassunto mentale che sbiadisce;
-  LSTM e GRU aggiungono un taccuino con delle regole e la memoria dura
-  di più, ma si legge sempre una parola alla volta.
-- Il Transformer tiene tutto il testo sott'occhio: ogni parola può andare a
-  rileggersi qualunque altra, e il lavoro si divide fra tanti processori. Vale
-  però soprattutto mentre studia: quando scrive, le parole gli escono lo
-  stesso una alla volta.
-- Il costo è la riunione dove ognuno parla con ognuno: raddoppiando i
-  partecipanti le chiacchiere quadruplicano. Ogni conversazione va segnata su
-  un foglio, con una casella per ciascuna: è stato a lungo lo spazio di quel
-  foglio, più ancora del tempo, a decidere quanto testo un modello riesce a
-  tenere davanti.
-- Per spendere meno si tolgono conversazioni, e i modi sono tre: decidere
-  in anticipo chi parla con chi (ognuno con i vicini, più qualche
-  partecipante che parla con tutti), lasciare che siano i dati a dire quali
-  coppie contano, oppure cambiare del tutto il modo di calcolare (il
-  {doc}`capitolo sull'attenzione lineare </AttenzioneLineare/overview>`).
-- Nessuna architettura vince per sempre: i due capitoli dopo quello sui
-  Transformer riportano
-  in gioco l'idea del riassunto che si aggiorna, dove la riunione
-  plenaria è troppo cara.
+- Le RNN leggono una parola dopo l'altra, con un riassunto mentale che
+  sbiadisce. LSTM e GRU aggiungono un taccuino con delle regole e la memoria
+  dura di più, ma la lettura procede sempre una parola alla volta.
+- Il Transformer ha tutto il testo sotto gli occhi: ogni parola può rileggere
+  qualunque altra, e il lavoro si divide fra tanti processori. La divisione
+  vale però soprattutto mentre il modello studia: quando scrive, produce lo
+  stesso una parola alla volta.
+- Il costo è quello di una riunione in cui ognuno parla con tutti: se i
+  partecipanti raddoppiano, le conversazioni quadruplicano. Ogni conversazione
+  occupa una casella di un tabellone, e a lungo è stato lo spazio del
+  tabellone, più ancora del tempo, a decidere quanto testo un modello riesce a
+  tenere davanti a sé.
+- Per ridurre il costo si tolgono conversazioni: si può decidere in anticipo
+  chi parla con chi (ognuno con i vicini, più qualche partecipante che parla
+  con tutti), lasciare che siano i dati a dire quali coppie contano, oppure
+  cambiare del tutto il modo di calcolare (il {doc}`capitolo sull'attenzione
+  lineare </AttenzioneLineare/overview>`).
+- Nessuna architettura vince per sempre: i due capitoli che seguono quello sui
+  Transformer riprendono l'idea del riassunto che si aggiorna, nei casi in cui
+  la riunione plenaria costa troppo.
 ```
 `````
 
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- RNN: memoria che sbiadisce e calcolo sequenziale. LSTM/GRU: gate
-  che allungano la memoria (tre le prime, contando il *forget* aggiunto nel
-  2000; due le seconde), ma sempre in sequenza.
-- Il Transformer collega ogni coppia di posizioni in un passo e si
-  addestra in parallelo: dipendenze lunghe *e* velocità. In inferenza, però, la
-  generazione resta sequenziale.
-- Il costo è quadratico nella lunghezza della sequenza, e i due termini
-  vanno tenuti distinti: la memoria per i punteggi è $O(n^2)$ se la si
-  scrive tutta insieme, e a lungo ha fissato il tetto al contesto;
-  il tempo è $O(n^2 d)$, che supera il costo delle matrici dense solo oltre
-  $n \approx 6d$, cioè, per i modelli attuali, oltre qualche decina di migliaia
-  di token (il calcolo è nella {doc}`matematica di un modello linguistico
-  </Matematica/matematica-llm>`).
-- Per ridurre quel costo si tolgono archi da un grafo completo, e le
-  strade sono tre: uno schema fisso deciso in anticipo (Longformer,
-  BigBird), una scelta guidata dai dati con l'hashing sensibile alla
-  località (Reformer, da $O(n^2)$ a $O(n\log n)$, con query e
-  chiavi condivise), oppure rinunciare del tutto alla softmax e
-  fattorizzarla (il capitolo sull'attenzione lineare).
-- Nessuna architettura vince per sempre: attenzione lineare e *state space
-  model* rimettono in gioco formulazioni
-  ricorrenti
-  dove l'attenzione è troppo costosa.
+- Le RNN hanno una memoria che sbiadisce e un calcolo sequenziale. Le LSTM e le
+  GRU introducono gate che allungano la memoria (tre nelle prime, contando il
+  *forget* aggiunto nel 2000; due nelle seconde), ma il calcolo resta in
+  sequenza.
+- Il Transformer collega ogni coppia di posizioni in un solo passo e si addestra
+  in parallelo, unendo così dipendenze a lungo termine *e* velocità. In
+  inferenza, però, la generazione resta sequenziale.
+- Il costo è quadratico nella lunghezza della sequenza, e i due termini, memoria
+  e tempo, vanno tenuti distinti. La memoria per i punteggi è $O(n^2)$ se la
+  matrice si scrive tutta insieme, e a lungo ha fissato il limite massimo del
+  contesto. Il tempo è $O(n^2 d)$, e supera il costo delle matrici dense solo
+  oltre $n \approx 6d$, cioè, per i modelli attuali, oltre qualche decina di
+  migliaia di token (il calcolo è nella {doc}`matematica di un modello
+  linguistico </Matematica/matematica-llm>`).
+- Per ridurre quel costo si tolgono archi da un grafo completo, con uno schema
+  fisso deciso in anticipo (Longformer, BigBird) o con una scelta guidata dai
+  dati tramite l'hashing sensibile alla località (Reformer, da $O(n^2)$ a
+  $O(n\log n)$, con query e chiavi condivise); oppure si rinuncia del tutto alla
+  softmax e la si sostituisce con una somiglianza fra query e chiave che si
+  fattorizza (il capitolo sull'attenzione lineare).
+- Nessuna architettura vince per sempre: l'attenzione lineare e gli *state
+  space model* riprendono formulazioni ricorrenti nei casi in cui l'attenzione
+  è troppo costosa.
 ```
 `````
 
-Prima di quei capitoli resta da vedere che cosa costa l'attenzione mentre il
-modello genera, una parola per volta: lo misura la {doc}`sezione
+Prima di quei capitoli resta da vedere quanto costa l'attenzione mentre il
+modello genera il testo una parola alla volta: lo misura la {doc}`sezione
 sull'attenzione in pratica <attenzione-in-pratica>`.

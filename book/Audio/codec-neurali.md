@@ -5,183 +5,205 @@ descrizione: "Come comprimere il suono in simboli discreti con un codec neurale:
 ---
 # Il suono come token: i codec neurali
 
-Per generare suono come un modello di linguaggio genera testo, un simbolo alla
-volta, serve un alfabeto finito e di dimensione ragionevole. Il testo ce l'ha
-dalla lingua, una ventina di lettere. L'audio, dentro il calcolatore, ne ha uno
-sbagliato: i 65.536 livelli con cui si misura ogni campione (a 16 bit sono
-$2^{16}$) sono lettere troppe e troppo fitte. Quello buono va costruito. A
-costruirlo sono i **codec
-neurali**, che comprimono l'onda in una fila di indici presi da un elenco
-appreso e da quegli indici sanno rifare il suono.
+Un modello di linguaggio genera il testo un simbolo alla volta, e per generare
+il suono allo stesso modo serve un alfabeto finito, di dimensione ragionevole.
+Il testo dispone già dell'alfabeto della lingua, una ventina di lettere.
+L'audio, nella forma in cui lo conserva un computer, ne ha invece uno inadatto:
+ogni campione è misurato su 65.536 livelli (a 16 bit sono $2^{16}$), cioè su un
+alfabeto con troppe lettere, e troppo vicine fra loro. Un alfabeto adatto va
+quindi costruito, e a costruirlo sono i **codec neurali** (*neural audio
+codec*): comprimono l'onda in una sequenza di indici, presi da un elenco
+appreso, e da quegli indici sanno ricostruire il suono.
 
 ## Comprimere imparando
 
-La parola *codec* non è nuova. Ogni volta che ascolti un brano in streaming
-o salvi un vocale, un codec ha ridotto l'audio a una frazione della sua
-dimensione. Il più famoso, l’MP3 (il cui progetto fu completato nel 1992 e
-pubblicato come standard ISO l'anno dopo), comprime
-buttando via ciò che l'orecchio non sente: si appoggia a un modello
-psicoacustico (un insieme di regole fisse, scritte a mano da ingegneri)
-che decide quali frequenze sono coperte da altre e quindi eliminabili. È un
-ottimo artigianato, ma *congelato*: quelle regole non cambiano, non
-imparano, non si adattano ai dati.
+La parola *codec* non è nuova. Ogni volta che ascolti un brano in streaming o
+salvi un messaggio vocale, un codec ha ridotto l'audio a una frazione della sua
+dimensione originale. Il più noto è l’MP3, il cui progetto fu completato nel
+1992 e pubblicato come standard ISO l'anno dopo. L’MP3 comprime eliminando ciò
+che l'orecchio non percepisce. Si basa su un modello psicoacustico, cioè su un
+insieme di regole fisse scritte a mano da ingegneri, che stabilisce quali
+frequenze sono mascherate da altre e si possono quindi scartare. Il risultato
+è eccellente, ma le regole restano quelle scritte in partenza: non si imparano
+dai dati e non si adattano a essi.
 
-Un codec neurale ribalta l'approccio. Invece di scrivere le regole, le fa
-imparare a una rete. La struttura si chiama **autoencoder** e ha una forma da
-guardare: un *encoder* $E$ che comprime l'ingresso $\mathbf{x}$ in un vettore
-molto più piccolo, $\mathbf{z} = E(\mathbf{x})$, e un *decoder* $D$ che da
-$\mathbf{z}$ cerca di rifare l'originale, $\hat{\mathbf{x}} = D(\mathbf{z})$. I
-due si addestrano *insieme*, con un'unica regola: minimizzare una perdita
-$\mathcal{L}$ che misura quanto $\hat{\mathbf{x}}$ si discosta da $\mathbf{x}$,
-cioè quanto l'uscita differisce dall'ingresso. Questa forma
-vale per qualunque cosa si voglia comprimere, non solo per il suono, e qui
-la costruiamo pezzo per pezzo: {doc}`Comprimere e ricostruire
-</ModelliLatenti/comprimere-e-ricostruire>` la riprenderà per le immagini
-aggiungendole l'unica cosa che manca per servire anche a *generare*.
+Un codec neurale segue la strada opposta: invece di scrivere le regole a mano,
+le fa imparare a una rete. La rete ha una struttura detta **autoencoder**,
+composta da due parti. La prima è un *encoder* $E$, che comprime l'ingresso
+$\mathbf{x}$ in un vettore molto più piccolo, $\mathbf{z} = E(\mathbf{x})$; la
+seconda è un *decoder* $D$, che a partire da $\mathbf{z}$ cerca di ricostruire
+l'originale, $\hat{\mathbf{x}} = D(\mathbf{z})$. Le due parti si addestrano
+*insieme*, con un unico obiettivo: minimizzare una perdita $\mathcal{L}$ che
+misura quanto la ricostruzione $\hat{\mathbf{x}}$ si discosta dall'ingresso
+$\mathbf{x}$.
+
+Questa struttura vale per qualunque cosa si voglia comprimere, non solo per il
+suono. La sezione {doc}`Comprimere e
+ricostruire </ModelliLatenti/comprimere-e-ricostruire>` la riprenderà per le
+immagini, aggiungendole l'unico elemento che le manca per servire anche a
+*generare*.
 
 ```{figure} ../figures/autoencoder-comprimere-per-capire.svg
 :name: fig-autoencoder-clessidra
 :alt: "Schema a clessidra: l'ingresso attraversa l'encoder, che lo restringe progressivamente fino a uno spazio latente molto più piccolo; da lì il decoder lo riespande fino a ricostruire un'uscita della stessa forma dell'ingresso. La strozzatura centrale è il punto più stretto della figura."
 :width: 88%
 
-La strozzatura è il compito. Se l'uscita deve somigliare all'ingresso ma in
-mezzo c'è un collo molto più stretto, la rete è costretta a tenere solo ciò
-che serve a ricostruire.
+La strozzatura decide il compito della rete: se l'uscita deve somigliare
+all'ingresso ma in mezzo c'è un collo molto più stretto, la rete è costretta a
+tenere solo ciò che serve a ricostruirlo.
 ```
 
-La forma di {numref}`fig-autoencoder-clessidra` è quella di ogni compressione
-imparata, e tutto il resto non fa che stringere e disciplinare quel
-collo centrale. Nel disegno le parole sono in inglese, come si trovano nel
-codice: l’*input* è ciò che entra, l’*encoder* stringe, il
-*bottleneck* è la strozzatura, il *decoder* riapre, l’*output* è ciò
-che esce. Il vettore $\mathbf{z}$ che sopravvive nella strozzatura si chiama
-**latente**, cioè nascosto: è una variabile interna del modello, che nessuno
-osserva né sceglie e che a guardarla non dice niente, eppure contiene quanto
-basta per rifare un suono che passi per l'originale. Poiché una fila di
-numeri si può sempre immaginare come un punto, l'insieme di tutti i latenti
-possibili prende il nome di spazio latente: tutti i riassunti che la rete
-potrebbe scrivere, non soltanto quelli che ha già scritto. È un nome che nel
-libro tornerà ogni volta che un modello preferisce lavorare sulla versione
-compressa dei dati invece che sui dati.
+La forma della {numref}`fig-autoencoder-clessidra` è comune a ogni compressione
+appresa, e tutto ciò che vi si aggiunge in seguito serve a restringere il collo
+centrale e a imporgli una struttura. Le etichette del disegno sono in inglese,
+come nel codice: l’*input* è ciò che entra, l’*encoder* restringe, il
+*bottleneck* è la strozzatura, il *decoder* riespande e l’*output* è ciò che
+esce.
 
-I numeri del disegno, $784 \to 128 \to 32$, vengono dalle immagini, dove lo
-schema si vede meglio: una cifra scritta a mano di $28 \times 28$ pixel, cioè
-784 numeri, stretta a 32 e poi rifatta. Con l'audio, invece, gli ordini di
-grandezza sono quelli di EnCodec, il codec che fa da filo conduttore. Un
-secondo di suono misurato 24.000 volte entra come 24.000 numeri, ed esce dalla
-strozzatura come 75 latenti, uno ogni 320 misure, ciascuno un vettore di 128
-numeri: in tutto 9.600 numeri, quindi la sola strozzatura stringe appena due
-volte e mezzo. La compressione vera arriva dopo, quando ogni latente viene
-sostituito da un numero intero.
+Il vettore $\mathbf{z}$ che attraversa la strozzatura si chiama **latente**,
+cioè nascosto. È una variabile interna del modello, che nessuno osserva né
+sceglie e che, esaminata da sola, non dice niente; contiene però quanto basta
+per ricostruire un suono che possa passare per l'originale. Una sequenza di
+numeri si può sempre pensare come un punto in uno spazio con tante dimensioni
+quanti sono i numeri; per questo l'insieme di tutti i latenti possibili prende
+il nome di **spazio latente**: comprende tutti i riassunti che
+la rete potrebbe produrre, non soltanto quelli che ha già prodotto. Il termine
+ricompare ogni volta che un modello preferisce lavorare sulla versione
+compressa dei dati invece che sui dati stessi.
+
+I numeri del disegno, $784 \to 128 \to 32$, si riferiscono alle immagini, dove
+lo schema si vede meglio: una cifra scritta a mano di $28 \times 28$ pixel, cioè
+784 numeri, viene compressa in 32 numeri e poi ricostruita. Per l'audio gli
+ordini di grandezza sono quelli di EnCodec, il codec che useremo come esempio.
+Un secondo di suono campionato 24.000 volte entra nell'encoder come una
+sequenza di 24.000 numeri, ed esce dalla strozzatura come 75 latenti, uno ogni
+320 campioni. Ogni latente è un vettore di 128 numeri, per un totale di 9.600
+numeri: la strozzatura, da sola, riduce i dati di appena due volte e mezzo. La
+compressione vera arriva dopo, quando ogni latente viene sostituito da pochi
+numeri interi.
 
 `````{tab} Elementare
 
-Una valigia si può rimpicciolire in due modi. Il primo è una lista di regole
-stampata sul coperchio: «togli sempre il beauty-case, arrotola le magliette,
-lascia a casa il terzo paio di scarpe». Vale per tutti, non cambia
-mai: è l'MP3. Il secondo modo è imparare *facendo*, viaggio dopo viaggio: provi
-a chiudere la valigia, vedi cosa si è sgualcito all'arrivo, e la prossima volta
-sistemi meglio quelle cose. A giudicare, poi, non sei solo tu. A casa
-c'è qualcuno che non sa se la valigia l'hai disfatta e rifatta in viaggio o se
-è arrivata come l'avevi chiusa alla partenza, e prova a indovinarlo guardando
-le pieghe: tante pieghe piccole sparse gli sembrano naturali, una piega sola
-nel posto sbagliato lo insospettisce subito. Tu impari a rifarla in modo che
-non se ne accorga, cioè senza una piega che tradisca, anche se non è identica. Il
-codec ha accanto un giudice così: una seconda rete che prova a distinguere il
-suono rifatto da quello vero. Dopo mille viaggi hai un tuo metodo, cucito sul
-tuo bagaglio, che nessuno ti ha dettato. Il codec neurale fa la valigia nel
-secondo modo: nessuno gli dice *cosa* buttare, lo scopre cercando di far
-tornare a casa la valigia il più intatta possibile.
+Per far stare il bagaglio in una valigia piccola ci sono due modi. Il primo è
+seguire una lista di regole stampata sul coperchio: «togli sempre il
+beauty-case, arrotola le magliette, lascia a casa il terzo paio di scarpe». La
+lista è la stessa per tutti e non cambia mai: è l'MP3.
 
-La vera sorpresa, però, non è la compressione in sé: l'MP3 già comprime bene.
-È che quel riassunto compatto, imparato dalla rete, possiamo poi
-arrotondarlo a un piccolo insieme di valori-tipo, e ogni valore-tipo è un
-simbolo: un numero intero. [È il ponte che stavamo cercando, dall'onda continua
-all'alfabeto]{.pt-matita}.
+Il secondo modo è imparare *facendo*, un viaggio dopo l'altro. Chiudi la
+valigia, all'arrivo la riapri e guardi che cosa si è sgualcito, e la volta
+successiva sistemi meglio quelle cose. Dopo mille viaggi hai un metodo
+tuo, adatto al tuo bagaglio, che nessuno ti ha dettato. Il codec neurale fa la
+valigia in questo secondo modo: nessuno gli dice *che cosa* togliere, e lo
+scopre cercando di far tornare a casa la valigia il più intatta possibile.
+
+A giudicare il risultato, però, non sei soltanto tu. A casa c'è una persona che
+non sa se durante il viaggio hai disfatto e rifatto la valigia, o se è arrivata
+come l'avevi chiusa alla partenza. Cerca di capirlo guardando le pieghe: molte
+pieghe piccole e sparse le sembrano naturali, una piega sola nel posto
+sbagliato la insospettisce subito. Tu impari allora a rifare la valigia in modo
+che quella persona non se ne accorga: non identica a quella di partenza, ma
+senza una piega che ti tradisca. Anche il codec ha accanto un giudice di questo
+tipo, una seconda rete che cerca di distinguere il suono ricostruito da quello
+vero.
+
+Comprimere bene, però, lo sa fare già l’MP3, e la vera novità del codec neurale
+è un'altra: il riassunto compatto che la rete ha imparato si può arrotondare a
+un piccolo insieme di valori tipici, e ogni valore tipico si indica con un
+simbolo, cioè con un numero intero. [Questo arrotondamento è il ponte che
+cercavamo fra l'onda continua e l'alfabeto]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Un codec neurale è un autoencoder addestrato per la ricostruzione. L'encoder
-$E$ mappa la forma d'onda $\mathbf{x}$ in una sequenza di vettori latenti
-$\mathbf{Z} = E(\mathbf{x})$ a frequenza di frame molto più bassa del tasso di
-campionamento: è una pila di convoluzioni con passi $s_1, \dots, s_B$, e ne
-esce un vettore ogni $\prod_j s_j$ campioni, quindi a frequenza $f_r = f_s /
-\prod_j s_j$. Ad esempio, con i passi $(2, 4, 5, 8)$ di SoundStream e di
-EnCodec il prodotto è $320$, e $f_r$ vale $75$ Hz a $24$ kHz e $150$ Hz a $48$
-kHz, con la stessa architettura. Il decoder $D$ ricostruisce $\hat{\mathbf{x}}
-= D(\mathbf{Z})$ con le convoluzioni trasposte corrispondenti. L'obiettivo
-combina errori nel dominio del tempo e nello spettro, con in più un
-discriminatore in stile GAN, una seconda rete che giudica l'audio rifatto e
-spinge $\hat{\mathbf{x}}$ a suonare realistico, non solo a minimizzare l'errore
-medio. In EnCodec {cite}`defossez2023high` la perdita di encoder, quantizzatore
-e decoder è
+Un codec neurale è un autoencoder addestrato alla ricostruzione. L'encoder $E$
+mappa la forma d'onda $\mathbf{x}$ in una sequenza di vettori latenti
+$\mathbf{Z} = E(\mathbf{x})$, con una frequenza di frame molto più bassa della
+frequenza di campionamento. L'encoder è infatti una pila di convoluzioni con
+passi $s_1, \dots, s_B$: produce un vettore ogni $\prod_j s_j$ campioni, e
+quindi lavora alla frequenza $f_r = f_s / \prod_j s_j$. Ad esempio, SoundStream
+ed EnCodec usano i passi $(2, 4, 5, 8)$, il cui prodotto è $320$: con la stessa
+architettura, $f_r$ vale $75$ Hz a $24$ kHz e $150$ Hz a $48$ kHz. Il decoder
+$D$ ricostruisce $\hat{\mathbf{x}} = D(\mathbf{Z})$ con le convoluzioni
+trasposte corrispondenti.
+
+L'obiettivo di addestramento combina errori calcolati sulla forma d'onda e
+sullo spettro con un discriminatore in stile GAN, cioè una seconda rete che
+giudica l'audio ricostruito. Grazie al discriminatore, $\hat{\mathbf{x}}$ non
+deve soltanto minimizzare l'errore medio, ma anche suonare realistico. In
+EnCodec {cite}`defossez2023high` la
+perdita complessiva di encoder, quantizzatore e decoder è
 
 $$
 \mathcal{L}_G = \lambda_t\,\ell_t + \lambda_s\,\ell_s + \lambda_g\,\ell_g
 + \lambda_{\mathrm{feat}}\,\ell_{\mathrm{feat}} + \lambda_w\,\ell_w ,
 $$
 
-con $\ell_t = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_1$ l'errore sulla
-forma d'onda; $\ell_s$ una somma di errori in norma $1$ e in norma $2$ fra gli
-spettrogrammi mel di $\mathbf{x}$ e di $\hat{\mathbf{x}}$, calcolati a più
-scale (finestre da $2^5$ a $2^{11}$ campioni); $\ell_g$ la perdita avversaria,
-nella forma *hinge*, contro discriminatori che guardano la STFT a cinque scale;
-$\ell_{\mathrm{feat}}$ un *feature matching* sulle attivazioni interne di quei
-discriminatori; e $\ell_w$ la *commitment loss*, che si incontra con la
-quantizzazione vettoriale. Un *loss balancer* normalizza poi i gradienti dei
-termini, così che ciascun $\lambda_i$ fissi la frazione del gradiente che
-spetta al termine corrispondente, invece di dipendere dalla scala, molto variabile,
-dei gradienti del discriminatore.
+dove $\ell_t = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_1$ è l'errore sulla
+forma d'onda; $\ell_s$ è una somma di errori in norma $1$ e in norma $2$ fra gli
+spettrogrammi mel di $\mathbf{x}$ e di $\hat{\mathbf{x}}$, calcolati a più scale
+(con finestre da $2^5$ a $2^{11}$ campioni); $\ell_g$ è la perdita avversaria,
+nella forma *hinge*, rispetto a discriminatori che operano sulla STFT a cinque
+scale; $\ell_{\mathrm{feat}}$ è un termine di *feature matching* sulle
+attivazioni interne degli stessi discriminatori; $\ell_w$, infine, è la
+*commitment loss*, che verrà definita con la quantizzazione vettoriale. Un
+*loss balancer* normalizza poi i gradienti dei termini che dipendono
+dall'uscita del modello, cioè di tutti tranne la *commitment loss*, in modo che
+ciascuno dei loro $\lambda_i$ fissi la frazione del gradiente complessivo che
+spetta al termine corrispondente. Senza questa normalizzazione il peso
+effettivo di ogni termine dipenderebbe dalla scala naturale del suo gradiente,
+e quella dei gradienti dei discriminatori varia molto.
 
-Fin qui è compressione con rappresentazione continua: ogni $\mathbf{z}$ è un
-vettore di numeri reali. [La novità che ci interessa è renderla discreta:
-sostituire ogni vettore latente con un simbolo preso da un insieme
-finito]{.pt-matita}. È il passaggio che trasforma un compressore in un
-*tokenizzatore* del suono, e apre la porta ai modelli di linguaggio sull'audio.
-Il come lo stabilisce la quantizzazione, prima con un codebook solo e poi con
-una cascata di codebook.
+Fin qui la rappresentazione compressa è continua: ogni $\mathbf{z}$ è un
+vettore di numeri reali. [Ciò che ci interessa è renderla discreta, sostituendo
+ogni vettore latente con un simbolo preso da un insieme finito]{.pt-matita}. Il
+passaggio al discreto trasforma un compressore in un *tokenizzatore* del suono,
+e rende possibile applicare all'audio i modelli di linguaggio. Lo realizza la
+quantizzazione, prima con un solo codebook e poi con una cascata di codebook.
 
 `````
 
 ## Vector quantization: dal continuo al discreto
 
-Il latente che esce dall'encoder è ancora fatto di numeri che possono valere
-qualunque cosa, e a noi serve un elenco finito di simboli, come le lettere:
-bisogna dunque passare dal continuo al discreto. Lo strumento che fa quel
-passaggio è la quantizzazione vettoriale (*vector quantization*, VQ), già
-incontrata per i pixel nella {doc}`sezione sul vocabolario unico
-</VisioneLinguaggio/fusione-precoce-tardiva>`: un codebook di prototipi, e di
-ogni vettore resta l'indice del più vicino. Nelle reti neurali l'hanno portata
-van den Oord, Vinyals e Kavukcuoglu nel 2017, con il VQ-VAE
-{cite}`oord2017neural`; qui la rivediamo sul suono, prima con un'immagine e
-poi con i numeri, e poi la portiamo dove sulle immagini non serviva, a più
-livelli in cascata.
+Il latente che esce dall'encoder è ancora fatto di numeri reali, che possono
+assumere qualunque valore, mentre a un modello di linguaggio serve un elenco
+finito di simboli, come le lettere. Bisogna quindi passare dal continuo al
+discreto, e lo strumento che compie questo passaggio è la **quantizzazione
+vettoriale** (*vector quantization*, VQ). È già comparsa, applicata ai pixel,
+nella {doc}`sezione sul vocabolario
+unico </VisioneLinguaggio/fusione-precoce-tardiva>`: si fissa un codebook, cioè
+un elenco di prototipi, e di ogni vettore si conserva soltanto l'indice del
+prototipo più vicino. Nelle reti neurali di oggi la si usa nella forma
+addestrabile del VQ-VAE, proposto da van den Oord, Vinyals e Kavukcuoglu nel
+2017 {cite}`oord2017neural`. Qui la
+applichiamo al suono e la portiamo poi a più livelli in cascata, che per le
+immagini non erano necessari.
 
 `````{tab} Elementare
 
-Sedici colori bastano per una fotografia che ne aveva milioni. I sedici non si
-tirano a sorte: si guardano tante fotografie, si tengono i colori che tornano
-più spesso, e quella tavolozza resta poi la stessa per tutte. Per ogni pixel
-scegli il colore della tavolozza che gli somiglia di più e lo sostituisci: la
-foto diventa un po’ più «a blocchi», ma la riconosci ancora. Poi arriva il
-colpo di genio: invece di salvare per ogni pixel i suoi tre numeri di colore,
-salvi un solo numero (la *posizione* nella tavolozza, da 0 a 15). La tavolozza
-la conosciamo già, ci basta l'indice. Quanti colori tenere è un compromesso:
-con quattro la foto si sfalda e i volti diventano macchie; con mille torna
-quasi perfetta, ma la posizione da scrivere è un numero più lungo, e va scritto
-per ogni pixel.
+Sedici colori bastano per una fotografia che ne aveva milioni. I sedici colori
+non si estraggono a caso: si esaminano molte fotografie, si tengono i colori che
+compaiono più spesso, e quella tavolozza resta poi la stessa per tutte le foto.
+Per ogni pixel scegli il colore della tavolozza che gli somiglia di più e lo
+metti al posto di quello originale: la foto diventa un po’ più «a blocchi», ma
+la riconosci ancora.
 
-La *vector quantization* fa lo stesso, ma invece dei colori dei pixel tratta i
-pezzetti di suono così come escono dall'encoder: ognuno è un gruppetto di
-numeri, come un colore è un gruppetto di tre numeri. La «tavolozza» si chiama
-**codebook**: un elenco di pezzetti-tipo, i *prototipi*. Ogni pezzetto di
-audio, dopo l'encoder, viene avvicinato al prototipo più simile, e di lui si
-tiene solo il numero di posizione nell'elenco. [Quel numero è il token: il
-nostro simbolo dell'alfabeto sonoro]{.pt-matita}. L'operazione che abbiamo
-appena fatto, sostituire un elemento qualsiasi con il più vicino di un elenco
-prestabilito, si chiama **quantizzare**, cioè arrotondare.
+L'idea decisiva viene subito dopo: per ogni pixel, invece dei suoi tre numeri
+di colore, salvi un numero solo, la *posizione* del colore nella tavolozza, da
+0 a 15. Poiché conosci già la tavolozza, ti basta l'indice. Quanti colori
+tenere è un compromesso. Con quattro la foto si sfalda e i volti diventano
+macchie; con mille torna quasi perfetta, ma la posizione da scrivere è un
+numero più lungo, e va scritta per ogni pixel.
+
+La quantizzazione vettoriale fa la stessa cosa con i pezzetti di suono che
+escono dall'encoder: ognuno è un piccolo gruppo di numeri, come un colore è un
+gruppo di tre numeri. Qui la tavolozza si chiama **codebook** ed è un elenco di
+pezzetti tipici, i *prototipi*. Ogni pezzetto di audio uscito dall'encoder
+viene sostituito dal prototipo più simile, e di esso si conserva soltanto la
+posizione nell'elenco. [Quella posizione è il token, cioè il simbolo del nostro
+alfabeto sonoro]{.pt-matita}. Sostituire un elemento qualsiasi con il più
+vicino fra quelli di un elenco prestabilito si dice **quantizzare**, cioè
+arrotondare.
 
 `````
 
@@ -197,58 +219,64 @@ k^\star = \arg\min_{k \in \{1,\dots,K\}} \lVert \mathbf{z} - \mathbf{e}_k \rVert
 \qquad q(\mathbf{z}) = \mathbf{e}_{k^\star},
 $$
 
-dove $q(\mathbf{z})$ è il vettore quantizzato e $k^\star$ è il token: un intero in
-$\{1, \dots, K\}$. [L'audio non è più una sequenza di vettori reali ma una
-sequenza di interi, esattamente come un testo tokenizzato]{.pt-matita}.
+dove $q(\mathbf{z})$ è il vettore quantizzato e $k^\star$ è il token, un intero
+in $\{1, \dots, K\}$. [Dopo la quantizzazione l'audio è rappresentato da una
+sequenza di interi invece che da una sequenza di vettori reali, esattamente
+come un testo tokenizzato]{.pt-matita}.
 
-L'operazione $\arg\min$ non è differenziabile, quindi
-il gradiente non attraverserebbe la quantizzazione. Il VQ-VAE
-{cite}`oord2017neural` lo aggira con lo **straight-through estimator** (il
-gradiente del decoder viene copiato tal quale sull'uscita dell'encoder, come se
-$q$ fosse l'identità) e con due termini quadratici. Il primo è la *codebook
-loss* $\lVert \mathrm{sg}[\mathbf{z}] - \mathbf{e}_{k^\star} \rVert^2$, che
-tira il prototipo scelto verso i latenti che l'hanno scelto; è l'unica cosa che
-fa imparare il codebook, perché la scorciatoia appena vista scavalca il
-prototipo e dalla ricostruzione non gli arriva niente. Il secondo è la
-*commitment loss* $\beta \lVert \mathbf{z} - \mathrm{sg}[\mathbf{e}_{k^\star}]
-\rVert^2$, che tira i latenti verso i prototipi ($\mathrm{sg}$ è lo
-*stop-gradient*, e il verso della freccia sta tutto in quale dei due membri lo
-porta). Sommati alla perdita di ricostruzione danno la perdita completa del
-VQ-VAE, con $\beta = 0{,}25$, già scritta nella sezione sul
-vocabolario unico; e lo straight-through, nel codice, è una riga sola,
+L'operazione $\arg\min$ non è differenziabile, e quindi il gradiente non
+potrebbe attraversare la quantizzazione. Il VQ-VAE {cite}`oord2017neural`
+aggira l'ostacolo con lo **straight-through estimator**: il gradiente del
+decoder viene copiato senza modifiche sull'uscita dell'encoder, come se $q$
+fosse l'identità. A questo meccanismo si aggiungono due termini quadratici. Il
+primo è la *codebook loss* $\lVert \mathrm{sg}[\mathbf{z}] -
+\mathbf{e}_{k^\star} \rVert^2$, che avvicina il prototipo scelto ai latenti che
+lo hanno scelto. È l'unico termine da cui il codebook impara, perché lo
+straight-through scavalca il prototipo e dalla perdita di ricostruzione non gli
+arriva alcun gradiente. Il secondo è la *commitment loss* $\beta \lVert
+\mathbf{z} - \mathrm{sg}[\mathbf{e}_{k^\star}] \rVert^2$, che avvicina i
+latenti ai prototipi. Qui $\mathrm{sg}$ indica lo *stop-gradient*, e la
+direzione in cui ciascun termine sposta i vettori dipende soltanto da quale dei
+due membri sta sotto lo stop-gradient.
+
+Sommati alla perdita di ricostruzione, i due termini danno la perdita completa
+del VQ-VAE (con $\beta = 0{,}25$), già scritta nella sezione sul vocabolario
+unico. Nel codice lo straight-through richiede una riga sola,
 $\mathbf{z}_q = \mathbf{z} + \mathrm{sg}[\mathbf{e}_{k^\star} - \mathbf{z}]$,
-che in avanti vale $\mathbf{e}_{k^\star}$ e all'indietro ha derivata rispetto a
-$\mathbf{z}$ uguale all'identità. Molte implementazioni sostituiscono il primo
-con una media mobile esponenziale, che è la stessa idea scritta in modo più
-stabile: la regola alla k-means, che sposta ogni prototipo verso la media dei
-latenti che l'hanno scelto. Resta il compromesso di fondo: un codebook grande
-($K$ alto) ricostruisce meglio ma costa più bit per token; uno piccolo comprime
-di più ma perde fedeltà.
+che nel passo in avanti vale $\mathbf{e}_{k^\star}$ e nel passo all'indietro ha
+come derivata rispetto a $\mathbf{z}$ l'identità. Molte implementazioni
+sostituiscono la codebook loss con una media mobile esponenziale, che esprime
+la stessa idea in modo più stabile: è una regola simile a quella del k-means,
+che sposta ogni prototipo verso la media dei latenti che lo hanno scelto.
+
+Resta il compromesso di fondo: un codebook grande ($K$ alto) ricostruisce
+meglio ma richiede più bit per token, mentre uno piccolo comprime di più ma
+perde fedeltà.
 
 `````
 
-Un esempio minuscolo mostra tutto il meccanismo: un codebook di appena
-quattro prototipi, e pezzetti di suono descritti da due soli numeri invece che
-da centinaia, così che si possano scrivere su una riga. Dentro le parentesi i
-due numeri sono separati da un punto e virgola, perché la virgola fa già da
-separatore dei decimali.
+Un esempio molto piccolo basta a mostrare tutto il meccanismo. Il codebook ha
+soltanto quattro prototipi, e ogni latente è descritto da due soli numeri
+invece che da centinaia, in modo che si possa scrivere su una riga. Fra
+parentesi i due numeri sono separati da un punto e virgola, perché la virgola
+serve già a separare i decimali.
 
 $$
 \mathbf{e}_1 = (0;\ 0),\quad \mathbf{e}_2 = (1;\ 0),\quad
 \mathbf{e}_3 = (0;\ 1),\quad \mathbf{e}_4 = (1;\ 1).
 $$
 
-Vogliamo quantizzare il latente $\mathbf{z} = (0{,}8;\ 0{,}1)$, cioè il pezzetto
-che ha $0{,}8$ nella prima casella e $0{,}1$ nella seconda.
+Vogliamo quantizzare il latente $\mathbf{z} = (0{,}8;\ 0{,}1)$, cioè il vettore
+che ha $0{,}8$ come prima componente e $0{,}1$ come seconda.
 
-Calcoliamo, per ciascun prototipo, la distanza quadratica. La
-notazione $\lVert\,\cdot\,\rVert^2$ non chiede niente di
-più di questo: per ognuna delle due caselle fai la differenza, elevala al
-quadrato e somma. Per $\mathbf{e}_1 = (0;\ 0)$ viene
+Calcoliamo la distanza quadratica del latente da ciascun prototipo. La
+notazione $\lVert\,\cdot\,\rVert^2$ indica questo calcolo: per ciascuna
+delle due componenti si fa la differenza e la si eleva al quadrato, poi si
+sommano i due quadrati. Per $\mathbf{e}_1 = (0;\ 0)$ si ottiene
 $(0{,}8-0)^2 + (0{,}1-0)^2 = 0{,}64 + 0{,}01 = 0{,}65$; per
-$\mathbf{e}_2 = (1;\ 0)$ viene invece
-$(0{,}8-1)^2 + (0{,}1-0)^2 = 0{,}04 + 0{,}01 = 0{,}05$, molto meno. Gli altri due
-si fanno allo stesso modo, con carta e penna:
+$\mathbf{e}_2 = (1;\ 0)$ si ottiene invece
+$(0{,}8-1)^2 + (0{,}1-0)^2 = 0{,}04 + 0{,}01 = 0{,}05$, un valore molto più
+piccolo. Le distanze dagli altri due prototipi si calcolano allo stesso modo:
 
 $$
 \lVert \mathbf{z} - \mathbf{e}_1\rVert^2 = 0{,}65,\quad
@@ -257,94 +285,100 @@ $$
 \lVert \mathbf{z} - \mathbf{e}_4\rVert^2 = 0{,}85.
 $$
 
-Il più vicino è $\mathbf{e}_2$: il token è 2, e il pezzetto arrotondato è
-$(1;\ 0)$. Facciamo lo stesso con $\mathbf{u} = (0{,}2;\ 0{,}9)$: le
-distanze sono $0{,}85$, $1{,}45$, $0{,}05$, $0{,}65$, il più vicino è
-$\mathbf{e}_3$, token 3. Abbiamo sostituito due pezzetti fatti di numeri
-qualsiasi con due soli numeri interi, `2` e `3`.
+Il prototipo più vicino è $\mathbf{e}_2$: il token è quindi 2, e il latente
+arrotondato è $(1;\ 0)$. Ripetiamo il calcolo con un secondo latente,
+$\mathbf{u} = (0{,}2;\ 0{,}9)$: le distanze dai quattro prototipi sono
+$0{,}85$, $1{,}45$, $0{,}05$ e $0{,}65$, il più vicino è $\mathbf{e}_3$ e il
+token è 3. Abbiamo così sostituito due vettori di numeri reali qualsiasi con
+due soli numeri interi, `2` e `3`.
 
-Il guadagno sta nei bit. Un numero «qualsiasi» un calcolatore lo scrive di
-solito con 32 risposte sì/no (la virgola mobile a precisione singola), quindi
-il pezzetto di due numeri ne costava 64; per dire «il secondo di quattro», cioè
-l'indice in un codebook da quattro voci, ne bastano $\log_2 4 = 2$, cioè due
-risposte sì o no.
+Il vantaggio si misura in bit, cioè in risposte a una domanda sì/no. Un
+computer scrive di solito un numero reale
+qualsiasi con 32 risposte sì/no (il formato a virgola mobile in precisione
+singola), quindi un latente di due numeri ne richiedeva 64. Per indicare
+invece «il secondo di quattro», cioè un indice in un codebook da quattro voci,
+bastano $\log_2 4 = 2$ risposte sì/no.
 
 ## Residual vector quantization: strati di precisione
 
-C'è un problema, e si vede già nell'esempio. Sostituire
-$(0{,}8;\ 0{,}1)$ con $(1;\ 0)$ è comodo ma grossolano: ci siamo persi lo
-scarto $\mathbf{z} - \mathbf{e}_2 = (-0{,}2;\ 0{,}1)$, che si chiama *errore di
-quantizzazione*. In un codec quell'errore si ripete su ogni pezzetto, decine di
-volte al secondo, e quando è grande è ciò che fa suonare metallica una voce. La
-soluzione ovvia sarebbe allargare il codebook,
-mettendo più prototipi per avvicinarci di più. Allargare però costa, e
-misurarlo spiega la scelta che segue.
+L'esempio mostra già un problema. Sostituire $(0{,}8;\ 0{,}1)$ con $(1;\ 0)$ è
+comodo ma grossolano, perché si perde la differenza
+$\mathbf{z} - \mathbf{e}_2 = (-0{,}2;\ 0{,}1)$, detta **errore di
+quantizzazione** (*quantization error*). In un codec questo errore si ripete su
+ogni latente, decine di volte al secondo, e quando è grande fa suonare
+metallica una voce. La soluzione più ovvia sarebbe ingrandire il codebook,
+aggiungendo prototipi per ridurre la distanza fra ogni latente e il prototipo
+più vicino. Questa scelta ha però un costo in bit, e calcolarlo spiega perché
+i codec seguono un'altra strada.
 
-Serve prima la parola con cui si misura il costo. Un bit è una risposta
-sì/no. Con 3 bit, cioè tre risposte sì/no di seguito, si distinguono
-$2 \times 2 \times 2 = 8$ casi; con 10 bit se ne distinguono 1024. Per dire a
-quale prototipo si riferisce, un token deve spendere tanti bit quanti bastano a
-distinguere le voci dell'elenco: quindi raddoppiare l'elenco costa una
-risposta in più, non il doppio. I bit al secondo che servono in tutto a un
-codec si chiamano **bitrate**, e si misurano in kbps, migliaia di bit al secondo:
-un CD non compresso viaggia sui 1.400 kbps, un MP3 di buona qualità sui 128, e
-i codec neurali scendono sotto i 10. Attenzione al verso,
-perché è il contrario di quasi tutti gli altri numeri che abbiamo incontrato:
-qui più è basso, meglio è, perché c'è meno da trasmettere a
-parità di suono.
+Con 3 bit, cioè tre risposte sì/no di seguito, si distinguono
+$2 \times 2 \times 2 = 8$ casi; con 10 bit se ne distinguono 1024. Un token,
+per indicare un prototipo, deve usare tanti bit quanti bastano a distinguere
+tutte le voci dell'elenco, e quindi raddoppiare l'elenco richiede una risposta
+in più, non il doppio delle risposte.
 
-Se si parte dal bitrate, l'idea di allargare il codebook non regge.
-SoundStream, un codec neurale di Google, svolge il calcolo sul suo caso: 6.000
-bit al secondo divisi per 75 pezzetti fanno 80 bit a pezzetto, cioè 80 risposte
-sì/no. Siccome ogni risposta in più raddoppia l'elenco che si può indirizzare,
-con 80 risposte si distinguono $2^{80}$ prototipi, e un elenco solo dovrebbe
-averne tanti: un milione di miliardi di miliardi. Il problema è l'ingombro:
-quei prototipi bisogna tenerli in memoria e percorrerli tutti, a ogni pezzetto,
-per trovare il più vicino, e da nessuna parte ci stanno. Otto elenchi da 1024
-voci, dieci risposte ciascuno, spendono esattamente gli stessi 80 bit,
-e di prototipi ne hanno 8.192 in tutto.
+Il numero di bit al secondo di cui un codec ha bisogno si chiama **bitrate**, e
+si misura in kbps, cioè in migliaia di bit al secondo. Un CD non compresso
+richiede circa 1.400 kbps, un MP3 di buona qualità circa 128, e i codec neurali
+scendono sotto i 10. Il bitrate va letto nel verso opposto rispetto a quasi
+tutti gli altri numeri incontrati finora: più è basso, meglio è, perché a
+parità di suono c'è meno da trasmettere.
 
-La soluzione è la **residual vector quantization** (RVQ), una tecnica di
-codifica del parlato a stadi multipli che risale agli anni Ottanta
-{cite}`juang1982multiple`, portata nei codec neurali da SoundStream
-{cite}`zeghidour2021soundstream` e adottata da EnCodec
-{cite}`defossez2023high`, di Meta: invece di un solo codebook enorme, [si
+Partendo dal bitrate si vede perché l'idea di ingrandire il codebook non
+funziona. Gli autori di SoundStream, un codec neurale di Google, fanno il
+calcolo per il loro caso: 6.000 bit al secondo divisi per 75 latenti al secondo
+danno 80 bit per latente, cioè 80 risposte sì/no. Con 80 risposte si
+distinguono $2^{80}$ prototipi, e un codebook unico dovrebbe contenerne
+altrettanti, un milione di miliardi di miliardi. Il problema è lo spazio
+occupato: tutti quei prototipi andrebbero tenuti in memoria e confrontati, uno
+per uno, con ogni latente per trovare il più vicino, e nessuna memoria può
+contenerli. Otto codebook da 1024 voci, ciascuno dei quali indica una voce con
+dieci risposte, usano invece esattamente gli stessi 80 bit, e contengono in
+tutto 8.192 prototipi.
+
+La soluzione è la **quantizzazione vettoriale residua** (*residual vector
+quantization*, RVQ), una tecnica di codifica del parlato a stadi multipli che
+risale agli anni Ottanta {cite}`juang1982multiple`. SoundStream l'ha portata
+nei codec neurali {cite}`zeghidour2021soundstream`, ed EnCodec, di Meta, l'ha
+adottata {cite}`defossez2023high`. Invece di un solo codebook enorme, [si
 mettono in cascata più codebook piccoli, ciascuno dei quali corregge l'errore
 lasciato dal precedente]{.pt-matita}.
 
 `````{tab} Elementare
 
-Hai presente quando devi dare un resto di 87 centesimi con le monete? Non
-cerchi una moneta magica da 87: prendi prima la più grossa che ci sta (50), ti
-restano 37; poi la più grossa che ci sta nei 37 (20), restano 17; poi 10,
-restano 7; poi 5, poi 2. Ogni moneta si occupa di ciò che è avanzato dalla
-precedente, e passo dopo passo ti avvicini alla cifra esatta. Se il resto è
-già in pari, quel giro lo salti: per questo una moneta in più non può
-allontanarti dalla cifra.
+Devi dare un resto di 87 centesimi con le monete. Non cerchi una moneta da 87,
+che non esiste: prendi prima la moneta più grande che ci sta, quella da 50, e
+restano 37; poi la più grande che ci sta nei 37, quella da 20, e restano 17;
+poi una da 10, e restano 7; poi una da 5 e una da 2. Ogni moneta copre ciò che
+è avanzato dopo la precedente, e passo dopo passo ti avvicini alla cifra
+esatta. Se a un certo passo il resto è già coperto, salti quel passo senza
+aggiungere monete: per questo una moneta in più non può allontanarti dalla
+cifra.
 
-La RVQ fa la stessa cosa con i vettori del suono. Il primo codebook dà
-l'approssimazione grossolana: la moneta da 50. Poi calcola quanto ha sbagliato
-(il residuo, il resto da coprire) e chiede a un secondo codebook di
-approssimare *quel residuo*. Il secondo lascia a sua volta un residuo più
-piccolo, che un terzo codebook rifinisce ancora, e così via. Alla fine ogni
-pezzetto di audio diventa una pila di token (uno per
-codebook) che insieme lo descrivono con la precisione che serve, spendendo
-pochissimi bit.
+La RVQ fa la stessa cosa con i vettori del suono. Il primo codebook fornisce
+un'approssimazione grossolana, come la moneta da 50. Poi la RVQ calcola di
+quanto l'approssimazione sbaglia, cioè il residuo, il resto ancora da coprire,
+e chiede a un secondo codebook di approssimare *quel residuo*. Il secondo
+codebook lascia a sua volta un residuo più piccolo, che un terzo codebook
+approssima ancora, e così via. Alla fine ogni pezzetto di audio diventa una
+pila di token, uno per codebook, che insieme lo descrivono con la precisione
+necessaria usando pochissimi bit.
 
-Le monete però non rendono tutte allo stesso modo: le prime coprono quasi
-tutto, le ultime limano centesimi che nessuno nota. Chi raddoppia il numero di
-monete che usa per ogni resto paga il doppio di spazio nel borsellino, e porta
-a casa una differenza che all'orecchio non arriva. Conta anche quali monete hai in
-tasca: a parità di numero, un assortimento scelto male ti lascia molto più
-lontano dalla cifra.
+Le monete, però, non sono tutte ugualmente utili: le prime coprono quasi tutta
+la cifra, le ultime aggiungono pochi centesimi che nessuno nota. Se raddoppi il
+numero di monete che usi per ogni resto, occupi il doppio dello spazio nel
+borsellino; nel codec vuol dire il doppio dei bit, per una differenza che
+l'orecchio non percepisce. Conta anche
+quali monete hai in tasca: a parità di numero, un assortimento scelto male ti
+lascia molto più lontano dalla cifra.
 
 `````
 
 `````{tab} Superiore
 
-La RVQ applica $N$ quantizzatori in cascata sul residuo. Posto $\mathbf{r}_0 =
-\mathbf{z}$, al livello $i$ si quantizza il residuo corrente con il codebook
-$\mathcal{C}^{(i)}$ e si aggiorna il residuo:
+La RVQ applica in cascata $N$ quantizzatori, ciascuno al residuo lasciato dal
+precedente. Posto $\mathbf{r}_0 = \mathbf{z}$, al livello $i$ si quantizza il
+residuo corrente con il codebook $\mathcal{C}^{(i)}$ e lo si aggiorna:
 
 $$
 k_i^\star = \arg\min_{k} \big\lVert \mathbf{r}_{i-1} - \mathbf{e}_k^{(i)} \big\rVert^2,
@@ -352,101 +386,117 @@ k_i^\star = \arg\min_{k} \big\lVert \mathbf{r}_{i-1} - \mathbf{e}_k^{(i)} \big\r
 \mathbf{r}_i = \mathbf{r}_{i-1} - \mathbf{e}_{k_i^\star}^{(i)}.
 $$
 
-La ricostruzione finale è la somma dei prototipi scelti, $q(\mathbf{z}) =
-\sum_{i=1}^{N} \mathbf{e}_{k_i^\star}^{(i)}$, e il token di quel frame diventa
-la tupla di indici $(k_1^\star, \dots, k_N^\star)$: $N$ flussi paralleli di
-interi. Ogni stadio quantizza ciò che è avanzato, ma questo non basta a
-garantire un miglioramento: l'errore non può crescere con $N$ se ogni codebook
-contiene il vettore nullo, perché scegliere lo zero equivale a non correggere
-(è il motivo per cui il secondo codebook dell'esempio in NumPy lo include). In
-pratica, con codebook appresi sui dati, l'errore decresce a ogni stadio. Il
-vantaggio sul codebook unico si conta: la cascata rappresenta $K^N$
-combinazioni di prototipi (con $K = 1024$ e $N = 8$ sono $2^{80}$) con
-$N K$ confronti per frame invece di $K^N$. Il limite è che la ricerca è
-*greedy*: ogni stadio minimizza l'errore del residuo che riceve, e la somma dei
-prototipi scelti non è in generale la migliore delle $K^N$ combinazioni.
+La ricostruzione finale è la somma dei prototipi scelti,
+$q(\mathbf{z}) = \sum_{i=1}^{N} \mathbf{e}_{k_i^\star}^{(i)}$, e il token di
+quel frame diventa la tupla di indici $(k_1^\star, \dots, k_N^\star)$: la
+cascata produce quindi $N$ flussi paralleli di interi. Il fatto che ogni stadio
+quantizzi il residuo del precedente non basta, da solo, a garantire un
+miglioramento. L'errore non può crescere con $N$ se ogni codebook contiene il
+vettore nullo, perché scegliere il vettore nullo equivale a non correggere; per
+questo motivo il secondo codebook dell'esempio in NumPy lo include. In pratica,
+con codebook appresi sui dati, l'errore decresce a ogni stadio.
 
-Il calcolo del bitrate è semplice. Con $N$ quantizzatori, codebook di $K$ voci
-ciascuno e frequenza di frame $f_r$:
+Il vantaggio rispetto al codebook unico si può quantificare: la cascata
+rappresenta $K^N$ combinazioni di prototipi (con $K = 1024$ e $N = 8$ sono
+$2^{80}$) eseguendo $N K$ confronti per frame invece di $K^N$. Il limite è che
+la ricerca è *greedy*: ogni stadio minimizza l'errore sul residuo che riceve, e
+la somma dei prototipi scelti non è in generale la migliore delle $K^N$
+combinazioni.
+
+Il bitrate si ricava in modo diretto: con $N$ quantizzatori, codebook di $K$
+voci ciascuno e frequenza di frame $f_r$ si ha
 
 $$
 \text{bitrate} = N \cdot \log_2 K \cdot f_r,
 $$
 
-dove $\log_2 K$ sono i bit per indice. EnCodec a $24$ kHz usa codebook di
-$K = 1024$ voci ($10$ bit) a $f_r = 75$ frame al secondo: con $N = 8$
+dove $\log_2 K$ è il numero di bit per indice. EnCodec a $24$ kHz usa codebook
+di $K = 1024$ voci ($10$ bit) con $f_r = 75$ frame al secondo: con $N = 8$
 quantizzatori si ottengono $8 \cdot 10 \cdot 75 = 6000$ bit/s, cioè 6 kbps.
-Variando $N$ si sceglie il compromesso: da $1{,}5$ kbps ($N=2$) fino a $24$ kbps
-($N=32$), e con un modello solo. In addestramento il numero di stadi si estrae a
-caso esempio per esempio (SoundStream lo chiama *quantizer dropout*; EnCodec
-pesca fra le cinque bande da $1{,}5$ a $24$ kbps), così i primi codebook
-imparano a bastare senza gli altri e gli ultimi a rifinire, e in uso si tronca la
-cascata dove il canale lo chiede {cite}`zeghidour2021soundstream`. La formula dà
-poi il bitrate *nominale*, quello di un indice scritto sempre con $\log_2 K$
-bit. Gli indici però non sono equiprobabili, e un codice a lunghezza variabile
-li scrive con un numero medio di bit vicino alla loro entropia: EnCodec addestra
-a questo scopo un piccolo Transformer che predice il token successivo, e il suo
-modello a 48 kHz, a 6 kbps nominali, ne occupa $4{,}2$ una volta codificato
-{cite}`defossez2023high`. Una voce di codebook che nessuno sceglie è il caso
-estremo dello stesso fatto: bit pagati per un simbolo che non esce mai.
+Variando $N$ si sceglie il compromesso fra bitrate e qualità, da $1{,}5$ kbps
+($N=2$) fino a $24$ kbps ($N=32$), con un unico modello. Durante
+l'addestramento il numero di stadi si estrae a caso: SoundStream lo estrae per
+ogni esempio e chiama questa tecnica *quantizer dropout*, mentre EnCodec
+estrae, per ogni batch, uno fra i cinque bitrate previsti, da $1{,}5$ a $24$
+kbps. In questo modo i
+primi codebook imparano a dare da soli un'approssimazione utilizzabile, e gli
+ultimi imparano a rifinirla; durante l'uso, la cascata si tronca al punto
+richiesto dal canale
+{cite}`zeghidour2021soundstream`.
 
-Il paragone con l'MP3, che si legge dappertutto, riguarda il gemello a 48 kHz
-stereo: la parità a 64 kbps è sua, non di questo modello a 24 kHz monofonico, i cui
-termini di confronto nel paper sono Opus, EVS e Lyra-v2. Quel gemello arriva
-ai 6 kbps per un'altra strada: a 48 kHz l'encoder produce 150 passi latenti al
-secondo invece di 75, quindi sono $4 \cdot 10 \cdot 150$, non gli
-$8 \cdot 10 \cdot 75$ appena calcolati. Nelle prove d'ascolto MUSHRA (voti
-fino a 100, e più alto è migliore) prende $82{,}9 \pm 2{,}4$ a 6 kbps contro
-$82{,}7 \pm 3{,}2$ di un MP3 a 64 kbps, e lo stesso $82{,}9 \pm 3{,}7$ di Opus
-a 24 kbps, quattro volte il suo bitrate: gli intervalli, al 95 %, si
-sovrappongono in gran parte, e la qualità percepita è indistinguibile con un
-decimo dei bit dell'MP3. Il riferimento non compresso prende però
-$95{,}1 \pm 1{,}8$, quindi *entrambi* si distinguono dall'originale.
+La formula fornisce il bitrate *nominale*, quello che si ottiene scrivendo ogni
+indice sempre con $\log_2 K$ bit. Gli indici, però, non sono equiprobabili, e
+un codice a lunghezza variabile può scriverli con un numero medio di bit vicino
+alla loro entropia. EnCodec addestra a questo scopo un piccolo Transformer che
+predice il token successivo: con il modello a 48 kHz, un flusso da 6 kbps
+nominali occupa, dopo questa codifica, $4{,}2$ kbps {cite}`defossez2023high`.
+Una voce di codebook che non viene mai scelta è il caso estremo dello stesso
+fenomeno: il bitrate nominale le riserva dei bit, ma il simbolo corrispondente
+non compare mai.
 
-Il bitrate non regola la qualità in modo monotono. Nella stessa tabella EnCodec
-a 12 kbps prende $88{,}0$ e a 24 kbps $87{,}5$, cioè sono indistinguibili entro
-l'incertezza dichiarata; e a parità di bit due codec diversi danno risultati
-lontanissimi (a 6 kbps, $82{,}9$ contro $17{,}7$ di Opus). Raddoppiare $N$
-aspettandosi un guadagno proporzionale è il modo più comune di sprecare bit: il
-bitrate dice quanto costa, non quanto suona bene.
+Il confronto con l’MP3, citato ovunque, riguarda il modello gemello a 48 kHz
+stereo: è quel modello a eguagliare un MP3 a 64 kbps, non quello a 24 kHz
+monofonico appena descritto, che nell'articolo è confrontato con Opus, EVS e
+Lyra-v2. Il gemello arriva ai 6 kbps per un'altra strada: a 48 kHz l'encoder
+produce 150 latenti al secondo invece di 75, quindi il
+calcolo è $4 \cdot 10 \cdot 150$ invece di $8 \cdot 10 \cdot 75$.
+
+Nelle prove d'ascolto MUSHRA, con voti fino a 100 in cui il valore più alto è
+il migliore, il gemello ottiene $82{,}9 \pm 2{,}4$ a 6 kbps, contro
+$82{,}7 \pm 3{,}2$ di un MP3 a 64 kbps e lo stesso $82{,}9 \pm 3{,}7$ di Opus a
+24 kbps, cioè a quattro volte il suo bitrate. Gli intervalli di confidenza, al
+95 %, si sovrappongono in gran parte: la qualità percepita è indistinguibile,
+con un decimo dei bit dell'MP3. Il riferimento non compresso ottiene però
+$95{,}1 \pm 1{,}8$, e quindi *entrambi*, il codec e l'MP3, si distinguono
+dall'originale.
+
+Il bitrate, inoltre, non determina la qualità in modo monotono. Nella stessa
+tabella EnCodec ottiene $88{,}0$ a 12 kbps e $87{,}5$ a 24 kbps, due valori
+indistinguibili entro l'incertezza dichiarata; e a parità di bit due codec
+diversi danno risultati molto lontani (a 6 kbps, $82{,}9$ contro $17{,}7$ di
+Opus). Raddoppiare $N$ aspettandosi un guadagno proporzionale è quindi il modo
+più comune di sprecare bit, perché il bitrate misura la quantità di dati
+trasmessi e non la qualità del suono.
 
 `````
 
-Il risultato è una tabella con due direzioni. Lungo il tempo, il suono viene
-tagliato a fettine, e ogni fettina si chiama **frame**: dura una manciata di
-millesimi di secondo. Lungo la profondità, ogni frame porta non un token ma
-la pila di token della cascata, uno per codebook.
-{numref}`fig-audio-codec-rvq` mostra la seconda direzione, che è quella nuova:
-un frame solo, la pila di token che ne esce, l'encoder che li produce e il
-decoder che li rilegge.
+Il risultato della RVQ è una griglia con due dimensioni. Lungo il tempo, il
+suono è diviso in brevi intervalli consecutivi, detti **frame**, ciascuno della
+durata di una decina di millesimi di secondo. Lungo la profondità, a ogni frame
+non corrisponde un solo token ma la pila di token prodotta dalla cascata, uno
+per codebook. La {numref}`fig-audio-codec-rvq` mostra la seconda dimensione,
+che è quella nuova: un frame solo, la pila di token che ne esce, l'encoder che
+la produce e il decoder che la rilegge.
 
-Il calcolo, con i valori che usa EnCodec sull'audio misurato 24.000 volte al
-secondo, viene così: 75 frame in ogni secondo di audio, 8 token per ogni frame,
-cioè 600 simboli al secondo al posto di 24.000 misure. È il salto che rende
-possibile addestrare un modello di linguaggio sull'audio.
+Con i valori che EnCodec usa per l'audio campionato 24.000 volte al secondo, 75
+frame per ogni secondo di audio e 8 token per ogni frame danno 600 simboli al
+secondo, al posto di 24.000 campioni. Questa riduzione rende possibile
+addestrare un modello di linguaggio sull'audio.
 
-Da quei 600 numeri il decoder produce un suono che *suona* come l'originale, e
-la parola «ricostruire» va presa con cautela. Quel decoder, infatti, non impara
-solo a sbagliare poco. Accanto a lui, durante l'addestramento, lavora un
-discriminatore: una seconda rete che ha il solo compito di smascherare l'audio
-finto, e che quindi lo costringe a produrre qualcosa che *suoni* vero, non
-soltanto qualcosa di numericamente vicino all'originale (è il meccanismo delle
-{doc}`GAN </GAN/overview>`).
+Da quei 600 numeri il decoder produce un suono che *suona* come l'originale, ma
+la parola «ricostruire» va presa con cautela. Durante l'addestramento, infatti,
+il decoder non impara soltanto a commettere un errore piccolo: accanto a lui
+lavora un discriminatore, una seconda rete che ha il solo compito di
+distinguere l'audio ricostruito da quello vero. Il discriminatore costringe
+così il decoder a produrre un suono che all'ascolto *sembri* vero, e non
+soltanto un segnale numericamente vicino all'originale. È il meccanismo delle
+{doc}`GAN </GAN/overview>`.
 
-Sotto quella pressione il decoder diventa a tutti gli effetti un piccolo
-generatore, guidato dai token che riceve. A bitrate bassi il dettaglio più fine
-(la grana, le code di riverbero, le frequenze più alte) non viene recuperato:
-viene reinventato in modo credibile. Gli autori di DAC lo misurano su un codec
-a 24 kHz addestrato come EnCodec {cite}`kumar2023high`: a 1,5 kbps l'errore
-campione per campione ha quasi la stessa energia del segnale (un rapporto
-segnale-distorsione, l'SI-SDR, di appena 0,32 dB), mentre un indice di qualità
-percepita, il ViSQOL, dà al suono 4,04 su 5. La fedeltà sul campione crolla,
-ma la qualità che si sente resta alta. Per questo in
-{doc}`Generare suono e musica </Audio/generazione-audio>` questo stesso
-decoder potrà fare da generatore senza cambiare una riga: a quel punto la
-differenza fra un codec e un modello che inventa suono sta soltanto nella
-provenienza dei token. I token che escono dall'encoder sono quelli su cui, là,
-si addestrerà un modello di linguaggio.
+Sotto questa pressione il decoder diventa a tutti gli effetti un piccolo
+generatore, guidato dai token che riceve. A bitrate bassi non recupera il
+dettaglio più fine (la grana, le code di riverbero, le frequenze più alte), ma
+lo reinventa in modo credibile. Gli autori del *Descript Audio Codec* (DAC) lo
+misurano sul proprio codec, configurato come EnCodec a 24 kHz
+{cite}`kumar2023high`. A
+1,5 kbps l'errore campione per campione ha quasi la stessa energia del segnale,
+con un rapporto segnale-distorsione (l'SI-SDR) di appena 0,32 dB, mentre un
+indice di qualità percepita, il ViSQOL, assegna al suono 4,04 su 5: la fedeltà
+sul singolo campione crolla, ma la qualità percepita resta alta.
+
+Per questo motivo, nella sezione {doc}`Generare suono e
+musica </Audio/generazione-audio>`, lo stesso decoder potrà fare da generatore
+senza cambiare una riga di codice. A quel punto un codec e un modello che
+inventa suono differiranno soltanto per la provenienza dei token.
 
 ```{figure} ../figures/audio-codec-rvq.svg
 :name: fig-audio-codec-rvq
@@ -461,18 +511,18 @@ l'audio.
 
 ## Un RVQ in miniatura
 
-Senza le reti neurali, la RVQ è un algoritmo di poche righe: un elenco di
-prototipi, la ricerca del più vicino, il calcolo del residuo, e un
-secondo elenco che rifinisce l'avanzo. Il codice lo fa su
-sei pezzetti finti da due numeri ciascuno, presi a caso, e stampa i due
-«flussi» di token e, soprattutto, l'errore che cala aggiungendo il secondo
-stadio.
+Tolte le reti neurali, la RVQ è un algoritmo di poche righe: un elenco di
+prototipi, la ricerca del più vicino, il calcolo del residuo e un secondo elenco
+che lo approssima. Il codice in NumPy lo applica a sei vettori finti di due
+numeri ciascuno, estratti a caso, e stampa i due «flussi» di token e,
+soprattutto, l'errore, che diminuisce quando si aggiunge il secondo stadio.
 
-Due avvertenze prima di leggerlo, per non inciampare sui numeri. Qui i
-prototipi sono numerati a partire da zero, come conta Python, mentre nella
-formula partivano da uno: è solo un modo di contare. Gli elenchi del codice non
-sono quelli dell'esempio a mano di poco fa, quindi i token che ne escono non
-devono coincidere con il `2` e il `3` di prima.
+Per leggere i numeri senza confondersi servono due avvertenze. La prima: nel
+codice i prototipi sono numerati a partire da zero, come si usa in Python,
+mentre nella formula partivano da uno, ed è soltanto una diversa convenzione.
+La seconda: gli elenchi del codice non sono quelli dell'esempio svolto a mano,
+quindi non c'è ragione che i token che ne escono coincidano con il `2` e il
+`3` di quell'esempio.
 
 ```python
 import numpy as np
@@ -538,70 +588,83 @@ MSE con 1 quantizzatore: 0.1021
 MSE con 2 quantizzatori: 0.0481
 ```
 
-Quel numero, l'MSE, è la media di quanto ogni pezzetto ricostruito si discosta
-da quello vero, e più è piccolo meglio va. Aggiungendo il secondo elenco, l'MSE
-più che si dimezza, da $0{,}1021$ a $0{,}0481$, e ogni pezzetto adesso è
-descritto da due numeri interi invece che da due numeri qualsiasi. È l'intera
-idea della RVQ, in scala di laboratorio: nei codec veri i pezzetti hanno
-centinaia di numeri, gli elenchi migliaia di voci e gli stadi sono otto o più,
-ma la meccanica è precisamente questa.
+L'MSE che il codice stampa, cioè l'errore quadratico medio, è la media dei
+quadrati delle differenze fra i vettori ricostruiti e quelli veri: più è
+piccolo, migliore è la ricostruzione. Con il secondo elenco l'MSE scende da
+$0{,}1021$ a $0{,}0481$, cioè a meno della metà, e ogni vettore è ora descritto
+da due numeri interi invece che da due numeri reali qualsiasi. È tutta l'idea
+della RVQ, in scala di laboratorio: nei codec veri i vettori hanno centinaia di
+numeri, gli elenchi migliaia di voci e gli stadi sono otto o più, ma il
+meccanismo è esattamente questo.
 
-I due elenchi del codice li abbiamo scritti noi; nei codec veri i prototipi si
-imparano insieme all'encoder e al decoder. La regola con cui si imparano è
-semplice: ogni prototipo viene spostato ogni tanto al centro dei pezzetti che
-l'hanno scelto, così da rappresentarli meglio (è lo stesso meccanismo del
-k-means, l'algoritmo di raggruppamento della {doc}`sezione su riduzione e
-clustering </MachineLearning/riduzione-clustering>`).
+Nel codice i due elenchi sono scritti a mano; nei codec veri, invece, i
+prototipi si imparano insieme all'encoder e al decoder. In SoundStream e in
+EnCodec la regola di apprendimento, detta *media mobile*, è semplice: a ogni
+batch ogni prototipo viene spostato un poco verso il centro dei vettori che lo
+hanno scelto, in modo da rappresentarli meglio. È il meccanismo del k-means,
+l'algoritmo di raggruppamento della {doc}`sezione su riduzione e
+clustering </MachineLearning/riduzione-clustering>`, applicato un batch alla
+volta.
 
-Quella regola porta con sé il difetto caratteristico di tutta la famiglia. Una
-voce che nessun pezzetto sceglie non viene mai spostata, quindi resta dov'è e
-continua a non essere scelta: è morta, e non risuscita. L'elenco che si usa si
-riduce senza avvisi a una frazione di quello dichiarato, mentre il bitrate
-resta quello di prima, calcolato sull'elenco intero. In altri termini, si
-pagano tutti i bit e se ne usa una parte: è il **codebook collapse**. Quanto
-incida dipende da dove si parte: se i prototipi nascono sparsi molto più larghi
-dei pezzetti che dovranno descrivere, ne sopravvivono pochissimi, perché tutti
-i pezzetti finiscono addosso agli stessi due o tre. I rimedi sono di ingegneria
-e stanno dentro i codec. Il primo sostituisce le voci mai usate con pezzetti
-presi dal batch che si sta elaborando in quel momento, dando loro così un posto
-dove sono utili, e si chiama *restart*: SoundStream lo prende da Jukebox, e lo
-adotta poi anche EnCodec {cite}`zeghidour2021soundstream`
-{cite}`defossez2023high`. Il *Descript Audio Codec* (DAC) {cite}`kumar2023high`
-cerca invece il prototipo più vicino in uno spazio molto più piccolo, di otto
-dimensioni, mentre i pezzetti veri ne hanno 1024 (i *codici fattorizzati*), e
-prima di confrontarli porta prototipi e pezzetti alla stessa lunghezza. Nelle
-prove dei suoi autori l'efficienza dei codebook, cioè quanta parte dei bit
-pagati porta informazione, sale dal 97 % della sola media mobile al 99 %, e il
-codec comprime l'audio a 44,1 kHz in 8 kbps, circa novanta volte. Gli stessi
-autori mostrano che il *quantizer dropout* applicato a ogni esempio peggiora il
-suono quando si usano tutti i codebook, e lo applicano a un esempio su due. [Un
-codebook va sempre misurato per le voci che usa, non per quelle che
-dichiara]{.pt-matita}.
+Questa regola porta con sé il difetto caratteristico di tutti i quantizzatori
+che la usano. Una voce che nessun vettore sceglie non viene mai spostata, quindi
+resta dov'è e continua a non essere scelta: è una voce morta. L'elenco
+effettivamente usato si riduce così, senza che nulla lo segnali, a una
+frazione di quello dichiarato, mentre il bitrate resta quello calcolato
+sull'elenco intero: si trasmettono tutti i bit, ma se ne sfrutta solo una
+parte. È il **collasso del codebook** (*codebook collapse*).
 
-Sulla misura della qualità serve poi una distinzione che il gergo tende a
-cancellare. L'errore quadratico medio sui campioni non è il criterio giusto
-nemmeno per addestrare, perché non ha orecchio, e i codec veri usano invece
-perdite calcolate sullo spettrogramma, più il discriminatore di cui abbiamo
-parlato, che premiano ciò che *suona* bene. Questi però sono obiettivi di
-addestramento: dicono al modello dove andare, non dicono a noi dove è arrivato,
-e un discriminatore che promuove il generatore con cui gioca è metà di una
-partita, non un verdetto.
+La gravità del collasso dipende dall'inizializzazione: se i prototipi partono
+dispersi su una regione molto più ampia di quella occupata dai vettori che
+dovranno descrivere, ne sopravvivono pochissimi, perché tutti i vettori vengono
+assegnati agli stessi due o tre.
 
-Misurare la qualità è un problema diverso, e ancora aperto. Esistono voti che
-una macchina calcola automaticamente, e si distinguono per che cosa confrontano.
-PESQ, STOI e ViSQOL confrontano due segnali, il suono uscito e l'originale, e
-in tutti e tre il numero alto è quello buono. PESQ {cite}`rix2001pesq`, nato
-per il parlato che passa in una linea telefonica a banda stretta, mette a
-confronto i due suoni fettina per fettina dopo averli allineati nel tempo;
-STOI {cite}`taal2011algorithm` stima quanto il parlato resti comprensibile,
-correlando gli inviluppi delle due voci su tratti di qualche centinaio di
-millisecondi; ViSQOL {cite}`hines2015visqol` misura quanto si somiglino i due
-spettrogrammi. La FAD (*Fréchet Audio Distance*) {cite}`kilgour2019frechet`
-confronta invece due *insiemi*, i suoni generati e un insieme di suoni veri. Li
-passa a una rete addestrata a classificare l'audio, approssima ciascuno dei due
-insiemi di vettori che ne escono con una gaussiana, di media
-$\boldsymbol{\mu}$ e covarianza $\boldsymbol{\Sigma}$, e ne misura la
-distanza di Fréchet:
+I rimedi sono accorgimenti ingegneristici, interni ai codec. Il primo, detto
+*restart*, sostituisce le voci mai usate con vettori presi dal batch in
+elaborazione in quel momento, e le colloca così in una regione in cui sono
+utili; SoundStream lo riprende da Jukebox, ed EnCodec lo adotta a sua volta
+{cite}`zeghidour2021soundstream` {cite}`defossez2023high`. DAC
+{cite}`kumar2023high` cerca invece il prototipo più vicino in uno
+spazio molto più piccolo, di otto dimensioni, mentre i vettori veri ne hanno
+1024 (sono i *codici fattorizzati*); inoltre, prima del confronto, porta
+prototipi e vettori alla stessa lunghezza.
+
+Nelle prove degli autori di DAC l'efficienza dei codebook, cioè la frazione dei
+bit trasmessi che porta informazione, sale dal 97 %, con la sola media mobile,
+al 99 %, e il codec comprime l'audio a 44,1 kHz in 8 kbps, circa novanta volte.
+Gli stessi autori esaminano poi il *quantizer dropout*, che durante
+l'addestramento estrae a caso, per ogni esempio, quanti codebook usare.
+Applicato a ogni esempio, peggiora il suono quando si usano tutti i codebook, e
+per questo lo applicano a un esempio su due. [Un codebook va sempre misurato
+per le voci che usa, non per quelle che dichiara]{.pt-matita}.
+
+Sulla misura della qualità serve poi una distinzione che il gergo del settore
+tende a cancellare. L'errore quadratico medio sui campioni non è il criterio
+giusto nemmeno per l'addestramento, perché non tiene conto di come l'orecchio
+percepisce il suono; i codec veri usano invece perdite calcolate sullo
+spettrogramma, insieme al discriminatore, e queste premiano ciò che *suona*
+bene. Si tratta però di obiettivi di addestramento: indicano al modello in
+quale direzione migliorare, ma non dicono a noi quale qualità ha raggiunto. Un
+discriminatore che giudica buono il generatore con cui è stato addestrato non
+fornisce un verdetto indipendente.
+
+Misurare la qualità è un problema diverso, e ancora aperto. Esistono indici che
+una macchina calcola automaticamente, e si distinguono per ciò che confrontano.
+PESQ, STOI e ViSQOL confrontano due segnali, il suono prodotto dal codec e
+l'originale, e per tutti e tre un valore più alto indica una qualità migliore.
+PESQ {cite}`rix2001pesq`, nato per il parlato trasmesso su una linea telefonica
+a banda stretta, confronta i due suoni frame per frame dopo averli allineati
+nel tempo. STOI {cite}`taal2011algorithm` stima quanto il parlato resti
+comprensibile, calcolando la correlazione fra gli inviluppi delle due voci su
+tratti di qualche centinaio di millisecondi. ViSQOL {cite}`hines2015visqol`
+misura quanto si somiglino i due spettrogrammi.
+
+La FAD (*Fréchet Audio Distance*) {cite}`kilgour2019frechet` confronta invece
+due *insiemi*: i suoni generati e un insieme di suoni veri. Passa entrambi a
+una rete addestrata a classificare l'audio, e ne ottiene due insiemi di
+vettori. Approssima ciascuno dei due con una gaussiana, di media
+$\boldsymbol{\mu}$ e covarianza $\boldsymbol{\Sigma}$, e misura la distanza di
+Fréchet fra le due gaussiane:
 
 $$
 \mathrm{FAD} = \lVert \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \rVert^2
@@ -609,48 +672,57 @@ $$
 - 2\,(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\big),
 $$
 
-con l'indice $r$ per i suoni veri e $g$ per quelli generati. È una distanza,
-quindi il valore buono è il più basso, e del singolo suono non dice niente.
+dove l'indice $r$ si riferisce ai suoni veri e $g$ a quelli generati. La FAD è
+una distanza, quindi il valore migliore è il più basso; e, confrontando due
+insiemi, non dice niente del singolo suono.
 
-Sono tutti approssimazioni, ognuna tarata su un tipo di difetto e nessuna
-affidabile fuori dal suo. Davanti a un decoder che il segnale se lo reinventa,
-PESQ trova differenze a ogni fettina anche quando all'orecchio non se ne sente
-nessuna, e il voto crolla per il motivo sbagliato. Per questo i lavori del
-settore continuano a chiudere con prove d'ascolto fatte da persone, secondo un
-protocollo che si chiama **MUSHRA** {cite}`itu2015bs1534`. Chi ascolta ha da
-una parte l'originale, dichiarato, che serve da termine di confronto e non si
-vota; dall'altra un gruppo mescolato da votare su una scala fino a 100, in cui
-stanno le versioni da giudicare, due *ancore*, cioè l'originale privato apposta
-di tutto ciò che sta sopra i 3,5 e sopra i 7 kHz, che fissano i gradini bassi
-della scala, e una seconda copia dell'originale, questa nascosta. Chi dà alla
-copia nascosta meno di 90 in più del 15 % delle prove viene escluso: è per
-scovare gli ascoltatori distratti che la copia c'è. Quando un lavoro riporta un
-solo voto automatico, quel voto è un indizio, non la qualità.
+Tutti questi indici sono approssimazioni: ciascuno è tarato su un tipo di
+difetto, e nessuno è affidabile fuori dal suo ambito. Davanti a un decoder
+che reinventa il segnale, PESQ trova differenze in ogni frame anche quando
+l'orecchio non ne sente nessuna, e il punteggio crolla per il motivo sbagliato.
+Per questo gli articoli del settore continuano a concludersi con prove
+d'ascolto svolte da persone, secondo un protocollo che si chiama **MUSHRA**
+{cite}`itu2015bs1534`.
+
+Chi ascolta ha da una parte l'originale, dichiarato come tale, che serve da
+termine di confronto e non riceve un voto. Dall'altra ha un gruppo di versioni
+presentate in ordine casuale, da votare su una scala fino a 100: le versioni da
+giudicare, due *ancore* e una seconda copia dell'originale, questa volta
+nascosta. La prima ancora è l'originale privato deliberatamente delle
+frequenze sopra i 3,5 kHz, la seconda lo stesso originale privato di quelle
+sopra i 7 kHz: le due ancore fissano i gradini bassi della scala. La copia
+nascosta serve a individuare gli ascoltatori distratti: chi le assegna meno di
+90 in più del 15 % delle prove viene escluso.
+
+Per questo, quando un articolo riporta un solo indice automatico, quel valore
+va letto come un indizio, non come la misura della qualità.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un codec neurale non segue una lista di regole scritte da qualcuno, come
-  fa l'MP3: impara a comprimere provando, come il viaggiatore che a ogni
-  viaggio chiude meglio la valigia. Nessuno gli dice cosa buttare: glielo impone
-  la strettoia in mezzo.
-- Il passo che serve a noi è la tavolozza: si tiene un elenco di
-  pezzetti-tipo e di ogni pezzetto di suono si salva solo il *numero di
-  posizione* nell'elenco. Quel numero è il token, cioè la lettera
-  dell'alfabeto sonoro.
-- Una tavolozza sola è troppo grossolana, e per raffinarla servirebbero
-  tantissimi colori. Meglio fare come con il resto in monete: una prima
-  tavolozza dà l'approssimazione grossa, una seconda copre quel che è avanzato,
-  una terza quel che avanza ancora. Ogni pezzetto di suono diventa così una
-  pila di token invece di uno solo.
+- Un codec neurale non segue una lista di regole scritte a mano, come fa
+  l'MP3: impara a comprimere per tentativi, come il viaggiatore che a ogni
+  viaggio chiude meglio la valigia. Nessuno gli dice che cosa togliere: la
+  strozzatura al centro lascia passare poco, e la rete impara a tenere soltanto
+  ciò che serve a ricostruire il suono.
+- Il passo decisivo è la tavolozza: si tiene un elenco di pezzetti tipici, il
+  codebook, e di ogni pezzetto di suono si salva soltanto il *numero di
+  posizione* nell'elenco. Quel numero è il token, cioè la lettera dell'alfabeto
+  sonoro.
+- Una tavolozza sola è troppo grossolana, e per renderla precisa servirebbero
+  tantissimi colori. Si fa allora come con il resto in monete: una prima
+  tavolozza dà un'approssimazione sommaria, una seconda copre ciò che è
+  avanzato, una terza ciò che avanza ancora. Ogni pezzetto di suono diventa
+  così una pila di token invece di un token solo.
 - Il risultato è che un secondo di musica si scrive con qualche centinaio di
-  numeri invece che con decine di migliaia di misure. Quanti bit al secondo
-  servono si chiama bitrate, e qui più è basso meglio è.
-- Attenzione a due parole. Il decoder non «ricostruisce» l'originale: a bitrate
-  bassi il dettaglio più fine se lo reinventa in modo credibile. La
-  qualità, alla fine, la decidono ancora delle persone che ascoltano: i
-  numeri automatici sono indizi, non verdetti.
+  numeri invece che con decine di migliaia di misure. Il numero di bit
+  necessari ogni secondo si chiama bitrate, e qui più è basso, meglio è.
+- Due parole vanno prese con cautela, «ricostruire» e «qualità». Il decoder non
+  ricostruisce davvero l'originale: a bitrate bassi reinventa in modo credibile
+  il dettaglio più fine. E a giudicare la qualità, alla fine, sono ancora
+  persone che ascoltano: i numeri calcolati automaticamente sono indizi, non
+  verdetti.
 ```
 
 `````
@@ -659,46 +731,48 @@ solo voto automatico, quel voto è un indizio, non la qualità.
 
 ```{admonition} Da ricordare
 :class: important
-- Un codec neurale non applica regole fisse come l'MP3: è un autoencoder che
-  impara a comprimere l'audio (encoder → latente → decoder), addestrato sulla
-  ricostruzione.
-- La vector quantization {cite}`oord2017neural` rende la rappresentazione
-  *discreta*: un codebook di prototipi, ogni latente sostituito dal più
-  vicino, e il suo indice diventa il token (l'alfabeto sonoro).
-- Un solo codebook è troppo grossolano. La residual vector quantization
-  {cite}`zeghidour2021soundstream` {cite}`defossez2023high` mette più codebook in
-  cascata: ognuno quantizza il residuo del precedente, come dare il resto
-  con monete via via più piccole. Rappresenta $K^N$ combinazioni con $NK$
-  confronti per frame, ma la ricerca è greedy.
-- L'audio diventa così una griglia di token (tempo × profondità della cascata):
-  con EnCodec a 24 kHz, 600 simboli per secondo a 6 kbps. Il bitrate è $N \cdot
-  \log_2 K \cdot f_r$, ma non regola la qualità in modo monotono: nelle prove
-  MUSHRA del gemello a 48 kHz, 12 e 24 kbps sono indistinguibili, e a parità di
-  bit codec diversi distano decine di punti.
-- Il decoder non ricostruisce, risintetizza: addestrato con un
-  discriminatore è un generatore condizionato, e a bitrate bassi inventa il
+- Un codec neurale non applica regole fisse come l'MP3: è un autoencoder
+  (encoder → latente → decoder) che impara a comprimere l'audio, addestrato
+  alla ricostruzione.
+- La quantizzazione vettoriale {cite}`oord2017neural` rende *discreta* la
+  rappresentazione: ogni latente viene sostituito dal prototipo più vicino di
+  un codebook, e l'indice del prototipo diventa il token, cioè una lettera
+  dell'alfabeto sonoro.
+- Un solo codebook è troppo grossolano. La quantizzazione vettoriale residua
+  {cite}`zeghidour2021soundstream` {cite}`defossez2023high` dispone più
+  codebook in cascata, ciascuno dei quali quantizza il residuo del precedente.
+  Rappresenta $K^N$ combinazioni con $NK$ confronti per frame, ma la ricerca è
+  greedy.
+- L'audio diventa così una griglia di token (tempo × profondità della
+  cascata): con EnCodec a 24 kHz, 600 simboli al secondo a 6 kbps. Il bitrate
+  vale $N \cdot \log_2 K \cdot f_r$, ma non determina la qualità in modo
+  monotono: nelle prove MUSHRA del modello gemello a 48 kHz, 12 e 24 kbps sono
+  indistinguibili, e a parità di bit codec diversi distano decine di punti.
+- Il decoder non ricostruisce ma risintetizza: addestrato con un
+  discriminatore, è un generatore condizionato, e a bitrate bassi inventa il
   dettaglio fine in modo plausibile.
-- Due trappole di misura. Il codebook collapse: una voce mai scelta non
-  viene più aggiornata e muore, quindi il codebook effettivo si riduce mentre il
-  bitrate nominale resta (rimedi: il *restart* delle voci morte, i codici
-  fattorizzati e normalizzati di DAC). Perdite spettrali e discriminatori
-  sono obiettivi di addestramento, non metriche: gli indicatori oggettivi
-  (PESQ, STOI e ViSQOL confrontano due segnali e si massimizzano, la FAD
-  confronta due insiemi e si minimizza) sono surrogati d'ambito, e il giudizio
-  resta MUSHRA, con riferimento nascosto e ancore.
-- Con due soli stadi, nell'esempio in NumPy, l'errore di ricostruzione più che si
-  dimezza: è l'intera meccanica della RVQ in scala di laboratorio.
-- Ottenuto l'alfabeto, l'audio *è* una sequenza di simboli: tutto
-  l'armamentario dei Transformer diventa applicabile, e la sezione sulla
-  generazione lo mostra.
+- Due insidie nella misura. La prima è il collasso del codebook: una voce mai
+  scelta non viene più aggiornata e muore, quindi il codebook effettivo si
+  riduce mentre il bitrate nominale resta invariato (i rimedi sono il
+  *restart* delle voci morte e i codici fattorizzati e normalizzati di DAC).
+  La seconda è scambiare per metriche le perdite spettrali e i discriminatori,
+  che sono obiettivi di addestramento: gli indicatori oggettivi (PESQ, STOI e
+  ViSQOL confrontano due segnali e si massimizzano, la FAD confronta due
+  insiemi e si minimizza) sono surrogati validi ciascuno nel proprio ambito, e
+  il giudizio finale resta affidato a MUSHRA, con riferimento nascosto e
+  ancore.
+- Nell'esempio in NumPy, con due soli stadi, l'errore di ricostruzione scende
+  a meno della metà: è l'intero meccanismo della RVQ in scala di laboratorio.
+- Ottenuto l'alfabeto, l'audio *è* una sequenza di simboli, e tutti gli
+  strumenti sviluppati per i Transformer diventano applicabili, come mostra la
+  sezione sulla generazione.
 ```
 
 `````
 
-Dal codec escono due cose: una griglia di indici, con un frame ogni 13
-millesimi di secondo (75 al secondo) e un indice per ciascun codebook della
-cascata, e un decoder che trasforma qualunque griglia del genere in suono. Su
-quella griglia si può addestrare un modello di linguaggio, tema di
-{doc}`Generare suono e musica </Audio/generazione-audio>`, che riparte dalla
-generazione campione per campione di WaveNet per arrivare ai token del codec e
-alla musica prodotta da un Transformer.
+Il codec fornisce quindi due cose. La prima è una griglia di indici, con un
+frame ogni 13 millesimi di secondo (75 al secondo) e, per ogni frame, un indice
+per ciascun codebook della cascata; la seconda è un decoder capace di
+trasformare in suono qualunque griglia di questo tipo. Su quella griglia si può
+addestrare un modello di linguaggio, ed è il tema di {doc}`Generare suono e
+musica </Audio/generazione-audio>`.

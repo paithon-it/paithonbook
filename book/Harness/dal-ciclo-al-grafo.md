@@ -6,174 +6,193 @@ descrizione: "Come si disegna un harness per un lavoro che dura: percorsi
 ---
 # Dal ciclo al grafo: il disegno di un lavoro che dura
 
-Un harness, disegnato su un foglio, ha quasi sempre la forma di frecce fra
-caselle. Quello di Young ha due caselle: il primo turno, e poi la sessione di
-lavoro che torna su sé stessa finché l'elenco non è finito. Quello di
-Rajasekaran ne ha tre: il pianificatore che scrive la descrizione del prodotto,
-il costruttore che lavora una tappa alla volta, il valutatore che lo rimanda
-indietro finché la tappa non passa.
+Se si disegna un harness su un foglio, quasi sempre si ottengono delle caselle
+collegate da frecce. L'harness di Young ha due caselle: il primo turno e la
+sessione di lavoro, che si ripete finché l'elenco delle funzionalità non è
+esaurito. Quello di Rajasekaran ne ha tre: il pianificatore, che scrive la
+descrizione del prodotto; il costruttore, che lavora una tappa alla volta; il
+valutatore, che rimanda indietro il costruttore finché non giudica riuscita la
+tappa.
 
-Caselle e frecce, in matematica, formano un **grafo** (niente a che vedere con
-i grafici delle funzioni): le caselle sono i **nodi**, le frecce gli **archi**.
-Il disegno smette di essere un disegno quando le caselle diventano pezzi di
-programma, le frecce regole scritte su quale casella viene dopo, e i dati del
-lavoro, quelli che passano da una casella all'altra, uno stato salvato a ogni
-passo.
+In matematica un insieme di caselle collegate da frecce si chiama **grafo**
+(che non ha niente a che vedere con il grafico di una funzione): le caselle
+sono i **nodi** e le frecce gli **archi**. Il disegno si trasforma in un
+programma quando le caselle diventano parti del codice e le frecce diventano
+regole scritte, che stabiliscono quale casella viene dopo. I dati del lavoro,
+quelli che passano da una casella all'altra, diventano invece uno stato,
+salvato a ogni passo.
 
 ## Percorsi scritti e percorsi scelti
 
-Il {doc}`capitolo sugli agenti </Agenti/overview>` ha già distinto, con Erik
-Schluntz e Barry Zhang, i *workflow* (i flussi di lavoro), in cui il modello e
-gli strumenti seguono percorsi decisi in anticipo nel codice, dagli *agenti*,
-in cui è il modello a scegliere da sé i passi e gli strumenti
-{cite}`schluntz2024agents`. Qui «agente» ha questo senso stretto, cioè il
-modello che sceglie; l'harness intorno resta.
+Il {doc}`capitolo sugli agenti </Agenti/overview>` ha già distinto, seguendo
+Erik Schluntz e Barry Zhang, i *workflow* (i flussi di lavoro) dagli *agenti*
+{cite}`schluntz2024agents`. In un workflow il modello e gli strumenti seguono
+percorsi decisi in anticipo nel codice; in un agente è il modello a scegliere
+da sé i passi da compiere e gli strumenti da usare. Qui la parola «agente» ha
+questo senso stretto, il modello che sceglie; l'harness che lo circonda, però,
+non scompare.
 
-Dei workflow l'articolo descrive cinque
-schemi, ciascuno fatto di *chiamate*, cioè di richieste al modello. Nella
-concatenazione l'uscita di una chiamata diventa l'ingresso della successiva,
-con dei controlli programmati fra un passo e l'altro (i *cancelli*).
-L'instradamento classifica la richiesta e la manda al percorso specializzato.
-La parallelizzazione divide il compito in parti indipendenti, oppure fa lo
+L'articolo di Schluntz e Zhang descrive cinque schemi di workflow, ciascuno
+composto da *chiamate*, cioè da richieste al modello. Nella concatenazione
+l'uscita di una chiamata diventa l'ingresso della successiva, con controlli
+programmati fra un passo e l'altro, detti *cancelli*. L'instradamento
+classifica la richiesta e la manda al percorso specializzato. La
+parallelizzazione divide il compito in parti indipendenti, oppure esegue lo
 stesso compito più volte per confrontare i risultati. Nell'orchestratore con
 esecutori un modello decide al momento, in base alla richiesta, in quali parti
-dividere il compito, le affida ad altre chiamate e ne mette insieme i
-risultati. Nel valutatore con ottimizzatore una chiamata produce e migliora la
-risposta, un'altra la giudica e la rimanda indietro, in un ciclo. Il consiglio
-dell'articolo è di cercare la soluzione più semplice possibile, e di aggiungere
-complessità soltanto quando serve.
+dividere il compito; poi affida le parti ad altre chiamate e ne mette insieme i
+risultati. Nel valutatore con ottimizzatore, infine, una chiamata produce la
+risposta e la migliora, mentre un'altra la giudica e la rimanda indietro, in un
+ciclo.
 
-Sulle librerie di programmi che costruiscono questi schemi per conto tuo
-l'articolo è prudente: rendono facile cominciare, ma mettono codice in mezzo
-che nasconde che cosa si chiede al modello e che cosa risponde, e chi le usa
-farebbe bene a capire il codice che c'è sotto.
+Il consiglio dell'articolo è di cercare la soluzione più semplice possibile e
+di aggiungere complessità soltanto quando serve. L'articolo invita anche alla
+prudenza sulle librerie che costruiscono questi schemi al posto tuo: rendono
+facile cominciare, ma aggiungono uno strato di codice che nasconde che cosa si
+chiede al modello e che cosa il modello risponde. Chi le usa farebbe bene a
+capire il codice che c'è sotto.
 
-Un harness per un lavoro lungo mescola le due famiglie. Ad esempio, la routine
-del {doc}`passaggio di consegne <passaggio-di-consegne>` è un percorso scritto:
-avvia, scegli la voce, lavora, collauda, salva, sempre in quest'ordine. Dentro
-la casella «lavora», però, c'è un agente, che decide da sé quali file aprire e
-quali comandi lanciare. Il ciclo fra costruttore e valutatore di Rajasekaran è
-il valutatore con ottimizzatore, con il contratto di tappa fissato prima.
-Quindi, più che scegliere fra percorso scritto e agente, [si tratta di decidere
-dove passa il confine fra ciò che decide il codice e ciò che decide il
-modello]{.pt-matita}.
+Un harness per un lavoro lungo combina workflow e agenti. La routine del
+{doc}`passaggio di consegne <passaggio-di-consegne>`, ad esempio, è un percorso
+scritto: avvia, scegli la voce, lavora, collauda, salva, sempre in
+quest'ordine. Dentro la casella «lavora», però, c'è un agente, che decide da sé
+quali file aprire e quali comandi lanciare. Il ciclo fra costruttore e
+valutatore di Rajasekaran corrisponde allo schema del valutatore con
+ottimizzatore, con il contratto di tappa fissato prima di costruire. Nel
+progettare un harness, più che scegliere fra un percorso scritto e un
+agente, [si tratta di decidere dove passa il confine fra ciò che decide il
+codice e ciò che decide il modello]{.pt-matita}.
 
 `````{tab} Elementare
 
-In bottega certi lavori seguono sempre la stessa strada: si taglia, si fora,
-si incolla, si vernicia, e fra un banco e l'altro qualcuno guarda che il pezzo
-sia a posto prima di passarlo avanti. Altri lavori no: un restauro comincia
-smontando, e solo dopo si sa che cosa c'è da fare, quindi l'artigiano decide
-lui, passo per passo. Il primo è un percorso scritto sul tabellone appeso al
-muro; il secondo è un percorso scelto da chi lavora. Una strada scritta si può
-provare prima, banco per banco, e si sa quanto costa al massimo; una strada
-scelta si scopre solo facendola.
+In bottega certi lavori seguono sempre la stessa strada: si taglia, si fora, si
+incolla, si vernicia, e fra un banco e l'altro qualcuno controlla che il pezzo
+sia a posto prima di passarlo avanti. Altri lavori non hanno una strada fissa.
+Un restauro, ad esempio, comincia smontando il mobile, e solo dopo si sa che
+cosa c'è da fare: per questo è l'artigiano a decidere, un passo alla volta. La
+strada del primo lavoro è scritta sul tabellone appeso al muro; quella del
+secondo la sceglie chi lavora. Una strada scritta si può provare in anticipo,
+banco per banco, e si sa quanto costa al massimo; una strada scelta si scopre
+soltanto percorrendola.
 
-Il tabellone ha qualche disegno che torna sempre. Una fila di banchi, con un
-controllo fra l'uno e l'altro: più banchi ci sono in fila, più occasioni ha il
-pezzo di rovinarsi, e il controllo non impedisce l'errore, ma lo fa vedere
-subito, quando si può ancora rifare. Un bivio all'ingresso, che manda le sedie
-a un banco e i tavoli a un altro. Quattro artigiani che fanno insieme le
-quattro gambe di un tavolo, oppure tre che giudicano la stessa vernice e
-tengono il giudizio della maggioranza, che però serve poco se l'hanno guardata
-tutti sotto la stessa luce sbagliata, e sbagliano insieme. Un capobottega che,
-davanti a un ordine grande, decide lui come dividerlo e a chi darne i pezzi. E
-l'artigiano e il collaudatore che si rimandano il pezzo finché non va.
+Sui tabelloni delle botteghe ricorrono sempre gli stessi disegni. Il primo è
+una fila di banchi con un controllo fra l'uno e l'altro: più banchi ci sono in
+fila, più occasioni ha il pezzo di rovinarsi, e il controllo non impedisce
+l'errore, ma lo fa vedere subito, quando il pezzo si può ancora rifare. Il
+secondo è un bivio all'ingresso, che manda le sedie a un banco e i tavoli a un
+altro. Nel terzo
+più artigiani lavorano insieme: quattro fanno nello stesso momento le quattro
+gambe di un tavolo, oppure tre giudicano la stessa vernice e tengono il
+giudizio della maggioranza. Il voto, però, serve poco se tutti hanno guardato
+la vernice sotto la stessa luce sbagliata: in quel caso sbagliano insieme. Nel
+quarto, davanti a un ordine grande, è un capobottega a decidere come dividerlo
+e a chi affidarne le parti. L'ultimo è la coppia dell'artigiano e del
+collaudatore, che si rimandano il pezzo finché non è a posto.
 
-Quasi sempre, poi, le due cose stanno insieme: il tabellone dice la strada, e
+Quasi sempre, poi, le due cose convivono: il tabellone stabilisce la strada, e
 dentro ogni banco l'artigiano decide come lavorare. Per uno sgabello il
 tabellone non si disegna nemmeno, perché ogni freccia in più è una regola da
-tenere e un posto in cui sbagliare; e un tabellone comprato già fatto, con
-frecce dappertutto, nasconde proprio quello che succede ai banchi.
+rispettare e un punto in cui si può sbagliare. E un tabellone comprato già
+fatto, con frecce dappertutto, nasconde proprio quello che succede ai banchi.
 
 `````
 
 `````{tab} Superiore
 
 Un workflow è un grafo $\mathcal{G} = (\mathcal{U}, \mathcal{A})$ di nodi e
-archi, con una funzione di transizione $\delta(u, S)$ che sceglie il nodo
-successivo fra quelli raggiunti da un arco, $(u, \delta(u, S)) \in
-\mathcal{A}$, o la fine. Un agente è il caso limite di un solo nodo che si
-ripete, in cui l'azione e la decisione di fermarsi sono campionate dal
-modello, $a_{k,t} \sim P_\theta(\cdot \mid C_{k,t})$, come nel ciclo
-dell’{doc}`anatomia dell'harness <overview>`. In tutti e due i casi $\delta$ è
-codice; a distinguerli è chi scrive i campi che $\delta$ legge (il codice, o il
-modello, come nell'instradamento, che è un classificatore sugli ingressi, o
-nell'agente, che scrive «fermati») e quanto è aperto lo spazio delle azioni.
+archi, dotato di una funzione di transizione $\delta(u, S)$. Dati il nodo
+corrente e lo stato, la funzione sceglie il nodo successivo fra quelli
+raggiunti da un arco, $(u, \delta(u, S)) \in \mathcal{A}$, oppure la fine
+dell'esecuzione. Un agente è il caso limite di un solo nodo che si ripete, in
+cui l'azione e la decisione di fermarsi sono campionate dal modello,
+$a_{k,t} \sim P_\theta(\cdot \mid C_{k,t})$, come nel ciclo
+dell’{doc}`anatomia dell'harness <overview>`. In entrambi i casi $\delta$ è
+codice, e a distinguerli sono chi scrive i campi che $\delta$ legge e quanto è
+aperto lo spazio delle azioni. A scrivere i campi può essere il codice oppure
+il modello, come nell'instradamento, che è un classificatore sugli ingressi, o
+nell'agente, che scrive «fermati».
 
-La contropartita si misura. In un workflow aciclico, o con cicli che hanno un
-tetto, i percorsi si possono elencare, anche se crescono in modo esponenziale
-con gli archi condizionali; si possono provare uno per uno, e il numero di
-chiamate è limitato, finché i nodi non contengono a loro volta un agente. In un
-agente il limite è soltanto il tetto ai passi del ciclo, e i percorsi fino al
-tetto non si elencano. In entrambi i casi i nodi che chiamano un modello sono
-aleatori, e l'affidabilità si stima campionando.
+La differenza fra i due casi ha conseguenze quantificabili. In un workflow
+aciclico, o con cicli che hanno un tetto, i percorsi possibili si possono
+elencare, anche se il loro numero cresce in modo esponenziale con gli archi
+condizionali. Ne segue che è possibile provarli uno per uno, e che il numero
+di chiamate al modello è limitato, a patto che i nodi non contengano a loro
+volta un agente. In un agente l'unico limite è il tetto ai
+passi del ciclo, e i percorsi fino al tetto non si possono elencare. In
+entrambi i casi i nodi che chiamano un modello sono aleatori, quindi
+l'affidabilità si stima campionando.
 
-Che una catena di passi riesca con il prodotto delle probabilità dei passi, se
-sono indipendenti, e che un cancello trasformi un errore silenzioso in uno
-rilevato, che si può ritentare, è il calcolo del {doc}`loop engineering
-</IngegneriaLLM/loop-engineering>`.
+Per una catena di passi vale il calcolo del {doc}`loop engineering
+</IngegneriaLLM/loop-engineering>`: se i passi sono indipendenti, la catena
+riesce con probabilità pari al prodotto delle probabilità di riuscita dei
+singoli passi, e un cancello trasforma un errore silenzioso in un errore
+rilevato, dopo il quale il passo si può ritentare.
 
-Il voto fra $m$ esecuzioni, con due esiti possibili, $m$ dispari e la stessa
-probabilità $q > 1/2$ di essere giuste, alza la probabilità che la maggioranza
-abbia ragione se gli errori sono indipendenti (il teorema di Condorcet, che il
+Consideriamo il voto fra $m$ esecuzioni, con due esiti possibili, $m$ dispari e
+la stessa probabilità $q > 1/2$ che ciascuna esecuzione sia giusta. Se gli
+errori sono indipendenti, la maggioranza ha ragione con una probabilità più
+alta di quella di un'esecuzione sola: è il teorema di Condorcet, che il
 {doc}`capitolo sui sistemi multi-agente
-</SistemiMultiAgente/protocolli-e-consenso>` tratta per esteso); con errori
-correlati può persino andare peggio di una esecuzione sola, e le
-esecuzioni dello stesso modello sullo stesso ingresso tendono a sbagliare
-insieme.
+</SistemiMultiAgente/protocolli-e-consenso>` tratta per esteso. Con errori
+correlati, invece, il voto può essere persino meno affidabile di un'esecuzione
+sola, e le esecuzioni dello stesso modello sullo stesso ingresso tendono
+proprio a sbagliare insieme.
 
-La regola di cominciare dal sistema più semplice si legge così: ogni
-nodo e ogni arco in più sono un'ipotesi su che cosa il modello non sa fare da
-solo, come ogni componente dell'harness, e un posto in più in cui il sistema
-può rompersi.
+In questi termini la regola di cominciare dal sistema più semplice si
+interpreta così: ogni nodo e ogni arco in più sono, come ogni componente
+dell'harness, un'ipotesi su che cosa il modello non sa fare da solo, e anche un
+punto in più in cui il sistema può rompersi.
 
 `````
 
 ## Il grafo come struttura dati
 
-Per un lavoro lungo il grafo ha quattro ingredienti. I nodi sono funzioni che
-leggono lo stato e restituiscono un aggiornamento, non lo stato intero. Un nodo
-tocca soltanto i campi di cui è responsabile, e non può rimettere per sbaglio
-un valore vecchio negli altri. Gli archi sono fissi o condizionali. Un arco
-condizionale guarda lo stato e sceglie il nodo successivo, ed è così che si
+Per un lavoro lungo il grafo si compone di quattro elementi: i nodi, gli archi,
+lo stato e il punto salvato. I nodi sono funzioni che leggono lo stato e
+restituiscono un aggiornamento, non lo stato intero: così un nodo modifica
+soltanto i campi di cui è responsabile, e non può rimettere per sbaglio un
+valore vecchio negli altri. Gli archi possono essere fissi o condizionali. Un
+arco condizionale esamina lo stato e sceglie il nodo successivo: è così che si
 scrive un ciclo, come il ritorno dal collaudo alla costruzione, con un tetto ai
-tentativi perché finisca.
+tentativi perché il ciclo abbia fine.
 
-Lo stato è un insieme di campi, e ogni campo ha la sua regola di fusione, cioè
-il modo in cui l'aggiornamento di un nodo si unisce a ciò che c'era: il
-registro si accoda, un contatore si somma, un esito si sostituisce. Senza
-regola, infatti, un nodo che restituisce la sua riga di registro cancellerebbe
-tutte le righe di prima.
+Lo stato è un insieme di campi, e ogni campo ha la sua **regola di fusione**,
+cioè il modo in cui l'aggiornamento di un nodo si unisce al valore che il campo
+aveva: una riga di registro si accoda alle precedenti, un incremento si somma
+al valore del contatore, un esito sostituisce quello vecchio. La regola serve
+perché, senza di essa, un nodo che restituisce la sua riga di registro
+cancellerebbe tutte le righe precedenti.
 
-Il quarto ingrediente è il **punto salvato**: dopo ogni passo lo stato, insieme
-al nodo da cui ripartire, si scrive in un archivio, sotto l'identificativo del
-**filo di lavoro** (in inglese *thread*), cioè di quella singola esecuzione del
-grafo; ne possono girare molti insieme, ciascuno con il suo stato. Così un
-guasto non costringe a ricominciare da capo, e un filo che deve fermarsi ore ad
-aspettare una persona non perde niente nel frattempo.
+L'ultimo elemento è il **punto salvato** (*checkpoint*). Dopo ogni passo lo
+stato, insieme al nodo da cui ripartire, si scrive in un archivio sotto
+l'identificativo del **filo di lavoro** (in inglese *thread*), cioè di una
+singola esecuzione del grafo. Più fili possono essere in esecuzione
+contemporaneamente, ciascuno con il proprio stato. Grazie ai punti salvati un
+guasto non costringe a ricominciare da capo, e un filo che deve restare fermo
+per ore in attesa di una persona nel frattempo non perde niente.
 
-Un nodo può essere un passo di pochi secondi o una sessione intera; la
-granularità dipende da quanto costa rifare un nodo interrotto.
+Un nodo può essere un passo di pochi secondi oppure una sessione intera, e la
+granularità si sceglie in base a quanto costa rifare un nodo interrotto.
 
-Sono le idee su cui si reggono le librerie per costruire agenti come grafi, che
-permettono anche rami paralleli, cioè più nodi attivi nello stesso passo. In
-LangGraph, per esempio, un *checkpointer* salva lo stato del grafo a ogni passo
-sotto un identificativo di thread, e da lì il grafo riprende dopo
-un'interruzione o dopo un guasto; se in un passo alcuni nodi falliscono e altri
-no, le scritture di quelli riusciti si conservano, e alla ripresa non si
-rifanno {cite}`langgraph2026checkpointers`.
+Su queste idee si reggono le librerie che costruiscono agenti in forma di
+grafo, e che permettono anche rami paralleli, cioè più nodi attivi nello stesso
+passo. In LangGraph, ad esempio, un componente detto *checkpointer* salva lo
+stato del grafo a ogni passo sotto un identificativo di thread, e da quel
+salvataggio il grafo riprende dopo un'interruzione o dopo un guasto. Se in un
+passo alcuni nodi falliscono e altri no, le scritture dei nodi riusciti si
+conservano, e alla ripresa quei nodi non si rieseguono
+{cite}`langgraph2026checkpointers`.
 
-Un motore minimo, in Python puro,
-fa vedere tutto questo su un lavoro di quattro nodi (pianifica, costruisci,
-collauda, rilascia), con un ciclo fra collaudo e costruzione e il rilascio ai
-clienti segnato come irreversibile. Il guasto è simulato. Al primo passaggio
-dal collaudo il nodo si interrompe, come farebbe una macchina che si spegne.
-Ripreso, il collaudo fallisce, si torna alla costruzione, e il secondo
-collaudo passa; a quel punto il filo si ferma davanti al rilascio, che senza
-un'approvazione non parte. Il motore lancia quindi il filo tre volte, come
-farebbe chi lo rimette in moto dopo il guasto e poi dopo la firma, e stampa che
-cosa succede a ogni corsa e il registro alla fine.
+Un motore minimo, scritto in Python senza librerie esterne, mostra tutto
+questo su un lavoro di quattro nodi (pianifica, costruisci, collauda,
+rilascia). Fra collaudo e costruzione c'è un ciclo, e il rilascio ai clienti è
+segnato come irreversibile. Il motore simula anche un guasto: al primo
+passaggio dal collaudo il nodo si interrompe, come farebbe una macchina che si
+spegne. Alla ripresa il collaudo fallisce, il filo torna alla costruzione e il
+secondo collaudo passa. A quel punto il filo si ferma davanti al rilascio, che
+senza un'approvazione non parte. Il motore, quindi, lancia il filo tre volte,
+come farebbe chi lo rimette in moto una volta dopo il guasto e un'altra dopo la
+firma, e stampa che cosa succede a ogni corsa e, alla fine, il registro.
 
 ```python
 # Un grafo minimo per un lavoro lungo. I nodi leggono lo stato e restituiscono
@@ -287,18 +306,19 @@ registro del filo:
    rilasciato ai clienti
 ```
 
-Si noti che dopo il guasto il filo non riparte da capo: l'ultimo punto salvato
-dice «ripartire dal collaudo, con un tentativo già costruito», e pianificazione
-e costruzione non si rifanno. Il collaudo, però, si rifà, perché si era
-interrotto proprio lì: un passo interrotto a metà si esegue di nuovo per intero.
+Si noti che dopo il guasto il filo non riparte da capo. L'ultimo punto salvato
+dice «ripartire dal collaudo, con un tentativo già costruito», quindi la
+pianificazione e la costruzione non si rifanno. Il collaudo, però, si rifà,
+perché il guasto lo aveva interrotto: un passo interrotto a metà si esegue di
+nuovo per intero.
 
-Il ciclo fra collaudo e costruzione si chiude al secondo tentativo, e
-il filo si ferma da solo davanti al rilascio, finché qualcuno non approva
-proprio quel nodo; l'approvazione finisce nel registro. Il guasto, invece, nel
-registro non c'è: è successo fra due punti salvati, e lo vede soltanto chi
-guarda il giornale degli eventi della {doc}`sezione sull'osservabilità
+Il ciclo fra collaudo e costruzione si chiude al secondo tentativo. Poi il filo
+si ferma da solo davanti al rilascio finché qualcuno non approva proprio quel
+nodo, e l'approvazione compare nel registro. Il guasto, invece, nel registro
+non compare, perché è avvenuto fra due punti salvati: lo vede soltanto chi
+consulta il giornale degli eventi della {doc}`sezione sull'osservabilità
 <quando-nessuno-guarda>`. La {numref}`fig-harness-grafo` mostra lo stesso filo
-che attraversa il grafo.
+mentre attraversa il grafo.
 
 ```{figure} ../figures/harness-grafo.svg
 :name: fig-harness-grafo
@@ -313,151 +333,174 @@ rilascio. Sotto, i passi nell'ordine in cui il filo li ha fatti.
 
 `````{tab} Elementare
 
-Sul muro della bottega c'è il tabellone: il tabellone è il grafo, ogni banco un
-nodo, ogni freccia un arco. Una freccia, quella che esce dal collaudo, ha un
-cartello: «se il pezzo non passa, torna alla costruzione; dopo tre volte, ci si
-ferma e si chiama il proprietario». Così il pezzo non gira in tondo per sempre.
+Sul muro della bottega è appeso il tabellone, che è il grafo: ogni banco è un
+nodo, ogni freccia un arco. La freccia che esce dal collaudo porta un cartello:
+«se il pezzo non passa, torna alla costruzione; dopo tre volte ci si ferma e si
+chiama il proprietario». Grazie al cartello il pezzo non gira in tondo per
+sempre.
 
-Ogni ordine porta con sé una scheda di stato, e ogni banco ci scrive soltanto
-nelle colonne che lo riguardano, secondo la regola della colonna: nelle note si
-aggiunge una riga in fondo, nei tentativi si aggiunge uno al numero che c'è,
-nell'esito si cancella e si scrive quello nuovo. Così nessun banco cancella le
-righe scritte dagli altri; e l'esito, che si riscrive, lo riscrive un banco
-alla volta. Dopo ogni banco si fotografa la scheda, con scritto da quale banco
-si riparte. Non è la fotografia della bottega che si scatta la sera, quella
-del salvataggio nella storia: è una foto piccola, della sola scheda, dopo ogni
-banco.
+Ogni ordine porta con sé una scheda di stato. Su questa scheda ogni banco
+scrive soltanto nelle colonne che lo riguardano, seguendo per ciascuna colonna
+la sua regola: nelle note aggiunge una riga in fondo, nei tentativi aggiunge
+uno al numero che c'è, nell'esito cancella il valore vecchio e scrive quello
+nuovo. Così nessun banco cancella le righe scritte dagli altri; e nella
+colonna dell'esito, dove ogni valore nuovo cancella il vecchio, scrive un solo
+banco alla volta.
+
+Dopo ogni banco si fotografa la scheda, annotando da quale banco si riparte.
+È una foto piccola, della sola scheda, e non va confusa con quella di tutta la
+bottega che si scatta la sera, cioè con il salvataggio nella storia.
 
 Una sera salta la corrente mentre l'ordine è al collaudo. [La mattina nessuno
 ricomincia dal disegno]{.pt-matita}: si prende l'ultima foto, che dice
 «riprendere dal collaudo, un tentativo già costruito», e si riparte da lì. Il
-collaudo interrotto si rifà da capo, però, perché nessuno sa a che punto fosse
-arrivato quando la luce è andata via. E il caso più pericoloso in cui la scheda
-sbaglia è uno: se la luce salta mentre il camion parte, l'ultima foto è di
-prima, e la scheda dice «da spedire». Per questo chi spedisce scrive sulla
-scheda il numero della spedizione prima di chiamare il corriere, e la mattina,
-invece di rispedire, telefona e chiede se la spedizione con quel numero è già
-partita; il corriere, dal canto suo, non accetta due ritiri con lo stesso
-numero.
+collaudo interrotto, però, si rifà da capo, perché nessuno sa a che punto fosse
+arrivato quando la luce è andata via. Se però la luce saltasse ogni volta al
+collaudo, il cartello non servirebbe, perché un collaudo interrotto non conta
+come tentativo: per questo si contano anche le ripartenze, e dopo un certo
+numero si chiama il proprietario.
 
-Il banco della spedizione ha anche un'altra regola, che non c'entra con i
-guasti: lì l'ordine si ferma e aspetta la firma del proprietario, perché un
-mobile spedito non torna indietro. Il proprietario non firma tutto, non ne
-avrebbe il tempo: firma dove uno sbaglio costerebbe più del tempo che gli
-serve per guardare, e quasi sempre è dove lo sbaglio non si rimedia.
+La scheda può anche sbagliare, e il caso più pericoloso è quello in cui la
+luce salta mentre il camion parte. L'ultima foto è stata scattata prima, la
+scheda dice ancora «da spedire», e chi riparte da quella foto spedirebbe il
+mobile di nuovo. Per questo chi spedisce scrive sulla scheda il numero della
+spedizione prima di chiamare il corriere. Il giorno dopo, invece di rispedire,
+telefona al corriere e chiede se la spedizione con quel numero è già partita;
+il corriere, dal canto suo, non accetta due ritiri con lo stesso numero.
 
-Infine, il collaudatore lavora a un banco suo, con davanti il mobile e il
-foglio delle prove concordate, ma con la colonna delle note di chi l'ha
-costruito coperta: così non eredita i suoi ragionamenti. Le idee che ha in
-comune con lui, perché vengono dalla stessa scuola, se le porta dietro lo
-stesso.
+Il banco della spedizione ha anche un'altra regola, che non riguarda i guasti:
+lì l'ordine si ferma e aspetta la firma del proprietario, perché un mobile
+spedito non torna indietro. Il proprietario non firma tutto: non ne avrebbe il
+tempo. Firma dove gli sbagli, contando anche quanto spesso capitano,
+costerebbero più del tempo che gli serve per controllare, e quasi sempre si
+tratta dei banchi in cui a uno sbaglio non si può più rimediare.
+
+Infine, il collaudatore lavora a un banco suo. Ha davanti il mobile e il foglio
+delle prove concordate, ma la colonna delle note di chi ha costruito il mobile
+è coperta, così non eredita i ragionamenti del costruttore. Alcune idee del
+costruttore, però, gli arrivano lo stesso: dalla stessa scuola, dal mobile e
+dal foglio delle prove, che il costruttore ha proposto.
 
 `````
 
 `````{tab} Superiore
 
-Fissiamo la semantica del passo e quella della ripresa. Lo stato è un
-insieme di campi, $S = (S^{(1)}, \dots, S^{(J)})$, e ogni campo ha
-un'operazione di fusione $\mathrm{fondi}_j$; un nodo $u$ restituisce un
-aggiornamento parziale $\mathrm{agg}_u(S)$, un valore per una parte dei campi,
-e il passo è
+Fissiamo la semantica del passo e quella della ripresa. Lo stato è un insieme
+di campi, $S = (S^{(1)}, \dots, S^{(J)})$, e ogni campo ha un'operazione di
+fusione $\mathrm{fondi}_j$. Un nodo $u$ restituisce un aggiornamento parziale
+$\mathrm{agg}_u(S)$, cioè un valore per una parte dei campi, e il passo è
+definito da
 
 $$
 S_{t+1} = \mathrm{fondi}\big(S_t,\, \mathrm{agg}_{u_t}(S_t)\big), \qquad
 u_{t+1} = \delta(u_t, S_{t+1}),
 $$
 
-con la fusione applicata campo per campo; dopo il passo si scrive il punto
+dove la fusione si applica campo per campo. Dopo il passo si scrive il punto
 salvato $(u_{t+1}, S_{t+1})$ sotto l'identificativo del filo.
 
-Con i rami paralleli il passo ha un insieme di nodi attivi $\mathcal{U}_t$, gli
-aggiornamenti di tutti si fondono, e $\delta$ restituisce l'insieme dei
-successori: è il *super-step* di LangGraph. Perché il risultato non dipenda
-dall'ordine di arrivo basta che gli aggiornamenti commutino; succede se
-$\mathrm{fondi}_j$ è associativa e commutativa, come la somma. La
-concatenazione è associativa ma non commutativa, e i rami si fondono in un
-ordine fissato; la sostituzione, con due rami che scrivono lo stesso campo,
-non si ammette, e LangGraph la rifiuta.
+Con i rami paralleli il passo ha un insieme di nodi attivi $\mathcal{U}_t$: gli
+aggiornamenti di tutti i nodi attivi si fondono, e $\delta$ restituisce
+l'insieme dei successori. È il *super-step* di LangGraph. Perché il risultato
+non dipenda dall'ordine in cui arrivano gli aggiornamenti, basta che questi
+commutino, e ciò avviene se $\mathrm{fondi}_j$ è associativa e commutativa,
+come la somma. La concatenazione delle liste, come quella del registro, è
+associativa ma non commutativa, quindi i rami si fondono in un ordine fissato.
+La sostituzione, quando due rami scrivono lo stesso campo, non è ammessa, e
+LangGraph la rifiuta.
 
 [La ripresa dopo un guasto riparte dall'ultimo punto salvato]{.pt-matita}, e dà
-al nodo in corso una semantica **almeno una volta**: se si è interrotto dopo
-aver prodotto un effetto esterno ma prima che il punto fosse scritto, alla
-ripresa lo produce di nuovo. Vale a una condizione, che il punto si scriva in
-un archivio durevole e in modo sincrono, prima di passare al nodo dopo: un
-dizionario in memoria, come quello del motore, sparisce con il processo.
+al nodo che era in corso una semantica **almeno una volta** (*at-least-once*):
+se il nodo si è interrotto dopo aver prodotto un effetto esterno, ma prima che
+il punto fosse scritto, alla ripresa produce l'effetto di nuovo. Questa
+semantica vale a una condizione: il punto deve essere scritto in un archivio
+durevole e in modo sincrono, prima di passare al nodo successivo. Un dizionario
+in memoria, come quello del motore, sparisce insieme al processo.
 
-Una semantica **esattamente una volta** per gli effetti esterni chiede qualcosa
-in più dal lato di chi li riceve. O nodi idempotenti, la proprietà che si
-chiede agli {doc}`strumenti
-<gli-strumenti>`, cioè tali che eseguirli due volte equivalga a eseguirli una; o
-una chiave d'idempotenza derivata da filo e passo, che il servizio esterno usa
-per riconoscere la ripetizione (e che conserva per un tempo limitato, quindi
-una ripresa molto tardiva la può superare); o un'intenzione con un
-identificativo, scritta nello stato prima dell'effetto, che alla ripresa si
-confronta con lo stato del servizio esterno. Osserviamo che l'intenzione da
-sola dice soltanto che l'effetto forse c'è stato.
+Una semantica **esattamente una volta** (*exactly-once*) per gli effetti
+esterni richiede qualcosa in più da parte di chi li riceve. Si possono usare
+nodi idempotenti, tali che eseguirli due volte equivalga a eseguirli una: è la
+proprietà che si chiede agli {doc}`strumenti <gli-strumenti>`. In alternativa
+si ricorre a una chiave d'idempotenza derivata dal filo e dal passo: il
+servizio esterno la usa per riconoscere la ripetizione e la conserva per un
+tempo limitato, quindi una ripresa molto tardiva può arrivare quando la chiave
+non c'è più. Infine si può scrivere nello stato, prima dell'effetto,
+un'intenzione con un identificativo, che alla ripresa si confronta con lo stato
+del servizio esterno. Osserviamo che l'intenzione da sola dice soltanto che
+l'effetto forse c'è stato.
 
-C'è poi l'ambiente: il nodo che lavora sui file cambia il
-disco, che il punto salvato non contiene, quindi alla ripresa lo stato è quello
-di prima e i file no, ed è un'altra ragione per riportarli al commit dell'ultimo
-punto, come nel passaggio di consegne.
+Resta poi il problema dell'ambiente: il nodo che lavora sui file modifica il
+disco, che il punto salvato non contiene. Alla ripresa lo stato è quello di
+prima, mentre i file non lo sono. È un'altra ragione per riportare i
+file al commit dell'ultimo punto salvato, come nel passaggio di consegne.
 
-La terminazione di un grafo con cicli si garantisce con una variante intera,
-limitata dal basso, che decresce a ogni iterazione e che i nodi non possono
-scrivere, qui $\text{TETTO} - \text{tentativi}$, come il tetto del ciclo del
-loop engineering; non copre le riprese, perché un guasto che si ripete sempre
-fa ripartire il filo senza che la variante scenda, e serve un tetto anche ai
-tentativi per nodo.
+La terminazione di un grafo con cicli si garantisce con una variante, cioè una
+quantità intera, limitata dal basso, che decresce a ogni iterazione e che i
+nodi non possono scrivere. Nel motore la variante è
+$\text{TETTO} - \text{tentativi}$, come il tetto del ciclo nel loop
+engineering. La variante non copre le riprese: un guasto che si ripete sempre
+fa ripartire il filo senza che la variante scenda, quindi serve un tetto anche
+ai tentativi per nodo.
 
-Un nodo irreversibile si comporta come un nodo il cui ingresso arriva da fuori:
-il grafo scrive il punto salvato, si ferma, e riprende quando l'approvazione di
-quel nodo, in quel filo, c'è. In altri termini, è la persona come nodo, con una
-latenza e una capacità limitate.
+Un nodo irreversibile si comporta come un nodo il cui ingresso arriva
+dall'esterno: il grafo scrive il punto salvato, si ferma, e riprende quando
+c'è l'approvazione di quel nodo, in quel filo. In altri termini, la persona che
+approva entra nel grafo come un nodo, con una latenza che può arrivare a ore e
+una capacità limitata.
 
-Nel progetto di Lopopolo, ad esempio, man mano che il codice cresceva,
-il collo di bottiglia è diventato proprio la capacità delle persone di
-controllare {cite}`lopopolo2026harness`, e le interruzioni vanno dove conviene
-revisionare: la condizione del loop engineering, $c_{\text{rev}} <
-p_{\text{err}}\, c_{\text{err}}$, con $c_{\text{err}}$ il danno dell'errore
-lasciato passare, tutto il danno se l'effetto non si disfa; e con una capacità
-finita, nell'ordine di $p_{\text{err}}\, c_{\text{err}} / c_{\text{rev}}$.
+Nel progetto di Lopopolo, ad esempio, man mano che cresceva il ritmo di
+produzione del codice, il collo di bottiglia è diventato proprio la capacità
+delle persone di controllare {cite}`lopopolo2026harness`. Le interruzioni per
+l'approvazione vanno allora collocate dove conviene revisionare, cioè dove vale
+la condizione del loop engineering, $c_{\text{rev}} < p_{\text{err}}\,
+c_{\text{err}}$, in cui $c_{\text{err}}$ è il danno dell'errore lasciato
+passare, che è tutto il danno se l'effetto non si può disfare. Con una capacità
+finita, inoltre, le interruzioni si assegnano in ordine di $p_{\text{err}}\,
+c_{\text{err}} / c_{\text{rev}}$, dal valore più alto.
 
-Infine, un nodo di verifica con un contesto proprio, montato con le istruzioni
-e il catalogo degli strumenti del valutatore, l'artefatto e il contratto,
-$C_{\text{val}} = \mathrm{monta}(I_{\text{val}}, \mathcal{T}_{\text{val}},
-\text{artefatto}, \text{contratto})$, non dipende dalla cronologia di chi ha
-costruito: è l'isolamento del {doc}`context engineering
+Infine, consideriamo un nodo di verifica con un contesto proprio, montato con
+le istruzioni e il catalogo degli strumenti del valutatore, con l'artefatto e
+con il contratto: $C_{\text{val}} = \mathrm{monta}(I_{\text{val}},
+\mathcal{T}_{\text{val}}, \text{artefatto}, \text{contratto})$. Un nodo così
+non dipende dalla cronologia di chi ha costruito: è l'isolamento del
+{doc}`context engineering
 </IngegneriaLLM/context-engineering>`. Le convinzioni che passano per altre
-vie restano: dai pesi, se il modello è lo stesso, dall'artefatto stesso, e dal
-contratto, che in Rajasekaran propone chi costruisce.
+vie, però, restano: dai pesi, se il modello è lo stesso; dall'artefatto
+stesso; dal contratto, perché in Rajasekaran a proporlo è chi costruisce.
 
 `````
 
-Il grafo non rende il modello più capace: dà un posto, in un disegno che si può
-leggere, provare e riprendere dopo un guasto, a ciò che sta attorno al modello.
-Si noti che in un harness lo stato del grafo non sostituisce lo stato
-persistente delle sessioni: il registro e gli esiti ne sono campi, il commit è
-un effetto esterno, e come tale va trattato alla ripresa.
+Il grafo non rende il modello più capace: organizza ciò che sta attorno al
+modello in un disegno che si può leggere e provare, e da cui il lavoro riprende
+dopo un guasto. In un harness, inoltre, lo stato del grafo non sostituisce lo
+stato persistente delle sessioni: il registro e gli esiti sono campi dello
+stato del grafo, mentre il commit è un effetto esterno, e come tale va trattato
+alla ripresa.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Certi lavori seguono una strada scritta sul tabellone (il grafo), altri la
-  decide l'artigiano passo per passo (l'agente); quasi sempre le due cose
-  stanno insieme. Il tabellone più semplice che basta è quello giusto.
+- Certi lavori seguono una strada scritta sul tabellone (il grafo); in altri è
+  l'artigiano a decidere la strada, un passo alla volta (l'agente). Quasi
+  sempre le due cose convivono, e il tabellone giusto è il più semplice che
+  basta al lavoro.
 - Sul tabellone una freccia può tornare indietro (dal collaudo alla
-  costruzione), ma con un limite ai giri, dopo il quale si chiama una persona.
-- La scheda di stato ha una regola per colonna (aggiungere, sommare,
-  sostituire), ogni banco scrive solo nelle sue colonne, e dopo ogni banco la
-  si fotografa: dopo un guasto si riparte dall'ultima foto, il punto salvato,
-  non da capo.
-- Il banco interrotto si rifà da capo: i lavori che non si possono fare due
-  volte devono chiedere a chi li riceve se sono già stati fatti.
-- Prima di ciò che non si può disfare, come spedire, serve la firma per quel
-  banco; e la firma va dove uno sbaglio costerebbe più del tempo di chi firma.
+  costruzione), ma con un limite ai tentativi, superato il quale si chiama una
+  persona; e un limite serve anche alle ripartenze dopo un guasto.
+- La scheda di stato ha una regola per ogni colonna (aggiungere, sommare,
+  sostituire), e ogni banco scrive solo nelle sue colonne. Dopo ogni banco la
+  scheda si fotografa: dopo un guasto si riparte dall'ultima foto, il punto
+  salvato, e non da capo.
+- Il banco interrotto si rifà da capo: per questo, prima di rifare un lavoro
+  che non si può fare due volte, si chiede a chi lo riceve se è già stato
+  fatto.
+- Prima di ciò che non si può disfare, come una spedizione, serve la firma per
+  quel banco; e la firma va dove gli sbagli, contando quanto spesso capitano,
+  costerebbero più del tempo che chi firma impiega a controllare.
 - Il collaudatore lavora a un banco suo, senza gli appunti di chi ha
-  costruito; ma le idee della stessa scuola se le porta dietro.
+  costruito; ma alcune idee del costruttore gli arrivano lo stesso, dalla
+  stessa scuola, dal mobile e dal foglio delle prove.
 ```
 
 `````
@@ -466,28 +509,28 @@ un effetto esterno, e come tale va trattato alla ripresa.
 
 ```{admonition} Da ricordare
 :class: important
-- Workflow e agenti {cite}`schluntz2024agents`: la transizione è sempre
-  codice, cambia chi scrive i campi che legge. Ogni nodo in più è
+- Workflow e agenti {cite}`schluntz2024agents`: in entrambi la transizione è
+  codice, e cambia chi scrive i campi che essa legge. Ogni nodo in più è
   un'ipotesi su che cosa il modello non sa fare da solo.
 - Il grafo: nodi come aggiornamenti parziali, archi fissi o condizionali,
   una fusione per campo (con rami paralleli, aggiornamenti che commutano),
   punto salvato dopo ogni passo sotto un identificativo di filo
   {cite}`langgraph2026checkpointers`.
 - La ripresa dà al nodo interrotto una semantica almeno una volta, se il punto
-  si scrive in modo durevole e sincrono; l'esattamente una volta chiede
-  idempotenza, una chiave d'idempotenza o un'intenzione confrontata con il
-  servizio esterno.
-- La terminazione si garantisce con una variante fuori dalla portata dei
-  nodi, più un tetto alle riprese; i nodi irreversibili aspettano
-  un'approvazione legata a quel nodo, dove $c_{\text{rev}} < p_{\text{err}}\,
-  c_{\text{err}}$.
-- Un nodo di verifica con contesto proprio non eredita la cronologia di chi ha
-  costruito; le convinzioni che passano dai pesi, dall'artefatto e dal
-  contratto restano.
+  si scrive in modo durevole e sincrono; la semantica esattamente una volta
+  richiede nodi idempotenti, una chiave d'idempotenza o un'intenzione
+  confrontata con lo stato del servizio esterno.
+- La terminazione si garantisce con una variante che i nodi non possono
+  scrivere, più un tetto alle riprese; i nodi irreversibili aspettano
+  un'approvazione legata a quel nodo, da collocare dove $c_{\text{rev}} <
+  p_{\text{err}}\, c_{\text{err}}$.
+- Un nodo di verifica con un contesto proprio non eredita la cronologia di chi
+  ha costruito; restano le convinzioni che passano dai pesi, dall'artefatto e
+  dal contratto.
 ```
 
 `````
 
-Ogni pezzo dell'harness, dalle istruzioni al grafo, l'ha scritto e misurato
-finora una persona. Può scriverlo anche un programma, che lo prova e lo cambia:
-è {doc}`l'harness che si riscrive <l-harness-che-si-riscrive>`.
+Finora a scrivere e misurare ogni componente dell'harness, dalle istruzioni al
+grafo, è stata una persona. Ma può scriverlo anche un programma, che lo prova e
+lo modifica: è {doc}`l'harness che si riscrive <l-harness-che-si-riscrive>`.

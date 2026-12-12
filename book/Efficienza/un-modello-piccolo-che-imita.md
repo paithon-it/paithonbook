@@ -8,175 +8,193 @@ descrizione: "Che cos'è la distillazione: un modello piccolo impara dalle
 
 Un maestro guarda una cifra scritta a mano da un bambino e dice: «È un 7». Un
 altro maestro guarda la stessa cifra e dice: «È un 7, ma per un soffio: è
-scritta in un modo che poteva farla scambiare per un 1, e in nessun caso la si
-sarebbe potuta prendere per un 8».
+scritta in modo tale che la si potrebbe scambiare per un 1, mentre non la si
+potrebbe mai prendere per un 8».
 
-Il secondo maestro ha detto la stessa cosa del primo più qualcos’altro, e quel
-qualcos’altro non riguarda quella cifra soltanto: riguarda come sono fatte le
-cifre. Il maestro ha imparato in anni di cifre lette che 7 e 1 si somigliano e
-7 e 8 no; l’etichetta «7» non lo trasmette.
+Il secondo maestro ha detto la stessa cosa del primo, e qualcosa in più. Quel
+di più non riguarda soltanto la cifra che ha davanti, ma il modo in cui sono
+fatte tutte le cifre: leggendo cifre per anni, il maestro ha imparato che il 7
+somiglia all’1 e non somiglia all’8. La sola etichetta «7» non trasmette niente
+di tutto questo.
 
-La distillazione è il modo di passare quel sapere a un modello piccolo, e la
-domanda interessante è che cosa passi, oltre all’etichetta.
+La distillazione è il procedimento con cui un modello grande trasmette quel
+sapere a un modello piccolo. Resta da capire che cosa riceva il modello
+piccolo, oltre all’etichetta.
 
 ## Che cosa c’è dentro un «quasi»
 
-La quantizzazione e la potatura stringono un modello già fatto. La
-distillazione fa un’altra cosa: costruisce un modello nuovo, piccolo fin
-dall’inizio, detto **studente**, e lo addestra sulle risposte giuste ma anche
-su quelle che darebbe il modello grande, il **maestro**, dubbi compresi.
+La quantizzazione e la potatura riducono un modello già addestrato. La
+distillazione procede in un altro modo: costruisce un modello nuovo, piccolo fin
+dall’inizio, detto **studente** (*student*), e lo addestra non soltanto sulle
+risposte giuste, ma anche su quelle che darebbe il modello grande, detto
+**maestro** (*teacher*), compresi i suoi dubbi.
 
 `````{tab} Elementare
 
-Un maestro che legge cifre da trent’anni, se glielo si chiede, dice quanto
-scommetterebbe su ciascuna delle dieci cifre, quasi tutto sul sette, un pochino
-sull’uno, niente sull’otto. Bisogna però chiederglielo. Lasciato
-fare taglia corto, «sette», con una sicurezza da 0,9999, e i ripensamenti
-restano un borbottio che nessuno sente.
+Un maestro che legge cifre da trent’anni, se glielo si chiede, sa dire quanto
+scommetterebbe su ciascuna delle dieci cifre: quasi tutto sul sette, un poco
+sull’uno, niente sull’otto. Se non glielo si chiede, però, risponde soltanto
+«sette», con una sicurezza di 0,9999, e i suoi dubbi restano un borbottio che
+nessuno sente.
 
-Allora gli si mette davanti una manopola, e più la si alza più lui si dilunga.
-A uno parla come sempre. A quattro, quel «0,9999» diventa «0,9 sul
-sette, 0,09 sull’uno, 0,001 sull’otto»; il sette resta il primo, ma affiora la
-forma del dubbio, come le ombre di una fotografia troppo contrastata quando le
-si schiarisce. Girata a fondo, la manopola rovina tutto, perché ogni cifra gli
-sembra plausibile e non si capisce più quale avesse scelto. Questa manopola si
-chiama **temperatura**.
+Per farlo parlare gli si mette davanti una manopola: più la si alza, più il
+maestro si dilunga sui suoi dubbi. Con la manopola su uno parla come sempre. Su
+quattro, quel «0,9999» diventa «0,9 sul sette, 0,09 sull’uno, 0,001 sull’otto»:
+il sette resta la cifra più probabile, ma ora si vedono anche i suoi dubbi,
+cioè quanto scommette sulle altre cifre, come in una fotografia troppo
+contrastata compaiono i dettagli nelle ombre quando le si schiarisce. Girata
+fino in fondo, invece, la manopola rovina tutto: ogni cifra sembra plausibile
+al maestro, e non si capisce più quale avesse scelto. Questa manopola si chiama
+**temperatura**.
 
-Dall’altra parte del banco il modello piccolo, lo studente, impara a
-riconoscere le cifre. Ascolta due voci, il registro (dove qualcuno ha scritto
-la risposta giusta) e i commenti del maestro, pesate sette parti al maestro e
-tre al registro. La proporzione si sceglie: meno ci si fida del maestro, più
-parti tornano al registro.
+Dall’altra parte del banco c’è il modello piccolo, lo studente, che deve
+imparare a riconoscere le cifre. Lo studente ascolta due voci: il registro,
+dove qualcuno ha scritto la risposta giusta, e i commenti del maestro. Alle due
+voci dà un peso diverso, sette parti al maestro e tre al registro. Chi addestra
+lo studente sceglie questa proporzione: meno ci si fida del maestro, più parti
+si assegnano al registro.
 
-La temperatura però vale per tutti e due, e alzandola si dilunga anche lo
-studente. Le due risposte quindi si somigliano di più, e la correzione che lo
-studente riceve si fa fiacca proprio mentre gli si mostrano le sfumature. Per
-rimetterla in forza la si moltiplica per il quadrato della temperatura: a
-quattro, per sedici.
+La temperatura vale però per tutti e due: quando la si alza, si dilunga anche
+lo studente. Le due risposte, allora, si somigliano di più, e la
+correzione che lo studente riceve si indebolisce proprio mentre gli si mostrano
+le sfumature. Per compensare, la correzione si moltiplica per il quadrato della
+temperatura: con la manopola su quattro, per sedici.
 
-Ma il quadrato è il fattore giusto solo con la temperatura molto alta. A
-quattro la correzione si era indebolita di meno, e moltiplicata per sedici
-esce più forte di com’era. Così lo studente ascolta il maestro più delle sette
-parti su dieci che gli erano state assegnate. Funziona lo stesso, perché la
-proporzione la si ritocca guardando come vanno le cose; ma chi crede di averla
-messa a sette contro tre ha in mano un numero che non descrive la situazione
-in classe.
+Tuttavia il quadrato è il fattore giusto soltanto quando la temperatura è molto
+alta. Con la manopola su quattro la correzione si indebolisce meno di sedici
+volte, e dopo la moltiplicazione per sedici risulta più forte di quanto fosse
+con la manopola su uno. Lo studente, quindi, dà al maestro più delle sette
+parti su dieci previste. Il metodo funziona lo stesso, perché la proporzione si
+ritocca osservando i risultati; chi crede di averla fissata a sette contro tre,
+però, ha in mano un numero che non descrive ciò che accade in classe.
 
-Una cifra con la sola etichetta insegna un fatto, che quel disegno è un sette.
-Col commento del maestro, invece, ne insegna dieci, cioè quanto somiglia a
-ciascuna delle dieci cifre.
+Una cifra accompagnata dalla sola etichetta insegna allo studente un fatto solo:
+che quel disegno è un sette. Accompagnata dal commento del maestro, invece, ne
+insegna dieci, cioè quanto quel disegno somiglia a ciascuna delle dieci cifre.
 
-[Il guadagno grosso però è meno elegante, e sta nella pila dei fogli che in
-fondo all’aula nessuno ha mai etichettato]{.pt-matita}. Il maestro li commenta
-uno per uno, e allo studente quei commenti valgono quanto gli altri.
-Etichettare costa, i fogli no, e per questo la distillazione si usa più di
-quanto la si spieghi.
+[Il guadagno maggiore, però, ha una ragione più banale: viene dalla pila di
+fogli che in fondo all’aula nessuno ha mai etichettato]{.pt-matita}. Il maestro
+li commenta uno per uno, e per lo studente quei commenti valgono quanto quelli
+sui fogli con l’etichetta. Etichettare un foglio costa lavoro, mentre un foglio
+senza etichetta non costa niente: per questo, nella pratica, la distillazione
+sfrutta questi fogli più di quanto dicano le spiegazioni abituali.
 
-Il maestro però può commentare bene soltanto quello che ha
-imparato: uno che ha visto le stesse poche etichette dello studente non ha
-niente da aggiungere.
+I commenti hanno un limite: il maestro sa commentare bene soltanto ciò che ha
+imparato, e un maestro che ha visto le stesse poche etichette dello studente
+non ha niente da aggiungere.
 
-Se il maestro è convinto che un certo quattro malfatto sia un nove, lo
-studente ne prende la convinzione, perché gliela sente ripetere con tutte le
-sue sfumature, e al maestro dà più retta che al registro: sette parti contro
-tre. Un maestro sbagliato fa peggio di nessun maestro.
+Lo studente eredita anche gli errori del maestro. Se il maestro è convinto che
+un certo quattro scritto male sia un nove, lo studente si convince allo stesso
+modo: sente ripetere quella convinzione con tutte le sue sfumature, e al
+maestro dà più retta che al registro, sette parti contro tre. Per questo un
+maestro sbagliato fa peggio di nessun maestro.
 
 `````
 
 `````{tab} Superiore
 
-Un classificatore produce dei logit $z_i$ che la softmax trasforma in
-probabilità. La distillazione {cite}`hinton2015distilling` introduce una
-**temperatura** $T$ nella softmax:
+Consideriamo un classificatore che produce un logit $z_i$ per ogni classe; la
+softmax trasforma i logit in probabilità. La distillazione
+{cite}`hinton2015distilling` introduce nella softmax una **temperatura** $T$:
 
 $$
 p_i(T) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}.
 $$
 
-Con $T = 1$ si ha la softmax ordinaria; per $T > 1$ la distribuzione si
-appiattisce e i rapporti fra le probabilità piccole diventano numericamente
-significativi; per $T \to \infty$ tende all’uniforme. Le probabilità così
-ottenute dal modello grande sono i **bersagli morbidi**. Si noti che la
-temperatura alta serve solo in addestramento: a inferenza lo studente torna a
-$T = 1$.
+Per $T = 1$ si ottiene la softmax ordinaria. Per $T > 1$ la distribuzione si
+appiattisce, e i rapporti fra le probabilità piccole diventano numericamente
+significativi; per $T \to \infty$ la distribuzione tende all’uniforme. Le
+probabilità che il maestro produce in questo modo prendono il nome di
+**bersagli morbidi** (*soft targets*). Si noti che la temperatura alta serve
+soltanto durante l’addestramento: in inferenza lo studente torna a $T = 1$.
 
-Lo studente si addestra minimizzando una combinazione:
+Lo studente si addestra minimizzando una combinazione di due termini:
 
 $$
 \mathcal{L} = (1-\alpha)\,\mathcal{L}_{\text{dura}}(\mathbf{z}^s, y)
 + \alpha\,T^2 \,\mathrm{KL}\!\big(p^t(T)\,\|\,p^s(T)\big),
 $$
 
-dove $\mathcal{L}_{\text{dura}}$ è l’entropia incrociata con l’etichetta vera,
-calcolata a $T = 1$ e non alla temperatura della distillazione, e il secondo
-termine è la divergenza di Kullback-Leibler fra la distribuzione morbida del
-maestro e quella dello studente, calcolate entrambe alla stessa temperatura.
-La KL differisce dall’entropia incrociata con i bersagli del maestro per
-l’entropia del maestro, che non dipende dallo studente; di conseguenza le due
-danno lo stesso gradiente.
+dove $\mathcal{L}_{\text{dura}}$ è l’entropia incrociata rispetto all’etichetta
+vera, calcolata a $T = 1$ e non alla temperatura della distillazione. Il
+secondo termine è la divergenza di Kullback-Leibler fra la distribuzione
+morbida del maestro e quella dello studente, calcolate entrambe alla stessa
+temperatura. La divergenza KL differisce dall’entropia incrociata rispetto ai
+bersagli del maestro per un solo addendo, l’entropia del maestro, che non
+dipende dallo studente; di conseguenza le due perdite hanno lo stesso
+gradiente.
 
-Nel codice dell’esperimento $\alpha = 0{,}7$ e $T = 4$.
+Nel codice dell’esperimento si usano $\alpha = 0{,}7$ e $T = 4$.
 
-Il fattore $T^2$ non è cosmetico, e la sua derivazione è più fragile di come la
-si racconta. Derivando la divergenza rispetto ai logit dello studente si
-ottiene $\partial \mathrm{KL}/\partial z^s_i = (p^s_i - p^t_i)/T$, cioè un solo
-$1/T$. Il secondo compare linearizzando $p^s_i - p^t_i$, e la linearizzazione
-chiede due cose, non una: temperatura alta rispetto ai logit, e logit a
-media nulla su ciascun esempio. È il regime in cui il lavoro originale la
-ricava; lì moltiplicare per $T^2$ mantiene il termine morbido sulla scala di
-quello duro, e quindi si può cambiare $T$ senza riaggiustare $\alpha$.
+Il fattore $T^2$ cambia il peso del termine morbido rispetto a quello duro, e
+la sua derivazione è più fragile di come la si presenta di solito. Derivando la
+divergenza rispetto ai logit dello studente si ottiene
+$\partial \mathrm{KL}/\partial z^s_i = (p^s_i - p^t_i)/T$, che contiene un solo
+fattore $1/T$. Il secondo fattore compare soltanto linearizzando
+$p^s_i - p^t_i$, e la linearizzazione richiede una temperatura alta rispetto
+ai logit. In questo regime, che è quello in cui il lavoro originale svolge la
+derivazione, la moltiplicazione per $T^2$ mantiene il termine morbido sulla
+scala del termine duro, e quindi si può cambiare $T$ senza riaggiustare
+$\alpha$.
 
-In quel limite il gradiente è $(z^s_i - z^t_i)/(K T^2)$, con $K$ il
-numero delle classi, cioè quello dell’errore quadratico fra i logit dello
-studente e quelli del maestro. Ne segue che la regressione sui logit con cui
-Ba e Caruana addestravano i loro modelli imitatori {cite}`ba2014deep` è un
+Se inoltre i logit hanno media nulla su ciascun esempio, nello stesso limite il
+gradiente vale $(z^s_i - z^t_i)/(K T^2)$, dove $K$ è il numero delle classi, e
+ha quindi la forma del gradiente dell’errore quadratico fra i logit dello
+studente e quelli del maestro. Ne segue che la regressione sui logit, con cui
+Ba e Caruana addestravano i loro modelli imitatori {cite}`ba2014deep`, è un
 caso limite della distillazione.
 
-Fuori da quel regime il compenso è approssimativo, e il regime buono è più
-lontano di quanto sembri. Consideriamo il maestro che il codice sulle cifre
-addestra (logit con scarto tipico intorno a undici), lo studente appena creato
-e il gradiente della divergenza preso rispetto ai suoi logit su tutti gli
+Fuori da quel regime la compensazione è soltanto approssimativa, e le
+condizioni in cui l’approssimazione vale sono più difficili da raggiungere di
+quanto sembri.
+Consideriamo il maestro addestrato dal codice sulle cifre, i cui logit hanno
+uno scarto tipico intorno a undici, e lo studente appena creato; calcoliamo il
+gradiente della divergenza rispetto ai logit dello studente, su tutti gli
 esempi. In queste condizioni l’esponente locale $\kappa$ di
 $\|\nabla\| \propto T^{-\kappa}$ vale $1{,}01$ fra $T=1$ e $T=2$ e $1{,}13$
-fra $2$ e $4$, e supera $2$ soltanto fra $8$ e $16$ (lo misura il codice che
-fa variare la temperatura). In particolare, a $T=4$, cioè alla temperatura che
-il codice usa, moltiplicare per $T^2$ sovracompensa di 3,6 volte. Il risultato
-dell’esperimento è buono lo stesso, perché $\alpha$ assorbe il resto.
+fra $2$ e $4$, e supera $2$ soltanto fra $8$ e $16$, come misura il codice che
+fa variare la temperatura. In particolare, a $T=4$, che è la temperatura con
+cui si addestra lo studente, la moltiplicazione per $T^2$ sovracompensa di 3,6
+volte. Il
+risultato dell’esperimento è buono lo stesso, perché $\alpha$ assorbe la
+differenza.
 
-Dove stia il guadagno è meno ovvio di quanto si racconti di solito.
-L’argomento tradizionale è che i bersagli morbidi trasportino informazione
-sulla struttura delle classi (la cosiddetta **conoscenza oscura**: quali classi
-il maestro confonde e quali no) e che questa informazione agisca come un
-regolarizzatore, riducendo la varianza dello studente.
+Da dove venga il guadagno dello studente è meno ovvio di quanto si racconti di
+solito. L’argomento tradizionale sostiene che i bersagli morbidi trasportino
+informazione sulla struttura delle classi, la cosiddetta **conoscenza oscura**
+(*dark knowledge*), cioè quali classi il maestro confonde e quali no. Questa
+informazione agirebbe come un regolarizzatore, e ridurrebbe la varianza dello
+studente.
 
-Il secondo argomento sta nella stessa pagina del lavoro originale, che lo
-prende da Buciluă, Caruana e Niculescu-Mizil {cite}`bucilua2006model`, e si
+Un secondo argomento si trova nella stessa pagina del lavoro originale, che lo
+riprende da Buciluă, Caruana e Niculescu-Mizil {cite}`bucilua2006model`, ma si
 cita molto meno: [i bersagli morbidi si possono calcolare su dati non
-etichettati]{.pt-matita}, e questo sposta il problema da «quanti esempi ho» a
-«quanti esempi il maestro può commentare». L’esperimento sulle cifre li separa
-e misura tutti e due, e mostra anche quanto dipendano da quello che il maestro
-ha visto.
+etichettati]{.pt-matita}. Questo sposta il problema: la domanda non è più
+quanti esempi etichettati si abbiano, ma su quanti esempi il maestro possa
+calcolare i bersagli morbidi.
+L’esperimento sulle cifre separa i due contributi e li misura entrambi, e
+mostra anche quanto dipendano da ciò che il maestro ha visto.
 
-Il principio ha varianti che la stessa formula non scrive: far imitare allo
-studente anche gli strati intermedi del maestro (FitNets
+Il principio ammette varianti che questa perdita non descrive: si può far
+imitare allo studente anche gli strati intermedi del maestro (FitNets
 {cite}`romero2015fitnets`), addestrarlo sulle sequenze che il maestro genera
 invece che sulle sole distribuzioni parola per parola {cite}`kim2016sequence`,
-e distillare già nel preaddestramento. È quello che fa DistilBERT, che toglie a
-BERT il 40% dei parametri conservandone il 97% delle capacità di comprensione
-del linguaggio, con il 60% di velocità in più {cite}`sanh2019distilbert`.
+oppure distillare già durante il preaddestramento. Quest’ultima è la strada di
+DistilBERT, che toglie a BERT il 40% dei parametri, ne conserva il 97% delle
+capacità di comprensione del linguaggio ed è più veloce del 60%
+{cite}`sanh2019distilbert`.
 
 `````
 
 ## L’esperimento
 
-Il maestro è una rete larga, addestrata su tutte le etichette. Lo studente è
-una rete minuscola, e vede pochissime etichette: centoventi esempi su
-ottocentonovantotto (questi sono metà della raccolta, e l’altra metà resta per
-l’esame).
-La domanda è che cosa cambi se, oltre a quelle centoventi etichette, allo
-studente si lasciano leggere anche i commenti del maestro, cioè le sue risposte
-a temperatura alta, su tutti gli esempi, compresi quelli di cui non ha
-l’etichetta.
+Nell’esperimento il maestro è una rete larga, addestrata su tutte le etichette.
+Lo studente è una rete minuscola, e vede pochissime etichette: quelle di
+centoventi esempi su ottocentonovantotto, che sono metà della raccolta (l’altra
+metà è tenuta da parte per misurare l’accuratezza). Vogliamo sapere che cosa
+cambia se, oltre a quelle centoventi etichette, lo studente può leggere anche i
+commenti del maestro, cioè le sue risposte a temperatura alta, su tutti gli
+esempi, compresi quelli di cui non ha l’etichetta.
 
 ```python
 import torch
@@ -292,30 +310,32 @@ studente, maestro su tutti gli 898 95.8%   (tre semi: 96.1, 95.4, 95.9)
 lo studente ha 249 volte meno parametri del maestro
 ```
 
-Fra lo studente senza maestro e quello col maestro su tutti gli esempi ci sono
-cinque punti e mezzo, da 90,2 a 95,8, e i tre semi dicono la stessa cosa. Lo
-studente col maestro arriva a un punto dal maestro stesso, pur avendo
-duecentoquarantanove volte meno parametri e centoventi etichette invece di
-ottocentonovantotto.
+Fra lo studente senza maestro e quello con il maestro su tutti gli esempi ci
+sono cinque punti e mezzo di accuratezza, da 90,2 a 95,8, e il risultato si
+ripete con tutti e tre i semi. Lo studente con il maestro arriva a un punto dal
+maestro stesso, pur avendo duecentoquarantanove volte meno parametri e
+centoventi etichette invece di ottocentonovantotto.
 
-La condizione di mezzo serve più delle altre, perché separa due cose che di
-solito si raccontano come una sola. Quando il maestro commenta soltanto i
-centoventi esempi che lo studente ha già etichettati, si guadagnano 2,4 punti:
-sono i dubbi, cioè sapere che un certo sette somigliava a un uno e non a un
-otto, così come li ha imparati un maestro che ha visto ottocentonovantotto
-etichette. Se poi il maestro commenta anche gli altri settecentosettantotto,
-che lo studente non può usare perché non ne ha l’etichetta, se ne guadagnano
-altri 3,2.
+La condizione intermedia è la più istruttiva, perché separa due effetti che di
+solito si descrivono come uno solo. Quando il maestro commenta soltanto i
+centoventi esempi di cui lo studente ha già l’etichetta, lo studente guadagna
+2,4 punti. È il contributo dei dubbi: lo studente apprende che un certo sette
+somiglia a un uno e non a un otto, e lo apprende da un maestro che ha visto
+ottocentonovantotto etichette. Se poi il maestro commenta anche gli altri
+settecentosettantotto esempi, che lo studente da solo non può usare perché non
+ne ha l’etichetta, i punti guadagnati sono altri 3,2.
 
-Quindi la spiegazione elegante («il maestro dice dieci cose per esempio invece
-di una») è vera, ma vale meno della metà del risultato. L’altra metà è più
-prosaica: [il maestro trasforma esempi di cui lo studente non ha l’etichetta in
-esempi utilizzabili]{.pt-matita}.
+La spiegazione elegante, secondo cui il maestro dice dieci cose per ogni
+esempio invece di una, è quindi vera, ma rende conto di meno della metà del
+risultato.
+Il resto ha una ragione più prosaica: [il maestro trasforma esempi di cui lo
+studente non ha l’etichetta in esempi utilizzabili]{.pt-matita}.
 
-Tutti e due i guadagni, però, dipendono da quanto il maestro ne sa più dello
-studente, e lo si vede cambiando maestro: uno addestrato sulle stesse
-centoventi etichette dello studente, uno sulla sola prima metà dei dati, e
-infine il maestro di prima con uno studente che ha tutte le etichette.
+Entrambi i guadagni, però, dipendono da quanto il maestro ne sa più dello
+studente. Lo si vede cambiando maestro: prima un maestro addestrato sulle
+stesse centoventi etichette dello studente, poi uno addestrato sulla sola prima
+metà dei dati, e infine il maestro di prima con uno studente che ha tutte le
+etichette.
 
 ```python
 meta = len(X) // 2
@@ -339,27 +359,28 @@ sui primi 449 esempi               94.0%     90.2%     92.0%     93.5%
 su tutti, studente con tutte       96.9%     95.7%     95.8%     95.8%
 ```
 
-Con un maestro che ha visto soltanto le centoventi etichette dello studente, i
-commenti non portano niente, né sugli esempi etichettati né sugli altri. In
-altre parole, i dubbi di un maestro valgono quello che il maestro sa in più.
+Un maestro che ha visto soltanto le centoventi etichette dello studente non
+porta niente con i suoi commenti, né sugli esempi etichettati né sugli altri.
+I dubbi di un maestro, quindi, valgono quanto ciò che il maestro sa in più
+rispetto allo studente.
 
-Con un maestro che non ha mai visto la seconda metà dei dati, i due guadagni
-scendono da 2,4 e 3,2 a 1,8 e 1,5, e il secondo più del primo, perché il
-maestro di prima aveva visto le etichette di quegli esempi e i suoi commenti in
-parte le passavano allo studente. Per questo motivo la quota che la
-scomposizione attribuisce ai dati non etichettati è un tetto. Le due cose
-insieme fanno la distillazione, e chi ne racconta solo la prima attribuisce a
-un meccanismo elegante un guadagno che viene soprattutto da un meccanismo
-banale.
+Quando il maestro non ha mai visto la seconda metà dei dati, i due guadagni
+scendono da 2,4 e 3,2 punti a 1,8 e 1,5, e il secondo scende più del primo. La
+ragione è che il maestro di prima aveva visto le etichette di quegli esempi, e
+con i suoi commenti in parte le trasmetteva allo studente. Per questo la quota
+che la scomposizione attribuisce ai dati non etichettati è un limite
+superiore. La distillazione comprende entrambi gli effetti, e chi descrive
+soltanto quello dei dubbi attribuisce a un meccanismo elegante un guadagno che
+viene soprattutto da un meccanismo banale.
 
-Il caso dello studente con tutte le etichette dice infine che cosa questa prova
-non dimostra, cioè che imitare sia meglio che imparare: con tutte le
-ottocentonovantotto etichette lo studente arriva al 95,7% da solo, e il maestro
-non aggiunge più niente.
+Il caso dello studente con tutte le etichette mostra infine che cosa
+l’esperimento non dimostra, cioè che imitare sia meglio che imparare. Con tutte
+le ottocentonovantotto etichette, infatti, lo studente arriva da solo al 95,7%,
+e il maestro non aggiunge più niente.
 
-Resta il maestro che sbaglia. Gli si danno etichette sbagliate per tre esempi
-su dieci, ciascuna sostituita da una cifra a caso fra le altre nove, e lo si
-mette a commentare come prima.
+Resta da esaminare il caso del maestro che sbaglia. Al maestro si danno
+etichette sbagliate per tre esempi su dieci, sostituendo ciascuna con una cifra
+estratta a caso fra le altre nove, e poi lo si fa commentare come prima.
 
 ```python
 caso = torch.Generator().manual_seed(0)       # un sorteggio a parte
@@ -383,20 +404,21 @@ maestro: 74.1%
 studente senza maestro 90.2%, col maestro sui 120 63.0%, su tutti 81.2%
 ```
 
-Lo studente finisce sotto lo studente senza maestro, e di molto quando il
-maestro commenta proprio i suoi centoventi esempi. Lì, infatti, le etichette
-giuste pesano tre parti su dieci e i commenti sbagliati sette, e vincono i
-commenti. Un maestro sbagliato fa peggio di nessun maestro, almeno con le
-proporzioni di questo codice; dando al maestro un peso più piccolo, le
-etichette conterebbero di più.
+Lo studente scende al di sotto di quello senza maestro, e molto al di sotto
+quando il maestro commenta soltanto i suoi centoventi esempi. Su quegli esempi,
+infatti, le etichette giuste pesano tre parti su dieci e i commenti sbagliati
+sette, e prevalgono i commenti. Un maestro sbagliato fa peggio di nessun
+maestro, almeno con le proporzioni di questo codice; se al maestro si desse un
+peso minore, le etichette conterebbero di più.
 
-Un’ultima verifica riguarda la formula della perdita. Alzando la temperatura il
-termine del maestro si indebolisce, e il codice lo rimette in forza
-moltiplicandolo per $T^2$, cioè per sedici. Se la spinta che il maestro dà
-allo studente (la norma del gradiente del termine morbido rispetto ai logit
-dello studente) scendesse come $1/T^2$, l’esponente che si legge raddoppiando
-la temperatura varrebbe 2. Lo misuriamo sullo studente appena creato, prima di
-ogni addestramento.
+Un’ultima verifica riguarda la formula della perdita. Quando si alza la
+temperatura il termine del maestro si indebolisce, e il codice lo compensa
+moltiplicandolo per $T^2$, cioè per sedici. Chiamiamo spinta del maestro la
+norma del gradiente di questo termine rispetto ai logit dello studente. Se la
+spinta diminuisse come $1/T^2$, ogni raddoppio della temperatura la dividerebbe
+per quattro, e l’esponente con cui diminuisce, calcolato fra una temperatura e
+il suo doppio, varrebbe 2. Lo misuriamo sullo studente appena creato, prima di
+qualunque addestramento.
 
 ```python
 import math
@@ -435,35 +457,36 @@ spinta a T=4 rispetto a T=1: 0.23
 la stessa, moltiplicata per 16: 3.64
 ```
 
-Fino a $T = 4$ la spinta scende quasi come $1/T$ e non come $1/T^2$, e
-l’esponente arriva a 2 solo fra 8 e 16. Alla temperatura del codice, quindi,
-il fattore sedici porta la spinta a 3,6 volte quella di partenza invece che
-alla stessa. In altri termini, lo studente ascolta il maestro più delle sette
-parti su dieci che il codice gli assegna.
+Fino a $T = 4$ la spinta diminuisce quasi come $1/T$, e non come $1/T^2$;
+l’esponente arriva a 2 soltanto fra 8 e 16. Alla temperatura del codice,
+quindi, il fattore sedici non riporta la spinta al valore di partenza, ma la
+porta a 3,6 volte quel valore. Lo studente, perciò, dà al maestro un peso
+maggiore delle sette parti su dieci che il codice gli assegna.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un modello non risponde «7»: risponde con dieci numeri che dicono quanto
-  ci crede. L’etichetta vera ne contiene uno; la risposta del maestro li
-  contiene tutti e dieci.
-- Un maestro ben addestrato è troppo sicuro di sé e i numeri interessanti si
-  perdono nelle cifre lontane. Si ammorbidiscono le sue risposte, come si
+- Un modello, invece di rispondere «7», risponde con dieci numeri, che dicono
+  quanto crede in ciascuna delle dieci cifre. L’etichetta vera ne contiene uno;
+  la risposta del maestro li contiene tutti e dieci.
+- Un maestro ben addestrato è troppo sicuro di sé, e i numeri interessanti,
+  quelli sulle altre cifre, sono così piccoli che si perdono nei decimali. Per
+  questo si ammorbidiscono le sue risposte con la temperatura, come si
   schiariscono le ombre di una fotografia troppo contrastata: il soggetto resta
   il più chiaro di tutti, e intanto nel buio ricompare il dettaglio che c’era.
-- Il guadagno si spezza in due. Uno studente minuscolo con centoventi
-  etichette sta al 90,2%; con i commenti del maestro sugli stessi centoventi
-  esempi sale a 92,6% (+2,4: i dubbi di un maestro che ha visto più
+- Il guadagno ha due componenti. Uno studente minuscolo con centoventi
+  etichette arriva al 90,2%; con i commenti del maestro sugli stessi centoventi
+  esempi sale al 92,6% (+2,4: i dubbi di un maestro che ha visto più
   etichette); con i commenti anche sugli esempi di cui non ha l’etichetta
-  arriva a 95,8% (+3,2 in più). La parte grossa viene dal poter usare esempi
-  senza etichetta, che però il maestro aveva visto etichettati.
-- Il maestro passa quello che sa in più: uno addestrato sulle stesse
-  centoventi etichette dello studente non porta niente.
-- Lo studente eredita anche gli errori del maestro, e con sette parti su dieci
-  date al maestro gli dà più retta che alle proprie etichette: un maestro
-  allenato con tre etichette su dieci sbagliate lo porta sotto lo studente
-  senza maestro. Un maestro sbagliato fa peggio di nessun maestro.
+  arriva al 95,8% (+3,2 in più). La parte maggiore viene dalla possibilità di
+  usare esempi senza etichetta, che però il maestro aveva visto etichettati.
+- Il maestro trasmette ciò che sa in più rispetto allo studente: un maestro
+  addestrato sulle stesse centoventi etichette dello studente non porta niente.
+- Lo studente eredita anche gli errori del maestro e, se al maestro vanno sette
+  parti su dieci, gli dà più retta che alle proprie etichette: un maestro
+  addestrato con tre etichette su dieci sbagliate porta lo studente sotto lo
+  studente senza maestro. Un maestro sbagliato fa peggio di nessun maestro.
 ```
 
 `````
@@ -474,38 +497,42 @@ parti su dieci che il codice gli assegna.
 :class: important
 - La temperatura nella softmax, $p_i(T) = e^{z_i/T} / \sum_j e^{z_j/T}$,
   appiattisce la distribuzione e rende numericamente significativi i rapporti
-  fra le probabilità piccole. Sono i bersagli morbidi.
+  fra le probabilità piccole. Le probabilità del maestro così ottenute sono i
+  bersagli morbidi.
 - La perdita è
   $(1-\alpha)\mathcal{L}_{\text{dura}} + \alpha T^2 \mathrm{KL}(p^t(T)\|p^s(T))$
-  {cite}`hinton2015distilling`, con il termine duro a $T=1$ (e $T = 1$ anche a
-  inferenza). Il fattore $T^2$ tiene i due termini sulla stessa scala solo a
-  temperatura alta rispetto ai logit, con logit a media nulla, dove la
-  distillazione diventa la regressione sui logit {cite}`ba2014deep`: a $T=4$,
-  con lo studente appena creato, sovracompensa di 3,6 volte, e a riassorbire
-  lo scarto è $\alpha$.
+  {cite}`hinton2015distilling`, con il termine duro calcolato a $T=1$ (e
+  $T = 1$ anche in inferenza). Il fattore $T^2$ mantiene i due termini sulla
+  stessa scala solo se la temperatura è alta rispetto ai logit; in questo
+  limite, se i logit hanno anche media nulla, la distillazione si riduce alla
+  regressione sui logit {cite}`ba2014deep`. A $T=4$, con lo studente appena
+  creato, il fattore sovracompensa di 3,6 volte, e $\alpha$ riassorbe la
+  differenza.
 - L’ablazione a tre condizioni separa i due contributi: 90,2% senza maestro,
-  92,6% col maestro sui soli esempi etichettati, 95,8% col maestro su tutti
-  (maestro al 96,9%, addestrato su 898 etichette). Tutti e due dipendono da
-  quanto il maestro sa in più: addestrato sulle sole 120 etichette dello
-  studente non porta niente, sulla metà dei dati i guadagni scendono a 1,8 e
-  1,5; e spariscono quando lo studente ha tutte le etichette. Il 3,2 dei dati
-  non etichettati è un tetto, perché quelle etichette il maestro le ha viste.
-- Un maestro con il 30% di etichette sbagliate porta lo studente sotto lo
-  studente senza maestro (81,2% contro 90,2%, e 63,0% se commenta solo gli
-  esempi etichettati): con $\alpha = 0{,}7$ il termine morbido pesa più di
-  quello duro.
+  92,6% con il maestro sui soli esempi etichettati, 95,8% con il maestro su
+  tutti gli esempi (il maestro è al 96,9%, ed è addestrato su 898 etichette).
+  Entrambi i contributi dipendono da quanto il maestro ne sa più dello
+  studente: un maestro addestrato sulle sole 120 etichette dello studente non
+  porta niente, uno addestrato sulla metà dei dati riduce i guadagni a 1,8 e
+  1,5, e i guadagni spariscono quando lo studente ha tutte le etichette. Il 3,2
+  attribuito ai dati non etichettati è un limite superiore, perché il maestro
+  ne ha viste le etichette.
+- Un maestro addestrato con il 30% di etichette sbagliate porta lo studente
+  sotto lo studente senza maestro (81,2% contro 90,2%, e 63,0% se commenta
+  soltanto gli esempi etichettati), perché con $\alpha = 0{,}7$ il termine
+  morbido pesa più di quello duro.
 - La distillazione è l’unica delle tre leve in cui l’architettura finale si
-  sceglie invece di ereditarla: la quantizzazione restituisce la rete che ha
-  ricevuto con i suoi numeri rappresentati su meno bit, la potatura la stessa
-  rete con dei pesi azzerati, o con qualche riga in meno dove il taglio è
-  strutturato.
+  sceglie, invece di ereditarla dal modello di partenza: la quantizzazione
+  restituisce la rete che ha ricevuto, con i numeri rappresentati su meno bit,
+  e la potatura restituisce la stessa rete con alcuni pesi azzerati, o con
+  qualche riga in meno se la sparsità è strutturata.
 ```
 
 `````
 
-In sintesi, il maestro passa allo studente più di quanto dica l’etichetta, ma
-soltanto quello che sa in più, e il guadagno grosso viene dagli esempi che può
-commentare anche senza etichetta. Con la distillazione le tre leve finiscono, e
-hanno in comune che riguardano tutte il modello, quanto spazio occupa e quanti
-calcoli chiede. Perché questo non basti a farlo rispondere in fretta lo
-spiega la sezione {doc}`«Starci non è rispondere» <far-rispondere-in-fretta>`.
+In sintesi, il maestro trasmette allo studente più di quanto dica l’etichetta,
+ma soltanto ciò che sa in più rispetto allo studente, e il guadagno maggiore
+viene dagli esempi che può commentare anche se non hanno un’etichetta. Con la
+distillazione si conclude l’esame delle tre leve, e la
+sezione {doc}`«Starci non è rispondere» <far-rispondere-in-fretta>` spiega
+perché ridurre un modello non basti a farlo rispondere in fretta.

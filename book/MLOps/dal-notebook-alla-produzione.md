@@ -6,242 +6,262 @@ descrizione: "Perché un modello nato in un notebook non è ancora un prodotto:
 ---
 # Dal notebook alla produzione
 
-Il notebook ha quarantasette celle, i pezzetti in cui il programma è
-spezzato e che si possono eseguire uno alla volta, in qualunque ordine. A lato
-di ciascuna un numero fra parentesi quadre dice quando è stata eseguita
-l'ultima volta, e quei numeri raccontano una storia sconfortante: `[12]`, poi
-`[8]`, poi `[31]`, poi di nuovo `[9]`. Le celle sono state eseguite in ordine
-sparso, avanti e indietro, per giorni, e il risultato di ieri sera esiste
-soltanto nella memoria di quella sessione, non nel file. Ieri sera il modello
-dava un'accuratezza del 94% e l'autrice è andata a dormire soddisfatta.
-Stamattina una collega apre lo stesso file e preme *Restart & Run All*, che
-butta via quella memoria e riesegue tutto dall'alto, come farebbe una macchina
-che non sa nulla della cronologia. Metà delle celle esplode. Una cerca un
-risultato che era stato calcolato in una cella poi cancellata, e che quindi
-adesso non esiste più. Una cerca un file in una cartella che esiste solo su
-quel portatile.
+Il notebook ha quarantasette celle. Le celle sono i blocchi in cui il
+programma è suddiviso, e si possono eseguire una alla volta, in qualunque
+ordine. Accanto a ciascuna, un numero fra parentesi quadre indica quando è
+stata eseguita l'ultima volta, e in questo notebook quei numeri raccontano una
+storia sconfortante: `[12]`, poi `[8]`, poi `[31]`, poi di nuovo `[9]`. Le
+celle sono state eseguite in ordine sparso, avanti e indietro, per giorni, e il
+risultato di ieri sera esiste soltanto nella memoria della sessione di lavoro,
+non nel file.
 
-Poi c'è la cella che non esplode affatto, la peggiore. Divide gli esempi
-fra dati di addestramento e dati di prova tirandoli a sorte
-(`train_test_split`) e sembra funzionare, ma il sorteggio dà ogni volta
-un esito diverso, perché nessuno ha fissato il *seme* da cui il generatore di
-numeri casuali comincia, e il 94% di ieri sera non si rivede più. La frase che
-chiude la giornata è la più celebre della disciplina: «Ma sul mio computer
-funzionava».
+Ieri sera il modello dava un'accuratezza del 94%, e l'autrice è andata a
+dormire soddisfatta. Stamattina una collega apre lo stesso file e preme
+*Restart & Run All*: il comando cancella quella memoria e riesegue tutte le
+celle dall'alto in basso, come farebbe una macchina che non sa nulla
+dell'ordine in cui sono state eseguite. Metà delle celle si interrompe con un
+errore. Una cerca un risultato calcolato in una cella che poi è stata
+cancellata, e che quindi non esiste più. Un'altra cerca un file in una
+cartella che esiste soltanto sul portatile dell'autrice.
 
-Il disordine di quelle celle non è un peccato in sé: mentre si esplora, saltare
-avanti e indietro è il modo giusto di lavorare, e i notebook esistono per
-questo. [Il peccato sta nel consegnare quel disordine]{.pt-matita}, cioè nel
-lasciare che il risultato buono viva soltanto nella memoria di una sessione che
-qualcuno prima o poi chiuderà.
+La cella peggiore, però, è quella che non si interrompe affatto, perché nessun
+errore avverte che qualcosa non va. Divide gli esempi fra dati di
+addestramento e dati di prova estraendoli a caso (`train_test_split`) e sembra
+funzionare. L'estrazione, tuttavia, dà ogni volta un risultato diverso, perché
+nessuno ha fissato il *seme* da cui comincia il generatore di numeri casuali,
+e il 94% di ieri sera non ricompare più. La giornata si chiude con la frase
+più celebre della disciplina: «Ma sul mio computer funzionava».
 
-Fra quel notebook e un sistema che dà previsioni a persone vere, ogni giorno,
-senza sorprese, c'è quindi un abisso. Il primo tratto, dalle celle agli script
-che si rieseguono uguali, l'ha percorso la sezione {doc}`Dal notebook agli
-script </PyTorch/dal-notebook-agli-script>` del capitolo su PyTorch; il
-resto spetta all’MLOps. Qui si vede che cosa cambia passando «dal mio
-computer» al mondo, e con quali strumenti si attraversa il divario.
+Eseguire le celle in disordine non è di per sé un errore: durante
+l'esplorazione saltare avanti e indietro è il modo giusto di lavorare, e i
+notebook esistono proprio per questo. [L'errore è consegnare quel
+disordine]{.pt-matita}, cioè lasciare che il risultato buono esista soltanto
+nella memoria di una sessione che prima o poi qualcuno chiuderà.
+
+Fra quel notebook e un sistema che fornisce previsioni a persone reali, ogni
+giorno e senza sorprese, c'è quindi un divario molto ampio. Il primo tratto
+del cammino, dalle celle a script che si rieseguono sempre allo stesso modo, è
+l'argomento della sezione {doc}`Dal notebook agli script
+</PyTorch/dal-notebook-agli-script>` del capitolo su PyTorch; il resto è il
+compito dell’MLOps. Vediamo allora che cosa cambia quando un modello passa
+«dal mio computer» al mondo, e con quali strumenti si colma il divario.
 
 ## Il divario ricerca–produzione
 
-Un modello che «funziona» in un notebook ha risolto una piccola parte del
-problema. La parte grande (quella che riempie gli anni di lavoro di un team)
-comincia dopo: farlo girare in modo affidabile, abbastanza in fretta, per
-tanti utenti, e riuscire a rifare esattamente lo stesso risultato tra sei
-mesi, quando nessuno ricorda più quali dati e quale versione del codice
-l'avevano prodotto.
+Un modello che «funziona» in un notebook ha risolto soltanto una piccola parte
+del problema. La parte più grande, quella che occupa per anni il lavoro di un
+team, comincia dopo. Il modello deve funzionare in modo affidabile, con una
+velocità sufficiente e per molti utenti; e deve essere possibile ottenere di
+nuovo esattamente lo stesso risultato fra sei mesi, quando nessuno ricorda più
+quali dati e quale versione del codice lo avevano prodotto.
 
 `````{tab} Elementare
 
-Una sera cucini un piatto per gli amici. Puoi assaggiare, aggiustare di sale a
-occhio, ripetere se viene male: nessuno ti cronometra. Metterlo nel menu di un
-ristorante cambia le regole. Il piatto deve venire *identico* la centesima e la
-cinquecentesima volta; deve uscire dalla cucina in otto minuti, non in tre ore;
-deve reggere il sabato sera con la sala piena; e se il fornitore cambia i
-pomodori, qualcuno se ne deve accorgere prima che se ne accorga il cliente. I
-fogli delle ricette poi si tengono tutti, non l'ultimo soltanto: quando il
-piatto di questa settimana piace meno di quello di un mese fa, si ripesca il
-foglio di allora e si torna a com'era. [Provare varianti in fretta, controllare
-ogni fornitura prima di usarla e tenere in ordine il raccoglitore si contendono
-le stesse ore]{.pt-matita}, e la sera in cui la sala è piena una delle tre si
-salta: quale, lo decide chi conduce la cucina. Il notebook è la cena tra amici.
-La produzione è il servizio in sala, tutte le sere, per anni.
+Una sera cucini un piatto per gli amici. Puoi assaggiare, aggiungere sale a
+occhio, rifarlo se non viene bene: nessuno misura quanto tempo ci metti. Se
+però il piatto entra nel menu di un ristorante, le regole cambiano. Deve venire
+*identico* la centesima e la cinquecentesima volta; deve uscire dalla cucina in
+otto minuti, non in tre ore; deve reggere il sabato sera, quando la sala è
+piena; e se il fornitore cambia i pomodori, qualcuno se ne deve accorgere prima
+del cliente.
+
+I fogli delle ricette, poi, si conservano tutti, non soltanto l'ultimo: quando
+il piatto di questa settimana piace meno di quello di un mese fa, si riprende
+il foglio di allora e si torna alla versione di prima. [Provare in fretta nuove
+varianti, controllare ogni fornitura prima di usarla e tenere in ordine il
+raccoglitore delle ricette si contendono le stesse ore]{.pt-matita}: la sera in
+cui la sala è piena uno dei tre lavori si salta, e quale saltare lo decide chi
+dirige la cucina. Il notebook è la cena fra amici; la produzione è il servizio
+in sala, tutte le sere, per anni.
 
 `````
 
 `````{tab} Superiore
 
-In un prototipo conta quasi solo un **requisito funzionale**: il modello è
-accurato? In produzione dominano i **requisiti non-funzionali**, che nella
-fase di ricerca sono invisibili: affidabilità, latenza, throughput,
-scalabilità, riproducibilità, manutenibilità nel tempo. Uno studio-intervista
-con professionisti del settore riassume in tre V ciò che separa i team che
-ci riescono {cite}`shankar2022operationalizing`:
+In un prototipo conta quasi soltanto un **requisito funzionale**: il modello è
+accurato? In produzione prevalgono invece i **requisiti non-funzionali**
+(*non-functional requirements*), che nella fase di ricerca restano invisibili:
+affidabilità, latenza, throughput, scalabilità, riproducibilità e
+manutenibilità nel tempo. Uno studio basato su interviste a professionisti del
+settore riassume in tre parole che cominciano per V ciò che distingue i team
+capaci di portare i modelli in produzione {cite}`shankar2022operationalizing`:
 
-- **Velocity**, la capacità di iterare in fretta: cambiare un'idea,
-  riaddestrare e valutare in ore, non in settimane. È ciò che rende
-  l'esplorazione produttiva.
-- **Validation**: testare *presto e in automatico* dati, feature e pipeline,
-  per intercettare gli errori prima che raggiungano gli utenti, non dopo.
-- **Versioning**: conservare le versioni di codice, dati e modelli così da
-  poter tornare indietro, confrontare e riprodurre qualunque risultato
-  passato.
+- **Velocity**: la capacità di iterare in fretta, modificando un'idea,
+  riaddestrando il modello e valutandolo in ore, non in settimane. È ciò che
+  rende produttiva l'esplorazione.
+- **Validation**: verificare *presto e in automatico* dati, feature e
+  pipeline, in modo da intercettare gli errori prima che raggiungano gli
+  utenti.
+- **Versioning**: conservare le versioni del codice, dei dati e dei modelli,
+  così da poter tornare a una versione precedente, confrontare versioni
+  diverse e riprodurre qualunque risultato passato.
 
-[Queste tre spinte sono spesso in tensione]{.pt-matita}: la Velocity preme per
-tagliare gli angoli, la Validation e il Versioning per non tagliarli.
-L'ingegneria di un sistema di ML è, in buona misura, l'arte di bilanciarle.
+[Queste tre esigenze sono spesso in conflitto]{.pt-matita}: la Velocity spinge
+a prendere scorciatoie, mentre la Validation e il Versioning chiedono di non
+prenderle. Costruire un sistema di ML vuol dire, in buona parte, trovare il
+giusto equilibrio fra di esse.
 
 `````
 
 ## Il ciclo di vita, in concreto
 
-Il rettangolino nero e l'anello li conosciamo già: addestrare è la parte
-piccola, e il percorso gira in tondo. L'anello ha un pezzo che si ripete più di
-ogni altro ({numref}`fig-cicd-ml`): il viaggio che compie una singola
-modifica, da quando qualcuno la propone a quando finisce sotto gli occhi del
-pubblico. Considerato a parte, quel viaggio è una catena dritta.
+Il rettangolino nero circondato dalle scatole e l'anello del ciclo di vita,
+presentati all'inizio del {doc}`capitolo su MLOps </MLOps/overview>`,
+hanno già mostrato che l'addestramento è la parte piccola del lavoro e che il
+percorso di un modello si chiude su sé stesso. Una parte dell'anello si ripete
+più spesso di tutte le altre ({numref}`fig-cicd-ml`): il cammino di una singola
+modifica, da quando qualcuno la propone a quando arriva davanti agli utenti.
+Considerato da solo, questo tratto è una sequenza lineare di passaggi.
 
 ```{figure} ../figures/cicd-machine-learning.svg
 :name: fig-cicd-ml
 :alt: "Catena automatica per il machine learning: da una proposta di modifica (una pull request) si passa alla prova automatica del codice, poi all'addestramento del modello, alla valutazione contro una soglia e infine al rilascio. Se la valutazione non supera la soglia la catena si ferma e il modello non viene rilasciato."
 :width: 100%
 
-Il percorso che una modifica compie prima di andare in pubblico. Qualcuno
-propone un cambiamento, una macchina prova il codice, poi riaddestra il
-modello e gli dà un voto su esempi che non ha mai visto. Solo se quel voto
-supera la soglia decisa in anticipo, il cambiamento viene accettato e
-pubblicato. Nella figura il voto è l’`F1`, uno dei modi di dare un numero solo
-alla bravura di un classificatore, visto nel {doc}`capitolo sul machine learning
-</MachineLearning/overview>`; va
-bene qualunque altro, purché la soglia sia stata scritta *prima*. Rispetto al
-software normale lo stadio in più è quello del voto, un cancello
-che può dire di no.
+Il percorso che una modifica compie prima di essere rilasciata. Qualcuno
+propone un cambiamento; una macchina verifica il codice, poi riaddestra il
+modello e ne misura le prestazioni su esempi che non ha mai visto.
+Il cambiamento viene accettato e rilasciato solo se quella misura supera la
+soglia decisa in anticipo. Nella figura la misura è l’`F1`, uno dei modi di
+riassumere in un solo numero la qualità di un classificatore, presentato nel
+{doc}`capitolo sul machine learning </MachineLearning/overview>`; va bene
+qualunque altra misura, purché la soglia sia stata scritta *prima*. Rispetto
+al software tradizionale, lo stadio in più è quello della valutazione: un
+controllo che può bloccare il rilascio.
 ```
 
-Lo stadio aggiunto in {numref}`fig-cicd-ml` è la differenza fra il rilascio di
-un programma e quello di un modello. Un programma rotto si ferma subito, con un
-errore; un modello no: restituisce comunque
-una predizione, e nessun errore segnala che è peggiore di quella della versione
-precedente. [Senza una soglia scritta prima, non c'è modo automatico di
-accorgersene]{.pt-matita}.
+Lo stadio della valutazione, quello che {numref}`fig-cicd-ml` aggiunge alla
+catena del software tradizionale, distingue il rilascio di un modello da quello
+di un programma. Un programma guasto si ferma subito, con un errore. Un
+modello difettoso, invece, restituisce comunque una predizione, e nessun errore
+segnala che è peggiore di quella della versione precedente. [Senza una soglia
+scritta in anticipo, non c'è un modo automatico di accorgersene]{.pt-matita}.
 
-Uno studio di ingegneria del software condotto in Microsoft elenca nove
-fasi ricorrenti di un progetto di machine learning
-{cite}`amershi2019software`. La prima, la definizione dei requisiti (che cosa
-il modello deve fare, e con quale errore lo si considera accettabile), precede
-il lavoro sui dati; le altre otto qui si raggruppano in sei momenti:
+Uno studio di ingegneria del software condotto in Microsoft individua nove
+fasi che ricorrono nei progetti di machine learning
+{cite}`amershi2019software`. La prima, la definizione dei requisiti (che
+cosa il modello deve fare, e con quale errore lo si considera accettabile),
+precede il lavoro sui dati. Raggruppiamo le altre otto in sei momenti:
 
-1. Dati: raccolta, pulizia, etichettatura. Nello stesso studio la
-   disponibilità, la raccolta, la pulizia e la gestione dei dati sono la
-   difficoltà che gli intervistati mettono al primo posto, a qualunque livello
-   di esperienza.
-2. Feature: costruire, a partire dai dati grezzi, le grandezze che il modello
-   riceve in ingresso (il *feature engineering*). È la forma in cui il modello
-   «vede» il mondo.
-3. Addestramento (*training*): il ciclo che aggiusta i pesi un passo dopo
-   l'altro per ridurre l'errore, che abbiamo scritto a mano nel
+1. Dati: raccolta, pulizia ed etichettatura. Nello stesso studio gli
+   intervistati mettono al primo posto fra le difficoltà la disponibilità, la
+   raccolta, la pulizia e la gestione dei dati, a qualunque livello di
+   esperienza.
+2. Feature: a partire dai dati grezzi si costruiscono le grandezze che il
+   modello riceve in ingresso, un lavoro che si chiama *feature engineering*.
+   Le feature sono la forma in cui il modello «vede» il mondo.
+3. Addestramento (*training*): il ciclo che aggiorna i pesi un passo dopo
+   l'altro per ridurre l'errore; lo abbiamo scritto a mano nel
    {doc}`capitolo su PyTorch </PyTorch/overview>` ([Il training
-   loop](../PyTorch/addestramento.md)). Qui è solo *una* delle fasi.
-4. Valutazione: la misura onesta delle prestazioni su dati mai visti, con la
-   divisione in dati di addestramento, di validazione e di prova discussa
+   loop](../PyTorch/addestramento.md)). Nel ciclo di vita è soltanto *una*
+   delle fasi.
+4. Valutazione: la misura imparziale delle prestazioni su dati mai visti, con
+   la divisione in dati di addestramento, di validazione e di prova discussa
    nel capitolo sul machine learning ([Overfitting e
    validazione](../MachineLearning/overfitting-validazione.md)).
-5. Deploy: mettere il modello in un servizio che risponde a richieste
-   reali, dietro un’API o dentro un'applicazione. Un'API è una specie di
-   sportello elettronico: un indirizzo a cui un altro programma manda una
+5. Deploy: il modello entra in un servizio che risponde a richieste reali,
+   dietro un’API o all'interno di un'applicazione. Un'API è una sorta di
+   sportello elettronico: un indirizzo a cui un altro programma invia una
    domanda e da cui riceve la risposta, senza sapere né dover sapere che cosa
    c'è dietro.
-6. Monitoraggio, sorvegliare il modello in esercizio: le prestazioni
-   reggono? I dati in ingresso somigliano ancora a quelli di
-   addestramento?
+6. Monitoraggio: la sorveglianza del modello in esercizio. Le prestazioni si
+   mantengono? I dati in ingresso somigliano ancora a quelli di addestramento?
 
-La freccia importante è quella che torna indietro. Il monitoraggio scopre che
-il mondo è cambiato (nuovi utenti, nuove parole, nuovi prodotti) e rimanda
-alla raccolta di dati freschi; la valutazione insoddisfacente rimanda al
-feature engineering o all'addestramento. Un sistema di ML non si «finisce»: si
-coltiva. Per questo in produzione il lavoro non cala dopo il primo
-rilascio: comincia la manutenzione, che dura quanto il modello
-{cite}`huyen2022designing`.
+Nell'anello del ciclo di vita la freccia più importante è quella che torna
+indietro. Quando il monitoraggio scopre che il mondo è cambiato (nuovi utenti,
+nuove parole, nuovi prodotti), si riparte dalla raccolta di dati nuovi; quando
+la valutazione non è soddisfacente, si torna al feature engineering o
+all'addestramento. Un sistema di ML non è mai «finito»: va curato e fatto
+crescere nel tempo. In produzione, quindi, il lavoro non diminuisce dopo il
+primo rilascio: da quel momento comincia la manutenzione, che dura quanto il
+modello {cite}`huyen2022designing`.
 
 ## Riproducibilità: i tre artefatti da versionare
 
-[Rifare esattamente un risultato è la competenza su cui poggia tutto il
-resto]{.pt-matita}. Se non sai riprodurre un modello non puoi confrontarlo con
-un altro, non puoi correggerlo quando sbaglia, e non puoi tornare a quello
-buono quando il nuovo peggiora. Qui è più difficile che nel software normale,
-perché il risultato non dipende solo dal codice.
+[Saper ottenere di nuovo esattamente lo stesso risultato è la capacità su cui
+si fonda tutto il resto]{.pt-matita}. Se non sai riprodurre un modello, non
+puoi confrontarlo con un altro, non puoi correggerlo quando sbaglia e non puoi
+tornare a quello buono quando il nuovo peggiora. Nel machine learning
+riprodurre un risultato è più difficile che nel software tradizionale, perché
+il risultato non dipende soltanto dal codice.
 
-Le cose da conservare sono i tre artefatti già nominati (codice, dati,
-modello), e conservarne ogni versione invece dell'ultima soltanto si dice in
-gergo **versionare**.
+Le cose da conservare sono i tre artefatti già incontrati: il codice, i dati
+e il modello. Conservarne ogni versione, e non soltanto l'ultima, si dice
+in gergo **versionare**.
 
 `````{tab} Elementare
 
-Una torta viene uguale a quella di ieri solo se tre cose coincidono: la
-ricetta (i passaggi), gli ingredienti (con le dosi esatte) e il
-forno (la stessa temperatura, lo stesso tempo). Sbaglia uno solo dei tre e
-il risultato cambia. Nel software tradizionale, di solito, basta congelare la
-ricetta: stesso codice, stesso risultato. Nel machine learning no: lo stesso
-codice, addestrato su dati anche solo un po’ diversi, produce un modello
-diverso. Per rifare la torta servono tutti e tre gli elementi congelati, e, in
-più, va segnato pure il lancio dei dadi, perché qui dentro c'è del caso.
+Una torta viene uguale a quella di ieri solo se coincidono tre cose: la ricetta
+(i passaggi), gli ingredienti (con le dosi esatte) e il forno (la stessa
+temperatura, lo stesso tempo di cottura). Se ne sbagli anche una sola, il
+risultato cambia. Nel software tradizionale, di solito, basta fissare la
+ricetta, perché lo stesso codice dà sempre lo stesso risultato. Nel machine
+learning non basta: lo stesso codice, eseguito su dati anche solo un po’
+diversi, produce un modello diverso. Per rifare la torta bisogna fissare
+tutti e tre gli elementi e, in più, annotare il lancio dei dadi, perché
+nella preparazione interviene il caso.
 
-Tradotta dalla cucina all'informatica, l'analogia dice così: la ricetta è il
-programma, gli ingredienti sono i dati, e la torta è il modello addestrato. Il
-forno è il computer con sopra le sue librerie, cioè i pacchi di programmi
-già fatti che il nostro programma usa senza riscriverli (uno che sa fare i
-conti sui numeri, uno che sa addestrare le reti); e come un forno vero, una
-libreria di marca diversa, o della stessa marca ma di un altro anno, cuoce in
+Passando dalla cucina all'informatica, la ricetta è il programma, gli
+ingredienti sono i dati e la torta è il modello addestrato. Il forno è il
+computer con le sue librerie, cioè le raccolte di programmi già pronti che il
+nostro programma usa senza doverli riscrivere: una libreria fa i calcoli sui
+numeri, un'altra addestra le reti. E come accade con un forno vero, una
+libreria di un'altra marca, o della stessa marca ma di un altro anno, cuoce in
 modo un po’ diverso.
 
-Anche la torta si conserva, non solo la ricetta: rifarla identica costa
-ore di forno, e chi la deve mangiare non può aspettarle. Da tenere sotto
-chiave, allora, sono codice, dati e modello, con il forno (le librerie)
-come condizione da non dimenticare. Il programma ha già il suo quaderno delle
-ricette, che ne conserva ogni versione: è il registro con cui chi scrive
-software tiene la cronologia del codice, e si chiama Git. Nel quaderno, però,
-non ci stanno i sacchi di farina né le torte: chi ce li forzasse dentro avrebbe
-un quaderno che non si sfoglia più. Sul quaderno va il cartellino, quel sacco
-lì, di quel lotto; la roba vera sta in dispensa e in freezer. Chi scrive
-soltanto «farina», un anno dopo la torta non la sa più rifare.
+Oltre alla ricetta si conserva anche la torta, perché rifarla identica richiede
+ore di forno, e chi la deve mangiare non può aspettare tanto. Le cose da
+custodire sono quindi tre: il codice, i dati e il modello; il forno (le
+librerie) è una condizione da non dimenticare. Per il programma esiste già un
+quaderno delle ricette che ne conserva ogni versione: è Git, lo strumento con
+cui chi scrive software tiene la cronologia del codice.
+
+Nel quaderno, però, non entrano i sacchi di farina né le torte, e chi ce li
+infilasse a forza otterrebbe un quaderno che non si riesce più a sfogliare. Sul
+quaderno si copia invece il cartellino di ogni sacco, con il suo nome e il suo
+lotto, mentre i sacchi e le torte veri restano in dispensa e nel congelatore.
+Chi annota soltanto «farina», un anno dopo non sa più rifare la torta.
 
 `````
 
 `````{tab} Superiore
 
-Per riprodurre un modello occorre versionare tre artefatti distinti, più il
-contesto in cui sono stati combinati:
+Per riprodurre un modello occorre versionare tre artefatti distinti, e insieme
+a loro il contesto in cui sono stati combinati:
 
-- Codice: sorgente del modello, delle trasformazioni e della pipeline. Qui
-  `git` funziona benissimo.
+- Codice: il sorgente del modello, delle trasformazioni e della pipeline. Per
+  il codice `git` funziona benissimo.
 - Dati: gli insiemi di addestramento e di valutazione, nella forma in cui sono
-  stati usati. Si versiona
-  fissandone un’**impronta** (l'hash del contenuto) e conservando lo
-  *snapshot* in un archivio dedicato.
-- Modello: i pesi addestrati (in PyTorch lo `state_dict` visto nel
-  capitolo su PyTorch), catalogati in un **model registry** che ne traccia
-  versione, metriche e provenienza.
+  stati usati. Si versionano registrandone l’**impronta** (l'hash del
+  contenuto) e conservandone lo *snapshot* in un archivio dedicato.
+- Modello: i pesi addestrati (lo `state_dict` visto nel capitolo su PyTorch),
+  catalogati in un **model registry**, un registro che ne annota la versione,
+  le metriche e la provenienza.
 
-A questi si aggiungono l’ambiente (le versioni esatte di Python e delle
-librerie, congelate tramite `pip freeze > requirements.txt`, un *lockfile* o
-un'immagine container, perché una versione minore diversa può cambiare i
-risultati) e la configurazione: gli iperparametri e, cruciali, i semi casuali.
-Tuttavia `git` da solo non basta, perché è pensato per file di testo
-piccoli e confrontabili, mentre dati e modelli sono grandi, binari e opachi.
-Versionarli dentro un repository lo gonfia e lo rende inutilizzabile; per
-questo si versiona nel repository un *puntatore* (l'hash, un percorso
-all'archivio) e si tiene l'artefatto vero altrove.
+A questi si aggiungono l’ambiente e la configurazione. L'ambiente comprende le
+versioni esatte di Python e delle librerie, congelate con
+`pip freeze > requirements.txt`, con un *lockfile* o con un'immagine
+container, perché una versione minore diversa può cambiare i risultati. La
+configurazione è formata dagli iperparametri e, soprattutto, dai semi casuali.
+
+Per i dati e i modelli, tuttavia, `git` da solo non basta: è pensato per file
+di testo piccoli e confrontabili fra una versione e l'altra, mentre dati e
+modelli sono file grandi, binari e opachi. Versionarli dentro un repository lo
+gonfia fino a renderlo inutilizzabile. Per questo nel repository si versiona
+un *puntatore* (l'hash, un percorso verso l'archivio), e l'artefatto vero si
+conserva altrove.
 
 `````
 
-Il seme casuale merita una riga a parte, perché è la fonte di riproducibilità
-più facile da dimenticare e più economica da fissare. Il computer i dadi li
-tira per finta: segue una lista di numeri preparata in anticipo, e il **seme**
-è il punto della lista da cui parte. Fissarlo vuol dire far uscire sempre gli
-stessi dadi. I dadi si tirano almeno in tre punti: quando i dati si
-dividono fra addestramento e prova, quando i pesi della rete ricevono i loro
-valori iniziali, e quando gli esempi vengono mescolati prima di essere dati in
-pasto al modello un gruppetto alla volta (i *mini-batch*).
+Fra gli elementi da cui dipende la riproducibilità, il seme casuale è il più
+facile da dimenticare e il più semplice da fissare. Il computer non lancia
+dadi veri: segue una lista di numeri preparata in anticipo, e il **seme**
+(*seed*) è il punto della lista da cui comincia. Fissare il seme vuol dire
+far uscire sempre gli stessi dadi. Nell'addestramento i dadi si lanciano
+almeno in tre momenti: quando i dati si dividono fra addestramento e prova,
+quando i pesi della rete ricevono i valori iniziali e quando gli esempi vengono
+mescolati, prima di essere forniti al modello un piccolo gruppo alla volta (i
+*mini-batch*).
 
 ```python
 import random
@@ -265,120 +285,132 @@ def fissa_seed(seed: int = 42) -> None:
     #              generator=torch.Generator().manual_seed(seed))
 ```
 
-Fissare il seme è il primo passo, non l'ultimo. Restano di mezzo le versioni
-delle librerie, che cambiando cambiano i risultati, e un fatto sorprendente
-dell'aritmetica dei calcolatori: sommare gli stessi numeri in ordine diverso
-non dà esattamente lo stesso totale.
+Fissare il seme, però, è soltanto il primo passo. Restano da considerare le
+versioni delle librerie, che quando cambiano modificano anche i risultati, e
+un fatto sorprendente dell'aritmetica dei computer: sommando gli stessi numeri
+in un ordine diverso non si ottiene esattamente lo stesso totale.
 
-Ad esempio, sui numeri con la virgola del computer (la *virgola mobile*, qui in
-doppia precisione, lo standard IEEE 754) l'addizione non è associativa: in
-Python `(0.1 + 0.2) + 0.3` dà `0.6000000000000001`, mentre `0.1 + (0.2 + 0.3)`
-dà `0.6` tondo. Gli addendi sono gli stessi, il totale no. Il motivo è che ogni
-somma viene arrotondata alle 53 cifre binarie di precisione del formato, e un
+Sui numeri in *virgola mobile*, con cui il computer approssima i numeri reali
+(qui in doppia precisione secondo lo standard IEEE 754), l'addizione non è
+associativa. Ad esempio, in Python `(0.1 + 0.2) + 0.3` dà `0.6000000000000001`,
+mentre `0.1 + (0.2 + 0.3)` dà `0.6` senza altre cifre: gli addendi sono gli
+stessi, ma il totale è diverso. Il motivo è che il risultato di ogni somma
+viene arrotondato alle 53 cifre binarie di precisione del formato, e un
 arrotondamento fatto prima o dopo non lascia lo stesso residuo.
 
 Inoltre l'ordine in cui una libreria combina milioni di numeri non è sempre lo
-stesso: dipende da quanti esempi viaggiano insieme, da quale procedura interna
-la libreria sceglie per quella forma di dati, da quanti processori se lo
-dividono. Le ultime cifre ballano. In produzione ballano di più, perché lì
-quanti esempi viaggiano insieme lo decide il servizio momento per momento: è il
+stesso. Dipende da quanti esempi vengono elaborati insieme, da quale procedura
+interna la libreria sceglie per quella forma dei dati e da quanti processori si
+dividono il calcolo. Per questo le ultime cifre dei risultati variano da
+un'esecuzione all'altra. In produzione variano ancora di più, perché lì è il
+servizio a decidere, momento per momento, quanti esempi elaborare insieme: è il
 *batching dinamico* di {doc}`Servire un modello </MLOps/deployment-e-serving>`,
-che a questa ripetibilità rinuncia per scelta.
+che rinuncia per scelta a questa ripetibilità.
 
-Distinguiamo allora due promesse diverse, perché costano diversamente.
+Distinguiamo allora due promesse diverse, perché hanno costi diversi.
 
-La prima è la **riproducibilità bit a bit**: due esecuzioni che danno numeri
-identici fino all'ultima cifra. Si può avere, ma a un prezzo. Bisogna dare un
-seme a ogni sorgente di casualità, chiedere esplicitamente alla libreria di
-usare solo procedimenti che a parità di ingressi danno sempre la stessa uscita
-(`torch.use_deterministic_algorithms(True)`, con `cudnn.benchmark` spento e, su
-GPU, la variabile `CUBLAS_WORKSPACE_CONFIG`), seminare anche i processi che
-caricano i dati, e accettare di andare più piano: il dettaglio sta in {doc}`Dal
-notebook agli script </PyTorch/dal-notebook-agli-script>`. La garanzia vale su
-una macchina sola: quel comando vieta i procedimenti ballerini di *quel*
-computer, non l'ordine in cui due processori diversi sommano gli stessi numeri.
+La prima è la **riproducibilità bit a bit**: due esecuzioni danno numeri
+identici fino all'ultima cifra. Si può ottenere, ma a precise condizioni.
+Bisogna dare un seme a ogni sorgente di casualità, compresi i processi che
+caricano i dati, e chiedere esplicitamente alla libreria di usare soltanto
+procedimenti che, a parità di ingressi, danno sempre la stessa uscita
+(`torch.use_deterministic_algorithms(True)`, con `cudnn.benchmark` spento e,
+su GPU, la variabile `CUBLAS_WORKSPACE_CONFIG`). L'esecuzione, di conseguenza,
+diventa più lenta. I dettagli sono nella sezione {doc}`Dal notebook agli script
+</PyTorch/dal-notebook-agli-script>`. La garanzia, infine, vale su una
+macchina sola: quel comando esclude i procedimenti non deterministici di
+*quel* computer, ma non fissa l'ordine in cui due processori diversi sommano
+gli stessi numeri.
 
 La seconda è la **riproducibilità statistica**: i numeri possono differire
-nell'ultima cifra, purché ogni metrica resti dentro la variabilità che si
-osserva cambiando il seme e il confronto fra due modelli non cambi verso.
-Quella variabilità si misura: si ripete l'addestramento con alcuni semi diversi
-e se ne riportano media e deviazione standard, e due configurazioni si
-confrontano sugli stessi semi. È la promessa che serve quasi sempre, e seme,
-ambiente congelato e dati versionati bastano a mantenerla. Senza il seme si
-perdono la prima e il confronto appaiato sugli stessi semi: due esecuzioni
-dello stesso codice danno modelli diversi, e un confronto fatto su
-un'esecuzione sola non separa la differenza fra le configurazioni dal rumore
-del sorteggio.
+nell'ultima cifra, purché ogni metrica resti entro la variabilità che si
+osserva cambiando il seme e il confronto fra due modelli non si rovesci.
+Questa variabilità si misura: si ripete l'addestramento con alcuni semi
+diversi, se ne riportano la media e la deviazione standard, e due
+configurazioni si confrontano sugli stessi semi. È la promessa che serve quasi
+sempre, e per mantenerla bastano il seme, l'ambiente congelato e i dati
+versionati.
+
+Senza il seme si perdono la riproducibilità bit a bit e il confronto appaiato
+sugli stessi semi. Due esecuzioni dello stesso codice danno allora modelli
+diversi, e un confronto fatto su un'esecuzione sola non permette di
+distinguere la differenza fra le configurazioni dal rumore dell'estrazione
+casuale.
 
 ## Tracciare gli esperimenti
 
 Durante l'esplorazione non si prova una configurazione sola: se ne provano
-decine, poi centinaia. Si cambia la velocità con cui il modello impara, si
-cambia la forma della rete, si cambia quali informazioni le si danno in pasto:
-sono gli iperparametri, cioè le impostazioni che decide una persona e che il
-modello non impara da sé. Senza un registro, infatti, dopo una settimana
-nessuno ricorda più *quale* combinazione aveva dato quel 94%.
+decine, e poi centinaia. Si cambiano la velocità con cui il modello impara, la
+forma della rete, le informazioni che la rete riceve in ingresso: sono gli
+iperparametri, cioè le impostazioni che sceglie una persona e che il modello
+non impara da sé. Senza un registro, dopo una settimana nessuno ricorda più
+*quale* combinazione aveva dato quel 94%.
 
-La cura è segnare ogni prova: che cosa si era impostato prima di lanciarla e
-com'è andata dopo. In gergo si chiama **experiment tracking**, e una singola
-prova è una *run*. Esistono servizi che la industrializzano, con interfacce e
-grafici, ma l'idea non dipende da nessuno di loro e sta in poche righe.
+Il rimedio è annotare ogni prova: le impostazioni scelte prima di lanciarla e
+il risultato ottenuto alla fine. In gergo questa pratica si chiama
+**experiment tracking**, e una singola prova è una *run*. Esistono servizi che
+la automatizzano, con interfacce e grafici, ma l'idea non dipende da nessuno di
+essi e si realizza in poche righe di codice.
 
 `````{tab} Elementare
 
-Cambi un'impostazione, riprovi, va meglio. Ne cambi un'altra, riprovi, va
-peggio. Dopo cento giri hai un numero buono in mano e non sai più a quale
-combinazione appartenga: rifarlo a memoria non funziona, perché le prove si
-somigliano tutte.
+Cambi un'impostazione e riprovi: va meglio. Ne cambi un'altra e riprovi: va
+peggio. Dopo cento tentativi hai in mano un risultato buono, ma non sai più da
+quale combinazione venga; e non puoi ricostruirla a memoria, perché le prove
+si somigliano tutte.
 
-La cura è un'abitudine, più che uno strumento. Prima di lanciare una prova,
-scrivere da qualche parte che cosa si è impostato; a prova finita, scrivere
-com'è andata.
-«Da qualche parte» è un posto che sopravvive alla chiusura del
-programma, non una cella del notebook.
+Per evitarlo basta un'abitudine, più che uno strumento: prima di lanciare una
+prova scrivi da qualche parte che cosa hai impostato, e a prova finita scrivi
+com'è andata. Quel «da qualche parte» deve essere un posto che resta anche
+dopo la chiusura del programma, e non una cella del notebook.
 
 Serve poi un modo per dare a ogni combinazione un nome corto e sempre uguale,
-così da accorgersi di stare rifacendo una prova già fatta. Il modo è un
-tritatutto: si passa dentro l'elenco delle impostazioni e ne esce un codice
-corto, completamente diverso appena una cifra cambia. Le impostazioni si
-dispongono in ordine alfabetico prima di buttarle dentro, così chi le ha
-scritte in un ordine e chi in un altro ottiene lo stesso codice. Per il resto,
-però, il tritatutto è letterale: legge il testo com'è scritto, senza
-interpretarlo. «5» e «5,0» dicono la stessa cosa (cinque passate sui dati di
-addestramento) e danno due codici diversi, quindi i numeri vanno scritti sempre
-allo stesso modo, o si rifà una prova credendo che sia nuova. Un codice corto
-ha anche un limite: su qualche migliaio di prove due codici uguali per caso non
-escono praticamente mai, su milioni sì, e chi ne accumula tante lo tiene più
-lungo. È lo stesso strumento che serve a mettere un cartellino a un intero
+così da accorgersi quando si sta rifacendo una prova già fatta. Lo strumento è
+una specie di tritatutto: vi si inserisce l'elenco delle impostazioni e ne esce
+un codice corto, che diventa completamente diverso appena cambia una cifra.
+Prima di inserirle, le impostazioni si dispongono in ordine alfabetico, così
+chi le ha scritte in un ordine e chi in un altro ottengono lo stesso codice.
+
+Per il resto, però, il tritatutto prende il testo così com'è scritto, senza
+interpretarlo. «5» e «5,0» dicono la stessa cosa (cinque
+passate sui dati di addestramento), eppure danno due codici diversi: i numeri
+vanno quindi scritti sempre allo stesso modo, altrimenti si rifà una prova
+credendo che sia nuova. Anche la brevità del codice ha un limite: su qualche
+migliaio di prove non capita praticamente mai che due codici siano uguali per
+caso, mentre su milioni di prove capita, e chi ne accumula tante usa un codice
+più lungo. Lo stesso strumento serve anche a mettere un cartellino a un intero
 archivio di dati.
 
 `````
 
 `````{tab} Superiore
 
-Il cuore è un’impronta della configurazione: si serializza il dizionario
-degli iperparametri in una forma canonica e se ne prende un hash, così da
-riconoscere quando stiamo ripetendo un esperimento già fatto. `sort_keys=True`
-rende irrilevante l'ordine in cui le chiavi sono state scritte, proprietà
-che l'esempio dimostra.
+Il meccanismo centrale è un’impronta della configurazione: si serializza il
+dizionario degli iperparametri in una forma canonica e se ne calcola un hash,
+così da riconoscere quando si sta ripetendo un esperimento già fatto.
+L'opzione `sort_keys=True` rende irrilevante l'ordine in cui le chiavi sono
+state scritte, come verifica l'esempio di codice.
 
-La promessa larga («stessa configurazione, stesso identificativo») non è però
-quella che il codice consegna: la stabilità di quell'impronta ha un perimetro
-stretto. `json.dumps` conserva la rappresentazione dei valori, non il loro
-valore numerico: `epoche=5` ed `epoche=5.0` danno due
-impronte diverse pur essendo lo stesso esperimento, una tupla e una lista si
-serializzano uguali e quindi collidono, e un valore non serializzabile (un
-`torch.dtype`, una classe) solleva un'eccezione. In un impianto vero i valori
-si normalizzano prima di serializzarli; qui l'impronta è stabile rispetto
-all'ordine delle chiavi, che è già sufficiente a riconoscere il duplicato più
-frequente, cioè la stessa configurazione riscritta in un altro ordine.
+Il codice, però, non mantiene la promessa più ampia («stessa configurazione,
+stesso identificativo»), perché la stabilità dell'impronta vale entro limiti
+stretti. La funzione `json.dumps` conserva la rappresentazione dei valori, non
+il loro valore numerico: per questo `epoche=5` ed `epoche=5.0` danno due
+impronte diverse, pur descrivendo lo stesso esperimento. Inoltre una tupla e
+una lista si serializzano allo stesso modo, e quindi collidono; e un valore non
+serializzabile (un `torch.dtype`, una classe) solleva un'eccezione. In un
+sistema reale i valori si normalizzano prima di serializzarli. La sola
+stabilità rispetto all'ordine delle chiavi basta comunque a riconoscere il
+duplicato più frequente, cioè la stessa configurazione riscritta in un altro
+ordine.
 
-C'è poi il troncamento. Dodici cifre esadecimali sono 48 bit, e per il
-paradosso del compleanno la probabilità che fra $n$ configurazioni due abbiano
-la stessa impronta è circa $1 - e^{-n^2/2^{49}}$: trascurabile per qualche
-migliaio di run (con diecimila è dell'ordine di $10^{-7}$), non più verso i
-sedici milioni ($n = 2^{24}$), dove arriva a quattro su dieci. Un registro che
-deve crescere senza limiti tiene l'impronta intera.
+L'impronta ha poi un limite dovuto al troncamento: l'esempio conserva soltanto
+le prime dodici cifre esadecimali dell'hash, cioè 48 bit. Per il paradosso del
+compleanno, la probabilità che fra $n$ configurazioni due abbiano la stessa
+impronta è circa
+$1 - e^{-n^2/2^{49}}$. Questa probabilità è trascurabile per qualche migliaio
+di run (con diecimila è dell'ordine di $10^{-7}$), ma non lo è più verso i
+sedici milioni ($n = 2^{24}$), dove arriva a quattro su dieci. Un registro
+destinato a crescere senza limiti conserva l'impronta intera.
 
 `````
 
@@ -420,120 +452,130 @@ print(run_a)            # e4d5dc4d91ef
 print(run_a == run_b)   # True: l'impronta non dipende dall'ordine delle chiavi
 ```
 
-Il registro, poi, è una semplice rubrica in memoria, che si salva su disco in
-un file di testo: nulla di magico. [Il valore non sta nella tecnologia ma nella
-disciplina]{.pt-matita}: non lanciare *mai* un addestramento senza che
-iperparametri, semi e risultati finiscano da qualche parte che sopravviva alla
-chiusura del notebook. È la differenza tra un laboratorio con i quaderni e uno
-dove si va a memoria.
+Il registro dell'esempio è un semplice dizionario in memoria, che si salva su
+disco in un file di testo. [Il valore non sta nella tecnologia ma nella
+disciplina]{.pt-matita}: non lanciare *mai* un
+addestramento senza che iperparametri, semi e risultati vengano registrati
+in un posto che resta anche dopo la chiusura del notebook. È la differenza fra
+un laboratorio che tiene i quaderni e uno che si affida alla memoria.
 
 ## Il debito tecnico del machine learning
 
-C'è un'ultima verità, la più scomoda, e viene dallo stesso articolo del 2015 del
-rettangolino nero soffocato dalle scatole: *Hidden Technical Debt in Machine
-Learning Systems*
-{cite}`sculley2015hidden`, di un gruppo di Google. La tesi è che i
-sistemi di ML accumulano debito tecnico (le scorciatoie di oggi che si
-pagano con gli interessi domani) più in fretta e in modi più insidiosi del
-software normale.
+L'osservazione più scomoda viene dallo stesso articolo del 2015 da cui
+proviene il rettangolino nero circondato dalle scatole: *Hidden
+Technical Debt in Machine Learning Systems* {cite}`sculley2015hidden`, scritto
+da un gruppo di Google. Secondo la tesi dell'articolo, i sistemi di ML
+accumulano debito tecnico (le scorciatoie prese oggi, che domani andranno
+ripagate con gli interessi) più in fretta e in modi più insidiosi del software
+tradizionale.
 
 `````{tab} Elementare
 
-Il debito tecnico è come costruire una casa di fretta: per consegnare in tempo
-salti qualche fondamenta, e per un po’ la casa sta in piedi. Ogni scorciatoia,
-però, è un prestito: prima o poi va restituito, con gli interessi, sotto forma
-di crepe da riparare. L'immagine con cui lo stesso gruppo l'aveva detto l'anno
-prima è rimasta: il machine learning è la carta di credito ad alto tasso del
-debito tecnico.
+Il debito tecnico somiglia a una casa costruita in fretta: per consegnarla in
+tempo trascuri una parte delle fondamenta, e per un po’ la casa sta in piedi lo
+stesso. Ogni scorciatoia, però, è un prestito, che prima o poi va restituito
+con gli interessi, sotto forma di crepe da riparare. Lo stesso gruppo l'aveva
+detto l'anno prima con un'immagine che è rimasta: il machine learning è la
+carta di credito ad alto tasso d'interesse del debito tecnico.
 
-Oggi basta un notebook e qualche riga scritta di fretta per
-collegare fra loro i pezzi già pronti che si sono messi insieme: righe che non
-fanno niente di intelligente, servono solo a far combaciare l'uscita di un
-pezzo con l'ingresso del successivo. Si scrivono in un pomeriggio, poi vanno
-mantenute per anni, e intanto diventano tantissime: tubi aggiunti uno sopra
-l'altro, con rubinetti che nessuno sa più a che cosa servano e che nessuno osa
-chiudere.
+Oggi bastano un notebook e qualche riga scritta in fretta per collegare fra
+loro dei pezzi già pronti. Quelle righe non fanno niente di intelligente:
+servono soltanto a far combaciare l'uscita di un pezzo con l'ingresso del
+pezzo successivo. Si scrivono in un pomeriggio, ma poi vanno mantenute per
+anni, e intanto si moltiplicano, come tubi aggiunti uno sopra l'altro, con
+rubinetti di cui nessuno ricorda più la funzione e che nessuno osa chiudere.
 
-C'è anche un motivo più profondo: un modello dipende dai dati, non solo dal codice,
-e dentro un modello le parti si tengono tutte insieme, come le ricette della
-cucina di apertura del capitolo. Basta cambiare una delle informazioni che gli
-si danno in pasto perché, al prossimo addestramento, il modello rifaccia i suoi
-equilibri e sposti le risposte anche dove nessuno se lo aspettava. Cambiare
-*qualsiasi* cosa può cambiare *tutto*. I dati, a differenza del codice,
-cambiano senza che nessuno tocchi una riga.
+Il debito, poi, cresce anche per un motivo più profondo: un modello dipende dai
+dati, e non soltanto dal codice; e dentro un modello le parti si reggono tutte
+insieme, come le ricette della cucina con cui si apre il
+{doc}`capitolo </MLOps/overview>`. Basta cambiare una sola delle informazioni
+che il modello riceve in ingresso perché, al successivo addestramento, il
+modello cerchi un nuovo equilibrio e sposti le risposte anche dove nessuno se
+lo aspettava: cambiare *qualsiasi* cosa può cambiare *tutto*. E i dati, a
+differenza del codice, cambiano senza che nessuno tocchi una riga.
 
-Chi compra una casa così manda un perito, con un elenco di controlli da
-spuntare (per un sistema di machine learning ne esiste uno di ventotto, divisi
-fra i dati, il modello, le macchine e la sorveglianza), e [il perito non fa la
-media delle stanze: guarda quella messa peggio]{.pt-matita}. Muri perfetti e
-impianto elettrico fuori norma fanno una casa fuori norma. Il sopralluogo non
-si fa una volta sola a lavori finiti: si rifà a ogni modifica, e a farlo è una
-macchina che non si stanca.
+Chi compra una casa di questo tipo manda un perito con un elenco di controlli
+da spuntare: per un sistema di machine learning ne esiste uno di ventotto,
+divisi fra i dati, il modello, le macchine e la sorveglianza. E [il perito non
+fa la media fra le stanze, ma giudica la casa dalla stanza messa
+peggio]{.pt-matita}:
+muri perfetti con un impianto elettrico fuori norma fanno una casa fuori norma.
+Il sopralluogo, poi, non si fa una volta sola a lavori finiti, ma si ripete a
+ogni modifica, e a farlo è una macchina che non si stanca.
 
 `````
 
 `````{tab} Superiore
 
-Sculley e colleghi catalogano le forme di debito specifiche dell'ML, tra cui:
+Sculley e colleghi catalogano le forme di debito tecnico specifiche del ML, fra
+cui le seguenti:
 
-- **Glue code**, la valanga di codice di raccordo attorno a una libreria di ML
-  generica. Gli autori arrivano a dire che un sistema maturo può ritrovarsi con
-  al massimo il 5% di codice di apprendimento e almeno il 95% di incollaggio:
-  è l'ordine di grandezza a cui vogliono che si pensi, più che una misura.
-- **Pipeline jungles**: trasformazioni dei dati che si stratificano fino a
-  diventare grovigli impossibili da modificare in sicurezza.
-- **Configuration debt**: la proliferazione di impostazioni (iperparametri,
+- **Glue code**: la grande quantità di codice di raccordo che circonda una
+  libreria di ML generica. Gli autori arrivano a dire che un sistema maturo
+  può ritrovarsi con al massimo il 5% di codice di apprendimento e almeno il
+  95% di codice di raccordo: è l'ordine di grandezza che vogliono suggerire,
+  più che una misura.
+- **Pipeline jungles**: trasformazioni dei dati che si sovrappongono a strati
+  fino a formare grovigli che non si possono più modificare in sicurezza.
+- **Configuration debt**: il moltiplicarsi delle impostazioni (iperparametri,
   opzioni, soglie) senza controllo né validazione.
-- **Data dependencies**, le dipendenze dai dati sono più insidiose di quelle
-  dal codice, perché sono *silenziose*: nessun compilatore si lamenta se una
-  feature a monte cambia distribuzione. Accanto sta l’*entanglement*, riassunto
-  dal principio CACE (*Changing Anything Changes Everything*).
+- **Data dependencies**: le dipendenze dai dati sono più insidiose di quelle
+  dal codice perché sono *silenziose*: nessun compilatore segnala un errore se
+  una feature a monte cambia distribuzione. Accanto a queste sta
+  l’*entanglement*, riassunto dal principio CACE (*Changing Anything Changes
+  Everything*).
 
-Come si misura se un sistema è pronto per la produzione? Una rubrica nota come
-**ML Test Score** elenca 28 controlli concreti su quattro aree (dati e feature,
-sviluppo del modello, infrastruttura, monitoraggio) {cite}`breck2017ml`. [Il
-voto complessivo è dettato dall'area più debole]{.pt-matita}: non basta un
-modello brillante se il monitoraggio è assente. Accanto a quella rubrica, come
-pratica e non come suo gradino, sta la Continuous Delivery for Machine
-Learning, in sigla **CD4ML** {cite}`sato2019continuous`, che estende al ML le
-pratiche di consegna continua del software: automatizzare l'intero ciclo (dati,
-training, valutazione, deploy), così che qualunque modello sia riproducibile e
-rilasciabile in modo affidabile, in ogni momento, con un comando invece che con
-un rito manuale.
+Come si stabilisce se un sistema è pronto per la produzione? Una griglia di
+valutazione nota come **ML Test Score** elenca 28 controlli concreti su quattro
+aree (dati e feature, sviluppo del modello, infrastruttura, monitoraggio)
+{cite}`breck2017ml`. [Il punteggio complessivo è determinato dall'area più
+debole]{.pt-matita}: un modello brillante non basta, se il monitoraggio è
+assente.
+
+Alla griglia si affianca la Continuous Delivery for Machine Learning, in sigla
+**CD4ML** {cite}`sato2019continuous`, che è una pratica e non un livello della
+griglia. La CD4ML estende al ML le pratiche di consegna continua del
+software: automatizza l'intero ciclo (dati, training, valutazione, deploy),
+così che qualunque modello si possa riprodurre e rilasciare in modo
+affidabile, in ogni momento, con un comando invece che con una procedura
+manuale.
 
 `````
 
 Nessuno di questi strumenti (le versioni conservate di codice, dati e modello,
-il registro delle prove, i controlli contro il debito) è un fine in sé. Servono
-a uno scopo: far sì che il modello del notebook di stamattina (quello
-che «funzionava sul mio computer») continui a funzionare domani, sul computer di
-tutti, e che tra sei mesi qualcuno possa capire *perché* funzionava e rifarlo
-daccapo. È il passaggio dalla dimostrazione al prodotto: meno spettacolare della
-prima intuizione, ma da lì la ricerca diventa qualcosa su cui le persone
-possono contare.
+il registro delle prove, i controlli contro il debito) è un fine in sé.
+Servono tutti a uno scopo: fare in modo che il modello del notebook di
+stamattina, quello che «funzionava sul mio computer», continui a funzionare
+domani sul computer di tutti, e che fra sei mesi qualcuno possa capire
+*perché* funzionava e rifarlo da capo. È il passaggio dalla dimostrazione al
+prodotto, meno spettacolare della prima intuizione, in cui la ricerca diventa
+qualcosa su cui le persone possono contare.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- Fra il notebook e la produzione c'è l'abisso che separa il
-  cucinare un piatto una sera per gli amici dal metterlo nel menù: in
-  esplorazione conta solo che venga buono, in servizio deve venire identico la
-  centesima volta, uscire in fretta e reggere il sabato sera.
-- Rifare esattamente un risultato è la competenza su cui poggia tutto il resto:
-  se non sai rifare un modello non puoi confrontarlo, correggerlo, né tornare
-  a quello buono quando il nuovo peggiora.
+- Fra il notebook e la produzione c'è la stessa distanza che separa un piatto
+  cucinato una sera per gli amici da un piatto messo nel menu: durante
+  l'esplorazione conta soltanto che venga buono, mentre in servizio deve
+  venire identico la centesima volta, uscire in fretta e reggere il sabato
+  sera.
+- Saper ottenere di nuovo esattamente lo stesso risultato è la capacità su cui
+  si fonda tutto il resto: se non sai rifare un modello, non puoi
+  confrontarlo, né correggerlo, né tornare a quello buono quando il nuovo
+  peggiora.
 - Le cose da conservare sono tre (il programma, i dati, il modello), e a
-  queste tre vanno aggiunte due condizioni: le librerie con cui si è
-  cucinato e il seme, cioè il punto da cui parte il sorteggio. Fissare il
-  seme è il primo passo e non basta da solo: due
-  esecuzioni possono ancora differire nelle ultime cifre, e va bene così,
-  purché le conclusioni non cambino.
-- Segnare ogni prova appena la si lancia: che cosa si era impostato e com'è
-  andata, in un posto che sopravviva alla chiusura del programma. È la
-  differenza fra un laboratorio con i quaderni e uno dove si va a memoria.
-- Le scorciatoie prese oggi si pagano con gli interessi domani (il debito
-  tecnico), e in questo campo si pagano più care, perché un modello
-  dipende dai dati e i dati cambiano senza che nessuno tocchi una
+  queste tre vanno aggiunte due condizioni: le librerie con cui si è cucinato
+  e il seme, cioè il punto da cui parte l'estrazione casuale. Fissare il seme
+  è il primo passo, ma da solo non basta: due esecuzioni possono ancora
+  differire nelle ultime cifre, e va bene così, purché le conclusioni non
+  cambino.
+- Di ogni prova si annotano le impostazioni prima di lanciarla e il risultato
+  a prova finita, in un posto che resti anche dopo la chiusura del programma.
+  È la differenza fra un laboratorio che tiene i quaderni e uno che si affida
+  alla memoria.
+- Le scorciatoie prese oggi vanno ripagate domani con gli interessi (è il
+  debito tecnico), e nel machine learning gli interessi sono più alti, perché
+  un modello dipende dai dati, e i dati cambiano senza che nessuno tocchi una
   riga.
 ```
 `````
@@ -541,31 +583,32 @@ possono contare.
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Tra un notebook e la produzione c'è un abisso: cambiano i requisiti
-  non-funzionali (affidabilità, latenza, scala, riproducibilità,
-  manutenibilità) invisibili nella fase di ricerca.
-- I team che ci riescono bilanciano tre spinte {cite}`shankar2022operationalizing`:
-  Velocity (iterare in fretta), Validation (testare presto e in
-  automatico), Versioning (conservare le versioni).
-- Il ciclo di vita (dati, feature, training, valutazione, deploy,
-  monitoraggio {cite}`amershi2019software`) non è una retta ma un anello: il
-  monitoraggio rimanda ai dati, un sistema di ML si coltiva.
+- Fra un notebook e la produzione c'è un divario ampio: diventano dominanti i
+  requisiti non-funzionali (affidabilità, latenza, scala, riproducibilità,
+  manutenibilità), che nella fase di ricerca sono invisibili.
+- I team che riescono a portare i modelli in produzione bilanciano tre
+  esigenze: Velocity (iterare in fretta), Validation (verificare presto e in
+  automatico), Versioning (conservare le versioni)
+  {cite}`shankar2022operationalizing`.
+- Il ciclo di vita (dati, feature, training, valutazione, deploy, monitoraggio
+  {cite}`amershi2019software`) non è una retta ma un anello: il monitoraggio
+  rimanda ai dati, e un sistema di ML va curato e fatto crescere nel tempo.
 - La riproducibilità richiede tre artefatti versionati (codice, dati,
-  modello) più ambiente e semi casuali. `git` da solo non basta: dati e
-  modelli sono grandi e binari, se ne versiona un'impronta. Distinguere la
-  riproducibilità bit a bit (che si paga in prestazioni e che il batching
-  dinamico rinuncia a dare) da quella statistica (metriche dentro la
-  variabilità fra semi, confronti che non cambiano verso), che è quella che
-  serve.
+  modello), più l'ambiente e i semi casuali. `git` da solo non basta, perché
+  dati e modelli sono grandi e binari: di questi si versiona un'impronta. Va
+  distinta la riproducibilità bit a bit, che ha un costo in prestazioni e a
+  cui il batching dinamico rinuncia, da quella statistica (metriche entro la
+  variabilità fra semi, confronti che non si rovesciano), che è quella che
+  serve quasi sempre.
 - L’experiment tracking registra iperparametri, metriche e artefatti di ogni
-  run: un'impronta della configurazione, stabile rispetto all'ordine delle
-  chiavi, riconosce la stessa configurazione riscritta in un altro ordine, non
-  ogni duplicato (`epoche=5` ed `epoche=5.0` danno due impronte diverse); e
-  troncata a 48 bit smette di essere un identificativo sicuro verso i milioni
-  di run.
-- Il ML accumula debito tecnico in fretta {cite}`sculley2015hidden` (glue
-  code, pipeline jungle, dipendenze dai dati); la maturità si misura con rubriche
-  come la ML Test Score {cite}`breck2017ml` e si automatizza con la CD4ML
-  {cite}`sato2019continuous`.
+  run. Un'impronta della configurazione stabile rispetto all'ordine delle
+  chiavi riconosce la stessa configurazione riscritta in un altro ordine, ma
+  non ogni duplicato (`epoche=5` ed `epoche=5.0` danno due impronte diverse);
+  e se è troncata a 48 bit smette di essere un identificativo sicuro verso i
+  milioni di run.
+- Il ML accumula debito tecnico in fretta (glue code, pipeline jungle,
+  dipendenze dai dati) {cite}`sculley2015hidden`; la maturità di un sistema si
+  misura con griglie di valutazione come la ML Test Score {cite}`breck2017ml`,
+  e l'intero ciclo si automatizza con la CD4ML {cite}`sato2019continuous`.
 ```
 `````

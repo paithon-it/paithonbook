@@ -18,124 +18,134 @@ descrizione: "Come si impara senza etichette: un compito la cui risposta è già
 :alt: Una fila di tessere come le parole di una frase, con una tessera mancante che una mano sta rimettendo al suo posto.
 ```
 
-Wilson Taylor studiava giornalismo, non calcolatori, e nel 1953 aveva un
-problema pratico: misurare quanto un testo sia facile da leggere. Le formule in
-circolazione contavano sillabe e lunghezza delle frasi, e a lui non
-convincevano. Propose allora un metodo diverso e quasi brutale
-{cite}`taylor1953cloze`: prendere il testo, cancellare una parola ogni tante e
-darlo da completare a dei lettori. Più parole indovinavano, più quel testo era
-prevedibile per loro, e quindi facile. Chiamò la procedura *cloze*, dalla
-chiusura percettiva di cui parlavano gli psicologi della forma: la tendenza a
-completare una figura interrotta.
+Wilson Taylor studiava il giornalismo, non i calcolatori, e nel 1953 aveva un
+problema pratico: misurare quanto un testo fosse facile da leggere. Le formule
+allora in uso contavano le sillabe e la lunghezza delle frasi, e non lo
+convincevano. Propose quindi un metodo diverso e molto più diretto
+{cite}`taylor1953cloze`: si prende un testo, si cancellano alcune parole,
+scelte a caso o a intervalli regolari, e lo si dà da completare a un gruppo di
+lettori. Quante più parole i lettori indovinano, tanto più il testo è
+prevedibile per loro, e quindi facile da leggere. Taylor chiamò il procedimento
+*cloze*, un nome che richiama la chiusura percettiva studiata dalla psicologia
+della forma, cioè la tendenza a completare una figura interrotta.
 
-Taylor misurava i testi mettendo alla prova i lettori. Sessantasei anni dopo lo
-stesso gioco, coprire una parola e farla indovinare, è diventato il modo in cui
-si addestrano i modelli di linguaggio, e gli autori di BERT rimandano a Taylor:
-il loro esercizio, scrivono, in letteratura si chiama *compito cloze*
-{cite}`devlin2019bert`. Nel frattempo sono cambiati chi lo fa e a che scopo,
-non l'esercizio. Non si mette più alla prova il lettore, lo si fabbrica.
+Con il suo metodo Taylor misurava i testi mettendo alla prova i lettori.
+Sessantasei anni dopo lo stesso gioco, coprire una parola e farla indovinare, è
+diventato il modo in cui si addestrano i modelli di linguaggio. Gli autori di
+BERT lo riconoscono e rimandano a Taylor: il loro esercizio, scrivono, in
+letteratura si chiama *compito cloze* {cite}`devlin2019bert`. L'esercizio è
+rimasto lo stesso, ma sono cambiati chi lo svolge e lo scopo: un tempo serviva
+a mettere alla prova un lettore, oggi serve a costruirne uno.
 
 Il gioco di Taylor è già comparso in quattro campi (il linguaggio, la visione,
-l'audio, la visione insieme al linguaggio), e un quinto, i modelli del mondo,
-viene subito dopo. Ogni volta aveva il pretesto che serviva lì ed era descritto
-nel lessico di quel campo; oggi sta alla base del pre-addestramento dei modelli
-di linguaggio, di visione e di parlato più usati. Che cosa hanno in comune quei
-cinque casi, e perché funzionano senza che nessuno etichetti niente?
+l'audio, la visione insieme al linguaggio), e un quinto, i modelli del mondo
+(*world model*), viene subito dopo. Ogni volta si è presentato in una forma
+diversa, adatta al campo e descritta con il suo lessico; oggi è alla base del
+pre-addestramento dei modelli di linguaggio, di visione e di parlato più usati.
+Che cosa hanno in comune questi cinque casi, e perché funzionano senza che
+nessuno etichetti i dati?
 
 ## Un compito la cui risposta è già nei dati
 
-Il nome è **apprendimento auto-supervisionato**. La definizione, che
-{doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`
-ha già dato per le immagini, sta in una riga: si costruisce un compito, il
-pretesto (*pretext task*), il cui bersaglio si ricava dal dato con
-un'operazione meccanica, senza che nessuno lo annoti. Risolvere il pretesto non
-interessa a nessuno; interessa la rappresentazione che il modello deve
-costruirsi per riuscirci.
+Questo modo di imparare si chiama **apprendimento auto-supervisionato**
+(*self-supervised learning*). La sezione {doc}`Imparare a vedere senza etichette
+</VisioneArtificiale/senza-etichette>` ne ha già dato la definizione per le
+immagini: si costruisce un compito, detto **pretesto** (*pretext task*), il cui
+bersaglio, cioè la risposta giusta, si ricava dal dato con un'operazione
+meccanica, senza che nessuno debba annotarlo. La soluzione del pretesto, in sé,
+non interessa a nessuno; interessa la rappresentazione che il modello deve
+costruirsi per riuscire a trovarla.
 
-La prima differenza con l'apprendimento supervisionato dei capitoli precedenti
-sta in chi scrive la risposta giusta. Là la scriveva una persona, esempio per
-esempio; qui la si ricava dal dato stesso: quale parola avevo coperto, quale
-pezzo di immagine avevo ritagliato, quale fotogramma viene dopo.
+Rispetto all'apprendimento supervisionato, la differenza principale riguarda
+chi fornisce la risposta giusta. Nell'apprendimento supervisionato la scrive una
+persona, un esempio alla volta; nell'auto-supervisionato la si ricava dal dato
+stesso, ed è la parola che è stata coperta, il pezzo di immagine che è stato
+ritagliato o il fotogramma che viene dopo.
 
-Nei modelli che indovinano la parola coperta o la parola successiva il resto
-non cambia: la rete è quella del supervisionato, la perdita è la stessa
-cross-entropia, e il bersaglio prende il posto dell'etichetta. Nei metodi che
-confrontano due versioni della stessa immagine cambiano invece anche la perdita
-e l'architettura, ed è la materia delle {doc}`quattro famiglie
-</AutoSupervisione/famiglie>`. In tutti i casi [la risposta c'era già, e la si è
-solo nascosta per un momento]{.pt-matita}.
+Per il resto, nei modelli che indovinano la parola coperta o la parola
+successiva non cambia nulla: la rete è quella dell'apprendimento supervisionato,
+la perdita è la stessa cross-entropia, e il bersaglio prende il posto
+dell'etichetta. Nei metodi che confrontano due versioni della stessa immagine,
+invece, cambiano anche la perdita e l'architettura, e di questi metodi si
+occupa la sezione sulle {doc}`quattro famiglie </AutoSupervisione/famiglie>`.
+In tutti i casi, però, [la risposta era già nei dati, ed è stata soltanto
+nascosta per un momento]{.pt-matita}.
 
-Detta così sembra un trucco: che cosa resta da imparare, da una risposta che
-si conosceva già? Lo dice la quantità di informazione che il bersaglio può
-portare.
+Detta così, l'idea può sembrare un trucco: che cosa resta da imparare da una
+risposta che si conosceva già? Per rispondere bisogna guardare quanta
+informazione può portare il bersaglio.
 
 ## Quanta informazione porta una risposta
 
-Le tre grandi famiglie di apprendimento (supervisionato, per rinforzo,
-auto-supervisionato) si distinguono di solito per come sono fatte. Un altro
-criterio è la grandezza della risposta con cui il modello si corregge,
-indipendente dal fatto che sia giusta.
+Le tre grandi forme di apprendimento, cioè l'apprendimento supervisionato,
+quello per rinforzo e quello auto-supervisionato, di solito si distinguono per
+come sono costruite. Si possono però confrontare anche con un altro criterio,
+che guarda soltanto a quanto è grande la risposta con cui il modello si
+corregge, e non a quanto sia corretta.
 
 `````{tab} Elementare
 
-Ci sono tre modi di imparare a riconoscere gli uccelli.
+Per imparare a riconoscere gli uccelli ci sono tre modi.
 
 Nel primo, qualcuno ti mostra una fotografia e ti dice una parola:
 «cardellino». Hai imparato qualcosa, ma per quella fotografia hai ricevuto
-soltanto quella parola, scelta da un elenco di nomi che qualcuno ha compilato
-prima.
+soltanto quella parola, scelta da un elenco di nomi che qualcuno aveva compilato
+in precedenza.
 
-Nel secondo, ti mostrano la stessa fotografia con mezza immagine coperta e ti
-chiedono di disegnare la parte mancante. Adesso la risposta giusta è tutta la
-metà nascosta e non una parola: con la forma del becco, il colore delle ali,
-il ramo che continua, l'ombra che cade dalla parte giusta. Per riempire quel
-buco devi aver capito parecchio, e ogni singolo dettaglio che indovini o sbagli
-ti dice qualcosa.
+Nel secondo, ti mostrano la stessa fotografia con metà dell'immagine coperta e
+ti chiedono di disegnare la parte mancante. Questa volta la risposta giusta è
+tutta la metà nascosta, e non più una parola sola: la forma del becco, il
+colore delle ali, il ramo che prosegue, l'ombra che cade dalla parte giusta.
+Per riempire quel buco devi aver capito parecchio, e ogni dettaglio che indovini
+o sbagli ti dice qualcosa.
 
-Nel terzo, giri tutto il giorno in un bosco a osservare uccelli e la sera
-qualcuno ti dice: «oggi hai fatto bene». È stata una giornata intera, e di
-ritorno hai avuto una frase sola, che vale per tutto. Fosse durata un'ora, o
-una settimana, la frase sarebbe stata comunque una. Nessuno ti dice quali, fra
-gli sguardi che hai dato, fossero quelli buoni.
+Nel terzo, passi tutta la giornata in un bosco a osservare gli uccelli, e la
+sera qualcuno ti dice: «oggi hai fatto bene». Per una giornata intera hai
+ricevuto una frase sola, che vale per tutto quello che hai fatto. Se la
+giornata fosse durata un'ora, o una settimana, la frase sarebbe stata comunque
+una. E nessuno ti dice quali, fra tutti gli sguardi che hai dato, fossero
+quelli buoni.
 
-La fotografia con la sua parola è l'apprendimento supervisionato. La giornata
-nel bosco è l'apprendimento per rinforzo. Il buco da riempire è
-l'auto-supervisione, e solo in questo caso la correzione che ricevi è grande
-quanto l'immagine che stai guardando.
+La fotografia con il suo nome corrisponde all'apprendimento supervisionato, la
+giornata nel bosco all'apprendimento per rinforzo, il buco da riempire
+all'auto-supervisione. Solo in quest'ultimo caso la correzione che ricevi è
+grande quanto l'immagine che stai guardando.
 
 `````
 
 `````{tab} Superiore
 
-La quantità da guardare è l'informazione portata dal **bersaglio**, cioè dalla
-risposta corretta su cui si calcola la perdita. Una scelta fra $K$ possibilità
-porta *in media* al più $\log_2 K$ bit, che è l'entropia del caso
-equiprobabile e il tetto di tutti gli altri, e la ricava
-{doc}`Teoria dell'informazione </Matematica/teoria-informazione>`.
+La grandezza da considerare è l'informazione portata dal **bersaglio**, cioè
+dalla risposta corretta rispetto alla quale si calcola la perdita. Una scelta
+fra $K$ possibilità porta *in media* al più $\log_2 K$ bit. Questo valore è
+l'entropia del caso equiprobabile, che è un limite superiore per tutti gli altri
+casi, e la sua derivazione si trova in {doc}`Teoria dell'informazione
+</Matematica/teoria-informazione>`.
 
-Ne vengono tre conti, che danno tetti e non misure:
+Ne seguono tre calcoli, che danno limiti superiori e non misure:
 
 - un'etichetta su $K = 1000$ classi porta al più $\log_2 1000 \approx 10$ bit,
-  e li porta per immagine;
+  e li porta una volta per immagine;
 - un token su un vocabolario di $V = 128\,000$ porta al più
-  $\log_2 128\,000 \approx 17$ bit, ma li porta per token, e un esempio di
+  $\log_2 128\,000 \approx 17$ bit, ma li porta per ogni token, e un esempio di
   pre-addestramento è una finestra di migliaia di token;
-- una ricompensa binaria porta al più 1 bit, e lo porta per episodio, cioè
-  per l'intera traiettoria, comunque lunga sia.
+- una ricompensa binaria porta al più 1 bit, e lo porta una volta per episodio,
+  cioè per l'intera traiettoria, qualunque sia la sua lunghezza.
 
-L'ultima riga decide, e per il denominatore più che per la dimensione del
-numero. Infatti, nel supervisionato e nell'auto-supervisionato il bersaglio si
-misura per esempio o per token, nel rinforzo per episodio, e un episodio può
-durare un passo oppure diecimila.
+La voce decisiva è l'ultima, e lo è per il denominatore più che per il numero
+di bit. Nell'apprendimento supervisionato e in quello auto-supervisionato il
+bersaglio si misura per esempio o per token, nel rinforzo per episodio, e un
+episodio può durare un passo oppure diecimila.
 
 `````
 
 
-L'unità di misura è il bit, quella del gioco delle venti domande della
-{doc}`teoria dell'informazione </Matematica/teoria-informazione>`: una
-risposta scelta fra mille possibilità si indovina con dieci domande da sì o no
-(mille, cinquecento, duecentocinquanta, e avanti a dimezzare), quindi vale al
-più dieci bit; un vinto-o-perso ne vale uno.
+L'informazione si misura in bit, la stessa unità del gioco delle venti domande
+nella {doc}`teoria dell'informazione </Matematica/teoria-informazione>`. Una
+risposta scelta fra mille possibilità si indovina con dieci domande a cui si
+risponde sì o no, perché ogni domanda dimezza le possibilità rimaste (mille,
+cinquecento, duecentocinquanta, e così via): per questo vale al più dieci bit.
+Un esito binario, come vinto o perso, ne vale uno.
 
 ```python
 from math import log2
@@ -186,126 +196,131 @@ spalmato sui 10000 passi della partita, il verdetto
 vale 0.0001 bit per passo
 ```
 
-L'etichetta e il verdetto di fine partita, la prima riga e l'ultima, distano
-appena un fattore dieci. Il salto sta nella terza riga, il brano di testo che
-il modello legge in un colpo solo, ottomila pezzetti di parola: vale quasi
-quattordicimila etichette e centotrentanovemila verdetti di fine partita, come
-mostrano i due rapporti stampati dal programma. Un brano che nessuno ha
-annotato offre quindi [un tetto di informazione migliaia di volte più alto di
-una fotografia con la sua etichetta]{.pt-matita}; quanto di quel tetto il
-modello usi davvero è un'altra domanda.
+L'etichetta e il verdetto di fine partita, cioè la prima riga e l'ultima,
+distano appena un fattore dieci. Lo scarto vero compare nella terza riga, la
+finestra di ottomila token che il modello legge in una volta sola. Come
+mostrano i due rapporti stampati dal programma, questa finestra vale quasi
+quattordicimila etichette e centotrentanovemila verdetti di fine partita. Una
+finestra di testo che nessuno ha annotato offre quindi [un
+tetto di informazione migliaia di volte più alto di quello di una fotografia
+con la sua etichetta]{.pt-matita}. Quanto di quel tetto il modello usi davvero
+è un'altra questione.
 
-Senza una precisazione, però, questi numeri prometterebbero più di quanto
-possono mantenere.
+Questi numeri, però, vanno letti con cautela, perché altrimenti promettono più
+di quanto possano mantenere.
 
 `````{tab} Elementare
 
 Le quattordicimila etichette e i centotrentanovemila verdetti dicono quanto è
-grande la risposta giusta, ma tacciono su quanto il modello ne abbia capito.
-Sono il diametro del tubo, non l'acqua che ci passa.
+grande la risposta giusta, ma non dicono quanto il modello ne abbia capito:
+misurano il diametro del tubo, non l'acqua che ci passa.
 
-Anzi, il diametro è già generoso: la stima tratta ogni dettaglio della metà
-coperta come una sorpresa, e molti non lo sono. Se il ramo si vede per un
-tratto, l'altro tratto lo disegni senza pensarci, e da quel pezzo non hai
-imparato niente.
+E anche il diametro è stimato con generosità. La stima tratta ogni dettaglio
+della metà coperta come una sorpresa, mentre molti dettagli non lo sono: se il
+ramo si vede per un tratto, disegni il tratto nascosto senza pensarci, e da
+quel pezzo non impari niente.
 
-Anche dove la sorpresa c'è, chi riempie il buco può cavarne pochissimo: sfuma
-tutto, azzecca una macchia del colore giusto e passa oltre. La risposta era
-grande, ma ha imparato poco. All'opposto, un solo «hai sbagliato» detto al
-momento giusto può insegnare più di mille foto etichettate male; trovare il
-momento giusto però è difficile, perché nel bosco quella frase arriva la sera,
-quando gli sguardi da correggere sono ormai centinaia.
+Anche dove la sorpresa c'è, chi riempie il buco può ricavarne pochissimo: sfuma
+tutto, indovina una macchia del colore giusto e passa oltre. All'opposto, un
+solo «hai sbagliato» detto al momento giusto può insegnare più di mille foto
+etichettate male. Trovare il momento giusto, però, è difficile, perché nel
+bosco quella frase arriva la sera, quando gli sguardi da correggere sono ormai
+centinaia.
 
-Il confronto vale per i rapporti grossi, da dieci volte in su, e per la
-tendenza, non per i decimali. Serve a dire dove c'è spazio per imparare, non
-quanto si impara.
+Per queste ragioni il confronto vale per le differenze grandi, da dieci volte
+in su, e per la tendenza generale, non per i decimali.
 
 `````
 
 `````{tab} Superiore
 
-Tre precisazioni, e sono tutte nella stessa direzione.
+Le precisazioni sono tre, e vanno tutte nella stessa direzione.
 
-La prima: $\log_2 K$ è l'entropia della distribuzione uniforme, cioè un
-massimo. Le etichette reali non sono uniformi e i token nemmeno: l'entropia
-condizionata di un token dato il contesto è molto minore di $\log_2 V$, e fissa
-il limite sotto cui la perdita di un modello linguistico, misurata su testo che
-non ha visto, non può scendere. Quindi i numeri della tabella sono tetti, e il
-tetto vero è più basso. Quanto più basso lo dice una stima classica: per
-l'inglese Shannon dà fra $0{,}6$ e $1{,}3$ bit per carattere
-{cite}`shannon1951prediction`, e con circa quattro caratteri per token sono fra
-$2{,}4$ e $5{,}2$ bit per token invece di $17$. La finestra da $8192$ token
-porta allora fra $8192 \cdot 2{,}4 \approx 2 \cdot 10^4$ e $8192 \cdot 5{,}2
-\approx 4 \cdot 10^4$ bit, non $1{,}4 \cdot 10^5$: un tetto da tre a sette
-volte più basso, che resta di quattro ordini di grandezza sopra il bit della
-ricompensa binaria.
+La prima riguarda il valore dei tetti. La quantità $\log_2 K$ è l'entropia
+della distribuzione uniforme, cioè un massimo, ma né le etichette reali né i
+token hanno una distribuzione uniforme. L'entropia condizionata di un token
+dato il contesto è molto minore di $\log_2 V$, e fissa il limite al di sotto
+del quale non può scendere la perdita di un modello linguistico, misurata su un
+testo che il modello non ha visto. I valori calcolati sono quindi tetti, e il
+tetto effettivo è più basso. Una stima classica dice di quanto sia più basso:
+per l'inglese Shannon ricava fra $0{,}6$ e $1{,}3$ bit per carattere
+{cite}`shannon1951prediction`, e con circa quattro caratteri per token si hanno
+fra $2{,}4$ e $5{,}2$ bit per token, invece di $17$. Ne segue che la finestra
+da $8192$ token porta fra $8192 \cdot 2{,}4 \approx 2 \cdot 10^4$ e $8192 \cdot
+5{,}2 \approx 4 \cdot 10^4$ bit, e non $1{,}4 \cdot 10^5$. Il tetto risulta da
+tre a sette volte più basso, ma resta di quattro ordini di grandezza sopra il
+bit della ricompensa binaria.
 
-La seconda: l'informazione del bersaglio è un limite superiore
-sull'informazione che il gradiente può trasportare, non una misura di ciò che
-la rete acquisisce. Fra le due c'è di mezzo l'ottimizzazione, l'architettura e
-la scelta del pretesto, e quanto quella scelta pesi lo ha già mostrato
-{doc}`Imparare a vedere senza etichette </VisioneArtificiale/senza-etichette>`:
-con le trasformazioni sbagliate un modello risolve il pretesto per scorciatoia
-e non impara niente. Esiste una misura di quanto la rete ha acquisito, la
-lunghezza di descrizione prequenziale di {doc}`Capire è accorciare
-</AutoSupervisione/capire-e-accorciare>`: quanti bit si risparmiano, rispetto
-al codice uniforme, prevedendo i dati con un modello che li impara mentre li
-legge.
+La seconda riguarda il rapporto fra il bersaglio e ciò che si impara.
+L'informazione del bersaglio è un limite superiore all'informazione che il
+gradiente può trasportare, e non una misura di ciò che la rete acquisisce. Fra
+le due quantità intervengono l'ottimizzazione, l'architettura e la scelta del
+pretesto. {doc}`Imparare a vedere senza etichette
+</VisioneArtificiale/senza-etichette>` ha già mostrato quanto pesi questa
+scelta: con le trasformazioni sbagliate un modello risolve il pretesto con una
+scorciatoia e non impara niente. Una misura di quanto la rete ha acquisito
+esiste, e si ricava dalla lunghezza di descrizione prequenziale trattata in
+{doc}`Capire è accorciare </AutoSupervisione/capire-e-accorciare>`: è la
+differenza fra la lunghezza del codice uniforme e quella che si ottiene
+prevedendo i dati con un modello che li impara mentre li legge.
 
-La terza, che tornerà nel {doc}`dibattito sul rinforzo
-</AutoSupervisione/dibattito-rl>`: la povertà del segnale nel rinforzo non è
-solo una questione di quantità. Un bit per episodio va anche assegnato, cioè
-distribuito fra i passi che hanno contribuito, e quel problema (l'assegnazione
-del credito) è duro in modo indipendente dal numero di bit.
+La terza precisazione, che tornerà nel {doc}`dibattito sul rinforzo
+</AutoSupervisione/dibattito-rl>`, riguarda il rinforzo: la povertà del suo
+segnale non è solo una questione di quantità. Il bit ricevuto per episodio va
+anche assegnato, cioè distribuito fra i passi che hanno contribuito al
+risultato, e questo problema, detto **assegnazione del credito** (*credit
+assignment*), è difficile indipendentemente dal numero di bit.
 
 `````
 
 ## La torta, e la parola che ci hanno cambiato dentro
 
-L'argomento ha una forma celebre, e la sua storia dice qualcosa sul campo.
-
-Il {doc}`capitolo sui modelli a energia </ModelliEnergia/paesaggi-di-oggi>`
-l'ha già citata di passaggio, per la sua ciliegina; eccola per intero. Nel
+Il confronto fra le tre forme di apprendimento ha una formulazione celebre, e la
+sua storia mostra come il campo abbia cambiato il nome di una delle tre. Nel
 dicembre del 2016, a un convegno, Yann LeCun mostra una diapositiva con una
 fetta di torta e una frase: «se l'intelligenza è una torta, il grosso della
 torta è l'apprendimento non supervisionato, la glassa è l'apprendimento
 supervisionato, e la ciliegina è l'apprendimento per rinforzo»
 {cite}`lecun2016cake`. L'immagine fa il giro del mondo, e la ciliegina diventa
-un modo di dire.
+un modo di dire: anche il {doc}`capitolo sui modelli a energia
+</ModelliEnergia/paesaggi-di-oggi>` l'ha già citata di passaggio.
 
 All'ISSCC del 2019, un convegno sui circuiti integrati, LeCun mostra la stessa
-diapositiva con una parola cambiata: dove diceva «non supervisionato» adesso
-dice «auto-supervisionato». [Il cambio è di sostanza]{.pt-matita}, e la ragione
-l'ha scritta lui stesso, insieme a Ishan Misra, in un testo del 2021 che è la
-formulazione più chiara di tutta questa faccenda {cite}`lecun2021darkmatter`:
-«non supervisionato» è un termine mal definito e fuorviante, perché suggerisce
-che l'apprendimento non usi supervisione affatto, mentre in realtà
-l'auto-supervisione «usa molti più segnali di correzione di quanti ne usino i
-metodi supervisionati e per rinforzo standard».
+diapositiva con una parola cambiata: dove prima c'era «non supervisionato»
+adesso c'è «auto-supervisionato». [Il cambiamento è sostanziale]{.pt-matita}, e
+LeCun stesso ne ha spiegato la ragione in un testo del 2021, scritto con Ishan
+Misra, che è la formulazione più chiara di tutta la questione
+{cite}`lecun2021darkmatter`. Secondo i due autori, «non supervisionato» è un
+termine mal definito e fuorviante, perché suggerisce che l'apprendimento non
+usi alcuna supervisione, mentre in realtà l'auto-supervisione «usa molti più
+segnali di correzione di quanti ne usino i metodi supervisionati e per rinforzo
+standard».
 
-I numeri sull'informazione del bersaglio e questa frase sostengono lo stesso
-argomento, e a scriverla è chi ha disegnato la torta.
+Questa frase sostiene la stessa tesi dei numeri sull'informazione del
+bersaglio, e l'ha scritta proprio chi aveva disegnato la torta.
 
-Il nome tradizionale, del resto, non sparisce: resta giusto per il
+Il nome tradizionale, d'altra parte, non scompare: resta appropriato per il
 raggruppamento, la riduzione della dimensionalità e la stima di densità, che
-ottimizzano una funzione del solo dato invece di prevederne una parte dal
-resto, e la distinzione, con le sue zone di confine, sta in
-{doc}`Valutare un raggruppamento </MachineLearning/valutare-un-raggruppamento>`.
+ottimizzano una funzione del solo dato invece di prevederne una parte a partire
+dal resto. La distinzione fra apprendimento non supervisionato e
+auto-supervisionato, con le sue zone di confine, è discussa in {doc}`Valutare
+un raggruppamento </MachineLearning/valutare-un-raggruppamento>`.
 
 ```{admonition} Una nota sulla fonte
 :class: note
-Della diapositiva del 2016 circolano moltissime riproduzioni e la frase è
-riportata in modo concorde, ma le lastre originali non sono più reperibili
-online. L'argomento non poggia su di esse: poggia sul testo del 2021, che è
+Della diapositiva del 2016 circolano moltissime riproduzioni, che riportano
+tutte la frase allo stesso modo, ma gli originali non sono più reperibili
+online. L'argomento non si basa su di essi, bensì sul testo del 2021, che è
 firmato, datato e leggibile da chiunque. La torta serve come immagine e come
-cronologia, non come prova.
+riferimento cronologico, non come prova.
 ```
 
 ## Cinque pretesti, un solo meccanismo
 
-Di pretesti ne sono già comparsi parecchi, senza questo nome; eccoli in
-tabella. Le prime quattro righe sono strada percorsa; l'ultima viene subito
-dopo.
+Molti pretesti sono già comparsi, anche se senza questo nome. La tabella ne
+raccoglie cinque, uno per ciascun campo in cui torna il gioco di Taylor: le
+prime quattro righe rimandano a sezioni già incontrate, l'ultima al capitolo
+che viene subito dopo.
 
 | dove | il pretesto | che cosa se ne tiene |
 |---|---|---|
@@ -315,101 +330,111 @@ dopo.
 | {doc}`Allineare due spazi </VisioneLinguaggio/allineare-due-spazi>` | riappaiare l'immagine con la sua didascalia | uno spazio comune fra vista e lingua |
 | {doc}`World model </WorldModels/overview>` | prevedere come continua la scena | un simulatore interno |
 
-[Cinque pretesti diversi e un meccanismo solo]{.pt-matita}, con il linguaggio
-che ci arriva per due strade, la parola coperta e la parola successiva. La
-colonna di mezzo cambia sempre; quella di destra dice quasi sempre la stessa
-cosa, una rappresentazione, cioè il vettore $\mathbf{h} = f_\theta(\mathbf{x})$
-che la parte di rete chiamata encoder, $f_\theta$, calcola da ogni dato
-$\mathbf{x}$, e che i compiti successivi usano come ingresso.
+[I pretesti sono cinque e diversi fra loro, ma il meccanismo è uno
+solo]{.pt-matita}. Nel linguaggio, poi, le strade sono due: la parola coperta
+e la parola successiva. La colonna di mezzo cambia da una riga all'altra,
+mentre quella di destra dice quasi sempre la stessa cosa: ciò che si tiene è
+una rappresentazione. Una rappresentazione è un vettore che una parte della
+rete, detta encoder, calcola a partire da ciascun dato, e che i compiti
+successivi usano come ingresso. In formula la rappresentazione è
+$\mathbf{h} = f_\theta(\mathbf{x})$, dove $f_\theta$ è l'encoder e
+$\mathbf{x}$ è il dato.
 
-Quando il pretesto si scarta, si tiene l'encoder. Fa eccezione il modello di
-linguaggio che indovina la parola successiva: lì il pretesto coincide con l'uso,
-perché generare un testo equivale a prevederne la parola dopo, e del modello si
-tiene tutto, testa di previsione compresa.
+Di solito, finito l'addestramento, il pretesto si scarta e si conserva
+l'encoder. Fa eccezione il modello di linguaggio che indovina la parola
+successiva, perché in quel caso il pretesto coincide con l'uso: generare un
+testo equivale a prevederne la parola dopo, e del modello si conserva tutto,
+compresa la testa di previsione.
 
-Una riga della tabella sta sul confine. Nell'allineamento fra immagini e
-didascalie la risposta giusta non l'ha ricavata una regola meccanica: la
-didascalia l'ha scritta una persona, anche se per altri scopi, e la letteratura
-parla di supervisione dal linguaggio naturale, o supervisione debole, cioè di
-una correzione che arriva dalle parole di qualcuno invece che dalla
-trasformazione del dato. Sta nella tabella perché il meccanismo con cui si
-addestra, ritrovare la coppia giusta in mezzo alle sbagliate, è lo stesso dei
-metodi contrastivi.
+Una riga della tabella, però, sta sul confine. Nell'allineamento fra immagini e
+didascalie la risposta giusta non viene da una regola meccanica, perché a
+scrivere la didascalia è stata una persona, anche se per altri scopi. Per
+questo la letteratura parla di supervisione dal linguaggio naturale, o
+supervisione debole: la correzione arriva dalle parole di qualcuno, e non da una
+trasformazione del dato. Il caso resta nella tabella perché il meccanismo con
+cui il modello si addestra, cioè ritrovare la coppia giusta in mezzo a quelle
+sbagliate, è lo stesso dei metodi contrastivi.
 
-C'è poi un sesto caso: l'organismo vivo. Nelle
-neuroscienze teoriche c'è un modo di guardare al cervello, l’**inferenza
-attiva**, secondo cui percepire e agire sono due aspetti di uno stesso compito:
-indovinare che cosa c'è là fuori, e muoversi per indovinare meglio; gli è
-dedicata {doc}`Inferenza attiva </WorldModels/inferenza-attiva>`. Per gli
-autori che l'hanno messa in sistema, imparare «non è fondamentalmente diverso
-dalla percezione; opera semplicemente su una scala di tempo più lenta»
-{cite}`parr2022active`.
+C'è poi un sesto caso: l'organismo vivente. Nelle neuroscienze teoriche esiste
+un modo di interpretare il cervello, detto **inferenza attiva** (*active
+inference*), secondo cui percepire e agire sono due aspetti di uno stesso
+compito: indovinare che cosa c'è nel mondo esterno, e muoversi per indovinarlo
+meglio. A questa teoria è dedicata la sezione {doc}`Inferenza attiva
+</WorldModels/inferenza-attiva>`. Per gli autori che l'hanno formulata in modo
+sistematico, imparare «non è fondamentalmente diverso dalla percezione; opera
+semplicemente su una scala di tempo più lenta» {cite}`parr2022active`.
 
-In un essere vivente, secondo questa teoria, non esiste una fase di
+Secondo questa teoria, in un essere vivente non esiste una fase di
 addestramento separata dall'uso, con le etichette da una parte e il lavoro
-dall'altra: c'è un processo unico che va avanti sempre, e il bersaglio su cui
-si corregge è il segnale successivo. La teoria è una delle ipotesi in campo, e
-come tale va presa; se ha ragione, l'auto-supervisione sarebbe anche il modo in
-cui impara un organismo, e l'ingegneria ci sarebbe arrivata per un'altra
-strada.
+dall'altra. Esiste un processo unico, che continua senza interruzioni, e il
+bersaglio su cui l'organismo si corregge è il segnale successivo. La teoria è
+una delle ipotesi in discussione, e va presa come tale; se fosse corretta,
+l'auto-supervisione sarebbe anche il modo in cui impara un organismo, e
+l'ingegneria ci sarebbe arrivata per un'altra strada.
 
-La quantità che l'organismo cerca di tenere bassa, il divario fra l'atteso e il
-ricevuto, in quella letteratura circola sotto più nomi che non sono sinonimi.
-La sorpresa è quanto era improbabile, per il modello che l'organismo ha del
-mondo, il segnale che gli è arrivato; la teoria non la sa calcolare, e al suo
-posto minimizza l’energia libera variazionale, un numero che le fa da tetto e
-che invece si calcola. Con l'energia dei {doc}`modelli a energia
-</ModelliEnergia/overview>`, il voto dato a una risposta, ha in comune solo il
-nome. L'errore di predizione e l'entropia, che è la sorpresa media, ne
-discendono sotto ipotesi che {doc}`Inferenza attiva
-</WorldModels/inferenza-attiva>` scrive per esteso.
+L'organismo cerca di mantenere bassa la distanza fra ciò che si aspetta e ciò
+che riceve. In quella letteratura questa quantità circola sotto più nomi, che
+non sono sinonimi. La **sorpresa** misura quanto fosse improbabile il segnale
+ricevuto, secondo il modello del mondo che l'organismo possiede. La sorpresa
+però non si può calcolare, e la teoria minimizza al suo posto l'energia libera
+variazionale, una quantità che fa da tetto alla sorpresa e che, a differenza di
+questa, si può calcolare. L'energia libera non va confusa con l'energia dei
+{doc}`modelli a energia </ModelliEnergia/overview>`, che è il voto dato a una
+risposta: i due nomi vengono entrambi dalla fisica statistica, ma le due
+quantità misurano cose diverse. All'energia libera si collegano, ma soltanto
+sotto ipotesi aggiuntive, anche l'errore di predizione e l'entropia, cioè la
+sorpresa media.
 
 Il capitolo prosegue in quattro sezioni. {doc}`Le quattro famiglie
-</AutoSupervisione/famiglie>` presentano i modi di fabbricare un pretesto come
-risposte a una domanda sola: che cosa impedisce al modello di rispondere sempre
-la stessa cosa. È la domanda con cui si chiudevano i {doc}`modelli a energia
-</ModelliEnergia/paesaggi-di-oggi>`: che cosa impedisce di dire sì a tutto.
-{doc}`Il collasso e la misura </AutoSupervisione/collasso-e-misura>` guardano
-che cosa va storto, e come si capisce se ha funzionato quando il punteggio del
-pretesto non dice niente. {doc}`Capire è accorciare
-</AutoSupervisione/capire-e-accorciare>` affronta la domanda più scomoda,
-perché indovinare la parola coperta dovrebbe insegnare anche qualcos'altro, con
-la risposta che una parte del campo dà: prevedere bene obbliga a comprimere, e
-comprimere obbliga a cogliere la struttura dei dati. Infine {doc}`la ciliegina
-</AutoSupervisione/dibattito-rl>`, il dibattito su quanto conti l'apprendimento
-per rinforzo se il grosso lo fa già l'auto-supervisione: è la parte in cui
-ricercatori autorevoli non sono d'accordo fra loro, e ogni posizione vi è
-riportata col nome di chi l'ha sostenuta.
+</AutoSupervisione/famiglie>` presentano i modi di costruire un pretesto come
+risposte a una sola domanda: che cosa impedisce al modello di dare sempre la
+stessa risposta. È la stessa domanda con cui si chiudeva il capitolo sui
+{doc}`modelli a energia </ModelliEnergia/paesaggi-di-oggi>`, dove ci si
+chiedeva che cosa impedisca di dire sì a tutto. {doc}`Il collasso e la misura
+</AutoSupervisione/collasso-e-misura>` esaminano che cosa va storto, e come si
+capisce se l'addestramento ha funzionato quando il punteggio del pretesto non
+dice niente. {doc}`Capire è accorciare </AutoSupervisione/capire-e-accorciare>`
+affronta la domanda più scomoda: perché indovinare la parola coperta dovrebbe
+insegnare anche qualcos'altro? Una parte del campo risponde che prevedere bene
+obbliga a comprimere, e che comprimere obbliga a cogliere la struttura dei
+dati. Infine {doc}`la ciliegina </AutoSupervisione/dibattito-rl>` ricostruisce
+il dibattito su quanto conti l'apprendimento per rinforzo, se il grosso della
+torta è già l'auto-supervisione. Su questo punto ricercatori autorevoli non
+sono d'accordo fra loro, e ogni posizione è riportata con il nome di chi l'ha
+sostenuta.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
 - L'auto-supervisione consiste nell'inventare un esercizio la cui risposta
-  giusta è già dentro i dati: coprire una parola e farla indovinare, ritagliare
-  un pezzo di foto e farlo ritrovare. Nessuno scrive la risposta: la si
-  nasconde. Di solito l'esercizio si butta via e si tiene quello che il modello
-  ha dovuto capire per farlo; quando l'esercizio è indovinare la parola dopo,
-  invece, si tiene tutto, perché scrivere un testo coincide con quel compito.
-- Il gioco è più vecchio dei calcolatori: nel 1953 serviva a misurare quanto un
-  testo fosse facile da leggere. Oggi serve a fabbricare chi lo legge.
-- La differenza che conta con gli altri modi di imparare è quanto è grande la
-  correzione che il modello riceve. Una parola sola («cardellino») per una
-  fotografia intera; oppure mezza fotografia da ricostruire, cioè migliaia di
-  dettagli; oppure un «bravo» a fine giornata, che vale per tutta la giornata.
-- Un programma che si può rilanciare calcola quanto è grande la correzione, su
-  un caso solo: il brano di testo che il modello legge in un colpo, ottomila
-  pezzetti di parola. Quel brano vale quasi quattordicimila parole scritte
-  sotto una foto e centotrentanovemila «bravo» di fine giornata, cioè quattro
-  zeri di differenza da una parte e cinque dall'altra. La parola e il «bravo»,
-  invece, distano appena dieci volte.
+  giusta è già contenuta nei dati: coprire una parola e farla indovinare,
+  oppure ritagliare un pezzo di una foto e farlo ritrovare. Nessuno deve
+  scrivere la risposta, basta nasconderla. Di solito, alla fine, l'esercizio si
+  mette da parte e si tiene ciò che il modello ha dovuto capire per svolgerlo;
+  quando l'esercizio consiste nell'indovinare la parola successiva, invece, si
+  tiene tutto, perché scrivere un testo è proprio quel compito.
+- Il gioco è nato lontano dai calcolatori: nel 1953 serviva a misurare quanto un
+  testo fosse facile da leggere, mentre oggi serve a costruire chi lo legge.
+- Rispetto agli altri modi di imparare, la differenza che conta è la grandezza
+  della correzione che il modello riceve: una parola sola («cardellino») per
+  una fotografia intera, oppure mezza fotografia da ricostruire, cioè migliaia
+  di dettagli, oppure un «bravo» a fine giornata, che vale per tutta la
+  giornata.
+- Un programma che chiunque può rieseguire calcola quanto è grande la
+  correzione per un solo esempio, il brano di testo che il modello legge in
+  una volta: ottomila pezzetti di parola. Quel brano vale quasi quattordicimila
+  parole scritte sotto una foto e centotrentanovemila «bravo» di fine giornata,
+  cioè quattro zeri di differenza da una parte e cinque dall'altra. Fra la
+  parola sotto la foto e il «bravo», invece, c'è appena un fattore dieci.
 - I numeri dicono quanto è grande la risposta, non quanto il modello ne ha
-  capito. Sono il diametro del tubo, non l'acqua che ci passa.
-- L'immagine famosa è la torta di Yann LeCun: il grosso è
-  l'auto-supervisione, la glassa è imparare dalle etichette, la ciliegina è
-  imparare per tentativi e premi. Nel 2016 la fetta grossa si chiamava «non
-  supervisionata»; è LeCun stesso ad averle cambiato nome, perché di
-  supervisione ce n'è, e ce n'è molta di più.
+  capito: misurano il diametro del tubo, non l'acqua che ci passa.
+- L'immagine famosa è la torta di Yann LeCun: il grosso della torta è
+  l'auto-supervisione, la glassa è l'apprendimento dalle etichette, la
+  ciliegina è l'apprendimento per tentativi e premi. Nel 2016 la parte più
+  grande si chiamava «non supervisionata», ed è stato LeCun stesso a cambiarle
+  nome, perché la supervisione c'è, ed è anzi più abbondante che con le
+  etichette o con i premi.
 ```
 
 `````
@@ -418,38 +443,40 @@ riportata col nome di chi l'ha sostenuta.
 
 ```{admonition} Da ricordare
 :class: important
-- L'apprendimento auto-supervisionato costruisce un pretesto il cui bersaglio è
-  ricavabile dal dato con un'operazione meccanica, e ne conserva l’encoder
-  $f_\theta$, non il compito; nel modello di linguaggio autoregressivo il
+- L'apprendimento auto-supervisionato costruisce un pretesto il cui bersaglio si
+  ricava dal dato con un'operazione meccanica, e alla fine ne conserva l'encoder
+  $f_\theta$, non il compito. Nel modello di linguaggio autoregressivo il
   pretesto coincide con l'uso, e si conserva anche la testa di previsione. Nel
-  linguaggio (parola coperta o successiva) la perdita è la cross-entropia del
-  supervisionato e cambia solo chi produce il bersaglio; nei metodi a maschera
-  sulle immagini può essere anche un errore quadratico sui pixel (MAE); nei
-  metodi a due viste cambiano anche perdita e architettura.
-- Il criterio discriminante è l’informazione del bersaglio, e soprattutto il
-  suo denominatore: $\log_2 K \approx 10$ bit per immagine per
-  un'etichetta su $K = 1000$ classi; $\log_2 V \approx 17$ bit per token
-  per un vocabolario da $V = 128\,000$, cioè circa $1{,}4 \cdot 10^5$ bit per
-  una finestra da 8192 token; 1 bit per episodio per una ricompensa
+  linguaggio (parola coperta o successiva) la perdita è la cross-entropia
+  dell'apprendimento supervisionato, e cambia solo chi produce il bersaglio;
+  nei metodi a maschera sulle immagini può essere anche un errore quadratico
+  sui pixel (MAE); nei metodi a due viste cambiano anche la perdita e
+  l'architettura.
+- Il criterio che distingue le tre forme di apprendimento è l'informazione del
+  bersaglio, e soprattutto il suo denominatore: $\log_2 K \approx 10$ bit per
+  immagine per un'etichetta su $K = 1000$ classi; $\log_2 V \approx 17$ bit per
+  token per un vocabolario da $V = 128\,000$, cioè circa $1{,}4 \cdot 10^5$ bit
+  per una finestra da 8192 token; 1 bit per episodio per una ricompensa
   binaria, indipendentemente dalla lunghezza dell'episodio.
-- Sono limiti superiori in ipotesi uniforme, quindi tetti e non misure:
-  l'entropia condizionata reale è più bassa (con le stime di Shannon per
-  l'inglese, $0{,}6$-$1{,}3$ bit per carattere, la finestra scende fra
-  $2 \cdot 10^4$ e $4 \cdot 10^4$ bit), e fra informazione del bersaglio e
-  informazione acquisita ci sono ottimizzazione, architettura e qualità del
-  pretesto. Il confronto vale sugli ordini di grandezza.
-- Nel rinforzo alla scarsità si somma un problema indipendente,
-  l’assegnazione del credito fra i passi di una traiettoria: pochi bit, e
-  per giunta da distribuire.
-- La torta di LeCun {cite}`lecun2016cake` data la cornice al 2016 e la sua
-  revisione al 2019, quando *unsupervised* diventa *self-supervised*. La
-  motivazione è scritta in {cite}`lecun2021darkmatter`: «unsupervised» è
-  fuorviante perché l'auto-supervisione «usa molti più segnali di correzione»
-  del supervisionato e del rinforzo.
-- Il meccanismo è già comparso in quattro ambiti (linguaggio, che ci arriva
-  per due strade, visione, audio, visione e linguaggio, dove però la
-  didascalia è una supervisione debole); il quinto, i world model, viene subito
-  dopo. Sono messi sotto uno schema comune.
+- Sono limiti superiori calcolati nell'ipotesi di distribuzione uniforme,
+  quindi tetti e non misure. L'entropia condizionata reale è più bassa: con le
+  stime di Shannon per l'inglese, $0{,}6$-$1{,}3$ bit per carattere, la
+  finestra scende fra $2 \cdot 10^4$ e $4 \cdot 10^4$ bit. Fra l'informazione
+  del bersaglio e l'informazione acquisita intervengono inoltre
+  l'ottimizzazione, l'architettura e la qualità del pretesto. Il confronto vale
+  quindi per gli ordini di grandezza.
+- Nel rinforzo alla scarsità del segnale si aggiunge un problema indipendente,
+  l'assegnazione del credito fra i passi di una traiettoria: i bit sono pochi,
+  e per giunta vanno distribuiti.
+- La torta di LeCun risale al 2016 {cite}`lecun2016cake`, e la sua revisione al
+  2019, quando *unsupervised* diventa *self-supervised*. La motivazione si
+  trova in {cite}`lecun2021darkmatter`: «unsupervised» è fuorviante perché
+  l'auto-supervisione «usa molti più segnali di correzione» del supervisionato
+  e del rinforzo.
+- Il meccanismo è già comparso in quattro ambiti: il linguaggio, che vi arriva
+  per due strade; la visione; l'audio; la visione insieme al linguaggio, dove
+  però la didascalia è una supervisione debole. Il quinto, i world model, viene
+  subito dopo, e tutti si riconducono a uno schema comune.
 ```
 
 `````

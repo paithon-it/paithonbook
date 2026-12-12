@@ -18,414 +18,443 @@ descrizione: "Che cos'è un world model: un modello in scala ridotta della
 :alt: Un gatto acquattato su un tavolino sta per saltare su una mensola, e un arco a puntini traccia il salto che ha già immaginato.
 ```
 
-Un gatto di casa ha molto più senso comune e comprensione del mondo di qualunque
-modello di linguaggio. A ripeterlo da anni, con poche variazioni, in conferenze
-e interviste, non è uno scettico qualsiasi ma Yann LeCun, premio Turing 2018 e
-uno dei padri del deep learning. Mentre mezzo mondo si stupiva di ciò che sanno
-scrivere i grandi modelli di linguaggio, uno dei loro nonni intellettuali
-indicava un gatto.
+Un gatto di casa ha molto più senso comune, e capisce il mondo molto meglio,
+di qualunque modello di linguaggio. Questa affermazione non viene da uno
+scettico qualsiasi: è di Yann LeCun, premio Turing 2018 e uno dei padri del
+deep learning, che la ripete da anni in conferenze e interviste, con poche
+variazioni.
+Mentre mezzo mondo si stupiva di ciò che i grandi modelli di linguaggio sanno
+scrivere, uno dei ricercatori da cui quei modelli discendono indicava un gatto.
 
-È una provocazione calcolata, e va presa sul serio: che cosa sa fare, un gatto?
-Non risolve integrali e non scrive sonetti, ma salta sul mobile calibrando la
-traiettoria al primo colpo, prevede da che parte sbucherà il gomitolo rotolato
-sotto il divano, e se una mossa è finita male non la ripete tale e quale.
+La provocazione è calcolata, e merita di essere presa sul serio. Che cosa sa
+fare un gatto? Non risolve integrali e non scrive sonetti, ma salta su un mobile
+calcolando la traiettoria giusta al primo tentativo, prevede da
+quale parte sbucherà il gomitolo rotolato sotto il divano e, se una mossa gli è
+riuscita male, non la ripete identica.
 
-Prima del gatto c'è il bambino. A pochi mesi di vita un neonato si stupisce
-quando un giocattolo nascosto da uno schermo, una volta abbassato lo schermo,
-non c'è più; entro il primo anno si stupisce se un oggetto resta sospeso a
-mezz'aria invece di cadere. Lo stupore si misura da quanto a lungo guarda la
-scena impossibile rispetto a una possibile (è il metodo della **violazione
-dell'aspettativa**), e misura l'attesa, non la sua origine.
+Qualcosa di simile si osserva nei bambini piccolissimi. A pochi mesi di vita un
+neonato si stupisce se un giocattolo, nascosto dietro uno schermo, non c'è più
+quando lo schermo viene abbassato; entro il primo anno si stupisce se un
+oggetto resta sospeso a mezz'aria invece di cadere. Lo stupore si misura
+confrontando per quanto tempo il bambino guarda la scena impossibile e per
+quanto tempo guarda una scena possibile: è il metodo della **violazione
+dell'aspettativa** (*violation of expectation*). Questa misura rivela che il
+bambino si aspettava qualcosa, ma non dice da dove venga la sua attesa.
 
-Nessuno gli ha spiegato la permanenza degli oggetti o la gravità, e nessuno gli
-ha mostrato milioni di esempi etichettati; quanto di quell'attesa venga dal
-guardare e quanto sia già lì alla nascita, però, gli psicologi dello sviluppo
-lo discutono, e c'è chi sostiene che i primi sistemi con cui il bambino si
-rappresenta gli oggetti siano innati {cite}`spelke2007core`. LeCun scommette
-sulla prima lettura: guardando, il bambino si costruisce dentro qualcosa che
-gli permette di *aspettarsi* il mondo, cioè un modello.
+Al bambino nessuno ha spiegato la permanenza degli oggetti o la gravità, e
+nessuno gli ha mostrato milioni di esempi etichettati. Gli psicologi dello
+sviluppo discutono però quanta parte di quell'attesa venga dall'osservazione e
+quanta sia già presente alla nascita: secondo alcuni, i primi sistemi con cui il
+bambino si rappresenta gli oggetti sono innati {cite}`spelke2007core`. LeCun
+scommette sulla prima ipotesi: osservando il mondo, il bambino costruirebbe
+dentro di sé qualcosa che gli permette di *aspettarsi* ciò che accadrà, cioè un
+modello.
 
 Il gatto che calcola il salto e il bambino che guarda lo schermo fanno la
-stessa cosa: a ogni istante il mondo dice loro se avevano previsto bene.
-È un segnale ricchissimo e gratuito, il genere di informazione che il
-{doc}`dibattito sul rinforzo </AutoSupervisione/dibattito-rl>` ha messo al
-centro del confronto. Per le macchine lo stesso insegnamento può venire da un
-**world model** (modello del mondo): un sistema che impara da sé ad aspettarsi
-ciò che segue e confronta l'attesa con ciò che accade. È un tentativo in corso,
-e quanto sia il pezzo mancante dell'intelligenza artificiale resta una
-questione aperta.
+stessa cosa: prevedono, e a ogni istante il mondo dice loro se la previsione
+era giusta. Questo segnale è ricchissimo e gratuito, perché nessuno deve
+prepararlo, ed è proprio il genere di informazione attorno a cui ruota il
+{doc}`dibattito sul rinforzo </AutoSupervisione/dibattito-rl>`. Una macchina
+può ricevere lo stesso insegnamento se possiede un **world model** (modello del
+mondo), cioè un sistema che impara da solo ad aspettarsi ciò che accadrà e poi
+confronta l'attesa con ciò che accade davvero. Le ricerche in questa direzione
+sono in corso, e resta una questione aperta in che misura il world model sia il
+pezzo che manca all'intelligenza artificiale.
 
-In questo capitolo vediamo perché un modello del genere serve, come lo si
+In questo capitolo vediamo a che cosa serve un modello del mondo, come lo si
 costruisce e quali discussioni suscita.
 
 ## Un modello in scala ridotta della realtà
 
-L'idea è molto più vecchia del deep learning. Kenneth Craik, filosofo e
-psicologo scozzese, la mette nero su bianco nel 1943 in un libro breve e
-fulminante, *The Nature of Explanation* {cite}`craik1943nature`: se un
-organismo porta nella testa «un "modello in scala ridotta" della realtà
-esterna e delle proprie possibili azioni», scrive, allora può «provare diverse
+L'idea è molto più antica del deep learning. La mette per iscritto nel 1943
+Kenneth Craik, filosofo e psicologo scozzese, in un libro breve e incisivo,
+*The Nature of Explanation* {cite}`craik1943nature`. Se un organismo porta
+nella propria testa «un "modello in scala ridotta" della realtà esterna e delle
+proprie possibili azioni», scrive Craik, allora può «provare diverse
 alternative, concludere quale sia la migliore e reagire alle situazioni future
 prima che si presentino».
 
-Craik morì due anni dopo, a trentun anni, ma quella pagina è considerata l'atto
-di nascita dei *modelli mentali* nelle scienze cognitive, e resta la definizione
-più limpida di world model: un simulatore interno che serve a prevedere («cosa
-succede se lascio il bicchiere?») e quindi a pianificare, senza dover provare
-tutto nel mondo reale.
+Craik morì due anni dopo, a trentun anni, ma quella pagina è considerata
+l'atto di nascita dei *modelli mentali* nelle scienze cognitive. Resta anche
+la definizione più limpida di world model: un simulatore interno che serve a
+prevedere ciò che accadrà («cosa succede se lascio il bicchiere?») e, di
+conseguenza, a pianificare senza dover provare tutto nel mondo reale.
 
-Il termine «simulatore» ha due sensi. Il simulatore di volo su cui si
-esercitano i piloti, ad esempio, l'hanno scritto degli ingegneri, un'equazione
-dell'aria alla volta, e anche questo è un modello del mondo nel senso di Craik.
-Nella letteratura che segue, però, «world model» indica un simulatore
-*appreso*: le regole le ricava dai dati, e resta sempre una copia approssimata.
-Serve alla stessa cosa (esercitarsi senza conseguenze), ma sbaglia per ragioni
-diverse: [un simulatore scritto a mano sbaglia dove le sue equazioni
-semplificano, uno appreso dove i dati non l'hanno mai portato]{.pt-matita}. Che
-forma prendano quegli sbagli lo racconta la {doc}`sezione sui mondi in
-miniatura
-</WorldModels/mondi-in-miniatura>`.
+La parola «simulatore» ha due sensi. Nel primo indica un programma scritto a
+mano: il simulatore di volo su cui si esercitano i piloti, ad esempio, lo hanno
+scritto ingegneri che vi hanno tradotto in equazioni il comportamento
+dell'aria, ed è anch'esso un modello del mondo nel senso di Craik. Nel secondo
+senso, quello della letteratura che descriviamo, «world model» indica un
+simulatore *appreso*, che ricava le proprie regole dai dati e resta sempre una
+copia approssimata della realtà. I due simulatori servono allo stesso scopo
+(esercitarsi senza conseguenze), ma sbagliano per ragioni diverse: [un
+simulatore scritto a mano sbaglia dove le sue equazioni semplificano la realtà,
+uno appreso nelle situazioni che i dati non gli hanno mai mostrato]{.pt-matita}.
+La {doc}`sezione sui mondi in miniatura </WorldModels/mondi-in-miniatura>`
+descrive quale forma prendano questi errori.
 
 `````{tab} Elementare
 
-Lo usi già, questo simulatore. Quando giochi a scacchi, ad esempio, prima di
-toccare il pezzo ragioni così: «se sposto la torre lì, lui la mangia con
-l'alfiere... allora no», e la mossa cattiva muore nella tua testa, senza
-costarti la partita. Quando parcheggi, giri il volante e *vedi già* l'arco che
-il paraurti disegnerà: se l'auto immaginata finisce sul marciapiede, correggi
-prima che ci finisca quella vera.
+Anche tu usi già un simulatore di questo tipo. Quando giochi a scacchi, ad
+esempio, prima di toccare un pezzo ragioni così: «se sposto la torre lì, lui la
+mangia con l'alfiere... allora no». In questo modo scarti la mossa sbagliata
+prima di giocarla, e la partita non ne risente. Quando parcheggi, giri il
+volante e *vedi già* l'arco che descriverà il paraurti: se l'auto immaginata
+finisce sul marciapiede, correggi la manovra prima che ci finisca l'auto vera.
 
-Guarda però che cosa ti serve, per prevedere quell'arco. Del cortile ti arriva
-un'immagine, quella che passa dal finestrino, e di quell'immagine tieni tre
-cose (dove finisce il muro, quanto spazio resta, dov'è appoggiata la bici); il
-colore delle persiane lo butti via, che per la manovra non conta niente. Da
-un'occhiata sola, poi, non sapresti dire se quella bici è ferma o ti sta
-arrivando addosso: lo sai perché la stai seguendo da qualche secondo, e quel
-filo che tieni mentre guardi conta quanto l'immagine.
+Chiediti però che cosa ti serve per prevedere quell'arco. Dal finestrino vedi
+l'immagine intera del cortile in cui parcheggi, ma di quell'immagine conservi
+soltanto tre cose: dove finisce il muro, quanto spazio resta, dove si trova la
+bici. Il colore delle persiane, che per la manovra non conta niente, lo
+trascuri. Da un'occhiata sola, poi, non sapresti dire se quella bici è ferma
+o ti sta venendo addosso: lo sai perché la segui con lo sguardo da qualche
+secondo. Il ricordo di ciò che hai visto fino a quel momento conta quanto
+l'immagine.
 
-Il modello del mondo è questo cinema interiore in cui il futuro si prova a
-costo zero. Non è perfetto (la manovra immaginata a volte finisce comunque con
-una strisciata) ma ogni volta che la realtà ti smentisce, il cinema interiore
-si aggiorna e la prossima previsione è un po’ migliore.
+Il modello del mondo è questo: un cinema interiore in cui puoi provare il
+futuro senza subirne le conseguenze. Non è perfetto (a volte la manovra che
+nella tua testa riusciva finisce comunque con una strisciata), ma ogni volta
+che la realtà ti smentisce il cinema interiore si aggiorna, e la previsione
+successiva è un po’ migliore.
 
 `````
 
 `````{tab} Superiore
 
-Nel linguaggio della {doc}`sezione sui processi decisionali di
-Markov </ReinforcementLearning/mdp-valore>`: l'ambiente è un MDP
-con dinamica $P(s' \mid s, a)$, che gli algoritmi di pianificazione (value
-iteration, policy iteration) assumevano nota e che Q-learning e DQN
-aggiravano imparando direttamente i valori dall'esperienza. Un world model è
-la terza via: una stima appresa della dinamica,
+Adottiamo il linguaggio della {doc}`sezione sui processi decisionali di Markov
+</ReinforcementLearning/mdp-valore>`. L'ambiente è un MDP con dinamica
+$P(s' \mid s, a)$: gli algoritmi di pianificazione (value iteration, policy
+iteration) assumevano che fosse nota, mentre Q-learning e DQN la aggiravano,
+imparando i valori direttamente dall'esperienza. Un world model è la terza
+via: una stima appresa della dinamica,
 
 $$
 p_\theta(s_{t+1} \mid s_t, a_t),
 $$
 
-dove $s_t$ e $a_t$ sono lo stato e l'azione al tempo $t$, $s_{t+1}$ lo stato
-successivo e $\theta$ i parametri (tipicamente di una rete neurale) stimati
-dalle transizioni osservate; spesso si apprende anche un modello della
-ricompensa $r_\theta(s_t, a_t)$. Un modello così consente tre operazioni:
-predizione (srotolare traiettorie future senza toccare l'ambiente),
-pianificazione (cercare, tra le traiettorie immaginate, quella con il ritorno
-più alto) e simulazione di alternative («e se agissi diversamente?»).
+dove $s_t$ e $a_t$ sono lo stato e l'azione al tempo $t$, $s_{t+1}$ è lo stato
+successivo e $\theta$ sono i parametri, tipicamente di una rete neurale, stimati
+a partire dalle transizioni osservate. Spesso si apprende anche un modello della
+ricompensa, $r_\theta(s_t, a_t)$. Un modello di questo tipo consente tre
+operazioni: la predizione, che genera traiettorie future (*rollout*) senza
+interagire con l'ambiente; la pianificazione, che cerca fra le traiettorie
+immaginate quella con il ritorno più alto; la simulazione di alternative («e se
+agissi diversamente?»).
 
-Su quest'ultima serve una precisazione da manuale di causalità: ri-simulare da
-$s_t$ con un'altra azione è, nel lessico di Pearl, un *intervento* nel modello;
-il controfattuale in senso stretto («cosa *sarebbe* successo in *quella*
-traiettoria») chiederebbe invece di tenere fisso il caso già uscito (di riusare
-cioè la stessa realizzazione del rumore esogeno di quella traiettoria, non di
-ri-estrarlo) e di ri-simulare cambiando la sola azione; le due cose coincidono
-quando la dinamica è deterministica.
+L'ultima operazione richiede una precisazione presa dalla teoria della
+causalità. Ripetere la simulazione a partire da $s_t$ con un'altra azione è,
+nel lessico di Pearl, un *intervento* nel modello. Il controfattuale in senso
+stretto («che cosa *sarebbe* successo in *quella* traiettoria») richiederebbe
+invece di cambiare soltanto l'azione e di ripetere la simulazione con la stessa
+realizzazione del rumore esogeno di quella traiettoria, senza estrarla di
+nuovo. Le due operazioni coincidono quando la dinamica è deterministica.
 
-Nel mondo reale, però, lo stato non si osserva. Si osservano pixel, suoni,
-letture di sensori: un'osservazione
-$\mathbf{x}_t$ ad alta dimensione e piena di dettagli irrilevanti. I world
-model moderni imparano perciò due oggetti distinti: un codice compatto della
-singola osservazione, $\mathbf{z}_t = f_\phi(\mathbf{x}_t)$ con $f_\phi$ un
-encoder appreso, e una memoria $\mathbf{h}_t$ che riassume la storia
-precedente. Da un solo fotogramma mancherebbero, per esempio, le velocità: è
-$\mathbf{h}_t$ a portarle, la memoria di cui parla la {doc}`sezione sui mondi
-in miniatura
-</WorldModels/mondi-in-miniatura>`. Lo stato del modello è quindi la coppia
-$(\mathbf{z}_t, \mathbf{h}_t)$ e la dinamica si scrive
-$p_\theta(\mathbf{z}_{t+1} \mid \mathbf{z}_t, a_t, \mathbf{h}_t)$; nell'RSSM
-(*recurrent state-space model*, il modello ricorrente a spazio di stati che i
-Dreamer adottano) i due oggetti sopravvivono con gli stessi nomi,
-$\mathbf{h}_t$ deterministico e $\mathbf{z}_t$ stocastico condizionato su di
-esso. Che cosa debba finire in $\mathbf{z}_t$ (e che cosa sia giusto lasciar
-fuori) è una delle domande centrali dell'intero campo.
+Nel mondo reale, però, lo stato non è osservabile. Si osservano pixel, suoni,
+letture di sensori: un'osservazione $\mathbf{x}_t$ ad alta dimensione e piena
+di dettagli irrilevanti. Per questo i world model moderni apprendono due
+oggetti distinti. Il primo è un codice compatto della singola osservazione,
+$\mathbf{z}_t = f_\phi(\mathbf{x}_t)$, dove $f_\phi$ è un encoder appreso; il
+secondo è una memoria $\mathbf{h}_t$ che riassume la storia precedente. La
+memoria serve perché un solo fotogramma non contiene, ad esempio, le velocità:
+è $\mathbf{h}_t$ a conservarle, ed è la memoria di cui parla la
+{doc}`sezione sui mondi in miniatura </WorldModels/mondi-in-miniatura>`.
+
+Lo stato del modello è quindi la coppia $(\mathbf{z}_t, \mathbf{h}_t)$, e la
+dinamica si scrive
+$p_\theta(\mathbf{z}_{t+1} \mid \mathbf{z}_t, a_t, \mathbf{h}_t)$.
+Nell'RSSM (*recurrent state-space model*, il modello ricorrente a spazio di
+stati adottato dai Dreamer) i due oggetti mantengono gli stessi nomi:
+$\mathbf{h}_t$ è deterministico, mentre $\mathbf{z}_t$ è stocastico e
+condizionato su di esso. Quali informazioni debbano entrare in $\mathbf{z}_t$,
+e quali sia giusto lasciare fuori, è una delle domande centrali dell'intero
+campo.
 
 `````
 
 ## Immaginare costa meno che provare
 
-La prima ragione per volere un world model si chiama
-efficienza nei campioni (*sample efficiency*): quante interazioni con
-l'ambiente servono per imparare un compito.
-Il {doc}`capitolo sul Deep Reinforcement
-Learning </DeepReinforcementLearning/overview>` ne ha mostrato il limite. Il DQN
-arrivava al livello di un collaudatore umano professionista su molti dei 49
-giochi Atari del confronto, ma dopo decine di milioni di fotogrammi per titolo,
-più di un mese di gioco senza mai staccare; il collaudatore con cui era
-misurato si era esercitato circa due ore per gioco {cite}`mnih2015human`.
+La prima ragione per volere un world model riguarda l’**efficienza nei
+campioni** (*sample efficiency*), che si misura dal numero di interazioni con
+l'ambiente necessarie per imparare un compito: meno interazioni servono, più il
+metodo è efficiente. Il {doc}`capitolo sul Deep Reinforcement
+Learning </DeepReinforcementLearning/overview>` ha mostrato quanto possa essere
+bassa. Il DQN raggiungeva il livello di un collaudatore umano professionista su
+molti dei 49 giochi Atari del confronto, ma solo dopo decine di milioni di
+fotogrammi per titolo, pari a più di un mese di gioco ininterrotto; il
+collaudatore con cui veniva confrontato si era esercitato per circa due ore su
+ogni gioco {cite}`mnih2015human`.
 
-Il vocabolario per questa differenza esiste da decenni
-{cite}`sutton2018reinforcement`. I metodi *model-free* imparano valori o
-strategia direttamente dall'esperienza, e ogni aggiornamento consuma
-interazione vera. I metodi *model-based*, d'altra parte, imparano anche un
+Per descrivere questa differenza la letteratura usa da decenni due termini
+{cite}`sutton2018reinforcement`. I metodi *model-free* imparano i valori o la
+strategia direttamente dall'esperienza, e ogni aggiornamento richiede
+interazioni reali con l'ambiente. I metodi *model-based* imparano anche un
 modello di come l'ambiente risponde alle azioni, e lo usano per pianificare o
-per generare esperienza simulata, che consuma soltanto calcolo.
+per generare esperienza simulata, che richiede soltanto calcolo.
 
 `````{tab} Elementare
 
-Nessuna compagnia aerea fa esercitare le emergenze (un motore in fiamme, una
-raffica in atterraggio) su un aereo vero: si usa il simulatore, dove un errore
-non ha conseguenze e la stessa situazione si può ripetere cento volte in un
-pomeriggio. Il DQN di quel capitolo è un allievo senza simulatore: tutto quello
-che impara lo impara schiantandosi nel gioco vero, e per questo gli servono
-quelle decine di milioni di fotogrammi, partite su partite per settimane. Tu
-no: dopo qualche pallina persa a *Breakout* hai già in testa un piccolo
-*Breakout* tascabile («se la racchetta è qui e la pallina scende lì, la
-manco») e le mosse le ripassi lì dentro, gratis. Chi possiede un simulatore
-interno spreme da ogni esperienza vera decine di esperienze immaginate.
+Nessuna compagnia aerea fa esercitare i piloti sulle emergenze (un motore in
+fiamme, una raffica durante l'atterraggio) con un aereo vero. Si usa il
+simulatore, dove un errore non ha conseguenze e la stessa situazione si può
+ripetere cento volte in un pomeriggio. Il DQN di quel capitolo è un allievo
+senza simulatore: tutto ciò che impara lo impara schiantandosi nel gioco vero,
+e per questo gli servono quelle decine di milioni di fotogrammi, partite su
+partite per settimane. A te non ne servono tante: dopo qualche pallina persa a
+*Breakout* hai già in testa un piccolo *Breakout* tascabile («se la racchetta è
+qui e la pallina scende lì, la manco»), e lì dentro ripassi le mosse senza
+perdere palline vere. Chi possiede un simulatore interno ricava così, da ogni
+esperienza vera, decine di esperienze immaginate.
 
-L'errore di un simulatore appreso si accumula a rate. Il *Breakout* tascabile
-sbaglia di poco: dopo un rimbalzo la pallina immaginata è quasi dove sarà nel
-gioco vero, dopo cinque rimbalzi quel «quasi» è mezzo schermo, e la racchetta
-che avevi preparato aspetta nel posto sbagliato. Non tutti gli sbagli si
-allargano così: l'aereo del simulatore, lasciato a sé stesso, si rimette in
-assetto, e lì lo scarto si riassorbe invece di crescere. L'errore peggiore è un
+Un simulatore appreso, però, sbaglia, e i suoi errori si accumulano un passo
+dopo l'altro. Il *Breakout* tascabile sbaglia di poco: dopo un rimbalzo la
+pallina immaginata è quasi dove sarà nel gioco vero, ma dopo cinque rimbalzi
+quel «quasi» è diventato mezzo schermo, e la racchetta che avevi preparato
+aspetta nel posto sbagliato. Non tutti gli errori crescono in questo modo.
+L'aereo del simulatore di volo, lasciato a sé stesso, torna in assetto da solo:
+in un mondo che si comporta così, lo scarto fra previsione e realtà si
+riassorbe invece di crescere. L'errore più grave è un
 altro: se nel tuo *Breakout* mentale il muro ha un buco che nel gioco vero non
-c'è, ti alleni a infilarci la pallina e diventi bravissimo a un gioco che non
+c'è, ti alleni a infilarci la pallina e diventi bravissimo in un gioco che non
 esiste.
 
 `````
 
 `````{tab} Superiore
 
-Un metodo model-free (Q-learning, DQN, policy gradient) apprende
-direttamente $Q(s, a; \theta)$ oppure $\pi_\theta(a \mid s)$: ogni
-aggiornamento consuma interazione reale, e la *sample efficiency* è
-notoriamente il suo tallone d'Achille. Un metodo model-based apprende
-prima $p_\theta(s_{t+1} \mid s_t, a_t)$ e poi lo usa in due modi: per
-pianificare (cercare azioni buone dentro il modello, come la value
-iteration faceva sul modello vero) o per generare esperienza sintetica su
-cui allenare valori e policy (l'architettura Dyna di Sutton, che già nel 1990
-alternava passi vissuti e passi immaginati {cite}`sutton1990integrated`, e che
-la {doc}`sezione sul reinforcement learning basato su modello
-</DeepReinforcementLearning/model-based>` tratta per esteso).
+Un metodo model-free (Q-learning, DQN, policy gradient) apprende direttamente
+$Q(s, a; \theta)$ oppure $\pi_\theta(a \mid s)$. Ogni aggiornamento richiede
+interazioni reali, e l'efficienza nei campioni è notoriamente il suo punto
+debole. Un metodo model-based apprende prima $p_\theta(s_{t+1} \mid s_t, a_t)$
+e poi lo usa in due modi. Può pianificare, cercando azioni buone dentro il
+modello come la value iteration faceva sul modello vero; oppure può generare
+esperienza sintetica su cui addestrare valori e policy. Il secondo uso è quello
+dell'architettura Dyna di Sutton, che già nel 1990 alternava passi vissuti e
+passi immaginati {cite}`sutton1990integrated`, e che la {doc}`sezione sul
+reinforcement learning basato su
+modello </DeepReinforcementLearning/model-based>` tratta per esteso.
 
-Il limite è il *model bias*. Se la dinamica vera è $L$-Lipschitz nello stato e
-il modello (deterministico, come la dinamica) sbaglia al più di $\epsilon$ in
-ogni stato che il rollout immaginato visita, a parità di azioni lo scarto $e_k$
-fra stato immaginato e stato vero soddisfa $e_k \le \epsilon + L\,e_{k-1}$ con
-$e_0 = 0$, quindi $e_k \le \epsilon \sum_{i=0}^{k-1} L^{i}$: la maggiorazione
-cresce esponenzialmente per $L > 1$, linearmente per $L = 1$, e resta sotto
-$\epsilon/(1-L)$ per $L < 1$ (la derivazione, con i suoi limiti, è nella
-sezione appena citata).
+Il limite di questo approccio è il *model bias*, l'errore sistematico del
+modello appreso. Supponiamo che la dinamica vera sia $L$-Lipschitz nello stato
+e che il modello, deterministico come la dinamica, sbagli al più di $\epsilon$
+in ogni stato visitato dal rollout immaginato. A parità di azioni, lo scarto
+$e_k$ fra stato immaginato e stato vero soddisfa allora
+$e_k \le \epsilon + L\,e_{k-1}$ con $e_0 = 0$, e quindi
+$e_k \le \epsilon \sum_{i=0}^{k-1} L^{i}$. La maggiorazione cresce
+esponenzialmente per $L > 1$ e linearmente per $L = 1$, mentre per $L < 1$
+resta sotto $\epsilon/(1-L)$. La derivazione, con i suoi limiti, è svolta nella
+sezione appena citata.
 
-Peggio, una policy ottimizzata dentro il modello impara a sfruttarne i difetti
-(*model exploitation*), ottenendo ritorni immaginari che l'ambiente vero non
-paga. Per questo gran parte della ricerca sui world model negozia un
-compromesso: quanta fiducia concedere al sogno, e per quanti passi.
+C'è poi un problema più grave: una policy ottimizzata dentro il modello impara
+a sfruttarne i difetti (*model exploitation*) e ottiene ritorni immaginari, che
+nell'ambiente vero non si realizzano. Per questo gran parte della ricerca sui
+world model cerca un compromesso fra quanta fiducia concedere alle traiettorie
+immaginate e per quanti passi seguirle.
 
 `````
 
-C'è poi una seconda ragione, meno contabile e più profonda. Il **senso comune**
-che LeCun rivendica al gatto non è un elenco di fatti, ma un repertorio di
-previsioni: le cose non sostenute cadono, ciò che è nascosto continua a
-esistere, i liquidi si versano, gli oggetti spinti si muovono. È la **fisica
-intuitiva** che il neonato costruisce guardando, senza etichette, e
-il segnale di cui si nutre è la sorpresa, nell'accezione introdotta
-dall’{doc}`apertura del capitolo sull'auto-supervisione
-</AutoSupervisione/overview>`: quanto era improbabile, per il modello che il
-bambino si è fatto, l'evento che poi accade.
+Una seconda ragione per volere un world model è meno legata al numero di
+interazioni, e più profonda. Il **senso comune** che LeCun attribuisce al gatto
+consiste in un repertorio di previsioni, più che in un elenco di fatti: le cose
+non sostenute cadono, ciò che è nascosto continua a esistere, i liquidi si
+versano, gli oggetti spinti si muovono. È la **fisica intuitiva** (*intuitive
+physics*) che il neonato costruisce guardando, senza etichette. Il segnale da
+cui impara è la sorpresa, nell'accezione introdotta dall’{doc}`apertura del
+capitolo sull'auto-supervisione </AutoSupervisione/overview>`: quanto l'evento
+che poi accade era improbabile per il modello che il bambino si è fatto del
+mondo.
 
-È una lezione auto-supervisionata, perché il bersaglio non lo scrive
-nessuno: è il futuro stesso che arriva. Se il senso comune è fatto così,
-[inseguirlo significa costruire macchine che imparano a prevedere il mondo, non a
-memorizzarlo]{.pt-matita}.
+Si tratta di un apprendimento auto-supervisionato, perché nessuno fornisce il
+bersaglio: il bersaglio è il futuro stesso, che arriva da solo. Se il senso
+comune è fatto così, [per darlo a una macchina bisogna costruirla in modo che
+impari a prevedere il mondo, non a memorizzarlo]{.pt-matita}.
 
 ## La scommessa di LeCun (e chi non è d'accordo)
 
-Nel 2022 LeCun mette online, aperto ai commenti di chiunque, un documento di
-una sessantina di pagine: *A Path Towards Autonomous Machine Intelligence*
-{cite}`lecun2022path`. È un programma di ricerca e non un articolo di
-risultati, cioè il disegno di come andrebbe costruita una macchina che agisce
-in autonomia nel mondo. Il disegno è fatto di pezzi che si passano il
-lavoro: uno guarda, uno ricorda, uno propone la mossa, uno pianifica provando
-le alternative. Al centro c'è un modello del mondo, imparato guardando e senza
-etichette.
+Nel 2022 LeCun pubblica in rete un documento di una sessantina di pagine,
+*A Path Towards Autonomous Machine Intelligence* {cite}`lecun2022path`, aperto
+ai commenti di chiunque. Il documento non riporta risultati sperimentali: è un
+programma di ricerca, cioè il progetto di come andrebbe costruita una macchina
+capace di agire in autonomia nel mondo. Quella macchina è composta da moduli
+che si passano il lavoro: uno percepisce, uno ricorda, uno propone l'azione,
+uno pianifica provando le alternative. Al centro c'è un modello del mondo,
+appreso dall'osservazione e senza etichette.
 
-La tesi ha una faccia costruttiva (come *dovrebbe* essere fatta un'intelligenza
-artificiale che capisce il mondo) e una polemica: i modelli di linguaggio
-autoregressivi, addestrati solo a indovinare la parola successiva, per quanto
-grandi non basteranno. LeCun ha legato a questa tesi anche la propria carriera:
-alla fine del 2025 ha lasciato Meta, dove nel 2013 aveva fondato il laboratorio
-di ricerca FAIR, per fondare una società dedicata ai world model.
+La tesi di LeCun ha un lato costruttivo, che descrive come *dovrebbe* essere
+fatta un'intelligenza artificiale che capisce il mondo, e un lato polemico: i
+modelli di linguaggio autoregressivi, addestrati soltanto a prevedere la parola
+successiva, non basteranno, per quanto grandi possano diventare. A questa tesi
+LeCun ha legato anche la propria carriera: alla fine del 2025 ha lasciato Meta,
+dove nel 2013 aveva fondato il laboratorio di ricerca FAIR, per avviare una
+società dedicata ai world model.
 
-Dentro quel programma c'è anche la retrocessione dell'apprendimento per
-rinforzo a «ciliegina sulla torta» {cite}`lecun2016cake` (la torta è ciò che si
-impara guardando il mondo, la ciliegina il premio), che il dibattito sul
-rinforzo ha pesato insieme alle obiezioni. L'argomento è il criterio di quel
-dibattito: chi impara per tentativi riceve una correzione poverissima, un
-«bravo» a fine giornata, mentre chi prevede il mondo ne riceve una a ogni
-istante. Da lì viene [la proposta di sostituire i tentativi con la
-pianificazione dentro un modello del mondo]{.pt-matita}, che è l'oggetto delle
-pagine che seguono.
+Lo stesso programma relega l'apprendimento per rinforzo al ruolo di «ciliegina
+sulla torta» {cite}`lecun2016cake`: la torta è ciò che si impara osservando il
+mondo, la ciliegina è il premio. L'argomento di LeCun si basa sulla quantità di
+informazione portata dal segnale, che è lo stesso criterio con cui il dibattito
+sul rinforzo ha valutato questa tesi e le obiezioni che ha ricevuto. Chi impara
+per tentativi riceve una correzione poverissima, come un «bravo» a fine
+giornata, mentre chi prevede il mondo ne riceve una a ogni istante. Da qui
+nasce [la proposta di sostituire i tentativi con la pianificazione dentro un
+modello del mondo]{.pt-matita}.
 
 `````{tab} Elementare
 
-L'accusa di LeCun, in soldoni: un LLM scrive come chi detta una storia una
-parola alla volta senza poter mai rileggere. Ogni parola è una scommessa basata
-sulle precedenti; se una scommessa introduce uno sbaglio (un personaggio che
-cambia nome, un bicchiere che cade verso l'alto) le parole dopo costruiscono
-sopra lo sbaglio, e più la storia è lunga più è probabile che deragli. Mettiamo
-che vada storta una parola su cento: dopo cinquecento parole, di cento racconti
-così ne resta in piedi meno di uno. Novantanove su cento reggono la prima
-parola, novantanove su cento di quelli la seconda, e così cinquecento volte.
+L'accusa di LeCun è questa: un LLM scrive come chi detta una storia una parola
+alla volta, senza poter mai rileggere ciò che è già stato scritto. Ogni parola
+è una scommessa basata sulle precedenti. Se una scommessa introduce uno sbaglio
+(un personaggio che cambia nome, un bicchiere che cade verso l'alto), le parole
+successive costruiscono sopra lo sbaglio, e più la storia è lunga, più è
+probabile che deragli. Ammettiamo che vada storta una
+parola su cento. Novantanove racconti su cento superano indenni la prima
+parola, novantanove su cento di quelli superano la seconda, e così via per
+cinquecento volte: dopo cinquecento parole, di cento racconti così ne resta in
+piedi meno di uno.
 
-Secondo LeCun, a un sistema simile manca il cinema interiore del gatto: non
-immagina la scena, non prova le alternative nella testa, non ha mai visto un
-bicchiere cadere; ha solo letto miliardi di frasi e sceglie la parola più
-plausibile dopo le altre.
+Secondo LeCun, a un sistema di questo tipo manca il cinema interiore del gatto.
+Non immagina la scena, non prova le alternative nella propria testa e non ha
+mai visto cadere un bicchiere: ha soltanto letto miliardi di frasi, e sceglie
+la parola più plausibile da aggiungere a quelle già scritte.
 
-Questa è però una *posizione* nel dibattito scientifico, non una verità
-assodata. Altri ricercatori rispondono che per indovinare bene la parola
-successiva in tutti i testi del mondo bisogna, in qualche misura, aver imparato
-molto del mondo che quei testi descrivono, e fanno notare che intanto i modelli
-continuano a migliorare. In parte rileggono il proprio testo: capita che si
-accorgano dello sbaglio e lo aggiustino nella frase dopo, e allora la catena
-non si spezza. Un esperimento pensato per decidere la questione con i dati
-invece che con gli slogan, condotto su un gioco da tavolo, è la prova più
-pulita che il dibattito abbia prodotto: lo racconta la {doc}`sezione sui
-simulatori e il dibattito
-</WorldModels/simulatori-e-dibattito>`. Chi abbia ragione è ancora da vedere.
+Questa, però, è una *posizione* nel dibattito scientifico, non una verità
+assodata. Altri ricercatori rispondono che, per prevedere bene la parola
+successiva in tutti i testi del mondo, bisogna in qualche misura aver imparato
+molto del mondo che quei testi descrivono; e fanno notare che nel frattempo i
+modelli continuano a migliorare. Inoltre i modelli rileggono, in parte, ciò che
+hanno scritto: capita che si accorgano di uno sbaglio e lo correggano nella
+frase successiva, e in quel caso la catena non si spezza. La prova più netta
+che il dibattito abbia prodotto è un esperimento condotto su un gioco da
+tavolo, pensato per decidere la questione con i dati invece che con gli slogan
+e descritto nella {doc}`sezione sui simulatori e il dibattito
+</WorldModels/simulatori-e-dibattito>`. Chi abbia ragione resta ancora da
+stabilire.
 
 `````
 
 `````{tab} Superiore
 
 Un LLM autoregressivo {cite}`brown2020language` fattorizza la probabilità di
-una sequenza come $P(w_1, \dots, w_n) = \prod_{t=1}^{n} P(w_t \mid w_{<t})$ e
-genera campionando un token alla volta. L'argomento che LeCun ripete nei
-seminari è di natura moltiplicativa: se a ogni token la probabilità di uscire
-dall'insieme delle continuazioni accettabili è $p$, sempre la stessa e
-indipendente da quanto è già stato scritto, e se l'errore non è
-recuperabile, la probabilità che una sequenza di $n$ token resti accettabile
-decade come $(1-p)^n$: con $p = 0{,}01$ e $n = 500$ ne resta
-appena $0{,}99^{500} \approx 0{,}007$, meno dell'1%.
+una sequenza come $P(w_1, \dots, w_n) = \prod_{t=1}^{n} P(w_t \mid w_{<t})$, e
+genera il testo campionando un token alla volta. L'argomento che LeCun ripete
+nei seminari è di natura moltiplicativa. Supponiamo che a ogni token la
+probabilità di uscire dall'insieme delle continuazioni accettabili sia $p$,
+sempre la stessa e indipendente da quanto è già stato scritto, e che l'errore
+non sia recuperabile. Allora la probabilità che una sequenza di $n$ token resti
+accettabile decade come $(1-p)^n$: con $p = 0{,}01$ e $n = 500$ resta appena
+$0{,}99^{500} \approx 0{,}007$, meno dell’1%.
 
-Le obiezioni colpiscono proprio le ipotesi: gli errori non sono né indipendenti
-né irrecuperabili (i modelli, empiricamente, si correggono), e nulla fissa
-$p$ costante al crescere di scala e addestramento
-{cite}`kaplan2020scaling`. Esperimenti di *probing*, inoltre, indicano che un
-GPT a 8 strati addestrato soltanto su sequenze di mosse dell'Otello (20 milioni
-di partite sintetiche) sviluppa una rappresentazione interna dello stato della
-scacchiera, e che intervenire su di essa cambia le mosse proposte
-{cite}`li2023emergent`: un world model implicito, per quanto rudimentale, emerso
-dalla sola predizione del token successivo, in un mondo di 64 caselle con regole
-fisse. Misure e limiti sono nella {doc}`sezione sui simulatori e il dibattito
-</WorldModels/simulatori-e-dibattito>`.
+Le obiezioni colpiscono proprio queste ipotesi. Gli errori non sono né
+indipendenti né irrecuperabili (empiricamente, i modelli si correggono), e
+nulla garantisce che $p$ resti costante al crescere della scala e
+dell'addestramento {cite}`kaplan2020scaling`. Esperimenti di sondaggio
+(*probing*) indicano inoltre che un GPT a 8 strati, addestrato soltanto su
+sequenze di mosse dell'Otello (20 milioni di partite sintetiche), sviluppa una
+rappresentazione interna dello stato della scacchiera, e che intervenire su di
+essa cambia le mosse proposte {cite}`li2023emergent`. Si tratta di un world
+model implicito, per quanto rudimentale, emerso dalla sola predizione del token
+successivo in un mondo di 64 caselle con regole fisse. Le misure e i limiti di
+questo risultato sono discussi nella {doc}`sezione sui simulatori e il
+dibattito </WorldModels/simulatori-e-dibattito>`.
 
-La proposta alternativa di
-{cite}`lecun2022path` (predire non nello spazio dei token o dei pixel ma in
-uno spazio di rappresentazioni astratte, con architetture *joint-embedding*
-addestrate a energia) è ciò che studia la {doc}`sezione sulla JEPA
-</WorldModels/jepa>`, nel linguaggio del {doc}`capitolo sui modelli a energia
-</ModelliEnergia/overview>`.
+La proposta alternativa di LeCun {cite}`lecun2022path` consiste nel predire non
+nello spazio dei token o dei pixel, ma in uno spazio di rappresentazioni
+astratte, con architetture *joint-embedding* addestrate come modelli a energia.
+La {doc}`sezione sulla JEPA </WorldModels/jepa>` la studia nel linguaggio del
+{doc}`capitolo sui modelli a energia </ModelliEnergia/overview>`.
 
 `````
 
 ## Quattro risposte alla stessa domanda
 
-Come si dà a una macchina un modello del mondo, e che cosa ci deve stare
-dentro? Le risposte sono quattro, e vengono da strade diverse.
+Come si fornisce a una macchina un modello del mondo, e che cosa deve
+contenere? La ricerca ha dato quattro risposte, che vengono da tradizioni
+diverse.
 
-La prima sono i mondi in miniatura. Nel 2018 David Ha e Jürgen Schmidhuber
-addestrano un agente a schivare palle di fuoco in un livello di *Doom*, e lo
-addestrano *dentro il suo stesso sogno*: è il nome che danno alla simulazione
-del gioco che il programma si è costruito da sé, guardando partite giocate a
-caso. A far proseguire la partita sognata è una rete ricorrente, che legge un
-fotogramma compresso alla volta portandosi dietro un riassunto di quel che ha
-visto, e la policy dell'agente si allena lì dentro senza toccare il gioco vero.
+La prima risposta sono i mondi in miniatura. Nel 2018 David Ha e Jürgen
+Schmidhuber addestrano un agente a schivare palle di fuoco in un livello di
+*Doom*, e lo addestrano *dentro il suo stesso sogno*. Con questo nome indicano
+la simulazione del gioco che il programma si è costruito da solo, osservando
+partite giocate a caso. A far proseguire la partita sognata è una rete
+ricorrente, che legge un fotogramma compresso alla volta e conserva un
+riassunto di ciò che ha visto; la policy dell'agente si addestra dentro questa
+simulazione, senza toccare il gioco vero.
 
-Dal 2020 quella linea di ricerca arriva ai Dreamer di Danijar Hafner e
-colleghi. DreamerV3, uscito su *Nature* nel 2025 {cite}`hafner2023mastering`,
-ottiene un diamante in *Minecraft* senza dimostrazioni umane: il primo
-algoritmo a riuscirci partendo da zero, dichiarano gli autori, a condizioni che
-la sezione dedicata illustra. Dreamer 4, nel settembre dello stesso anno, ci
-arriva senza mai giocare durante l'addestramento: il modello del mondo lo
-impara da registrazioni di partite giocate da persone, la strategia prima per
-imitazione su quelle registrazioni, poi per rinforzo soltanto dentro il modello
-{cite}`hafner2025training`.
+Dal 2020 questa linea di ricerca porta ai Dreamer di Danijar Hafner e colleghi.
+DreamerV3, pubblicato su *Nature* nel 2025 {cite}`hafner2023mastering`, ottiene
+un diamante in *Minecraft* senza dimostrazioni umane; secondo gli autori è il
+primo algoritmo a riuscirci partendo da zero, con alcune condizioni che la
+sezione sui mondi in miniatura precisa. Dreamer 4, nel settembre dello stesso
+anno, raggiunge lo stesso risultato senza mai giocare durante l'addestramento.
+Impara il modello del mondo da registrazioni di partite giocate da persone, e
+la strategia in due tempi: prima per imitazione su quelle registrazioni, poi
+per rinforzo soltanto dentro il modello {cite}`hafner2025training`.
 
-Seconda risposta, la via di LeCun: prevedere nello spazio delle
-rappresentazioni invece che in quello dei pixel, cioè prevedere il riassunto di
-quel che verrà e non ogni puntino dello schermo. Le architetture che lo fanno si
-chiamano JEPA (*Joint-Embedding Predictive Architecture*, architettura
-predittiva a rappresentazioni congiunte): un encoder riassume la parte vista, un
-secondo encoder la parte da prevedere, e un predittore stima il secondo
-riassunto a partire dal primo, nello stesso spazio. Le versioni principali
-sono tre: I-JEPA per le immagini, V-JEPA per i video e V-JEPA 2, che con lo
-stesso schema guida un braccio robotico. Una JEPA è un modello a energia nel
-senso del {doc}`capitolo dedicato </ModelliEnergia/overview>`, e ne eredita il
-pericolo principale, il collasso: le due reti possono mettersi d'accordo per
-dare a ogni cosa lo stesso riassunto. Come lo si eviti lo racconta la
-{doc}`sezione sulle JEPA </WorldModels/jepa>`.
+La seconda risposta è la via di LeCun: prevedere nello spazio delle
+rappresentazioni invece che in quello dei pixel, cioè prevedere un riassunto di
+ciò che accadrà e non ogni punto dello schermo. Le architetture che seguono
+questa via si chiamano JEPA (*Joint-Embedding Predictive Architecture*,
+architettura predittiva a rappresentazioni congiunte). In una JEPA un encoder
+riassume la parte osservata, un secondo encoder riassume la parte da prevedere,
+e un predittore stima il secondo riassunto a partire dal primo, nello stesso
+spazio. Le versioni principali sono tre: I-JEPA per le immagini, V-JEPA per i
+video e V-JEPA 2, che con lo stesso schema guida un braccio robotico. Una JEPA
+è un modello a energia nel senso del {doc}`capitolo dedicato
+</ModelliEnergia/overview>`, e ne eredita il pericolo principale, il collasso:
+le due reti possono accordarsi per assegnare a qualunque osservazione lo stesso
+riassunto. La {doc}`sezione sulle JEPA </WorldModels/jepa>` spiega come lo si
+eviti.
 
-Terza risposta, l’inferenza attiva, che cambia disciplina: viene dalle
-neuroscienze teoriche. La tesi è che percezione, azione e apprendimento
-minimizzino la stessa quantità, l’energia libera variazionale, che fa da tetto
-alla sorpresa di ciò che si osserva: la percezione aggiorna le credenze,
-l'azione cambia le osservazioni, l'apprendimento cambia il modello, più
-lentamente. Ne esce un sistema senza una ricompensa scritta a parte, perché le
-preferenze dell'organismo stanno nei priori del modello, accanto alle sue
+La terza risposta, l’inferenza attiva, viene da un'altra disciplina, le
+neuroscienze teoriche. La sua tesi è che percezione, azione e apprendimento
+minimizzino la stessa quantità, l’energia libera variazionale, che è un limite
+superiore della sorpresa di ciò che si osserva. Ognuno di questi processi la
+riduce a modo suo: la percezione aggiorna le credenze, l'azione cambia le
+osservazioni, l'apprendimento cambia il modello, più lentamente. Ne risulta un
+sistema senza una ricompensa definita a parte, perché le preferenze
+dell'organismo sono contenute nei priori del modello, accanto alle sue
 aspettative.
 
-Ultima risposta, i simulatori generativi di video: Sora di OpenAI, presentato
-nel febbraio 2024 come passo verso «simulatori di mondo»
+L'ultima risposta sono i simulatori generativi di video. Ne fanno parte Sora di
+OpenAI, presentato nel febbraio 2024 come un passo verso «simulatori di mondo»
 {cite}`brooks2024video`, e la famiglia Genie di Google DeepMind, che dal 2024
-genera ambienti in cui si può giocare {cite}`bruce2024genie`. Con loro arriva
-una domanda che resta del tutto aperta: generare video plausibili significa aver
-capito la fisica, o soltanto saperla imitare?
+genera ambienti in cui si può giocare {cite}`bruce2024genie`. Questi sistemi
+pongono una domanda che resta del tutto aperta: generare video plausibili
+significa aver capito la fisica, o soltanto saperla imitare?
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
 - Un world model è un cinema interiore: un simulatore dell'ambiente che la
-  macchina si costruisce, e che le serve per prevedere cosa succede, scegliere
-  la mossa e provare alternative senza pagarle nel mondo vero. L'idea del
-  «modello in scala ridotta della realtà» è di Kenneth Craik (1943).
-- Chi non ha il simulatore impara schiantandosi nel mondo vero; chi ce l'ha si
+  macchina si costruisce. Le serve per prevedere che cosa succederà, scegliere
+  la mossa e provare alternative senza subirne le conseguenze nel mondo vero.
+  L'idea del «modello in scala ridotta della realtà» è di Kenneth Craik (1943).
+- Chi non ha un simulatore impara schiantandosi nel mondo vero; chi lo ha si
   allena nella propria immaginazione, come i piloti prima di salire su un
-  aereo. La seconda strada usa molta meno esperienza (al programma che
-  impara i giochi Atari senza simulatore serve più di un mese di gioco per
-  titolo, alla persona con cui è confrontato bastavano un paio d'ore di
-  pratica), ma ha un limite: se il simulatore è impreciso ci si allena a
-  vincere un gioco che non esiste, e in un mondo che non si riassesta
-  spontaneamente l'imprecisione si somma quanto più lontano si prova a guardare.
-- Il senso comune è un repertorio di previsioni e non un elenco di fatti
-  (le cose non sostenute cadono, quel che è nascosto continua a esistere) che
-  i bambini costruiscono guardando, anche se quanto ne abbiano già alla
-  nascita è discusso. Nessuno etichetta niente: il maestro è il futuro, e la
-  lezione arriva quando il mondo smentisce la previsione.
-- Per LeCun un modello che indovina una parola alla volta non basta: serve un
-  sistema che immagini il mondo, non solo il racconto del mondo. È una
-  posizione autorevole dentro un dibattito aperto, non un verdetto: altri
-  ricercatori sostengono che, per azzeccare le parole, quei modelli un modello
-  del mondo se lo siano già costruito dentro, per quanto rudimentale.
-- Nella stessa proposta c'è una retrocessione: imparare per tentativi e premi,
-  dice LeCun, è «la ciliegina sulla torta», e al suo posto va la pianificazione
-  dentro un modello del mondo. Il motivo è l'informazione e non il disprezzo:
-  chi impara per tentativi riceve una correzione pochissimo informativa, una
-  specie di «bravo» a fine giornata, mentre chi prevede il mondo viene corretto
-  a ogni istante.
-- La domanda finale: chi sa girare il filmato giusto ha capito come funziona
-  il mondo, o è solo bravissimo a imitarlo?
+  aereo. La seconda strada richiede molta meno esperienza: il programma che
+  impara i giochi Atari senza simulatore ha bisogno di più di un mese di gioco
+  per titolo, mentre alla persona con cui è confrontato bastavano un paio d'ore
+  di pratica. Il limite è che, se il simulatore è impreciso, ci
+  si allena a vincere un gioco che non esiste; e in un mondo che non torna da
+  solo in equilibrio, l'imprecisione si accumula tanto più quanto più lontano si
+  prova a guardare.
+- Il senso comune è un repertorio di previsioni, più che un elenco di fatti: le
+  cose non sostenute cadono, ciò che è nascosto continua a esistere. I bambini
+  lo costruiscono guardando, anche se è discusso quanto ne abbiano già alla
+  nascita. Nessuno etichetta niente: a insegnare è il futuro, e la lezione
+  arriva quando il mondo smentisce la previsione.
+- Per LeCun un modello che prevede una parola alla volta non basta: serve un
+  sistema che immagini il mondo, e non soltanto il racconto del mondo. È una
+  posizione autorevole dentro un dibattito aperto, non un verdetto. Altri
+  ricercatori sostengono che quei modelli, per prevedere bene le parole, si
+  siano già costruiti dentro un modello del mondo, per quanto rudimentale.
+- La stessa proposta ridimensiona l'apprendimento per tentativi e premi: per
+  LeCun è «la ciliegina sulla torta», e al suo posto va messa la pianificazione
+  dentro un modello del mondo. Il motivo non è il disprezzo, ma la quantità di
+  informazione: chi impara per tentativi riceve una correzione pochissimo
+  informativa, una specie di «bravo» a fine giornata, mentre chi prevede il
+  mondo viene corretto a ogni istante.
+- Resta aperta una domanda: chi sa girare il filmato giusto ha capito come
+  funziona il mondo, o è soltanto bravissimo a imitarlo?
 ```
 
 `````
@@ -435,39 +464,41 @@ capito la fisica, o soltanto saperla imitare?
 ```{admonition} Da ricordare
 :class: important
 - Un world model è un simulatore interno *appreso* dell'ambiente,
-  $p_\theta(s_{t+1} \mid s_t, a_t)$: serve a prevedere, pianificare e provare
-  azioni diverse senza farle per davvero. L'idea del «modello in scala
+  $p_\theta(s_{t+1} \mid s_t, a_t)$, che serve a prevedere, a pianificare e a
+  provare azioni diverse senza eseguirle davvero. L'idea del «modello in scala
   ridotta della realtà» risale a Kenneth Craik (1943).
-- Model-free prova nel mondo, model-based prova nell'immaginazione: il secondo
-  promette di ridurre le interazioni necessarie (il DQN ne usa decine di
-  milioni di fotogrammi per gioco, il collaudatore umano con cui è confrontato
-  circa due ore di pratica), al costo del *model bias*. Con dinamica
-  $L$-Lipschitz ed errore del modello al più $\epsilon$ negli stati immaginati,
-  lo scarto dopo $k$ passi è maggiorato da $\epsilon \sum_{i<k} L^{i}$:
-  esponenziale per $L > 1$, limitato da $\epsilon/(1-L)$ per $L < 1$.
-- Il senso comune è un repertorio di previsioni (fisica intuitiva) che i
-  bambini costruiscono guardando, senza etichette: apprendimento
-  auto-supervisionato, dove il bersaglio è il futuro stesso. Gli esperimenti
+- Un metodo model-free prova le azioni nel mondo, uno model-based
+  nell'immaginazione. Il secondo promette di ridurre le interazioni necessarie
+  (il DQN usa decine di milioni di fotogrammi per gioco, il collaudatore umano
+  con cui è confrontato circa due ore di pratica), ma introduce il *model bias*.
+  Con dinamica deterministica $L$-Lipschitz ed errore del modello al più
+  $\epsilon$ negli stati immaginati, lo scarto dopo $k$ passi è maggiorato da
+  $\epsilon \sum_{i<k} L^{i}$: la maggiorazione è esponenziale per $L > 1$ e
+  limitata da $\epsilon/(1-L)$ per $L < 1$.
+- Il senso comune è un repertorio di previsioni (la fisica intuitiva) che i
+  bambini costruiscono osservando, senza etichette. È un apprendimento
+  auto-supervisionato, in cui il bersaglio è il futuro stesso. Gli esperimenti
   di violazione dell'aspettativa misurano l'attesa, non la sua origine, e la
-  quota innata è discussa.
-- Per LeCun {cite}`lecun2022path` gli LLM autoregressivi non bastano: serve
-  un world model che predica in uno spazio di rappresentazioni. È una
-  posizione autorevole dentro un dibattito aperto, non un consenso: altri
-  ricercatori vedono negli LLM world model impliciti già in formazione.
-- La stessa proposta retrocede il reinforcement learning a «ciliegina sulla
-  torta» {cite}`lecun2016cake`, in favore del controllo predittivo su modello.
-  L'argomento è l'informazione del bersaglio (uno scalare per episodio contro
-  ordini di grandezza in più nel pre-addestramento) e l'assegnazione del credito
-  lungo la traiettoria: la {doc}`sezione sul dibattito attorno al rinforzo
+  quota innata è oggetto di discussione.
+- Per LeCun {cite}`lecun2022path` gli LLM autoregressivi non bastano: serve un
+  world model che predica in uno spazio di rappresentazioni. È una posizione
+  autorevole dentro un dibattito aperto, non un consenso; altri ricercatori
+  vedono negli LLM dei world model impliciti già in formazione.
+- La stessa proposta relega il reinforcement learning al ruolo di «ciliegina
+  sulla torta» {cite}`lecun2016cake`, in favore del controllo predittivo basato
+  su modello. L'argomento riguarda la quantità di informazione nel bersaglio
+  (uno scalare per episodio, contro ordini di grandezza in più nel
+  pre-addestramento) e l'assegnazione del credito lungo la traiettoria; la
+  {doc}`sezione sul dibattito attorno al rinforzo
   </AutoSupervisione/dibattito-rl>` lo quantifica, dando spazio alle obiezioni.
 - Il percorso del capitolo: mondi in miniatura (Ha & Schmidhuber, la linea
   Dreamer fino a Dreamer 4) → JEPA (I-JEPA, V-JEPA, V-JEPA 2) → inferenza
-  attiva (percezione, azione e apprendimento come minimizzazioni della stessa
+  attiva (percezione, azione e apprendimento come minimizzazione della stessa
   energia libera, con le preferenze nei priori invece che in una ricompensa) →
-  simulatori video generativi e dibattito. Il linguaggio dell'energia, su cui
-  poggia la JEPA, è quello del capitolo sui modelli a energia, e non è la
-  stessa «energia» dell'inferenza attiva: la sezione sull'inferenza attiva lo
-  dice apertamente.
+  simulatori video generativi e dibattito. Il linguaggio dell'energia su cui
+  poggia la JEPA è quello del capitolo sui modelli a energia, e questa
+  «energia» non è la stessa dell'inferenza attiva, come la sezione
+  sull'inferenza attiva dichiara esplicitamente.
 ```
 
 `````

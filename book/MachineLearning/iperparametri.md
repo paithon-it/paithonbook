@@ -6,400 +6,426 @@ descrizione: "Come si scelgono gli iperparametri di un modello: grid search,
 ---
 # Trovare gli iperparametri
 
-Nel dicembre 2017, dal palco di NIPS, la più importante conferenza mondiale di
-machine learning (oggi si chiama NeurIPS), Ali Rahimi ritirò un premio per un
-lavoro di dieci anni prima e ne approfittò per dire qualcosa di scomodo: «il
+Nel dicembre 2017, sul palco di NIPS, la più importante conferenza mondiale di
+machine learning (oggi si chiama NeurIPS), Ali Rahimi ricevette un premio per
+un lavoro di dieci anni prima. Ne approfittò per dire una cosa scomoda: «il
 machine learning è diventato alchimia».
 
-Non ce l'aveva con i risultati, che ci sono, ma con le fondamenta. Facciamo
-funzionare le cose, disse, senza sapere *perché* funzionino, e portò tre
-esempi. Uno era un problemino minuscolo su cui la discesa del gradiente si
-pianta prima di arrivare in fondo, con ancora sotto i piedi un terreno in
-pendenza. Un altro era un ingrediente che a quel tempo tutti mettevano nelle
-reti e di cui, a suo dire, «come disciplina non sappiamo quasi niente»: la
-*batch normalization* (la racconta la {doc}`sezione su come far funzionare le
-reti profonde </DeepLearning/ottimizzazione-regolarizzazione>`).
+La sua critica non riguardava i risultati, che ci sono, ma le fondamenta:
+facciamo funzionare le cose, disse, senza sapere *perché* funzionino. A
+sostegno portò tre esempi. Il primo era un problema minuscolo su cui la discesa
+del gradiente rallenta fino quasi a fermarsi prima di arrivare in fondo, benché
+in quel punto il terreno sia ancora in pendenza. Il secondo era una tecnica che
+a quel tempo tutti inserivano nelle reti e di cui, a suo dire, «come disciplina
+non sappiamo quasi niente»: la *batch normalization*, descritta nella
+{doc}`sezione su come far funzionare le reti profonde
+</DeepLearning/ottimizzazione-regolarizzazione>`.
 
-Il terzo era la storia di un sistema che si era rotto senza che nessuno capisse
-perché: qualcuno aveva cambiato il modo di arrotondare i numeri dentro una
-libreria, e l'errore era passato da meno del 25% a circa il 99,97%. La
-spiegazione, arrivata dopo, smentisce a metà l'aneddoto: quell'arrotondamento
-portava a uno un numero che doveva restare appena sotto, e da lì usciva una
-divisione per zero. Un difetto del programma, quindi, non del metodo.
+Il terzo era la storia di un sistema che aveva smesso di funzionare senza che
+nessuno capisse perché: qualcuno aveva cambiato il modo in cui una libreria
+arrotondava i numeri, e l'errore era passato da meno del 25% a circa il 99,97%.
+La spiegazione, arrivata in seguito, smentisce in parte l'aneddoto:
+quell'arrotondamento portava a uno un numero che doveva restare appena
+inferiore, e da lì nasceva una divisione per zero. Si trattava quindi di un
+difetto del programma, non del metodo.
 
-Gli iperparametri, in quel discorso, non erano nominati nemmeno una volta.
-Eppure, se l'alchimia si vede a occhio nudo da qualche parte, si vede in loro:
-ricette tramandate di laboratorio in laboratorio, dosi aggiustate a occhio,
-risultati che arrivano senza che nessuno sappia spiegare fino in fondo perché.
+In quel discorso gli iperparametri non furono mai nominati. Eppure è proprio
+negli iperparametri che l'alchimia si vede più chiaramente: valori tramandati
+di laboratorio in laboratorio come ricette, dosi aggiustate a occhio, risultati
+che arrivano senza che nessuno sappia spiegare fino in fondo perché.
 
-Un **iperparametro** è una grandezza che si fissa prima di cominciare e che
-l'addestramento non modifica; nel gergo di laboratorio si chiama anche
-manopola.
+Un **iperparametro** (*hyperparameter*) è una grandezza che si fissa prima
+dell'addestramento e che l'addestramento non modifica; nel gergo dei
+laboratori lo si chiama anche «manopola».
 
-Fra quelli già incontrati ci sono la lunghezza del passo della discesa del
-gradiente (il *learning rate* $\eta$, introdotto con la regressione lineare) e
-la forza del freno alla memorizzazione (la $\lambda$, la lettera greca
-*lambda*, della regolarizzazione vista insieme all'overfitting). Ne verranno
-altri, ad esempio la profondità massima di un albero di decisione e il numero
-di strati di una rete.
+Ne hai già incontrati alcuni. Uno è la lunghezza del passo della discesa del
+gradiente, cioè il *learning rate* $\eta$, introdotto con la regressione
+lineare. Un altro è la forza della regolarizzazione, la $\lambda$ (la lettera
+greca *lambda*) che frena la memorizzazione, vista insieme all'overfitting.
+Altri compariranno più avanti, ad esempio la profondità massima di un albero di
+decisione e il numero di strati di una rete.
 
-Non vanno confusi con i parametri, che sono i numeri interni aggiustati
-dall'addestramento. Gli iperparametri, invece, restano dove li abbiamo messi, e
-dalla loro scelta dipende molto la qualità del risultato.
+Gli iperparametri non vanno confusi con i parametri, cioè con i numeri interni
+del modello che l'addestramento regola. Un iperparametro, invece, resta al
+valore che abbiamo scelto, e da quella scelta dipende in larga misura la
+qualità del risultato.
 
 La {doc}`sezione su overfitting e validazione
 </MachineLearning/overfitting-validazione>` ha già stabilito su quali dati
-giudicare questa scelta: il validation set, o meglio la cross-validation, mai
-il test. Resta da stabilire come esplorare lo spazio delle combinazioni.
-Regolare gli iperparametri a mano finché «funziona» è l'alchimia di cui parlava
-Rahimi, mentre farlo per bene è un problema di ricerca (*search*) con
-algoritmi, costi e trappole propri.
+giudicare questa scelta: sul validation set, o meglio con la cross-validation,
+mai sul test. Resta da capire come scegliere le combinazioni di valori da
+provare. Regolare gli iperparametri a mano finché il modello «funziona» è
+l'alchimia di cui parlava Rahimi; farlo con metodo è un problema di ricerca
+(*search*), con algoritmi, costi e trappole propri.
 
 ## Provarle tutte: la grid search
 
-L'idea più naturale è la forza bruta: per ogni iperparametro si sceglie una
-manciata di valori candidati e si prova ogni combinazione, tenendo quella con il
-punteggio di validazione migliore. È la **grid search**, o ricerca a griglia,
-che è esaustiva entro la griglia e facile da parallelizzare, perché ogni
-combinazione è indipendente dalle altre e si può valutare su un altro computer.
-Ha però un difetto, il costo, che cresce esponenzialmente con il numero di
-iperparametri.
+L'idea più naturale è la forza bruta: per ogni iperparametro si sceglie un
+piccolo numero di valori candidati, si provano tutte le combinazioni e si tiene
+quella con il punteggio di validazione migliore. Questo procedimento si chiama
+**grid search**, o ricerca a griglia. È esaustivo entro la griglia ed è facile
+da parallelizzare, perché ogni combinazione è indipendente dalle altre e si può
+valutare su un computer diverso. Il suo difetto è il costo, che cresce
+esponenzialmente con il numero di iperparametri.
 
 `````{tab} Elementare
 
 Chi regola una macchina del caffè professionale ha davanti quattro manopole
 (macinatura, temperatura, pressione, tempo di estrazione), ognuna con cinque
-livelli. Per assaggiare tutte le combinazioni servono $5 \times 5 \times 5
-\times 5 = 625$ caffè.
+livelli. Per assaggiare tutte le combinazioni servono
+$5 \times 5 \times 5 \times 5 = 625$ caffè.
 
-Siccome un solo assaggio può ingannare (magari quella tazzina è venuta bene per
-caso, o è capitata a un cliente che il caffè lo prende amaro comunque), ogni
-regolazione va giudicata da cinque clienti diversi, uno per tavolo, e conta
-come è andata in media. È la cross-validation, che a turno tiene da parte un
-blocco di dati diverso e giudica su quello. I caffè diventano quindi $625
-\times 5 = 3\,125$.
+Un solo assaggio, però, può ingannare: magari quella tazzina è venuta bene per
+caso, oppure l'ha giudicata un cliente a cui piace anche il caffè amaro.
+Conviene allora far giudicare ogni regolazione da cinque clienti diversi, uno
+per tavolo, e guardare il giudizio medio. È ciò che fa la cross-validation,
+che a turno tiene da parte un blocco diverso di dati e giudica il modello su
+quello. I caffè diventano così $625 \times 5 = 3\,125$.
 
-Se ogni «caffè» è un addestramento da due minuti, sono
-$3\,125 \times 2 = 6\,250$ minuti, cioè quattro giorni e un terzo di macchina
-accesa. Con una quinta manopola, sempre a cinque livelli, le combinazioni si
-moltiplicano ancora per cinque e i giorni diventano quasi ventidue. È
-l’**esplosione combinatoria**: ogni manopola in più *moltiplica* le
-prove, non le somma.
+Se ogni «caffè» è un addestramento di due minuti, il totale è
+$3\,125 \times 2 = 6\,250$ minuti, cioè quattro giorni e un terzo con la
+macchina sempre accesa. Con una quinta manopola, anch'essa a cinque livelli, le
+combinazioni si moltiplicano ancora per cinque, e i giorni diventano quasi
+ventidue. Questo fenomeno si chiama **esplosione combinatoria**: ogni manopola
+in più non aggiunge prove, le *moltiplica*.
 
-Anche i cinque livelli si scelgono uno per uno. Per il tempo di estrazione, ad
-esempio, bastano passi uguali (venti, venticinque, trenta, trentacinque,
-quaranta secondi). Per la macinatura serve un altro passo, e si procede
-dimezzando, dalla grana del sale grosso a quella della farina: un millimetro,
-mezzo, un quarto, un ottavo, un sedicesimo. A passi uguali di un quarto di
-millimetro i livelli sarebbero invece uno, tre quarti, mezzo, un quarto e zero:
-quattro assaggi nella parte grossa, e fra il quarto di millimetro e la farina
-nemmeno uno.
+Anche i cinque livelli di ogni manopola vanno scelti, e il criterio cambia da
+una manopola all'altra. Per il tempo di estrazione bastano passi uguali: venti,
+venticinque, trenta, trentacinque e quaranta secondi. Per la macinatura serve un
+passo diverso, e si procede dimezzando, dalla grana del sale grosso a quella
+della farina: un millimetro, mezzo, un quarto, un ottavo, un sedicesimo. Con
+passi uguali di un quarto di millimetro i livelli sarebbero invece uno, tre
+quarti, mezzo, un quarto e zero: quattro assaggi fra le grane grosse, e
+nemmeno uno fra il quarto di millimetro e la farina.
 
-Il calcolo si legge anche al contrario. Se il pomeriggio basta per venticinque
-combinazioni, e ognuna si porta dietro i suoi cinque assaggi, con due manopole
-restano cinque livelli per ciascuna, che è una prova seria; con quattro
-manopole restano poco più di due livelli a testa, cioè il minimo, il massimo e
-niente in mezzo. [La griglia, quindi, dà il meglio quando le manopole da girare
-sono una o due]{.pt-matita}.
+Lo stesso calcolo si può fare al contrario, partendo dal tempo disponibile.
+Supponi di avere, in un pomeriggio, il tempo per venticinque combinazioni,
+ciascuna con i suoi cinque assaggi. Con due manopole puoi provare cinque
+livelli per ciascuna, abbastanza per una prova seria; con quattro manopole
+restano poco più di due livelli per manopola, cioè il minimo, il massimo e
+niente in mezzo. [La griglia, quindi, dà il meglio quando le manopole da
+girare sono una o due]{.pt-matita}.
 
 `````
 
 `````{tab} Superiore
 
-Con $d$ iperparametri e $n$ valori candidati ciascuno, la griglia è il prodotto
-cartesiano $\Lambda = \Lambda_1 \times \dots \times \Lambda_d$ con $|\Lambda| =
-n^d$ configurazioni; scriveremo $\boldsymbol{\lambda} \in \Lambda$ per una
-singola configurazione, cioè l'intero vettore di iperparametri, di cui la forza
-di regolarizzazione $\lambda$ è una componente.
+Consideriamo $d$ iperparametri, ciascuno con $n$ valori candidati. La griglia è
+il prodotto cartesiano $\Lambda = \Lambda_1 \times \dots \times \Lambda_d$, che
+contiene $|\Lambda| = n^d$ configurazioni. Indichiamo con
+$\boldsymbol{\lambda} \in \Lambda$ una singola configurazione, cioè l'intero
+vettore degli iperparametri, di cui la forza di regolarizzazione $\lambda$ è
+una componente.
 
-Con $k$-fold cross-validation il costo sale a $k \cdot n^d$ addestramenti, cioè
-è esponenziale in $d$. Inoltre, a parità di budget, la risoluzione per
-dimensione è scarsa, $n = |\Lambda|^{1/d}$: con nove prove in due dimensioni,
-ad esempio, si vedono appena tre valori per asse. Per questo motivo [la grid
-search resta ragionevole per $d \le 2$]{.pt-matita}, e ha il pregio che i punti,
-indipendenti tra loro, si valutano in parallelo. Per i parametri di scala, come
-il learning rate e la forza di regolarizzazione, i candidati vanno disposti in
+Con la $k$-fold cross-validation il costo sale a $k \cdot n^d$ addestramenti,
+ed è quindi esponenziale in $d$. Inoltre, a parità di budget, la risoluzione
+lungo ciascuna dimensione è scarsa, appena $n = |\Lambda|^{1/d}$ valori: ad
+esempio, con nove prove in due dimensioni si osservano soltanto tre valori per
+asse. Per questo motivo [la grid search resta ragionevole per
+$d \le 2$]{.pt-matita}. Ha comunque un pregio: i punti sono indipendenti tra
+loro, e si possono valutare in parallelo. Per i parametri di scala, come il
+learning rate e la forza di regolarizzazione, i candidati si dispongono in
 progressione geometrica ($10^{-4}, 10^{-3}, \dots$).
 
 `````
 
 ## Il caso batte la griglia: la random search
 
-La prima alternativa sembra una resa: estrarre le combinazioni a caso dentro gli
-stessi intervalli, invece di disporle in griglia. Eppure nel 2012 James
+La prima alternativa sembra una rinuncia: invece di disporre le combinazioni in
+una griglia, le si estrae a caso dagli stessi intervalli. Eppure nel 2012 James
 Bergstra e Yoshua Bengio mostrarono che questa **ricerca casuale** (*random
 search*) trova modelli buoni quanto quelli della griglia, o migliori, in una
-frazione del tempo {cite}`bergstra2012random`. Il motivo è empirico: nei loro
-esperimenti, per la maggior parte dei dataset contavano pochi iperparametri, e
-non si sa in anticipo quali.
+frazione del tempo {cite}`bergstra2012random`. La spiegazione è un fatto
+osservato: nei loro esperimenti, per la maggior parte dei dataset contavano
+pochi iperparametri, e non si sa in anticipo quali.
 
-{numref}`fig-grid-vs-random` mostra il caso più semplice, due soli
-iperparametri, di cui uno decisivo e l'altro ininfluente. Il quadrato è lo
-spazio delle prove possibili, con un iperparametro per lato, e ogni pallino è
-una prova. La curva a campana disegnata sopra il quadrato dice come va il
-punteggio al variare dell'iperparametro che conta: più in alto, meglio è, e il
-colmo della campana è il valore che stiamo cercando.
+La {numref}`fig-grid-vs-random` mostra il caso più semplice: due soli
+iperparametri, uno decisivo e l'altro ininfluente. Il quadrato rappresenta lo
+spazio delle prove possibili, con un iperparametro su ciascun lato, e ogni
+pallino è una prova. La curva a campana disegnata sopra il quadrato dà il
+punteggio in funzione dell'iperparametro che conta: più la curva è alta,
+migliore è il punteggio, e il colmo della campana corrisponde al valore che
+stiamo cercando.
 
 ```{figure} ../figures/grid-vs-random.svg
 :name: fig-grid-vs-random
 :alt: Due pannelli affiancati. In ciascuno, un quadrato rappresenta lo spazio di due iperparametri e una curva a campana sopra il quadrato mostra come il punteggio dipende dal solo iperparametro importante, sull'asse orizzontale. A sinistra nove punti in griglia tre per tre si proiettano su appena tre posizioni dell'asse orizzontale; a destra nove punti casuali si proiettano su nove posizioni distinte, e uno cade quasi sul massimo della curva.
 :width: 95%
 
-Nove prove in griglia (a sinistra) si affacciano su appena tre valori
-dell'iperparametro che conta, perché tre a tre stanno in colonna. Nove prove
-casuali (a destra) ne toccano nove diversi, e una finisce a un passo dal colmo
-della campana.
+Nove prove in griglia (a sinistra) esplorano appena tre valori
+dell'iperparametro che conta, perché sono allineate tre per colonna. Nove prove
+casuali (a destra) ne esplorano nove diversi, e una cade quasi sul colmo della
+campana.
 ```
 
 `````{tab} Elementare
 
-Su una vecchia radio la stazione si trova girando la sintonia; il volume, per
-trovarla, non conta nulla. Hai nove tentativi. Se li disponi in una griglia $3
-\times 3$, di frequenze ne provi tre soltanto: ogni colonna ripete la stessa
-sintonia a tre volumi diversi, e due tentativi su tre sono buttati. Nove
-tentativi a caso, invece, toccano nove frequenze tutte diverse, e non serve
-sapere in anticipo quale manopola conti, perché il sorteggio gira tutte le
-manopole insieme.
+Su una vecchia radio la stazione si trova girando la manopola della sintonia;
+quella del volume, per trovarla, non serve a nulla. Hai nove tentativi. Se li
+disponi in una griglia $3 \times 3$, provi soltanto tre frequenze: ogni colonna
+ripete la stessa sintonia con tre volumi diversi, e due tentativi su tre vanno
+sprecati. Nove tentativi a caso toccano invece nove frequenze tutte diverse, e
+non serve sapere in anticipo quale manopola conti, perché il sorteggio le gira
+tutte insieme.
 
-Con più tentativi la probabilità si calcola. Se la stazione si sente su un
-ventesimo della scala, un tentativo a caso la manca diciannove volte su venti,
-e per mancarla tutte le volte si moltiplicano fra loro diciannove ventesimi,
-uno per tentativo; ma [se i tentativi sono sessanta, la probabilità di mancarla
-tutte le volte scende sotto il cinque per cento]{.pt-matita}, e novantacinque
-volte su cento almeno uno cade dentro. Si noti che il calcolo resta lo stesso
-con due manopole e con venti.
+Si può anche calcolare la probabilità che almeno un tentativo trovi la stazione.
+Se la stazione si sente su un ventesimo della scala, un tentativo a caso la
+manca diciannove volte su venti, e la probabilità di mancarla con tutti i
+tentativi si ottiene moltiplicando fra loro tanti diciannove ventesimi quanti
+sono i tentativi. [Se i tentativi sono sessanta, la probabilità di mancarla
+tutte le volte scende sotto il cinque per cento]{.pt-matita}: novantacinque
+volte su cento almeno un tentativo cade sulla stazione. Il calcolo, si noti,
+resta lo stesso con due manopole e con venti.
 
 Tutto però dipende da quanto è larga la stazione. Se si sente su un centesimo
-di scala invece che su un ventesimo, gli stessi sessanta tentativi la trovano
-meno di una volta su due, e nessun sorteggio rimedia: il caso premia chi cerca
-qualcosa di abbastanza largo da essere incontrato per sbaglio.
+della scala invece che su un ventesimo, gli stessi sessanta tentativi la
+trovano meno di una volta su due, e nessun sorteggio può rimediare: il caso
+aiuta soltanto chi cerca qualcosa di abbastanza largo da essere incontrato per
+sbaglio.
 
-Conta anche come si sorteggia. Con una manopola che lavora per divisioni, come
-la macinatura del caffè, si tira a sorte prima la fascia (i millesimi, i
-centesimi, i decimi) e poi il punto dentro la fascia. Altrimenti, sorteggiando
-alla cieca un numero fra un millesimo e uno, novantanove volte su cento esce
-qualcosa sopra il centesimo, e nessuno prova le grane fini.
+Conta anche il modo in cui si sorteggia. Per una manopola i cui livelli si
+ottengono dividendo invece che sommando, come la macinatura del caffè, si
+estrae prima la fascia (i millesimi, i centesimi o i decimi) e poi il punto
+dentro la fascia. Se invece si
+sorteggia alla cieca un numero fra un millesimo e uno, novantanove volte su
+cento esce un valore sopra il centesimo, e le grane fini restano fuori dalla
+ricerca.
 
 `````
 
 `````{tab} Superiore
 
-L'argomento formale è la proiezione. Se l'errore di validazione dipende in modo
-apprezzabile solo da un piccolo sottoinsieme delle $d$ dimensioni (*low
-effective dimensionality*), una griglia di $N$ punti ne proietta appena
-$N^{1/d}$ distinti su ciascun asse, mentre $N$ punti casuali ne proiettano $N$
-{cite}`bergstra2012random`.
+L'argomento formale riguarda le proiezioni sugli assi. Supponiamo che l'errore
+di validazione dipenda in modo apprezzabile solo da un piccolo sottoinsieme
+delle $d$ dimensioni (la cosiddetta *low effective dimensionality*). Allora una
+griglia di $N$ punti proietta su ciascun asse appena $N^{1/d}$ valori distinti,
+mentre $N$ punti casuali ne proiettano $N$ {cite}`bergstra2012random`.
 
-C'è poi, valida in ogni dimensione, una semplice contabilità del volume. Se
-esiste una regione «buona» che copre il 5% del volume dello spazio di ricerca,
-la probabilità che $N$ estrazioni indipendenti la manchino tutte è
-$(1-0{,}05)^N = 0{,}95^N$; quindi la probabilità di centrarla almeno una volta
-è il complementare, $1 - 0{,}95^N$, che per $N = 60$ vale $0{,}954$. In altri
-termini, [sessanta prove la centrano novantacinque volte su cento, in qualunque
-dimensione]{.pt-matita}. Se la regione buona copre l'1% del volume, le stesse
-sessanta prove la centrano con probabilità $1 - 0{,}99^{60} = 0{,}453$. (Vale
-*se* una tale regione esiste ed è così larga: è un'ipotesi sul problema, non
-una promessa.)
+Un secondo argomento, valido in qualunque dimensione, è un semplice calcolo sul
+volume. Se esiste una regione «buona» che occupa il 5% del volume dello spazio
+di ricerca, la probabilità che $N$ estrazioni indipendenti la manchino tutte è
+$(1-0{,}05)^N = 0{,}95^N$. La probabilità di centrarla almeno una volta è
+quindi il complementare, $1 - 0{,}95^N$, che per $N = 60$ vale $0{,}954$. In
+altri termini, [sessanta prove la centrano novantacinque volte su cento, in
+qualunque dimensione]{.pt-matita}. Se la regione buona occupa l’1% del
+volume, le stesse sessanta prove la centrano con probabilità
+$1 - 0{,}99^{60} = 0{,}453$. Il risultato vale *se* una regione del genere
+esiste ed è così ampia: è un'ipotesi sul problema, non una promessa del metodo.
 
-In pratica contano anche le distribuzioni: per i parametri di scala si campiona
-in **log-uniforme**, cioè uniforme sull'esponente, così che il learning rate
-cada tra $10^{-5}$ e $10^{-4}$ con la stessa probabilità con cui cade tra
-$10^{-2}$ e $10^{-1}$.
+In pratica conta anche la distribuzione da cui si campiona. Per i parametri di
+scala si usa la distribuzione **log-uniforme**, cioè uniforme sull'esponente: in
+questo modo il learning rate cade tra $10^{-5}$ e $10^{-4}$ con la stessa
+probabilità con cui cade tra $10^{-2}$ e $10^{-1}$.
 
 `````
 
 ## Tornei a eliminazione: successive halving e Hyperband
 
-Griglia e ricerca casuale dedicano lo stesso budget a ogni candidato, anche a
-quelli che dopo poche epoche sono già chiaramente scadenti. I metodi
-**multi-fidelity**, a più livelli di fedeltà, ribaltano la logica: [valutano
-tutti i candidati con un budget piccolo, per esempio poche epoche, e concedono
-un budget maggiore solo ai migliori]{.pt-matita}. In altri termini, la
-valutazione breve è una versione poco fedele di quella completa, e la selezione
-ha la forma di un torneo a eliminazione diretta.
+Griglia e ricerca casuale dedicano lo stesso budget a ogni candidato. Il budget
+si misura in epoche, cioè in passate complete sull'insieme di addestramento
+(introdotte nella {doc}`sezione su overfitting e validazione
+</MachineLearning/overfitting-validazione>`). Un addestramento completo ne
+richiede decine o centinaia, e il costo di una ricerca è la somma delle epoche
+spese su tutti i candidati. Entrambe le strategie concedono il budget intero
+anche ai candidati che dopo poche epoche sono già chiaramente scadenti.
 
-Il budget si misura in epoche, cioè in passate complete sull'insieme di
-addestramento (introdotte nella {doc}`sezione su overfitting e validazione
-</MachineLearning/overfitting-validazione>`). Un
-addestramento serio ne fa decine o centinaia, e il costo di una ricerca è la
-somma delle epoche spese.
+I metodi **multi-fidelity**, a più livelli di fedeltà, seguono la logica
+opposta: [valutano tutti i candidati con un budget piccolo, per esempio poche
+epoche, e concedono un budget maggiore solo ai migliori]{.pt-matita}. La
+valutazione breve è una versione poco fedele di quella completa, da cui il
+nome, e la selezione ha la forma di un torneo a eliminazione diretta.
 
-In epoche, un torneo ha una proprietà che {numref}`fig-torneo-costo-piatto`
-mostra: ogni turno costa lo stesso.
+Misurato in epoche, un torneo di questo tipo ha una proprietà, mostrata nella
+{numref}`fig-torneo-costo-piatto`: ogni turno costa quanto gli altri.
 
 ```{figure} ../figures/ogni-turno-costa-uguale.svg
 :name: fig-torneo-costo-piatto
 :alt: "Cinque righe orizzontali lunghe uguali, una per turno del torneo. La prima è divisa in ottantun celle sottilissime, ed è etichettata ottantuno candidate con una epoca a testa; la seconda in ventisette celle tre volte più larghe, con tre epoche a testa; la terza in nove celle, con nove epoche; la quarta in tre celle, con ventisette epoche; l'ultima è un blocco solo, in terracotta, con ottantuno epoche. A destra di ogni riga il prodotto, che vale ottantuno tutte e cinque le volte. Sotto, la somma: cinque turni da ottantuno fanno quattrocentocinque epoche in tutto."
 :width: 92%
 
-Cinque turni, cinque righe lunghe uguali: le celle si allargano mentre
-diventano meno, e la lunghezza della riga, che è il costo del turno, non cambia
-mai. In tutto quattrocentocinque epoche.
+Cinque turni, rappresentati da cinque righe della stessa lunghezza. Da un turno
+al successivo le celle diventano meno numerose e più larghe, e la lunghezza
+della riga, che è il costo del turno, resta la stessa. In tutto si spendono
+quattrocentocinque epoche.
 ```
 
 `````{tab} Elementare
 
-Un torneo di tennis non fa giocare cento partite a ogni iscritto, ma fa giocare
-a tutti *una* partita, e solo chi vince continua. Il **successive halving** fa
+Un torneo di tennis non fa giocare cento partite a ogni iscritto: a ciascuno fa
+giocare *una* partita, e solo chi vince prosegue. Il **successive halving** fa
 lo stesso con le combinazioni di manopole. Ad esempio, parti con 81 candidate e
 concedi a ciascuna una sola epoca di addestramento; le 27 migliori ne ricevono
 tre, le 9 migliori nove, le 3 migliori ventisette, e la finalista arriva a 81.
 
-Il nome parla di dimezzare perché la prima versione a ogni turno ne buttava via
-la metà; quante ne passano è una manopola, e la scelta più comune è quella di
-qui, una su tre.
+Il nome significa «dimezzamenti successivi», perché la prima versione del
+metodo, a ogni turno, scartava metà delle candidate. Quante candidate passino
+al turno successivo è a sua volta una manopola da regolare, e la scelta più
+comune è quella dell'esempio: una su tre.
 
-Ogni turno costa quanto gli altri, perché a ogni giro i
-sopravvissuti si riducono a un terzo e le epoche a testa si triplicano:
-$81 \times 1$, poi $27 \times 3$, poi $9 \times 9$, poi $3 \times 27$, poi
-$1 \times 81$. Fanno 81 epoche per turno, e i turni sono cinque: 405 epoche in
-tutto. Addestrare fino in fondo tutte e 81 le candidate ne costerebbe
-$81 \times 81 = 6\,561$, sedici volte tanto.
+Ogni turno costa quanto gli altri, perché da un turno al successivo le
+candidate rimaste si riducono a un terzo e le epoche concesse a ciascuna si
+triplicano:
+$81 \times 1$, poi $27 \times 3$, poi $9 \times 9$, poi $3 \times 27$, infine
+$1 \times 81$. Sono 81 epoche per turno, e poiché i turni sono cinque il totale
+è di 405 epoche. Addestrare fino in fondo tutte e 81 le candidate ne
+richiederebbe $81 \times 81 = 6\,561$, sedici volte tanto.
 
-C'è però un rischio, e nel torneo si vede bene: la giocatrice che ha bisogno di
-un set per scaldarsi perde il primo turno e torna a casa, anche se sulla
-distanza le avrebbe battute tutte. Le combinazioni di manopole si comportano
-allo stesso modo: certe partono piano e finirebbero forte, i "diesel", e un
-primo turno di una sola epoca le manda fuori per questo.
+Il torneo ha però un rischio, e nel tennis lo si vede bene: una giocatrice che
+ha bisogno di un set per scaldarsi perde il primo turno e torna a casa, anche se
+sulla lunga distanza avrebbe battuto tutte le altre. Alcune combinazioni di
+manopole si comportano allo stesso modo: partono piano e finirebbero forte, come
+un motore "diesel", e un primo turno di una sola epoca le elimina proprio per
+questo.
 
-**Hyperband** copre il rischio organizzando più tornei con regole diverse:
-alcuni spietati (tantissimi iscritti, primo turno brevissimo), altri clementi
-(pochi iscritti, tanto tempo a testa fin dall'inizio). Nessuno, infatti, sa in
-anticipo quale sia il regolamento giusto. Provarli tutti richiede qualche
-torneo invece di uno, e in cambio il vincitore è vicino a quello del torneo
-giusto, scelto col senno di poi.
+**Hyperband** si protegge da questo rischio senza dover sapere in anticipo
+quali regole convengano: organizza più tornei con regole diverse, alcuni
+spietati, con moltissimi iscritti e un primo turno brevissimo, altri clementi,
+con pochi iscritti e molto tempo per ciascuno fin dall'inizio. Il costo è di
+qualche torneo invece di uno solo, ma il vincitore che se ne ottiene è vicino a
+quello del torneo che, col senno di poi, sarebbe stato il migliore.
 
 `````
 
 `````{tab} Superiore
 
-Il **successive halving** è di Karnin, Koren e Somekh (ICML 2013)
-{cite}`karnin2013almost`, che lo introdussero per il bandit stocastico a pura
-esplorazione; Jamieson e Talwalkar {cite}`jamieson2016non` lo portano agli
-iperparametri senza modificarlo, e ne riscrivono l'analisi per il caso
-non stocastico, dove i punteggi parziali non sono più estrazioni da una
-distribuzione. La forma con un fattore di eliminazione qualsiasi, invece della
-metà secca, è di Hyperband {cite}`li2018hyperband`, e qui si usa quella.
+Karnin, Koren e Somekh (ICML 2013) {cite}`karnin2013almost` introdussero il
+**successive halving** per il bandit stocastico a pura esplorazione. Jamieson e
+Talwalkar {cite}`jamieson2016non` lo applicarono agli iperparametri senza
+modificarlo, e ne riformularono l'analisi per il caso non stocastico, in cui i
+punteggi parziali non sono più estrazioni da una distribuzione. La forma con un
+fattore di eliminazione qualsiasi, invece della sola metà, si deve a Hyperband
+{cite}`li2018hyperband`, ed è quella che adottiamo qui.
 
-Consideriamo un fattore di eliminazione $\eta$ (tipicamente 3; è la lettera
-dell'articolo di Hyperband, e qui non è il tasso di apprendimento). Date $n$
-configurazioni con budget iniziale $r$ ciascuna (epoche, o frazione del
-dataset), a ogni round si tengono le migliori $1/\eta$ e si moltiplica per
-$\eta$ il budget individuale. I round sono $\lfloor \log_\eta n \rfloor + 1$ e
-ognuno costa circa $n \cdot r$; per $n=81$, $r=1$, $\eta=3$, ad esempio, si
-spendono 405 epoche-modello contro le $81 \times 81 = 6\,561$ della valutazione
-completa.
+Consideriamo un fattore di eliminazione $\eta$, tipicamente pari a 3 (la lettera
+è quella dell'articolo di Hyperband, e qui non indica il learning rate). Date
+$n$ configurazioni, ciascuna con un budget iniziale $r$ (in epoche, o come
+frazione del dataset), a ogni round si conserva la frazione $1/\eta$ delle
+migliori e si moltiplica per $\eta$ il budget di ciascuna. I round sono
+$\lfloor \log_\eta n \rfloor + 1$, e ognuno costa circa $n \cdot r$. Ad
+esempio, per $n=81$, $r=1$ e $\eta=3$ si spendono 405 epoche-modello, contro le
+$81 \times 81 = 6\,561$ della valutazione completa.
 
-L'analisi inquadra il problema come *best-arm identification* in un bandit non
-stocastico (la famiglia di problemi della {doc}`sezione sui banditi
-</ReinforcementLearning/banditi>`, dove ogni configurazione è una leva e
-addestrarla per un'epoca è un tiro): basta che le classifiche parziali siano
-abbastanza indicative di quelle finali. L'ipotesi è fragile, perché una
-configurazione a convergenza lenta viene eliminata nei primi round.
+L'analisi formula il problema come *best-arm identification* in un bandit non
+stocastico, la famiglia di problemi della {doc}`sezione sui banditi
+</ReinforcementLearning/banditi>`: ogni configurazione è una leva, e
+addestrarla per un'epoca equivale a tirarla una volta. Perché l'analisi regga
+basta che le classifiche parziali siano abbastanza indicative di quelle finali.
+L'ipotesi però è fragile, perché una configurazione a convergenza lenta viene
+eliminata nei primi round.
 
-Hyperband {cite}`li2018hyperband` aggira il dilemma tra molte configurazioni e
-molto budget per testa eseguendo $s_{\max}+1$ istanze di successive halving (i
-*bracket*, $s_{\max} = \lfloor \log_\eta R \rfloor$ con $R$ budget massimo per
-configurazione), dalla più aggressiva ($\sim \eta^{s_{\max}}$ configurazioni
-con budget iniziale $R/\eta^{s_{\max}}$) alla più conservativa, poche
-configurazioni a budget pieno; la garanzia teorica è restare entro fattori
-logaritmici dal bracket migliore col senno di poi.
+Hyperband {cite}`li2018hyperband` aggira il dilemma fra provare molte
+configurazioni e dare molto budget a ciascuna. Sia $R$ il budget massimo per
+configurazione e sia $s_{\max} = \lfloor \log_\eta R \rfloor$: il metodo esegue
+$s_{\max}+1$ istanze di successive halving, dette *bracket*. I bracket vanno dal
+più aggressivo, con $\sim \eta^{s_{\max}}$ configurazioni e budget iniziale
+$R/\eta^{s_{\max}}$, al più conservativo, con poche configurazioni a budget
+pieno. La garanzia teorica riguarda il budget: per trovare una configurazione
+buona quanto quella del bracket che, a posteriori, sarebbe stato il migliore,
+Hyperband richiede un budget più grande al più di fattori logaritmici.
 
 `````
 
-L’*early stopping* (lo mette all'opera la sezione
-sull’{doc}`addestramento in PyTorch </PyTorch/addestramento>`) è il caso
-limite di questa idea: un torneo con un solo iscritto, che si ritira quando la
-validazione smette di migliorare.
+L’*early stopping* (arresto anticipato), che la sezione
+sull’{doc}`addestramento in PyTorch </PyTorch/addestramento>` mette in
+pratica, è il caso limite di questa idea: un torneo con un solo iscritto, che
+si ritira quando il punteggio di validazione smette di migliorare.
 
-Il successive halving è **sincrono**: per decidere chi passa il turno aspetta
-che tutte le prove del turno siano finite. Su una macchina sola non cambia
-niente, ma su cento macchine novantanove restano ferme ad aspettare la più
-lenta.
+Il successive halving è **sincrono**: per decidere quali prove passano il
+turno, aspetta che siano finite tutte le prove di quel turno. Su una sola
+macchina questo non cambia niente, ma su cento macchine novantanove restano
+ferme ad aspettare la più lenta.
 
-La versione **asincrona**, ASHA {cite}`li2020system`, toglie la barriera
-cambiando il criterio di promozione. Invece di chiedere «sei fra le migliori
-tre di nove?», a cui si può rispondere solo a turno completo, chiede «rispetto
-alle prove già finite, sei nel primo terzo?». In questo modo una prova che
-supera il controllo viene promossa subito, e la macchina che si libera prende
-il lavoro successivo. Lo svantaggio è che si decide con informazione
-incompleta, e si può promuovere una prova che un confronto completo avrebbe
+La versione **asincrona**, ASHA {cite}`li2020system`, elimina questa attesa
+cambiando il criterio di promozione. Invece di chiedere a una prova «sei fra le
+migliori tre di nove?», domanda a cui si può rispondere solo a turno completo,
+le chiede «rispetto alle prove già finite, sei nel primo terzo?». Una prova che
+supera il controllo viene così promossa subito, e la macchina che si libera
+passa al lavoro successivo. Lo svantaggio è che si decide con informazioni
+incomplete, e si può promuovere una prova che un confronto completo avrebbe
 scartato.
 
 ## Cercare con giudizio: l'ottimizzazione bayesiana
 
-Griglia, caso e tornei condividono un ultimo difetto, il più profondo: ogni
-prova ignora ciò che le precedenti hanno scoperto. Se ad esempio dieci
-esperimenti hanno già mostrato che con un passo troppo lungo l'errore, invece
-di scendere, schizza fuori controllo, l'undicesimo estratto a caso può cascarci
-di nuovo. Quando succede, si dice che il modello *diverge*: rimbalza da un
-fianco all'altro della valle e se ne allontana.
+Griglia, ricerca casuale e tornei hanno in comune un ultimo difetto, il più
+profondo: le combinazioni da provare si scelgono ignorando ciò che le prove
+precedenti hanno scoperto. I tornei usano i punteggi per decidere quali
+candidati promuovere, ma non per scegliere dove cercare. Supponiamo,
+ad esempio, che dieci esperimenti abbiano già mostrato che con un passo troppo
+lungo l'errore, invece di scendere, cresce senza controllo. L'undicesima prova,
+estratta a caso, può ripetere la stessa scelta sbagliata. Quando l'errore
+cresce in questo modo si dice che il modello *diverge*: rimbalza da un fianco
+all'altro della valle e se ne allontana.
 
-L’**ottimizzazione bayesiana** {cite}`snoek2012practical` tratta invece la
-ricerca degli iperparametri come un problema di apprendimento a sua volta:
-impara a prevedere *quale punteggio darà una combinazione di iperparametri
-prima di provarla*, e usa quella previsione per decidere dove provare. Si
-finisce così con due modelli in scena, uno dentro l'altro: il modello da
-addestrare, e un secondo che studia il primo dall'esterno. Il nome «bayesiana»,
-dal reverendo Thomas Bayes, viene dal modo in cui il secondo aggiorna le sue
-convinzioni ogni volta che arriva una prova nuova.
+L’**ottimizzazione bayesiana** (*Bayesian optimization*)
+{cite}`snoek2012practical` affronta invece la ricerca degli iperparametri come
+un altro problema di apprendimento: impara a prevedere *quale punteggio darà
+una combinazione di iperparametri prima di provarla*, e usa questa previsione
+per decidere quale combinazione provare. Entrano così in gioco due modelli: il
+modello da addestrare e un secondo modello, che studia il primo dall'esterno.
+L'aggettivo «bayesiana», che viene dal nome del reverendo Thomas Bayes, si
+riferisce al modo in cui il secondo modello aggiorna le proprie convinzioni
+ogni volta che arriva il risultato di una prova nuova.
 
 `````{tab} Elementare
 
-Tre pozzi scavati, e il quarto dove? Non a caso: ogni trivellazione costa cara,
-e il geologo che cerca l'acqua può permettersene poche. Per questo, prima di
-scegliere, disegna una mappa ("qui l'acqua c'era a dieci metri, là il terreno
-era secco"), completa di zone d'ombra dove non sa ancora nulla.
+Un geologo che cerca l'acqua ha già scavato tre pozzi: dove scavare il quarto?
+Non lo sceglie a caso: ogni trivellazione costa cara, e lui può permettersene
+poche. Prima di scegliere, allora, disegna una mappa con ciò che ha scoperto
+(«qui l'acqua c'era a dieci metri, là il terreno era secco») e lascia in bianco
+le zone in cui non sa ancora nulla.
 
-Il quarto pozzo va dove la *promessa* è massima: un po’ dove la mappa dice bene
-(sfruttare ciò che sa), un po’ dove la mappa è bianca (esplorare ciò che
-ignora). Cercare quel punto sulla carta costa qualche ora di matita, e la carta
-si fruga tutta prima di montare la sonda.
+Il quarto pozzo va scavato dove la *promessa* è massima: in parte dove la mappa
+indica acqua (sfruttare ciò che sa), in parte dove la mappa è bianca (esplorare
+ciò che ignora). Trovare quel punto sulla carta richiede qualche ora di lavoro
+a matita, e il geologo esamina tutta la carta prima di montare la sonda.
 
-L'ottimizzazione bayesiana funziona così: [dopo ogni addestramento aggiorna la
-sua mappa del punteggio e sceglie la combinazione successiva]{.pt-matita}
-chiedendosi *di quanto mi aspetto di battere il mio record, se provo qui?* La
-domanda ha un nome, **miglioramento atteso** (*expected improvement*), e da
-sola tiene insieme le due esigenze.
+L'ottimizzazione bayesiana procede allo stesso modo: [dopo ogni addestramento
+aggiorna la sua mappa del punteggio e sceglie la combinazione
+successiva]{.pt-matita}, chiedendosi *di quanto mi aspetto di battere il mio
+record, se provo qui?* La risposta a questa domanda si chiama **miglioramento
+atteso** (*expected improvement*), e da sola tiene conto di entrambe le
+esigenze, sfruttare ed esplorare.
 
-Si noti che un pozzo peggiore del migliore già scavato non conta come una
-perdita: nel calcolo vale zero, perché il record resta quello di prima. La
-risposta è alta dove la mappa promette bene, e anche dove la mappa è bianca,
-perché lì il record potrebbe essere battuto di parecchio. È bassa, quasi zero,
-dove il terreno è stato già scavato e si è rivelato secco: là non c'è più
-niente da sapere e niente da sperare, e il metodo smette di andarci senza che
-nessuno glielo debba dire.
+Un pozzo peggiore del migliore già scavato non conta come una perdita: nel
+calcolo vale zero, perché il record resta quello di prima. Per questo il
+miglioramento atteso è alto dove la mappa promette bene, ma anche dove la mappa
+è bianca, perché lì il record potrebbe essere battuto di molto. È basso, quasi
+zero, dove il terreno è già stato scavato e si è rivelato secco: lì non
+c'è più niente da scoprire né da sperare, e il metodo smette di cercare in quel
+punto senza che nessuno debba dirglielo.
 
-La mappa però resta una scommessa, e sul campo si vede dove cede. Serve un
-pozzo alla volta, perché la carta si aggiorna solo quando l'acqua si vede, e
-se dieci squadre partono insieme nove scavano su una carta vecchia.
+La mappa, però, resta una scommessa, e sul campo se ne vedono i limiti. Il
+primo è che si scava un pozzo alla volta, perché la carta si aggiorna solo
+quando si sa se un pozzo ha trovato l'acqua: se dieci squadre partono insieme,
+nove scavano seguendo una carta vecchia.
 
-La mappa, inoltre, è disegnata credendo che il sottosuolo cambi con dolcezza,
-poco per volta da un punto al vicino. Se sotto c'è una faglia, a due passi dal
-pozzo buono il terreno è secco, e la carta continuerà a promettere acqua dove
-non ce n'è.
+Il secondo limite è che il geologo disegna la mappa supponendo che il
+sottosuolo cambi gradualmente da un punto a quello vicino. Se sotto c'è una
+faglia, a due passi dal pozzo buono il terreno è secco, e la carta continuerà a
+promettere acqua dove non ce n'è.
 
 `````
 
 `````{tab} Superiore
 
-Il metodo ha due ingredienti. Il **modello surrogato** è una distribuzione di
-probabilità sulla funzione ignota $f(\boldsymbol{\lambda})$ (l'errore di
-validazione della configurazione $\boldsymbol{\lambda}$) aggiornata dopo ogni
-osservazione; il surrogato standard è il processo gaussiano
-{cite}`rasmussen2006gaussian`, che per ogni $\boldsymbol{\lambda}$ fornisce una
-media $\mu(\boldsymbol{\lambda})$ e una deviazione standard
-$\sigma(\boldsymbol{\lambda})$: la stima e la sua incertezza. (La {doc}`sezione
-sui processi gaussiani <processi-gaussiani>` lo tratta per esteso.) La
-**funzione di acquisizione** traduce stima e incertezza in una decisione; la
-più usata è l’*expected improvement*:
+Il metodo ha due componenti. Il **modello surrogato** (*surrogate model*) è una
+distribuzione di probabilità, aggiornata dopo ogni osservazione, sulla funzione
+ignota $f(\boldsymbol{\lambda})$, cioè l'errore di validazione della
+configurazione $\boldsymbol{\lambda}$. Il surrogato standard è il processo
+gaussiano {cite}`rasmussen2006gaussian`, che per ogni $\boldsymbol{\lambda}$
+fornisce una media $\mu(\boldsymbol{\lambda})$ e una deviazione standard
+$\sigma(\boldsymbol{\lambda})$, cioè la stima e la sua incertezza; la
+{doc}`sezione sui processi gaussiani <processi-gaussiani>` lo tratta per
+esteso. La **funzione di acquisizione** (*acquisition function*) traduce stima
+e incertezza in una decisione; la più usata è l’*expected improvement*:
 
 $$
 \mathrm{EI}(\boldsymbol{\lambda}) = \mathbb{E}\big[\max\big(0,\; f_{\min} - f(\boldsymbol{\lambda})\big)\big],
 $$
 
-dove $f_{\min}$ è il miglior errore osservato finora e l'attesa è presa sulla
-distribuzione del surrogato. Con surrogato gaussiano l'attesa ha forma chiusa:
+dove $f_{\min}$ è l'errore più basso osservato finora e il valore atteso è
+calcolato rispetto alla distribuzione del surrogato. Se il surrogato è
+gaussiano, il valore atteso ha una forma chiusa:
 
 $$
 \mathrm{EI}(\boldsymbol{\lambda}) = \sigma(\boldsymbol{\lambda})\,
@@ -408,52 +434,55 @@ $$
 \gamma = \frac{f_{\min} - \mu(\boldsymbol{\lambda})}{\sigma(\boldsymbol{\lambda})},
 $$
 
-dove $\gamma$ è il miglioramento rispetto al record, misurato in deviazioni
-standard del surrogato (niente a che vedere con il $\gamma$ del kernel RBF, che
-compare nella {doc}`sezione sul kernel trick <svm-kernel>`: è la stessa lettera
-con un significato diverso), e $\Phi$ e $\varphi$ sono la funzione di
-ripartizione e la densità della normale standard. Osserviamo che [la formula
-premia sia $\mu(\boldsymbol{\lambda})$ basso (sfruttamento) sia
-$\sigma(\boldsymbol{\lambda})$ alto (esplorazione)]{.pt-matita}. La prossima
-prova è $\boldsymbol{\lambda}_{\text{next}} = \arg\max_{\boldsymbol{\lambda}}
-\mathrm{EI}(\boldsymbol{\lambda})$, cioè un'ottimizzazione a sua volta, ma sul
-surrogato, che risponde in millisecondi.
+dove $\gamma$ misura di quanto la media prevista $\mu(\boldsymbol{\lambda})$
+scende sotto l'errore più basso osservato, in deviazioni standard del surrogato
+(è negativo se la media prevista è peggiore di $f_{\min}$), e $\Phi$ e $\varphi$
+sono la funzione di ripartizione e la densità della normale standard. Questo
+simbolo non ha niente a che vedere con il $\gamma$ del kernel RBF della
+{doc}`sezione sul kernel trick <svm-kernel>`, che usa la stessa lettera con un
+altro significato. Osserviamo che [la formula premia sia
+$\mu(\boldsymbol{\lambda})$ basso (sfruttamento) sia
+$\sigma(\boldsymbol{\lambda})$ alto (esplorazione)]{.pt-matita}. La prova
+successiva è $\boldsymbol{\lambda}_{\text{next}} =
+\arg\max_{\boldsymbol{\lambda}} \mathrm{EI}(\boldsymbol{\lambda})$: anche
+questa è un'ottimizzazione, ma si svolge sul surrogato, che risponde in
+millisecondi.
 
-I limiti sono la natura essenzialmente sequenziale del metodo (ogni scelta
-attende l'esito della precedente), la dipendenza dalle ipotesi del surrogato, a
-cominciare dalla scelta del kernel, e il costo del surrogato stesso:
-l'inferenza esatta di un processo gaussiano su $n$ prove costa $O(n^3)$, un
-costo trascurabile con qualche centinaio di prove ma proibitivo con decine di
-migliaia.
+Il metodo ha anche dei limiti. È essenzialmente sequenziale, perché ogni scelta
+attende l'esito della precedente. Dipende dalle ipotesi del surrogato, a
+cominciare dalla scelta del kernel. Infine il surrogato stesso è costoso:
+l'inferenza esatta di un processo gaussiano su $n$ prove richiede un tempo
+$O(n^3)$, trascurabile con qualche centinaio di prove ma proibitivo con decine
+di migliaia.
 
-Per questo il surrogato più diffuso in pratica è un altro, il *Tree-structured
-Parzen Estimator* (TPE) {cite}`bergstra2011algorithms`, campionatore di default
-di Optuna. Il TPE divide le prove in buone e cattive secondo un quantile del
-punteggio, stima la densità delle configurazioni in ciascun gruppo,
-$p_{\text{buone}}(\boldsymbol{\lambda})$ e
+Per questo in pratica il surrogato più diffuso è un altro, il *Tree-structured
+Parzen Estimator* (TPE) {cite}`bergstra2011algorithms`, che è il campionatore
+predefinito di Optuna. Il TPE divide le prove in buone e cattive secondo un
+quantile del punteggio, stima la densità delle configurazioni in ciascuno dei
+due gruppi, $p_{\text{buone}}(\boldsymbol{\lambda})$ e
 $p_{\text{cattive}}(\boldsymbol{\lambda})$, e propone la configurazione che
-massimizza il loro rapporto. Sotto quel modello è la stessa scelta che
-massimizza l'expected improvement; inoltre il TPE si adatta con naturalezza a
-spazi misti di variabili continue, intere e categoriche, dove un kernel è
-scomodo.
+massimizza il loro rapporto. Sotto il modello del TPE questa scelta coincide
+con quella che massimizza l'expected improvement. Il metodo si adatta inoltre
+con naturalezza a spazi misti di variabili continue, intere e categoriche, nei
+quali un kernel è difficile da definire.
 
 `````
 
 ## Alla prova del codice
 
-scikit-learn offre le due strategie di base con la stessa forma d'uso:
+scikit-learn offre le due strategie di base con la stessa interfaccia:
 `GridSearchCV` e `RandomizedSearchCV` racchiudono in un solo oggetto il ciclo
 «prova una combinazione, valutala in cross-validation, tieni la migliore», e lo
-ripetono da soli. Le proviamo su un classificatore SVC, una *support vector
-machine*, che qui usiamo come scatola nera: ci basta sapere che ha due
+ripetono da soli. Li proviamo su un classificatore SVC, cioè una *support vector
+machine*, che qui usiamo come una scatola nera: ci basta sapere che ha due
 iperparametri delicati, `C` e `gamma`.
 
-Sono entrambi **parametri di scala**, cioè conta il loro ordine di grandezza,
-non la differenza fra un valore e l'altro. Ad esempio, fra $0{,}001$ e $0{,}01$
-c'è lo stesso salto che fra $1$ e $10$, mentre fra $1$ e $1{,}5$ non c'è quasi
-niente. Per questo i loro valori si provano moltiplicandoli per dieci ogni
-volta invece che sommando una costante. (Il dataset è quello delle cifre
-manoscritte incluso in scikit-learn.)
+Sono entrambi **parametri di scala**, cioè parametri per cui conta l'ordine di
+grandezza e non la differenza fra un valore e l'altro. Ad esempio, fra
+$0{,}001$ e $0{,}01$ c'è lo stesso salto che fra $1$ e $10$, mentre fra $1$ e
+$1{,}5$ non c'è quasi differenza. Per questo i valori da provare si ottengono
+moltiplicando ogni volta per dieci, invece che sommando una costante. Il
+dataset è quello delle cifre manoscritte incluso in scikit-learn.
 
 ```python
 from scipy.stats import loguniform
@@ -500,88 +529,91 @@ caso: 0.9889 ± 0.0051
 0.9888888888888889
 ```
 
-La griglia è avanti di poco: $0{,}9896$ con ottanta addestramenti contro
+La griglia risulta avanti di poco: $0{,}9896$ con ottanta addestramenti, contro
 $0{,}9889$ con cento. Lo scarto è di sette decimillesimi, meno di quanto
 ciascun punteggio oscilla passando da un blocco di dati all'altro. Per questo
-il codice stampa anche l'oscillazione: senza, un pareggio si legge come una
-vittoria. Il pareggio era atteso, perché [la ricerca casuale guadagna dove gli
-iperparametri sono tanti e quasi tutti ininfluenti]{.pt-matita}, mentre qui
-sono due, e contano tutti e due.
+il codice stampa anche l'oscillazione: senza di essa, un pareggio verrebbe letto
+come una vittoria. Il pareggio era atteso, perché [la ricerca casuale guadagna
+dove gli iperparametri sono tanti e quasi tutti ininfluenti]{.pt-matita},
+mentre qui sono due e contano entrambi.
 
-`loguniform` estrae a caso l'esponente e non il valore, e lo si usa ogni volta
-che si sceglie un learning rate. Invece di estrarre un numero a caso fra
+La distribuzione `loguniform` estrae a caso l'esponente e non il valore, e si
+usa ogni volta che si sceglie un learning rate. Invece di estrarre un numero fra
 $0{,}00001$ e $1$, che nel $99\%$ dei casi supererebbe $0{,}01$, si estrae un
-numero a caso fra $-5$ e $0$, poniamo $-3{,}2$, e si usa $10^{-3{,}2}$. Così
-ogni ordine di grandezza ha le stesse probabilità degli altri.
+numero fra $-5$ e $0$, ad esempio $-3{,}2$, e si usa $10^{-3{,}2}$. In questo
+modo ogni ordine di grandezza ha la stessa probabilità degli altri.
 
-scikit-learn implementa anche il successive halving (`HalvingGridSearchCV` e
-`HalvingRandomSearchCV`, ancora marcati come sperimentali). Per
-l'ottimizzazione bayesiana e i tornei in versione moderna la libreria di
-riferimento è Optuna, in cui lo spazio di ricerca si descrive direttamente nel
-codice e le prove peggiori vengono interrotte in corsa.
+scikit-learn implementa anche il successive halving, con `HalvingGridSearchCV`
+e `HalvingRandomSearchCV`, ancora dichiarati sperimentali. Per
+l'ottimizzazione bayesiana e per le versioni moderne dei tornei la libreria di
+riferimento è Optuna: lo spazio di ricerca si descrive direttamente nel codice,
+e le prove peggiori si interrompono mentre sono ancora in corso.
 
 ### Un iperparametro alla volta: la curva di validazione
 
-Prima di cercare in più dimensioni si può guardare una dimensione sola. La
-**curva di validazione** riporta, al variare di un iperparametro e con tutto il
-resto fermo, il punteggio sugli esempi di addestramento e quello di
-validazione. È parente delle {doc}`curve di apprendimento
-</MachineLearning/overfitting-validazione>`, che sull'asse orizzontale hanno
-invece il numero di esempi, e risponde a un'altra domanda: non se servono dati,
-ma quale valore dare all'iperparametro.
+Prima di cercare in più dimensioni si può osservare una dimensione sola. La
+**curva di validazione** (*validation curve*) riporta il punteggio sugli esempi
+di addestramento e quello di validazione al variare di un solo iperparametro,
+con tutti gli altri fissati. È simile alle {doc}`curve di apprendimento
+</MachineLearning/overfitting-validazione>`, che però sull'asse orizzontale
+hanno il numero di esempi. Le due curve rispondono quindi a domande diverse:
+quella di apprendimento dice se servono più dati, quella di validazione quale
+valore dare all'iperparametro.
 
 `````{tab} Elementare
 
-Si gira la manopola dal minimo al massimo, e a ogni posizione si segnano due
-voti: quello sugli esempi di studio e quello sugli esempi di prova (non quelli
+Gira la manopola dal minimo al massimo, e a ogni posizione segna due voti:
+quello sugli esempi di studio e quello sugli esempi di prova (non su quelli
 d'esame, che restano chiusi).
 
-Il disegno che esce dice da che parte si sbaglia. Dove i due voti sono bassi
-tutti e due, il modello è troppo rigido per il problema, e sbaglia anche dove
-ha studiato. Dove il voto di studio è pieno e quello di prova crolla, il
-modello sta imparando a memoria. In mezzo c'è la posizione giusta, quella con
-il voto di prova più alto, e la distanza fra i due voti dice quanto si è vicini
-al precipizio.
+Il grafico che ne risulta mostra da che parte si sbaglia. Dove entrambi i voti
+sono bassi, il modello è troppo rigido per il problema, e sbaglia anche sugli
+esempi che ha studiato. Dove il voto di studio è pieno e quello di prova crolla,
+il modello sta imparando a memoria. In mezzo c'è la posizione giusta, quella
+con il voto di prova più alto, e la distanza fra i due voti indica quanto il
+modello è vicino a imparare a memoria.
 
-Il limite è nel «tutto il resto fermo». Le manopole non sono indipendenti: la
-posizione migliore di una dipende da dove stanno le altre, e [girandole una
-alla volta si trova il meglio di una fetta, non del tutto]{.pt-matita}. Per
-questo la curva serve a capire, e la ricerca a scegliere. Anche scegliere
-guardando il disegno è una piccola ricerca: il voto di prova della posizione
-scelta è ottimista come quello della vincitrice di una ricerca, caso trattato
-fra le avvertenze sull'ottimismo della scelta.
+Il limite sta nel tenere fermo tutto il resto. Le manopole non sono
+indipendenti: la posizione migliore di una dipende da dove stanno le altre, e
+[girandole una alla volta si trova la posizione migliore di una fetta, non di
+tutto lo spazio]{.pt-matita}. Per questo la curva serve a capire, e la ricerca
+a scegliere. Anche scegliere guardando il grafico, del resto, è una piccola
+ricerca: il voto di prova della posizione scelta è ottimista, come quello della
+vincitrice di una ricerca, per la ragione spiegata nell'avvertenza
+sull'ottimismo della scelta.
 
 `````
 
 `````{tab} Superiore
 
-Per una coordinata $\lambda_j$ della configurazione, con le altre fissate, la
+Fissate tutte le coordinate della configurazione tranne una, $\lambda_j$, la
 curva di validazione riporta $\hat{E}_{\text{train}}(\lambda_j)$ e
-$\hat{E}_{\text{val}}(\lambda_j)$, stimati in cross-validation; la curva di
-apprendimento riporta invece gli stessi due errori in funzione della taglia $m$
-del training, a configurazione fissata.
+$\hat{E}_{\text{val}}(\lambda_j)$, stimati in cross-validation. La curva di
+apprendimento riporta invece gli stessi due errori in funzione della dimensione
+$m$ del training set, a configurazione fissata.
 
 Nella regione di bias alto i due errori sono entrambi alti e vicini; in quella
-di varianza alta l'errore di addestramento è piccolo e il divario grande; il
-minimo di $\hat{E}_{\text{val}}$ è il compromesso della curva a U, letto su un
-asse concreto. In scikit-learn la calcola `validation_curve`, che di default
-riporta il punteggio del modello e non l'errore. Per un classificatore il
-punteggio è l'accuratezza, cioè $1 - \hat{E}$ con la perdita 0-1, e il
-compromesso diventa quindi un massimo.
+di varianza alta l'errore di addestramento è piccolo e il divario fra i due è
+grande. Il minimo di $\hat{E}_{\text{val}}$ è il compromesso della curva a U,
+visto lungo l'asse di un solo iperparametro. In scikit-learn la si calcola con
+`validation_curve`, che per impostazione predefinita riporta il punteggio del
+modello e non l'errore. Per un classificatore il punteggio è l'accuratezza,
+cioè $1 - \hat{E}$ con la perdita 0-1, e il compromesso diventa quindi un
+massimo.
 
-La curva ha due limiti. [È una sezione dello spazio degli iperparametri,
-condizionata ai valori fissati degli altri, quindi non vede le
-interazioni]{.pt-matita} (il $\gamma$ migliore di una SVM dipende da $C$).
-Inoltre scegliere $\lambda_j$ guardando la curva consuma la validazione come
-qualunque ricerca, con l'ottimismo della vincitrice di una ricerca, che le
+La curva ha due limiti. Anzitutto [è una sezione dello spazio degli
+iperparametri, condizionata ai valori fissati degli altri, e quindi non vede le
+interazioni]{.pt-matita}: ad esempio, il $\gamma$ migliore di una SVM dipende
+da $C$. Inoltre scegliere $\lambda_j$ guardando la curva consuma la validazione
+come qualunque ricerca, e porta con sé l'ottimismo della vincitrice, che le
 avvertenze sull'ottimismo della scelta misurano.
 
 `````
 
 Facciamo variare il `gamma` della stessa SVM sulle cifre manoscritte, da
-$10^{-6}$ a $10^{-1}$, con `C` fermo a $10$, e stampiamo per ogni valore
-l'accuratezza media sugli esempi di addestramento e su quelli di validazione
-dei cinque blocchi.
+$10^{-6}$ a $10^{-1}$, tenendo `C` fisso a $10$, e per ogni valore stampiamo
+l'accuratezza media dei cinque blocchi, sugli esempi di addestramento e su
+quelli di validazione.
 
 ```python
 import numpy as np
@@ -607,113 +639,127 @@ gamma 1e-02: addestramento 1.000, validazione 0.840
 gamma 1e-01: addestramento 1.000, validazione 0.106
 ```
 
-Con `gamma` piccolo il modello è troppo liscio: $0{,}914$ sugli esempi di
-addestramento e $0{,}908$ in validazione, vicini e bassi. Salendo, tutti e due
-i punteggi crescono fino a $10^{-3}$, dove la validazione tocca il massimo,
-$0{,}988$, con l'addestramento già al completo. Si noti che è il valore che la
-griglia aveva scelto, e il punteggio è in linea con il suo $0{,}9896$.
+Con `gamma` piccolo il modello è troppo rigido: ottiene $0{,}914$ sugli esempi
+di addestramento e $0{,}908$ in validazione, due punteggi vicini e bassi. Al
+crescere di questo valore entrambi i punteggi aumentano fino a $10^{-3}$, dove
+la validazione raggiunge il massimo, $0{,}988$, mentre sugli esempi di
+addestramento il punteggio è già perfetto. Si noti che è lo stesso valore
+scelto dalla griglia, e che il punteggio è in linea con il suo $0{,}9896$.
 
-Oltre questo valore l'addestramento resta a $1{,}000$ e la validazione crolla,
-a $0{,}840$ e poi a $0{,}106$, quasi il caso su dieci cifre: ogni esempio di
-addestramento è diventato un'isola, e il modello non riconosce più
-niente che non abbia già visto.
+Oltre questo valore l'addestramento resta a $1{,}000$, mentre la validazione
+crolla prima a $0{,}840$ e poi a $0{,}106$, quasi il punteggio di chi tira a
+indovinare fra dieci cifre. Il modello tratta ogni esempio di addestramento
+come un'isola, separata da tutti gli altri: li ricorda uno per uno, e non
+riconosce più niente che non abbia già visto.
 
 ## Tre avvertenze: costo, riproducibilità e ottimismo della scelta
 
 La prima avvertenza riguarda il costo. Se ogni combinazione si giudica in
-cross-validation su cinque blocchi, non costa un addestramento ma cinque, e
-quel fattore dipende dal modo di giudicare, non dal modo di cercare. Nessun
-algoritmo di ricerca, quindi, lo toglie, e a toglierlo è semmai la scelta di
-giudicare su una validazione sola, la stessa usata per contare le
+cross-validation su cinque blocchi, non costa un addestramento ma cinque.
+Questo fattore dipende dal modo di giudicare, non dal modo di cercare, e quindi
+nessun algoritmo di ricerca lo elimina: lo elimina, semmai, la scelta di
+giudicare su un'unica validazione, come si è fatto contando le
 quattrocentocinque epoche del torneo.
 
-Griglia e caso hanno almeno il vantaggio di spalmarsi su tante macchine senza
-sforzo; l'ottimizzazione bayesiana no, perché è fatta per scegliere la prossima
-prova dopo aver visto l'esito della precedente. Esistono varianti che ne
-lanciano un gruppo alla volta (già Snoek e colleghi ne proponevano una
-{cite}`snoek2012practical`), ma ogni prova, presa da sola, rende meno.
+Griglia e ricerca casuale hanno almeno il vantaggio di distribuirsi senza
+sforzo su molte macchine. L'ottimizzazione bayesiana no, perché è costruita per
+scegliere la prova successiva dopo aver visto l'esito della precedente.
+Esistono varianti che lanciano le prove a gruppi (già Snoek e colleghi ne
+proponevano una {cite}`snoek2012practical`), ma ogni prova, presa da sola,
+rende meno.
 
-La seconda avvertenza riguarda la riproducibilità. Un computer non sa tirare a
-caso: produce numeri che *sembrano* casuali partendo da un numero iniziale, il
-**seme** (in inglese *seed*, il `random_state` di scikit-learn).
+La seconda avvertenza riguarda la riproducibilità. Un computer non sa estrarre
+numeri davvero a caso: produce numeri che *sembrano* casuali a partire da un
+numero iniziale, detto **seme** (in inglese *seed*; in scikit-learn è il
+parametro `random_state`).
 
-A parità di seme, di versioni delle librerie e di macchina la sequenza di
-numeri «a caso» è la stessa, e con essa il risultato. Fra versioni o processori
-diversi, però, le ultime cifre possono cambiare, perché anche l'ordine delle
-somme in virgola mobile dipende dall'hardware, e per questo si dichiarano anche
-le versioni. Con il seme non fissato l'esito cambia a ogni esecuzione, e allora
-nessuno può ripetere il tuo esperimento, nemmeno tu.
+Con lo stesso seme, le stesse versioni delle librerie e la stessa macchina, la
+sequenza dei numeri «a caso» è sempre la stessa, e con essa il risultato. Fra
+versioni o processori diversi, però, le ultime cifre possono cambiare, perché
+anche l'ordine delle somme in virgola mobile dipende dall'hardware: per questo,
+insieme al seme, si dichiarano le versioni. Se il seme non è fissato l'esito
+cambia a ogni esecuzione, e allora nessuno può ripetere il tuo esperimento,
+nemmeno tu.
 
-Alla stessa famiglia appartiene un'altra dimenticanza: dire «il metodo A batte
-il metodo B» senza dichiarare in quale intervallo si è cercato e quante prove
-si sono fatte vale come aneddoto e non come confronto, perché a parità di tempo
-il verdetto può capovolgersi.
+Alla stessa famiglia appartiene un'altra dimenticanza. Affermare che «il metodo
+A batte il metodo B» senza dichiarare in quale intervallo si è cercato e quante
+prove si sono fatte ha il valore di un aneddoto, non di un confronto: con un
+altro intervallo o un altro numero di prove il verdetto, anche a parità di
+tempo, può capovolgersi.
 
-La terza avvertenza riguarda l'ottimismo della scelta.
+La terza avvertenza riguarda l'ottimismo della scelta, cioè la tendenza del
+punteggio della configurazione vincente a sopravvalutarne la qualità.
 
 `````{tab} Elementare
 
-Se mille persone lanciano una moneta dieci volte, una decina di loro farà nove
-teste. Nessuna di quelle dieci ha un dono: sono le più fortunate di mille.
+Se mille persone lanciano una moneta dieci volte ciascuna, una decina di loro
+otterrà nove teste. Nessuna di queste dieci persone ha un dono particolare: sono
+semplicemente le più fortunate fra mille.
 
-Lo stesso vale per le configurazioni: il punteggio di validazione della
+Lo stesso vale per le configurazioni. Il punteggio di validazione della
 vincitrice di una ricerca con centinaia di prove è in parte merito e in parte
-fortuna, e tende a essere troppo ottimista. Più a lungo cerchi, più il
-validation set si consuma, come il test set che avevi giurato di non sbirciare.
-Il rimedio è lo stesso di sempre: il numero da raccontare al mondo si misura
-una sola volta, alla fine, sul test rimasto intatto.
+fortuna, e per questo tende a essere troppo ottimista. Più a lungo cerchi, più
+il validation set si consuma, proprio come si consumerebbe il test set se lo
+sbirciassi dopo aver giurato di non farlo. Il rimedio è quello di sempre: il
+numero da raccontare al mondo si misura una sola volta, alla fine, sul test
+rimasto intatto.
 
-Due accorgimenti aiutano. Il primo costa poco: raccontare, accanto al
-punteggio della vincitrice, quanto quel punteggio cambia da un blocco all'altro
-dei cinque. Un primo posto vinto per un soffio, con cinque numeri molto diversi
-fra loro, è un primo posto di rumore.
+Due accorgimenti aiutano. Il primo costa poco: riportare, accanto al punteggio
+della vincitrice, quanto quel punteggio varia da uno all'altro dei cinque
+blocchi. Un primo posto conquistato per un soffio, con cinque punteggi molto
+diversi fra loro, è dovuto al rumore.
 
-Il secondo costa di più, e serve quando il giudizio riguarda il modo di
-scegliere e non la singola configurazione: la ricerca si rifà da capo cinque
-volte, su cinque spezzoni diversi di dati, e ogni vincitrice viene misurata
-sullo spezzone che la sua ricerca non ha mai visto. Il costo si moltiplica: la
-ricerca intera, con tutte le sue combinazioni e i suoi cinque assaggi ciascuna,
-va rifatta dentro ognuno dei cinque giri esterni, e le $3\,125$ tazzine della
-macchina del caffè diventano $15\,625$, senza sconti.
+Il secondo costa di più, e serve quando si vuole giudicare il modo di scegliere,
+non la singola configurazione. La ricerca si rifà da capo cinque volte, su
+cinque porzioni diverse dei dati, e ogni vincitrice si misura sulla porzione
+che la sua ricerca non ha mai visto. In questo caso il costo si moltiplica: la
+ricerca intera, con tutte le sue combinazioni e i cinque assaggi di ciascuna,
+va ripetuta per ognuna delle cinque porzioni, e le $3\,125$ tazzine della
+macchina del caffè diventano $15\,625$.
 
 `````
 
 `````{tab} Superiore
 
 Sia $\hat{v}_i$ il punteggio di validazione della configurazione
-$\boldsymbol{\lambda}_i$, e sia una stima corretta del punteggio vero $v_i$,
-cioè $\mathbb{E}[\hat{v}_i] = v_i$. Siccome $\max_i \hat{v}_i \ge \hat{v}_k$
-per ogni $k$, passando ai valori attesi
+$\boldsymbol{\lambda}_i$, e supponiamo che sia una stima corretta del punteggio
+vero $v_i$, cioè che $\mathbb{E}[\hat{v}_i] = v_i$. Poiché
+$\max_i \hat{v}_i \ge \hat{v}_k$ per ogni $k$, passando ai valori attesi si
+ottiene
 
 $$
 \mathbb{E}\Big[\max_{i \le N} \hat{v}_i\Big] \;\ge\; \max_{i \le N} v_i ,
 $$
 
 cioè il punteggio della vincitrice è ottimista in media anche se nessuna stima,
-presa da sola, lo è. Selezionando la migliore, infatti, si eredita anche il suo
-errore di stima favorevole. Aggiungere configurazioni non può abbassare il
-membro di sinistra, quindi a parità di vero massimo la distorsione non
-diminuisce con $N$. In altre parole, una ricerca abbastanza lunga fa
-overfitting *sul validation set* {cite}`cawley2010overfitting`.
+presa da sola, lo è: selezionando la migliore si eredita anche il suo errore di
+stima favorevole. Aggiungere configurazioni non può abbassare il membro di
+sinistra, quindi, a parità di vero massimo, la distorsione non diminuisce al
+crescere di $N$. In altri termini, una ricerca abbastanza lunga fa overfitting
+*sul validation set* {cite}`cawley2010overfitting`.
 
-L'ottimismo ha un ordine di grandezza: per la disuguaglianza dell'unione, se
-le stime sono limitate o sub-gaussiane, il limite superiore allo scarto cresce
-come $\sqrt{\log N}$ nel numero $N$ di configurazioni confrontate, come mostra
-la {doc}`sezione sulla concentrazione </Matematica/concentrazione>`. Per
-difendersene si riserva il test a un'unica valutazione finale, si riportano
-media e deviazione standard sui fold, non il solo massimo, e nei confronti
-metodologici si usa la **nested cross-validation** (un anello esterno per la
-stima onesta dell'errore, un anello interno per la selezione degli
-iperparametri), accettandone il costo, che è il prodotto dei due anelli.
+Si può stimare anche l'ordine di grandezza dell'ottimismo. Se le stime sono
+limitate o sub-gaussiane, la disuguaglianza dell'unione dà per lo scarto un
+limite superiore che cresce come $\sqrt{\log N}$ nel numero $N$ di
+configurazioni confrontate, come mostra la {doc}`sezione sulla concentrazione
+</Matematica/concentrazione>`.
+
+Per difendersene si riserva il test a un'unica valutazione finale e si
+riportano media e deviazione standard sui fold, non il solo massimo. Nei
+confronti metodologici si usa inoltre la **nested cross-validation**
+(cross-validation annidata): un anello esterno fornisce la stima onesta
+dell'errore, un anello interno seleziona gli iperparametri. Il costo, che va
+accettato, è il prodotto dei costi dei due anelli.
 
 `````
 
-L'ottimismo si misura facilmente dove si sa già la risposta, come nella prova
-di Varma e Simon {cite}`varma2006bias`, rifatta in piccolo. Costruiamo
-dieci archivi di puro rumore, in cui nessun modello può fare meglio del $50\%$,
-e su ciascuno cerchiamo trenta configurazioni della SVM; poi rifacciamo la
-stessa ricerca dentro ognuno dei cinque blocchi di una cross-validation
-esterna, misurando ogni vincitrice sul blocco che la sua ricerca non ha visto.
+L'ottimismo si misura facilmente nei casi in cui la risposta è già nota, come
+nella prova di Varma e Simon {cite}`varma2006bias`, che qui rifacciamo in
+piccolo. Costruiamo dieci archivi di puro rumore, sui quali nessun modello può
+fare meglio del $50\%$, e su ciascuno proviamo trenta configurazioni della
+SVM. Poi ripetiamo la stessa ricerca dentro ognuno dei cinque blocchi di una
+cross-validation esterna, e misuriamo ogni vincitrice sul blocco che la sua
+ricerca non ha visto.
 
 ```python
 import numpy as np
@@ -740,50 +786,54 @@ voto della vincitrice, in media: 0.5695 (sempre sopra 0,5: True)
 stima annidata, in media: 0.5160 (errore standard 0.014)
 ```
 
-Il voto della vincitrice supera il caso in tutti e dieci gli archivi, e in
-media vale $0{,}5695$, quasi sette punti oltre il limite che nessun modello può
-superare: è il premio della ricerca, non del modello. La stima annidata,
-invece, scende a $0{,}5160$, con un errore standard di $0{,}014$: poco più di
-un errore standard sopra il caso, cioè compatibile con il caso, e il resto è
-rumore di stima su archivi di duecento righe.
+Il voto della vincitrice è sopra il caso in tutti e dieci gli archivi, e in
+media vale $0{,}5695$, quasi sette punti oltre un limite che nessun modello può
+superare: quel vantaggio viene dalla ricerca, non dal modello. La stima
+annidata scende invece a $0{,}5160$, con un errore standard di $0{,}014$. Il
+valore sta poco più di un errore standard sopra il caso, ed è quindi
+compatibile con il caso: lo scarto che resta è rumore di stima su archivi di
+duecento righe.
 
 In definitiva, [una ricerca degli iperparametri è essa stessa un addestramento,
-e come ogni addestramento può adattarsi ai dati che ha visto]{.pt-matita}.
-Dichiarare spazio di ricerca, budget e semi, e tenere il test chiuso fino
-all'ultimo, ne fa una procedura il cui risultato altri possono ripetere e
-controllare: è la parte di metodo che mancava all'alchimia di cui parlava
-Rahimi.
+e come ogni addestramento può adattarsi ai dati che ha visto]{.pt-matita}. Se
+si dichiarano lo spazio di ricerca, il budget e i semi, e si tiene chiuso il
+test fino all'ultimo, la ricerca diventa una procedura il cui risultato altri
+possono ripetere e controllare. È questa la parte di metodo che mancava
+all'alchimia di cui parlava Rahimi.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un iperparametro è una manopola che giriamo noi prima di cominciare e che
-  l'addestramento non tocca. Si sceglie provando, e si giudica sui dati di
-  prova, mai su quelli d'esame.
-- Provare tutte le combinazioni è l'idea più ovvia e la meno praticabile:
-  la macchina del caffè con quattro manopole a cinque livelli chiede 3 125
-  assaggi. Ogni manopola in più *moltiplica* le prove.
-- Provarle a caso conviene quando contano poche manopole, e negli
-  esperimenti di Bergstra e Bengio era il caso più comune: se una sola manopola
-  conta (la sintonia, non il volume), nove tentativi a caso provano nove
-  sintonie diverse, mentre nove disposti in griglia ne provano tre.
-- I tornei a eliminazione danno a tutti un allenamento breve, poi solo ai
-  migliori uno lungo: si spende dove serve. Il rischio è tagliare fuori i
-  «diesel», quelli che partono piano e finirebbero forte.
-- Il metodo più furbo impara dalle prove già fatte, come il geologo che
-  sceglie dove scavare il prossimo pozzo: un po’ dove la mappa promette bene,
-  un po’ dove la mappa è ancora bianca.
-- Il punteggio del vincitore è troppo bello: fra mille che lanciano una
-  moneta, qualcuno fa nove teste per fortuna. Il numero da raccontare al mondo
-  si misura una volta sola, alla fine, sui dati d'esame rimasti intatti. Su
-  dati di puro rumore la vincitrice di trenta prove sembra brava; rifacendo la
-  ricerca dentro ogni blocco, il voto torna quello del caso.
-- Una manopola alla volta si guarda con la curva di validazione: dove i due voti
-  sono bassi il modello è troppo rigido, dove quello di studio è pieno e quello
-  di prova crolla impara a memoria, in mezzo c'è la posizione giusta.
-- Il seme fissa i numeri «a caso» e rende l'esperimento ripetibile: insieme alle
-  versioni delle librerie, va dichiarato.
+- Un iperparametro è una manopola che regoliamo noi prima dell'addestramento,
+  e che l'addestramento non modifica. Il suo valore si sceglie provando, e lo
+  si giudica sui dati di prova, mai su quelli d'esame.
+- Provare tutte le combinazioni è l'idea più ovvia e la meno praticabile: la
+  macchina del caffè con quattro manopole a cinque livelli richiede 3 125
+  assaggi, e ogni manopola in più *moltiplica* il numero delle prove.
+- Provare le combinazioni a caso conviene quando contano poche manopole, la
+  situazione più comune negli esperimenti di Bergstra e Bengio. Se conta una
+  sola manopola (la sintonia, non il volume), nove tentativi a caso provano
+  nove sintonie diverse, mentre nove tentativi disposti in griglia ne provano
+  tre.
+- I tornei a eliminazione concedono a tutte le candidate un addestramento
+  breve, e uno lungo soltanto alle migliori: il tempo si spende dove serve. Il
+  rischio è eliminare le combinazioni «diesel», che partono piano e
+  finirebbero forte.
+- L'ottimizzazione bayesiana impara dalle prove già fatte, come il geologo che
+  sceglie dove scavare il prossimo pozzo: in parte dove la mappa promette bene,
+  in parte dove è ancora bianca.
+- Il punteggio della vincitrice è troppo ottimista: fra mille persone che
+  lanciano una moneta, qualcuna ottiene nove teste per pura fortuna. Il numero
+  da raccontare al mondo si misura una volta sola, alla fine, sui dati d'esame
+  rimasti intatti. Su dati di puro rumore la vincitrice di trenta prove sembra
+  brava, ma rifacendo la ricerca dentro ogni blocco il voto torna quello del
+  caso.
+- La curva di validazione mostra l'effetto di una manopola alla volta: dove i
+  due voti sono bassi il modello è troppo rigido; dove quello di studio è pieno
+  e quello di prova crolla, impara a memoria; in mezzo c'è la posizione giusta.
+- Il seme fissa i numeri «a caso» e rende l'esperimento ripetibile: va
+  dichiarato, insieme alle versioni delle librerie.
 ```
 
 `````
@@ -792,27 +842,29 @@ Rahimi.
 
 ```{admonition} Da ricordare
 :class: important
-- Gli iperparametri di norma non si imparano con il gradiente: si cercano, e si
-  giudicano su validation o cross-validation, mai sul test.
-- La grid search è esaustiva ma esponenziale nel numero di iperparametri:
-  ragionevole solo per una o due dimensioni.
-- La random search a parità di prove esplora più valori di ogni singola
-  dimensione: vince quando contano pochi iperparametri
-{cite}`bergstra2012random`. Parametri di scala in log-uniforme.
-- Successive halving e Hyperband sono tornei a eliminazione: poco
-  budget a molti, molto budget a pochi
+- Di norma gli iperparametri non si apprendono con il gradiente: si cercano, e
+  si valutano sul validation set o in cross-validation, mai sul test.
+- La grid search è esaustiva ma ha un costo esponenziale nel numero di
+  iperparametri: è ragionevole solo con una o due dimensioni.
+- A parità di prove, la random search esplora più valori di ciascuna
+  dimensione, e prevale quando contano pochi iperparametri
+  {cite}`bergstra2012random`. I parametri di scala si campionano in
+  log-uniforme.
+- Successive halving e Hyperband sono tornei a eliminazione, che danno poco
+  budget a molte configurazioni e molto budget a poche
   {cite}`karnin2013almost,jamieson2016non,li2018hyperband`.
-- L’ottimizzazione bayesiana usa un surrogato (tipicamente un processo
-  gaussiano) e una funzione di acquisizione per imparare dalle prove passate
+- L’ottimizzazione bayesiana impara dalle prove passate mediante un modello
+  surrogato (tipicamente un processo gaussiano) e una funzione di acquisizione
   {cite}`snoek2012practical`.
-- Il punteggio del vincitore è ottimista in media anche quando ogni stima è
-  corretta, $\mathbb{E}[\max_i \hat{v}_i] \ge \max_i v_i$: numero finale solo
-  dal test intatto, seed fissati, spazio e budget dichiarati. La nested CV
-  misura la procedura di scelta: su rumore puro riporta il voto al caso.
-- Curva di validazione: $\hat{E}_{\text{train}}$ e $\hat{E}_{\text{val}}$ in
-  funzione di un iperparametro a parità del resto (la curva di apprendimento
-  li dà in funzione di $m$); è una sezione condizionata, cieca alle
-  interazioni.
+- Il punteggio della vincitrice è ottimista in media anche quando ogni stima è
+  corretta, $\mathbb{E}[\max_i \hat{v}_i] \ge \max_i v_i$. Il numero finale
+  viene solo dal test intatto, con i semi fissati e lo spazio e il budget
+  dichiarati. La nested CV misura la procedura di scelta, e su rumore puro
+  riporta il voto al livello del caso.
+- La curva di validazione riporta $\hat{E}_{\text{train}}$ e
+  $\hat{E}_{\text{val}}$ in funzione di un iperparametro, a parità degli altri
+  (la curva di apprendimento li riporta in funzione di $m$). È una sezione
+  condizionata dello spazio, e non vede le interazioni.
 ```
 
 `````

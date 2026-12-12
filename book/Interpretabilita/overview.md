@@ -18,263 +18,291 @@ descrizione: "Perché spiegare un modello e non solo usarlo: una mappa dei
 :alt: Un lupo sulla neve, e una lente d'ingrandimento che esamina la neve invece del lupo.
 ```
 
-Nel 2016 tre ricercatori dell'Università di Washington (Marco Tulio Ribeiro,
-Sameer Singh e Carlos Guestrin) costruirono di proposito un programma truccato.
-Doveva guardare una fotografia e dire se ritraeva un husky o un lupo, e
-nessuno gliel'aveva insegnato a parole: l'aveva imparato da solo, guardando
-delle foto su cui qualcuno aveva già scritto la risposta giusta. Era un
-classificatore semplice, di quelli del {doc}`capitolo sul machine learning
-</MachineLearning/overview>`, appoggiato sopra una rete per immagini già
-addestrata da altri e lasciata com'era: dalle foto imparava soltanto il
-classificatore in cima.
+Nel 2016 tre ricercatori dell'Università di Washington, Marco Tulio Ribeiro,
+Sameer Singh e Carlos Guestrin, costruirono di proposito un programma truccato.
+Il programma doveva guardare una fotografia e dire se ritraeva un husky o un
+lupo. Nessuno gli aveva spiegato a parole come distinguerli: lo aveva imparato
+da solo, esaminando fotografie su cui qualcuno aveva già scritto la risposta
+giusta. Era un classificatore semplice, del tipo descritto nel
+{doc}`capitolo sul machine learning </MachineLearning/overview>`. Stava sopra
+una rete per immagini che altri avevano già addestrato e che restava
+invariata: dalle fotografie imparava soltanto il classificatore in cima.
 
-Il trucco stava nelle foto. Erano venti soltanto, poche apposta, e scelte a
-mano in modo che tutti i lupi comparissero su sfondo innevato, al contrario
-degli husky. Come previsto, il modello imparò una scorciatoia («c'è neve →
-lupo») che con l'animale non c'entrava nulla: un rilevatore di neve travestito
-da riconoscitore di canidi.
+Il trucco stava nelle fotografie usate per l'addestramento. Erano soltanto
+venti, poche di proposito, e scelte a mano in modo che tutti i lupi
+comparissero su uno sfondo innevato, mentre nessun husky era fotografato sulla
+neve. Come i ricercatori si aspettavano, il modello imparò una scorciatoia
+(«c'è neve → lupo») che con l'animale non aveva nulla a che fare: sembrava
+riconoscere i canidi, e in realtà riconosceva la neve.
 
-Poi venne la parte interessante. I tre mostrarono dieci risposte del modello,
-errori compresi, a ventisette studenti di dottorato e di magistrale che avevano
-già seguito un corso di machine learning, e chiesero loro se si fidassero e su
-quali basi pensassero che il programma decidesse. Con le sole risposte sotto
-gli occhi, dieci studenti su ventisette dissero di fidarsi, e meno della metà
-sospettò della neve. Allora i ricercatori diedero loro le *spiegazioni*: sopra
-ogni foto, evidenziate a colori, le porzioni di immagine su cui quella risposta
-si era basata. L'inganno crollò. I fiduciosi scesero a tre, e venticinque
-studenti su ventisette indicarono la neve {cite}`ribeiro2016why`. Era una
-messinscena costruita apposta per dimostrare un fatto solo: [senza una
-spiegazione, nemmeno gli addetti ai lavori si accorgono di un modello che
-funziona per la ragione sbagliata]{.pt-matita}. Il metodo che disegna quelle
-macchie, LIME, lo proposero gli stessi autori insieme all'esperimento, e lo
-racconta la sezione sulle {doc}`spiegazioni
-locali </Interpretabilita/spiegazioni-locali>`.
+La parte interessante dell'esperimento venne dopo. I tre ricercatori
+mostrarono dieci risposte del modello, errori compresi, a ventisette studenti
+di dottorato e di laurea magistrale che avevano già seguito un corso di machine
+learning, e chiesero loro se si fidassero del programma e su quali basi
+pensassero che decidesse. Con le sole risposte sotto gli occhi, dieci studenti
+su ventisette dissero di fidarsi, e meno della metà sospettò il ruolo della
+neve.
 
-La storia ha un antenato illustre. All'inizio del Novecento, a Berlino, un
-cavallo di nome Hans il Sapiente sembrava saper contare: gli si chiedeva
-«quanto fa sette più cinque?» e lui batteva lo zoccolo dodici volte. Nel
-settembre del 1904 una commissione di tredici persone lo esaminò e concluse due
-cose: che imbroglio non ce n'era, e che il caso meritava un'indagine seria.
-L'indagine cominciò a metà ottobre, condotta dall'Istituto di psicologia
-dell'università di Berlino, e gli esperimenti li fece lo psicologo Oskar
-Pfungst: a fine novembre era finita, e a dicembre si sapeva come stavano le
-cose. Hans non faceva aritmetica, leggeva i movimenti involontari di chi gli
-poneva la domanda. L'esaminatore, chino appena in avanti a guardare lo zoccolo,
-alzava di un nonnulla la testa quando i colpi arrivavano al numero giusto,
-senza accorgersene, e il cavallo si fermava lì. Bastava che l'esaminatore non
-conoscesse la risposta, e Hans sbagliava. Pfungst ne pubblicò il resoconto per
-esteso in un libro nel 1907, che si cita ancora. Da allora si
-chiama **effetto Clever Hans** ogni sistema che *sembra* risolvere un problema
-mentre in realtà ne risolve un altro, più facile e nascosto. Il rilevatore di
-lupi è un Clever Hans in silicio: azzeccava quasi sempre, e per la ragione
-sbagliata.
+A quel punto i ricercatori mostrarono agli studenti le *spiegazioni*: sopra
+ogni fotografia erano evidenziate a colori le porzioni di immagine su cui la
+risposta si era basata. Con le spiegazioni sotto gli occhi l'inganno venne
+scoperto: gli studenti che si fidavano scesero a tre, e venticinque studenti
+su ventisette indicarono la neve {cite}`ribeiro2016why`. L'esperimento era una
+messinscena, costruita per dimostrare un fatto solo: [senza una spiegazione,
+nemmeno gli addetti ai lavori si accorgono che un modello funziona per la
+ragione sbagliata]{.pt-matita}. Il metodo che disegna quelle macchie colorate
+si chiama LIME, e lo proposero gli stessi autori insieme all'esperimento; lo
+descrive la sezione sulle {doc}`spiegazioni locali
+</Interpretabilita/spiegazioni-locali>`.
 
-Il problema è che un modello non ci dice, di suo, *perché* decide come decide.
-È una **scatola nera**: si vedono la fotografia che entra e la risposta che
-esce, e i numeri che stanno in mezzo si possono anche stampare tutti, ma
-nessuno di essi dice qualcosa che una persona sappia leggere.
+Il caso dei lupi ha un precedente famoso. All'inizio del Novecento, a
+Berlino, un cavallo di nome Hans il Sapiente sembrava saper contare: se gli si
+chiedeva «quanto fa sette più cinque?», batteva lo zoccolo dodici volte. Nel
+settembre del 1904 una commissione di tredici persone lo esaminò e giunse a
+due conclusioni: non c'era alcun imbroglio, e il caso meritava un'indagine
+seria. L'indagine cominciò a metà ottobre, condotta dall'Istituto di
+psicologia dell'università di Berlino, e a eseguire gli esperimenti fu lo
+psicologo Oskar Pfungst. A fine novembre l'indagine era conclusa, e a dicembre
+se ne conoscevano i risultati.
 
-Del resto, nessuno ha scritto le regole di questo programma: il modello se le è
-ricavate dagli esempi. Sono i parametri della rete a strati che il
-{doc}`capitolo sulle reti neurali </RetiNeurali/overview>` ha montato pezzo per
-pezzo, una tabella di numeri senza nome (milioni, nei modelli di oggi).
+Hans non faceva aritmetica: leggeva i movimenti involontari di chi gli poneva
+la domanda. L'esaminatore, chino appena in avanti per guardare lo zoccolo,
+alzava impercettibilmente la testa quando i colpi arrivavano al numero giusto,
+senza accorgersene, e il cavallo si fermava in quel momento. Se l'esaminatore
+non conosceva la risposta, Hans sbagliava. Pfungst pubblicò un resoconto
+completo degli esperimenti in un libro del 1907, che si cita ancora oggi. Da
+allora si parla di **effetto Clever Hans** quando un sistema *sembra*
+risolvere un problema, mentre in realtà ne risolve un altro, più facile e
+nascosto. Il rilevatore di lupi è un Clever Hans fatto di silicio: dava quasi
+sempre la risposta giusta, ma per la ragione sbagliata.
 
-Nessuno di quei numeri, preso da solo, significa qualcosa. Ad esempio, il
-modello non risponde soltanto «lupo»: risponde con un punteggio, come una
-probabilità di 0,87 che nella foto ci sia un lupo. Quel valore non sta scritto
-in nessun punto del modello: è l'effetto combinato di tutti i parametri, ognuno
-dei quali spinge un poco verso il lupo o contro, e i loro contributi in gran
-parte si compensano fra loro. Stampare il programma non serve a niente, perché
-il programma *è* quella tabella, e lì dentro la parola «neve» non è scritta da
-nessuna parte. Chiamiamo **interpretabilità** la capacità di capire su che cosa
-si appoggia la risposta di un modello, anche quando il modello non la offre da
-sé.
+Un modello, da solo, non dice *perché* decide in un certo modo. Si comporta
+come una **scatola nera** (*black box*): si vedono la fotografia che entra e la
+risposta che esce, e i numeri che stanno in mezzo si possono anche stampare
+tutti, ma nessuno di essi dice qualcosa che una persona sappia interpretare.
 
-Se il modello suggerisce un film, un errore costa poco. Se invece decide se
-concedere un mutuo, se un tumore è maligno o se rilasciare un imputato, la
-domanda «perché?» diventa una questione di fiducia e di giustizia. In questi
-casi gli esempi non sono fotografie ma righe di una tabella, una per persona,
-con le feature in colonna (il reddito, l'età, i debiti in corso): è alle
-colonne che i metodi di spiegazione chiedono conto delle risposte.
+Nessuno, infatti, ha scritto le regole di questo programma: il modello le ha
+ricavate dagli esempi. Le regole sono i parametri della rete a strati che il
+{doc}`capitolo sulle reti neurali </RetiNeurali/overview>` ha costruito un
+pezzo alla volta, e formano una tabella di numeri senza nome (milioni, nei
+modelli di oggi).
+
+Consideriamo la risposta che il modello dà su una fotografia: non è soltanto
+«lupo», ma un punteggio, come una probabilità di 0,87 che nella fotografia ci
+sia un lupo. Quel valore non è scritto in nessun punto del modello, ma è
+l'effetto combinato di tutti i parametri: ciascuno spinge un poco verso il lupo
+o nel senso opposto, e i loro contributi in gran parte si compensano. Stampare
+il programma non serve, perché il programma *è* quella tabella, e lì dentro la
+parola «neve» non compare da nessuna parte. Chiamiamo **interpretabilità**
+(*interpretability*) la capacità di capire su che cosa si basa la risposta di
+un modello, anche quando il modello non lo dice da sé.
+
+Quando un modello suggerisce un film, un errore ha conseguenze modeste. Quando
+invece decide se concedere un mutuo, se un tumore è maligno o se rilasciare un
+imputato, la domanda «perché?» diventa una questione di fiducia e di
+giustizia. In molti di questi casi gli esempi non sono fotografie, ma righe di
+una tabella, una per persona, con le feature in colonna (il reddito, l'età, i
+debiti in corso), e i metodi di spiegazione cercano nelle colonne le ragioni
+di ciascuna risposta.
 
 La domanda «perché?» è anche una questione di legge. Il Regolamento generale
-sulla protezione dei dati europeo (GDPR, applicabile dal 2018) detta delle
-regole sulle decisioni prese da un programma senza che un essere umano ci metta
-mano, e obbliga chi le usa a dare all'interessato, cioè alla persona su cui la
-decisione cade, «informazioni significative sulla logica utilizzata». Per anni
-i giuristi hanno discusso se da lì nascesse un vero e proprio «diritto alla
-spiegazione», e il punto della lite era questo: quelle informazioni riguardano
-il funzionamento del sistema in generale, o si può pretendere il motivo della
-*propria* decisione, quella e non un'altra? Nel febbraio del 2025 la Corte di
-giustizia dell'Unione europea (causa C-203/22) ha preso la seconda strada: chi
-decide deve descrivere la procedura e i principi che ha applicato davvero, in
-modo che l'interessato capisca quali dei suoi dati sono stati usati e come, e
+sulla protezione dei dati dell'Unione europea (GDPR, applicabile dal 2018)
+stabilisce regole per le decisioni prese da un programma senza l'intervento di
+un essere umano. Chi ricorre a decisioni di questo tipo deve fornire
+all'interessato, cioè alla persona a cui la decisione si riferisce,
+«informazioni significative sulla logica utilizzata». Per anni i giuristi
+hanno discusso se da questa norma derivi un vero e proprio «diritto alla
+spiegazione». Il punto in discussione era se quelle informazioni riguardino il
+funzionamento del sistema in generale, o se l'interessato possa pretendere il
+motivo della *propria* decisione, quella e non un'altra.
+
+Nel febbraio del 2025 la Corte di giustizia dell'Unione europea (causa
+C-203/22) ha scelto la seconda lettura. Chi decide deve descrivere la
+procedura e i principi che ha effettivamente applicato, in modo che
+l'interessato capisca quali dei suoi dati sono stati usati e in che modo;
 consegnargli l'algoritmo non basta. L'AI Act, il regolamento europeo
-sull'intelligenza artificiale, aggiunge per le decisioni prese sulla base di un
-sistema ad alto rischio il diritto a spiegazioni chiare e significative sul
-ruolo che il sistema ha avuto e sugli elementi principali della decisione
-(art. 86) {cite}`euaiact2024`. Che cosa debba contenere, in concreto, una
-spiegazione così resta aperto. La differenza fra le due letture è però una
-delle domande che ordinano i metodi di spiegazione: spiegare il modello in
-generale non è la stessa cosa che spiegare una sua singola risposta, e per
-questo non si fa con gli stessi strumenti.
+sull'intelligenza artificiale, aggiunge un diritto per le decisioni prese
+sulla base di un sistema ad alto rischio: il diritto a spiegazioni chiare e
+significative sul ruolo che il sistema ha avuto e sugli elementi principali
+della decisione (art. 86) {cite}`euaiact2024`. Che cosa debba contenere, in
+concreto, una spiegazione di questo tipo è ancora una questione aperta. La
+differenza fra le due letture, però, corrisponde a una delle domande che
+ordinano i metodi di spiegazione: spiegare il modello in generale e spiegare
+una sua singola risposta sono compiti diversi, e per questo richiedono
+strumenti diversi.
 
 `````{tab} Elementare
 
-Ti fidi di un professore che dà sempre voti giusti e non spiega mai come li
-assegna? Finché i voti sono corretti sì; ma il giorno che ne prendi uno che ti
-sembra ingiusto, senza una spiegazione non puoi né capire dove hai sbagliato né
-difenderti. Il professore, però, non legge i compiti: guarda la calligrafia.
-Correggerne trenta a sera sono tre ore, la calligrafia si vede in un secondo, e
-nella sua classe, per caso, i più bravi scrivono anche più ordinato. La regola
-gli è costata pochissimo e funziona: nessuno gli ha mai dato un motivo per
-cercarne una migliore.
+Ti fideresti di un professore che dà sempre voti giusti e non spiega mai come
+li assegna? Finché i voti sono corretti, probabilmente sì. Il giorno in cui ne
+prendi uno che ti sembra ingiusto, però, senza una spiegazione non puoi capire
+dove hai sbagliato, e nemmeno difenderti. Questo professore, in realtà, non
+legge i compiti: guarda soltanto la calligrafia. Correggere trenta compiti a
+sera gli richiederebbe tre ore, mentre la calligrafia si giudica in un
+secondo; e nella sua classe, per caso, gli studenti più bravi sono anche
+quelli che scrivono in modo più ordinato. La regola gli costa pochissima
+fatica e funziona, e nessuno gli ha mai dato un motivo per cercarne una
+migliore.
 
-La regola funziona anche sui compiti che non aveva mai visto: puoi metterlo
-alla prova quanto vuoi, finché quelli che gli porti vengono da quella classe i
-voti tornano. Nessuno se ne accorge finché non arriva uno bravo con una brutta
-calligrafia, o un somaro ordinatissimo. Lì il voto è sbagliato, e nel registro
-non c'è niente che lo faccia sospettare.
+La regola funziona anche su compiti che il professore non ha mai visto: puoi
+metterlo alla prova quante volte vuoi, e finché i compiti che gli porti
+vengono da quella classe, i voti sono giusti. Nessuno si accorge del trucco
+finché non arriva uno studente bravo con una brutta calligrafia, oppure un
+somaro dalla scrittura ordinatissima. In quel caso il voto è sbagliato, e nel
+registro non c'è niente che lo faccia sospettare.
 
-Per scoprirlo non serve contare i voti giusti, che sono tanti: bisogna
-sorprenderlo mentre corregge, e vedere che gli occhi vanno alla calligrafia e
-non al compito. Aprire la scatola nera è chiedere al modello non solo *cosa* ha
-deciso, ma *su cosa* si è basato.
+Per scoprire il trucco non serve contare i voti giusti, che sono tanti:
+bisogna osservare il professore mentre corregge, e vedere che i suoi occhi
+vanno alla calligrafia e non al contenuto del compito. Allo stesso modo, aprire
+la scatola nera vuol dire chiedere al modello non soltanto *che cosa* ha
+deciso, ma anche *su che cosa* si è basato.
 
 `````
 
 `````{tab} Superiore
 
-Il fenomeno degli husky ha un nome tecnico: **correlazione spuria**, e
-l'apprendimento che se ne serve si chiama *shortcut learning*: la scorciatoia è
-una regola di decisione che funziona sui dati di prova estratti come quelli di
-addestramento e fallisce fuori da quella distribuzione
-{cite}`geirhos2020shortcut`. Il modello minimizza la sua *loss* sui
-dati disponibili, e se una feature accessoria (la neve) è statisticamente
-associata all'etichetta nel training *e* nel test, l'ottimizzazione la sfrutta:
-è la strategia più economica per abbassare l'errore. La metrica
-di generalizzazione non lo cattura perché la correlazione è presente in
-entrambe le partizioni, indistinguibili sotto l'ipotesi che siano campionate
-dalla stessa distribuzione. È l'illusione dell'accuratezza: un modello «giusto
-per la ragione sbagliata» collassa appena la distribuzione cambia (un lupo su
-erba, un husky sulla neve), perché la scorciatoia appresa non è la relazione
-causale che ci interessava. L’interpretabilità è uno degli strumenti
-diagnostici che espongono la discrepanza tra ciò che il modello *dovrebbe*
-usare e ciò che *usa*, che l'accuratezza aggregata, per costruzione,
-non può vedere; gli altri sono le prove mirate, su dati raccolti altrove o
-divisi per sottogruppi.
+Il fenomeno degli husky prende il nome di **correlazione spuria** (*spurious
+correlation*), e l'apprendimento che la sfrutta si chiama *shortcut learning*.
+Una scorciatoia è una regola di decisione che funziona sui dati di prova
+estratti come quelli di addestramento, e fallisce fuori da quella
+distribuzione {cite}`geirhos2020shortcut`. Il modello minimizza la sua *loss*
+sui dati disponibili; se una feature accessoria (la neve) è statisticamente
+associata all'etichetta sia nei dati di addestramento *sia* in quelli di
+prova, l'ottimizzazione la sfrutta, perché è la via più semplice per ridurre
+l'errore. La metrica di
+generalizzazione non rileva il fenomeno, poiché la correlazione è presente in
+entrambe le partizioni, che sotto l'ipotesi di campionamento dalla stessa
+distribuzione sono indistinguibili.
+
+Ne segue l'illusione dell'accuratezza: un modello «giusto per la ragione
+sbagliata» crolla non appena la distribuzione cambia (un lupo sull'erba, un
+husky sulla neve), perché la scorciatoia appresa non coincide con la relazione
+causale di interesse. L’interpretabilità è uno degli strumenti diagnostici che
+mettono in luce la discrepanza fra ciò che il modello *dovrebbe* usare e ciò
+che *usa*. L'accuratezza aggregata, per costruzione, non può rilevare questa
+discrepanza; gli altri strumenti diagnostici sono le prove mirate, su dati
+raccolti altrove o divisi per sottogruppi.
 
 `````
 
 ## Perché aprire la scatola
 
-Le ragioni per volere una spiegazione non sono una sola, e non hanno tutte lo
-stesso peso. Hanno però una radice comune {cite}`doshi2017towards`. Un modello
-si addestra facendo scendere un solo numero, la perdita, che misura quanto le
-sue risposte sono sbagliate e nient'altro; e [si vuole una spiegazione quando
-quel numero non esprime tutte le richieste che gli facciamo]{.pt-matita}: «indovina
-l'animale» si scrive in una formula, «guarda l'animale e non lo sfondo» o «non
-discriminare» no. Elencarle serve comunque, perché guidano
-*che tipo* di spiegazione cerchiamo.
+Le ragioni per cui si chiede una spiegazione sono diverse e non hanno tutte lo
+stesso peso, ma hanno una radice comune {cite}`doshi2017towards`. Un modello
+si addestra facendo diminuire un solo numero, la perdita, che misura quanto le
+sue risposte sono sbagliate e nient'altro. [Si chiede una spiegazione quando
+quel numero non esprime tutte le richieste che facciamo al modello]{.pt-matita}.
+La richiesta «riconosci l'animale» si può scrivere in una formula; «guarda
+l'animale e non lo sfondo» o «non discriminare» non si possono scrivere.
+Elencare le ragioni una per una serve comunque, perché ciascuna orienta la
+scelta di *che tipo* di spiegazione cerchiamo.
 
-- **Fiducia.** Un medico non delega una diagnosi a un sistema di cui non
-  capisce il ragionamento. Senza una spiegazione non può nemmeno fare il
-  contrario, cioè scartarlo con cognizione di causa: gli mancano gli elementi
-  tanto per fidarsi quanto per rifiutare.
-- **Trovare i difetti.** Il caso husky è il manifesto. La scorciatoia non è un
-  errore di programmazione: il programma faceva quanto gli era stato chiesto.
-  È un difetto che si vede solo guardando *su che cosa* il modello si appoggia,
-  perché dai risultati non emerge affatto: il modello indovina tanto, e chi
-  guarda i risultati lo promuove. (Cercare e togliere i difetti da un programma
-  si chiama fare *debug*.) Aprire la scatola è, prima di tutto, uno strumento
-  di ingegneria.
-- **Equità.** Un modello può discriminare per genere o provenienza anche senza
-  che quelle informazioni gli siano state date: gli basta una colonna che ne
-  faccia le veci, cioè che ne sia una spia. Il quartiere di residenza, in molte
-  città, dice qualcosa sull'origine di chi ci abita, e un modello che rifiuta un
-  prestito «per il quartiere» può di fatto rifiutarlo per la provenienza, che è
-  l'informazione che non gli era stata data. Il modello non ha bisogno di
-  sapere che sta discriminando: gli basta trovare la spia nei dati. Solo
-  esaminando *su cosa* si basa una decisione si può scoprirlo; il tema torna
-  nel {doc}`capitolo sull'AI responsabile </AIResponsabile/overview>`.
-- **Scoperta scientifica.** Ci sono modelli che indovinano cose che nessuno
-  sapeva prevedere: come si ripiega una proteina, se una molecola nuova sarà un
-  farmaco. Lì la domanda cambia segno. Non si chiede una spiegazione per
-  controllare il modello, la si chiede per imparare qualcosa dal modello:
-  se ha capito qualcosa che noi non sappiamo, quel qualcosa è un'ipotesi da
-  andare a verificare in laboratorio. Il modello come microscopio, non solo
-  come macchina che dà responsi.
-- **Obblighi normativi.** Dal credito all'assicurazione, sempre più leggi
-  chiedono che una decisione presa da un programma su una persona sia, in
-  qualche misura, spiegabile e contestabile.
+- **Fiducia.** Un medico non affida una diagnosi a un sistema di cui non
+  capisce il ragionamento. Senza una spiegazione, però, non può nemmeno fare
+  il contrario, cioè scartare il sistema con cognizione di causa.
+- **Trovare i difetti.** Il caso degli husky ne è l'esempio tipico. La
+  scorciatoia non è un errore di programmazione, perché il programma faceva
+  esattamente quello che gli era stato chiesto. È un difetto che si vede solo
+  esaminando *su che cosa* il modello si basa, mentre dai risultati non emerge
+  affatto: il modello indovina spesso, e chi guarda soltanto i risultati lo
+  promuove. In questo senso l'interpretabilità è, prima di tutto, uno
+  strumento di ingegneria: serve a fare *debug*, cioè a cercare e togliere i
+  difetti di un programma.
+- **Equità.** Un modello può discriminare per genere o per provenienza anche se
+  queste informazioni non gli sono state fornite: gli basta una colonna che ne
+  faccia le veci, cioè un loro indicatore indiretto (in inglese *proxy*). In
+  molte città il quartiere di residenza dice qualcosa sull'origine di chi ci
+  abita, e un modello che rifiuta un prestito «per il quartiere» può di fatto
+  rifiutarlo per la provenienza, l'informazione che non gli era stata data. Il
+  modello non ha bisogno di sapere che sta discriminando: trova
+  quell'indicatore nei dati e lo usa. Lo si può scoprire soltanto esaminando
+  *su che cosa* si basa una decisione; il tema torna nel {doc}`capitolo sull'AI
+  responsabile </AIResponsabile/overview>`.
+- **Scoperta scientifica.** Alcuni modelli prevedono cose che nessuno sapeva
+  prevedere, come il modo in cui si ripiega una proteina o la possibilità che
+  una molecola nuova diventi un farmaco. In questi casi lo scopo della domanda
+  si rovescia: la spiegazione non serve a controllare il modello, ma a
+  imparare qualcosa dal modello. Se il modello ha colto qualcosa che noi non
+  sappiamo, quel qualcosa è un'ipotesi da verificare in laboratorio, e il
+  modello diventa uno strumento di osservazione, come un microscopio, oltre
+  che una macchina che dà responsi.
+- **Obblighi normativi.** In settori che vanno dal credito alle
+  assicurazioni, un numero crescente di leggi chiede che una decisione presa
+  da un programma su una persona sia, in qualche misura, spiegabile e
+  contestabile.
 
-C'è un punto sottile che lega tutto: la stessa decisione richiede spiegazioni
-diverse a seconda di chi la riceve.
+Per tutte queste ragioni vale poi un fatto meno evidente: la stessa decisione
+richiede spiegazioni diverse a seconda di chi la riceve.
 
 `````{tab} Elementare
 
-Chiedi «perché questo prestito è stato rifiutato?» a tre persone diverse e ti
-aspetti tre risposte diverse. Al cliente serve sapere che cosa può fare:
-«il reddito dichiarato è troppo basso rispetto alla rata; con una rata inferiore
-la domanda passerebbe». All’ingegnere che ha costruito il modello serve
-sapere quali colonne pesano e se ce n'è una sospetta, cioè se in questa tabella
-esiste l'equivalente della neve. All'ufficio
-pubblico che vigila sulle banche, il **regolatore**, serve la garanzia che il
-sistema non discrimini e che chi si vede dire di no possa protestare con
-qualche argomento in mano. Una sola frase non può accontentarli tutti: la
-spiegazione «buona» dipende da a chi parli e a cosa gli serve.
+Tre persone diverse chiedono «perché questo prestito è stato rifiutato?», e
+ciascuna si aspetta una risposta diversa. Al cliente serve sapere che cosa può
+fare: «il reddito dichiarato è troppo basso rispetto alla rata; con una rata
+inferiore la domanda passerebbe». All’ingegnere che ha costruito il modello
+serve sapere quali colonne contano di più e se ce n'è una sospetta, cioè se in
+questa tabella esiste l'equivalente della neve. All'ufficio pubblico che vigila
+sulle banche, il **regolatore**, serve la garanzia che il sistema non
+discrimini e che chi riceve un rifiuto possa contestarlo con qualche argomento
+in mano. Una sola frase non può soddisfarli tutti e tre: una spiegazione è
+«buona» o no a seconda di chi la riceve e dell'uso che ne deve fare.
 
-Come si fa a sapere se una spiegazione ha funzionato? Il modo più solido
-costa caro: la si dà all'impiegata allo sportello, sulle pratiche vere che ha
-sul tavolo, e si guarda se decide meglio di prima. Quando quell'impiegata non
-ce l'hai, scendi di un gradino e la stessa spiegazione la fai leggere a
-persone qualunque, su un caso inventato più semplice, almeno per vedere se si
-capisce. Quando non hai nemmeno loro, resta un ripiego: misurare una
-proprietà della spiegazione stessa, per esempio quanto è corta, sperando che
-corta voglia dire chiara. Quel gradino è il più debole di tutti, perché non
-c'è più nessuno da convincere.
+Come si fa a sapere se una spiegazione ha funzionato? Il modo più affidabile è
+anche il più impegnativo: dai la spiegazione a chi la userà davvero, per
+esempio l'impiegata della banca allo sportello, sulle pratiche vere che ha sul
+tavolo, e guardi se decide meglio di prima. Se l'impiegata non è disponibile,
+scendi di un gradino: fai leggere la stessa spiegazione a persone qualunque, su
+un caso inventato e più semplice, almeno per vedere se si capisce. Se non hai
+nemmeno loro, resta un ripiego: misurare una proprietà della spiegazione
+stessa, per esempio quanto è corta, sperando che corta voglia dire chiara.
+Quest'ultimo gradino è il più debole di tutti, perché non c'è più nessuno da
+convincere.
 
 `````
 
 `````{tab} Superiore
 
-Doshi-Velez e Kim {cite}`doshi2017towards` insistono su questo:
-l'interpretabilità è relativa a un compito a valle e a un destinatario, e non è
-una proprietà monolitica del modello. Ne deriva la loro tassonomia
-della *valutazione* delle spiegazioni, su tre livelli di rigore decrescente:
-*application-grounded* (esperti reali sul compito reale; un medico che usa la
-spiegazione in corsia), *human-grounded* (persone non esperte su compiti
-semplificati, per esperimenti controllati), *functionally-grounded* (nessun
-umano, ma una definizione formale di interpretabilità come proxy, per esempio
-la profondità di un albero). La lezione è che «spiegabile» senza specificare
-*per chi* e *per fare cosa* è un aggettivo vuoto: la stessa uscita del modello
-va tradotta in linguaggi diversi per lo sviluppatore, l'utente finale e il
-regolatore.
+Doshi-Velez e Kim {cite}`doshi2017towards` sottolineano che l'interpretabilità
+è relativa a un compito a valle e a un destinatario, e non è una proprietà
+monolitica del modello. Da questa tesi deriva la loro tassonomia della
+*valutazione* delle spiegazioni, su tre livelli di rigore decrescente:
+*application-grounded* (esperti reali sul compito reale, come un medico che
+usa la spiegazione in corsia), *human-grounded* (persone non esperte su
+compiti semplificati, in esperimenti controllati) e *functionally-grounded*
+(nessun soggetto umano, ma una definizione formale di interpretabilità usata
+come proxy, per esempio la profondità di un albero). Ne segue che l'aggettivo
+«spiegabile», se non si specifica *per chi* e *per fare che cosa*, è privo di
+contenuto: la stessa uscita del modello va tradotta in linguaggi diversi per
+lo sviluppatore, per l'utente finale e per il regolatore.
 
 `````
 
-Che forma debba avere una spiegazione per chi la riceve lo dicono anche le
-scienze sociali. Tim Miller {cite}`miller2019explanation` ha passato in
-rassegna la letteratura di filosofia, psicologia e scienze cognitive su come
-le persone chiedono e danno spiegazioni, e ne ha tratto quattro fatti che
-chi costruisce spiegazioni automatiche tende a ignorare.
+Anche le scienze sociali hanno qualcosa da dire sulla forma che una
+spiegazione deve avere per chi la riceve. Tim Miller
+{cite}`miller2019explanation` ha passato in rassegna la letteratura di
+filosofia, psicologia e scienze cognitive su come le persone chiedono e danno
+spiegazioni, e ne ha ricavato quattro risultati che chi costruisce spiegazioni
+automatiche tende a ignorare.
 
 `````{tab} Elementare
 
 Chi chiede «perché mi hanno rifiutato il prestito?» di solito intende un'altra
 domanda: perché a me no, quando al mio collega, che guadagna come me, sì?
-Anzitutto, quindi, una spiegazione è un confronto fra l'esito osservato e
-quello atteso, e un elenco di tutte le colonne con il loro peso non
-risponde a nessun confronto. Poi è una scelta: delle mille cause di una
-decisione le persone ne vogliono una o due, e le scelgono con preferenze
-prevedibili, per esempio per le cause insolite rispetto a quelle ordinarie. Le
-probabilità, poi, contano, ma convincono meno di una causa: «nove clienti su
-dieci come te non restituiscono il prestito» spiega meno di «la rata supera
-metà del tuo reddito». Infine, una spiegazione è un pezzo di conversazione: si
-adatta alle conoscenze di chi ascolta, e se non basta si fa un'altra domanda.
+Anzitutto, quindi, una spiegazione è un confronto fra l'esito che si è
+verificato e quello che ci si aspettava, e un elenco di tutte le colonne con il
+loro peso non risponde a nessun confronto. Una spiegazione è poi una scelta:
+delle mille cause di una decisione le persone ne vogliono una o due, e le
+scelgono in modo prevedibile, per esempio mettendo le cause insolite prima di
+quelle ordinarie.
 
-Tutto questo dice che cosa le persone trovano soddisfacente, non che cosa sia
-vero del modello: una spiegazione può avere tutte e quattro le qualità ed essere
+Anche le probabilità contano, ma convincono meno di una causa: la frase
+«nove clienti su dieci come te non restituiscono il prestito» spiega meno
+della frase «la rata supera metà del tuo reddito». Infine, una spiegazione fa
+parte di una conversazione: si adatta alle conoscenze di chi ascolta, e se non
+basta, chi ascolta fa un'altra domanda.
+
+Queste qualità descrivono ciò che le persone trovano soddisfacente, e non ciò
+che è vero del modello: una spiegazione può averle tutte e quattro ed essere
 falsa.
 
 `````
@@ -282,103 +310,112 @@ falsa.
 `````{tab} Superiore
 
 Miller {cite}`miller2019explanation` riassume la letteratura in quattro
-risultati. Le spiegazioni sono *contrastive*, nel senso della filosofia della
-spiegazione e non dell'apprendimento contrastivo: la domanda non è «perché $P$?»
-ma «perché $P$ invece di $Q$?», dove $Q$, il *foil* nella terminologia di
-Lipton, è spesso implicito, e la risposta cita una differenza causale fra la
-storia di $P$ e quella di non-$Q$. Sono *selezionate*: le persone scelgono una o
-due cause fra molte, con distorsioni documentate (per esempio a favore delle
-cause anomale). Le probabilità contano, ma riferirsi a probabilità o a
-regolarità statistiche spiega meno che riferirsi a cause, e una generalizzazione
-statistica senza un meccanismo causale che la sostenga soddisfa poco. Sono poi
-*sociali*: un trasferimento di conoscenza dentro una conversazione, calibrato
-sulle conoscenze che chi spiega attribuisce all'altro. Ne discendono requisiti
-per i metodi: rispondere a domande contrastive, come fanno le spiegazioni
-controfattuali delle {doc}`spiegazioni locali
-</Interpretabilita/spiegazioni-locali>`, scegliere poche cause invece di
-distribuire il merito su tutte, e permettere domande di seguito. Il limite
-dell'argomento è che descrive che cosa soddisfa chi riceve la spiegazione, non
-che cosa è fedele al modello: le due proprietà sono indipendenti, come mostra la
-sezione «Una spiegazione può convincere ed essere falsa».
+risultati. Anzitutto le spiegazioni sono *contrastive*, nel senso della
+filosofia della spiegazione e non dell'apprendimento contrastivo: la domanda
+non è «perché $P$?», ma «perché $P$ invece di $Q$?», dove $Q$, detto *foil*
+nella terminologia di Lipton, è spesso implicito. La risposta cita una
+differenza causale fra la storia di $P$ e quella di non-$Q$. Le spiegazioni
+sono poi *selezionate*: le persone scelgono una o due cause fra molte, con
+distorsioni documentate (per esempio a favore delle cause anomale). Le
+probabilità contano, ma il riferimento a probabilità o a regolarità
+statistiche spiega meno del riferimento a cause, e una generalizzazione
+statistica che nessun meccanismo causale sostiene soddisfa poco. Le
+spiegazioni, infine, sono *sociali*: sono un trasferimento di conoscenza
+all'interno di una conversazione, calibrato sulle conoscenze che chi spiega
+attribuisce all'interlocutore.
+
+Da questi risultati discendono alcuni requisiti per i metodi: rispondere a
+domande contrastive, come fanno le spiegazioni controfattuali delle
+{doc}`spiegazioni locali </Interpretabilita/spiegazioni-locali>`, scegliere
+poche cause invece di distribuire il merito su tutte, e permettere domande
+successive. Il limite dell'argomento è che descrive ciò che soddisfa chi
+riceve la spiegazione, e non ciò che è fedele al modello: le due proprietà
+sono indipendenti, come mostra la sezione «Una spiegazione può convincere ed
+essere falsa».
 
 `````
 
 ## Una mappa delle spiegazioni
 
-I metodi per spiegare un modello sono decine, e presi in blocco sembrano un
-elenco senza capo né coda. Tre domande li mettono in ordine. Sono quasi
-indipendenti l'una dall'altra: l'unico legame è che un modello che si legge da
-sé si legge, per costruzione, con uno strumento fatto per quel tipo di modello.
+I metodi per spiegare un modello sono decine, e presi tutti insieme sembrano
+un elenco disordinato. Tre domande li mettono in ordine, e sono quasi
+indipendenti l'una dall'altra: l'unico legame fra loro è che la lettura di un
+modello che si spiega da sé vale, per costruzione, soltanto per quel tipo di
+modello.
 
 `````{tab} Elementare
 
-A ogni metodo di spiegazione si fanno tre domande.
+A ciascun metodo di spiegazione si possono fare tre domande.
 
 - Il modello si legge da sé, o va spiegato dopo? Alcuni modelli decidono con
-  una catena di domande sì/no («il reddito supera i 30 000? se no, rifiuta; se
-  sì, l'età supera i 40?»). Disegnato, un modello così si biforca a ogni
-  domanda, come l'albero di decisione già incontrato: leggerlo è come leggere
-  una ricetta, e diciamo che è trasparente. Un modello con milioni di numeri
-  dentro no: lì serve uno strumento esterno che lo interroghi *dopo* che ha
-  finito di imparare, e una spiegazione ottenuta così si chiama **post-hoc**,
-  dal latino «dopo il fatto».
-- Vuoi capire tutto il modello, o una singola decisione? «In generale questo
-  modello dà molto peso al reddito» riguarda il modello nel suo insieme
-  (spiegazione *globale*). «*Questo* prestito è stato rifiutato per via della
-  rata troppo alta» riguarda una risposta sola (spiegazione *locale*). Del
-  modello intero si può non venire a capo, e riuscire benissimo a spiegare la
-  pratica di un cliente solo.
-- Lo strumento funziona solo per un tipo di modello, o per qualunque
-  modello? Alcuni metodi hanno bisogno di sapere com'è fatto il modello
-  dentro, e valgono solo per quel tipo lì. Altri non lo aprono nemmeno: gli
-  passano un caso, si prendono la risposta, e ricominciano con un altro caso,
-  cento o mille volte, finché dalle risposte si intravede una regola. Questi
-  ultimi funzionano con qualunque cosa, e si chiamano *agnostici*: la parola,
-  presa a prestito dalla filosofia, qui indica soltanto «che non si
-  pronuncia su com'è fatto il modello». In cambio fanno molti tentativi:
-  gli altri leggono direttamente l'interno del modello, loro devono
-  ricostruirlo a furia di domande.
+  una catena di domande a cui si risponde sì o no («il reddito supera i
+  30 000? se no, rifiuta; se sì, l'età supera i 40?»). Disegnato, un modello
+  di questo tipo si biforca a ogni domanda, come l'albero di decisione già
+  incontrato: leggerlo è come seguire una ricetta, e per questo lo diciamo
+  trasparente. Un modello con milioni di numeri al suo interno, invece, non si
+  legge così: serve uno strumento esterno che lo interroghi *dopo* che ha
+  finito di imparare, e una spiegazione ottenuta in questo modo si chiama
+  **post-hoc**, dal latino «dopo questo».
+- Vuoi capire tutto il modello, o una singola decisione? La frase «In
+  generale questo modello dà molto peso al reddito» riguarda il modello nel
+  suo insieme, ed è una spiegazione *globale*. La frase «*Questo* prestito è
+  stato rifiutato per via della rata troppo alta» riguarda una risposta sola,
+  ed è una spiegazione *locale*. Può succedere di non riuscire a capire il
+  modello intero e di riuscire benissimo, invece, a spiegare la pratica di un
+  singolo cliente.
+- Lo strumento funziona solo per un tipo di modello, o per qualunque modello?
+  Alcuni metodi hanno bisogno di sapere com'è fatto il modello al suo interno,
+  e valgono solo per quel tipo di modello. Altri non lo aprono nemmeno: gli
+  passano un caso, ne ricevono la risposta e ricominciano con un altro caso,
+  cento o mille volte, finché dalle risposte non emerge una regola. Questi
+  ultimi funzionano con qualunque modello e si chiamano *agnostici*: la
+  parola, presa in prestito dalla filosofia, qui significa soltanto «che non
+  si pronuncia su com'è fatto il modello». Per questo devono fare molti
+  tentativi: gli altri metodi leggono direttamente l'interno del modello,
+  mentre gli agnostici devono ricostruirlo a forza di domande.
 
-Ogni tecnica si colloca rispondendo a tutte e tre.
+Con le risposte alle tre domande ogni metodo trova il suo posto.
 
 `````
 
 `````{tab} Superiore
 
 Seguendo l'organizzazione di Molnar {cite}`molnar2022interpretable`,
-distinguiamo lungo tre assi.
+classifichiamo i metodi lungo tre assi.
 
 - **Intrinseca vs post-hoc.** L'interpretabilità *intrinseca* è una proprietà
-  strutturale del modello, vincolato a priori a essere leggibile: regressione
-  lineare/logistica, alberi poco profondi, sistemi a regole. L'interpretabilità
-  *post-hoc* si applica dopo l'addestramento a un modello già dato, senza
-  alterarne l'architettura (per esempio calcolando importanze delle feature o
-  surrogati locali).
+  strutturale del modello, vincolato a priori a essere leggibile, come la
+  regressione lineare o logistica, gli alberi poco profondi e i sistemi a
+  regole. L'interpretabilità *post-hoc* si applica dopo l'addestramento a un
+  modello già dato, senza alterarne l'architettura, per esempio calcolando
+  l'importanza delle feature o costruendo surrogati locali.
 - **Globale vs locale.** Una spiegazione *globale* descrive il comportamento
-  del modello sull'intero dominio: quali feature contano in media, che forma ha
-  la dipendenza. Una spiegazione *locale* riguarda una singola predizione
-  $f(\mathbf{x}_0)$: perché *questo* input ha prodotto *questa* uscita. I due
-  livelli richiedono metodi diversi; un modello con superficie decisionale
-  complessa può essere globalmente incomprensibile ma localmente
-  approssimabile.
+  del modello sull'intero dominio: quali feature contano in media e che forma
+  ha la dipendenza. Una spiegazione *locale* riguarda una singola predizione
+  $f(\mathbf{x}_0)$, e risponde alla domanda: perché *questo* input ha
+  prodotto *questa* uscita? I due livelli richiedono metodi diversi, e un
+  modello con una superficie decisionale complessa può essere globalmente
+  incomprensibile ma localmente approssimabile.
 - **Model-specific vs model-agnostic.** Un metodo *specifico* sfrutta la
-  struttura interna di una classe di modelli (i coefficienti di un GLM, i
-  gradienti di una rete). Un metodo *agnostico* accede solo alla funzione
-  input→output $f$ e resta valido per qualunque modello, al costo di stimare il
-  comportamento per campionamento anziché leggerlo dai parametri.
+  struttura interna di una classe di modelli, come i coefficienti di un GLM o
+  i gradienti di una rete. Un metodo *agnostico* accede solo alla funzione
+  input→output $f$ e resta valido per qualunque modello, ma deve stimarne il
+  comportamento per campionamento, invece di leggerlo dai parametri.
 
-I tre assi sono in gran parte indipendenti (fa eccezione l'interpretabilità
+I tre assi sono in gran parte indipendenti; fa eccezione l'interpretabilità
 intrinseca, che per definizione è sempre specifica del modello
-{cite}`molnar2022interpretable`). A mostrarlo serve un esempio che li separi,
-perché i primi due che vengono in mente non lo fanno: LIME, uno dei metodi delle
-spiegazioni locali, è post-hoc, locale e agnostico, mentre i coefficienti di
-una regressione lineare sono intrinseci, globali e specifici, cioè ai due capi
-di tutti e tre gli assi. L'esempio che separa è la *permutation importance*
-della {doc}`sezione su alberi e metodi ensemble
-</MachineLearning/alberi-ensemble>`, che mescola a caso una colonna e guarda di
-quanto il modello peggiora: post-hoc come LIME, agnostica come LIME, e però
-globale, perché quel che restituisce vale su tutti gli esempi insieme e non su
-una risposta sola.
+{cite}`molnar2022interpretable`. Per mostrare l'indipendenza serve un esempio
+che separi gli assi, e i due esempi più immediati non lo fanno. LIME, uno dei
+metodi delle spiegazioni locali, è post-hoc, locale e agnostico; i
+coefficienti di una regressione lineare sono intrinseci, globali e specifici.
+I due stanno quindi agli estremi opposti di tutti e tre gli assi.
+
+Un esempio che separa gli assi è l'importanza per rimescolamento
+(*permutation importance*) della {doc}`sezione su alberi e metodi ensemble
+</MachineLearning/alberi-ensemble>`, che rimescola a caso una colonna e misura
+di quanto il modello peggiora. Come LIME è post-hoc e agnostica, ma è globale,
+perché il suo risultato vale per tutti gli esempi insieme e non per una
+risposta sola.
 
 `````
 
@@ -387,91 +424,96 @@ una risposta sola.
 :alt: "Tre assi orizzontali sovrapposti, ognuno con un capo a sinistra e uno a destra: si legge da sé (trasparente) contro si spiega dopo (post-hoc); tutto il modello (globale) contro una risposta sola (locale); un tipo di modello (specifico) contro qualunque modello (agnostico). Su ogni asse sono appoggiati tre metodi, ciascuno con il suo colore e una spezzata che unisce le sue tre scelte. I coefficienti di una regressione lineare stanno a sinistra su tutti e tre gli assi e la loro spezzata è diritta; LIME, il metodo che spiega una risposta per volta, sta a destra su tutti e tre e anche la sua è diritta; rimescolare una colonna per vedere quanto peggiora il modello sta a destra sul primo asse, a sinistra sul secondo e a destra sul terzo, e la sua spezzata zigzaga."
 :width: 100%
 
-Le tre domande, con tre metodi appoggiati sopra: ogni metodo ha il suo colore,
-e una linea a segmenti unisce le sue tre risposte. Che le tre scelte siano
-indipendenti lo dice una delle tre linee, la sola che cambia lato. È quella
-dell'importanza per rimescolamento, che mescola a caso i valori di una colonna
-e guarda quanto il modello peggiora: si fa a modello già addestrato e va bene
-su qualunque modello, ma il risultato riguarda il modello intero e non una
+Le tre domande, con tre metodi collocati sugli assi: ogni metodo ha il suo
+colore, e una linea spezzata unisce le sue tre risposte. L'indipendenza delle
+tre scelte si vede dalla sola linea che cambia lato, quella dell'importanza per
+rimescolamento. Questo metodo rimescola a caso i valori di una colonna e
+misura quanto il modello peggiora: si calcola a modello già addestrato e vale
+per qualunque modello, ma il risultato riguarda il modello intero e non una
 risposta sola.
 ```
 
-Le tre domande, e la {numref}`fig-interpretabilita-assi` con loro, dicono
-*come* lavora un metodo, non che cosa restituisce. Qui c'è una trappola,
-perché sotto la parola «spiegazione» stanno oggetti di forma diversissima:
+Le tre domande, e con loro la {numref}`fig-interpretabilita-assi`, dicono
+*come* lavora un metodo, ma non che cosa restituisce. Su questo punto è facile
+sbagliare, perché la parola «spiegazione» indica oggetti di forma molto
+diversa:
 
-- una classifica delle colonne, valida per tutti gli esempi insieme: «in questo
-  modello il reddito conta più dell'età, e il colore preferito non conta niente»
-  (è l'importanza delle feature);
-- la scomposizione di un caso solo, che è un'altra cosa: non l'ordine delle
-  colonne, ma di quanto ciascuna ha spinto *questa* risposta rispetto a una
+- una classifica delle colonne, valida per tutti gli esempi insieme, come «in
+  questo modello il reddito conta più dell'età, e il colore preferito non conta
+  niente» (è l'importanza delle feature);
+- la scomposizione di un singolo caso, che non dice in che ordine stanno le
+  colonne, ma quanto ciascuna ha spostato *questa* risposta rispetto a una
   risposta di riferimento, per esempio quella che il modello dà in media. In
-  alcuni metodi le quote sommano esattamente alla distanza fra le due risposte,
-  senza avanzi (è il caso dei valori di Shapley); in altri la somma torna solo
-  in parte;
-- una regola scritta: «finché il reddito supera 30 000 e non ci sono ritardi di
-  pagamento, la risposta è sì» (un *anchor*);
-- un altro caso, quasi identico, in cui la risposta cambia: «con 6 000 euro di
-  reddito in più sarebbe stato un sì» (un controfattuale);
-- una macchia colorata sopra una fotografia, come quella che ha smascherato la
-  neve (una mappa di salienza, o di attribuzione);
-- un pezzo del modello indicato col dito: la soglia su cui un albero si biforca,
-  il gruppetto di neuroni che insieme svolgono un compito riconoscibile. È la
-  sola delle sei che si legge *dentro* il modello invece di ricavarla dalle sue
-  risposte, e per questo vale soltanto per il tipo di modello che si sta
-  aprendo, mai per uno qualsiasi {cite}`molnar2022interpretable`. È la forma dei
-  modelli trasparenti e, dentro le reti, dell'interpretabilità meccanicistica
-  della {doc}`sezione su attribuzione e meccanicistica
-  </Interpretabilita/attribuzione-e-meccanicistica>`.
+  alcuni metodi la somma delle quote è esattamente uguale alla distanza fra le
+  due risposte, senza residui (è il caso dei valori di Shapley); in altri la
+  somma non coincide con la distanza;
+- una regola scritta, come «finché il reddito supera 30 000 e non ci sono
+  ritardi di pagamento, la risposta è sì» (un *anchor*);
+- un altro caso, quasi identico al primo, in cui la risposta cambia, come «con
+  6 000 euro di reddito in più sarebbe stato un sì» (un controfattuale);
+- una macchia colorata sovrapposta a una fotografia, come quelle che hanno
+  rivelato il ruolo della neve (una mappa di salienza, o di attribuzione);
+- un componente del modello indicato direttamente, come la soglia su cui un
+  albero si biforca o il piccolo gruppo di neuroni che insieme svolgono un
+  compito riconoscibile. È la sola delle sei forme che si legge *dentro* il
+  modello, invece di ricavarla dalle sue risposte, e per questo vale soltanto
+  per il tipo di modello che si sta esaminando, mai per un modello qualsiasi
+  {cite}`molnar2022interpretable`. Questa forma è propria dei modelli
+  trasparenti e, all'interno delle reti, dell'interpretabilità meccanicistica
+  descritta nella {doc}`sezione su attribuzione e
+  meccanicistica </Interpretabilita/attribuzione-e-meccanicistica>`.
 
-Sei cose che non si assomigliano per niente, e la prima e la seconda si
-somigliano solo in apparenza: una classifica non ti dice niente sul tuo caso, e
-una scomposizione del tuo caso non è una classifica valida per tutti. Quando
-una sezione dice «spiegazione», la prima domanda utile è quale delle sei.
+Queste sei forme sono molto diverse fra loro. Soltanto la prima e la seconda
+sembrano simili, ma la somiglianza è apparente: una classifica non dice niente
+sul tuo caso, e la scomposizione del tuo caso non è una classifica valida per
+tutti. Davanti alla parola «spiegazione», quindi, la prima domanda da porsi è
+a quale delle sei forme si riferisce.
 
 C'è poi una quarta domanda, che non riguarda il funzionamento di un metodo ma
-decide quale risposta sia quella giusta: si vuole spiegare il modello, o il
-mondo? Sembra la stessa cosa e non lo è, e su un caso si vede.
+stabilisce quale risposta sia quella giusta: si vuole spiegare il modello, o
+il mondo? Sembrano la stessa cosa, e un esempio mostra che non lo sono.
 
-Ad esempio, mettiamo che nella tabella ci siano due colonne che dicono quasi la
-stessa cosa, due colonne gemelle: lo stipendio del mese e il reddito dichiarato
-in un anno. Chi ha l'uno alto ha alto anche l'altro, quindi al modello ne basta
-una, e mettiamo che abbia scelto lo stipendio e ignorato il reddito annuo.
-Adesso chiediamoci quanto vale ciascuna delle due colonne, e notiamo che ci
-sono due domande diverse, non una.
+Supponiamo che nella tabella ci siano due colonne che contengono quasi la
+stessa informazione, due colonne gemelle: lo stipendio del mese e il reddito
+dichiarato in un anno. Chi ha alto l'uno ha alto anche l'altro, quindi al
+modello ne basta una: in questo esempio il modello ha scelto lo stipendio e ha
+ignorato il reddito annuo. Se ora ci chiediamo quanto vale ciascuna delle due
+colonne, ci accorgiamo che la domanda si può intendere in due modi diversi.
 
-- «Su che cosa si appoggia questo programma?» Risposta: tutto sullo
-  stipendio, zero sul reddito annuo. È la verità sul programma: se cancelli la
-  colonna del reddito annuo, non cambia niente.
-- «Che cosa ci dice il dato?» Risposta: metà e metà. Le due colonne
-  portano la stessa informazione, il modello ne ha scelta una per caso, e se lo
-  si riaddestrasse domani potrebbe scegliere l'altra. Non c'è nessuna ragione
-  per dare più credito a una che all'altra, quindi si divide in parti uguali.
+- «Su che cosa si appoggia questo programma?» La risposta è: tutto sullo
+  stipendio, zero sul reddito annuo. È la verità sul programma, perché se
+  cancelli la colonna del reddito annuo non cambia niente.
+- «Che cosa ci dice il dato?» La risposta è: metà e metà. Le due colonne
+  contengono la stessa informazione, il modello ne ha scelta una per caso, e
+  se lo si addestrasse di nuovo domani potrebbe scegliere l'altra. Non c'è
+  alcuna ragione per attribuire più merito a una colonna che all'altra, e
+  quindi il merito si divide in parti uguali.
 
-Nessuna delle due risposte è sbagliata: rispondono a domande diverse, e [chi
-usa un metodo senza sapere a quale delle due sta rispondendo legge nel numero
-più di quanto contiene]{.pt-matita}. Chi cerca un difetto nel modello vuole la
-prima. Chi cerca una causa nel mondo vorrebbe la seconda, e nemmeno quella
-gliela darà: un modello ha visto solo cose che vanno insieme (si dice che sono
-**correlate**), non ha mai fatto un esperimento, e due cose che vanno insieme
-non sono per forza l'una la causa dell'altra. Questo bivio tornerà più volte,
-ogni volta che due metodi entrambi ragionevoli daranno due numeri diversi per
-lo stesso caso.
+Nessuna delle due risposte è sbagliata, perché rispondono a domande diverse, e
+[chi usa un metodo senza sapere a quale delle due domande risponde legge nel
+numero più di quanto il numero contenga]{.pt-matita}. Chi cerca un difetto nel
+modello vuole la prima risposta. Chi cerca una causa nel mondo vorrebbe la
+seconda, ma nemmeno quella gli darà ciò che cerca. Un modello ha visto soltanto
+cose che si presentano insieme (si dice che sono **correlate**) e non ha mai
+fatto un esperimento; e due cose che si presentano insieme non sono
+necessariamente l'una la causa dell'altra. Questa alternativa si ripresenterà
+più volte, ogni volta che due metodi, entrambi ragionevoli, daranno due numeri
+diversi per lo stesso caso.
 
 ## Un modello che si spiega da sé
 
-La prima delle tre domande separa i modelli che si leggono da sé dagli altri, e
-un caso concreto mostra che aspetto ha un modello del primo tipo. Lo si chiama
-**trasparente** o, con il termine della letteratura, interpretabile in modo
-intrinseco.
+La prima delle tre domande separa i modelli che si leggono da sé da quelli che
+vanno spiegati dopo. Un modello del primo tipo si chiama **trasparente** o,
+con il termine della letteratura, interpretabile in modo intrinseco.
 
-L'esempio più pulito è l'albero di decisione già incontrato, tenuto basso, con
-poche domande, e costruito con qualche riga di codice.
+L'esempio più chiaro è l'albero di decisione già incontrato, tenuto basso,
+con poche domande, e costruito con qualche riga di codice.
 
-I dati sono un classico, l’`iris`: 150 fiori di iris di tre specie diverse,
-ciascuno descritto da quattro misure in centimetri (lunghezza e larghezza del
-petalo, e le stesse due del sepalo, che è la fogliolina verde che sta sotto al
-fiore). Il compito è indovinare la specie a partire dalle quattro misure.
+I dati sono quelli di un dataset classico, l’`iris`: 150 fiori di iris di tre
+specie diverse, ciascuno descritto da quattro misure in centimetri (lunghezza
+e larghezza del petalo, e le stesse due misure del sepalo, l'elemento più
+esterno del fiore, che negli iris è più lungo del petalo). Il compito è
+riconoscere la specie a partire dalle quattro misure.
 
 ```python
 from sklearn.datasets import load_iris
@@ -497,20 +539,22 @@ print(export_text(albero, feature_names=list(iris.feature_names)))
 |   |   |--- class: 2
 ```
 
-Le tre righe che cominciano con `class` sono le tre specie, numerate da zero
-come si usa in programmazione. Il resto sono tre regole annidate su una misura
-sola, la larghezza del petalo: fino a 0,80 cm, prima specie; fra 0,80 e 1,75,
-seconda; oltre 1,75, terza. Nessuno strumento esterno, nessuna spiegazione
-aggiunta dopo: il modello *è* la propria spiegazione, e sta in sette righe.
+Le tre righe che cominciano con `class` indicano le tre specie, numerate da
+zero come si usa in programmazione. Le altre righe formano tre regole
+annidate, tutte su una sola misura, la larghezza del petalo: fino a 0,80 cm il
+fiore appartiene alla prima specie, fra 0,80 e 1,75 alla seconda, oltre 1,75
+alla terza. Non serve nessuno strumento esterno, né una spiegazione aggiunta
+dopo: il modello *è* la propria spiegazione, e occupa sette righe.
 
-Adesso il confronto. Al posto di un albero solo se ne possono far crescere
-centinaia, tutti un po’ diversi fra loro, e far votare le loro risposte: si
-chiama foresta casuale, il metodo visto nella {doc}`sezione su alberi e metodi
-ensemble </MachineLearning/alberi-ensemble>`. Per misurare chi indovina
-di più si fa come sempre: si dividono i 150 fiori in dieci gruppi, si addestra
-il modello su nove e lo si interroga sul decimo, e si ripete dieci volte
-cambiando ogni volta il gruppo tenuto da parte, così che ogni fiore prima o poi
-faccia da esame.
+Confrontiamo ora l'albero con un modello più complesso. Al posto di un solo
+albero se ne possono far crescere centinaia, tutti un po’ diversi fra loro, e
+far votare le loro risposte: è la foresta casuale, il metodo descritto nella
+{doc}`sezione su alberi e metodi ensemble </MachineLearning/alberi-ensemble>`.
+Per misurare quale modello indovina di più si usa la validazione incrociata:
+si dividono i 150 fiori in dieci gruppi, si addestra il modello su nove gruppi
+e lo si interroga sul decimo. Si ripete dieci volte, cambiando ogni volta il
+gruppo tenuto da parte, così che ogni fiore prima o poi faccia parte
+dell'esame.
 
 ```python
 from sklearn.ensemble import RandomForestClassifier
@@ -532,70 +576,77 @@ alberello più alto 96.0%, cioè 144 fiori su 150
 foresta casuale    96.0%, cioè 144 fiori su 150
 ```
 
-Una foresta mette ai voti molti alberi cresciuti su campioni diversi, e il voto
-sbaglia meno del singolo albero quando gli errori dei singoli non vanno tutti
-nella stessa direzione. Qui la foresta indovina il 96,0% contro il
-94,7% dell'alberello, ma su 150 fiori sono due fiori di differenza, troppo
-pochi per dire che sia più brava. In cambio, la logica della foresta non si
-stampa più, perché sono centinaia di alberi che votano invece di uno solo. I
-metodi di spiegazione servono quando questo scambio esiste, cioè quando il
-modello che non si legge indovina parecchio di più di uno leggibile.
+Una foresta mette ai voti molti alberi cresciuti su campioni diversi, e il
+voto sbaglia meno del singolo albero quando gli errori dei singoli alberi non
+vanno tutti nella stessa direzione. In questo caso la foresta indovina il
+96,0% dei fiori contro il 94,7% dell'alberello, ma su 150 fiori la differenza
+è di due fiori, troppo pochi per concludere che la foresta sia più brava. La
+logica della foresta, però, non si può più stampare, perché a decidere sono
+centinaia di alberi che votano, e non uno solo. I metodi di spiegazione
+servono quando esiste davvero uno scambio fra leggibilità e accuratezza,
+cioè quando il modello che non si legge indovina parecchio di più di un
+modello leggibile.
 
-I due fiori, poi, misurano il tetto che all'albero abbiamo messo noi per farlo
-stare in sette righe, e non quanto la leggibilità faccia perdere. Concedendogli
-una domanda in più, un albero di profondità tre, che si stampa ancora tutto in
-una schermata, indovina 144 fiori, quanti ne indovina la foresta. Su questi fiori,
-quindi, lo scambio non c'è.
+I due fiori di differenza, poi, dipendono dal limite di profondità che
+abbiamo imposto noi all'albero per farlo stare in sette righe, e non misurano
+quanto si perde scegliendo un modello leggibile. Con una domanda in più, cioè
+con profondità tre, l'albero si stampa ancora tutto in una schermata e
+indovina 144 fiori, tanti quanti ne indovina la foresta. Su questi
+fiori, quindi, lo scambio non c'è.
 
 ## Una spiegazione può convincere ed essere falsa
 
-C'è una trappola, e i ricercatori ci sono caduti più di una volta. Una
-spiegazione ricavata dopo, a decisione presa, descrive dall'esterno il calcolo
-che il modello ha fatto, e una descrizione può essere convincente e sbagliata
-insieme.
+Nelle spiegazioni c'è una trappola in cui anche i ricercatori sono caduti
+più di una volta. Una spiegazione ricavata dopo, a decisione presa, descrive
+dall'esterno il calcolo che il modello ha eseguito, e una descrizione può
+essere convincente e sbagliata nello stesso tempo.
 
 `````{tab} Elementare
 
-Un telecronista spiega perché un calciatore ha tirato in quel modo:
-«ha visto il portiere spostarsi». Suona sensato, sta guardando la stessa partita
-che guardi tu, ma non è stato nella testa del calciatore, che magari è solo
-scivolato. La spiegazione è *credibile* e *falsa* insieme, e il telecronista
-non sta mentendo: indovina dall'esterno, e non può fare altro.
+Un telecronista spiega perché un calciatore ha tirato in quel modo: «ha visto
+il portiere spostarsi». La spiegazione sembra sensata, perché il telecronista
+sta guardando la stessa partita che guardi tu, ma lui non è nella testa del
+calciatore, che magari è soltanto scivolato. La spiegazione è *credibile* e
+*falsa* nello stesso tempo, e il telecronista non sta mentendo: cerca di
+indovinare dall'esterno, perché non può fare altro.
 
-Anche quando ci prende, ci prende su quel tiro lì. Per raccontarlo si è
-fatto in testa un calciatore semplificato, che in quei tre secondi si muove
-come quello vero; sul rigore all'ottantesimo lo stesso calciatore immaginario
-dirà una sciocchezza. Aver spiegato bene un'azione non equivale ad aver
-capito il giocatore.
+Anche quando indovina, indovina soltanto su quel tiro. Per raccontarlo, il
+telecronista si è costruito in testa un calciatore semplificato, che in quei
+tre secondi si muove come quello vero; sul rigore all'ottantesimo, però, lo
+stesso calciatore immaginario si muove in modo diverso da quello vero, e la
+spiegazione che il telecronista ne ricava è sbagliata. Aver spiegato bene
+un'azione, quindi, non vuol dire aver capito il giocatore.
 
-Uno strumento che spiega un modello dall'esterno è nella stessa posizione, che
-si costruisca una copia semplificata o che si limiti a interrogarlo caso per
-caso. Può produrre una motivazione che a noi sembra ragionevole e che non
-corrisponde a come il modello ha deciso. Chiamiamo **fedeltà** quanto la
-spiegazione aderisce al funzionamento del modello, e **plausibilità** quanto ci
-convince. Sono due cose diverse, e la seconda è pericolosa quando manca la
-prima: una spiegazione bella e infedele ci fa fidare di un modello che non lo
-merita.
+Uno strumento che spiega un modello dall'esterno si trova nella stessa
+posizione del telecronista, sia che costruisca una copia semplificata del
+modello, sia che si limiti a interrogarlo caso per caso. Può produrre una
+motivazione che a noi sembra ragionevole e che non corrisponde al modo in cui
+il modello ha deciso. Chiamiamo **fedeltà** quanto la spiegazione aderisce al
+funzionamento del modello, e **plausibilità** quanto la spiegazione ci
+convince. Sono due proprietà diverse, e la seconda è pericolosa quando manca
+la prima: una spiegazione convincente ma infedele ci porta a fidarci di un
+modello che non lo merita.
 
-A occhio, però, non si distinguono: una spiegazione che convince e una vera si
-presentano allo stesso modo. Come si smaschera una spiegazione infedele?
-Provando a farla fallire: si cambia qualcosa nel modello e si guarda se la
-spiegazione cambia di conseguenza. Se non cambia, non stava parlando del
-modello. È l'esperimento dei controlli di sanità, descritto nella {doc}`sezione
-sull'attribuzione e sull'interpretabilità meccanicistica
-</Interpretabilita/attribuzione-e-meccanicistica>`, e boccia parecchi metodi in
-uso.
+A occhio, però, le due proprietà non si distinguono: una spiegazione che
+convince e una spiegazione vera si presentano allo stesso modo. Per smascherare
+una spiegazione infedele bisogna provare a farla fallire: si cambia qualcosa
+nel modello e si osserva se la spiegazione cambia di conseguenza. Se non
+cambia, la spiegazione non descriveva il modello. Su questa idea si basa
+l'esperimento dei controlli di sanità, descritto nella {doc}`sezione
+sull'attribuzione e sull'interpretabilità
+meccanicistica </Interpretabilita/attribuzione-e-meccanicistica>`, che boccia
+parecchi metodi in uso.
 
 `````
 
 `````{tab} Superiore
 
-Una famiglia importante di spiegazioni post-hoc costruisce un modello
+Un'importante famiglia di spiegazioni post-hoc costruisce un modello
 surrogato $g$, interpretabile, che approssima la scatola nera $f$ in un
-intorno del punto di interesse. La sua qualità si misura con la **fedeltà
-locale**, cioè quanto $g$ e $f$ concordano sui punti $\mathbf{z}$ vicini a
-$\mathbf{x}_0$. La si quantifica per il suo rovescio, misurando quanto
-i due *discordano*:
+intorno del punto di interesse. La qualità del surrogato si misura con la
+**fedeltà locale** (*local fidelity*), cioè con il grado di accordo fra $g$ e
+$f$ sui punti $\mathbf{z}$ vicini a $\mathbf{x}_0$. La si quantifica
+attraverso il suo opposto, misurando quanto i due modelli *discordano*:
 
 $$
 \text{infedeltà}(g; \mathbf{x}_0) = \mathbb{E}_{\mathbf{z}}
@@ -604,138 +655,147 @@ $$
 $$
 
 dove $\pi_{\mathbf{x}_0}$ è un peso di prossimità, grande sui punti
-$\mathbf{z}$ vicini a $\mathbf{x}_0$ e quasi nullo su quelli lontani; le
-$\mathbf{z}$ sono perturbazioni estratte da una distribuzione di campionamento
-che sceglie chi usa il metodo (in LIME, sui dati in tabella, quella dei dati di
-addestramento, quindi la località la porta soltanto $\pi_{\mathbf{x}_0}$); e
-$\ell$ è una loss adatta al tipo di uscita: l'indicatrice di disaccordo per
-etichette discrete, uno scarto quadratico per probabilità o punteggi continui.
-La quantità cresce quando la fedeltà cala: tanto più è piccola, tanto più $g$ è
-fedele a $f$ in quell'intorno (all'estremo, vale zero se il surrogato riproduce
-esattamente la scatola nera sui punti campionati). Una fedeltà alta
-*sull'intorno* non garantisce nulla *globalmente* e non implica la
-**plausibilità** né ne è implicata (la plausibilità è quanto la spiegazione
-appare sensata a un umano). Nulla vieta a un surrogato di essere plausibile e
-infedele, o fedele e controintuitivo. È il difetto costitutivo dei metodi a
-surrogato: approssimano, e un'approssimazione può ingannare. Non tutto il
-post-hoc è fatto così (l'importanza per permutazione, i controfattuali e le
-attribuzioni interrogano $f$ direttamente, senza copie di mezzo), ma la
-distinzione tra plausibilità e fedeltà vale per ogni spiegazione, comunque
-prodotta.
+$\mathbf{z}$ vicini a $\mathbf{x}_0$ e quasi nullo su quelli lontani. Le
+$\mathbf{z}$ sono perturbazioni estratte da una distribuzione di
+campionamento scelta da chi usa il metodo (in LIME, sui dati in tabella, è la
+distribuzione marginale dei dati di addestramento, per cui la località è
+affidata soltanto a $\pi_{\mathbf{x}_0}$). Infine $\ell$ è una loss adatta al
+tipo di uscita: l'indicatrice di disaccordo per etichette discrete, uno scarto
+quadratico per probabilità o punteggi continui. La quantità cresce al
+diminuire della fedeltà di $g$ a $f$ in quell'intorno, e all'estremo vale zero
+se il surrogato riproduce esattamente la scatola nera sui punti campionati.
+
+La **plausibilità** misura invece quanto la spiegazione appare sensata a un
+essere umano. Una fedeltà alta *sull'intorno* non garantisce nulla
+*globalmente*, e non implica la plausibilità né ne è implicata. Nulla vieta a
+un surrogato di essere plausibile e infedele, oppure fedele e controintuitivo.
+È il difetto costitutivo dei metodi a surrogato: approssimano, e
+un'approssimazione può ingannare. Non tutti i metodi post-hoc funzionano così
+(l'importanza per rimescolamento, i controfattuali e le attribuzioni
+interrogano $f$ direttamente, senza copie intermedie), ma la distinzione fra
+plausibilità e fedeltà vale per ogni spiegazione, comunque sia prodotta.
 
 `````
 
-Su questo punto la letteratura è divisa. Per capire perché serve prima la
-convinzione che il dibattito mette in discussione: che chiarezza e bravura si
-paghino l'una con l'altra, cioè che un modello leggibile sia per forza più
-scarso di uno oscuro, e che quindi valga la pena accettare l'oscurità per avere
-ragione più spesso. La bravura qui si misura con l'accuratezza, la quota di
-risposte giuste, e chiamiamo quella convinzione il presunto **scambio fra
-accuratezza e chiarezza**; sui fiori dell'iris non lo abbiamo trovato.
+Su come affrontare questo rischio la letteratura è divisa. Per capire il
+dibattito bisogna partire dalla convinzione che vi si mette in discussione:
+l'idea che chiarezza e bravura siano in conflitto, cioè che un
+modello leggibile sia necessariamente meno bravo di uno oscuro, e che quindi
+convenga accettare l'oscurità per avere ragione più spesso. La bravura, qui,
+si misura con l'accuratezza, cioè con la quota di risposte giuste. Chiamiamo
+quella convinzione il presunto **scambio fra accuratezza e chiarezza**
+(*accuracy-interpretability trade-off*): sui fiori dell'iris questo scambio
+non c'era.
 
-Cynthia Rudin {cite}`rudin2019stop` sostiene una tesi tagliente: per le
-decisioni ad alta posta in gioco (giustizia, sanità, credito) si dovrebbe
-smettere di spiegare le scatole nere e usare direttamente modelli leggibili.
-L'argomento è duplice. Primo: una spiegazione infedele è peggio di niente,
-perché dà una falsa sensazione di controllo. Secondo, e più radicale: quello
-scambio, su molti problemi veri, semplicemente non esiste. Quando i dati stanno
-in una tabella e ogni colonna significa qualcosa di preciso (il reddito, l'età,
-la pressione arteriosa), un modello trasparente ben costruito arriva spesso
-dove arriva la scatola nera, e allora l'oscurità è un costo senza
-contropartita: si rinuncia alla leggibilità e non si guadagna niente.
+Cynthia Rudin {cite}`rudin2019stop` sostiene una tesi netta: per le decisioni
+ad alta posta in gioco, come quelle della giustizia, della sanità e del
+credito, si dovrebbe smettere di spiegare le scatole nere e usare direttamente
+modelli leggibili. L'argomento è duplice. Primo: una spiegazione infedele è
+peggio di nessuna spiegazione, perché dà una falsa sensazione di controllo.
+Secondo, e più radicale: su molti problemi reali quello scambio semplicemente
+non esiste. Quando i dati stanno in una tabella e ogni colonna ha un
+significato preciso (il reddito, l'età, la pressione arteriosa), un modello
+trasparente ben costruito raggiunge spesso la stessa accuratezza della scatola
+nera, e allora l'oscurità non porta alcun vantaggio.
 
-Non tutti concordano, e la ragione è che non tutti i dati stanno in una
-tabella. Su fotografie, testi e suoni, dove le colonne di partenza sono i pixel
-o le lettere e presi uno per uno non significano nulla, le reti profonde
-restano di gran lunga le più accurate. Lì le strade sono due: spiegare la rete
-dopo, con i metodi dell'attribuzione e dell'interpretabilità meccanicistica,
-oppure costruirla leggibile per progetto. Rudin stessa porta l'esempio delle
-reti che finiscono con uno strato di prototipi, e decidono confrontando parti
-dell'immagine da classificare con parti di immagini viste in addestramento (la
-testa di questo uccello somiglia alla testa tipica di quella specie), così che
-la spiegazione coincida con il calcolo {cite}`rudin2019stop`. È una strada più
-giovane, e la spiegazione dopo resta la più battuta.
+Non tutti concordano, perché non tutti i dati stanno in una tabella. Su
+fotografie, testi e suoni le colonne di partenza sono i pixel o le lettere, che
+presi uno per uno non significano nulla, e su questi dati le reti profonde
+restano di gran lunga i modelli più accurati. Le strade allora sono due:
+spiegare la rete dopo l'addestramento, con i metodi dell'attribuzione e
+dell'interpretabilità meccanicistica, oppure costruirla leggibile fin dal
+progetto. Rudin stessa porta l'esempio delle reti che terminano con uno strato
+di prototipi. Queste reti decidono confrontando parti dell'immagine da
+classificare con parti di immagini viste durante l'addestramento (la testa di
+questo uccello somiglia alla testa tipica di quella specie), e in questo modo
+la spiegazione coincide con il calcolo {cite}`rudin2019stop`. È una strada più
+recente, e la spiegazione post-hoc resta la più seguita.
 
-Le due fazioni concordano però su un punto, scritto nel 2017 da due
+Le due posizioni concordano però su un punto, formulato nel 2017 da due
 ricercatrici, Finale Doshi-Velez e Been Kim {cite}`doshi2017towards`: [una
-spiegazione va misurata, non esibita]{.pt-matita}. Chi la produce deve
-dichiarare che cosa ha misurato e con quale esperimento, come si fa per
-l’accuratezza di un modello, che nessuno si sognerebbe di dichiarare senza dire
-su quali casi l'ha contata. Non esistono spiegazioni «gratis»: esistono
-spiegazioni verificate e spiegazioni che ci raccontiamo.
+spiegazione va misurata, non esibita]{.pt-matita}. Chi produce una
+spiegazione deve dichiarare che cosa ha misurato e con quale esperimento, come
+si fa per l’accuratezza di un modello, che nessuno dichiarerebbe senza dire su
+quali casi l'ha calcolata.
 
-Resta da dire perché, sui dati in tabella, lo scambio fra accuratezza e
-chiarezza manchi così spesso. La ragione ha un nome preso dal cinema, **effetto
-Rashomon**, e Leo Breiman lo mise al centro di un saggio del 2001
+Resta da spiegare perché, sui dati in tabella, lo scambio fra accuratezza e
+chiarezza manchi così spesso. La ragione ha un nome preso dal cinema,
+**effetto Rashomon**, e Leo Breiman lo mise al centro di un saggio del 2001
 {cite}`breiman2001statistical`.
 
 `````{tab} Elementare
 
 Nel film *Rashomon* di Akira Kurosawa quattro testimoni raccontano lo stesso
-delitto, e ognuno ne dà una versione diversa dalle altre. Con i
-dati succede qualcosa di simile: modelli diversi spiegano gli stessi esempi
-quasi con la stessa bravura (per dire, il 79,7% di risposte giuste l'uno e il
-79,65% l'altro), e raccontano storie diverse su che cosa conta. Se il reddito
+delitto, e ognuno ne dà una versione diversa dalle altre. Con i dati succede
+qualcosa di simile: modelli diversi prevedono gli stessi esempi quasi con la
+stessa bravura (per esempio il 79,7% di risposte giuste l'uno e il 79,65%
+l'altro), ma raccontano storie diverse su che cosa conta. Se il reddito
 dell'anno e lo stipendio del mese vanno quasi sempre insieme, un modello può
-appoggiarsi al reddito e un altro allo stipendio, e sbagliare quasi lo stesso
-numero di volte:
-chiedere a ciascuno quale colonna conta dà due risposte opposte, tutte e due
-vere per quel modello.
+basarsi sul reddito e un altro sullo stipendio, e sbagliare quasi lo stesso
+numero di volte. Se chiedi a ciascuno quale colonna conta, ottieni due
+risposte opposte, tutte e due vere per il modello che le dà.
 
-Da qui due conseguenze. La prima è un'avvertenza: la spiegazione di un modello
-dice come ragiona quel modello, non come sono fatti i dati. Per dire quanto
-conta una colonna bisogna guardare tutto il gruppo dei modelli quasi migliori, e
-allora la risposta è un intervallo: per il reddito, da niente a molto. La
-seconda è l'argomento di Cynthia Rudin: se i modelli quasi migliori sono tanti,
-è probabile che fra loro ce ne sia uno semplice da leggere, e conviene cercare
-quello invece di spiegare il più complicato. Probabile, non garantito: quando i
-modelli buoni sono pochi, quello semplice può mancare.
+Ne derivano due conseguenze. La prima è un'avvertenza: la spiegazione di un
+modello dice come ragiona quel modello, non come sono fatti i dati. Per sapere
+quanto conta una colonna bisogna guardare tutto il gruppo dei modelli quasi
+migliori, e allora la risposta è un intervallo: per il reddito, da niente a
+molto. La seconda conseguenza è l'argomento di Cynthia Rudin: se i modelli
+quasi migliori sono tanti, è probabile che fra loro ce ne sia uno semplice da
+leggere, e conviene cercare quello invece di spiegare il più complicato. È
+probabile, però, non garantito: quando i modelli buoni sono pochi, quello
+semplice può mancare.
 
 `````
 
 `````{tab} Superiore
 
-Breiman chiama effetto Rashomon la molteplicità dei buoni modelli: nel suo
+Breiman chiama effetto Rashomon la molteplicità dei modelli buoni. Nel suo
 esempio, fra i circa $140\,000$ sottoinsiemi di cinque variabili su trenta di
 una regressione lineare, ce ne sono di solito parecchi con la somma dei
 quadrati dei residui entro l'uno per cento della minima, e ciascuno racconta
 una storia diversa su quali variabili contano {cite}`breiman2001statistical`.
 In forma generale, dati uno spazio di ipotesi $\mathcal{F}$, una perdita
 empirica $\hat{\mathcal{L}}$ e il suo minimizzatore $\hat{f}$, il *Rashomon
-set* con una soglia $\theta$ è
+set* con soglia $\theta$ è
 
 $$
 \hat{R}(\mathcal{F}, \theta) = \{ f \in \mathcal{F} : \hat{\mathcal{L}}(f) \le \hat{\mathcal{L}}(\hat{f}) + \theta \}.
 $$
 
 La definizione, in questa forma, è di Semenova, Rudin e Parr
-{cite}`semenova2022existence`, che ne misurano anche la taglia con il *Rashomon
-ratio*, la frazione dello spazio (in volume, sotto un prior uniforme) che cade
-nel set, e sostengono che quando il rapporto è grande è probabile che il set
-contenga modelli quasi ottimi di una classe più semplice: è la ragione tecnica
-della tesi di Rudin {cite}`rudin2019stop`, e resta un argomento probabilistico,
-non una garanzia. L'altra faccia riguarda l'importanza: Fisher, Rudin e
-Dominici {cite}`fisher2019models` definiscono la *model class reliance* come
-l'intervallo fra il minimo e il massimo della *model reliance* di una variabile
-sui modelli del Rashomon set (che definiscono rispetto a un modello di
-riferimento), e mostrano come stimarlo. L'importanza calcolata su un solo
-modello è un punto di quell'intervallo, e con variabili correlate l'intervallo
-può andare da zero a valori elevati. Rapporto e intervallo dipendono entrambi
-dalla classe $\mathcal{F}$ e dalla soglia scelte.
+{cite}`semenova2022existence`, che ne misurano anche la dimensione con il
+*Rashomon ratio*, la frazione dello spazio (in volume, sotto un prior
+uniforme) che cade nel set. Gli autori sostengono che, quando il rapporto è
+grande, è probabile che il set contenga modelli quasi ottimi di una classe più
+semplice: è la ragione tecnica della tesi di Rudin {cite}`rudin2019stop`, e
+resta un argomento probabilistico, non una garanzia.
+
+L'altra faccia del fenomeno riguarda l'importanza delle variabili. Fisher,
+Rudin e Dominici {cite}`fisher2019models` definiscono la *model class
+reliance* come l'intervallo fra il minimo e il massimo della *model reliance*
+di una variabile sui modelli del Rashomon set (che essi definiscono rispetto a
+un modello di riferimento), e mostrano come stimarlo. L'importanza calcolata
+su un solo modello è un punto di quell'intervallo, e con variabili correlate
+l'intervallo può andare da zero a valori elevati. Il rapporto e l'intervallo
+dipendono entrambi dalla classe $\mathcal{F}$ e dalla soglia scelte.
 
 `````
 
-Il blocco costruisce dati in cui la risposta dipende dal reddito e dall'età,
-con uno stipendio mensile che è quasi una copia del reddito annuo, e confronta
-tre modelli: due regressioni logistiche (il modello che somma punti per colonna
-e ne fa una probabilità), una sul reddito e una sullo stipendio, e un boosting
-(una somma di molti alberi piccoli) su tutte e tre le colonne. Per ciascuno
-stampa l'accuratezza su dati nuovi e l'importanza di reddito e stipendio,
-misurata come calo di accuratezza rimescolando la colonna, in media su venti
-rimescolamenti. In fondo regola il boosting, scegliendo fra sei combinazioni di
-profondità degli alberi e passo di apprendimento quella che va meglio con la
-validazione incrociata sui soli dati di addestramento, e conta su quanti casi
-di prova il boosting regolato e la prima logistica non sono d'accordo.
+Per osservare l'effetto Rashomon costruiamo dati in cui la risposta dipende
+dal reddito e dall'età, con uno stipendio mensile che è quasi una copia del
+reddito annuo. Su questi dati confrontiamo tre modelli: due regressioni
+logistiche (il modello che somma punti per ogni colonna e ne ricava una
+probabilità), una sul reddito e una sullo stipendio, e un boosting (una somma
+di molti alberi piccoli) su tutte e tre le colonne. Per ciascun modello il
+programma stampa l'accuratezza su dati nuovi e l'importanza del reddito e
+dello stipendio, misurata come calo di accuratezza quando si rimescola la
+colonna, in media su venti rimescolamenti.
+
+Infine il programma regola il boosting: fra sei combinazioni di profondità
+degli alberi e passo di apprendimento sceglie quella che dà il risultato
+migliore con la validazione incrociata sui soli dati di addestramento. Poi
+conta su quanti casi di prova il boosting regolato e la prima regressione
+logistica non sono d'accordo.
 
 ```python
 import numpy as np
@@ -803,125 +863,135 @@ boosting regolato (profondità 2, passo 0.03): accuratezza 0.7855
 casi indovinati solo dalla logistica: 65, solo dal boosting regolato: 42
 ```
 
-Le due regressioni logistiche sono buone uguali ($0{,}7970$ e $0{,}7965$) e
-raccontano storie opposte: per la prima conta il reddito e lo stipendio niente,
-per la seconda il contrario, con quasi la stessa importanza passata da una
-colonna all'altra ($0{,}158$ e $0{,}157$). Se ci si fermasse a una sola, si
-direbbe che una delle due colonne è inutile; sull'insieme dei modelli buoni,
-l'importanza del reddito va da zero a $0{,}158$. Il modello più complicato non
-fa meglio dei due semplici: $0{,}7825$ così com'è e $0{,}7855$ regolato, contro
-$0{,}7970$ e $0{,}7965$. Quanto sia netta la differenza lo dicono i casi in cui
-i modelli non sono d'accordo, perché su tutti gli altri sbagliano o indovinano
-insieme: su 2000 casi di prova, 65 li indovina solo la logistica e 42 solo il
-boosting. Basta per dire che il boosting non fa meglio; per dire di quanto
-faccia peggio, poco più di cento disaccordi non bastano. Su dati come questi lo
-scambio fra accuratezza e chiarezza non c'è.
+Le due regressioni logistiche sono ugualmente buone ($0{,}7970$ e
+$0{,}7965$), ma raccontano storie opposte: per la prima conta il reddito e lo
+stipendio non conta niente, per la seconda vale il contrario, e quasi la
+stessa importanza passa da una colonna all'altra ($0{,}158$ e $0{,}157$). Chi
+guardasse una sola regressione concluderebbe che una delle due colonne è
+inutile; sull'insieme dei modelli buoni, invece, l'importanza del reddito va
+da zero a $0{,}158$.
+
+Il modello più complicato non fa meglio dei due semplici: ottiene $0{,}7825$
+così com'è e $0{,}7855$ regolato, contro $0{,}7970$ e $0{,}7965$. Per capire
+quanto sia netta la differenza bisogna guardare i casi in cui i modelli non
+sono d'accordo, perché su tutti gli altri sbagliano o indovinano insieme: su
+2000 casi di prova, solo la regressione logistica ne indovina 65 e solo il
+boosting ne indovina 42. Questi numeri bastano per dire che il boosting non fa
+meglio; per dire di quanto faccia peggio, invece, poco più di cento disaccordi
+sono troppo pochi. Su dati come questi, quindi, lo scambio fra accuratezza e
+chiarezza non c'è.
 
 ## Dai modelli trasparenti ai circuiti
 
-Il percorso ha tre tappe. Prima i modelli trasparenti, e le
-misure che valgono per un modello qualsiasi preso nel suo insieme; poi le
-spiegazioni di una risposta sola; infine le reti profonde, guardate prima
+In questo capitolo il percorso ha tre tappe: prima i modelli trasparenti e le
+misure che valgono per un modello qualsiasi, preso nel suo insieme; poi le
+spiegazioni di una risposta sola; infine le reti profonde, osservate prima
 dall'esterno, pixel per pixel, e poi dall'interno.
 
-La prima tappa riparte dai modelli trasparenti: l'albero sugli iris, e i
-modelli che rispondono facendo una somma, tanti punti per il reddito, tanti per
+La prima tappa riprende i modelli trasparenti: l'albero sugli iris e i
+modelli che rispondono con una somma, tanti punti per il reddito e tanti per
 l'età. Li abbiamo già incontrati nel {doc}`capitolo sul Machine Learning
-</MachineLearning/overview>`, e qui li
-rileggiamo con un'altra domanda in testa, quanto sono leggibili. Vengono poi i
-modi di misurare su che cosa un modello qualsiasi si appoggia in media, su
-tutti gli esempi insieme: la classifica delle colonne, che si chiama importanza
-delle feature, e le curve che mostrano *come* agisce una colonna, oltre a
-quanto. Chiude un modo di spiegare un'intera raccolta di dati con pochi esempi
-scelti bene, i prototipi, accompagnati dai casi che quegli esempi rappresentano
-male.
+</MachineLearning/overview>`, e qui li rileggiamo con un'altra domanda in
+mente: quanto sono leggibili? Seguono i modi di misurare su che cosa si basa
+in media un modello qualsiasi, considerando tutti gli esempi insieme: la
+classifica delle colonne, che si chiama importanza delle feature, e le curve
+che mostrano non solo quanto agisce una colonna, ma anche *come* agisce. La
+tappa si chiude con un modo di spiegare un'intera raccolta di dati attraverso
+pochi esempi scelti con cura, i prototipi, accompagnati dai casi che quegli
+esempi rappresentano male.
 
-La seconda tappa, quella delle spiegazioni locali, riguarda una risposta sola.
-Il primo metodo costruisce, attorno al caso da spiegare e solo lì, un
-modellino semplice che imita quello vero, un surrogato locale. Si chiama LIME
-e ha disegnato le macchie sulla neve. Il secondo ripartisce fra le
-colonne il merito di una risposta, con una regola che viene da un problema del
-1953: come dividere in modo equo il guadagno di un'impresa fra i soci che ci
-hanno lavorato. Quelle quote sono i valori di Shapley, e il modo di calcolarle
-in fretta si chiama SHAP. Il terzo risponde alla domanda più pratica di tutte,
-«che cosa sarebbe dovuto essere diverso perché la risposta cambiasse?», e sono
-le spiegazioni controfattuali.
+La seconda tappa, quella delle spiegazioni locali, riguarda una risposta
+sola. Il primo metodo costruisce, attorno al caso da spiegare e soltanto lì,
+un modello semplice che imita quello vero, detto surrogato locale. Il metodo
+si chiama LIME, ed è quello che ha disegnato le macchie sulla neve. Il secondo
+metodo ripartisce fra le colonne il merito di una risposta, con una regola che
+viene da un problema del 1953: come dividere in modo equo il guadagno di
+un'impresa fra i soci che vi hanno lavorato. Quelle quote sono i valori di
+Shapley, e il metodo che le calcola rapidamente si chiama SHAP. Il terzo
+metodo risponde alla domanda più pratica di tutte, «che cosa sarebbe dovuto
+essere diverso perché la risposta cambiasse?», e produce le spiegazioni
+controfattuali.
 
 La stessa domanda locale ammette poi altre due risposte: una regola che dice
-fin dove la risposta resta quella, e ciò che manca e che, se ci fosse, la
-cambierebbe.
+entro quali limiti la risposta resta la stessa, e l'elemento che manca e che,
+se fosse presente, la cambierebbe.
 
-La terza tappa entra nelle reti profonde. Lì la domanda diventa
-quanto ogni pezzo dell'ingresso, ogni singolo pixel, ha contribuito a una
-risposta: quella quota di merito si chiama attribuzione, e la cartina che la
-disegna sopra la foto si chiama mappa di salienza. I metodi che la disegnano
-sono di tre famiglie (chi misura una pendenza, chi divide il risultato
-all'indietro, chi toglie un pezzo e guarda che cosa cambia), e non tutti
-superano le prove con cui si controlla se una mappa descrive il modello. La
-stessa domanda vale per i pesi di attenzione della {doc}`sezione sul meccanismo
-di attenzione
-</Transformers/attenzione>`: sembrano una spiegazione già pronta, e sono un
-indizio.
+La terza tappa entra nelle reti profonde. Qui la domanda diventa quanto ogni
+parte dell'ingresso, ogni singolo pixel, ha contribuito a una risposta: quella
+quota di merito si chiama attribuzione, e l'immagine che la disegna sopra la
+fotografia si chiama mappa di salienza. I metodi che producono queste mappe
+appartengono a tre famiglie (alcuni misurano una pendenza, altri dividono il
+risultato all'indietro, altri ancora tolgono una parte dell'ingresso e
+osservano che cosa cambia), e non tutti superano le prove con cui si controlla
+se una mappa descrive davvero il modello. La stessa domanda vale per i pesi di
+attenzione della {doc}`sezione sul meccanismo di
+attenzione </Transformers/attenzione>`: sembrano una spiegazione già pronta, ma
+sono un indizio.
 
-Si guarda poi dentro la rete: a che cosa risponde ciascun filtro, quale
-informazione è scritta a ciascun piano, e infine il tentativo più ambizioso e
-più giovane, quello di smontare una rete pezzo per pezzo come un ingegnere apre
-un chip per capire che cosa fa ciascun componente. Si chiama interpretabilità
-meccanicistica, e i pezzi che prova a isolare, piccoli gruppi di neuroni che
-insieme svolgono un compito riconoscibile, si chiamano circuiti.
+Si guarda poi dentro la rete: a che cosa risponde ciascun filtro e quale
+informazione è codificata in ciascuno strato. Infine viene il tentativo più
+ambizioso e più recente, quello di smontare una rete un componente alla volta,
+come un ingegnere apre un chip per capire che cosa fa ciascuna parte. Questo
+tentativo si chiama interpretabilità meccanicistica, e i componenti che cerca
+di isolare, piccoli gruppi di neuroni che insieme svolgono un compito
+riconoscibile, si chiamano circuiti.
 
-Un filo lega l’interpretabilità all’AI responsabile. Aprire la scatola nera è
-il primo passo per costruire sistemi di cui potersi fidare, e da poter
-contestare quando sbagliano; non è un vezzo accademico. Il rilevatore di lupi
-era stato truccato apposta, per dimostrare quanto è facile non accorgersene.
-I modelli addestrati su dati veri, invece, imparano scorciatoie dello stesso
+L’interpretabilità è legata all’AI responsabile. Aprire la scatola nera è il
+primo passo per costruire sistemi di cui ci si possa fidare, e che si possano
+contestare quando sbagliano. Il rilevatore di lupi era stato truccato di
+proposito, per dimostrare quanto sia facile non accorgersi della scorciatoia.
+I modelli addestrati su dati reali, invece, imparano scorciatoie dello stesso
 tipo senza che nessuno le costruisca, e un'accuratezza alta sui dati di prova
 non le rivela: le scoprono le prove mirate, su dati raccolti altrove o divisi
-per gruppi di persone, e lo sguardo su che cosa il modello si appoggia.
+per gruppi di persone, e l'esame di ciò su cui il modello si basa.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Un modello può indovinare tantissimo e farlo per la ragione sbagliata: il
-  cavallo Hans leggeva i movimenti di chi chiedeva, il riconoscitore di lupi
-  guardava la neve. Contare quante volte ha ragione non lo smaschera; guardare
-  su che cosa si appoggia sì. Questa è l’interpretabilità.
-- Dentro un modello non c'è un programma da leggere: ci sono milioni di numeri
-  che nessuno ha scritto a mano e che il modello si è ricavato dagli esempi.
-- Si chiede una spiegazione per fidarsi, per trovare i difetti, per
-  equità, per scoprire cose nuove e perché la legge lo chiede. La
-  spiegazione buona dipende da chi la riceve: al cliente serve sapere cosa
-  cambiare, all'ingegnere quali colonne pesano, all'ufficio che vigila che il
-  sistema non discrimini. Chi chiede «perché?» vuole un confronto («perché a
-  me no e a lui sì?»), una o due cause e non tutte, e la possibilità di
-  chiedere ancora.
+- Un modello può indovinare moltissimo e farlo per la ragione sbagliata: il
+  cavallo Hans leggeva i movimenti di chi lo interrogava, il riconoscitore di
+  lupi guardava la neve. Contare quante volte ha ragione non basta a
+  smascherarlo; serve guardare su che cosa si basa, ed è questo il compito
+  dell’interpretabilità.
+- Dentro un modello non c'è un programma da leggere, ma milioni di numeri che
+  nessuno ha scritto a mano e che il modello ha ricavato dagli esempi.
+- Una spiegazione si chiede per potersi fidare, per trovare i difetti, per
+  equità, per scoprire cose nuove e perché la legge lo richiede. Quale
+  spiegazione sia buona dipende da chi la riceve: al cliente serve sapere che
+  cosa cambiare, all'ingegnere quali colonne contano di più, all'ufficio che
+  vigila sulle banche la garanzia che il sistema non discrimini. Chi chiede
+  «perché?» vuole un confronto («perché a me no e a lui sì?»), una o due cause
+  e non tutte, e la possibilità di fare altre domande.
 - Tre domande ordinano tutti i metodi del capitolo: il modello si legge da sé
-  o va interrogato dopo? vuoi capire il modello intero o una risposta
-  sola? lo strumento serve un solo tipo di modello o va bene per
-  qualunque modello? Poi una quarta, che decide chi ha ragione quando due
-  metodi discordano: vuoi spiegare il modello o il mondo? Se due colonne
-  dicono quasi la stessa cosa e il modello ne usa una sola, la prima domanda dà
-  tutto a quella e zero all'altra, la seconda divide a metà. Nessuna delle due
-  sbaglia: sono domande diverse.
-- Una spiegazione può essere convincente e falsa insieme (il telecronista
-  che spiega il tiro e non è mai stato nella testa del calciatore). «Mi
-  convince» e «è vera» sono due cose diverse, e la prima senza la seconda è
-  pericolosa: ci fa fidare di un modello che non lo merita. Per distinguerle
-  non basta guardare: bisogna provare a far fallire la spiegazione.
-- Il dibattito: si crede che un modello chiaro sia per forza più scarso di uno
-  oscuro, ma sui dati a righe e colonne quello scambio spesso non c'è (sui
-  fiori dell'esempio un albero con una domanda in più arriva dove arriva la
-  foresta, e resta leggibile). Per le decisioni ad alta posta in gioco
-  (giustizia, sanità, credito) Cynthia Rudin dice quindi che è meglio
-  usare un modello trasparente invece di appiccicare una spiegazione a una
-  scatola nera. Su foto, testo e suoni le reti profonde restano le più brave,
-  e si possono spiegare dopo oppure costruire leggibili per progetto; la
-  spiegazione dopo è oggi la strada più battuta.
-- L'effetto Rashomon: modelli quasi ugualmente bravi possono appoggiarsi a
-  colonne diverse, quindi la spiegazione di un modello racconta quel modello,
+  o va interrogato dopo? Vuoi capire il modello intero o una risposta sola? Lo
+  strumento serve un solo tipo di modello o va bene per qualunque modello? Poi
+  c'è una quarta domanda, che decide chi ha ragione quando due metodi
+  discordano: vuoi spiegare il modello o il mondo? Se due colonne dicono quasi
+  la stessa cosa e il modello ne usa una sola, chi spiega il modello assegna
+  tutto a quella colonna e zero all'altra, mentre chi spiega il mondo divide a
+  metà. Nessuna
+  delle due sbaglia, perché sono domande diverse.
+- Una spiegazione può essere convincente e falsa nello stesso tempo, come
+  quella del telecronista che spiega il tiro senza essere mai stato nella
+  testa del calciatore. «Mi convince» e «è vera» sono due cose diverse, e la
+  prima senza la seconda è pericolosa, perché ci porta a fidarci di un modello
+  che non lo merita. Per distinguerle non basta guardare: bisogna provare a far
+  fallire la spiegazione.
+- Il dibattito: si crede che un modello chiaro sia per forza meno bravo di uno
+  oscuro, ma sui dati in tabella questo scambio spesso non c'è (sui fiori
+  dell'esempio un albero con una domanda in più indovina quanto la foresta, e
+  resta leggibile). Per le decisioni ad alta posta in gioco (giustizia,
+  sanità, credito) Cynthia Rudin sostiene quindi che sia meglio usare un
+  modello trasparente, invece di aggiungere una spiegazione a una scatola nera.
+  Su fotografie, testi e suoni le reti profonde restano le più brave, e si
+  possono spiegare dopo oppure costruire leggibili fin dal progetto; la
+  spiegazione dopo è oggi la strada più seguita.
+- L'effetto Rashomon: modelli quasi ugualmente bravi possono basarsi su
+  colonne diverse, quindi la spiegazione di un modello descrive quel modello,
   e l'importanza vera di una colonna è un intervallo sui modelli buoni. Se i
-  modelli buoni sono tanti, è probabile che uno sia semplice da leggere.
+  modelli buoni sono tanti, è probabile che uno di essi sia semplice da
+  leggere.
 ```
 
 `````
@@ -931,37 +1001,38 @@ per gruppi di persone, e lo sguardo su che cosa il modello si appoggia.
 ```{admonition} Da ricordare
 :class: important
 - Un modello accurato può esserlo per la ragione sbagliata (effetto *Clever
-  Hans*, la neve al posto del lupo): l'accuratezza aggregata non smaschera le
-  correlazioni spurie (*shortcut learning*); le smascherano le prove fuori
-  distribuzione e l'interpretabilità.
-- Si spiega per fiducia, debug, equità, scoperta scientifica e obblighi
-  normativi (GDPR, letto dalla Corte di giustizia nel 2025 come diritto a
-  conoscere procedura e principi applicati al proprio caso; art. 86 dell'AI
-  Act per i sistemi ad alto rischio); la spiegazione «buona» dipende da a chi
-  serve:
-  sviluppatore, utente finale, regolatore vogliono cose diverse. Le
-  spiegazioni umane (Miller) sono contrastive, selezionate, causali più che
-  probabilistiche, e sociali.
+  Hans*, la neve al posto del lupo): l'accuratezza aggregata non rivela le
+  correlazioni spurie (*shortcut learning*), che emergono invece con le prove
+  fuori distribuzione e con l'interpretabilità.
+- Le ragioni per spiegare sono la fiducia, il debug, l'equità, la scoperta
+  scientifica e gli obblighi normativi (il GDPR, letto dalla Corte di
+  giustizia nel 2025 come diritto a conoscere la procedura e i principi
+  applicati al proprio caso; l'art. 86 dell'AI Act per i sistemi ad alto
+  rischio). La spiegazione «buona» dipende dal destinatario: sviluppatore,
+  utente finale e regolatore vogliono cose diverse. Le spiegazioni umane
+  (Miller) sono contrastive, selezionate, causali più che probabilistiche, e
+  sociali.
 - Tre assi ordinano il campo: intrinseca vs post-hoc, globale vs locale,
   model-specific vs model-agnostic. Sono in gran parte indipendenti, salvo che
-  l'intrinseca è sempre specifica del modello. A essi si
-  affianca una domanda che non è un asse ma decide quale risposta sia corretta:
-  si sta spiegando il modello o il fenomeno? (Due colonne quasi
-  ridondanti di cui il modello ne usa una: la prima domanda attribuisce tutto a
-  quella usata, la seconda ripartisce.)
+  l'interpretabilità intrinseca è sempre specifica del modello. Agli assi si
+  affianca una domanda che non è un asse, ma decide quale risposta sia
+  corretta: si sta spiegando il modello o il fenomeno? Con due colonne quasi
+  ridondanti, di cui il modello usa soltanto una, la spiegazione del modello
+  attribuisce tutto alla colonna usata, quella del fenomeno ripartisce.
 - Plausibilità ≠ fedeltà: una spiegazione post-hoc può convincere senza
-  aderire a come il modello decide. È il rischio di ogni racconto
-  costruito dopo, a decisione presa, e cresce quando a essere letto non è il
-  modello vero ma una sua copia semplificata.
+  aderire al modo in cui il modello decide. È il rischio di ogni descrizione
+  costruita a decisione presa, e cresce quando si legge non il modello vero ma
+  una sua copia semplificata.
 - Il dibattito: Rudin invita a usare modelli interpretabili per le decisioni
-  ad alto rischio invece di spiegare scatole nere; sui dati non strutturati il
+  ad alto rischio, invece di spiegare scatole nere; sui dati non strutturati il
   post-hoc è la via più usata, accanto alle reti interpretabili per
-  costruzione (lo strato di prototipi). In ogni caso, spiegazioni valutate con
-  rigore (Doshi-Velez & Kim), non rassicurazioni qualitative.
-- Effetto Rashomon (Breiman): il Rashomon set dei modelli entro una soglia
-  dall'ottimo è spesso grande, e allora contiene probabilmente modelli
-  semplici (Semenova, Rudin, Parr); l'importanza di una variabile va letta come
-  model class reliance, l'intervallo sul set (Fisher, Rudin, Dominici).
+  costruzione (lo strato di prototipi). In ogni caso servono spiegazioni
+  valutate con rigore (Doshi-Velez & Kim), e non rassicurazioni qualitative.
+- Effetto Rashomon (Breiman): il Rashomon set (l'insieme dei modelli entro
+  una soglia dall'ottimo) è spesso grande, e in quel caso contiene
+  probabilmente modelli semplici (Semenova, Rudin, Parr); l'importanza di una
+  variabile va letta come model class reliance, l'intervallo sul set
+  (Fisher, Rudin, Dominici).
 ```
 
 `````

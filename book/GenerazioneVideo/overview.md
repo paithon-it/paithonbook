@@ -18,66 +18,69 @@ descrizione: "Come si genera un video: la taglia di un clip, perché non basta
 :alt: Una striscia di pellicola con quattro fotogrammi, e in ciascuno la sagoma di un cavallo al trotto in un momento diverso della falcata.
 ```
 
-Nella tenuta di Palo Alto, in California, una mattina di giugno del 1878, a
-bordo pista c’è un capanno imbiancato a calce, e dentro il fotografo Eadweard
-Muybridge ha allineato dodici fotocamere. Dall’altra parte della pista c’è un
-fondale bianco inclinato, e attraverso la pista corrono dodici fili, uno per
-fotocamera. Passa un trottatore che tira un calesse leggero a due ruote, il
-sulky, e ogni volta che una ruota passa su un filo chiude un circuito elettrico
-e fa scattare la fotocamera collegata. Le dodici fotografie sono prese in meno
-di mezzo secondo, e in venti minuti Muybridge sviluppa le lastre e le mostra
-agli ospiti, giornalisti compresi.
+Una mattina di giugno del 1878, nella tenuta di Palo Alto, in California, il
+fotografo Eadweard Muybridge ha allineato dodici fotocamere dentro un capanno
+imbiancato a calce, a bordo pista. Dall’altra parte c’è un fondale bianco
+inclinato, e attraverso la pista corrono dodici fili, uno per ogni fotocamera.
+Arriva un trottatore che tira un calesse leggero a due ruote, il sulky: quando
+una ruota passa sopra un filo, chiude un circuito elettrico e fa scattare la
+fotocamera collegata. La serie dei dodici scatti dura meno di mezzo secondo, e
+in venti minuti Muybridge sviluppa le lastre e le mostra agli ospiti, fra i
+quali ci sono anche dei giornalisti.
 
-Gli appassionati di cavalli del tempo si chiedevano se, al trotto o al galoppo,
-ci fosse un istante in cui tutti e quattro gli zoccoli fossero sollevati da
-terra. Leland Stanford, il padrone della tenuta, sosteneva di sì, e nel 1872 si
-era rivolto a Muybridge per chiudere la questione. Una fotografia istantanea, a
-differenza dell’occhio, può rispondere, e la risposta sta nelle lastre. Nelle
-sequenze del trottatore Abe Edgington, verso la metà di ogni falcata, tutti e
-quattro gli zoccoli si staccano insieme dal terreno {cite}`leslie2001man`. La
-leggenda aggiunge una scommessa da venticinquemila dollari che Stanford avrebbe
-puntato sull’esito, ma quasi tutti gli storici seri che l’hanno cercata
+All’epoca gli appassionati di cavalli discutevano una questione precisa: al
+trotto o al galoppo, c’è un istante in cui tutti e quattro gli zoccoli sono
+sollevati da terra? Leland Stanford, il proprietario della tenuta, sosteneva di
+sì, e nel 1872 aveva chiesto a Muybridge di risolvere la questione. L’occhio non
+riesce a cogliere un istante così breve, ma una fotografia istantanea può
+fissarlo. La risposta, infatti, si trova nelle lastre: nelle sequenze del
+trottatore Abe Edgington, verso la metà di ogni falcata, tutti e quattro gli
+zoccoli si staccano insieme dal terreno {cite}`leslie2001man`. Secondo la
+leggenda, Stanford avrebbe anche scommesso venticinquemila dollari sull’esito,
+ma quasi tutti gli storici seri che hanno cercato traccia della scommessa
 concludono che non ci fu {cite}`leslie2001man`.
 
-Per rispondere bastava una lastra, quella giusta; la falcata intera, invece,
-sta nella fila, nell’ordine delle pose e nella distanza che le separa. Dodici
+Per rispondere alla domanda di Stanford bastava una sola lastra, quella giusta.
+La falcata intera, invece, non sta in nessuna lastra presa da sola: sta nella
+fila, nell’ordine delle pose e nella distanza che le separa. Dodici
 fotografie scattate a intervalli ravvicinati sono già un video di dodici
-fotogrammi, e se le si rimescola restano dodici pose vere, ma la corsa sparisce.
-Una {doc}`rete neurale </RetiNeurali/overview>` che genera video, cioè un
-programma che ha imparato da molti esempi a produrne di nuovi, fa il lavoro
-rovesciato: non osserva la fila, la produce, e le pose che produce devono stare
-insieme come quelle di Muybridge.
+fotogrammi; se le si mescola, restano dodici pose vere, ma la corsa non si vede
+più. Una {doc}`rete neurale </RetiNeurali/overview>` che genera video, cioè un
+programma che ha imparato da molti esempi a produrne di nuovi, compie il
+lavoro inverso: non osserva la fila, la produce, e le sue pose devono essere
+coerenti fra loro come quelle di Muybridge.
 
-In questo capitolo vediamo come si costruisce una rete che ci riesce. Si parte
-dalla taglia del problema e dal modo di ridurla con un autoencoder, la rete che
-comprime i dati in una forma compatta, detta latente, e poi li ricostruisce: la
-{doc}`sezione su Stable Diffusion </ModelliDiffusione/stable-diffusion>` lo usa
-per le immagini, e per il video l’autoencoder
-{doc}`comprime il tempo oltre che lo spazio
+In questo capitolo vediamo come si costruisce una rete capace di farlo. Si
+parte dalla dimensione del problema e dal modo di ridurla con un autoencoder,
+la rete che comprime i dati in una forma compatta, detta latente, e poi li
+ricostruisce. La {doc}`sezione su Stable Diffusion
+</ModelliDiffusione/stable-diffusion>` lo usa per le immagini; per il video
+l’autoencoder {doc}`comprime il tempo oltre che lo spazio
 </GenerazioneVideo/comprimere-il-tempo>`.
 Segue {doc}`l’attenzione nello spazio e nel tempo
 </GenerazioneVideo/spazio-e-tempo>`,
-che mette in relazione ogni porzione del video con le altre, nello stesso
-fotogramma e da un fotogramma all’altro; poi il modo di
+che mette in relazione ogni porzione del video con le altre, sia nello stesso
+fotogramma sia da un fotogramma all’altro. Vengono poi il modo di
 {doc}`addestrare un generatore e misurarne il movimento
-</GenerazioneVideo/addestrare-e-misurare>`;
-la generazione {doc}`mentre il video scorre
+</GenerazioneVideo/addestrare-e-misurare>`
+e la generazione {doc}`mentre il video scorre
 </GenerazioneVideo/generare-mentre-scorre>`,
-in tempo reale e fino ai mondi in cui si può giocare; infine il
+in tempo reale, fino a produrre mondi in cui si può giocare; infine il
 {doc}`suono che accompagna le immagini
 </GenerazioneVideo/il-suono-delle-immagini>`.
 
 ## Un video è un tensore
 
-Per una rete neurale un video è un tensore, cioè una tabella di numeri a più
-indici: $\mathbf{V} \in \mathbb{R}^{F \times H \times W \times 3}$, che si
-legge «$\mathbf{V}$ è fatto di numeri reali disposti lungo quattro assi, lunghi
-$F$, $H$, $W$ e 3». Contiene $F$ fotogrammi (*frame*), ciascuno una griglia di
-$H \times W$ pixel con tre canali di colore, campionati a una frequenza fissa
-che si misura in fotogrammi al secondo (*fps*); il fotogramma $m$ è la fetta
-$\mathbf{V}_m$ del tensore, di forma $H \times W \times 3$. La durata è
-$F$ divisa per quella frequenza, e un’immagine è il caso $F = 1$. La
-{numref}`fig-video-pila-di-fotogrammi` mostra la forma.
+Per una rete neurale un video è un tensore, cioè una tabella di numeri con più
+indici. Il video contiene $F$ fotogrammi (*frame*), campionati a una frequenza
+fissa che si misura in fotogrammi al secondo (*fps*), e la sua durata è $F$
+divisa per questa frequenza. Ogni fotogramma è una griglia di $H \times W$
+pixel, e ogni pixel ha tre canali di colore. In simboli si scrive
+$\mathbf{V} \in \mathbb{R}^{F \times H \times W \times 3}$, che si legge
+«$\mathbf{V}$ è fatto di numeri reali disposti lungo quattro assi, lunghi
+$F$, $H$, $W$ e 3». Il fotogramma $m$ è la fetta $\mathbf{V}_m$ del tensore,
+di forma $H \times W \times 3$, e un’immagine è il caso particolare $F = 1$. La
+{numref}`fig-video-pila-di-fotogrammi` mostra questa struttura.
 
 ```{figure} ../figures/video-pila-di-fotogrammi.svg
 :name: fig-video-pila-di-fotogrammi
@@ -89,9 +92,9 @@ $H \times W$ pixel, tre canali di colore per pixel, allineati lungo l’asse del
 tempo.
 ```
 
-Un generatore deve produrre tutti i $3FHW$ valori del tensore. Consideriamo un
-clip di cinque secondi a 24 fps in 1280×720, una risoluzione comune, e
-contiamoli.
+Un generatore di video deve produrre tutti i $3FHW$ valori del tensore. Per
+avere un’idea di quanti siano, contiamoli in un clip di cinque secondi a 24 fps
+con una risoluzione comune, 1280×720.
 
 ```python
 # Un video come tensore F x H x W x 3, contato in valori.
@@ -119,100 +122,114 @@ valori in un minuto: 3981312000
 pixel di un clip 1280x768 da 128 fotogrammi: 125829120
 ```
 
-Cinque secondi di video sono 331.776.000 valori, cioè 120 volte quelli di
-un’immagine della stessa risoluzione. In float32, il formato in cui ogni numero
-occupa 4 byte, sono 1,24 GiB (un GiB vale $2^{30}$ byte, poco più di un
-miliardo), prima ancora che una rete ne tocchi uno. Il conto cresce in
-proporzione alla durata, e un minuto alla stessa risoluzione e frequenza fa
-quasi quattro miliardi di valori. Un minuto è la durata che il report su Sora
-dichiara alla portata del suo modello più grande {cite}`brooks2024video`. Anche
-i modelli pubblicati lavorano su quantità di questo ordine; per esempio,
-l’uscita finale di Imagen Video, 128 fotogrammi di 1280×768, vale circa 126
-milioni di pixel {cite}`ho2022imagen`. I video veri hanno centinaia o migliaia
-di fotogrammi, e per contenere il calcolo uno dei primi modelli di diffusione
-per video si addestrava su una piccola parte di ciascuno, per esempio 16
+Cinque secondi di video sono 331.776.000 valori, cioè 120 volte i valori di
+un’immagine con la stessa risoluzione, perché tanti sono i fotogrammi. In
+float32, il formato in cui ogni numero occupa 4 byte, questi valori richiedono
+1,24 GiB di memoria (un GiB vale $2^{30}$ byte, poco più di un miliardo). Tanta
+memoria serve soltanto a conservarli, prima ancora che una rete ne elabori uno
+solo. Il numero dei valori cresce in proporzione alla durata: un minuto con la
+stessa risoluzione e la stessa frequenza contiene quasi quattro miliardi di
+valori. Un minuto è proprio la durata di video che, secondo i suoi autori, il
+modello più grande descritto nel report su Sora è in grado di generare
+{cite}`brooks2024video`.
+
+Anche altri modelli pubblicati lavorano su quantità di questo ordine: l’uscita
+finale di Imagen Video, 128 fotogrammi di 1280×768, contiene circa 126 milioni
+di pixel {cite}`ho2022imagen`. I video reali hanno centinaia o migliaia di
+fotogrammi, e per limitare il calcolo uno dei primi modelli di diffusione per
+video si addestrava su una piccola parte di ciascun video, per esempio 16
 fotogrammi alla volta {cite}`ho2022video`.
 
-Sora comprime il tensore in un latente e lo taglia in tessere che si estendono
-anche nel tempo, cioè ciascuna copre una piccola zona per qualche fotogramma di
-seguito {cite}`brooks2024video`. Sono le *spacetime patches* che la
-{doc}`sezione sul Diffusion Transformer
-</ModelliDiffusione/diffusion-transformer>` ha già descritto, e ogni tessera
-diventa un token, l’unità che il modello elabora come una parola in una frase.
+Per ridurre la quantità di valori, Sora comprime il tensore in un latente, che
+poi divide in tessere estese anche nel tempo: ciascuna tessera copre una
+piccola zona dell’immagine per qualche fotogramma consecutivo
+{cite}`brooks2024video`. Sono le *spacetime
+patches* già descritte nella {doc}`sezione sul Diffusion Transformer
+</ModelliDiffusione/diffusion-transformer>`. Ogni tessera diventa un token,
+l’unità che il modello elabora come una parola in una frase.
 
-Ma la taglia è metà del problema. I fotogrammi di un video devono stare
-insieme, e questo è un fatto di probabilità. Un modello generativo, come la
-rete che genera video, descrive una distribuzione di probabilità: dice quali
-dati sono plausibili, e quanto. Per un video la distribuzione si guarda a due
-livelli. Quella di un fotogramma preso da solo si chiama **marginale**,
-$p(\mathbf{V}_m)$, e dice quali immagini sono plausibili in quel punto del
-video. La **distribuzione congiunta** $p(\mathbf{V}_1, \dots, \mathbf{V}_F)$
-assegna invece una probabilità a ogni sequenza di fotogrammi presa tutta
-insieme, e dice quindi anche quali file di fotogrammi sono plausibili. [Che i
-fotogrammi stiano insieme lo decide la congiunta, e le marginali, che guardano
-un fotogramma alla volta, non lo vedono]{.pt-matita}.
+La dimensione, però, è solo metà del problema. L’altra metà è che i fotogrammi
+di un video devono essere coerenti fra loro, e questa proprietà si descrive con
+il linguaggio della probabilità. Un modello generativo, come la rete che genera
+video, descrive una distribuzione di probabilità: dice quali dati sono
+plausibili, e in che misura. Per un video la distribuzione si può considerare a
+due livelli. La distribuzione di un fotogramma preso da solo si chiama
+**marginale**, $p(\mathbf{V}_m)$, e dice quali immagini sono plausibili in quel
+punto del video. La **distribuzione congiunta**
+$p(\mathbf{V}_1, \dots, \mathbf{V}_F)$ assegna invece una probabilità a ogni
+sequenza di fotogrammi considerata per intero, e dice quindi anche quali
+successioni di fotogrammi sono plausibili. [La coerenza fra i fotogrammi è una
+proprietà della congiunta, e le marginali, che considerano un fotogramma alla
+volta, non la vedono]{.pt-matita}.
 
 `````{tab} Elementare
 
-Una fotografia digitale è una griglia di puntini, i pixel, e ogni puntino
-porta tre numeri: quanto rosso, quanto verde, quanto blu. Le dodici lastre di
-Muybridge, rifatte oggi con una fotocamera digitale, sarebbero dodici griglie
-così, e dodici volte i numeri di una sola. Un video di cinque secondi a 24
-fotogrammi al secondo è una fila di centoventi griglie, ciascuna con 720 righe
-di 1280 puntini, in tutto più di trecento milioni di numeri, e il doppio per
+Una fotografia digitale è una griglia di puntini, i pixel, e ogni puntino è
+descritto da tre numeri: quanto rosso, quanto verde e quanto blu contiene. Se
+Muybridge scattasse oggi le sue dodici lastre con una fotocamera digitale,
+otterrebbe dodici griglie di questo tipo, cioè dodici volte i numeri di una
+fotografia sola. Un video di cinque secondi a 24 fotogrammi al secondo è una
+fila di centoventi griglie, ciascuna con 720 righe di 1280 puntini: in tutto
+più di trecento milioni di numeri, che diventano il doppio se il video dura
 dieci secondi.
 
-Ora cambia gioco. Da un grande archivio di fotografie di cavalli al galoppo,
-scattate in giorni diversi, a cavalli diversi, su piste diverse, pesca dodici
-lastre a caso. Ogni lastra, da sola, è una fotografia credibilissima. Messe in
-fila non raccontano nessuna falcata: la zampa che in una lastra è a terra,
-nella successiva è già in aria dall’altra parte del corpo, e il mantello cambia
-colore a metà corsa. Ogni lastra va bene, e la fila no. È quello che si
-chiama una distribuzione con le marginali giuste, una lastra alla volta, e la
-congiunta sbagliata, la fila.
+Ora fai un esperimento. Prendi un grande archivio di fotografie di
+cavalli al galoppo, scattate in giorni diversi, a cavalli diversi e su piste
+diverse, ed estrai dodici lastre a caso. Ogni lastra, presa da sola, è una
+fotografia del tutto credibile. Messe in fila, però, le dodici lastre non
+mostrano nessuna falcata: la zampa che in una lastra è a terra, nella
+successiva è già in aria dall’altra parte del corpo, e a metà corsa il mantello
+cambia colore. In termini di probabilità si dice che la fila ha le marginali
+giuste, perché ogni lastra presa da sola è plausibile, e la congiunta
+sbagliata, perché la fila nel suo insieme non lo è.
 
-La fila di Muybridge funziona perché ogni lastra si capisce guardando quelle che
-la precedono. Da una certa posa, nell’istante successivo il cavallo può
-trovarsi solo in pochissime pose, tutte vicine a quella. Chi dovesse indovinare
-la lastra numero otto sa già moltissimo se ha visto le prime sette; se non le ha
-viste, sa soltanto che sarà un cavallo in corsa.
+La fila di Muybridge, invece, funziona perché ogni lastra dipende da quelle che
+la precedono. A partire da una certa posa, nell’istante successivo il cavallo
+può trovarsi solo in pochissime pose, tutte vicine a quella. Se devi indovinare
+la lastra numero otto e hai visto le prime sette, sai già moltissimo; se non le
+hai viste, sai soltanto che mostrerà un cavallo in corsa.
 
-Quell’aiuto si conta in domande a risposta sì o no, come nella
-{doc}`sezione sulla teoria dell’informazione
+L’aiuto che danno le lastre precedenti si può misurare contando le domande a
+risposta sì o no, come nella {doc}`sezione sulla teoria dell’informazione
 </Matematica/teoria-informazione>`. Supponiamo che le pose possibili siano 64.
-A chi non ha visto niente servono sei domande per trovare quella giusta, perché
-ognuna dimezza le possibilità e $2^6 = 64$; se le lastre precedenti lasciano in
-gioco quattro pose, ne bastano due. Ogni lastra dopo la prima fa risparmiare
-quattro domande, cioè quattro bit, e sulle undici lastre il risparmio sommato è
-di 44 bit: è questa somma a dire quanto la fila stia insieme.
+Se non hai visto niente, ti servono sei domande per trovare quella giusta,
+perché ogni domanda dimezza le possibilità e $2^6 = 64$. Se invece le lastre
+precedenti lasciano possibili soltanto quattro pose, ne bastano due. Ogni
+lastra dopo la prima fa risparmiare quattro domande, cioè quattro bit, e
+sulle undici lastre il risparmio totale è di 44 bit: è questa somma a misurare
+quanto la fila sia coerente.
 
-Il guaio dell’archivio non si ripara migliorando le fotografie. Anche se
-fossero tutte perfette, in una fila composta pescando le lastre una per una,
-senza guardare le altre, le precedenti non aiuterebbero mai a indovinare la
-successiva: servirebbero sempre sei domande, e il risparmio sommato varrebbe
-zero. In un video non basta che ogni fotogramma sia bello.
+Il difetto della fila estratta dall’archivio non si corregge migliorando le
+fotografie. Anche se fossero tutte perfette, in una fila composta estraendo le
+lastre una per una, senza guardare le altre, le lastre precedenti non
+aiuterebbero mai a indovinare la successiva: servirebbero sempre sei domande, e
+il risparmio totale sarebbe zero. Per questo in un video non basta che ogni
+fotogramma sia bello.
 
 `````
 
 `````{tab} Superiore
 
 **Definizione (video).** Un video è un punto di $\mathbb{R}^{3FHW}$, uno spazio
-la cui dimensione cresce linearmente con la durata, e un modello generativo ne
-descrive la distribuzione congiunta
+la cui dimensione cresce linearmente con la durata. Un modello generativo
+descrive la distribuzione congiunta dei fotogrammi,
 $p(\mathbf{V}_{1:F}) = p(\mathbf{V}_1, \dots, \mathbf{V}_F)$. La marginale del
-fotogramma $m$ si ottiene integrando via gli altri,
+fotogramma $m$ si ottiene integrando la congiunta rispetto a tutti gli altri
+fotogrammi,
 
 $$
 p(\mathbf{V}_m) = \int p(\mathbf{V}_{1:F})\, \mathrm{d}\mathbf{V}_{\setminus m},
 $$
 
-dove $\mathbf{V}_{\setminus m}$ sono i fotogrammi diversi da $m$.
+dove $\mathbf{V}_{\setminus m}$ indica i fotogrammi diversi da $m$.
 
-Il prodotto delle marginali ha le stesse marginali della congiunta e in generale
-una congiunta diversa. Le due coincidono se e solo se i fotogrammi sono
-indipendenti, e lo scarto si misura con la multi-informazione, detta anche
-correlazione totale, che la {doc}`sezione sulla diffusione discreta
-</ModelliDiffusione/diffusione-discreta>` usa per i simboli scoperti insieme:
+Il prodotto delle marginali è una distribuzione che ha le stesse marginali della
+congiunta, ma in generale una congiunta diversa. Le due distribuzioni
+coincidono se e solo se i fotogrammi sono indipendenti. Lo scarto fra le due si
+misura con la multi-informazione, detta anche correlazione totale (*total
+correlation*, da cui la sigla TC), che la {doc}`sezione sulla diffusione
+discreta </ModelliDiffusione/diffusione-discreta>` usa per i simboli scoperti
+insieme:
 
 $$
 \mathrm{TC}(\mathbf{V}_{1:F})
@@ -221,9 +238,9 @@ $$
 $$
 
 dove $\mathbf{V}_{1:F}$ è la sequenza dei fotogrammi da $1$ a $F$,
-$\mathbf{V}_{<m}$ sono quelli che precedono il fotogramma $m$, $D_{\mathrm{KL}}$
-è la divergenza di Kullback–Leibler e $I$ l’informazione mutua della
-{doc}`sezione sulla teoria dell’informazione
+$\mathbf{V}_{<m}$ indica i fotogrammi che precedono il fotogramma $m$,
+$D_{\mathrm{KL}}$ è la divergenza di Kullback–Leibler e $I$ è l’informazione
+mutua della {doc}`sezione sulla teoria dell’informazione
 </Matematica/teoria-informazione>`.
 La seconda uguaglianza segue dalla regola della catena,
 
@@ -234,80 +251,89 @@ $$
 il logaritmo del rapporto fra la congiunta e il prodotto delle marginali diventa
 la somma dei termini
 $\log \bigl[p(\mathbf{V}_m \mid \mathbf{V}_{<m}) / p(\mathbf{V}_m)\bigr]$, e il
-valore atteso di ciascuno sotto $p$ è per definizione
+valore atteso di ciascun termine sotto $p$ è, per definizione,
 $I(\mathbf{V}_m; \mathbf{V}_{<m})$. Il termine con $m = 1$ manca perché il
-primo fotogramma non ha passato. Ogni addendo misura quanto il passato dice sul
-fotogramma $m$, ed è l’informazione fra un fotogramma e tutto il suo passato,
-non fra i fotogrammi presi a coppie; per $F = 2$ la somma si riduce
-all’informazione mutua fra i due. L’identità vale per qualunque ordine dei
-fotogrammi, e i due membri possono valere $+\infty$, come quando un fotogramma
-è funzione esatta dei precedenti.
+primo fotogramma non ha un passato. Ogni addendo misura quanta informazione il
+passato fornisce sul fotogramma $m$: si tratta dell’informazione fra un
+fotogramma e l’intero suo passato, non fra coppie di fotogrammi, e per $F = 2$
+la somma si riduce all’informazione mutua fra i due. L’identità vale per
+qualunque ordinamento dei fotogrammi. Entrambi i membri possono valere
+$+\infty$, come quando un fotogramma è una funzione deterministica dei
+precedenti.
 
-Il punto di rottura è il generatore di immagini chiamato $F$ volte. Anche se
-ogni marginale è esatta, la multi-informazione vale zero, e il video che ne
-esce è incoerente per costruzione, per quanto sia buono ogni fotogramma.
+Il caso in cui la coerenza si perde è il generatore di immagini chiamato $F$
+volte: i fotogrammi sono indipendenti, e la multi-informazione vale zero anche
+se ogni marginale è esatta. Il video che ne esce è incoerente per
+costruzione, qualunque sia la qualità dei singoli fotogrammi.
 
 `````
 
 ## Perché non basta generare immagini una per una
 
-La prima idea è la più economica: prendere un generatore di immagini, come
+La prima idea, la più immediata, è prendere un generatore di immagini, come
 quello della {doc}`sezione su Stable Diffusion
 </ModelliDiffusione/stable-diffusion>`,
 e chiamarlo $F$ volte. Ogni chiamata produce un fotogramma dalla marginale
-$p(\mathbf{V}_m)$ senza sapere niente delle altre, cioè estrae un campione
-indipendente. Poiché le probabilità di estrazioni indipendenti si
-moltiplicano, il video che ne esce viene dal prodotto delle marginali,
-$\prod_{m} p(\mathbf{V}_m)$, dove il simbolo $\prod$ sta per il prodotto come
-$\sum$ sta per la somma: ogni fotogramma ha la distribuzione giusta, e [i
-fotogrammi vanno d’accordo fra loro solo per caso]{.pt-matita}. Gli autori di
-Video LDM, che trasformano un generatore di immagini in un generatore di video,
-scrivono che, usato così, il generatore fallisce perché non ha consapevolezza
-temporale (*the model has no temporal awareness*) {cite}`blattmann2023align`.
+$p(\mathbf{V}_m)$ senza sapere niente delle altre chiamate, cioè estrae un
+campione indipendente. Poiché le probabilità di estrazioni indipendenti
+si moltiplicano, il video così ottenuto proviene dal prodotto delle
+marginali, $\prod_{m} p(\mathbf{V}_m)$, dove il simbolo $\prod$ indica il
+prodotto come $\sum$ indica la somma. Ogni fotogramma ha la distribuzione
+giusta, ma [i fotogrammi sono coerenti fra loro solo per caso]{.pt-matita}. Gli
+autori di Video LDM trasformano un generatore di immagini in un generatore di
+video, e scrivono che il generatore di immagini, chiamato un fotogramma alla
+volta, fallisce perché non ha consapevolezza temporale (*the model has no
+temporal awareness*) {cite}`blattmann2023align`.
 
-Lo stesso lavoro trova una seconda fonte di instabilità nell’autoencoder del
-modello di immagini di partenza, come quello di Stable Diffusion, la rete che
-comprime ogni fotogramma in un latente e lo riporta in pixel. Addestrato solo su
-immagini, l’autoencoder tratta ogni fotogramma per conto suo, e così introduce
-piccole incoerenze da un fotogramma all’altro, che l’occhio vede come un
-tremolio e che prendono il nome di **sfarfallio** (*flickering*); compaiono
-anche quando gli si dà da comprimere e ricostruire una sequenza già coerente
-{cite}`blattmann2023align`. Il difetto sta dunque in due punti, nel generatore e
-nell’autoencoder, e il rimedio dovrà toccarli tutti e due.
+Lo stesso lavoro individua una seconda causa di instabilità: l’autoencoder del
+modello di immagini di partenza (come quello di Stable Diffusion), cioè la rete
+che comprime ogni fotogramma in un latente e poi lo riporta in pixel. Poiché è
+stato addestrato solo su immagini, l’autoencoder tratta ogni fotogramma
+separatamente, e così introduce piccole incoerenze fra un fotogramma e il
+successivo. L’occhio le percepisce come un tremolio, che prende il nome di
+**sfarfallio** (*flickering*). Queste incoerenze compaiono anche quando
+l’autoencoder comprime e ricostruisce una sequenza già coerente
+{cite}`blattmann2023align`. Il difetto si trova dunque in due punti, nel
+generatore e nell’autoencoder, e il rimedio dovrà intervenire su entrambi.
 
-Una misura semplice dello sfarfallio è la differenza media assoluta fra
-fotogrammi adiacenti. La usa VBench, una batteria di misure per valutare i
-generatori di video, che la calcola su scene statiche; una misura dello stesso
-tipo, la differenza $L_1$ fra fotogrammi adiacenti, compare nell’articolo sul
-generatore CogVideoX {cite}`huang2024vbench,yang2025cogvideox`:
+Lo sfarfallio si misura in modo semplice con la differenza media assoluta fra
+fotogrammi adiacenti. VBench, un insieme di misure per valutare i generatori di
+video, la calcola su scene statiche. Una misura dello stesso tipo, la
+differenza $L_1$ fra fotogrammi adiacenti, compare anche nell’articolo sul
+generatore CogVideoX {cite}`huang2024vbench,yang2025cogvideox`. Con i simboli
+del tensore, la differenza media assoluta si scrive
 
 $$
 D = \frac{1}{(F-1)\,3HW} \sum_{m=1}^{F-1} \bigl\lVert \mathbf{V}_{m+1}-\mathbf{V}_m \bigr\rVert_1 ,
 $$
 
 dove $\mathbf{V}_m$ è il fotogramma $m$ e $\lVert \cdot \rVert_1$ somma i
-valori assoluti delle differenze, pixel per pixel e canale per canale; la
-divisione per $(F-1)\,3HW$ fa la media sulle $F-1$ coppie di fotogrammi
-adiacenti e sui $3HW$ valori di ciascuna.
+valori assoluti delle differenze, pixel per pixel e canale per canale. La
+divisione per $(F-1)\,3HW$ trasforma la somma in una media sulle $F-1$ coppie
+di fotogrammi adiacenti e sui $3HW$ valori di ciascuna coppia.
 
-Per esempio, una riga di tre pixel in un solo canale (quindi tre valori per
-fotogramma al posto di $3HW$) passa da $(0, 1, 0)$ a $(0, 0, 1)$: un punto
-luminoso si è spostato di un pixel. Le differenze in valore assoluto sono 0, 1
-e 1, e $D = 2/3 \approx 0{,}67$; se il secondo fotogramma ripetesse il primo,
-$D$ varrebbe 0.
+Per esempio, consideriamo una riga di tre pixel con un solo canale (tre valori
+per fotogramma, invece di $3HW$), che passa da $(0, 1, 0)$ a $(0, 0, 1)$:
+un punto luminoso si è spostato di un pixel. Le differenze in valore assoluto
+sono 0, 1 e 1, e $D = 2/3 \approx 0{,}67$. Se il secondo fotogramma
+ripetesse il primo, tutte le differenze sarebbero nulle e $D$ varrebbe 0.
 
-Una scena in una sola dimensione basta per vedere la differenza. Il fotogramma
-è una riga di $W = 64$ pixel con un solo canale, chiusa ad anello: dopo
-l’ultimo pixel viene di nuovo il primo, e un oggetto che esce da destra rientra
-da sinistra. Sulla riga c’è un picco luminoso largo qualche pixel, con il
-profilo a campana di una gaussiana di deviazione standard 3 pixel, e la sua
-posizione cambia da un fotogramma all’altro. Le tre sorgenti di video scelgono
-le posizioni in tre modi: indipendenti a ogni fotogramma; lungo una traiettoria
-che parte da un punto a caso e avanza di un pixel per fotogramma; ferme in un
-punto a caso. Guardato da solo, un fotogramma ha in tutte e tre il picco in un
-punto qualunque della riga, con la stessa probabilità ovunque (una
-distribuzione uniforme): le marginali sono le stesse, le congiunte no. Di
-ciascuna sorgente si estraggono 2000 video di $F = 16$ fotogrammi.
+Per vedere la differenza fra marginali e congiunta basta una scena in una sola
+dimensione. Il fotogramma è una riga di $W = 64$ pixel con un solo canale,
+chiusa ad anello: dopo l’ultimo pixel viene di nuovo il primo, e un oggetto che
+esce da destra rientra da sinistra. Sulla riga c’è un picco luminoso largo
+qualche pixel, con il profilo a campana di una gaussiana di deviazione standard
+3 pixel, e la sua posizione cambia da un fotogramma all’altro.
+
+Confrontiamo tre sorgenti di video, che scelgono la posizione del picco in tre
+modi diversi. Nella prima le posizioni sono indipendenti a ogni fotogramma;
+nella seconda seguono una traiettoria che parte da un punto a caso e avanza di
+un pixel per fotogramma; nella terza il picco resta fermo in un punto scelto a
+caso. In tutte e tre le sorgenti, un fotogramma guardato da solo ha il picco in
+un punto qualunque della riga, con la stessa probabilità ovunque (una
+distribuzione uniforme): le marginali sono le stesse, mentre le
+congiunte sono diverse. Da ciascuna sorgente si estraggono 2000 video di
+$F = 16$ fotogrammi.
 
 ```python
 import numpy as np
@@ -367,110 +393,118 @@ sfarfallio coerente    : 0.0311
 sfarfallio fermo       : 0.0000
 ```
 
-La media per pixel di un fotogramma non distingue le tre sorgenti. Si prende
-il fotogramma 8, si calcola per ogni pixel la media sui 2000 video di una
-sorgente e la si confronta con quella delle posizioni indipendenti, nel pixel
-in cui le due medie differiscono di più. Lo scarto è 0,018 per la traiettoria e
-0,011 per il picco fermo. Il termine di paragone è il caso: due campioni della
-stessa sorgente, che hanno la stessa distribuzione, differiscono già di 0,011,
-e su 200 confronti di questo tipo lo scarto ha una mediana di 0,017 e arriva
-fino a 0,035. Tutti e tre gli scarti hanno la taglia del caso, e sono il
-rumore della stima.
+La media per pixel di un singolo fotogramma non distingue le tre sorgenti. Per
+verificarlo si prende il fotogramma 8 e si calcola, per ogni pixel, la media
+sui 2000 video di una sorgente; poi la si confronta con la media della
+sorgente a posizioni indipendenti, nel pixel in cui le due medie differiscono
+di più. Lo scarto è 0,018 per la traiettoria e 0,011 per il picco fermo.
 
-Lo sfarfallio invece separa le tre sorgenti, con 0,2004 per le posizioni
-indipendenti, 0,0311 per la traiettoria e zero per il picco fermo. La
-traiettoria non arriva a zero perché il picco si muove di un pixel per
-fotogramma: su una scena in moto la differenza fra fotogrammi contiene anche il
-moto, ed è per questo che VBench calcola lo sfarfallio su scene statiche.
+Per giudicare se questi scarti sono grandi bisogna confrontarli con quelli
+dovuti al caso. Due campioni della stessa sorgente, che hanno la stessa
+distribuzione, differiscono già di 0,011, e su 200 confronti di questo tipo lo
+scarto ha una mediana di 0,017 e arriva fino a 0,035. Anche gli scarti della
+traiettoria e del picco fermo hanno dunque la grandezza di quelli dovuti al
+caso, e sono soltanto il rumore della stima.
+
+Lo sfarfallio, invece, separa le tre sorgenti: vale 0,2004 per le posizioni
+indipendenti, 0,0311 per la traiettoria e zero per il picco fermo. Per la
+traiettoria non arriva a zero perché il picco si sposta di un pixel a ogni
+fotogramma: su una scena in movimento la differenza fra fotogrammi adiacenti
+comprende anche il movimento, ed è per questo che VBench calcola lo
+sfarfallio su scene statiche.
 
 `````{tab} Elementare
 
-Hai un disegnatore velocissimo che, se gli chiedi «una palla in una stanza», ti
-consegna in un secondo un disegno bellissimo. Gliene chiedi centoventi, uno per
-pagina, e li rileghi in un quaderno da sfogliare. Ogni pagina, da sola, è un
-disegno impeccabile; sfogliato, il quaderno è un pasticcio: la palla salta da un
-angolo all’altro, e la stanza cambia luce da una pagina alla successiva. Il
-disegnatore non ha sbagliato niente: non sapeva che le pagine fossero parte
-dello stesso quaderno.
+Hai a disposizione un disegnatore velocissimo: se gli chiedi «una palla in una
+stanza», in un secondo ti consegna un disegno bellissimo. Gliene chiedi
+centoventi, uno per pagina, e li rileghi in un quaderno da sfogliare. Ogni
+pagina, presa da sola, è un disegno impeccabile, ma quando sfogli il quaderno
+vedi un pasticcio: la palla salta da un angolo all’altro, e la luce della
+stanza cambia da una pagina alla successiva. Il disegnatore non ha sbagliato
+nessun disegno: non sapeva che le pagine facessero parte dello stesso quaderno.
 
-Guardare i disegni uno per uno non basta per accorgersene, perché uno per uno
-sono tutti buoni. Mischia le pagine di questo quaderno con quelle di un secondo
-quaderno fatto bene, in cui la palla rimbalza piano da una pagina alla
-successiva, e guardale una alla volta: di nessuna sai dire da quale quaderno
-venga. La differenza si vede solo sfogliando, e si può contare misurando, da
-una pagina alla successiva, quanto cambia ciascun puntino, e facendo la media
-su tutto il quaderno. Nel quaderno fatto bene il risultato non è zero, perché la
-palla si muove, ma è piccolo; in quello a caso è più di sei volte tanto. È lo
-sfarfallio.
+Guardando i disegni uno per uno, il difetto non si vede. Mescola le pagine di
+questo quaderno con quelle di un secondo quaderno fatto bene, in cui la palla
+rimbalza piano da una pagina alla successiva, e guardale una alla volta: di
+nessuna pagina sai dire da quale quaderno provenga. La differenza si vede solo
+sfogliando, e si può contare: da una pagina alla successiva guardi quanto
+cambia ciascun puntino, e poi fai la media su tutto il quaderno. Questa media è
+lo sfarfallio. Nel quaderno fatto bene non è zero, perché la palla si muove, ma
+è piccola; in quello del disegnatore velocissimo è più di sei volte tanto.
 
-I disegnatori veri riparano questo difetto con il tavolo luminoso, un vetro
-illuminato da sotto su cui la pagina nuova si disegna sopra la trasparenza di
-quella prima. Al disegnatore velocissimo si insegna lo stesso gesto, senza
-fargli disimparare a disegnare, e ogni pagina si fa con le vicine in
-trasparenza invece che a occhi chiusi. Lo stesso vale per il copista, la
-seconda metà dell’autoencoder: come in
-{doc}`Stable Diffusion </ModelliDiffusione/stable-diffusion>`, il disegnatore
-lavora su una scheda compatta, e la pagina finita la ridipinge il copista
-leggendo la sola scheda. Se ridipinge ogni pagina senza guardare le vicine,
-aggiunge un tremolio anche quando le schede vanno d’accordo, e anche lui deve
+Nella pratica i disegnatori evitano questo difetto con il tavolo luminoso, un
+vetro illuminato da sotto: la pagina nuova si disegna sopra la precedente, che
+si vede in trasparenza. Al disegnatore velocissimo si insegna lo stesso gesto,
+senza fargli disimparare a disegnare, e così ogni pagina si disegna con le
+vicine in trasparenza invece che a occhi chiusi.
+
+Come in {doc}`Stable Diffusion </ModelliDiffusione/stable-diffusion>`, il
+disegnatore lavora su una scheda compatta, e la pagina finita la ridipinge un
+copista, la seconda metà dell’autoencoder, leggendo soltanto la scheda. Se il
+copista ridipinge ogni pagina senza guardare le vicine, aggiunge un tremolio
+anche quando le schede sono coerenti fra loro, e per questo anche lui deve
 lavorare sul tavolo luminoso.
 
-Una cautela sul contatore. Un terzo quaderno, in cui la stessa pagina è copiata
-centoventi volte, dà zero e non è un film. Chi conta i cambi si accontenta di un
-quaderno fermo; per questo il contatore si usa su quaderni in cui non dovrebbe
-muoversi niente, dove ogni cambiamento è un tremolio, e per giudicare un film
-bisogna guardare anche che qualcosa si muova.
+Questo modo di contare va però usato con cautela. Un terzo quaderno, in cui la
+stessa pagina è copiata centoventi volte, ha sfarfallio zero, eppure non è un
+film: un conteggio che registra soltanto i cambiamenti premia proprio un
+quaderno fermo. Per questo si usa su quaderni in cui non dovrebbe
+muoversi niente, dove ogni cambiamento è un tremolio; per giudicare un film
+bisogna controllare anche che qualcosa si muova.
 
 `````
 
 `````{tab} Superiore
 
 Poiché la chiamata $m$ del generatore campiona dalla marginale
-$p(\mathbf{V}_m)$ in modo indipendente dalle altre, il video ha distribuzione
-$\prod_{m} p(\mathbf{V}_m)$: ogni marginale è esatta, e una misura che guarda i
+$p(\mathbf{V}_m)$ indipendentemente dalle altre, il video ha distribuzione
+$\prod_{m} p(\mathbf{V}_m)$. Ogni marginale è esatta, e una misura che valuta i
 fotogrammi uno per uno, come il FID della
-{doc}`sezione sull’addestramento avversario </GAN/come-funziona>`, non vede il
-difetto. Lo sfarfallio $D$ dipende invece dalle congiunte delle coppie di
-fotogrammi adiacenti, $p(\mathbf{V}_m, \mathbf{V}_{m+1})$, e due sorgenti con
-le stesse marginali possono avere $D$ molto diverso. Le tre sorgenti della
-scena unidimensionale hanno per costruzione le stesse marginali, e nel
-fotogramma 8 la stessa media per pixel entro il rumore della stima su 2000
-video; $D$ vale 0,2004, 0,0311 e 0.
+{doc}`sezione sull’addestramento avversario </GAN/come-funziona>`, non rileva il
+difetto. Lo sfarfallio $D$ dipende invece dalle distribuzioni congiunte delle
+coppie di fotogrammi adiacenti, $p(\mathbf{V}_m, \mathbf{V}_{m+1})$, e due
+sorgenti con le stesse marginali possono avere valori di $D$ molto diversi. Le
+tre sorgenti della scena unidimensionale hanno per costruzione le stesse
+marginali, e nel fotogramma 8 hanno la stessa media per pixel entro il rumore
+della stima su 2000 video; i loro valori di $D$ sono invece 0,2004, 0,0311
+e 0.
 
 Il rimedio consiste nel modellare la congiunta. Video LDM intercala strati
 temporali agli strati spaziali di un modello di immagini congelato e addestra
-solo quelli; poi aggiunge strati temporali al decoder dell’autoencoder e lo
-affina su video con un discriminatore temporale, lasciando l’encoder com’era
-{cite}`blattmann2023align`. La
+soltanto i nuovi strati. Aggiunge poi strati temporali anche al decoder
+dell’autoencoder e lo affina su video con un discriminatore temporale, mentre
+l’encoder resta invariato {cite}`blattmann2023align`. La
 {doc}`sezione sull’attenzione nello spazio e nel tempo
 </GenerazioneVideo/spazio-e-tempo>`
 descrive la famiglia degli strati temporali.
 
-Il rovescio è che $D$ non misura la qualità. Un video fermo ha $D = 0$, ed è la
-soluzione banale; su una scena in moto, invece, $D$ comprende il moto, e il
-valore della traiettoria, 0,0311, viene tutto dal moto. Per questo VBench
-calcola lo sfarfallio solo su scene statiche, e lo affianca a un grado di
-dinamica che premia i video in cui qualcosa si muove {cite}`huang2024vbench`.
-Il compromesso fra le due misure lo riprende la
-{doc}`sezione su addestrare e misurare
+Lo sfarfallio $D$ ha però un limite: non è una misura della qualità. Un video
+fermo ha $D = 0$, ed è la soluzione banale; su una scena in moto, invece, $D$
+comprende il moto, e il valore della traiettoria, 0,0311, è dovuto interamente
+allo spostamento del picco. Per questo VBench calcola lo sfarfallio solo su
+scene statiche, e lo affianca a un grado di dinamica (*dynamic degree*) che
+premia i video in cui qualcosa si muove {cite}`huang2024vbench`. Il compromesso
+fra le due misure torna nella {doc}`sezione su addestrare e misurare
 </GenerazioneVideo/addestrare-e-misurare>`.
 
 `````
 
 ## Due difficoltà: la taglia e la dipendenza
 
-Il conto dei valori e la scena del picco che si sposta mostrano due difficoltà
-distinte. La prima è di taglia: centinaia di milioni di valori per pochi
-secondi di video. La seconda è di dipendenza: i fotogrammi vanno campionati
-insieme, dalla distribuzione congiunta, e un generatore di immagini non sa
-farlo. Le due si aggravano a vicenda. Il modo più diretto di catturare la
-dipendenza è lasciare che ogni porzione del video guardi tutte le altre, ed è
-ciò che fa l’{doc}`attenzione </Transformers/attenzione>`, il meccanismo con cui
-un Transformer (l’architettura dei modelli linguistici, e del DiT) confronta
-ogni token di una sequenza con tutti gli altri. Con l’attenzione piena i
-confronti sono tanti quante le coppie di token, quindi crescono con il quadrato
-del loro numero; e poiché i token crescono in proporzione alla durata,
-raddoppiare la durata quadruplica il costo dell’attenzione.
+Il conteggio dei valori e la scena del picco che si sposta mostrano due
+difficoltà distinte. La prima riguarda la dimensione: pochi secondi di video
+contengono centinaia di milioni di valori. La seconda riguarda la dipendenza:
+i fotogrammi vanno campionati insieme, dalla distribuzione congiunta, e un
+generatore di immagini non sa farlo. Le due difficoltà si aggravano a vicenda,
+perché il rimedio naturale alla seconda ha un costo che cresce rapidamente con
+la prima. Il modo più diretto di cogliere la dipendenza è infatti lasciare che
+ogni porzione del video guardi tutte le altre. È ciò che fa
+l’{doc}`attenzione </Transformers/attenzione>`, il meccanismo con cui un
+Transformer (l’architettura dei modelli linguistici, e del DiT) confronta ogni
+token di una sequenza con tutti gli altri. Con l’attenzione piena i confronti
+sono tanti quante le coppie di token, e quindi crescono con il quadrato del
+numero di token. Poiché a sua volta il numero di token cresce in proporzione
+alla durata, raddoppiare la durata quadruplica il costo dell’attenzione.
 
 `````{tab} Elementare
 
@@ -478,23 +512,25 @@ raddoppiare la durata quadruplica il costo dell’attenzione.
 :class: important
 - Un video è una fila di fotografie, i fotogrammi, e ogni fotografia è una
   griglia di puntini colorati. Cinque secondi a 24 fotogrammi al secondo sono
-  centoventi fotografie, cioè centoventi volte i numeri di una sola: più di
-  trecento milioni, in 1280×720.
-- A un video non basta che ogni fotogramma sia bello (le marginali giuste):
-  i fotogrammi devono andare d’accordo fra loro (la congiunta giusta). Dodici
-  fotografie perfette di cavalli diversi non raccontano una falcata, mentre le
-  dodici lastre di Muybridge sì: la falcata sta nella fila.
-- Quanto la fila stia insieme si conta sommando, lastra per lastra, le domande
-  sì o no che le lastre precedenti fanno risparmiare: per una fila pescata da
-  un archivio la somma è zero.
-- Chi disegna ogni pagina di un quaderno senza guardare le altre ottiene pagine
-  impeccabili e un quaderno che sfarfalla. Lo sfarfallio è quanto cambia in
-  media ogni puntino fra una pagina e la successiva, e si misura sfogliando.
-- Il rimedio è far guardare a ogni pagina quelle vicine, come fa il tavolo
-  luminoso, e vale anche per il copista che ridipinge le pagine dalle schede:
-  da solo aggiunge il suo tremolio.
-- Un contatore di cambi si accontenta di un quaderno fermo: zero sfarfallio non
-  vuol dire un bel film.
+  centoventi fotografie, cioè centoventi volte i numeri di una fotografia sola:
+  in 1280×720, più di trecento milioni di numeri.
+- In un video non basta che ogni fotogramma sia bello (le marginali giuste):
+  i fotogrammi devono anche essere coerenti fra loro (la congiunta giusta).
+  Dodici fotografie perfette di cavalli diversi non mostrano una falcata,
+  mentre le dodici lastre di Muybridge sì, perché la falcata sta nella fila.
+- Quanto la fila sia coerente si misura sommando, lastra per lastra, le
+  domande a risposta sì o no che le lastre precedenti fanno risparmiare: per
+  una fila composta estraendo le lastre una per una da un archivio la somma
+  è zero.
+- Chi disegna ogni pagina di un quaderno senza guardare le altre ottiene
+  pagine impeccabili e un quaderno che sfarfalla. Lo sfarfallio è quanto
+  cambia in media ogni puntino fra una pagina e la successiva, e si misura
+  sfogliando.
+- Il rimedio è disegnare ogni pagina guardando quelle vicine, come permette il
+  tavolo luminoso. Lo stesso vale per il copista che ridipinge le pagine dalle
+  schede: se lavora senza guardare le vicine, aggiunge il suo tremolio.
+- Contare i cambiamenti premia un quaderno fermo: sfarfallio zero non vuol
+  dire un bel film.
 ```
 
 `````
@@ -505,30 +541,31 @@ raddoppiare la durata quadruplica il costo dell’attenzione.
 :class: important
 - Un video è un tensore
   $\mathbf{V} \in \mathbb{R}^{F \times H \times W \times 3}$ di $3FHW$ valori,
-  lineare nella durata: 331.776.000 per cinque secondi a 24 fps in 1280×720,
-  1,24 GiB in float32.
+  un numero che cresce linearmente con la durata: 331.776.000 per cinque
+  secondi a 24 fps in 1280×720, che in float32 occupano 1,24 GiB.
 - Generare un video vuol dire campionare la congiunta
   $p(\mathbf{V}_{1:F}) = \prod_m p(\mathbf{V}_m \mid \mathbf{V}_{<m})$, non
-  il prodotto delle marginali: lo scarto fra le due è la multi-informazione,
-  $\sum_m I(\mathbf{V}_m; \mathbf{V}_{<m})$, e vale zero per un generatore di
-  immagini chiamato $F$ volte.
-- Lo sfarfallio $D$, la differenza media assoluta fra fotogrammi adiacenti,
-  dipende dalle congiunte delle coppie adiacenti: per un picco che si sposta su
-  una riga di 64 pixel vale 0,2004 con posizioni indipendenti, 0,0311 con una
-  traiettoria e 0 con un picco fermo, a parità di marginali.
-- Il difetto ha due sorgenti, il generatore e l’autoencoder
-  {cite}`blattmann2023align`; il rimedio di Video LDM è addestrare strati
-  temporali su un modello di immagini congelato e affinare il decoder.
-- $D$ non misura la qualità: un video fermo dà $D = 0$, su una scena in moto
-  $D$ contiene anche il moto, e VBench lo calcola su scene statiche e lo
-  affianca a un grado di dinamica {cite}`huang2024vbench`.
+  il prodotto delle marginali. La divergenza di Kullback–Leibler fra le due è
+  la multi-informazione, $\sum_m I(\mathbf{V}_m; \mathbf{V}_{<m})$, che vale
+  zero per un generatore di immagini chiamato $F$ volte.
+- Lo sfarfallio $D$, la differenza media assoluta fra fotogrammi
+  adiacenti, dipende dalle congiunte delle coppie adiacenti. Per un picco che
+  si sposta su una riga di 64 pixel, a parità di marginali, vale 0,2004 con
+  posizioni indipendenti, 0,0311 con una traiettoria e 0 con un picco fermo.
+- Il difetto ha due cause, il generatore e l’autoencoder
+  {cite}`blattmann2023align`. Il rimedio di Video LDM consiste nell’addestrare
+  strati temporali inseriti in un modello di immagini congelato e
+  nell’affinare il decoder.
+- $D$ non misura la qualità: un video fermo ha $D = 0$, e su una scena in moto
+  $D$ comprende anche il moto. Per questo VBench lo calcola su scene statiche
+  e lo affianca a un grado di dinamica {cite}`huang2024vbench`.
 ```
 
 `````
 
-Il conto dei valori, più di trecento milioni per cinque secondi, indica da
-dove si comincia. I generatori di video recenti lavorano su una versione
-compressa di quei numeri, e la compressione deve ridurli senza perdere il tempo
-lungo la strada. Come ci riesce lo racconta la
+Il conteggio dei valori, più di trecento milioni per cinque secondi, indica da
+dove cominciare. I generatori di video recenti lavorano su una versione
+compressa di quei numeri, e la compressione deve ridurne la quantità senza
+perdere ciò che lega i fotogrammi nel tempo. Come ci riesca lo spiega la
 {doc}`sezione sul comprimere il tempo
 </GenerazioneVideo/comprimere-il-tempo>`.
