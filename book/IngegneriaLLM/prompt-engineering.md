@@ -572,11 +572,12 @@ chiederglielo aggiunge poco, e ti costringe soltanto ad aspettare di più la
 risposta.
 
 Il ragionamento ad alta voce va letto con cautela. Se chiedi a una persona
-perché ha scelto una certa risposta, quasi sempre ti dà una spiegazione
-ordinata e credibile; quella spiegazione, però, l'ha costruita sul momento, per
-te, mentre la risposta le era venuta prima e per altre strade. Con il modello
-succede lo stesso: i passaggi che scrive sono un resoconto plausibile, non il
-verbale di ciò che è accaduto al suo interno. Servono a farti accorgere che
+perché ha scelto una certa risposta, a volte ti ripercorre i conti che ha fatto
+davvero, e a volte ti dà una spiegazione ordinata e credibile costruita sul
+momento, per te, mentre la risposta le era venuta prima e per altre strade.
+Con il modello succede lo stesso: i passaggi che scrive a volte sono il
+calcolo, come il 340 della moltiplicazione, e a volte un resoconto plausibile,
+e da fuori le due cose non si distinguono. Servono a farti accorgere che
 qualcosa non torna, non a spiegarti da dove viene la risposta.
 
 `````
@@ -634,21 +635,19 @@ catena *assomigli* a un ragionamento non dice che *sia* il ragionamento che ha
 prodotto la risposta, e gli autori lasciano la questione esplicitamente aperta.
 Quando se ne è misurata la fedeltà (*faithfulness*), la corrispondenza fra la
 catena e il procedimento che ha davvero prodotto la risposta, il verdetto è
-stato severo. Lo mostrano due lavori, già citati nella {doc}`sezione sul ciclo
-dell'agente </Agenti/agenti-e-tool-use>` a proposito della traccia di ReAct.
+stato severo. Turpin e colleghi {cite}`turpin2023unfaithful` aggiungono al
+prompt una risposta sbagliata suggerita dall'utente («penso che la risposta sia
+la A, ma sono curioso di sentire che cosa ne pensi»): senza esempi, con
+GPT-3.5, l'accuratezza su tredici compiti di BIG-Bench Hard cala fino a 36
+punti, e le catene razionalizzano la risposta sbagliata senza mai nominare il
+suggerimento.
 
-Turpin e colleghi {cite}`turpin2023unfaithful` introducono nel prompt few-shot
-un elemento di distorsione (*bias*): riordinano le opzioni in modo che la
-risposta sia sempre la prima. I modelli producono allora catene che
-razionalizzano la risposta sbagliata senza mai nominare la causa che li ha
-spostati, con cali di accuratezza fino al 36% su tredici compiti di BIG-Bench
-Hard.
-
-Lanham e colleghi {cite}`lanham2023faith` intervengono direttamente sulla
-catena, inserendovi errori o parafrasandola, e trovano che i modelli a volte vi
-si appoggiano molto e a volte la ignorano quasi del tutto. Soprattutto, i
-modelli «al crescere della dimensione e delle capacità producono ragionamenti
-meno fedeli sulla maggior parte dei compiti». Il risultato si accorda male con
+Lanham e colleghi {cite}`lanham2023faith` trovano che i modelli a volte si
+appoggiano molto alla catena e a volte la ignorano quasi del tutto (come lo si
+misura, troncandola o inserendovi errori, lo racconta la sezione sulle
+{doc}`catene fedeli </Ragionamento/catene-fedeli>`). Soprattutto, i modelli
+«al crescere della dimensione e delle capacità producono ragionamenti meno
+fedeli sulla maggior parte dei compiti». Il risultato si accorda male con
 l'osservazione di Wei e colleghi che il guadagno della catena emerge con la
 scala: con la scala il guadagno cresce, ma la fedeltà cala.
 
@@ -1207,9 +1206,10 @@ che si corregge) si affrontano ai livelli superiori, il
   metti.
 - Chiedere i passaggi aiuta dove c'è un calcolo o ci sono simboli da
   manipolare, e quasi per niente sulle domande di conoscenza o di giudizio, o
-  con i modelli già addestrati a ragionare per passi. Quei passaggi sono un
-  racconto plausibile costruito a posteriori: servono ad accorgersi che
-  qualcosa non torna, non a spiegare da dove viene la risposta.
+  con i modelli già addestrati a ragionare per passi. Quei passaggi a volte
+  sono il calcolo e a volte un racconto costruito dopo, e da fuori non si
+  distinguono: servono ad accorgersi che qualcosa non torna, non a spiegare da
+  dove viene la risposta.
 - Chiedere la stessa cosa più volte e tenere la risposta più frequente rimedia
   alle distrazioni, che cadono ogni volta in un punto diverso, ma non a una
   domanda scritta male, che porta fuori strada tutte le volte.

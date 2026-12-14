@@ -51,6 +51,19 @@
 
 versioni:
 
+- versione: "1.19.0"
+  data: 2026-12-14
+  voci:
+
+  - tipo: nuovo
+    pagina: Ragionamento/overview.md
+    testo: >
+      **Nuovo capitolo: Modelli che ragionano.** Come un modello spende calcolo
+      prima di rispondere e chi dice quale risposta vale: i verificatori, la
+      ricerca, il rinforzo con ricompense verificabili, quanto costa ragionare
+      e quando la catena di passaggi racconta davvero come il modello è
+      arrivato alla risposta. Con una figura animata.
+
 - versione: "1.18.3"
   data: 2026-12-12
   voci:

@@ -213,6 +213,7 @@ un minuto.
 | `svg/gradiente-svanisce.py` | `fig-gradiente-svanisce` | `DeepLearning/ottimizzazione-regolarizzazione.md` |
 | `svg/gradienti-integrati.py` | `fig-gradienti-integrati` | `Interpretabilita/attribuzione-e-meccanicistica.md` |
 | `svg/griglie-di-passi.py` | `fig-griglie-di-passi` | `ModelliDiffusione/campionatori-veloci.md` |
+| `svg/gruppi-che-tacciono.py` | `fig-gruppi-che-tacciono` | `Ragionamento/rinforzo-verificabile.md` |
 | `svg/grokking-tarda.py` | `fig-grokking` | `DeepLearning/ottimizzazione-regolarizzazione.md` |
 | `svg/harness-turni.py` | `fig-harness-turni` | `Harness/passaggio-di-consegne.md` |
 | `svg/harness-deriva.py` | `fig-harness-deriva` | `Harness/quando-nessuno-guarda.md` |

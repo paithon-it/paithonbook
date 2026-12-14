@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://book.paithon.it/main/intro.html</loc>
-    <lastmod>2026-11-08T17:19:07+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/prefazione.html</loc>
@@ -502,7 +502,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/post-training.html</loc>
-    <lastmod>2026-12-03T11:49:52+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/rag.html</loc>
@@ -510,7 +510,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/tendenzefuture.html</loc>
-    <lastmod>2026-12-12T09:50:44+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AttenzioneLineare/overview.html</loc>
@@ -582,7 +582,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/agenti-e-tool-use.html</loc>
-    <lastmod>2026-12-11T21:37:00+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/rag-avanzato.html</loc>
@@ -602,7 +602,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/prompt-engineering.html</loc>
-    <lastmod>2026-12-11T23:13:47+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/context-engineering.html</loc>
@@ -610,7 +610,31 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/loop-engineering.html</loc>
-    <lastmod>2026-12-11T23:13:47+00:00</lastmod>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/overview.html</loc>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/verificatori.html</loc>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/spendere-il-calcolo.html</loc>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/rinforzo-verificabile.html</loc>
+    <lastmod>2026-12-12T23:13:35+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/dosare-il-ragionamento.html</loc>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Ragionamento/catene-fedeli.html</loc>
+    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/overview.html</loc>
@@ -1058,6 +1082,6 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/aggiornamenti.html</loc>
-    <lastmod>2026-12-12T12:58:25+00:00</lastmod>
+    <lastmod>2026-12-14T12:19:06+00:00</lastmod>
   </url>
 </urlset>

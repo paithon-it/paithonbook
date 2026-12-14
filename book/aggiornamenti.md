@@ -35,6 +35,14 @@ che contiene sia sezioni nuove sia correzioni prende il numero della modifica
 maggiore, e ogni versione corrisponde a una pubblicazione: sotto ciascuna, il
 livello dice quale cifra è salita.
 
+(v1-19-0)=
+
+## 1.19.0 · 14 dicembre 2026
+
+### Minor
+
+- {doc}`Modelli che ragionano </Ragionamento/overview>`. **Nuovo capitolo: Modelli che ragionano.** Come un modello spende calcolo prima di rispondere e chi dice quale risposta vale: i verificatori, la ricerca, il rinforzo con ricompense verificabili, quanto costa ragionare e quando la catena di passaggi racconta davvero come il modello è arrivato alla risposta. Con una figura animata.
+
 (v1-18-3)=
 
 ## 1.18.3 · 12 dicembre 2026

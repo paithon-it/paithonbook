@@ -530,18 +530,13 @@ traccia diventa ispezionabile.
 
 *Ispezionabile*, però, non vuol dire *fedele*: la catena di pensiero è testo
 generato come tutto il resto, e può razionalizzare a posteriori una scelta
-compiuta per motivi che non scrive {cite}`turpin2023unfaithful`. Per di più,
-nelle misure di Lanham e colleghi (2023) la fedeltà del ragionamento esplicito
-tende a diminuire al crescere della scala del modello, sulla maggior parte dei
-compiti provati {cite}`lanham2023faith`.
-
-Queste due misure riguardano modelli che non ragionano a lungo. Sui modelli di
-ragionamento, Chen e colleghi (maggio 2025) trovano che la traccia ammette di
-aver usato un suggerimento nascosto nel prompt almeno nell’1% dei casi in cui
-il modello lo usa, ma spesso in meno del 20% {cite}`chen2025reasoning`. Delle
-tre componenti della traccia, le azioni e le osservazioni sono verificabili,
-perché è il runtime a eseguirle e a registrarle; i pensieri vanno letti come
-indizi.
+compiuta per motivi che non scrive {cite}`turpin2023unfaithful`. Quanto la
+risposta dipenda davvero dalla catena, e quanto spesso la catena taccia un
+suggerimento usato anche nei modelli che ragionano, lo misura la sezione sulle
+{doc}`catene fedeli </Ragionamento/catene-fedeli>`
+{cite}`lanham2023faith,chen2025reasoning`. Delle tre componenti della traccia,
+le azioni e le osservazioni sono verificabili, perché è il runtime a eseguirle
+e a registrarle; i pensieri vanno letti come indizi.
 
 `````
 
@@ -944,8 +939,9 @@ concedono in base al compito, e non per comodità.
   errori di ragionamento passano dal 16% della sola catena di pensiero al 47%,
   e si aggiunge il fallimento della ricerca a vuoto. La traccia è
   ispezionabile, ma non per questo fedele
-  {cite}`turpin2023unfaithful, lanham2023faith`: contano le azioni, non i
-  pensieri.
+  {cite}`turpin2023unfaithful, lanham2023faith`: le azioni sono verificabili,
+  i pensieri sono indizi, e chi li legge trova imbrogli che le azioni da sole
+  non mostrano {cite}`baker2025monitoring`.
 - Reflexion {cite}`shinn2023reflexion` aggiunge una memoria verbale degli
   errori, che conserva le ultime critiche, da una a tre: dopo un fallimento
   l'agente formula un'auto-critica a parole e riprova leggendola, senza

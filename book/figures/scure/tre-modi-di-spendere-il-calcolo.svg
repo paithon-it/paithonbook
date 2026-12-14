@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GENERATO da scripts/genera-figure-scure.py: non modificare a mano.
+  La prossima rigenerazione cancella qualunque cosa venga scritta
+  qui dentro. La mappa dei colori e' quella del brand,
+  book/_static/brand/figure/palette.json.
+  fonte: ../tre-modi-di-spendere-il-calcolo.svg
+-->
+<!--
+  Paithon Book, figura: i tre modi di spendere lo stesso budget
+  Generata da tre-modi-di-spendere-il-calcolo.py: non modificare a mano.
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="Tre disegni affiancati, ciascuno con 24 passaggi scritti: un punto per passaggio, tranne al centro, dove 4 dei 24 sono rombi. A sinistra, in larghezza: 4 file orizzontali di 6 punti, una per soluzione, indipendenti. La prima è tutta in verde scuro e racchiusa in un contorno ocra, la soluzione scelta; le altre tre hanno un punto in terracotta, il primo errore, seguito da punti bianchi con il bordo terracotta, scritti sopra l’errore. Sotto, la scritta dice che 8 passaggi su 24 stanno sopra un errore. Al centro, in profondità: una prima fila di sei punti con un errore al terzo, e quattro file più corte che ripartono da un passaggio più avanti, collegate con linee tratteggiate alla fila da cui riprendono; l’ultima fila è tutta in verde scuro. A destra della quinta fila stanno 4 rombi ocra, le riletture senza dubbi. A destra, ad albero: 6 colonne di 4 punti, e in ogni colonna tranne l’ultima due punti sono barrati e grigi, i cammini scartati, mentre due restano in verde scuro e si ramificano ciascuno in due. Il verificatore del disegno non sbaglia mai, e per questo la scritta in basso dice che 0 passaggi su 24 stanno sopra un errore. Un cerchio ocra segna il cammino scelto nell’ultima colonna.">
+<style>
+.tit { font-family:Inter, system-ui, sans-serif; font-size:17px; font-weight:600; fill:#F4ECDD; }
+.lbs { font-family:Inter, system-ui, sans-serif; font-size:13px; fill:#BCB3A1; }
+</style>
+<text class="tit" x="22" y="26">In larghezza</text>
+<text class="lbs" x="22" y="46">4 soluzioni complete, una scelta</text>
+<line x1="22" y1="88" x2="62" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="62" y1="88" x2="102" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="102" y1="88" x2="142" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="142" y1="88" x2="182" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="182" y1="88" x2="222" y2="88" stroke="#34302A" stroke-width="2"/>
+<circle cx="22" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="62" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="102" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="142" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="182" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="222" cy="88" r="8" fill="#5BA39C"/>
+<rect x="6" y="72" width="232" height="32" rx="10" fill="none" stroke="#C9A961" stroke-width="2.5"/>
+<line x1="22" y1="124" x2="62" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="62" y1="124" x2="102" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="102" y1="124" x2="142" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="142" y1="124" x2="182" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="182" y1="124" x2="222" y2="124" stroke="#34302A" stroke-width="2"/>
+<circle cx="22" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="62" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="102" cy="124" r="8" fill="#E27B52"/>
+<circle cx="142" cy="124" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="182" cy="124" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="222" cy="124" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<line x1="22" y1="160" x2="62" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="62" y1="160" x2="102" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="102" y1="160" x2="142" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="142" y1="160" x2="182" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="182" y1="160" x2="222" y2="160" stroke="#34302A" stroke-width="2"/>
+<circle cx="22" cy="160" r="8" fill="#5BA39C"/>
+<circle cx="62" cy="160" r="8" fill="#E27B52"/>
+<circle cx="102" cy="160" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="142" cy="160" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="182" cy="160" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="222" cy="160" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<line x1="22" y1="196" x2="62" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="62" y1="196" x2="102" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="102" y1="196" x2="142" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="142" y1="196" x2="182" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="182" y1="196" x2="222" y2="196" stroke="#34302A" stroke-width="2"/>
+<circle cx="22" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="62" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="102" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="142" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="182" cy="196" r="8" fill="#E27B52"/>
+<circle cx="222" cy="196" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<text class="lbs" x="22" y="236">8 passaggi su 24 sopra un errore</text>
+<text class="tit" x="342" y="26">In profondità</text>
+<text class="lbs" x="342" y="46">una soluzione, riletta e riscritta</text>
+<line x1="342" y1="88" x2="382" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="382" y1="88" x2="422" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="422" y1="88" x2="462" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="462" y1="88" x2="502" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="502" y1="88" x2="542" y2="88" stroke="#34302A" stroke-width="2"/>
+<circle cx="342" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="382" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="422" cy="88" r="8" fill="#E27B52"/>
+<circle cx="462" cy="88" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="502" cy="88" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="542" cy="88" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<line x1="382" y1="88" x2="382" y2="124" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="382" y1="124" x2="422" y2="124" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="422" y1="124" x2="462" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="462" y1="124" x2="502" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="502" y1="124" x2="542" y2="124" stroke="#34302A" stroke-width="2"/>
+<circle cx="422" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="462" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="502" cy="124" r="8" fill="#E27B52"/>
+<circle cx="542" cy="124" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<line x1="462" y1="124" x2="462" y2="160" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="462" y1="160" x2="502" y2="160" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="502" y1="160" x2="542" y2="160" stroke="#34302A" stroke-width="2"/>
+<circle cx="502" cy="160" r="8" fill="#5BA39C"/>
+<circle cx="542" cy="160" r="8" fill="#5BA39C"/>
+<line x1="342" y1="88" x2="342" y2="196" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="342" y1="196" x2="382" y2="196" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="382" y1="196" x2="422" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="422" y1="196" x2="462" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="462" y1="196" x2="502" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="502" y1="196" x2="542" y2="196" stroke="#34302A" stroke-width="2"/>
+<circle cx="382" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="422" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="462" cy="196" r="8" fill="#E27B52"/>
+<circle cx="502" cy="196" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<circle cx="542" cy="196" r="8" fill="#1A1611" stroke="#E27B52" stroke-width="2"/>
+<line x1="422" y1="196" x2="422" y2="232" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="422" y1="232" x2="462" y2="232" stroke="#34302A" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="462" y1="232" x2="502" y2="232" stroke="#34302A" stroke-width="2"/>
+<line x1="502" y1="232" x2="542" y2="232" stroke="#34302A" stroke-width="2"/>
+<circle cx="462" cy="232" r="8" fill="#5BA39C"/>
+<circle cx="502" cy="232" r="8" fill="#5BA39C"/>
+<circle cx="542" cy="232" r="8" fill="#5BA39C"/>
+<polygon points="568,224 576,232 568,240 560,232" fill="#1A1611" stroke="#C9A961" stroke-width="2"/>
+<polygon points="588,224 596,232 588,240 580,232" fill="#1A1611" stroke="#C9A961" stroke-width="2"/>
+<polygon points="608,224 616,232 608,240 600,232" fill="#1A1611" stroke="#C9A961" stroke-width="2"/>
+<polygon points="628,224 636,232 628,240 620,232" fill="#1A1611" stroke="#C9A961" stroke-width="2"/>
+<text class="lbs" x="342" y="272">rombi: riletture senza dubbi, un passaggio ciascuna</text>
+<text class="tit" x="662" y="26">Ad albero</text>
+<text class="lbs" x="662" y="46">4 cammini, se ne tengono 2 a ogni passaggio</text>
+<line x1="662" y1="88" x2="702" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="662" y1="88" x2="702" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="662" y1="124" x2="702" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="662" y1="124" x2="702" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="702" y1="124" x2="742" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="702" y1="124" x2="742" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="702" y1="160" x2="742" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="702" y1="160" x2="742" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="742" y1="88" x2="782" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="742" y1="88" x2="782" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="742" y1="124" x2="782" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="742" y1="124" x2="782" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="782" y1="88" x2="822" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="782" y1="88" x2="822" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="782" y1="160" x2="822" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="782" y1="160" x2="822" y2="196" stroke="#34302A" stroke-width="2"/>
+<line x1="822" y1="88" x2="862" y2="88" stroke="#34302A" stroke-width="2"/>
+<line x1="822" y1="88" x2="862" y2="124" stroke="#34302A" stroke-width="2"/>
+<line x1="822" y1="124" x2="862" y2="160" stroke="#34302A" stroke-width="2"/>
+<line x1="822" y1="124" x2="862" y2="196" stroke="#34302A" stroke-width="2"/>
+<circle cx="662" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="662" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="662" cy="160" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="658" y1="156" x2="666" y2="164" stroke="#34302A" stroke-width="2"/>
+<line x1="658" y1="164" x2="666" y2="156" stroke="#34302A" stroke-width="2"/>
+<circle cx="662" cy="196" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="658" y1="192" x2="666" y2="200" stroke="#34302A" stroke-width="2"/>
+<line x1="658" y1="200" x2="666" y2="192" stroke="#34302A" stroke-width="2"/>
+<circle cx="702" cy="88" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="698" y1="84" x2="706" y2="92" stroke="#34302A" stroke-width="2"/>
+<line x1="698" y1="92" x2="706" y2="84" stroke="#34302A" stroke-width="2"/>
+<circle cx="702" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="702" cy="160" r="8" fill="#5BA39C"/>
+<circle cx="702" cy="196" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="698" y1="192" x2="706" y2="200" stroke="#34302A" stroke-width="2"/>
+<line x1="698" y1="200" x2="706" y2="192" stroke="#34302A" stroke-width="2"/>
+<circle cx="742" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="742" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="742" cy="160" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="738" y1="156" x2="746" y2="164" stroke="#34302A" stroke-width="2"/>
+<line x1="738" y1="164" x2="746" y2="156" stroke="#34302A" stroke-width="2"/>
+<circle cx="742" cy="196" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="738" y1="192" x2="746" y2="200" stroke="#34302A" stroke-width="2"/>
+<line x1="738" y1="200" x2="746" y2="192" stroke="#34302A" stroke-width="2"/>
+<circle cx="782" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="782" cy="124" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="778" y1="120" x2="786" y2="128" stroke="#34302A" stroke-width="2"/>
+<line x1="778" y1="128" x2="786" y2="120" stroke="#34302A" stroke-width="2"/>
+<circle cx="782" cy="160" r="8" fill="#5BA39C"/>
+<circle cx="782" cy="196" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="778" y1="192" x2="786" y2="200" stroke="#34302A" stroke-width="2"/>
+<line x1="778" y1="200" x2="786" y2="192" stroke="#34302A" stroke-width="2"/>
+<circle cx="822" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="822" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="822" cy="160" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="818" y1="156" x2="826" y2="164" stroke="#34302A" stroke-width="2"/>
+<line x1="818" y1="164" x2="826" y2="156" stroke="#34302A" stroke-width="2"/>
+<circle cx="822" cy="196" r="8" fill="#1A1611" stroke="#34302A" stroke-width="2"/>
+<line x1="818" y1="192" x2="826" y2="200" stroke="#34302A" stroke-width="2"/>
+<line x1="818" y1="200" x2="826" y2="192" stroke="#34302A" stroke-width="2"/>
+<circle cx="862" cy="88" r="8" fill="#5BA39C"/>
+<circle cx="862" cy="124" r="8" fill="#5BA39C"/>
+<circle cx="862" cy="160" r="8" fill="#5BA39C"/>
+<circle cx="862" cy="196" r="8" fill="#5BA39C"/>
+<circle cx="862" cy="88" r="14" fill="none" stroke="#C9A961" stroke-width="2.5"/>
+<text class="lbs" x="662" y="236">0 passaggi su 24 sopra un errore</text>
+</svg>

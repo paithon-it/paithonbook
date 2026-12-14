@@ -837,8 +837,8 @@ funzione, giorno dopo giorno, i sistemi costruiti sui modelli si occupa il
 I tre cerchi stanno uno dentro l'altro: la frase, il contesto che la circonda e
 il ciclo che produce frasi a ripetizione. Il ciclo poggia su un'idea che vale
 ben oltre i modelli linguistici: chi propone non può essere anche chi
-approva. Finora, però, il ciclo è durato poche iterazioni. Quando un lavoro
-richiede ore e decine di sessioni, ciascuna con la finestra vuota, tutto ciò
-che sta attorno al modello smette di essere un contorno e diventa il progetto
-stesso: le istruzioni, la memoria su file, il passaggio fra un turno e l'altro,
-il collaudo. È il tema dell’{doc}`harness engineering </Harness/overview>`.
+approva. Finora, però, il ciclo è rimasto fuori dal modello, scritto da chi lo
+usa. Un modello che ragiona ne porta una parte dentro la risposta: prova,
+rilegge, scarta e riprova prima di rispondere, e la domanda su chi approvi
+diventa una domanda su chi controlla quei tentativi. È il tema dei
+{doc}`modelli che ragionano </Ragionamento/overview>`.

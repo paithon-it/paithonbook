@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paithon Book, figura: il vantaggio di ogni risposta in un gruppo da otto
+  Generata da vantaggio-nel-gruppo.py: non modificare a mano.
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-label="Tre gruppi di otto colonne, una per risposta, con l’altezza uguale al vantaggio. Nel primo, sei giuste su otto: sei colonne verdi basse, di altezza 0,58, e due colonne terracotta lunghe, verso il basso, di altezza 1,73. Nel secondo, una giusta su otto: una colonna verde alta, 2,65, e sette colonne terracotta corte, 0,38. Nel terzo, tutte giuste: otto segmenti ocra sulla linea dello zero, perché il vantaggio è nullo. Sotto ogni gruppo la scritta dice che la somma dei vantaggi è zero.">
+<style>
+.tit { font-family:Inter, system-ui, sans-serif; font-size:16px; font-weight:600; fill:#1A1A1A; }
+.lbs { font-family:Inter, system-ui, sans-serif; font-size:13px; fill:#5E5852; }
+</style>
+<text class="tit" x="22" y="24">6 giuste su 8</text>
+<text class="lbs" x="22" y="44">giuste +0,58, sbagliate −1,73</text>
+<line x1="16" y1="140" x2="274" y2="140" stroke="#C9C2B4" stroke-width="2"/>
+<rect x="22" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="54" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="86" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="118" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="150" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="182" y="125.0" width="22" height="15.0" rx="3" fill="#2D5A5C"/>
+<rect x="214" y="140" width="22" height="45.0" rx="3" fill="#B5532C"/>
+<rect x="246" y="140" width="22" height="45.0" rx="3" fill="#B5532C"/>
+<text class="lbs" x="22" y="236">somma dei vantaggi: 0</text>
+<text class="tit" x="322" y="24">1 giusta su 8</text>
+<text class="lbs" x="322" y="44">giuste +2,65, sbagliate −0,38</text>
+<line x1="316" y1="140" x2="574" y2="140" stroke="#C9C2B4" stroke-width="2"/>
+<rect x="322" y="71.2" width="22" height="68.8" rx="3" fill="#2D5A5C"/>
+<rect x="354" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="386" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="418" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="450" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="482" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="514" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<rect x="546" y="140" width="22" height="9.8" rx="3" fill="#B5532C"/>
+<text class="lbs" x="322" y="236">somma dei vantaggi: 0</text>
+<text class="tit" x="622" y="24">8 giuste su 8</text>
+<text class="lbs" x="622" y="44">tutte uguali: vantaggio 0</text>
+<line x1="616" y1="140" x2="874" y2="140" stroke="#C9C2B4" stroke-width="2"/>
+<rect x="622" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="654" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="686" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="718" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="750" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="782" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="814" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<rect x="846" y="138" width="22" height="4" rx="2" fill="#C9A961"/>
+<text class="lbs" x="622" y="236">somma dei vantaggi: 0</text>
+</svg>

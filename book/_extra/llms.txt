@@ -192,6 +192,12 @@ modificate.
   - [Prompt engineering](https://book.paithon.it/main/IngegneriaLLM/prompt-engineering.html)
   - [Context engineering](https://book.paithon.it/main/IngegneriaLLM/context-engineering.html)
   - [Loop engineering](https://book.paithon.it/main/IngegneriaLLM/loop-engineering.html)
+- [Modelli che ragionano](https://book.paithon.it/main/Ragionamento/overview.html): Come un modello spende calcolo prima di rispondere e chi dice quale risposta vale: i verificatori, la ricerca, il rinforzo con ricompense verificabili, il costo del ragionamento e la fedeltà delle…
+  - [I verificatori](https://book.paithon.it/main/Ragionamento/verificatori.html)
+  - [Spendere il calcolo](https://book.paithon.it/main/Ragionamento/spendere-il-calcolo.html)
+  - [Il rinforzo con ricompense verificabili](https://book.paithon.it/main/Ragionamento/rinforzo-verificabile.html)
+  - [Dosare il ragionamento](https://book.paithon.it/main/Ragionamento/dosare-il-ragionamento.html)
+  - [Catene fedeli](https://book.paithon.it/main/Ragionamento/catene-fedeli.html)
 - [Harness engineering](https://book.paithon.it/main/Harness/overview.html): Che cos'è l'harness di un agente: il ciclo, i file, gli strumenti e i controlli attorno al modello, e che cosa manca quando l'agente sbaglia.
   - [Il repository come memoria](https://book.paithon.it/main/Harness/il-repository-come-memoria.html)
   - [Il primo turno](https://book.paithon.it/main/Harness/il-primo-turno.html)

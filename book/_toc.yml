@@ -370,6 +370,19 @@ parts:
       title: Context engineering
     - file: IngegneriaLLM/loop-engineering.md
       title: Loop engineering
+  - file: Ragionamento/overview.md
+    title: Modelli che ragionano
+    sections:
+    - file: Ragionamento/verificatori.md
+      title: I verificatori
+    - file: Ragionamento/spendere-il-calcolo.md
+      title: Spendere il calcolo
+    - file: Ragionamento/rinforzo-verificabile.md
+      title: Il rinforzo con ricompense verificabili
+    - file: Ragionamento/dosare-il-ragionamento.md
+      title: Dosare il ragionamento
+    - file: Ragionamento/catene-fedeli.md
+      title: Catene fedeli
   - file: Harness/overview.md
     title: Harness engineering
     sections:

@@ -112,32 +112,33 @@ che spezzano l'indice per aree.
 | | *Lavorare con gli LLM* | |
 | 20 | **Agenti** | Tool use e ReAct, RAG avanzato (HyDE, reranking, Self-RAG), context engineering, architetture multi-agente e valutazione |
 | 21 | **Prompt, contesto e loop** | Programmare gli LLM a parole su tre livelli concentrici: prompt engineering (ruoli, few-shot, chain-of-thought, self-consistency), context engineering (le quattro mosse, i guasti del contesto, il PRP), loop engineering (il ciclo con validation gate, split maker/checker, governance) |
-| 22 | **Harness engineering** | Tutto ciò che non è il modello: istruzioni nel repository (AGENTS.md come indice), la sessione d'inizializzazione e la lista delle funzionalità, il passaggio di consegne fra sessioni (compattare o ripartire), il collaudo da utente e il cancello in mano all'harness, il progetto degli strumenti (interfaccia agente-computer, uscite che insegnano, sandbox), osservabilità ed entropia, il conto di un compito (cache del prefisso, routing per passo, cammino critico e azioni speculative), i grafi con stato e checkpoint, l'harness cercato da un altro agente (ADAS, Darwin Gödel Machine, ACE) |
-| 23 | **Sistemi multi-agente** | Quando gli agenti sono molti: il costo del coordinamento (Amdahl, composizione degli errori), topologie (supervisore, lavagna, mercato), protocolli e consenso (Condorcet, dibattito, bizantini), MARL e self-play, sciami (ACO, PSO) e società simulate |
+| 22 | **Modelli che ragionano** | Il calcolo speso al momento della risposta: verificatori sul risultato e sui passaggi (ORM, PRM, best-of-N, voto pesato), ricerca in larghezza, in profondità e ad albero, il rinforzo con ricompense verificabili (GRPO, DAPO, Dr. GRPO, rinforzo a più turni con strumenti), il costo del ragionamento (sovrapensiero, penalità di lunghezza, budget, distillazione delle catene), catene fedeli e monitorabilità |
+| 23 | **Harness engineering** | Tutto ciò che non è il modello: istruzioni nel repository (AGENTS.md come indice), la sessione d'inizializzazione e la lista delle funzionalità, il passaggio di consegne fra sessioni (compattare o ripartire), il collaudo da utente e il cancello in mano all'harness, il progetto degli strumenti (interfaccia agente-computer, uscite che insegnano, sandbox), osservabilità ed entropia, il conto di un compito (cache del prefisso, routing per passo, cammino critico e azioni speculative), i grafi con stato e checkpoint, l'harness cercato da un altro agente (ADAS, Darwin Gödel Machine, ACE) |
+| 24 | **Sistemi multi-agente** | Quando gli agenti sono molti: il costo del coordinamento (Amdahl, composizione degli errori), topologie (supervisore, lavagna, mercato), protocolli e consenso (Condorcet, dibattito, bizantini), MARL e self-play, sciami (ACO, PSO) e società simulate |
 | | *Suono e voce* | |
-| 24 | **Audio oltre la voce** | Dal suono alle feature (spettrogramma, mel, MFCC), classificazione (AudioSet, AST), rappresentazioni auto-supervisionate (wav2vec 2.0, HuBERT), codec neurali (VQ-VAE, RVQ, EnCodec), generazione (WaveNet, AudioLM, MusicGen) |
-| 25 | **Speech Recognition** | Dalla voce al testo: allineamento e CTC, modelli con attenzione, Whisper, sintesi vocale (TTS) |
+| 25 | **Audio oltre la voce** | Dal suono alle feature (spettrogramma, mel, MFCC), classificazione (AudioSet, AST), rappresentazioni auto-supervisionate (wav2vec 2.0, HuBERT), codec neurali (VQ-VAE, RVQ, EnCodec), generazione (WaveNet, AudioLM, MusicGen) |
+| 26 | **Speech Recognition** | Dalla voce al testo: allineamento e CTC, modelli con attenzione, Whisper, sintesi vocale (TTS) |
 | | *Energia e generazione* | |
-| 26 | **Modelli latenti** | Spiegare i dati con una causa che non si vede: autoencoder e il suo limite, verosimiglianza intrattabile, ELBO e trucco della riparametrizzazione, beta-VAE e latente discreto, e i quattro punti del libro in cui erano già al lavoro |
-| 27 | **Generative Adversarial Network** | Il gioco avversario, applicazioni ed evoluzioni |
-| 28 | **Modelli di Diffusione** | Da DDPM al limite continuo, flow matching, Stable Diffusion, Diffusion Transformer, campionatori veloci, guida e allineamento, diffusione sul testo |
-| 29 | **Verosimiglianza esatta** | I modelli che sanno dire quanto è probabile un dato: autoregressivi sulle immagini (PixelCNN, maschere e punto cieco), flussi normalizzanti (cambio di variabile, RealNVP, GLOW), a che serve la verosimiglianza e dove sbaglia |
-| 30 | **Modelli a energia** | Il paesaggio invece della probabilità: memoria associativa di Hopfield, macchine di Boltzmann e contrastive divergence, i modi di aggirare la funzione di partizione (Langevin, score matching, NCE), la cornice di LeCun, EBM di oggi (IGEBM, JEM) |
-| 31 | **Auto-supervisione** | Il segnale fabbricato dai dati: la banda informativa e la torta di LeCun, le quattro famiglie (contrastiva, distillazione, riduzione di ridondanza con Barlow Twins e VICReg, mascheramento), collasso e misura, il dibattito sul rinforzo |
-| 32 | **World Model** | Simulatori interni: Ha & Schmidhuber, Dreamer, la via di LeCun (JEPA), l'inferenza attiva, simulatori video e dibattito |
-| 33 | **Generare video** | Il tempo come terza dimensione: l'autoencoder video causale, l'attenzione nello spazio e nel tempo, dati, addestramento e misura, la generazione in tempo reale fino ai mondi interattivi (Diffusion Forcing, Self Forcing), il suono insieme alle immagini |
-| 34 | **Generare musica** | La canzone con la voce e il testo: la sintesi della voce cantata (Vocaloid, DiffSinger, ACE Studio), la canzone a token (YuE), tutta la canzone insieme per diffusione (ACE-Step, DiffRhythm), il pianificatore e il renderer (ACE-Step 1.5), misura e limiti |
+| 27 | **Modelli latenti** | Spiegare i dati con una causa che non si vede: autoencoder e il suo limite, verosimiglianza intrattabile, ELBO e trucco della riparametrizzazione, beta-VAE e latente discreto, e i quattro punti del libro in cui erano già al lavoro |
+| 28 | **Generative Adversarial Network** | Il gioco avversario, applicazioni ed evoluzioni |
+| 29 | **Modelli di Diffusione** | Da DDPM al limite continuo, flow matching, Stable Diffusion, Diffusion Transformer, campionatori veloci, guida e allineamento, diffusione sul testo |
+| 30 | **Verosimiglianza esatta** | I modelli che sanno dire quanto è probabile un dato: autoregressivi sulle immagini (PixelCNN, maschere e punto cieco), flussi normalizzanti (cambio di variabile, RealNVP, GLOW), a che serve la verosimiglianza e dove sbaglia |
+| 31 | **Modelli a energia** | Il paesaggio invece della probabilità: memoria associativa di Hopfield, macchine di Boltzmann e contrastive divergence, i modi di aggirare la funzione di partizione (Langevin, score matching, NCE), la cornice di LeCun, EBM di oggi (IGEBM, JEM) |
+| 32 | **Auto-supervisione** | Il segnale fabbricato dai dati: la banda informativa e la torta di LeCun, le quattro famiglie (contrastiva, distillazione, riduzione di ridondanza con Barlow Twins e VICReg, mascheramento), collasso e misura, il dibattito sul rinforzo |
+| 33 | **World Model** | Simulatori interni: Ha & Schmidhuber, Dreamer, la via di LeCun (JEPA), l'inferenza attiva, simulatori video e dibattito |
+| 34 | **Generare video** | Il tempo come terza dimensione: l'autoencoder video causale, l'attenzione nello spazio e nel tempo, dati, addestramento e misura, la generazione in tempo reale fino ai mondi interattivi (Diffusion Forcing, Self Forcing), il suono insieme alle immagini |
+| 35 | **Generare musica** | La canzone con la voce e il testo: la sintesi della voce cantata (Vocaloid, DiffSinger, ACE Studio), la canzone a token (YuE), tutta la canzone insieme per diffusione (ACE-Step, DiffRhythm), il pianificatore e il renderer (ACE-Step 1.5), misura e limiti |
 | | *Altri dati, altri domini* | |
-| 35 | **Graph Neural Network** | Dati relazionali e message passing: GCN, GraphSAGE, GAT; node embedding e knowledge graph, applicazioni (molecole, raccomandazione, frodi, traffico) e limiti (oversmoothing) |
-| 36 | **Sistemi di Raccomandazione** | Dal Netflix Prize alla matrix factorization e alla raccomandazione neurale |
-| 37 | **Serie temporali** | Prevedere dal passato: decomposizione, ARIMA e Holt-Winters, validazione temporale e metriche (MASE, pinball loss), forecasting neurale (TCN, DeepAR, N-BEATS, Transformer, foundation model) |
-| 38 | **Physics-Informed Neural Networks** | Le equazioni differenziali dentro la loss; operatori neurali |
+| 36 | **Graph Neural Network** | Dati relazionali e message passing: GCN, GraphSAGE, GAT; node embedding e knowledge graph, applicazioni (molecole, raccomandazione, frodi, traffico) e limiti (oversmoothing) |
+| 37 | **Sistemi di Raccomandazione** | Dal Netflix Prize alla matrix factorization e alla raccomandazione neurale |
+| 38 | **Serie temporali** | Prevedere dal passato: decomposizione, ARIMA e Holt-Winters, validazione temporale e metriche (MASE, pinball loss), forecasting neurale (TCN, DeepAR, N-BEATS, Transformer, foundation model) |
+| 39 | **Physics-Informed Neural Networks** | Le equazioni differenziali dentro la loss; operatori neurali |
 | | *Produzione e responsabilità* | |
-| 39 | **MLOps** | Dal notebook alla produzione: versionamento, pipeline, serving, metriche di servizio, costo per token, gateway e affidabilità, servire un agente (la KV cache durante l'attesa di uno strumento, scheduling per programma, instradamento consapevole della cache), drift, LLMOps, energia |
-| 40 | **Interpretabilità** | Aprire la scatola nera: modelli trasparenti, importanza delle feature, LIME/SHAP/controfattuali, Grad-CAM e integrated gradients, interpretabilità meccanicistica |
-| 41 | **AI responsabile** | Equità e bias, privacy (differential privacy, federated learning) e robustezza agli attacchi avversari, sicurezza degli LLM (prompt injection, jailbreak, red teaming), allineamento (RLHF/DPO) e governance (l'AI Act europeo) |
+| 40 | **MLOps** | Dal notebook alla produzione: versionamento, pipeline, serving, metriche di servizio, costo per token, gateway e affidabilità, servire un agente (la KV cache durante l'attesa di uno strumento, scheduling per programma, instradamento consapevole della cache), drift, LLMOps, energia |
+| 41 | **Interpretabilità** | Aprire la scatola nera: modelli trasparenti, importanza delle feature, LIME/SHAP/controfattuali, Grad-CAM e integrated gradients, interpretabilità meccanicistica |
+| 42 | **AI responsabile** | Equità e bias, privacy (differential privacy, federated learning) e robustezza agli attacchi avversari, sicurezza degli LLM (prompt injection, jailbreak, red teaming), allineamento (RLHF/DPO) e governance (l'AI Act europeo) |
 | | *Chiusura* | |
-| 42 | **Conclusioni** | Bilancio e letture per proseguire |
+| 43 | **Conclusioni** | Bilancio e letture per proseguire |
 
 ## Il codice si esegue
 

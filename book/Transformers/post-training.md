@@ -994,6 +994,12 @@ questione se queste catene corrispondano a un «ragionamento» in senso proprio.
 
 `````
 
+Chi sceglie fra i tentativi, come si spende il calcolo della risposta, che
+cosa insegna il rinforzo con una ricompensa che un programma verifica, quanto
+costa pensare e quanto una catena dica di ciò che il modello fa: sono le
+domande del capitolo sui {doc}`modelli che ragionano </Ragionamento/overview>`,
+che parte da questa sezione.
+
 ## I limiti del segnale di ricompensa
 
 Il post-training migliora il comportamento dei modelli, ma non garantisce che

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paithon Book, figura: il verificatore sul risultato e quello sui passaggi, sulla stessa soluzione
+  Generata da verificatore-sui-passaggi.py: non modificare a mano.
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 352" role="img" aria-label="Una soluzione a sei passaggi, disegnata come sei riquadri in fila che portano a un riquadro «totale giusto». Il terzo riquadro è in terracotta: è il primo passaggio sbagliato. Sotto il totale, un cerchio verde scuro con un segno di spunta dice che il verificatore sul risultato accetta, perché legge soltanto il totale. Sotto i passaggi, il verificatore sui passaggi assegna a ciascuno un valore con una barra: 0,611 e 0,673 per i due passaggi corretti, in verde scuro, e 0,050 per il terzo e per i tre che lo seguono, in terracotta: dal primo errore in poi il valore resta vicino a zero.">
+<style>
+.lbl { font-family:Inter, system-ui, sans-serif; font-size:15px; fill:#1A1A1A; }
+.lbs { font-family:Inter, system-ui, sans-serif; font-size:13px; fill:#5E5852; }
+.num { font-family:Inter, system-ui, sans-serif; font-size:17px; font-weight:600; fill:#1A1A1A; }
+.chi { font-family:Inter, system-ui, sans-serif; font-size:17px; font-weight:600; fill:#F8F5EE; }
+</style>
+<text class="lbs" x="30" y="22">una soluzione in sei passaggi, con il primo errore al terzo</text>
+<rect x="30" y="34" width="80" height="48" rx="8" fill="#F2EDE2" stroke="#2D5A5C" stroke-width="2"/>
+<text class="num" x="70.0" y="64" text-anchor="middle">1</text>
+<line x1="110" y1="58.0" x2="120" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="120,53.0 126,58.0 120,63.0" fill="#C9C2B4"/>
+<rect x="126" y="34" width="80" height="48" rx="8" fill="#F2EDE2" stroke="#2D5A5C" stroke-width="2"/>
+<text class="num" x="166.0" y="64" text-anchor="middle">2</text>
+<line x1="206" y1="58.0" x2="216" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="216,53.0 222,58.0 216,63.0" fill="#C9C2B4"/>
+<rect x="222" y="34" width="80" height="48" rx="8" fill="#B5532C" stroke="#B5532C" stroke-width="2"/>
+<text class="chi" x="262.0" y="64" text-anchor="middle">3</text>
+<line x1="302" y1="58.0" x2="312" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="312,53.0 318,58.0 312,63.0" fill="#C9C2B4"/>
+<rect x="318" y="34" width="80" height="48" rx="8" fill="#F2EDE2" stroke="#C9C2B4" stroke-width="2"/>
+<text class="num" x="358.0" y="64" text-anchor="middle">4</text>
+<line x1="398" y1="58.0" x2="408" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="408,53.0 414,58.0 408,63.0" fill="#C9C2B4"/>
+<rect x="414" y="34" width="80" height="48" rx="8" fill="#F2EDE2" stroke="#C9C2B4" stroke-width="2"/>
+<text class="num" x="454.0" y="64" text-anchor="middle">5</text>
+<line x1="494" y1="58.0" x2="504" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="504,53.0 510,58.0 504,63.0" fill="#C9C2B4"/>
+<rect x="510" y="34" width="80" height="48" rx="8" fill="#F2EDE2" stroke="#C9C2B4" stroke-width="2"/>
+<text class="num" x="550.0" y="64" text-anchor="middle">6</text>
+<line x1="590" y1="58.0" x2="614" y2="58.0" stroke="#C9C2B4" stroke-width="2"/>
+<polygon points="614,53.0 620,58.0 614,63.0" fill="#C9C2B4"/>
+<rect x="620" y="34" width="150" height="48" rx="8" fill="#F2EDE2" stroke="#C9A961" stroke-width="2"/>
+<text class="lbl" x="695" y="64" text-anchor="middle">totale giusto</text>
+<text class="lbl" x="30" y="124">Verificatore sul risultato: legge soltanto il totale</text>
+<line x1="695" y1="82" x2="695" y2="135" stroke="#C9C2B4" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="695" cy="152" r="16" fill="#2D5A5C"/>
+<polyline points="688,152 693,158 703,146" fill="none" stroke="#F8F5EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lbs" x="695" y="186" text-anchor="middle">accetta</text>
+<text class="lbl" x="30" y="222">Verificatore sui passaggi: il valore di ogni passaggio</text>
+<line x1="38" y1="330" x2="582" y2="330" stroke="#C9C2B4" stroke-width="2"/>
+<text class="lbs" x="14" y="334" text-anchor="middle">0</text>
+<text class="lbs" x="14" y="244" text-anchor="middle">1</text>
+<line x1="38" y1="240" x2="582" y2="240" stroke="#C9C2B4" stroke-width="1" stroke-dasharray="3 5"/>
+<rect x="48.0" y="275.0" width="44" height="55.0" fill="#2D5A5C"/>
+<text class="lbs" x="70.0" y="269.0" text-anchor="middle">0,611</text>
+<rect x="144.0" y="269.4" width="44" height="60.6" fill="#2D5A5C"/>
+<text class="lbs" x="166.0" y="263.4" text-anchor="middle">0,673</text>
+<rect x="240.0" y="325.5" width="44" height="4.5" fill="#B5532C"/>
+<text class="lbs" x="262.0" y="319.5" text-anchor="middle">0,050</text>
+<rect x="336.0" y="325.5" width="44" height="4.5" fill="#B5532C"/>
+<text class="lbs" x="358.0" y="319.5" text-anchor="middle">0,050</text>
+<rect x="432.0" y="325.5" width="44" height="4.5" fill="#B5532C"/>
+<text class="lbs" x="454.0" y="319.5" text-anchor="middle">0,050</text>
+<rect x="528.0" y="325.5" width="44" height="4.5" fill="#B5532C"/>
+<text class="lbs" x="550.0" y="319.5" text-anchor="middle">0,050</text>
+</svg>

@@ -273,6 +273,15 @@ engineering.</span> </a> <a class="pt-card-pdf"
 href="https://paithon.it/wp-content/uploads/paithon-book/paithon-book-IngegneriaLLM.pdf"
 aria-label="Leggi in PDF il capitolo «Prompt, contesto e loop»"
 title="«Prompt, contesto e loop» in PDF">PDF</a></div> <div class="pt-cella"><a
+class="pt-card" href="Ragionamento/overview.html"> <span
+class="pt-card-num"></span> <span class="pt-card-title">Modelli che
+ragionano</span> <span class="pt-card-desc">Il calcolo speso al momento della
+risposta: verificatori, ricerca in larghezza e ad albero, rinforzo con
+ricompense verificabili, costo del ragionamento, fedeltà delle catene.</span>
+</a> <a class="pt-card-pdf"
+href="https://paithon.it/wp-content/uploads/paithon-book/paithon-book-Ragionamento.pdf"
+aria-label="Leggi in PDF il capitolo «Modelli che ragionano»"
+title="«Modelli che ragionano» in PDF">PDF</a></div> <div class="pt-cella"><a
 class="pt-card" href="Harness/overview.html"> <span class="pt-card-num"></span>
 <span class="pt-card-title">Harness engineering</span> <span
 class="pt-card-desc">Tutto ciò che non è il modello: istruzioni nel

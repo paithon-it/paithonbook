@@ -273,18 +273,12 @@ condividere la KV cache, ma non si può ispezionare. Il calcolo in token genera
 più testo, ma si addestra con la supervisione già disponibile e lascia una
 traccia leggibile.
 
-Resta poi una domanda distinta: se la traccia sia una descrizione *fedele* del
-calcolo svolto, una proprietà che il {doc}`capitolo sull'interpretabilità
-</Interpretabilita/overview>` distingue dalla plausibilità. I dati
-sperimentali indicano che la fedeltà non è affatto garantita. Le spiegazioni a
-catena di pensiero possono travisare la ragione vera di una previsione: quando
-il prompt contiene un indizio fuorviante che la catena non nomina, il calo
-dell'accuratezza arriva fino a 36 punti percentuali
-{cite}`turpin2023unfaithful`. Quanto il modello si appoggi alla catena dipende
-molto dal compito, e i modelli più grandi tendono a produrre catene meno fedeli
-{cite}`lanham2023faith`. Infine, nei modelli che ragionano, uno studio del 2025
-ha osservato che spesso la catena menziona gli indizi effettivamente usati in
-meno del 20% dei casi {cite}`chen2025reasoning`.
+Resta poi una domanda distinta: se la traccia descriva *fedelmente* il calcolo
+svolto. Spesso non lo fa, nemmeno nei modelli che ragionano
+{cite}`turpin2023unfaithful,lanham2023faith,chen2025reasoning`. Come lo si
+misura, e che cosa resta da leggere quando il calcolo passa nello stato latente
+come in Coconut e nella profondità ricorrente, lo racconta la sezione sulle
+{doc}`catene fedeli </Ragionamento/catene-fedeli>`.
 
 `````
 
