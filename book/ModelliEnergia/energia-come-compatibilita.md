@@ -208,11 +208,11 @@ buttafuori. Se al posto della porta c'è una fessura, la folla non può passare
 tutta, qualunque cosa lui dica. In altri termini, si costruisce il modello in
 modo che il numero di risposte a cui *può* dare energia bassa sia limitato fin
 dall'inizio. Un esempio concreto è obbligarlo a riassumere ogni coppia in un
-disegno di dieci tratti, e a lasciarla entrare solo se, partendo dal
-riassunto, riesce a ricostruirne una copia somigliante. Con dieci tratti si
-ricostruiscono bene le coppie viste mille volte, mentre tutte le altre vengono
-male per forza: anche volendo, il modello non può dire di sì a tutti, e non
-serve andare a cercare nessun controesempio.
+disegno di dieci tratti, e a lasciarla entrare solo se, partendo dal riassunto,
+riesce a ricostruirne una copia somigliante. Con dieci tratti si ricostruiscono
+bene soltanto le coppie che seguono le regolarità di quelle viste tante volte,
+mentre le altre vengono male per forza: anche volendo, il modello non può dire
+di sì a tutte, e non serve andare a cercare nessun controesempio.
 
 Il primo metodo non regge quando le risposte possibili sono tantissime: se la
 risposta è una foto, le foto possibili sono più di quante se ne possano
@@ -247,11 +247,11 @@ stesso costo di un'inferenza.
 
 Alla stessa famiglia appartiene la massima verosimiglianza. Il suo termine
 contrastivo è la log-partizione, che solleva l'energia di *ogni* risposta con
-forza proporzionale alla sua verosimiglianza; nel limite $\beta \to \infty$ la
-loss NLL degenera nella loss del percettrone generalizzata, che solleva
-l'energia di una sola risposta, quella a energia minima
-{cite}`lecun2006tutorial`. Contrastive divergence, NCE e le loss a margine
-risolvono in modi diversi uno stesso problema: di quali risposte alzare
+forza proporzionale alla probabilità che il modello le assegna; nel limite
+$\beta \to \infty$ la loss NLL degenera nella loss del percettrone
+generalizzato, che solleva l'energia di una sola risposta, quella a energia
+minima {cite}`lecun2006tutorial`. Contrastive divergence, NCE e le loss a
+margine risolvono in modi diversi uno stesso problema: di quali risposte alzare
 l'energia, e con quale forza.
 
 Nella tabella delle loss del tutorial l'energy loss ha margine «none», il
@@ -325,11 +325,11 @@ terza delle quattro, e la sezione sui {doc}`paesaggi di oggi
 - Il pericolo è il collasso, cioè un'energia bassa ovunque. Nella tabella
   delle loss del tutorial, quella che si limita ad abbassare l'energia sui dati
   ha margine «none»: con un'architettura qualunque non protegge affatto.
-- Due famiglie di rimedi: i metodi contrastivi (alzare l'energia delle
-  risposte sbagliate, a partire dalla *most offending incorrect answer*) e
-  quelli regolarizzati o architetturali (limitare per costruzione il volume
-  dello spazio a bassa energia). In alta dimensione i primi hanno due difetti,
-  perché i controesempi non bastano mai e ciascuno richiede un'inferenza; i
+- Due famiglie di rimedi: i metodi contrastivi (alzare l'energia delle risposte
+  sbagliate, a partire dalla *most offending incorrect answer*) e quelli
+  regolarizzati o architetturali (limitare per costruzione il volume dello
+  spazio a bassa energia). In alta dimensione i primi hanno due difetti, perché
+  i controesempi non bastano mai e trovarne uno buono richiede un'inferenza; i
   secondi sono la scommessa di LeCun per i world model.
 - Vista in questa cornice, la massima verosimiglianza è un metodo contrastivo:
   solleva l'energia di tutte le risposte, pesandole con la loro probabilità.

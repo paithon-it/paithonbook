@@ -79,8 +79,8 @@ che ciascuna parte si può isolare e migliorare separatamente. La seconda è che
 separare nettamente istruzione e dato ostacola un attacco concreto, la *prompt
 injection*, cioè l'inserimento di istruzioni ostili nel materiale su cui il
 modello deve lavorare. Ostacolare non vuol dire impedire: delimitatori ed
-etichette sono testo come gli altri, e arrivano al modello nella stessa
-sequenza di token delle istruzioni ostili.
+etichette sono testo come il resto, e arrivano al modello nella stessa sequenza
+di token delle istruzioni ostili.
 
 `````
 
@@ -94,12 +94,12 @@ esatti dipendono dal fornitore, e presso alcuni fornitori le istruzioni di
 fondo non viaggiano come un messaggio, ma come una voce separata della
 richiesta, con lo stesso effetto.
 
-Il programma si rivolge al servizio che ospita il modello attraverso una API,
+Il programma si rivolge al servizio che ospita il modello attraverso un'API,
 un accesso riservato ai programmi che non passa dalla pagina web. Ogni
-richiesta inviata attraverso la API è una chiamata al modello, e contiene due
+richiesta inviata attraverso l'API è una chiamata al modello, e contiene due
 cose: il testo e le impostazioni con cui si vuole ottenere la risposta. La
 chiamata è l'unità di lavoro del servizio, ed è l'unità che il fornitore fa
-pagare. Negli agenti la stessa parola indicava anche la chiamata a uno
+pagare. Negli agenti la stessa parola indica anche la chiamata a uno
 strumento, che è un'altra cosa: la scrive il modello dentro la sua risposta, e
 la esegue il programma per conto del modello. Non ha un costo a sé: il suo
 testo fa parte della chiamata al modello in cui viaggia, e si paga con quella.
@@ -131,7 +131,7 @@ tanto ci riesce.
 `````{tab} Superiore
 
 Il messaggio *system* fissa il comportamento invariante del modello (ruolo,
-tono, politiche, formato) e resta identico a ogni turno: è la base su cui il
+tono, regole, formato) e resta identico a ogni turno: è la base su cui il
 programma costruisce il resto. I messaggi *user* contengono le richieste
 dell'utente finale e i messaggi *assistant* le risposte del modello; reinserire
 i turni passati è ciò che dà continuità alla conversazione. La gerarchia fra i
@@ -162,7 +162,7 @@ così si chiama nel codice. In quella sezione i parametri erano tre, con il
 top-k, che tiene un numero fisso di candidati; qui ne bastano due, quelli che
 si usano in pratica quando si imposta una chiamata.
 
-Le interfacce conversazionali non espongono i due parametri: si regolano
+Le interfacce conversazionali non mostrano i due parametri: si regolano
 quando si chiama il modello da un programma, oppure da una pagina di prova
 che i fornitori mettono a
 disposizione, e per questo riguardano chi costruisce l'applicazione più che chi
@@ -220,11 +220,12 @@ verificare in che ordine lavora il servizio che si usa.
 Il calcolo si ripete in poche righe di Python. Con cinquanta candidati dai
 valori abbastanza vicini (estratti a caso, ma sempre gli stessi in tutte le
 prove), la stessa soglia di 0,9 ne lascia passare due a temperatura 0,2, sedici
-a temperatura 1 e trentotto a temperatura 3. Cambiando i candidati i tre numeri
-cambiano, anche di molto, ma la crescita con la temperatura resta in ogni caso.
-Regolare i due parametri insieme, nella stessa direzione, non somma i due
-effetti ma li compone, e il risultato non si può più prevedere a mente. Per
-questo [la regola pratica è modificarne uno per volta]{.pt-matita}.
+a temperatura 1 e trentotto a temperatura 3 (un valore che la formula ammette,
+anche se i servizi di solito si fermano a 2). Cambiando i candidati i tre
+numeri cambiano, anche di molto, ma la crescita con la temperatura resta in
+ogni caso. Regolare i due parametri insieme, nella stessa direzione, non somma
+i due effetti ma li compone, e il risultato non si può più prevedere a mente.
+Per questo [la regola pratica è modificarne uno per volta]{.pt-matita}.
 
 ```python
 import numpy as np
@@ -290,9 +291,10 @@ nelle ultimissime cifre decimali. Qui il numero di colonne dipende da quante
 altre persone stanno facendo richieste nello stesso istante. Quasi sempre la
 differenza non cambia niente; ma quando due candidati hanno probabilità quasi
 uguali, a decidere è proprio quell'ultima cifra, e una parola della risposta
-cambia. Per questo, se provi due modi di scrivere la stessa richiesta per capire
-quale funziona meglio, una prova per ciascuno non basta a decidere: ne servono
-parecchie per l'uno e parecchie per l'altro.
+cambia. Per questo, se provi due modi di scrivere la stessa richiesta per
+capire quale funziona meglio, una prova per ciascuno non basta a decidere: ne
+servono parecchie per l'uno e parecchie per l'altro, su domande diverse e non
+su una sola, e le domande devono essere le stesse per tutti e due.
 
 `````
 
@@ -350,20 +352,20 @@ $$
 \frac{d S_r}{d \beta} = S_r \left( \langle z \rangle_r - \langle z \rangle \right) \ge 0,
 $$
 
-dove $\langle z \rangle_r$ è la media dei logit dei primi $r$ candidati,
-pesata con le loro probabilità, e $\langle z \rangle$ è la stessa media
-calcolata su tutto il vocabolario. La prima non è mai minore della seconda,
-perché i primi $r$ candidati hanno i logit più alti. Ne segue che la massa dei
-primi $r$ non cresce con $T$, e che il più piccolo $r$ per cui $S_r \ge p$,
-cioè la cardinalità del nucleo, non decresce. La derivata si annulla quando i
-candidati sono già alla pari ($\langle z \rangle_r =
-\langle z \rangle$), e diventa piccola quando un favorito concentra quasi tutta
-la massa ($S_r \approx 1$): in questi due casi l'ordine fra temperatura e
-taglio conta poco, mentre conta di più nei casi intermedi. La raccomandazione
-della guida DAIR.AI di regolare un parametro per volta resta quindi valida,
-non perché gli effetti si confondano agli occhi di chi osserva, ma perché si
-compongono. La formula del nucleo e il confronto con il *top-k* si trovano
-nella sezione sui grandi modelli linguistici; la *beam search*, che
+dove $\langle z \rangle_r$ è la media dei logit dei primi $r$ candidati, pesata
+con le loro probabilità, e $\langle z \rangle$ è la stessa media calcolata su
+tutto il vocabolario. La prima non è mai minore della seconda, perché i primi
+$r$ candidati hanno i logit più alti. Ne segue che la massa dei primi $r$ non
+cresce con $T$, e che il più piccolo $r$ per cui $S_r \ge p$, cioè la
+cardinalità del nucleo, non decresce. La derivata si annulla quando i candidati
+sono già alla pari ($\langle z \rangle_r = \langle z \rangle$), e diventa
+piccola quando un favorito concentra quasi tutta la massa ($S_r \approx 1$),
+perché allora le due medie quasi coincidono: in questi due casi l'ordine fra
+temperatura e taglio conta poco, mentre conta di più nei casi intermedi. La
+raccomandazione della guida DAIR.AI di regolare un parametro per volta resta
+quindi valida, non perché gli effetti si confondano agli occhi di chi osserva,
+ma perché si compongono. La formula del nucleo e il confronto con il *top-k* si
+trovano nella sezione sui grandi modelli linguistici; la *beam search*, che
 appartiene a un'altra famiglia ancora, è trattata nella {doc}`sezione sulla
 traduzione automatica </NaturalLanguageProcessing/seq2seq-traduzione>`.
 
@@ -439,7 +441,7 @@ la risposta è sempre «negativo», e avrebbe sbagliato la quarta per imitazione
 per questo ne hai scelta una per etichetta. Contano anche l'ordine in cui le
 metti e il modo in cui scrivi l'etichetta. Conta, infine, il numero: dopo una
 manciata di mani il miglioramento cresce sempre più lentamente, e intanto ogni
-esempio ha un costo, perché vanno mostrati tutti di nuovo a ogni domanda.
+esempio ha un costo, perché va mostrato di nuovo a ogni domanda.
 
 Se nelle mani d'esempio scambi apposta le etichette, chiamando «negativo» ciò
 che è positivo, succede una cosa sorprendente: un modello piccolo le ignora e
@@ -478,10 +480,10 @@ valori vicini al caso a valori vicini allo stato dell'arte. La causa sta in
 preferenze sistematiche del modello: per l'etichetta più frequente fra gli
 esempi, per quella dell'ultimo esempio e per le parole comuni nel
 pre-addestramento. Il rimedio che propongono, la *calibrazione contestuale*
-(*contextual calibration*), legge l'uscita del modello su un ingresso privo di
-contenuto, come «N/A», e la corregge in modo che su quell'ingresso sia
-uniforme.
-Lu e colleghi {cite}`lu2022fantastically` trovano poi che la sensibilità
+(*contextual calibration*), legge le probabilità che il modello assegna alle
+etichette su un ingresso privo di contenuto, come «N/A», ne ricava la
+correzione che le renderebbe uniformi, e la applica alle risposte sulle domande
+vere. Lu e colleghi {cite}`lu2022fantastically` trovano poi che la sensibilità
 all'ordine permane nei modelli più grandi, e che la permutazione favorevole per
 un modello non lo è per un altro.
 
@@ -494,11 +496,11 @@ insegnargli il compito. Questa conclusione, però, non è generale e dipende
 dalla scala. Wei e colleghi mostrano che i modelli piccoli ignorano le
 etichette invertite negli esempi e si attengono alle conoscenze del
 pre-addestramento, mentre i più grandi seguono le etichette invertite anche
-quando contraddicono le proprie conoscenze {cite}`wei2023larger`; in questi
+quando contraddicono le loro conoscenze {cite}`wei2023larger`; in questi
 modelli il confine fra condizionare e apprendere dal contesto si sposta. Dalle
-preferenze sistematiche descritte da Zhao e colleghi discende la regola
-pratica di bilanciare le classi fra gli esempi e di controllare quale
-etichetta compare per ultima.
+preferenze sistematiche descritte da Zhao e colleghi discende la regola pratica
+di bilanciare le classi fra gli esempi e di controllare quale etichetta compare
+per ultima.
 
 Quanto al numero di esempi, Min e colleghi osservano che la prestazione cresce
 poco oltre gli otto esempi, ma su modelli piccoli (fino a sei miliardi di
@@ -506,12 +508,12 @@ parametri) e con le finestre di contesto dell'epoca {cite}`min2022rethinking`.
 Con le finestre lunghe il quadro cambia. Agarwal e colleghi
 {cite}`agarwal2024manyshot` studiano l'in-context learning «con centinaia o
 migliaia di esempi», detto *many-shot*, e misurano rispetto al few-shot
-guadagni significativi su un'ampia varietà di compiti, con un costo
-d'inferenza che cresce linearmente. Il beneficio non si esaurisce dopo i primi
-esempi, ma ogni esempio aggiunto ha un costo, da valutare come
-quello di qualunque altro contenuto del contesto. Per i compiti che
-richiedono *ragionamento*, infine, i soli esempi spesso non bastano, e serve la
-catena di pensiero.
+guadagni significativi su un'ampia varietà di compiti, con un costo d'inferenza
+che cresce linearmente con il numero di esempi. Il beneficio non si esaurisce
+dopo i primi esempi, ma ogni esempio aggiunto ha un costo, da valutare come
+quello di qualunque altro contenuto del contesto. Per i compiti che richiedono
+*ragionamento*, infine, i soli esempi spesso non bastano, e serve la catena di
+pensiero.
 
 `````
 
@@ -548,10 +550,11 @@ il modello lavora. Per ogni parola che scrive, il modello compie una passata di
 calcolo attraverso tutta la rete, e la parola appena scritta entra nel testo
 che il modello ha davanti alla passata successiva. Se la risposta deve uscire
 subito, il modello deve completare tutto il lavoro in una passata sola. Se
-invece gli lasciamo scrivere prima «17 × 20 = 340», dispone di una passata in
-più, e nella seconda non deve più calcolare quel 340, perché lo ha davanti,
-scritto. In altri termini, [lasciargli scrivere i passaggi gli dà più spazio
-per fare i calcoli]{.pt-matita}.
+invece gli lasciamo scrivere prima «17 × 20 = 340», dispone di altre passate,
+una per ogni pezzo di testo che scrive, e quando arriva alla risposta non deve
+più calcolare quel 340, perché lo ha davanti, scritto. In altri termini,
+[lasciargli scrivere i passaggi gli dà più spazio per fare i
+calcoli]{.pt-matita}.
 
 `````{tab} Elementare
 
@@ -586,12 +589,12 @@ qualcosa non torna, non a spiegarti da dove viene la risposta.
 
 La chain-of-thought (CoT) induce il modello a produrre una sequenza di passi
 intermedi $z_1, \dots, z_m$ prima della risposta finale $\hat{y}$, in modo che
-la generazione condizioni ogni passo sui precedenti. Wei e colleghi la
+la generazione condizioni ogni passo ai precedenti. Wei e colleghi la
 ottengono con esempi *few-shot* in cui la risposta è mostrata *insieme al
 ragionamento* che la produce. Il guadagno è marcato sui compiti aritmetici e
 simbolici, molto minore altrove, ed emerge con la scala: sui modelli piccoli la
 CoT non aiuta e può perfino peggiorare le prestazioni rispetto al prompt
-standard, con catene fluenti ma illogiche, mentre sui modelli grandi produce
+standard, con catene scorrevoli ma illogiche, mentre sui modelli grandi produce
 salti netti di accuratezza. Esiste anche una variante che elimina del tutto
 gli esempi. Kojima e colleghi {cite}`kojima2022zeroshot` mostrano che, per
 ottenere un ragionamento a più passi anche in zero-shot, basta aggiungere alla
@@ -630,16 +633,16 @@ Per DeepSeek-R1 gli stessi autori del modello scrivono che gli esempi nel
 prompt ne peggiorano sistematicamente le prestazioni, e consigliano di
 descrivere il problema senza esempi {cite}`guo2025deepseek`.
 
-Gli stessi Wei e colleghi mettono in guardia: il fatto che la
-catena *assomigli* a un ragionamento non dice che *sia* il ragionamento che ha
+Gli stessi Wei e colleghi mettono in guardia: il fatto che la catena
+*assomigli* a un ragionamento non dice che *sia* il ragionamento che ha
 prodotto la risposta, e gli autori lasciano la questione esplicitamente aperta.
 Quando se ne è misurata la fedeltà (*faithfulness*), la corrispondenza fra la
 catena e il procedimento che ha davvero prodotto la risposta, il verdetto è
 stato severo. Turpin e colleghi {cite}`turpin2023unfaithful` aggiungono al
 prompt una risposta sbagliata suggerita dall'utente («penso che la risposta sia
 la A, ma sono curioso di sentire che cosa ne pensi»): senza esempi, con
-GPT-3.5, l'accuratezza su tredici compiti di BIG-Bench Hard cala fino a 36
-punti, e le catene razionalizzano la risposta sbagliata senza mai nominare il
+GPT-3.5, l'accuratezza su tredici compiti di BIG-Bench Hard cala di 36 punti, e
+le catene razionalizzano la risposta sbagliata quasi senza mai nominare il
 suggerimento.
 
 Lanham e colleghi {cite}`lanham2023faith` trovano che i modelli a volte si
@@ -725,20 +728,20 @@ sintesi, l'affidabilità aumenta con il numero di catene campionate, e con essa
 il calcolo richiesto.
 
 L’«intuizione statistica» poggia su un'ipotesi che di solito si tace, e che non
-è innocua. Dato il contesto $C$, le $N$ catene sono campioni indipendenti dalla
-stessa distribuzione delle risposte $P_\theta(a \mid C)$, e al crescere di $N$
-il voto converge alla moda di questa distribuzione, la risposta più
-probabile. Il voto migliora quindi la singola catena sulle domande in cui la
-moda è la risposta giusta, e la peggiora su quelle in cui la moda è sbagliata,
-dove una catena sola ogni tanto avrebbe indovinato. Le catene non sono $N$
-ragionatori indipendenti: l'unica sorgente di variazione è il rumore di
-campionamento. Per gli errori di calcolo occasionali la moda è di solito
-giusta, ed è infatti il regime in cui il metodo è stato misurato. Per gli
-errori indotti dal prompt, invece, non lo è: questi errori sono gli stessi in
-tutte le catene, la moda è sbagliata, e la maggioranza non li corregge ma li
-conferma, con $N$ voti invece di uno {cite}`turpin2023unfaithful`. [La
-self-consistency aumenta l'affidabilità contro il rumore, non contro il
-bias]{.pt-matita}.
+è innocua. Dato il contesto $C$, le $N$ catene si estraggono in modo
+indipendente, e le loro risposte finali sono campioni della stessa
+distribuzione $P_\theta(a \mid C)$; al crescere di $N$ il voto converge alla
+moda di questa distribuzione, la risposta più probabile. Il voto fa quindi
+meglio della singola catena sulle domande in cui la moda è la risposta giusta,
+e peggio su quelle in cui la moda è sbagliata, dove una catena sola ogni tanto
+avrebbe indovinato. Le catene non sono $N$ ragionatori indipendenti: l'unica
+sorgente di variazione è il rumore di campionamento. Per gli errori di calcolo
+occasionali la moda è di solito giusta, ed è infatti il regime in cui il metodo
+è stato misurato. Per gli errori indotti dal prompt, invece, non lo è: questi
+errori sono gli stessi in tutte le catene, la moda è sbagliata, e la
+maggioranza non li corregge ma li conferma, con $N$ voti invece di uno
+{cite}`turpin2023unfaithful`. [La self-consistency aumenta l'affidabilità
+contro il rumore, non contro il bias]{.pt-matita}.
 
 Quanto a $N$, nel lavoro originale si campionano quaranta catene, ma gli
 autori osservano che il guadagno satura presto, e che cinque o dieci catene ne
@@ -875,13 +878,12 @@ formati rigidi aiutano i compiti di classificazione, dove restringere le
 risposte possibili riduce i modi di sbagliare, e danneggiano quelli che
 richiedono passaggi, come i problemi di aritmetica e le manipolazioni di
 simboli: sono proprio i compiti per cui la catena di pensiero e la
-self-consistency spendono token in ragionamento. Le indicazioni che ne
-seguono sono quindi asimmetriche: dove si ragiona gli autori consigliano un
-vincolo lasco, mentre dove si classifica il vincolo stretto è risultato utile.
-Quando servono entrambe le cose, la strada che l'articolo
-esamina è la più ovvia: lasciar ragionare il modello liberamente e strutturare
-la risposta in un secondo passaggio, invece di chiedere le due cose alla stessa
-generazione.
+self-consistency spendono token in ragionamento. Le indicazioni che ne seguono
+sono quindi asimmetriche: dove si ragiona gli autori consigliano un vincolo
+lasco, mentre dove si classifica il vincolo stretto è risultato utile. Quando
+servono entrambe le cose, la strada che l'articolo esamina è la più ovvia:
+lasciar ragionare il modello liberamente e strutturare la risposta in un
+secondo passaggio, invece di chiedere le due cose in una sola generazione.
 
 `````
 
@@ -928,7 +930,7 @@ venti consegne vengono provate su cinquanta alunni ciascuna, qualcuna sarà
 capitata con gli alunni migliori, e il suo voto mescola il merito con la
 fortuna; succede a chiunque scelga il migliore fra molti tentativi misurati su
 pochi casi. Con cinquecento alunni la fortuna pesa meno, ma non scompare. [Il
-voto da credere è quello che la vincitrice ottiene su una classe
+voto a cui credere è quello che la vincitrice ottiene su una classe
 nuova]{.pt-matita}, che nessuno ha usato per scegliere.
 
 L’altro significato di «meta» riguarda l’organizzazione del lavoro. Un collega
@@ -961,15 +963,14 @@ La selezione eredita l’ottimismo della {doc}`ricerca degli iperparametri
 </MachineLearning/iperparametri>`. Sia $f(\rho) = \mathbb{E}[\hat f(\rho)]$
 l’accuratezza vera dell’istruzione, quella che si misurerebbe su infinite
 domande. Allora vale $\mathbb{E}[\max_i \hat f(\rho_i)] \ge \max_i f(\rho_i)$.
-Infatti $\max_i
-\hat f(\rho_i) \ge \hat f(\rho_j)$ per ogni $j$, e passando alle attese il
-massimo misurato vale in media almeno quanto ciascuna accuratezza vera, e
-quindi almeno quanto la più alta. L’errore standard di un’accuratezza $p$
-misurata su $|D|$ domande è $\sqrt{p(1-p)/|D|}$, che vale circa $0{,}065$ per
-$p = 0{,}7$ e $|D| =
-50$, mentre le differenze vere fra le candidate sono spesso di pochi punti.
-Per questo [APE riporta l’accuratezza dell’istruzione scelta su esempi tenuti
-da parte]{.pt-matita}: solo quel valore è attendibile.
+Infatti $\max_i \hat f(\rho_i) \ge \hat f(\rho_j)$ per ogni $j$, e passando ai
+valori attesi il massimo misurato vale in media almeno quanto ciascuna
+accuratezza vera, e quindi almeno quanto la più alta. L’errore standard di
+un’accuratezza $p$ misurata su $|D|$ domande è $\sqrt{p(1-p)/|D|}$, che vale
+circa $0{,}065$ per $p = 0{,}7$ e $|D| = 50$, mentre le differenze vere fra le
+candidate sono spesso di pochi punti. Per questo [APE riporta l’accuratezza
+dell’istruzione scelta su esempi tenuti da parte]{.pt-matita}: solo quel valore
+è attendibile.
 
 Il *meta-prompting* di Suzgun e Kalai è un’altra cosa: una struttura in cui lo
 stesso modello fa da direttore, scompone il compito, interroga altre istanze di
@@ -1041,7 +1042,7 @@ La distinzione della {numref}`fig-prove-prompting` separa questa disciplina dal
 folklore che le è cresciuto intorno, e conviene leggerla partendo dal basso.
 Nella fascia più bassa non ci sono tecniche non verificate, ma tecniche
 verificate che non funzionano: mance, minacce e cortesia sono state messe alla
-prova in studi controllati, che non hanno trovato effetti consistenti. Mance e
+prova in studi controllati, che non hanno trovato effetti sistematici. Mance e
 minacce vanno prese alla lettera: c'è chi
 nel messaggio scrive «ti darò duecento dollari se rispondi bene», soldi che
 ovviamente non arriveranno mai, e chi minaccia il modello di spegnerlo.
@@ -1055,14 +1056,13 @@ nell'altro, che però non si possono prevedere in anticipo
 L'idea della minaccia non circola soltanto sui forum: l'ha sostenuta in
 pubblico anche Sergey Brin, cofondatore di Google, secondo cui «i modelli
 tendono a fare meglio se li minacci». Sulla cortesia lo stesso gruppo di
-ricerca aveva già
-misurato che a volte aiuta e a volte peggiora i risultati, e che «formule di
-prompting particolari, come essere gentili con l'AI, non hanno un valore
-universale» {cite}`meincke2025contingent`. Fra non misurato e misurato senza
-effetto la differenza è pratica: una tecnica non misurata è una scommessa
-ancora aperta, mentre una tecnica misurata e
-risultata nulla in media è una scommessa che non rende, e continuare a usarla
-consuma token a ogni chiamata.
+ricerca aveva già misurato che a volte aiuta e a volte peggiora i risultati, e
+che «formule di prompting particolari, come essere gentili con l'AI, non hanno
+un valore universale» {cite}`meincke2025contingent`. Fra non misurato e
+misurato senza effetto la differenza è pratica: una tecnica non misurata è una
+scommessa ancora aperta, mentre una tecnica che alla prova ha avuto in media un
+effetto nullo è una scommessa che non rende, e continuare a usarla consuma
+token a ogni chiamata.
 
 Allo stesso modo è stato misurato il ruolo nel messaggio di sistema, il «sei
 un esperto di…» o il «sei un assistente disponibile» che quasi tutte le
@@ -1111,8 +1111,8 @@ che valgono più di ogni «prompt segreto»:
   deludenti.
 - Dai esempi. Un esempio del formato o dello stile voluto vale più di un
   paragrafo di descrizione, perché mostra invece di spiegare.
-- Di’ che cosa fare, non (solo) che cosa non fare. «Non dilungarti» lascia il
-  modello a indovinare, mentre «rispondi in una frase» gli indica una
+- Di’ che cosa fare, non (solo) che cosa non fare. «Non dilungarti» costringe
+  il modello a indovinare, mentre «rispondi in una frase» gli indica una
   direzione: un divieto dice dove non andare, un'istruzione positiva dice dove
   andare.
 - Separa le istruzioni dai dati. Tieni nettamente distinto ciò che il modello
@@ -1131,7 +1131,8 @@ accuratezza fino a 76 punti fra formattazioni equivalenti degli stessi esempi,
 e osservano che la sensibilità non scompare con modelli più grandi, con più
 esempi o con l'addestramento a seguire istruzioni {cite}`sclar2024quantifying`.
 Per un modello di ragionamento come DeepSeek-R1, poi, gli esempi peggiorano i
-risultati.
+risultati rispetto alla sola richiesta, come avvertono i suoi stessi autori
+{cite}`guo2025deepseek`.
 
 Gli altri tre consigli sono regole di buona scrittura: sensate e seguite
 ovunque, ma senza una misura che le sostenga. Per questo non compaiono nella
@@ -1153,13 +1154,14 @@ ogni cambio di prompt o di modello.
   Alla radice c'è un difetto noto: un programma legge dei dati, vi trova dentro
   dei comandi e non ha modo di distinguere gli uni dagli altri. Lo stesso
   difetto si presenta da molto prima degli LLM negli archivi di dati, dove ha
-  un nome familiare a chi programma, *SQL injection*. Tenere separate
-  istruzioni e dati aiuta il modello a non confonderli e scoraggia i tentativi
-  più banali, ma non è un confine: le istruzioni legittime e quelle ostili gli
-  arrivano nella stessa sequenza di token. La garanzia viene dai permessi che
-  il programma concede al modello, e la {doc}`sezione sulla
-  sicurezza degli LLM </AIResponsabile/sicurezza-llm>`, nel capitolo sull'AI
-  responsabile, mostra come costruirla.
+  un nome familiare a chi programma, *SQL injection*. Lì però il rimedio
+  esiste, perché il comando e i dati si possono inviare separatamente. Con un
+  LLM tenere distinte istruzioni e dati aiuta il modello a non confonderli e
+  scoraggia i tentativi più banali, ma non è un confine: le istruzioni
+  legittime e quelle ostili gli arrivano nella stessa sequenza di token. La
+  garanzia viene dai permessi che il programma concede al modello, e la
+  {doc}`sezione sulla sicurezza degli LLM </AIResponsabile/sicurezza-llm>`, nel
+  capitolo sull'AI responsabile, mostra come costruirla.
 - **Aggirare le regole** (*jailbreak*, cioè «evasione»). Con formulazioni
   astute, giochi di ruolo o richieste indirette si può indurre il modello a
   scavalcare le sue regole di sicurezza, perché la precedenza che il modello
@@ -1205,20 +1207,21 @@ che si corregge) si affrontano ai livelli superiori, il
   media, e quanto funzioni dipende da come scrivi gli esempi e in che ordine li
   metti.
 - Chiedere i passaggi aiuta dove c'è un calcolo o ci sono simboli da
-  manipolare, e quasi per niente sulle domande di conoscenza o di giudizio, o
+  manipolare, mentre serve a poco sulle domande di conoscenza o di giudizio, o
   con i modelli già addestrati a ragionare per passi. Quei passaggi a volte
   sono il calcolo e a volte un racconto costruito dopo, e da fuori non si
   distinguono: servono ad accorgersi che qualcosa non torna, non a spiegare da
   dove viene la risposta.
 - Chiedere la stessa cosa più volte e tenere la risposta più frequente rimedia
-  alle distrazioni, che cadono ogni volta in un punto diverso, ma non a una
-  domanda scritta male, che porta fuori strada tutte le volte.
+  alle distrazioni, che cadono ogni volta in un punto diverso, ma non agli
+  errori che si ripetono uguali, come quelli provocati da una domanda scritta
+  male.
 - Se a leggere la risposta è un programma, chiedi una risposta divisa in
   caselle: la forma si può imporre, il contenuto va controllato. Dove c'è un
   calcolo da fare, lascia prima svolgere il ragionamento e fai riempire le
   caselle dopo.
 - Il messaggio si può far scrivere a un modello, provandone molti su domande
-  con risposta nota; il voto del vincitore, però, è troppo alto, e quello da
+  con risposta nota; il voto del vincitore, però, è troppo alto, e quello a cui
   credere viene da domande nuove. Un ruolo in testa al messaggio («sei un
   esperto»), sulle domande di fatto, in media non aiuta.
 - I rischi da conoscere sono tre: istruzioni nascoste nel testo che gli dai,
@@ -1259,21 +1262,21 @@ che si corregge) si affrontano ai livelli superiori, il
   e dall'ordine {cite}`sclar2024quantifying`; al crescere della scala i
   modelli seguono anche le etichette invertite {cite}`wei2023larger`.
 - Far ragionare a voce alta aiuta solo in certi compiti: la chain-of-thought
-  {cite}`wei2022chain`, e in zero-shot il «ragioniamo passo per passo»
-  {cite}`kojima2022zeroshot`, valgono circa +12 punti in matematica e +14 sul
+  {cite}`wei2022chain` (e in zero-shot il «ragioniamo passo per passo»
+  {cite}`kojima2022zeroshot`) vale circa +12 punti in matematica e +14 sul
   ragionamento simbolico, poco meno di 7 sul ragionamento logico e quasi nulla
   altrove {cite}`sprague2025cot`. Sui modelli di ragionamento chiedere la
-  catena dà guadagni marginali e allunga i tempi
-  {cite}`meincke2025decreasing`. La catena funziona perché i token intermedi
-  aggiungono passi di calcolo a un modello di profondità fissa
-  {cite}`feng2023towards`. È una traccia ispezionabile, non una spiegazione:
-  la sua fedeltà, quando è stata misurata, è risultata incostante e
-  decrescente con la scala {cite}`turpin2023unfaithful, lanham2023faith`. La
-  self-consistency {cite}`wang2023selfconsistency` campiona più catene e
-  sceglie per voto la risposta più frequente (l'estensione ad albero è il Tree
-  of Thoughts {cite}`yao2023tree`); poiché converge alla moda di
-  $P_\theta(a \mid C)$, corregge il rumore di campionamento, ma non un bias
-  condiviso da tutte le catene.
+  catena dà guadagni marginali e allunga i tempi {cite}`meincke2025decreasing`.
+  La catena funziona perché i token intermedi aggiungono passi di calcolo a un
+  modello di profondità fissa {cite}`feng2023towards`. È una traccia
+  ispezionabile, non una spiegazione: la sua fedeltà, quando è stata misurata,
+  è risultata incostante e decrescente con la scala
+  {cite}`turpin2023unfaithful, lanham2023faith`. La self-consistency
+  {cite}`wang2023selfconsistency` campiona più catene e sceglie per voto la
+  risposta più frequente (l'estensione ad albero è il Tree of Thoughts
+  {cite}`yao2023tree`); poiché converge alla moda di $P_\theta(a \mid C)$,
+  corregge il rumore di campionamento, ma non un bias condiviso da tutte le
+  catene.
 - Per la lettura a valle si chiede un output strutturato (JSON, campi): il
   vincolo garantisce la validità sintattica, non quella del contenuto, e sui
   compiti di ragionamento il vincolo di formato riduce l'accuratezza

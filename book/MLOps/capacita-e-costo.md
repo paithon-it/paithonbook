@@ -138,18 +138,23 @@ del goodput, ed è la grandezza su cui si dimensiona il servizio. Perché sia
 significativa servono tre condizioni. In primo luogo, la conformità a un dato
 $\lambda$ dipende dalla distribuzione congiunta delle lunghezze dei prompt e
 delle risposte, quindi lo sweep si esegue riproducendo un campione del traffico
-reale e non con richieste tutte uguali. In secondo luogo, per ogni $\lambda$ si
-scartano i secondi di riscaldamento, durante i quali la coda si sta ancora
-formando, e si misura su una finestra di almeno qualche migliaio di richieste.
-La conformità è infatti una frequenza, e su 200 richieste una quota del 90% ha
-uno scarto tipo di $\sqrt{0{,}9 \cdot 0{,}1/200} \approx 2$ punti.
+reale, e non inviando richieste tutte uguali. In secondo luogo, per ogni
+$\lambda$ si scartano i secondi di riscaldamento, durante i quali la coda si
+sta ancora formando, e si misura su una finestra di almeno qualche migliaio di
+richieste. La conformità è infatti una frequenza, e su 200 richieste una quota
+del 90% ha uno scarto tipo di $\sqrt{0{,}9 \cdot 0{,}1/200} \approx 2$ punti, e
+di più nella realtà, perché le richieste vicine nel tempo trovano la stessa
+coda e non sono indipendenti.
 
-Infine, vicino a $\mu^\ast$ la curva di conformità è ripida, come mostra il caso
-della coda M/M/1. Detto $\mu$ il tasso di servizio grezzo della replica, il
-tempo di permanenza ha distribuzione esponenziale di parametro $\mu-\lambda$, e
-la conformità a una soglia $\tau$ vale $1 - e^{-(\mu-\lambda)\tau}$; per la
-quota del 90% si ottiene $\mu^\ast = \mu - \ln 10/\tau$. Poiché la curva è così
-ripida, [si opera a una frazione di $\mu^\ast$, non a $\mu^\ast$]{.pt-matita}.
+Infine, vicino a $\mu^\ast$ la curva di conformità è ripida, come mostra il
+caso della coda M/M/1. Detto $\mu$ il tasso di servizio grezzo della replica,
+il tempo di permanenza ha distribuzione esponenziale di parametro
+$\mu-\lambda$, e la conformità a una soglia $\tau$ vale $1 -
+e^{-(\mu-\lambda)\tau}$; per la quota del 90% si ottiene $\mu^\ast = \mu - \ln
+10/\tau$. Con $\mu = 10$ richieste al secondo e $\tau = 1$ s, ad esempio,
+$\mu^\ast$ vale $7{,}7$, e basta salire a $9$ perché la conformità scenda dal
+90% al 63%. Poiché la curva è così ripida, [si opera a una frazione di
+$\mu^\ast$, non a $\mu^\ast$]{.pt-matita}.
 
 La M/M/1 resta comunque un modello didattico: serve una richiesta alla volta,
 con tempi esponenziali, mentre una replica con continuous batching ne serve
@@ -169,26 +174,27 @@ casi il ciclo aperto simulerebbe un sovraccarico che non può verificarsi.
 Misurata la capacità, il numero di repliche sembra discendere da una regola
 ovvia. Se arrivano $\lambda$ richieste al secondo (il tasso d'arrivo) e una
 replica ne serve $\mu^\ast$ (la capacità, con l'asterisco a ricordare che è il
-massimo compatibile con le promesse), le repliche necessarie sono
+massimo compatibile con le promesse), il numero di repliche necessarie è
 $\lambda/\mu^\ast$, arrotondato per eccesso. Ad esempio, con sessanta richieste
 al secondo e repliche da otto il rapporto vale 7,5, e servono otto repliche.
 
 Il tasso $\lambda$, però, non è noto in anticipo. Il sistema che decide quante
-repliche tenere accese, detto **autoscaler**, lo stima da un'altra grandezza:
-ogni pochi secondi ne legge il valore, lo confronta con un valore bersaglio e
-aggiunge o toglie repliche. È un anello di controllo, che misura, confronta,
-corregge e ricomincia, e il controllo non può essere migliore della grandezza
-che osserva.
+repliche tenere accese, detto **autoscaler**, non lo misura direttamente, ma si
+regola su un'altra grandezza che ne dipende: ogni pochi secondi ne legge il
+valore, lo confronta con un valore bersaglio e aggiunge o toglie repliche. È un
+anello di controllo, che misura, confronta, corregge e ricomincia, e il
+controllo non può essere migliore della grandezza che osserva.
 
 `````{tab} Elementare
 
-Nella sala di controllo della rete elettrica il numero più importante di tutti è
-la frequenza. La corrente di casa oscilla cinquanta volte al secondo, perché i
-generatori delle centrali girano a quel ritmo. Se per un attimo la domanda
-supera la produzione, l'energia che manca viene sottratta alla rotazione stessa:
-i generatori rallentano, e la frequenza scende sotto i cinquanta. Se la
-produzione supera la domanda, la frequenza sale. [La frequenza non dice quanto
-lavora una centrale, ma se domanda e offerta sono in equilibrio]{.pt-matita}.
+Nella sala di controllo della rete elettrica il numero più importante di tutti
+è la frequenza. La corrente di casa oscilla cinquanta volte al secondo, perché
+a dare quel ritmo sono i generatori delle centrali, che girano tutti in
+sincronia. Se per un attimo la domanda supera la produzione, l'energia che
+manca viene sottratta alla rotazione stessa: i generatori rallentano, e la
+frequenza scende sotto i cinquanta. Se la produzione supera la domanda, la
+frequenza sale. [La frequenza non dice quanto lavora una centrale, ma se
+domanda e offerta sono in equilibrio]{.pt-matita}.
 
 Sembrerebbe più naturale guardare quanto lavora ciascuna centrale, ma non
 servirebbe. Una centrale al massimo può coprire la domanda fino all'ultimo
@@ -230,18 +236,19 @@ le centrali che la sala di controllo ha già chiamato.
 
 `````{tab} Superiore
 
-Siano $\mu^\ast$ la capacità di una replica e $\lambda(t)$ il tasso d'arrivo. Le
-repliche necessarie sono
-$N_r^\ast(t) = \lceil \lambda(t)/(\rho^\ast\mu^\ast) \rceil$, dove
-$\rho^\ast < 1$ è l'utilizzazione bersaglio, espressa come frazione di
-$\mu^\ast$. Il margine $1-\rho^\ast$ tiene il sistema lontano dalla zona in cui
-la conformità precipita e, ancora più in là, dalla saturazione della coda M/M/1
-di {doc}`Servire un modello </MLOps/deployment-e-serving>`, dove la latenza
-esplode. L'autoscaler non conosce il $\lambda$ dei prossimi minuti, e nemmeno il
-valore di $\mu^\ast$ sul mix di richieste attuale: li stima entrambi da una
-metrica. Lo schema dell'autoscaler orizzontale di Kubernetes, che si è imposto
-come riferimento, è un controllo proporzionale sul rapporto fra metrica e
-bersaglio,
+Siano $\mu^\ast$ la capacità di una replica e $\lambda(t)$ il tasso d'arrivo.
+Le repliche necessarie sono $N_r^\ast(t) = \lceil
+\lambda(t)/(\rho^\ast\mu^\ast) \rceil$, dove $\rho^\ast < 1$ è l'utilizzazione
+bersaglio, espressa come frazione di $\mu^\ast$. Il margine $1-\rho^\ast$ tiene
+il sistema lontano dalla zona in cui la conformità precipita e, ancora più in
+là, dalla saturazione della coda M/M/1 di {doc}`Servire un
+modello </MLOps/deployment-e-serving>`, dove la latenza esplode. L'autoscaler
+non conosce il $\lambda$ dei prossimi minuti, e nemmeno il valore di $\mu^\ast$
+sul mix di richieste attuale: invece di stimarli, corregge il numero di
+repliche finché una metrica, che dipende dal carico del momento e dalla
+capacità, non torna al suo bersaglio. Lo schema dell'autoscaler orizzontale di
+Kubernetes, che si è imposto come riferimento, è un controllo proporzionale sul
+rapporto fra metrica e bersaglio,
 
 $$
 N_r' = \left\lceil N_r \cdot \frac{\text{metrica}}{\text{bersaglio}}
@@ -255,9 +262,9 @@ tolleranza, che per default vale 0,1.
 Il punto decisivo è la scelta della metrica. L'utilizzazione che `nvidia-smi`
 espone come `utilization.gpu` è la frazione del periodo di campionamento in cui
 almeno un kernel era in esecuzione. Con il continuous batching questa grandezza
-vale quasi 100% già con una sola sequenza, non distingue fra un batch da 1 e uno
-da 64, e satura molto prima che la replica raggiunga la capacità. [Serve una
-grandezza che cresca con lo squilibrio fra arrivi e servizio]{.pt-matita}.
+vale quasi il 100% già con una sola sequenza, non distingue fra un batch da 1 e
+uno da 64, e satura molto prima che la replica raggiunga la capacità. [Serve
+una grandezza che cresca con lo squilibrio fra arrivi e servizio]{.pt-matita}.
 
 Per la legge di Little il numero di richieste in volo per replica è
 $L_r = \lambda W / N_r$, e finché le promesse sono rispettate $W$ varia poco:
@@ -286,13 +293,13 @@ permanenza di circa otto secondi (risposte da 320 token generate a 40 token al
 secondo, i valori dell'esempio sul costo per token), il bersaglio è
 $0{,}8 \cdot 8 \cdot 8 \approx 51$ richieste in volo per replica.
 
-Due elementi completano il controllore: una non linearità e un ritardo. La
-non linearità è un'isteresi asimmetrica. Aumentare le repliche troppo tardi
-provoca violazioni degli SLO, mentre ridurle troppo presto obbliga a
-un'accensione in più; per questo, con il comportamento di default, Kubernetes
-sale subito (fino al raddoppio, o a quattro repliche in più, ogni 15 secondi) e
-scende solo fino al massimo delle raccomandazioni degli ultimi 300 secondi, la
-cosiddetta *finestra di stabilizzazione*.
+Due elementi completano il controllore: una non linearità e un ritardo. La non
+linearità è un'isteresi asimmetrica. Aumentare le repliche troppo tardi provoca
+violazioni degli SLO, mentre ridurle troppo presto obbliga a un'accensione in
+più; per questo, con il comportamento di default, Kubernetes sale subito (fino
+al raddoppio o a quattro repliche in più, il maggiore dei due, ogni 15 secondi)
+e scende solo fino al massimo delle raccomandazioni degli ultimi 300 secondi,
+la cosiddetta *finestra di stabilizzazione*.
 
 Il ritardo nasce dall'avvio: una replica richiesta al tempo $t$ è pronta a
 $t + T_{\text{avvio}}$. Un controllore che non conta le repliche in arrivo
@@ -351,14 +358,14 @@ intera.
 
 La quantità di riserva da tenere si ricava dalla rampa, cioè dalla velocità con
 cui la domanda cresce. Se la domanda sale di cento megawatt al minuto e una
-centrale impiega dieci minuti a partire, nel momento in cui la si chiama bisogna
-avere già accesi mille megawatt in più, tanti quanti la domanda ne aggiungerà
-durante l'attesa. [Una rampa lenta richiede poca riserva, mentre un salto
-improvviso ne richiederebbe una grande quanto il salto intero]{.pt-matita}, e
-nessuna riserva ragionevole basta a coprirlo. Una centrale che parte in fretta
-come Dinorwig lo lascia scoperto soltanto per i dodici secondi della sua
-partenza; lo copre del tutto solo il palinsesto, che permette di vederlo
-arrivare.
+centrale impiega dieci minuti a partire, nel momento in cui la si chiama
+bisogna avere già accesi mille megawatt in più, tanti quanti la domanda ne
+aggiungerà durante l'attesa. [Una rampa lenta richiede poca riserva, mentre un
+salto improvviso ne richiederebbe una grande quanto il salto
+intero]{.pt-matita}, e nessuna riserva ragionevole basta a coprirlo. Una
+centrale che parte in fretta come Dinorwig lo lascia scoperto soltanto per i
+dodici secondi della sua partenza; a coprirlo del tutto senza pagare una
+riserva simile è solo il palinsesto, che permette di vederlo arrivare.
 
 `````
 
@@ -390,8 +397,8 @@ vicino alle schede.
 Il riscaldamento non è trascurabile: compilare e catturare i CUDA Graphs per le
 dimensioni di batch previste può richiedere decine di secondi. La compilazione
 si può conservare in cache fra un avvio e l'altro, la cattura dei grafi no, e
-con i pesi già nella memoria dell'host il riscaldamento pesa quanto il
-caricamento o di più. Se poi occorre prima ottenere una macchina con le schede,
+con i pesi già nella memoria dell'host il riscaldamento pesa molto più del
+caricamento. Se poi occorre prima ottenere una macchina con le schede,
 $T_{\text{macchina}}$ da solo può valere minuti.
 
 In presenza di un ritardo $T_{\text{avvio}}$, per non violare le promesse la
@@ -411,16 +418,17 @@ assorbire. [La riserva cresce dunque con il prodotto fra la ripidità della ramp
 e il ritardo]{.pt-matita}.
 
 Per un gradino di altezza $\Delta\lambda$ l'approssimazione al primo ordine non
-vale più, e la condizione esatta richiede
-$\lceil \Delta\lambda/(\rho^\ast\mu^\ast) \rceil$ repliche in più: una riserva
-finita, ma grande quanto il salto, e da pagare per tutto il tempo in cui il
-salto potrebbe arrivare. Accorciare $T_{\text{avvio}}$ riduce in proporzione la
+vale più, e la condizione esatta richiede $\lceil
+\Delta\lambda/(\rho^\ast\mu^\ast) \rceil$ repliche in più: una riserva finita,
+ma grande quanto il salto, e da pagare per tutto il tempo in cui il salto
+potrebbe arrivare. Accorciare $T_{\text{avvio}}$ riduce in proporzione la
 riserva necessaria per le rampe, mentre per un gradino riduce la scopertura a
-$T_{\text{avvio}}$, senza annullarla. La annulla soltanto la conoscenza
-anticipata di $\lambda(t + T_{\text{avvio}})$, ottenuta con una previsione della
-stagionalità giornaliera o con un calendario degli eventi annunciati.
+$T_{\text{avvio}}$, senza annullarla. Chi non vuole pagare la riserva intera
+può annullarla soltanto con la conoscenza anticipata di $\lambda(t +
+T_{\text{avvio}})$, ottenuta con una previsione della stagionalità giornaliera
+o con un calendario degli eventi annunciati.
 
-La **scala a zero** (*scale to zero*) spegne tutte le repliche quando il
+Lo **scale to zero** spegne tutte le repliche quando il
 traffico si annulla: azzera così il costo dei periodi vuoti, ma aggiunge
 $T_{\text{avvio}}$ al TTFT della prima richiesta che arriva dopo il silenzio.
 Conviene quando i periodi vuoti durano molto più di $T_{\text{avvio}}$ e la
@@ -535,10 +543,10 @@ quando non c'era posto (rimaste in fila oltre le promesse, o respinte), e «uso�
 pronte avrebbero potuto servire.
 
 Tenere accese tutto il giorno le otto repliche del picco non lascia indietro
-nessuna richiesta e costa 192 ore, con un uso del 36,1%: quasi due ore pagate su
-tre sono ore in cui le repliche restano inattive. Questa politica, inoltre, non
-ha margine, perché al picco le otto repliche lavorano al 94%; con lo stesso
-bersaglio dell’80% usato dall'autoscaler ne servirebbero dieci.
+nessuna richiesta e costa 192 ore, con un uso del 36,1%: quasi due terzi della
+capacità pagata restano inutilizzati. Questa politica, inoltre, non ha margine,
+perché al picco le otto repliche lavorano al 94%; con lo stesso bersaglio
+dell’80% usato dall'autoscaler ne servirebbero dieci.
 
 Inseguire il traffico dimezza le ore pagate, che scendono a 94,4, e porta l'uso
 attorno al 74%. L'evento delle nove, però, arriva tutto insieme, e ogni minuto
@@ -559,7 +567,9 @@ Il calendario elimina la scopertura quasi senza costi aggiuntivi, 96,1 ore
 contro 94,4, perché accende le repliche otto minuti prima di un evento noto in
 anticipo. Questo vale però solo per gli eventi annunciati. Per quelli che
 nessuno ha messo in calendario, un avvio più corto accorcia la scopertura senza
-eliminarla, e la elimina soltanto una scorta grande quanto il salto.
+eliminarla, e la elimina soltanto una scorta sufficiente a coprire il salto
+(nell'esempio quattro repliche: con le due già accese fanno sei, che servono 48
+richieste al secondo contro le 42 dell'evento).
 
 Il calcolo dei minuti scoperti considera ogni minuto separatamente, come se le
 richieste in eccesso sparissero. Con una fila vera, che le conserva, la
@@ -581,10 +591,11 @@ le repliche.
 `````{tab} Elementare
 
 Una centrale di punta, una di quelle che si accendono solo nelle ore di massima
-domanda, vende la corrente più cara di tutte. Non è la produzione a costarle di
-più: l'impianto va pagato tutto l'anno, mentre la centrale lavora soltanto poche
-centinaia di ore. Il costo dell'impianto si divide su poche ore, e ogni
-kilowattora ne porta con sé una quota grande.
+domanda, vende la corrente più cara di tutte. Il combustibile le costa spesso
+più che alle altre, ma la ragione principale è un'altra: l'impianto va pagato
+tutto l'anno, mentre la centrale lavora soltanto poche centinaia di ore. Il
+costo dell'impianto si divide su poche ore, e ogni kilowattora ne porta con sé
+una quota grande.
 
 Con le schede il calcolo è lo stesso, ed è per questo che nella giornata
 simulata la colonna dell'uso conta più delle altre. Prendiamo una replica su una
@@ -601,15 +612,15 @@ la replica restava ferma]{.pt-matita}.
 
 Esiste poi un modo di pagare meno l'ora, che la rete elettrica conosce già:
 un'acciaieria può acquistare corrente interrompibile, la paga meno, e in cambio
-accetta che il gestore gliela tolga con un preavviso brevissimo quando la rete è
-in difficoltà. È un contratto che conviene a chi sa fermarsi senza rovinare il
-lavoro in corso. Le schede prerilasciabili, che il fornitore può
-riprendersi quando gli servono, sono la stessa offerta: costano molto meno, e
-chi le noleggia accetta di restituirle con qualche secondo o qualche minuto di
+accetta che il gestore gliela tolga con un preavviso brevissimo quando la rete
+è in difficoltà. È un contratto che conviene a chi sa fermarsi senza rovinare
+il lavoro in corso. Le schede prerilasciabili, che il fornitore può riprendersi
+quando gli servono, sono la stessa offerta: costano molto meno, e chi le
+noleggia accetta di restituirle con qualche secondo o qualche minuto di
 preavviso. Per un servizio che risponde, il lavoro in corso sono le
 conversazioni aperte, con tutti i loro appunti: se la scheda viene ripresa,
 quelle risposte vanno ricominciate su un'altra, e chi aspettava deve aspettare
-il doppio.
+di più, fino al doppio se la risposta era quasi finita.
 
 Per decidere se conviene, si confronta lo sconto con il lavoro da rifare. Con
 uno sconto del 60% si paga il 40% del prezzo, cioè 0,4; se il 10% del lavoro va
@@ -636,14 +647,14 @@ $$
 c = \frac{C_{\text{ora}}}{3600\,\nu^\ast\,\bar\rho}.
 $$
 
-Con $C_{\text{ora}} = 2$ € (un valore d'esempio) e $\nu^\ast = 2560$ token/s (64
-sequenze a 40 token/s), per $\bar\rho = 1$ si ha
-$c = 2/(3600 \cdot 2560) \approx 2{,}2 \cdot 10^{-7}$ €, circa 0,22 € per
-milione di token; per $\bar\rho = 0{,}36$ si arriva a circa 0,60 €. [Il fattore
-$1/\bar\rho$ è il sovraccosto della capacità in eccesso]{.pt-matita}, e riassume
-in un solo numero tutte le scelte precedenti: il margine $1 - \rho^\ast$, la
+Con $C_{\text{ora}} = 2$ € (un valore d'esempio) e $\nu^\ast = 2560$ token/s
+(64 sequenze a 40 token/s), per $\bar\rho = 1$ si ha $c = 2/(3600 \cdot 2560)
+\approx 2{,}2 \cdot 10^{-7}$ €, circa 0,22 € per milione di token; per
+$\bar\rho = 0{,}36$ si arriva a circa 0,60 €. [Il fattore $1/\bar\rho$ dice per
+quanto la capacità in eccesso moltiplica il costo]{.pt-matita}, e riassume in
+un solo numero tutte le scelte precedenti: il margine $1 - \rho^\ast$, la
 riserva per il ritardo d'avvio, la finestra che rallenta la discesa, la replica
-calda preferita alla scala a zero.
+calda preferita allo *scale to zero*.
 
 La formula attribuisce l'ora intera ai soli token generati. Per ripartirla anche
 sui token letti nel prefill serve una regola, e quella naturale pesa ciascuna
@@ -717,23 +728,24 @@ calcoli su ciò che si è letto, e il limite è lo spazio.
 Per questo un servizio si giudica con due misure, una per ciascun limite. La
 prima dice quale quota dei calcoli possibili si sta eseguendo, la seconda quale
 quota della velocità della memoria si sta usando. Quando si genera una parola
-alla volta, la prima misura è sempre bassa: per un modello di medie dimensioni
-che scrive per sessantaquattro persone insieme, si aggira sul 4%. Questo valore
-non segnala nessun difetto; quanto resta da guadagnare lo dice la seconda
-misura.
+alla volta, la prima misura è quasi sempre bassa: per un modello di medie
+dimensioni che scrive per sessantaquattro persone insieme, si aggira sul 4%.
+Questo valore non segnala nessun difetto; quanto resta da guadagnare lo dice la
+seconda misura.
 
 Una strada per guadagnare è comprimere le piume, scrivendo i numeri del modello
 con meno cifre: il carico è sempre lo stesso modello, ma occupa meno spazio, e
 ogni viaggio, cioè ogni parola generata, dura meno.
 
 L'altra strada sembrerebbe quella di caricare più richieste nello stesso
-viaggio, ma funziona solo in parte. Il modello, riletto una volta, serve a tutte
-le richieste, e quella parte del carico diventa più densa. Ogni richiesta,
-però, porta con sé i propri appunti, che vanno riletti anch'essi a ogni parola:
-sono altri cuscini, che occupano spazio e non pesano. Con conversazioni lunghe
-gli appunti diventano la parte maggiore del carico, e il furgone resta pieno di
-piume comunque lo si carichi. Per questo, nella generazione, conta quasi sempre
-la seconda misura, e si guadagna soprattutto rendendo più corti gli appunti.
+viaggio, ma funziona solo in parte. Il modello, riletto una volta, serve a
+tutte le richieste, e quella parte del carico diventa più densa. Ogni
+richiesta, però, porta con sé i propri appunti, che vanno riletti anch'essi a
+ogni parola: sono altri cuscini, che occupano spazio e non pesano. Con
+conversazioni lunghe gli appunti diventano la parte maggiore del carico, e il
+furgone resta pieno di piume comunque lo si carichi. Per questo, nella
+generazione, conta quasi sempre la seconda misura, e con conversazioni lunghe
+si guadagna soprattutto rendendo più corti gli appunti.
 
 `````
 
@@ -768,12 +780,13 @@ $$
 dove $M_w$ sono i byte dei pesi, letti una volta per passo qualunque sia la
 dimensione del batch, e $M_{\text{kv}}$ i byte della KV cache di tutte le
 sequenze del batch. Con i pesi in bf16, $M_w = 16$ GB, e un TPOT di 25 ms, i
-soli pesi richiedono $16/0{,}025 = 640$ GB/s, pari al 21% di
-$B_{\text{picco}} = 3$ TB/s. La KV cache aggiunge la sua parte, che con 64
-sequenze e qualche migliaio di token di contesto è dello stesso ordine di
-grandezza dei pesi. Una MBU lontana dal 100% nel decode indica passi che non
-saturano la banda: kernel troppo piccoli, tempi di lancio non coperti,
-sincronizzazioni fra schede.
+soli pesi richiedono $16/0{,}025 = 640$ GB/s, pari al 21% di $B_{\text{picco}}
+= 3$ TB/s. La KV cache aggiunge la sua parte, che con 64 sequenze e duemila
+token di contesto (a 128 KiB per token) vale altri 17 GB, poco più dei pesi. In
+tutto l'MBU arriva quindi a circa il 44%. Un'MBU lontana dal 100% nel decode
+dice quanto resta da guadagnare, e indica passi che non saturano la banda:
+kernel troppo piccoli, tempi di lancio non coperti, sincronizzazioni fra
+schede.
 
 Gli interventi possibili si leggono sul roofline, e il batching ha un limite che
 si vede solo contando anche la cache. In un passo con $b$ sequenze di contesto
@@ -795,7 +808,7 @@ nessuna dimensione del batch porta il decode oltre il ginocchio, e l'MFU resta
 sotto $61/333 \approx 18\%$; il ginocchio si raggiunge solo con contesti
 inferiori a circa trecentosettanta token.
 
-Nel decode, quindi, l'indice pertinente resta quasi sempre la MBU, e gli
+Nel decode, quindi, l'indice pertinente resta quasi sempre l'MBU, e gli
 interventi utili sono quelli che riducono i byte da leggere: la quantizzazione
 dei pesi, che aumenta il throughput a MBU costante, e le tecniche che riducono
 la cache (GQA, MLA, cache quantizzata). L'MFU torna a essere l'indice giusto nel
@@ -844,10 +857,10 @@ per quanto bene la scheda viene sfruttata all'interno di ogni passo.
   come succede alle centrali di punta. Le schede prerilasciabili costano meno e
   possono essere ritirate con poco preavviso; convengono se lo sconto supera il
   lavoro da rifare, e sempre sopra una base di schede normali.
--  Nella generazione parola per parola la quota dei calcoli usati è sempre
-  bassa, e bassa non significa sprecata: il furgone è pieno di piume. Quanto
-  resta da guadagnare lo dice la quota della velocità della memoria che si sta
-  usando.
+-  Nella generazione parola per parola la quota dei calcoli usati è quasi
+   sempre bassa, e bassa non significa sprecata: il furgone è pieno di piume.
+   Quanto resta da guadagnare lo dice la quota della velocità della memoria che
+   si sta usando.
 ```
 `````
 
@@ -860,36 +873,36 @@ per quanto bene la scheda viene sfruttata all'interno di ogni passo.
   $\lambda = N_u/(W + T_{\text{pausa}})$, si adegua al server e omette le
   richieste che avrebbero trovato la coda {cite}`schroeder2006open`; è corretto
   solo per popolazioni fisse.
--  L'autoscaler è un controllo proporzionale,
-  $N_r' = \lceil N_r \cdot \text{metrica}/\text{bersaglio} \rceil$, con una
-  tolleranza e un'isteresi asimmetrica (in Kubernetes sale subito e scende sul
-  massimo delle raccomandazioni degli ultimi 300 s). La metrica
-  `utilization.gpu` satura con il continuous batching; la metrica giusta è la
-  concorrenza per replica, $L_r = \lambda W/N_r$, oppure la coda $L_q$, stabile
-  se e solo se $\lambda < N_r\mu$. Le repliche in avvio vanno contate.
+-  L'autoscaler è un controllo proporzionale, $N_r' = \lceil N_r \cdot
+   \text{metrica}/\text{bersaglio} \rceil$, con una tolleranza e un'isteresi
+   asimmetrica (in Kubernetes sale subito e scende solo fino al massimo delle
+   raccomandazioni degli ultimi 300 s). La metrica `utilization.gpu` satura con
+   il continuous batching; la metrica giusta è la concorrenza per replica, $L_r
+   = \lambda W/N_r$, oppure la coda $L_q$, stabile se e solo se $\lambda <
+   N_r\mu$. Le repliche in avvio vanno contate.
 -  Quando i pesi arrivano dalla rete, $T_{\text{avvio}}$ è dominato da
-  $M_w/B_{\text{canale}}$ (140 GB: 140 s a 1 GB/s, 2,8 s dalla memoria
-  dell'host), e ServerlessLLM sfrutta la gerarchia dei canali
-  {cite}`fu2024serverlessllm`; con i pesi vicini contano anche il riscaldamento
-  e l'attesa della macchina. Una rampa richiede una riserva
-  $\lceil \dot\lambda_{\max} T_{\text{avvio}} / (\rho^\ast\mu^\ast)\rceil$, un
-  gradino $\Delta\lambda$ una riserva grande quanto il salto. Accorciare l'avvio
-  riduce la scopertura a $T_{\text{avvio}}$, e solo la previsione la annulla. La
-  scala a zero elimina il costo dei periodi vuoti al prezzo di aggiungere
-  $T_{\text{avvio}}$ al primo TTFT.
+   $M_w/B_{\text{canale}}$ (140 GB: 140 s a 1 GB/s, 2,8 s dalla memoria
+   dell'host), e ServerlessLLM sfrutta la gerarchia dei canali
+   {cite}`fu2024serverlessllm`; con i pesi vicini contano anche il
+   riscaldamento e l'attesa della macchina. Una rampa richiede una riserva
+   $\lceil \dot\lambda_{\max} T_{\text{avvio}} / (\rho^\ast\mu^\ast)\rceil$, un
+   gradino $\Delta\lambda$ una riserva grande quanto il salto. Senza quella
+   riserva la scopertura dura quanto l'avvio: accorciarlo la riduce, e solo la
+   previsione la annulla. Lo *scale to zero* elimina il costo dei periodi vuoti
+   al prezzo di aggiungere $T_{\text{avvio}}$ al primo TTFT.
 -  Il costo per token generato è $c = C_{\text{ora}}/(3600\,\nu^\ast\bar\rho)$:
-  la capacità in eccesso entra come fattore $1/\bar\rho$, e le repliche si
-  pagano anche mentre si avviano. Le istanze prerilasciabili convengono finché
-  $d > \omega$; SpotServe riduce $\omega$ riadattando il parallelismo, migrando
-  a costo minimo e riprendendo ogni richiesta dal punto raggiunto
-  {cite}`miao2024spotserve`.
+   la capacità in eccesso entra come fattore $1/\bar\rho$, e le repliche si
+   pagano anche mentre si avviano. Le istanze prerilasciabili convengono finché
+   lo sconto $d$ supera la quota di lavoro da rifare $\omega$; SpotServe riduce
+   $\omega$ riadattando il parallelismo, migrando a costo minimo e riprendendo
+   ogni richiesta dal punto raggiunto {cite}`miao2024spotserve`.
 -  Nel decode l'MFU $= 2N_p\nu/P_{\text{picco}}$ {cite}`chowdhery2023palm` è
-  bassa (4% nell'esempio), e con contesti lunghi il batching non la porta al
-  ginocchio, perché ammortizza i pesi ma non la cache: l'intensità tende a
-  $2N_p/(n_{\text{ctx}} m_{\text{kv}})$. L'indice pertinente è la MBU,
-  $(M_w + M_{\text{kv}})/(\text{TPOT}\cdot B_{\text{picco}})$
-  {cite}`agarwal2023inference`, e gli interventi utili sono quelli che riducono
-  i byte da leggere.
+   bassa (4% nell'esempio), e con contesti lunghi il batching non porta
+   l'intensità aritmetica al ginocchio, perché ammortizza i pesi ma non la
+   cache: l'intensità tende a $2N_p/(n_{\text{ctx}} m_{\text{kv}})$. L'indice
+   pertinente è l'MBU, $(M_w + M_{\text{kv}})/(\text{TPOT}\cdot
+   B_{\text{picco}})$ {cite}`agarwal2023inference`, e gli interventi utili sono
+   quelli che riducono i byte da leggere.
 ```
 `````
 

@@ -98,7 +98,7 @@ La difficoltà del linguaggio si può ricondurre ad alcuni fenomeni ricorrenti:
 La conseguenza pratica è che [il testo non determina la propria
 interpretazione]{.pt-matita}: la stessa stringa ne ammette più d'una, e quale
 sia quella valida dipende dal contesto e da ciò che il lettore sa del mondo.
-Poiché nessuna regola scritta a mano copre tutti i casi, il NLP moderno stima
+Poiché nessuna regola scritta a mano copre tutti i casi, l'NLP moderno stima
 dai dati una distribuzione di probabilità sulle interpretazioni,
 $P(\text{interpretazione} \mid \text{testo}, \text{contesto})$, e sceglie
 l'interpretazione più probabile.
@@ -107,7 +107,7 @@ l'interpretazione più probabile.
 
 ## I compiti tipici
 
-Il NLP non è un problema unico ma una famiglia di compiti, e quattro di questi
+L'NLP non è un problema unico ma una famiglia di compiti, e quattro di questi
 ricorrono di continuo.
 
 - Classificazione e analisi del sentimento (*sentiment analysis*): si assegna
@@ -162,7 +162,7 @@ il programma la ricava. L'ultima tappa prende il nome da un'architettura, il
 :alt: "Linea del tempo con quattro tappe: regole (anni '50-'80), grammatiche scritte a mano; statistica (anni '90-2000), conteggi su grandi raccolte di testo; reti neurali (dal 2013), word2vec ed embedding densi; Transformer (dal 2017), attention, BERT, GPT. In basso una scritta: meno regole scritte a mano, più conoscenza appresa dai dati."
 :width: 90%
 
-Quattro stagioni del NLP. A ogni passaggio la conoscenza linguistica scritta a
+Quattro stagioni dell'NLP. A ogni passaggio la conoscenza linguistica scritta a
 mano lascia spazio a programmi che la ricavano dai testi.
 ```
 
@@ -218,7 +218,7 @@ queste macchine molto più testo di prima.
 
 `````{tab} Superiore
 
-La storia del NLP si divide in quattro fasi ({numref}`fig-nlp-storia`):
+La storia dell'NLP si divide in quattro fasi ({numref}`fig-nlp-storia`):
 
 1. Sistemi a regole (anni '50–'80). Si usano grammatiche formali e basi di
    conoscenza scritte a mano, secondo l'approccio della *symbolic AI*. Questi
@@ -286,7 +286,7 @@ Tutti gli esempi sono scritti in Python, con `scikit-learn` e PyTorch, e la
 lingua di lavoro resta l'italiano.
 
 Dopo questi compiti rimane l'ultima tappa, il Transformer, cioè l'architettura
-che ha cambiato non solo il NLP ma buona parte dell'AI contemporanea. Si passa
+che ha cambiato non solo l'NLP ma buona parte dell'AI contemporanea. Si passa
 così da un calcolatore che nel 1954 traduceva a fatica una sessantina di frasi a
 modelli che oggi traducono, riassumono e conversano. Se questi modelli
 «capiscano» ciò che leggono e scrivono è una domanda ancora aperta.

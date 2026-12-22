@@ -31,12 +31,12 @@ il gradiente non arriverebbe fino all’encoder.
 
 ## Il conto che non si può fare
 
-L’apertura del capitolo ha già descritto questo calcolo a parole, con
-l’esempio dei sacchetti di biglie. La probabilità di un dato si ottiene
-considerando tutte le cause nascoste possibili: per ciascuna si prende quanto
-bene spiega il dato, la si pesa con la probabilità della causa stessa, e si
-sommano i risultati. Con due sacchetti la somma ha due addendi; con un latente
-continuo di $L$ numeri diventa un integrale su $\mathbb{R}^L$.
+L’apertura del capitolo ha già descritto questo calcolo a parole, con l’esempio
+dei sacchetti di biglie. La probabilità di un dato si ottiene considerando
+tutte le cause nascoste possibili: per ciascuna si prende quanto bene spiega il
+dato, lo si pesa con la probabilità della causa stessa, e si sommano i
+risultati. Con due sacchetti la somma ha due addendi; con un latente continuo
+di $L$ numeri diventa un integrale su $\mathbb{R}^L$.
 
 `````{tab} Elementare
 
@@ -177,21 +177,22 @@ computer di casa, ne ha sedicimila.
 ## Campionare dove serve: la posterior approssimata
 
 Se il problema è che si campiona nella regione sbagliata, il rimedio è
-campionare in quella giusta. La regione giusta dipende dal dato: sono i valori
-del latente compatibili con *questa* cifra, descritti dalla **posterior**
-$p_\theta(\mathbf{z} \mid \mathbf{x})$ (dall’inglese, «ciò che viene dopo»). La
-posterior rappresenta ciò che si sa della causa nascosta dopo aver visto il
-dato, così come il prior rappresenta ciò che se ne sa prima. Calcolarla non è
-possibile, perché servirebbe l’integrale che non si sa calcolare, ma la si
-può approssimare con una rete che riceve $\mathbf{x}$ e
+campionare in quella giusta. La regione giusta dipende dal dato: è fatta dei
+valori del latente compatibili con *questa* cifra, descritti dalla
+**posterior** $p_\theta(\mathbf{z} \mid \mathbf{x})$ (dall’inglese, «ciò che
+viene dopo»). La posterior rappresenta ciò che si sa della causa nascosta dopo
+aver visto il dato, così come il prior rappresenta ciò che se ne sa prima.
+Calcolarla non è possibile, perché servirebbe l’integrale che non si sa
+calcolare, ma la si può approssimare con una rete che riceve $\mathbf{x}$ e
 propone una distribuzione sul latente: è l’encoder, che qui si scrive
 $q_\phi(\mathbf{z} \mid \mathbf{x})$.
 
-In pratica, invece di campionare dal prior, si campiona da
-$q_\phi(\mathbf{z} \mid \mathbf{x})$, e si corregge la stima pesando ogni
-campione con il rapporto fra la probabilità che ha sotto il modello e quella
-che ha sotto la proposta. Questo procedimento è il **campionamento per
-importanza**, lo stesso *importance sampling* dei {doc}`metodi Monte Carlo
+In pratica, invece di campionare dal prior, si campiona da $q_\phi(\mathbf{z}
+\mid \mathbf{x})$, e la stima diventa la media dei pesi dei campioni: il peso
+di un campione è il rapporto fra la probabilità che il modello dà al campione e
+al dato insieme e quella che la proposta dà al campione. Questo procedimento è
+il **campionamento per importanza**, lo stesso *importance sampling* dei
+{doc}`metodi Monte Carlo
 </ReinforcementLearning/monte-carlo>` del reinforcement learning. Se la
 proposta somiglia alla posterior, i pesi sono quasi uguali fra loro, e la stima
 ha quindi poca varianza. L’encoder ha lo stesso ruolo che aveva
@@ -254,14 +255,14 @@ sotto, ma anche *di quanto*.
 Si introduce una distribuzione ausiliaria $q_\phi(\mathbf{z} \mid \mathbf{x})$,
 detta **modello di inferenza** (*inference model*) o posterior approssimata, i
 cui parametri $\phi$ sono condivisi da tutti i dati. L’inferenza variazionale
-classica ottimizza una distribuzione separata per ogni esempio; qui, invece, una
-sola rete la produce per qualunque $\mathbf{x}$ con una passata in avanti, e si
-parla allora di inferenza variazionale *ammortizzata*
+classica ottimizza una distribuzione separata per ogni esempio; qui, invece,
+una sola rete la produce per qualunque $\mathbf{x}$ con una passata in avanti,
+e si parla allora di inferenza variazionale *ammortizzata*
 {cite}`kingma2019introduction`. Una rete condivisa, però, può approssimare la
 posterior di un singolo dato peggio di un’ottimizzazione dedicata, e il divario
 che compare nell’identità seguente ne risente. Veniamo all’identità esatta.
-Poiché $p_\theta(\mathbf{x})$ non dipende da $\mathbf{z}$, la si può
-portare dentro un valore atteso rispetto a $q_\phi$ senza cambiarla:
+Poiché $\log p_\theta(\mathbf{x})$ non dipende da $\mathbf{z}$, lo si può
+portare dentro un valore atteso rispetto a $q_\phi$ senza cambiarlo:
 
 $$
 \log p_\theta(\mathbf{x})
@@ -357,16 +358,16 @@ calcola in forma chiusa, ma si apprende.[^mcem]
 
 [^mcem]: Un terzo modo rinuncia alla forma chiusa senza rinunciare alla
     posterior esatta: è il *Monte Carlo EM* di Wei e Tanner
-    {cite}`wei1990monte`. La posterior si sa campionare (spesso con una catena
-    di Markov) ma l’attesa del passo E non ha forma chiusa, e la si sostituisce
-    con la media su un campione di latenti; il passo M resta quello. Gli
-    svantaggi sono due. La monotonia si perde, perché il rumore del campione può
-    far scendere la verosimiglianza da un’iterazione all’altra, e per convergere
-    il campione deve crescere con le iterazioni. Inoltre ogni dato chiede la sua
-    catena a ogni iterazione, quindi il metodo non lavora a piccoli lotti:
-    Kingma e Welling lo mettono a confronto con il VAE e notano che sull’intero
-    MNIST non si applica in modo efficiente {cite}`kingma2014auto`, ed è la
-    ragione pratica per cui la $q$ si apprende.
+    {cite}`wei1990monte`. Dalla posterior si sa campionare (spesso con una
+    catena di Markov) ma l’attesa del passo E non ha forma chiusa, e la si
+    sostituisce con la media su un campione di latenti; il passo M resta
+    quello. Gli svantaggi sono due. La monotonia si perde, perché il rumore del
+    campione può far scendere la verosimiglianza da un’iterazione all’altra, e
+    per convergere il campione deve crescere con le iterazioni. Inoltre ogni
+    dato chiede la sua catena a ogni iterazione, quindi il metodo non lavora a
+    piccoli lotti: Kingma e Welling lo mettono a confronto con il VAE e notano
+    che sull’intero MNIST non si applica in modo efficiente
+    {cite}`kingma2014auto`, ed è la ragione pratica per cui la $q$ si apprende.
 
 ```{figure} ../figures/elbo-il-divario.svg
 :name: fig-elbo-divario
@@ -402,7 +403,8 @@ dei due termini ha un significato preciso.
 
 `````{tab} Elementare
 
-La stima prudente, cioè l’ELBO, si divide in due voci, e ciascuna è un costo.
+La stima prudente, cioè l'ELBO, si divide in due voci, e ciascuna è un costo,
+che la abbassa.
 
 La prima voce misura quanto male il copista ridipinge il quadro. È la perdita
 di ricostruzione della sezione su comprimere e ricostruire, cioè la vecchia
@@ -490,17 +492,17 @@ Interpretare questo termine come un costo di codifica è preciso, e non è una
 metafora. La divergenza di Kullback–Leibler dei richiami di matematica misura
 di quanto si allunga in media un messaggio codificato con la distribuzione
 sbagliata (là in bit, qui in nat: cambia solo la base del logaritmo). Qui è
-l’eccesso dovuto al descrivere $\mathbf{z}$ con la posterior specifica di quel
-dato invece che con il codice comune $p(\mathbf{z})$. Il negativo dell’ELBO si
-interpreta allora come un costo di descrizione totale, cioè i nat necessari per
-descrivere $\mathbf{z}$ più quelli necessari per ricostruire il dato a partire
-da $\mathbf{z}$. Questa interpretazione vale però a una condizione, che la
-lettura ingenua trascura.
+l’eccesso dovuto al descrivere $\mathbf{z}$, estratto dalla posterior di un
+dato, con il codice comune $p(\mathbf{z})$ invece che con un codice costruito
+su quella posterior. Il negativo dell’ELBO si interpreta allora come un costo
+di descrizione totale, cioè i nat necessari per descrivere $\mathbf{z}$ più
+quelli necessari per ricostruire il dato a partire da $\mathbf{z}$. Questa
+interpretazione vale però a una condizione, che la lettura ingenua trascura.
 
 Chi trasmette un $\mathbf{z}$ estratto da $q_\phi(\mathbf{z} \mid \mathbf{x})$
 usando il codice $p(\mathbf{z})$ impiega in media
 $\mathbb{E}_{q_\phi}[-\log p(\mathbf{z})]$ nat, cioè la divergenza più
-l’entropia $H(q_\phi)$. L’eccesso si riduce alla sola divergenza soltanto se
+l’entropia $H(q_\phi)$. Il costo si riduce alla sola divergenza soltanto se
 quei nat di entropia vengono recuperati, usando la casualità dell’estrazione
 per trasportare altri bit: è lo schema *bits-back* di Hinton e van Camp
 {cite}`hinton1993keeping`. Con un latente continuo occorre anche
@@ -666,28 +668,29 @@ $$
 \right].
 $$
 
-Le condizioni sono tre: $\mathbf{z} = g_\phi(\boldsymbol{\epsilon}, \mathbf{x})$
-con $g_\phi$ derivabile in $\phi$; una distribuzione di $\boldsymbol{\epsilon}$
-che non dipende da $\phi$; un $f$ derivabile in $\mathbf{z}$. A queste si
-aggiunge la regolarità che permette di scambiare derivata e valore atteso, per
-la quale basta un integrando dominato. Le condizioni valgono per le famiglie di
+Le condizioni sono tre: $\mathbf{z} = g_\phi(\boldsymbol{\epsilon},
+\mathbf{x})$ con $g_\phi$ derivabile in $\phi$; una distribuzione di
+$\boldsymbol{\epsilon}$ che non dipende da $\phi$; una $f$ derivabile in
+$\mathbf{z}$. A queste si aggiunge la regolarità che permette di scambiare
+derivata e valore atteso, per la quale basta che la derivata dell'integrando
+rispetto a $\phi$ sia dominata. Le condizioni valgono per le famiglie di
 posizione e scala, come la gaussiana, e, in una dimensione, per ogni
 distribuzione con funzione di ripartizione inversa derivabile, prendendo
-$\epsilon$ uniforme su $[0, 1]$. Con una covarianza piena
-$\boldsymbol{\Sigma} = \mathbf{C}\mathbf{C}^\top$ si scrive
-$\mathbf{z} = \boldsymbol{\mu} + \mathbf{C}\boldsymbol{\epsilon}$. Per una
-variabile discreta, invece, una $g_\phi$ derivabile non esiste.
+$\epsilon$ uniforme su $[0, 1]$. Con una covarianza piena $\boldsymbol{\Sigma}
+= \mathbf{C}\mathbf{C}^\top$ si scrive $\mathbf{z} = \boldsymbol{\mu} +
+\mathbf{C}\boldsymbol{\epsilon}$. Per una variabile discreta, invece, una
+$g_\phi$ derivabile non esiste.
 
-L’identità del gradiente riparametrizzato vale per un $f$ che non dipende da
-$\phi$, mentre nell’ELBO
-l’integrando contiene $-\log q_\phi(\mathbf{z} \mid \mathbf{x})$, che da $\phi$
-dipende direttamente. Il calcolo completo ha allora un addendo in più, che ha
-media nulla perché è uguale a
-$-\mathbb{E}_{q_\phi}[\nabla_\phi \log q_\phi(\mathbf{z} \mid \mathbf{x})]$.
-Trascurando quell’addendo si ottiene quindi un secondo stimatore, anch’esso non
-distorto, con una proprietà notevole: la sua varianza tende a zero man mano che
-la posterior approssimata si avvicina a quella vera. Questo stimatore è detto
-*sticking the landing* {cite}`roeder2017sticking`.
+L’identità del gradiente riparametrizzato vale per una $f$ che non dipende da
+$\phi$, mentre nell’ELBO l’integrando contiene $-\log q_\phi(\mathbf{z} \mid
+\mathbf{x})$, che da $\phi$ dipende direttamente. Il calcolo completo ha allora
+un addendo in più, la cui media è $-\mathbb{E}_{q_\phi}[\nabla_\phi \log
+q_\phi(\mathbf{z} \mid \mathbf{x})]$, cioè zero, perché l'integrale di $q_\phi$
+vale 1 per ogni $\phi$ e la sua derivata è nulla. Trascurando quell’addendo si
+ottiene quindi un secondo stimatore, anch’esso non distorto, con una proprietà
+notevole: la sua varianza tende a zero man mano che la posterior approssimata
+si avvicina a quella vera. Questo stimatore è detto *sticking the landing*
+{cite}`roeder2017sticking`.
 
 L’alternativa è lo stimatore a punteggio, $\nabla_\phi \mathbb{E}_{q_\phi}[f] =
 \mathbb{E}_{q_\phi}[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z} \mid
@@ -759,11 +762,11 @@ la varianza del secondo e' 22 volte quella del primo, 9.5 con la linea di base
 
 Tutti e due i metodi danno in media il valore giusto, 4, e nessuno dei due è
 distorto. La differenza sta nella variabilità, che nel secondo metodo è molto
-maggiore. Si misura con la deviazione standard, cioè quanto una singola risposta
-oscilla attorno al valore giusto: vale 2,0 per il primo metodo e 9,3 per il
-secondo. Il rapporto stampato nell’ultima riga riguarda invece le varianze, che
-si ottengono elevando al quadrato le deviazioni standard: 9,3 al quadrato
-contro 2 al quadrato dà ventidue volte tanto.
+maggiore. Si misura con la deviazione standard, cioè di quanto una singola
+risposta oscilla attorno al valore giusto: vale 2,0 per il primo metodo e 9,3
+per il secondo. Il rapporto stampato nell’ultima riga riguarda invece le
+varianze, che si ottengono elevando al quadrato le deviazioni standard: 9,3 al
+quadrato contro 2 al quadrato dà ventidue volte tanto.
 
 A parità di precisione, una varianza ventidue volte maggiore richiede ventidue
 volte i campioni. Lo stimatore a punteggio ha però un rimedio classico, la
@@ -1112,11 +1115,11 @@ dichiara quasi impossibile un quadro che invece esiste: se a un quadro vero
 assegna una probabilità di uno su un milione la penalità è enorme, e cresce
 ancora man mano che quella probabilità si avvicina a zero. Se invece dichiara
 possibile un quadro che non esiste, l’unica conseguenza è che quella
-probabilità sprecata viene un po’ a mancare ai quadri veri. Le due penalità
-non sono uguali, e per questo al copista conviene abbondare: nel dubbio,
-dichiara possibile più di quanto serve. Un archivio che copre più del
-necessario produce quadri che somigliano un po’ a tutto e a niente in
-particolare, e sullo schermo questo appare come sfocatura.
+probabilità sprecata viene un po’ a mancare ai quadri veri. Le due penalità non
+sono uguali, e per questo al copista conviene abbondare: nel dubbio, dichiara
+possibile più di quanto serve. Un copista che copre più del necessario produce
+quadri che somigliano un po’ a tutto e a niente in particolare, e sullo schermo
+questo appare come sfocatura.
 
 C’è poi una seconda ragione, che secondo alcuni è quella vera. Quando la
 stessa scheda può venire da quadri molto diversi, il copista, che deve
@@ -1179,14 +1182,14 @@ stabile da cui è difficile uscire: il costo di descrizione va a zero e il
 latente smette di portare informazione.
 
 Nel caso lineare-gaussiano della PCA probabilistica il collasso si può
-calcolare. Con $\sigma^2$ fissato, all’ottimo
-è nulla la colonna di $\mathbf{W}$ che corrisponde a un autovalore non
-superiore alla varianza del rumore $\sigma^2$, e la posterior di quella
-componente coincide con il prior {cite}`tipping1999probabilistic`. Un rumore
-più grande spegne le componenti a partire dalla più debole, e in questo
+calcolare. Con $\sigma^2$ fissato, all'ottimo, scegliendo come assi del latente
+le direzioni principali, è nulla la colonna di $\mathbf{W}$ che corrisponde a
+un autovalore non superiore alla varianza del rumore $\sigma^2$, e la posterior
+di quella componente coincide con il prior {cite}`tipping1999probabilistic`. Un
+rumore più grande spegne le componenti a partire dalla più debole, e in questo
 caso il collasso è l’ottimo globale della verosimiglianza, non un incidente
-dell’ottimizzazione. Lucas e colleghi {cite}`lucas2019dont` mostrano che
-l’ELBO del VAE lineare non aggiunge massimi locali spuri rispetto alla
+dell’ottimizzazione. Lucas e colleghi {cite}`lucas2019dont` mostrano che l’ELBO
+del VAE lineare non aggiunge massimi locali spuri rispetto alla
 verosimiglianza, e che l’analisi lineare resta predittiva anche per VAE
 profondi con decoder gaussiano, dove aiuta a spiegare il legame fra la varianza
 del rumore di osservazione e il collasso.
@@ -1243,15 +1246,15 @@ sul latente che si usa spiega quale.
   vero, e il divario misura esattamente quanto il consiglio è impreciso.
   Spingere in alto la stima migliora, quasi sempre, il modello e il consiglio
   insieme.
-- La stima ha due voci: quanto male si ricostruisce il quadro, e quanto costa
-  scrivere la scheda rispetto a un vocabolario comune deciso prima. È la
-  seconda voce a riempire i buchi.
-- Per addestrare bisogna decidere gli scarti prima: si sorteggia uno scarto e
-  lo si appoggia sulla zona proposta, così le correzioni possono tornare
-  indietro. L’altro modo, che tiene conto di quanto era probabile pescare quel
-  punto, funziona e non imbroglia, ma ha la mano molto meno ferma: in questo
-  esempio la differenza è di ventidue volte, e di nove e mezzo se a ogni tiro
-  si sottrae il punteggio di riferimento più adatto.
+- La stima ha due voci, tutte e due costi che la abbassano: quanto male si
+  ricostruisce il quadro, e quanto costa scrivere la scheda rispetto a un
+  vocabolario comune deciso prima. È la seconda voce a riempire i buchi.
+- Per addestrare i due bisogna decidere gli scarti prima: si sorteggia uno
+  scarto e lo si appoggia sulla zona proposta, così le correzioni possono
+  tornare indietro. L’altro modo, che tiene conto di quanto era probabile
+  pescare quel punto, funziona e non imbroglia, ma ha la mano molto meno ferma:
+  in questo esempio la differenza è di ventidue volte, e di nove e mezzo se a
+  ogni tiro si sottrae il punteggio di riferimento più adatto.
 - Il risultato: le cifre create dal nulla sono grosse e molli, e davanti a
   qualcuna si esita fra due cifre, ma non partono da nessun quadro esistente;
   e un codice sorteggiato cade dove il copista è già stato. In cambio la
@@ -1305,7 +1308,7 @@ sul latente che si usa spiega quale.
 
 `````
 
-Il risultato è un modello che comprime e che sa anche generare codici nuovi.
+Il risultato è un modello che comprime e che sa anche generare dati nuovi.
 La sezione sul {doc}`latente che si usa </ModelliLatenti/il-latente-che-si-usa>`
 smette di guardarlo dall’interno e ne studia l’uso: che cosa succede quando si
 dà più peso al costo di descrizione, che cosa succede se il codice è fatto di

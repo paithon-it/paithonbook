@@ -20,12 +20,12 @@ nel 1975, Kantorovič riceverà il premio Nobel per l'economia.
 Vista nel suo insieme, anche la diffusione appartiene a questa famiglia di
 problemi. Le distribuzioni in gioco sono due, il rumore gaussiano
 $p_{\text{prior}}$ e i dati $p_{\text{dati}}$, come due mucchi di terra di forma
-diversa, e generare significa trasportare la prima sulla seconda. La
-{doc}`sezione sul limite continuo </ModelliDiffusione/sde-e-ode>` ha costruito
-questo trasporto per una via indiretta: ha fissato un processo che rovina i dati
-e poi lo ha invertito. Ci chiediamo allora se il percorso si possa scegliere
-direttamente, invece di ereditarlo dal modo in cui si è deciso di rovinare le
-immagini.
+diversa, e generare significa trasportare la prima distribuzione sulla seconda.
+La {doc}`sezione sul limite continuo </ModelliDiffusione/sde-e-ode>` ha
+costruito questo trasporto per una via indiretta: ha fissato un processo che
+rovina i dati e poi lo ha invertito. Ci chiediamo allora se il percorso si
+possa scegliere direttamente, invece di ereditarlo dal modo in cui si è deciso
+di rovinare le immagini.
 
 La risposta è sì, e il metodo che lo permette si chiama **flow matching**. Fra
 i percorsi possibili, [il più semplice, una retta fra il dato e il rumore, è
@@ -53,11 +53,11 @@ quale velocità muoversi. Un esempio di campo di velocità è la carta dei venti
 di un meteorologo, con una piccola freccia in ogni punto: chi si trova in quel
 punto viene portato dove la freccia indica.
 
-Generare, allora, vuol dire lasciarsi portare dal campo. Si parte da un punto
-estratto a caso nel rumore, si guarda la freccia che c'è in quel punto, ci si
-sposta di poco nella sua direzione, si guarda la freccia del punto nuovo, e
-così via fino a destinazione. Dopo la prima estrazione il caso non interviene
-più.
+Le frecce portano dalla fotografia al rumore. Generare, allora, vuol dire
+andare controvento. Si parte da un punto estratto a caso nel rumore, si guarda
+la freccia che c'è in quel punto, ci si sposta di poco nella direzione opposta,
+si guarda la freccia del punto nuovo, e così via fino alla fotografia. Dopo la
+prima estrazione il caso non interviene più.
 
 Il campo deve però rispettare una condizione, che riguarda la conservazione
 della materia. Se i venti devono trasformare un mucchio di terra in un altro,
@@ -121,10 +121,10 @@ insegnarle qualcosa bisogna poterle dire che cosa avrebbe dovuto rispondere, ma
 la velocità giusta in un punto dipende da tutti i viaggi che passano di lì.
 
 Per un punto qualsiasi passano infinite fotografie diverse, ciascuna in viaggio
-verso un rumore diverso e ciascuna con la propria velocità, e la velocità giusta
-è la media di tutte queste. Per calcolarla bisognerebbe sommare su tutto
-l'archivio delle fotografie (in matematica, calcolare un integrale), e farlo per
-ogni punto e per ogni istante.
+verso un rumore diverso e ciascuna con la propria velocità, e la velocità
+giusta è la media di tutte queste velocità. Per calcolare questa media
+bisognerebbe sommare su tutto l'archivio delle fotografie (in matematica,
+calcolare un integrale), e farlo per ogni punto e per ogni istante.
 
 Il trucco che risolve il problema era già all'opera, senza essere nominato,
 nelle carte del ripasso con cui si addestra la rete di DDPM. Lì la rete non
@@ -248,18 +248,19 @@ non lo è]{.pt-matita}. In un punto per cui passano molti viaggi diretti in
 posti diversi, la freccia indica la media delle loro velocità, e chi segue le
 medie non percorre nessuna di quelle rette, ma una curva.
 
-Succede come in un incrocio affollato in cui ciascuno, invece di seguire la
-propria strada, segue la direzione media di chi gli sta intorno. Se una parte
-della folla è diretta a sinistra e un'altra a destra, la media delle loro
-direzioni punta dritta in mezzo, dove non è diretto nessuno, e le correnti si
-separano soltanto vicino alla destinazione: la strada che ne esce è una curva.
+Andando dal rumore alle fotografie succede come in un incrocio affollato, in
+cui ciascuno, invece di seguire la propria strada, segue la direzione media di
+chi gli sta intorno. Se una parte della folla è diretta a sinistra e un'altra a
+destra, la media delle loro direzioni punta dritta in mezzo, dove non è diretto
+nessuno, e le correnti si separano soltanto vicino alla destinazione: la strada
+che ne esce è una curva.
 
 Il rimedio si chiama **raddrizzamento** (*reflow*). Si fa girare il modello una
-volta e si guarda dove va a finire ciascun rumore di partenza: si ottengono così
-delle coppie di rumore e immagine formate dal modello stesso, invece che a
+volta e si guarda dove va a finire ciascun rumore di partenza: si ottengono
+così delle coppie di rumore e immagine formate dal modello stesso, invece che a
 caso. Se si ripete l'addestramento su queste coppie, i viaggi non si incrociano
-quasi più e il campo dei venti si raddrizza. A quel punto bastano un solo
-passo, o due.
+quasi più e il campo dei venti si raddrizza. A quel punto basta un solo passo,
+o due.
 
 `````
 
@@ -275,10 +276,11 @@ $$
 
 che ha esattamente la stessa forma del nucleo di perturbazione del limite
 continuo, con $\alpha_0=1,\sigma_0=0$ e, all'altro estremo,
-$\alpha_1=0,\sigma_1=1$. Il percorso rettificato raggiunge questi valori, la
-diffusione soltanto al limite; lo scarto corrisponde al rapporto segnale-rumore
-terminale non nullo, di cui la distillazione dovrà tenere conto. Le diverse
-scelte di $(\alpha_t,\sigma_t)$ danno le varianti seguenti:
+$\alpha_1=0,\sigma_1=1$. Il percorso rettificato raggiunge tutti e due gli
+estremi, mentre la diffusione parte dal dato ma arriva al rumore puro soltanto
+al limite; lo scarto corrisponde al rapporto segnale-rumore terminale non
+nullo, di cui la distillazione dovrà tenere conto. Le diverse scelte di
+$(\alpha_t,\sigma_t)$ danno le varianti seguenti:
 
 | percorso | $\alpha_t$ | $\sigma_t$ | velocità condizionata |
 |---|---|---|---|
@@ -292,7 +294,9 @@ condizionata è costante nel tempo.
 Negli articoli originali il tempo scorre nel verso opposto: sia Lipman e
 colleghi sia Liu e colleghi pongono il rumore in $t = 0$ e i dati in $t = 1$, e
 la velocità diventa la differenza fra dati e rumore. Il verso adottato qui è
-quello della diffusione e di Stable Diffusion 3 {cite}`esser2024scaling`.
+quello della diffusione e di Stable Diffusion 3 {cite}`esser2024scaling`: il
+campo punta verso il rumore, e per generare si integra l'equazione
+all'indietro, da $t = 1$ a $t = 0$.
 
 Nello stesso anno dei due articoli l'idea compare anche con il nome di
 *interpolante stocastico* {cite}`albergo2023building`, e le tre formulazioni
@@ -330,11 +334,12 @@ e il numero di passi necessari diminuisce drasticamente.
 
 Quanto le traiettorie siano dritte si misura con la **rettilineità**
 (*straightness*) $S(Z) = \int_0^1 \mathbb{E}\lVert (Z_1 - Z_0) -
-\dot{Z}_t\rVert^2\, \mathrm{d}t$, che è nulla se e solo se le traiettorie sono
-rette. Liu e colleghi dimostrano che, su $K$ iterazioni di reflow, la migliore
-soddisfa $\min_{k\le K} S(Z^k) \le \mathbb{E}\lVert X_1 - X_0\rVert^2 / K$.
-Per la migliore iterazione, quindi, lo scostamento dalle rette scende come
-$1/K$, ma non è garantito che scenda a ogni iterazione.
+\dot{Z}_t\rVert^2\, \mathrm{d}t$, dove $Z_t$ è la traiettoria percorsa seguendo
+il campo; $S(Z)$ è nulla se e solo se le traiettorie sono rette percorse a
+velocità costante. Liu e colleghi dimostrano che, su $K$ iterazioni di reflow,
+la migliore soddisfa $\min_{k\le K} S(Z^k) \le \mathbb{E}\lVert X_1 -
+X_0\rVert^2 / K$. Per la migliore iterazione, quindi, lo scostamento dalle
+rette scende come $1/K$, ma non è garantito che scenda a ogni iterazione.
 
 Il reflow ha però dei limiti: ogni iterazione richiede di generare un insieme
 di coppie con il modello corrente, e l'accuratezza peggiora leggermente a ogni
@@ -362,7 +367,7 @@ Nessuno di questi metodi, così com'è, risolve il problema di Monge.
 
 Il vantaggio delle traiettorie rette si misura senza addestrare niente. Sui
 dati della prova sul limite continuo, che possono valere soltanto $-1{,}5$ o
-$+1{,}5$ (i due *modi*), il campo di velocità esatto si scrive a mano, sia per
+$+1{,}5$ (le due *mode*), il campo di velocità esatto si scrive a mano, sia per
 il percorso rettificato sia per quello della diffusione.
 
 ```python
@@ -443,18 +448,19 @@ millesimo; sulla diffusione la deviazione standard del rumore è
 $0{,}0105$. L'ultima riga stampata misura questo residuo: porta i dati veri a
 quell'istante senza fare nessun passo, e dà $0{,}0016$ per la retta e
 $0{,}0084$ per la diffusione. La retta, con duecentocinquantasei passi, è già a
-quel livello, mentre dei $0{,}0104$ della diffusione la maggior parte è dovuta
-al residuo e non all'errore dei passi. Il divario vero fra i due percorsi si
-legge quindi nelle righe a quattro e a otto passi, dove la retta sbaglia quasi
-venti volte meno nella prima e sessanta volte meno nella seconda.
+quel livello, mentre dello $0{,}0104$ della diffusione la maggior parte è
+dovuta al residuo e non all'errore dei passi. Il divario vero fra i due
+percorsi si legge quindi nelle righe a quattro e a otto passi, dove la retta
+sbaglia quasi venti volte meno nella prima e sessanta volte meno nella seconda.
 
 La seconda indicazione è che con un passo solo il percorso rettificato fa
 peggio della diffusione, e finisce a metà strada fra $-1{,}5$ e $+1{,}5$. È la
 conferma numerica dell'insidia del flusso rettificato: al tempo uno il campo di
-velocità, che è una media, punta verso la media dei dati, perché in
-quell'istante il dato di partenza è del tutto dimenticato e i due modi hanno
-lo stesso peso. Ogni traiettoria condizionata è una retta, ma il campo che le
-media non lo è, e un passo solo basta a mostrarlo.
+velocità, che è una media, punta in direzione opposta alla media dei dati, e
+percorso all'indietro porta proprio lì, perché in quell'istante il dato di
+partenza è del tutto dimenticato e le due mode hanno lo stesso peso. Ogni
+traiettoria condizionata è una retta, ma il campo che le media non lo è, e un
+passo solo basta a mostrarlo.
 
 Per verificare che il problema sia l'incrocio delle traiettorie si guarda dove
 finisce ciascun punto di partenza.
@@ -470,8 +476,8 @@ print(bool(np.all(np.diff(arrivo) > 0)))          # la mappa e' monotona -> True
 ```
 
 La mappa indotta dal campo è monotona: un punto che parte più a destra arriva
-più a destra, e le traiettorie non si scavalcano mai. Ogni punto arriva su uno
-dei due modi, tranne lo zero, dove i due modi si equivalgono e la velocità è
+più a destra, e le traiettorie non si scavalcano mai. Ogni punto arriva su una
+delle due mode, tranne lo zero, dove le due mode si equivalgono e la velocità è
 nulla: è il confine fra i punti che finiscono in $-1{,}5$ e quelli che
 finiscono in $+1{,}5$, un punto solo su tutto l'asse.
 
@@ -573,7 +579,8 @@ nomi diversi.
 - Nel flow matching il percorso fra i dati e il rumore si sceglie, invece di
   ereditarlo dal modo in cui si è deciso di rovinare le immagini. La rete
   impara un campo di venti, che in ogni punto e in ogni istante dice in quale
-  direzione andare e con quale velocità.
+  direzione si va verso il rumore e con quale velocità: per generare si va
+  controvento.
 - La velocità giusta in un punto è la media di tutti i viaggi che vi passano,
   e quella media non si sa calcolare. Il trucco è chiedere alla rete la
   velocità di un solo viaggio, che si scrive subito perché il viaggio lo

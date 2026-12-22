@@ -5,7 +5,7 @@
   book/_static/brand/figure/palette.json.
   fonte: ../musica-ace-step.svg
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" role="img" aria-label="Schema di ACE-Step v1. In alto a sinistra tre encoder: il testo della canzone, con un encoder che si addestra; lo stile, descritto a parole con tag o con una frase, con un encoder congelato; e, facoltativa, una voce da imitare di dieci secondi, ridotta a un solo vettore. Le tre uscite si mettono in fila nel tempo, nell'ordine voce, stile, testo, e il DiT le legge in ogni blocco con la cross-attention. Al centro un latente rumoroso di 8 canali per 16 righe per n frame entra nel DiT, 24 blocchi in cui ogni frame guarda tutti gli altri con un'attenzione lineare, legge le condizioni con la cross-attention e viene rielaborato da solo da una rete feed-forward; in ogni blocco entra anche il passo t della diffusione. Il DiT rifà tutto il latente a ogni passo, per 27 o 60 passi, e produce un latente pulito, che il decoder dell'autoencoder riporta al mel-spettrogramma a 128 bande e un vocoder all'onda a 44,1 kHz. In basso a sinistra, in tratteggio e solo in addestramento, lo stato dell'ottavo blocco del DiT passa per una proiezione e un'interpolazione nel tempo ed è confrontato con le rappresentazioni di due encoder calcolate sulla canzone pulita, MERT per la musica e mHuBERT per il parlato: è l'allineamento REPA.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" role="img" aria-label="Schema di ACE-Step v1. In alto a sinistra tre encoder: il testo della canzone, con un encoder che si addestra; lo stile, descritto a parole con tag o con una frase, con un encoder congelato; e, facoltativa, una voce da imitare di dieci secondi, ridotta a un solo vettore. Le tre uscite si mettono in fila, nell'ordine voce, stile, testo, e il DiT le legge in ogni blocco con la cross-attention. Al centro un latente rumoroso di 8 canali per 16 righe per n frame entra nel DiT, 24 blocchi in cui ogni frame guarda tutti gli altri con un'attenzione lineare, legge le condizioni con la cross-attention e viene rielaborato da solo da una rete feed-forward; in ogni blocco entra anche il passo t della diffusione. Il DiT rifà tutto il latente a ogni passo, per 27 o 60 passi, e produce un latente pulito, che il decoder dell'autoencoder riporta al mel-spettrogramma a 128 bande e un vocoder all'onda a 44,1 kHz. In basso a sinistra, in tratteggio e solo in addestramento, lo stato dell'ottavo blocco del DiT passa per una proiezione e un'interpolazione nel tempo ed è confrontato con le rappresentazioni di due encoder calcolate sulla canzone pulita, MERT per la musica e mHuBERT per il parlato: è l'allineamento REPA.">
   <defs>
     <marker id="freccia-ace" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#BCB3A1"/>
@@ -36,8 +36,8 @@
   <path d="M270,99 H442 V128" fill="none" stroke="#E27B52" stroke-width="2" marker-end="url(#freccia-ace-t)"/>
   <line x1="270" y1="155" x2="326" y2="155" stroke="#E27B52" stroke-width="2" marker-end="url(#freccia-ace-t)"/>
 
-  <!-- condizioni concatenate nel tempo -->
-  <text x="582" y="124" font-family="Inter, sans-serif" font-size="11" fill="#BCB3A1">condizioni in fila nel tempo</text>
+  <!-- condizioni concatenate, una dopo l'altra -->
+  <text x="582" y="124" font-family="Inter, sans-serif" font-size="11" fill="#BCB3A1">condizioni messe in fila</text>
   <rect x="330" y="132" width="64" height="46" rx="4" fill="#E27B52" fill-opacity="0.18" stroke="#E27B52" stroke-width="1.5"/>
   <text x="362" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#F4ECDD">voce</text>
   <rect x="394" y="132" width="96" height="46" rx="4" fill="#E27B52" fill-opacity="0.18" stroke="#E27B52" stroke-width="1.5"/>

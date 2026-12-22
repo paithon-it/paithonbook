@@ -150,10 +150,10 @@ l'argomento della sezione {doc}`Dal suono alle feature
 compresa. Le sue tappe sono queste:
 
 - il campionamento, che trasforma l'onda continua in una sequenza di misure: il
-  teorema di Nyquist stabilisce che il numero di misure al secondo deve superare
-  il doppio della frequenza più alta che si vuole conservare. Segue la
-  quantizzazione, che arrotonda ciascuna misura a uno fra un numero finito di
-  livelli;
+  teorema di Nyquist stabilisce che il numero di misure al secondo deve
+  superare il doppio della frequenza più alta che si vuole conservare. Segue la
+  quantizzazione, che arrotonda ciascuna misura al più vicino fra i livelli
+  disponibili, che sono in numero finito;
 - la trasformata di Fourier, che scompone un tratto di segnale nelle frequenze
   pure di cui è composto. Applicata a finestre brevi, una dopo l'altra, produce
   lo spettrogramma, l'immagine del suono, con il tempo su un asse e le frequenze
@@ -369,7 +369,7 @@ di token.
   versi degli animali. AudioSet {cite}`gemmeke2017audioset`, con oltre due
   milioni di frammenti da dieci secondi presi da YouTube, con etichette scelte
   fra 527 categorie di suoni, dà un'idea di quanto sia vasto questo mondo.
-- Cambiano le domande: oltre a «che cosa ha detto» si chiede «che suono è
+- Cambiano le domande: oltre a «che cosa ha detto» ci si chiede «che suono è
   questo», «quali suoni ci sono in questa registrazione», «quando comincia
   ciascuno», e perfino «fammene sentire uno nuovo».
 - La sezione *Dal suono alle feature* spiega come un suono diventa una serie di

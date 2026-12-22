@@ -51,9 +51,10 @@ di quattro sistemi. Per LTX-2 il report non dichiara di quanto l'autoencoder
 video comprima il tempo, e il calcolo assume il fattore 8 di LTX-Video
 {cite}`hacohen2024ltx`, il modello di cui il report dichiara di riprendere
 l'impostazione e lo spazio latente. L'ultima parte del calcolo riguarda Ovi, in
-cui 121 fotogrammi a 24 al secondo (5,04 secondi) vanno allineati con l'audio a
-16 kHz, cioè a sedicimila campioni al secondo {cite}`low2025ovi`; le stesse
-operazioni si ripetono poi su clip più lunghi.
+cui 121 fotogrammi a 24 al secondo (5,04 secondi) vanno allineati con i token
+dell'audio, che l'articolo conta su 5 secondi esatti a 16 kHz, cioè a
+sedicimila campioni al secondo {cite}`low2025ovi`; le stesse operazioni si
+ripetono poi su clip più lunghi.
 
 ```python
 # Due orologi: frequenza dei token video (r_v) e audio (r_a), al secondo
@@ -279,10 +280,11 @@ modulazione.
 
 In MMAudio il denoiser lavora soltanto sul latente audio e riceve tre sequenze
 in ingresso: le feature visive, il testo e il latente audio rumoroso. Movie Gen
-Audio fa lo stesso con un modello molto più grande, ma gli fornisce il video in
-un altro modo. In entrambi i casi la sincronia dipende da due scelte: il modo in
-cui le due sequenze vengono allineate nel tempo, e il meccanismo con cui la
-feature visiva di un istante raggiunge il token audio dello stesso istante.
+Audio fa lo stesso con un modello molto più grande, ma fornisce il video al
+denoiser in un altro modo. In entrambi i casi la sincronia dipende da due
+scelte: il modo in cui le due sequenze vengono allineate nel tempo, e il
+meccanismo con cui la feature visiva di un istante raggiunge il token audio
+dello stesso istante.
 
 `````{tab} Elementare
 
@@ -752,16 +754,16 @@ $w = 1 + s_T$, nella convenzione in cui $w = 1$ dà la predizione condizionata.
 
 Ciascuna differenza, a meno di un fattore che dipende solo da $t$ (sul percorso
 rettilineo la velocità è una funzione affine del punteggio), stima un gradiente
-della riga di Bayes. La prima stima $\nabla_{\mathbf{x}}\log
+della regola di Bayes. La prima stima $\nabla_{\mathbf{x}}\log
 p(\mathbf{c}\mid\mathbf{x},\mathbf{m})$, cioè la direzione che rende il testo
 più verosimile dati il latente e l'altra modalità; la seconda stima
 $\nabla_{\mathbf{x}}\log p(\mathbf{m}\mid\mathbf{x},\mathbf{c})$, la direzione
-che rende più verosimile l'altra modalità dati il latente e il testo. Il termine
-con $s_T$ spinge perciò l'uscita lontano da ciò che il modello produrrebbe
-ignorando il testo, e quello con $s_M$ la spinge lontano da ciò che produrrebbe
-ignorando l'altra modalità. Il report osserva, senza darne una misura, che
-aumentare $s_M$ migliora la sincronia temporale e la coerenza semantica fra
-video e audio {cite}`hacohen2026ltx2`.
+che rende più verosimile l'altra modalità dati il latente e il testo. Il
+termine con $s_T$ spinge perciò l'uscita lontano da ciò che il modello
+produrrebbe ignorando il testo, e quello con $s_M$ la spinge lontano da ciò che
+produrrebbe ignorando l'altra modalità. Il report osserva, senza darne una
+misura, che aumentare $s_M$ migliora la sincronia temporale e la coerenza
+semantica fra video e audio {cite}`hacohen2026ltx2`.
 
 Valgono anche qui le riserve della guida a un termine, per ciascuno dei due
 termini: con $s_T > 0$ o $s_M > 0$ si estrapola oltre il punto che il teorema di
@@ -829,11 +831,11 @@ effetti, ambienti e musica strumentale, e dichiara di escludere parlato e canto.
   più 5B, adaLN incrociato). Nel flusso unico i parametri di attenzione e FFN
   sono comuni a tutte le modalità, e i rami adaLN sono propri di ciascuna
   (MiniMax H3, fonte non sottoposta a revisione).
-- La guida a due termini aggiunge alla predizione completa una differenza per il
-  testo tolto, pesata da $s_T$, e una per l'altra modalità tolta, pesata da
+- La guida a due termini aggiunge alla predizione completa una differenza per
+  il testo tolto, pesata da $s_T$, e una per l'altra modalità tolta, pesata da
   $s_M$. Richiede tre uscite per passo, i suoi pesi hanno per somma 1, e con
-  $s_M = 0$ si riduce alla guida a un termine, le cui riserve
-  sull'estrapolazione valgono per ciascuno dei due termini.
+  $s_M = 0$ si riduce alla guida a un termine; le riserve sull'estrapolazione
+  fatte per quella valgono per ciascuno dei due termini.
 - Le fonti su Veo 3 dichiarano la diffusione congiunta su audio e video, ma non
   dicono se i due flussi abbiano due torri o una. Per LTX-2 il report dichiara
   possibili, oltre circa 20 s, una deriva temporale e una sincronia degradata,

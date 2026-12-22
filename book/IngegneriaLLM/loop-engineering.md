@@ -38,10 +38,11 @@ premere «vai» e andarsene.
 
 Quasi tutto il vocabolario del loop engineering viene da chi costruisce questi
 cicli, e non da gruppi di ricerca che li misurano. Inoltre è nato da pochi
-mesi, e nessuno di questi nomi ha ancora avuto il tempo di essere confermato o
-smentito. Qui interessa ciò che quei nomi descrivono, cioè il meccanismo, che
-con buona probabilità durerà più di loro; per questo gli strumenti citati vanno
-letti come esempi di oggi, e non come parte della materia.
+mesi, e nessuno di questi nomi ha ancora avuto il tempo di affermarsi o di
+cadere in disuso. Qui interessa ciò che quei nomi descrivono, cioè il
+meccanismo, che con buona probabilità durerà più di loro; per questo gli
+strumenti citati vanno letti come esempi di oggi, e non come parte della
+materia.
 
 ## Il ciclo come unità di progetto
 
@@ -75,11 +76,11 @@ dei due svolge: sopra l'artigiano c'è il **capobottega**. Il capobottega non
 intaglia: decide *quando* si comincia (il lunedì mattina, oppure ogni notte
 alle tre), tiene un registro del lavoro fatto, controlla il pezzo finito prima
 di spedirlo e, se non va bene, lo rimanda indietro con un appunto. Il
-capobottega è il ciclo *esterno*, ed è lui che il loop engineering progetta:
-la cadenza, il registro, il controllo e la ripartenza, e non le singole
-intagliature. Senza capobottega, anche un artigiano bravissimo lavora soltanto
-finché lo guardi; con un buon capobottega lavora anche di notte, e ciò che
-consegna è già stato controllato.
+capobottega è il ciclo *esterno*, ed è lui che il loop engineering progetta: la
+cadenza, il registro, il controllo e la ripartenza, e non i singoli intagli.
+Senza capobottega, anche un artigiano bravissimo lavora soltanto finché lo
+guardi; con un buon capobottega lavora anche di notte, e ciò che consegna è già
+stato controllato.
 
 Finito un pezzo, l'artigiano se ne va, e la mattina dopo al banco siede un
 altro artigiano, riposato e all'oscuro del lavoro del giorno prima. Tutto ciò
@@ -103,8 +104,9 @@ conversazione va perduto.
 Il **loop esterno** è l'oggetto che il loop engineering progetta, e possiede
 proprietà che il loop interno non ha:
 
-- è schedulato: parte a una cadenza stabilita (un cron, un evento, un
-  trigger), e non soltanto quando una persona scrive una richiesta;
+- è schedulato, cioè parte da solo, a una cadenza stabilita (un *cron*) o
+  quando accade un certo evento (un *trigger*), e non soltanto quando una
+  persona scrive una richiesta;
 - ha uno stato persistente, conservato *fuori* dalla finestra, su disco o in
   un database, in modo che sopravviva alla singola invocazione (al contrario
   dello *scratchpad* degli agenti, che dura quanto la finestra);
@@ -136,9 +138,10 @@ cancello, affidato a una persona. Per ora basta il primo.
 :alt: "Diagramma di un ciclo a quattro stazioni disposte in cerchio, percorse in senso orario: pianifica, esegui, verifica, rifletti, e da qui di nuovo a pianifica. La stazione di verifica è il cancello: da lì parte una freccia verso l'esterno, la consegna, che si imbocca solo se i test passano, e una freccia di ritorno verso la riflessione se invece falliscono."
 :width: 90%
 
-Il ciclo esterno del loop engineering: pianifica → esegui → verifica → rifletti,
-chiuso ad anello. Alla verifica c'è il cancello: chi lo supera esce e viene
-consegnato, chi non lo supera torna indietro con il motivo del rifiuto.
+Il ciclo esterno del loop engineering: pianifica → esegui → verifica →
+rifletti, chiuso ad anello. Alla verifica c'è il cancello: il lavoro che lo
+supera esce e viene consegnato, quello che non lo supera torna indietro con il
+motivo del rifiuto.
 ```
 
 ## I componenti di un loop
@@ -150,8 +153,8 @@ programmazione, che è il primo campo di applicazione di questi loop. Per ogni
 voce diciamo prima a che cosa serve, che è la parte destinata a durare, e poi
 come si chiama lo strumento che oggi la realizza.
 
-- **La sveglia.** Il loop parte senza l'intervento di una persona, a una
-  cadenza propria: ogni notte a un'ora stabilita, oppure ogni volta che accade
+- **La sveglia.** Il loop parte senza l'intervento di una persona, secondo una
+  regola propria: ogni notte a un'ora stabilita, oppure ogni volta che accade
   un certo evento, ad esempio quando un programmatore aggiunge del codice al
   progetto. Nei sistemi che ospitano i programmi, l'orologio che avvia il loop
   a ore fisse si chiama *cron*; l'avviso che arriva quando accade l'evento si
@@ -193,11 +196,11 @@ come si chiama lo strumento che oggi la realizza.
   aperto, adottato da più fornitori, che si chiama MCP (*Model Context
   Protocol*).
 
-[Nessuno di questi strumenti usa il modello per decidere]{.pt-matita}: tutti
-fanno parte della struttura costruita attorno al modello, detta in inglese
-*scaffolding*, che rende ripetibile il suo lavoro. Il {doc}`capitolo
-sull'harness engineering </Harness/overview>` la studia nel caso di lavori che
-durano ore.
+[A parte l'agente che giudica il lavoro dell'altro, nessuno di questi strumenti
+usa il modello per decidere]{.pt-matita}: tutti fanno parte della struttura
+costruita attorno al modello, detta in inglese *scaffolding*, che rende
+ripetibile il suo lavoro. Il {doc}`capitolo sull'harness
+engineering </Harness/overview>` la studia nel caso di lavori che durano ore.
 
 ### Due agenti, non uno: chi fa e chi controlla
 
@@ -257,7 +260,7 @@ con cui il maker ci è arrivato, e quindi non ne eredita le premesse sbagliate
 (il *poisoning* della {doc}`sezione sul contesto <context-engineering>`). In
 secondo luogo, la separazione attenua la correlazione dei fallimenti. Se lo
 stesso agente, con lo stesso contesto, sbaglia nel produrre *e* nel giudicare,
-i due errori sono perfettamente correlati e il controllo è soltanto apparente.
+i due errori sono fortemente correlati e il controllo è soltanto apparente.
 Un checker con un contesto pulito, ed eventualmente con criteri più severi,
 riduce questa correlazione, ma non la annulla.
 
@@ -336,23 +339,23 @@ corrispondono a quelle del bilancio?»), oppure una persona che esamina il
 lavoro prima della consegna. È qui che il loop engineering diventa difficile.
 
 Il banco di prova della {numref}`fig-codice-verificato` è anche quello che ha
-reso abituale questa forma di giudizio. Nel 2021, per valutare Codex (un modello
-addestrato sul codice, antenato degli assistenti di programmazione di oggi),
-OpenAI pubblicò **HumanEval**: 164 problemi scritti a mano, ciascuno con una
-manciata di test, in cui una soluzione conta come corretta solo se li supera
-tutti {cite}`chen2021evaluating`. È la forma pura del cancello, senza giudizi
-e senza sfumature: il programma funziona o non funziona. HumanEval ne mostra
-però anche il limite, che sta nel numero ridotto dei test. Liu e colleghi
-hanno moltiplicato per ottanta i test di HumanEval, e su ventisei modelli la
-quota di problemi risolti è diminuita, nei casi peggiori, del 19,3-28,9 per
-cento: la differenza era data da soluzioni sbagliate che i test originali
-lasciavano passare {cite}`liu2023evalplus`.
+reso abituale questa forma di giudizio. Nel 2021, per valutare Codex (un
+modello addestrato sul codice, antenato degli assistenti di programmazione di
+oggi), OpenAI pubblicò **HumanEval**: 164 problemi scritti a mano, ciascuno con
+una manciata di test, in cui una soluzione conta come corretta solo se li
+supera tutti {cite}`chen2021evaluating`. È la forma pura del cancello, senza
+giudizi e senza sfumature: il programma funziona o non funziona. HumanEval ne
+mostra però anche il limite, che sta nel numero ridotto dei test. Liu e
+colleghi hanno moltiplicato per ottanta i test di HumanEval, e su ventisei
+modelli la quota di problemi risolti è diminuita, nei casi peggiori e in
+termini relativi, del 19,3-28,9 per cento: la differenza era data da soluzioni
+sbagliate che i test originali lasciavano passare {cite}`liu2023evalplus`.
 
 Il ciclo che si svolge attorno al cancello (provare, essere respinti,
 ripensarci, riprovare) ha invece dei precedenti in due lavori del 2022 e del
-2023, descritti nel {doc}`capitolo sugli Agenti </Agenti/overview>` e che qui
-si rileggono dal punto di vista del loop. Il primo è ReAct {cite}`yao2023react`,
-che mostra come intrecciare ragionamento e azione (pensare a parole *e* usare
+2023, descritti nel {doc}`capitolo sugli Agenti </Agenti/overview>` e riletti
+qui dal punto di vista del loop. Il primo è ReAct {cite}`yao2023react`, che
+mostra come intrecciare ragionamento e azione (pensare a parole *e* usare
 strumenti) dia risultati migliori della sola azione. Poiché ogni passo del
 ragionamento si appoggia a ciò che gli strumenti hanno restituito, ReAct
 inventa meno fatti del ragionamento lasciato a sé stesso. Quest'ultimo è la
@@ -362,7 +365,7 @@ catena di pensiero della {doc}`sezione sul prompt <prompt-engineering>`
 Questo non significa che ReAct sia sempre il metodo migliore, e sono gli
 stessi autori a mostrarlo con le loro misure. Sulle domande che richiedono di
 collegare più fatti la catena di pensiero resta di poco in vantaggio; sulle
-affermazioni da verificare contro una fonte passa in vantaggio ReAct; il
+affermazioni da verificare su una fonte passa in vantaggio ReAct; il
 risultato migliore si ottiene usando i due metodi insieme, con la regola per
 passare dall'uno all'altro descritta nella {doc}`sezione sul ciclo
 dell'agente </Agenti/agenti-e-tool-use>`. Queste misure riguardano un modello
@@ -397,10 +400,10 @@ Se resti fuori, però, non è finita: leggi *perché* sei stato respinto
 (biglietto scaduto, importo sbagliato), rimedi e riprovi. Un buon loop fa lo
 stesso: prova, trova il cancello chiuso, legge il motivo del rifiuto (come uno
 studente che rilegge le correzioni in rosso prima di riscrivere il tema) e
-riprova tenendo conto di quel motivo. Ripete finché passa, oppure finché ha
-esaurito i tentativi che gli hai concesso, e quel tetto è necessario: senza,
-chi non riesce a passare resterebbe al tornello fino al mattino a comprare
-biglietti nuovi, e i biglietti li paghi tu.
+riprova tenendo conto di quel motivo. Ripete finché non passa, oppure finché
+non ha esaurito i tentativi che gli hai concesso, e quel tetto è necessario:
+altrimenti chi non riesce a passare resterebbe al tornello fino al mattino a
+comprare biglietti nuovi, e i biglietti li paghi tu.
 
 Il tornello, però, controlla soltanto ciò che sa leggere. Se
 legge solo la data, un biglietto falso con la data giusta passa lo stesso; e se
@@ -432,22 +435,25 @@ budget di $K$ tentativi. Il limite deve essere esplicito: senza di esso, un
 ciclo che non converge continua a girare all'infinito consumando token. Se ogni
 tentativo superasse il cancello con probabilità $h$, indipendentemente dagli
 altri, la probabilità che il cancello resti chiuso dopo $K$ tentativi sarebbe
-$(1-h)^K$. I tentativi dello stesso modello con lo stesso feedback sono però
-correlati, e questa stima va considerata ottimistica.
+$(1-h)^K$. I tentativi dello stesso modello sono però correlati, perché un
+errore già fatto tende a ripetersi, e la correlazione rende questa stima
+ottimistica. In senso opposto agisce il feedback, che cresce a ogni tentativo
+e, quando è utile, alza la probabilità di riuscita dei tentativi successivi.
 
 `````
 
 Lo scheletro del ciclo si scrive in poche righe di Python puro, che si possono
 eseguire così come sono. Il generatore è un finto modello, poco più di una
 caricatura: invece di ragionare, legge l'ultimo motivo di rifiuto e corregge
-quell'errore. Fa però la cosa che conta, cioè lasciarsi guidare dal contenuto
-del fallimento.
+quell'errore. Fa però la cosa che conta, cioè lasciarsi guidare dal motivo del
+rifiuto.
 
 Il verificatore, invece, è reale: controlla che uno **slug** rispetti tre
-regole. Lo slug è la parte di un indirizzo web che si ricava da un titolo,
-scritta tutta in minuscolo e con i trattini al posto degli spazi. Il ciclo
-continua finché il cancello si apre o finiscono i tentativi, e l'uscita del
-programma mostra il cancello che respinge tre proposte e si apre alla quarta:
+regole. Lo slug è la parte di un indirizzo web che si ricava da un titolo: va
+scritta tutta in minuscolo, con i trattini al posto degli spazi, e qui non può
+superare i venti caratteri. Il ciclo continua finché il cancello non si apre, o
+finché non finiscono i tentativi, e l'uscita del programma mostra il cancello
+che respinge tre proposte e si apre alla quarta:
 
 ```python
 # Un loop generate -> verify -> refine. Il generatore e' un finto LLM;
@@ -505,13 +511,12 @@ accettato: guida-pytorch
 
 ```{figure} ../figures/cancello-che-respinge.svg
 :name: fig-cancello-che-respinge
-:alt: "Una esecuzione del ciclo genera, verifica e raffina: la stringa candidata si riscrive a ogni tentativo, il cancello resta chiuso tre volte e si apre alla quarta, e ogni rifiuto lascia la sua riga nella colonna della memoria, che non ne perde nessuna."
+:alt: "Un'esecuzione del ciclo genera, verifica e raffina: la stringa candidata si riscrive a ogni tentativo, il cancello resta chiuso tre volte e si apre alla quarta, e ogni rifiuto lascia la sua riga nella colonna della memoria, che non ne perde nessuna."
 :width: 100%
 
 Lo stesso ciclo, ma in esecuzione. Il candidato riparte da capo a ogni
-iterazione; i motivi del rifiuto no, si accumulano, e sono quelli che il
-generatore rilegge. Alla quarta il cancello si apre, e le tre righe restano
-tutte lì.
+iterazione; i motivi del rifiuto no: si accumulano, e il generatore legge
+l'ultimo. Alla quarta il cancello si apre, e le tre righe restano tutte lì.
 ```
 
 Il programma non «capisce» nulla, eppure realizza le stazioni di verifica e di
@@ -590,10 +595,10 @@ Il calcolo vale però solo finché ogni passo sbaglia indipendentemente dagli
 altri, e nei loop reali non è così: l'avvelenamento del contesto, visto con il
 {doc}`context engineering <context-engineering>`, fa sì che un errore ne
 provochi altri. Supponiamo allora che gli errori arrivino a grappoli, e che $p$
-sia la frequenza media con cui i passi sbagliano. In questo caso $(1-p)^n$
-è inesatta in un verso preciso: le iterazioni pulite sono *di più* di quante ne
-preveda la formula, e quelle sporche, cioè con almeno un errore, contengono
-più errori. Il numero medio di errori resta lo stesso, ma si concentra in meno
+sia la frequenza media con cui i passi sbagliano. In questo caso la formula
+$(1-p)^n$ è inesatta in un verso preciso: le iterazioni pulite sono *di più* di
+quante ne preveda, e quelle sporche, cioè con almeno un errore, contengono più
+errori. Il numero medio di errori resta lo stesso, ma si concentra in meno
 iterazioni. Lo si verifica con un breve calcolo, usando il modello di contagio
 più semplice: dopo un passo sbagliato, il passo successivo sbaglia una volta su
 due.
@@ -634,8 +639,9 @@ e allo stesso tempo nasconde quanto siano gravi le iterazioni sporche.
 Il motivo per cui il cancello di verifica è indispensabile sta nella
 definizione di $p$, che non è la probabilità di sbagliare, ma la probabilità di
 sbagliare senza che nessuno se ne accorga. Un cancello intercetta gli errori, e
-quindi abbassa $p$; poiché la formula moltiplica venti volte $1 - p$, ogni
-piccolo miglioramento di $p$ si moltiplica a sua volta venti volte.
+quindi abbassa $p$; poiché la formula moltiplica fra loro venti fattori uguali
+a $1 - p$, anche un piccolo miglioramento di $p$ pesa molto sull'intera
+iterazione.
 
 Ad esempio, supponiamo che il cancello intercetti tre errori su cinque, cioè
 che porti gli errori che passano inosservati dal cinque al due per cento
@@ -660,16 +666,17 @@ cancello, tenuto da una persona invece che da un programma.
 Il livello successivo si conquista con i numeri: quante delle sue proposte
 erano buone, e quante hai dovuto rifare. E di numeri ne servono molti: cento
 proposte buone di fila non bastano per dire che sbaglia meno di una volta su
-cento, ne servono circa trecento. Se in un certo numero di prove gli errori
-sono stati zero, infatti, si può dire quasi con certezza soltanto che il
-rischio è inferiore a tre diviso quel numero.
+cento: ne servono circa trecento. Se in un certo numero di prove gli errori
+sono stati zero, infatti, si può dire soltanto che il rischio è inferiore a tre
+diviso quel numero: se fosse più alto, una serie così lunga senza errori
+capiterebbe meno di una volta su venti.
 
 Il confronto da fare è semplice: rileggere tutto ti richiede un'ora al giorno,
-mentre un errore che ti sfugge ti fa perdere una giornata intera, e ogni tanto
-ne capita uno. Quando l'ora di rilettura comincia a pesare più degli errori che
-ti evita, il nuovo assunto può lavorare in autonomia, anche di notte, ma entro
-un elenco scritto delle risorse che può toccare, e con qualcuno che ogni tanto
-controlla come sta andando.
+mentre ogni errore che la rilettura ferma ti avrebbe fatto perdere una giornata
+intera, e ogni tanto ne capita uno. Quando l'ora di rilettura comincia a pesare
+più degli errori che ti evita, il nuovo assunto può lavorare in autonomia,
+anche di notte, ma entro un elenco scritto delle risorse che può toccare, e con
+qualcuno che ogni tanto controlla come sta andando.
 
 Per le cose che non si possono annullare (un pagamento già partito, un archivio
 cancellato) viene comunque a chiedere il permesso, anche dopo dieci anni di
@@ -690,11 +697,11 @@ verificatore ha dato verdetti corretti per una settimana
   scrive una diagnosi, e una persona applica le modifiche. Il raggio d'azione
   sul sistema è nullo.
 - **L2, correzioni assistite.** Il loop produce la modifica (una pull request,
-  una patch) ma non la integra: un cancello umano la rivede e la fonde nel
-  codice. Conviene restare a questo livello finché il costo di una revisione è
-  minore del costo atteso di un errore integrato senza controllo, cioè finché
-  $c_{\text{rev}} < p_{\text{err}}\, c_{\text{err}}$, dove $p_{\text{err}}$ è
-  la frequenza degli errori che la revisione intercetta.
+  una patch) ma non la integra: al cancello c'è una persona, che la rivede e la
+  fonde nel codice. Conviene restare a questo livello finché il costo di una
+  revisione è minore del costo atteso di un errore integrato senza controllo,
+  cioè finché $c_{\text{rev}} < p_{\text{err}}\, c_{\text{err}}$, dove
+  $p_{\text{err}}$ è la frequenza degli errori che la revisione intercetta.
 - **L3, non presidiato.** Il loop integra le modifiche senza revisione, ma
   entro i confini di una *allow-list*, cioè dell'elenco di ciò che gli è
   permesso toccare (quali file, quali comandi, quali repository), e sotto
@@ -826,19 +833,19 @@ funzione, giorno dopo giorno, i sistemi costruiti sui modelli si occupa il
   deve leggere ciò che il loop consegna), la sicurezza (permessi minimi,
   cancelli umani nei punti irreversibili, come nel {doc}`capitolo sull’AI
   responsabile </AIResponsabile/overview>`) e il costo per iterazione, da
-  mettere a bilancio e da monitorare come insegna LLMOps. Quanto alle fonti, il
-  vocabolario del loop engineering viene da chi costruisce questi sistemi, non
-  da chi li misura: per questo si riporta il meccanismo, che dura, e non i nomi
-  degli strumenti, che cambiano.
+  mettere a bilancio e da monitorare come spiega la sezione su LLMOps. Quanto
+  alle fonti, il vocabolario del loop engineering viene da chi costruisce
+  questi sistemi, non da chi li misura: per questo si riporta il meccanismo,
+  che dura, e non i nomi degli strumenti, che cambiano.
 ```
 
 `````
 
 I tre cerchi stanno uno dentro l'altro: la frase, il contesto che la circonda e
 il ciclo che produce frasi a ripetizione. Il ciclo poggia su un'idea che vale
-ben oltre i modelli linguistici: chi propone non può essere anche chi
-approva. Finora, però, il ciclo è rimasto fuori dal modello, scritto da chi lo
-usa. Un modello che ragiona ne porta una parte dentro la risposta: prova,
-rilegge, scarta e riprova prima di rispondere, e la domanda su chi approvi
-diventa una domanda su chi controlla quei tentativi. È il tema dei
-{doc}`modelli che ragionano </Ragionamento/overview>`.
+ben oltre i modelli linguistici: chi propone non può essere anche chi approva.
+Finora, però, il ciclo è rimasto fuori dal modello, scritto da chi lo usa. Un
+modello che ragiona ne porta una parte dentro la risposta: prova, rilegge,
+scarta e riprova prima di rispondere, e la domanda su chi approva diventa una
+domanda su chi controlla quei tentativi. È il tema dei {doc}`modelli che
+ragionano </Ragionamento/overview>`.

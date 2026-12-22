@@ -128,7 +128,7 @@ def costruisci() -> Figura:
             "percorre a passi, e a ogni passo un segmento mostra la pendenza in "
             "quel punto, che all'inizio è grande e alla fine quasi nulla. A "
             "destra una barra accumula la somma delle pendenze e si ferma "
-            "esattamente sulla riga che segna la differenza fra l'uscita "
+            "sulla riga che segna la differenza fra l'uscita "
             "sull'ingresso e quella sulla baseline.",
         corpo="".join(corpo),
         stile=f"""    .curva   {{ fill:none; stroke:{TEAL}; stroke-width:3; }}

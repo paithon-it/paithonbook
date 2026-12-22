@@ -30,8 +30,8 @@ Le Verrier ha scoperto un pianeta «sulla punta della penna».
 Per quasi due secoli la scienza ha proceduto in questo modo: ha scritto le
 leggi della natura sotto forma di equazioni differenziali (regole compatte su
 come cambiano le cose) e le ha risolte, a mano finché è stato possibile e poi
-al computer. Alla base delle previsioni del tempo, delle gallerie del vento e
-dei reattori nucleari c'è sempre un'equazione.
+al computer. Alla base delle previsioni del tempo, del progetto di un'ala e di
+quello di un reattore nucleare c'è sempre un'equazione.
 
 Il machine learning visto finora ha seguito quasi sempre la strada opposta:
 poche ipotesi sul fenomeno, molti dati e una rete che ne ricava le regolarità.
@@ -64,10 +64,10 @@ l'intera storia basta]{.pt-matita}.
 `````{tab} Elementare
 
 Posa una tazza di caffè bollente sulla scrivania. Nessuno sa prevedere a mente
-quale temperatura avrà fra dieci minuti, ma tutti conosciamo la regola con cui
-si raffredda: tanto più in fretta quanto più è caldo rispetto alla stanza.
-Quando scotta si raffredda rapidamente, quando è tiepido lentamente, e smette
-di raffreddarsi quando ha raggiunto la temperatura dell'aria intorno.
+quale temperatura avrà il caffè fra dieci minuti, ma tutti conosciamo la regola
+con cui si raffredda: tanto più in fretta quanto più è caldo rispetto alla
+stanza. Quando scotta si raffredda rapidamente, quando è tiepido lentamente, e
+smette di raffreddarsi quando ha raggiunto la temperatura dell'aria intorno.
 
 Con questa sola regola si può calcolare la temperatura del caffè minuto per
 minuto. Supponi che il caffè sia a 80 °C, che la stanza sia a 20 °C e che ogni
@@ -86,7 +86,8 @@ nostro caffè. Per le regole semplici come questa si sa dimostrare che un valore
 di partenza individua sempre una storia sola; per certe regole più difficili,
 come quelle dei fluidi, la questione è ancora aperta. Anche le leggi di Newton
 che Le Verrier applicava sono regole del tipo semplice: invece di un caffè che
-si raffredda, descrivono un pianeta che si muove attratto dalla gravità.
+si raffredda, descrivono un pianeta che si muove attratto dalla gravità, e per
+partire hanno bisogno di due dati, la posizione e la velocità iniziali.
 
 Quel calcolo minuto per minuto è il metodo classico: dagli anni Cinquanta i
 computer risolvono così le equazioni differenziali, avanzando a piccoli passi
@@ -95,8 +96,11 @@ programma che esegue il calcolo sulla griglia si chiama **solutore**
 (*solver*). Per il caffè i punti della griglia sono istanti, uno ogni minuto.
 Per una sbarra di ferro scaldata a un'estremità sono anche posizioni lungo la
 sbarra, perché lì la temperatura cambia da un punto all'altro oltre che da un
-istante all'altro. Più i punti sono fitti, più il risultato è preciso e più
-calcoli servono: noi ne abbiamo fatti tre a mano, un computer ne fa miliardi.
+istante all'altro. Più i punti sono fitti, più il risultato è preciso: con
+passi brevissimi, dopo tre minuti il caffè risulterebbe a 64,4 °C e non a 63,7,
+perché la differenza con la stanza si riduce anche durante ogni minuto. Con i
+punti, però, aumentano i calcoli: noi ne abbiamo fatti tre a mano, un computer
+ne fa miliardi.
 
 La sbarra richiede anche un'altra informazione. Per il caffè bastava sapere da
 dove si parte; per la sbarra bisogna sapere anche che cosa succede alle due
@@ -229,13 +233,14 @@ diminuire, la rete modifica i suoi pesi, i numeri interni che l'addestramento
 regola.
 
 Siamo noi a decidere quanto conta ciascuno dei due esaminatori. Se ad esempio
-il giudizio del secondo pesa dieci volte più di quello del primo, la curva si
-allontana dalle misure pur di non contraddire la regola, e le tre letture del
-termometro non contano quasi più. Con il giusto equilibrio, dove ci sono dati
-decide il righello, dove non ce ne sono decide la fisica, e la curva ha molto
-meno spazio per inventare. Un po’ di spazio, però, le resta: il secondo
-esaminatore controlla soltanto gli istanti che ha scelto, e fra due di questi
-istanti la curva è libera di fare una gobba che nessuno vede.
+il giudizio del secondo pesa dieci volte più di quello del primo, la curva,
+dove misure e regola non vanno d'accordo, si allontana dalle misure pur di non
+contraddire la regola, e le tre letture del termometro non contano quasi più.
+Con il giusto equilibrio, dove ci sono dati decide soprattutto il righello,
+dove non ce ne sono decide la fisica, e la curva ha molto meno spazio per
+inventare. Un po’ di spazio, però, le resta: il secondo esaminatore controlla
+soltanto gli istanti che ha scelto, e fra due di questi istanti la curva è
+libera di fare una gobba che nessuno vede.
 
 `````
 
@@ -276,17 +281,18 @@ derivata seconda si ottiene derivando la prima. Le derivate sono esatte a meno
 della precisione di macchina, senza differenze finite e senza un passo di
 discretizzazione da scegliere.
 
-Il termine di fisica è una stima Monte Carlo della media di $r_\theta^2$ su
-tutto il dominio spazio-temporale, e controlla $r_\theta$ soltanto nei punti di
-collocazione: fra un punto e l'altro la rete resta libera. La formulazione si
-estende ad altre equazioni senza cambiare procedura. Per un'equazione
-$\mathcal{N}[u] = 0$ con condizione al bordo $\mathcal{B}[u] = g$
-($\mathcal{B}$ è l'identità per una condizione di Dirichlet e la derivata
-normale per una di Neumann, come un flusso imposto agli estremi della sbarra)
-si aggiunge alla loss un termine per ogni richiesta. Il residuo
-$\mathcal{N}[u_\theta]$ resta una composizione di derivate della rete anche
-quando l'operatore non è lineare: per l'equazione di Burgers è $\partial_t
-u_\theta + u_\theta\,\partial_x u_\theta - \nu\,\partial_{xx} u_\theta$.
+Se i punti di collocazione sono estratti in modo uniforme, il termine di fisica
+è una stima Monte Carlo della media di $r_\theta^2$ su tutto il dominio
+spazio-temporale, e controlla $r_\theta$ soltanto nei punti di collocazione:
+fra un punto e l'altro la rete resta libera. La formulazione si estende ad
+altre equazioni senza cambiare procedura. Per un'equazione $\mathcal{N}[u] = 0$
+con condizione al bordo $\mathcal{B}[u] = g$ ($\mathcal{B}$ è l'identità per
+una condizione di Dirichlet e la derivata normale per una di Neumann, come un
+flusso imposto agli estremi della sbarra) si aggiunge alla loss un termine per
+ogni richiesta. Il residuo $\mathcal{N}[u_\theta]$ resta una composizione di
+derivate della rete anche quando l'operatore non è lineare: per l'equazione di
+Burgers è $\partial_t u_\theta + u_\theta\,\partial_x u_\theta -
+\nu\,\partial_{xx} u_\theta$.
 
 Si noti infine che il coefficiente $\lambda$ non è un numero puro. Il residuo
 dell'equazione del calore si misura in $[u]/[t]$, mentre uno scarto sui dati si
@@ -308,7 +314,8 @@ soluzione. A questa funzione si può chiedere il valore anche dove non è caduto
 nessun punto di collocazione, e insieme al valore le derivate. Anche un
 solutore classico, è vero, sa dare il valore fra due nodi della griglia,
 ricostruendolo per interpolazione; ciò che la rete aggiunge sono le derivate
-esatte in ogni punto.
+esatte, in ogni punto, della funzione che rappresenta (non della soluzione
+vera, a cui la rete si avvicina soltanto).
 
 La prima proprietà è che non c'è nessuna griglia da costruire. I punti di
 collocazione si possono estrarre a caso anche dentro una forma complicata, come
@@ -341,7 +348,7 @@ che violano l'equazione nei punti di collocazione. Se il residuo si annullasse
 in tutto il dominio, resterebbero soltanto le soluzioni dell'equazione, e fra
 queste sceglierebbero le misure; con un numero finito di punti di collocazione
 l'esclusione è soltanto approssimata, e la {doc}`sezione sulla legge dentro la
-loss </PINN/come-funziona>` misura di quanto.
+loss </PINN/come-funziona>` mostra fino a che punto.
 
 La terza proprietà, la più sorprendente, riguarda i **problemi inversi**
 (*inverse problems*).
@@ -352,21 +359,23 @@ Il problema *diretto* è quello del caffè: conosci la regola e ricostruisci la
 curva. Il problema *inverso* procede al contrario: hai osservato la curva, o
 qualche suo punto, e vuoi scoprire una parte della regola che non conosci. Di
 notte, ad esempio, la casa si raffredda: dalle temperature segnate ora per ora
-si può capire quanto isolano i muri? È il tipo di domanda che si pone il medico
-legale quando, dalla temperatura del corpo, vuole risalire all'ora del decesso.
-Ed era la domanda di Le Verrier: dalle irregolarità nell'orbita di Urano, dove
-si trova il pianeta che non si vede? Anche i metodi classici rispondono bene a
-queste domande, con procedure proprie e collaudate; per ogni singola equazione,
-però, quelle procedure vanno riscritte da capo, e da specialisti.
+si può capire quanto bene la casa trattiene il calore? Una domanda simile è
+quella del medico legale che, dalla temperatura del corpo, vuole risalire
+all'ora del decesso: conosce la regola e cerca la partenza. E dello stesso tipo
+era la domanda di Le Verrier: dalle irregolarità nell'orbita di Urano si può
+ricavare dove si trova il pianeta che non si vede? Anche i metodi classici
+rispondono bene a queste domande, con procedure proprie e collaudate; per ogni
+singola equazione, però, quelle procedure vanno riscritte da capo, e da
+specialisti.
 
 Per una PINN, invece, la parte di regola che manca (nell'esempio della casa,
-quanto isolano i muri) è semplicemente un numero in più, dello stesso tipo dei
-pesi che la rete già regola: l'addestramento lo modifica finché fisica e misure
-non si accordano. Questo funziona solo se le misure contengono l'informazione
-cercata. Se quella notte fuori ci fosse stata la stessa temperatura di dentro,
-la casa non si sarebbe raffreddata affatto e le letture sarebbero tutte uguali:
-su quanto isolano i muri non direbbero niente, né a una PINN né a qualunque
-altro metodo.
+quanto bene trattiene il calore) è semplicemente un numero in più, dello stesso
+tipo dei pesi che la rete già regola: l'addestramento lo modifica finché fisica
+e misure non si accordano. Questo funziona solo se le misure contengono
+l'informazione cercata. Se quella notte fuori ci fosse stata la stessa
+temperatura di dentro, la casa non si sarebbe raffreddata affatto e le letture
+sarebbero tutte uguali: su quanto bene la casa trattiene il calore non
+direbbero niente, né a una PINN né a nessun altro metodo.
 
 `````
 
@@ -374,7 +383,7 @@ altro metodo.
 
 Nel problema inverso un parametro dell'equazione, ad esempio la diffusività
 $\alpha$, è incognito. Lo si promuove a variabile addestrabile e si minimizza
-la stessa loss rispetto a entrambi,
+la stessa loss rispetto ai pesi della rete e al parametro,
 $\hat{\theta},\hat{\alpha}=\arg\min_{\theta,\alpha}\mathcal{L}(\theta,\alpha)$.
 Il residuo dipende ora anche da $\alpha$, e il gradiente della loss rispetto a
 questo parametro si ottiene dalla stessa passata di backpropagation. La
@@ -389,8 +398,8 @@ $\partial_t u = 0$ e $\partial_{xx} u = 0$: il residuo $\partial_t u -
 classico o neurale, può stimare il parametro.
 
 Non bisogna però attribuire alla PINN un vantaggio che non ha: nemmeno i metodi
-classici procedono per tentativi. Da quarant'anni i problemi inversi vincolati
-da una PDE dispongono di uno strumento maturo, il **metodo dello stato
+classici procedono per tentativi. Da mezzo secolo i problemi inversi vincolati
+da una PDE dispongono di uno strumento, oggi maturo, il **metodo dello stato
 aggiunto** (*adjoint method*), che ottiene il gradiente rispetto a tutti i
 parametri incogniti con una risoluzione del problema diretto e una del problema
 aggiunto {cite}`plessix2006adjoint`. Questo metodo va tuttavia scritto su
@@ -415,9 +424,10 @@ domanda, quando le variabili in gioco sono troppe perché una griglia sia
 praticabile, e nei problemi inversi. In quest'ultimo caso anche i metodi
 classici sanno dare la risposta, ma richiedono un programma scritto su misura
 per ogni equazione, mentre una PINN no. Sui problemi diretti, con geometria
-regolare e senza dati da integrare, i confronti sistematici con gli elementi
-finiti non trovano alle PINN alcun vantaggio, né nel tempo necessario per
-ottenere la soluzione né nell'accuratezza {cite}`grossmann2024can`.
+regolare e senza dati da integrare, il confronto sistematico di Grossmann e
+colleghi conclude che nel complesso le PINN non battono gli elementi finiti né
+nel tempo necessario per ottenere la soluzione né nell'accuratezza
+{cite}`grossmann2024can`.
 
 `````{tab} Elementare
 
@@ -429,18 +439,19 @@ l'errore diminuisce, e si sa anche di quanto. Per i metodi più usati, dimezzare
 i passi divide l'errore per quattro, o per sedici.
 
 La garanzia vale a certe condizioni, che chi usa il metodo conosce in anticipo.
-La più restrittiva lega fra loro i due passi della sbarra, quello lungo il
-ferro e quello nel tempo: se si dimezzano i passi lungo il ferro, quelli nel
-tempo vanno divisi per quattro. Chi non rispetta questa condizione vede un
-errore minuscolo crescere da solo. Se, ad esempio, un punto della griglia ha un
-grado di troppo, al passo successivo ne ha uno di meno, e i suoi due vicini uno
-di troppo; al passo dopo ancora ne ha tre di troppo, e i vicini due di meno.
-L'errore cambia segno da un punto all'altro e cresce a ogni passo, finché il
-calcolo restituisce temperature che nessun termometro vedrà mai.
+La più restrittiva, che riguarda i metodi più semplici, lega fra loro i due
+passi della sbarra, quello lungo il ferro e quello nel tempo: se si dimezzano i
+passi lungo il ferro, quelli nel tempo vanno divisi per quattro. Chi non
+rispetta questa condizione vede un errore minuscolo crescere da solo. Se, ad
+esempio, un punto della griglia ha un grado di troppo, al passo successivo ne
+ha uno di meno, e i suoi due vicini uno di troppo; al passo dopo ancora ne ha
+tre di troppo, e i vicini due di meno. L'errore cambia segno da un punto
+all'altro e cresce a ogni passo, finché il calcolo restituisce temperature che
+nessun termometro vedrà mai.
 
 Se poi la storia da ricostruire presenta un salto netto invece di variare in
 modo graduale, accorciare i passi serve molto meno: l'errore diminuisce ancora,
-ma a ogni dimezzamento si riduce di poco.
+ma a ogni dimezzamento si riduce al massimo della metà.
 
 Per una rete addestrata non si sa dimostrare niente di simile: l'addestramento
 si ferma quando la rete smette di migliorare, e nessuno può garantire quanto
@@ -465,16 +476,16 @@ un urto l'ordine effettivo scende a uno o meno, qualunque sia $p$.
 La condizione di stabilità ha spesso una forma esplicita. Lo schema esplicito
 alle differenze centrate per l'equazione del calore, $u_i^{n+1} = u_i^n +
 \rho\,(u_{i+1}^n - 2u_i^n + u_{i-1}^n)$ con $\rho = \alpha\,\Delta t/\Delta
-x^2$, è stabile solo per $\rho \le 1/2$. Se si infittisce la griglia in spazio
-senza ridurre $\Delta t$ in proporzione a $\Delta x^2$, il parametro $\rho$
-supera la soglia, e il modo a scacchiera, che a ogni passo viene moltiplicato
-per $1 - 4\rho < -1$, diverge.
+x^2$, è stabile solo per $\rho \le 1/2$. Se si infittisce la griglia nello
+spazio senza ridurre $\Delta t$ in proporzione a $\Delta x^2$, il parametro
+$\rho$ supera la soglia, e il modo a scacchiera, che a ogni passo viene
+moltiplicato per $1 - 4\rho < -1$, diverge.
 
 Queste ipotesi si possono verificare in anticipo, mentre la discesa del
-gradiente su una loss non convessa si ferma in un minimo locale qualsiasi e non
-garantisce nulla. Una PINN può richiedere minuti di addestramento dove un
-solutore maturo impiega millisecondi, e a volte fallisce senza preavviso
-{cite}`karniadakis2021physics`.
+gradiente su una loss non convessa si può fermare in un minimo locale o in una
+zona piatta, e non offre una garanzia paragonabile. Una PINN può richiedere
+minuti di addestramento dove un solutore maturo impiega millisecondi, e a volte
+fallisce senza preavviso {cite}`karniadakis2021physics`.
 
 `````
 
@@ -506,8 +517,8 @@ base dei modelli meteorologici neurali.
   stanza). Se si conoscono il punto di partenza e, quando conta anche lo
   spazio, che cosa succede ai bordi (le due estremità della sbarra che si
   scalda), tutta la storia è determinata. Questo vale per le regole semplici
-  che si incontrano qui, il caffè e la molla; per certe regole più difficili,
-  come quelle dei fluidi, la questione è ancora aperta.
+  che si incontrano qui, quelle del caffè e della molla; per certe regole più
+  difficili, come quelle dei fluidi, la questione è ancora aperta.
 - I metodi classici suddividono il problema: ricoprono il dominio con una fitta
   rete di punti, la griglia, e avanzano da un punto all'altro. Sono accurati e
   velocissimi, e funzionano anche con forme complicate, ma la griglia va
@@ -528,8 +539,8 @@ base dei modelli meteorologici neurali.
   in cui la parte di regola che manca diventa un numero in più che
   l'addestramento regola, purché le misure ne conservino traccia.
 - Limiti: sui problemi standard i metodi classici restano superiori, perché
-  sono più rapidi, più precisi e offrono una garanzia nota in anticipo; le PINN
-  li affiancano, non li sostituiscono {cite}`karniadakis2021physics`.
+  sono più rapidi e più precisi, e offrono una garanzia nota in anticipo; le
+  PINN li affiancano, non li sostituiscono {cite}`karniadakis2021physics`.
 ```
 
 `````
@@ -540,27 +551,28 @@ base dei modelli meteorologici neurali.
 :class: important
 - Un’equazione differenziale non dice quanto vale una grandezza, ma come
   cambia; insieme alle condizioni iniziali e al contorno, questo basta a
-  determinarla (ODE: una variabile indipendente; PDE: più di una). Vale per
-  le equazioni con secondo membro lipschitziano, come quelle che si risolvono
-  qui, il caffè e la molla (Cauchy-Lipschitz); per certe equazioni più
-  difficili, come Navier–Stokes in tre dimensioni, l'esistenza globale di
-  soluzioni regolari è ancora un problema aperto.
+  determinarla (ODE: una variabile indipendente; PDE: più di una). Per le ODE
+  vale quando il secondo membro è lipschitziano, come in quelle del caffè e
+  della molla, che si risolvono qui (Cauchy-Lipschitz); per le PDE si dimostra
+  classe per classe, e per alcune, come Navier–Stokes in tre dimensioni,
+  l'esistenza globale di soluzioni regolari è ancora un problema aperto.
 - I solutori classici discretizzano il problema: differenze finite su griglie
   regolari, elementi e volumi finiti su maglie che seguono anche forme
   complicate. Sono accurati e veloci, con un ordine di convergenza $O(h^p)$
   dimostrato sotto ipotesi di consistenza, stabilità e regolarità, ma la
   griglia va costruita su misura, e con molte variabili i nodi sono $n^d$.
 - Una PINN usa una rete $u_\theta(x,t)$ come soluzione candidata e la addestra
-  con una loss composta da due termini: l'aderenza ai (pochi) dati e una
-  penalità sul residuo fisico $r_\theta = \partial_t u_\theta -
-  \alpha\,\partial_{xx} u_\theta$ nei punti di collocazione
-  {cite}`raissi2019physics`. Le derivate si calcolano con la differenziazione
-  automatica, in modo esatto e senza griglia. Il termine di fisica è una stima
-  Monte Carlo della media di $r_\theta^2$ sul dominio, per cui fra i punti di
-  collocazione la rete resta libera.
+  con una loss composta da due parti: l'aderenza ai (pochi) dati, comprese le
+  condizioni iniziali e al contorno, e una penalità sul residuo fisico
+  $r_\theta = \partial_t u_\theta - \alpha\,\partial_{xx} u_\theta$ nei punti
+  di collocazione {cite}`raissi2019physics`. Le derivate si calcolano con la
+  differenziazione automatica, in modo esatto e senza griglia. Con punti
+  estratti in modo uniforme, il termine di fisica è una stima Monte Carlo della
+  media di $r_\theta^2$ sul dominio, per cui fra i punti di collocazione la
+  rete resta libera.
 - Punti di forza: dati scarsi ma leggi note, molte variabili, domini dalla
-  forma complicata senza dover costruire una griglia, e i problemi inversi, in
-  cui il parametro incognito diventa una variabile addestrabile, purché sia
+  forma complicata senza una griglia da costruire, e i problemi inversi, in cui
+  il parametro incognito diventa una variabile addestrabile, purché sia
   identificabile dai dati.
 - Limiti: sui problemi standard i solutori classici restano superiori, e le
   PINN ne sono un complemento, non un sostituto {cite}`karniadakis2021physics`.

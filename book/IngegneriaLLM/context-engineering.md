@@ -24,7 +24,7 @@ fondo, per ultima, c'è la breve frase dell'utente.
 
 La frase dell'utente è quindi solo la punta dell'iceberg. Sotto c'è tutto il
 carico che il programma ha costruito, il *payload*. Il lavoro di costruirlo ha
-preso il nome di **context engineering**, un termine che Karpathy ha sostenuto
+preso il nome di **context engineering**, un termine che Karpathy ha rilanciato
 pubblicamente nel 2025 {cite}`karpathy2025context`. Con il nome nuovo cambia
 l'oggetto del lavoro: non si cura più la singola frase, ma l'intero contesto
 che riempie la finestra a ogni passo.
@@ -62,19 +62,19 @@ per i gradini che oggi si mettono in pratica.
 
 Un essere vivente è costruito a strati. Alla base ci sono gli **atomi**, i
 pezzi più piccoli: nel contesto, un atomo è una singola regola, come «rispondi
-in italiano». Se metti insieme più atomi ottieni una **molecola**:
-l'istruzione accompagnata da due o tre esempi che mostrano che cosa intendi.
-Un gradino più su ci sono le **cellule**, che aggiungono la memoria. Una
-cellula, a differenza di una molecola, conserva qualcosa da un momento
-all'altro; allo stesso modo il sistema si ricorda chi sei da un messaggio
-all'altro. Le cellule si organizzano in **organi**, cioè in lavori a più passi
-divisi fra più parti. A questo livello il modello può chiedere al programma di
-fare qualcosa al posto suo (cercare, calcolare, aprire un archivio) e poi
-usarne il risultato. La scala di Kim ha altri due gradini. Sopra gli organi
-mette gli schemi di ragionamento da riusare, come «scomponi il problema» o
-«verifica il risultato». In cima mette l'idea di trattare il contesto come un
-tutto continuo, invece che come un insieme di pezzi distinti; per ora, però,
-questa è un'idea di ricerca e non uno strumento.
+in italiano». Se metti insieme più atomi ottieni una **molecola**: l'istruzione
+accompagnata da due o tre esempi che mostrano che cosa intendi. Un gradino più
+su ci sono le **cellule**, che aggiungono la memoria. Una cellula, a differenza
+di una molecola, conserva qualcosa da un momento all'altro; allo stesso modo il
+sistema si ricorda chi sei da un messaggio all'altro. Le cellule si organizzano
+in **organi**, cioè in lavori a più passi divisi fra più parti. A questo
+livello il modello può chiedere al programma di fare qualcosa al posto suo
+(cercare, calcolare, aprire un archivio) e poi usarne il risultato. La scala di
+Kim ha altri due gradini. Sopra gli organi Kim mette gli schemi di ragionamento
+da riusare, come «scomponi il problema» o «verifica il risultato». In cima
+mette l'idea di trattare il contesto come un tutto continuo, invece che come un
+insieme di pezzi distinti; per ora, però, questa è un'idea di ricerca e non uno
+strumento.
 
 Della biologia ci serve solo un'idea: il contesto non è tutto uguale. Ce n'è
 di semplice come un atomo e di complesso come un corpo intero, e il gradino in
@@ -365,12 +365,12 @@ afferma niente ed è la parte meno utile. La disposizione ha così la forma di
 una V, con i passaggi più rilevanti ai due estremi, e ricalca la curva a U di
 *Lost in the Middle*, alta agli estremi e bassa nel mezzo.
 
-Le ultime due righe dell'uscita mostrano quanto pesano i marcatori. Il
-contesto montato conta cinquantotto token, mentre il testo che vi abbiamo
-inserito, esclusi i marcatori, ne conta cinquantuno. I sette token di
-differenza sono i marcatori come `[fonte 0.95]`, cioè un quattordici per cento
-in più di quanto sembrava di aver usato. È il tipo di sforamento che si scopre
-tardi, quando il modello tronca la risposta a metà.
+Le ultime due righe dell'uscita mostrano quanto pesano i marcatori. Il contesto
+montato conta cinquantotto token, mentre il testo che vi abbiamo inserito,
+esclusi i marcatori, ne conta cinquantuno. I sette token di differenza sono i
+marcatori come `[fonte 0.95]`, cioè un quattordici per cento in più di quanto
+sembrava di aver usato. È il tipo di sforamento che si scopre tardi, quando il
+servizio rifiuta la richiesta oppure la risposta si interrompe a metà.
 
 Alla selezione per sola rilevanza manca però un controllo sulla ridondanza. I
 passaggi più rilevanti per una stessa domanda tendono a somigliarsi fra loro,
@@ -390,15 +390,15 @@ stesse cose di quello già scelto non insegna niente di nuovo a chi legge, e lo
 spazio che occupa nella pagina è sprecato.
 
 Per questo a ogni articolo si danno due voti: quanto è pertinente alla domanda
-e quanto somiglia agli articoli già scelti. Poi si sceglie l'articolo che ha
-il primo voto alto e il secondo basso. Se i due voti pesano metà ciascuno, il
+e quanto somiglia agli articoli già scelti. Poi si sceglie l'articolo che ha il
+primo voto alto e il secondo basso. Se i due voti pesano metà ciascuno, il
 valore di un articolo è la metà della sua pertinenza meno la metà della sua
-somiglianza. Un articolo con pertinenza $0{,}9$, ma con somiglianza $0{,}9$ a
-uno già scelto, vale $0{,}45 - 0{,}45 = 0$; un articolo con pertinenza
-$0{,}6$, che non somiglia a nessuno, vale $0{,}3 - 0 = 0{,}3$, e quindi viene
-scelto prima dell'articolo più pertinente.
+somiglianza. Un articolo con pertinenza $0{,}9$, ma con somiglianza $0{,}9$ con
+uno già scelto, vale $0{,}45 - 0{,}45 = 0$; un articolo con pertinenza $0{,}6$,
+che non somiglia a nessuno, vale $0{,}3 - 0 = 0{,}3$, e quindi viene scelto
+prima dell'articolo più pertinente.
 
-Quanto pesare ciascuno dei due voti è un iperparametro, cioè un valore che si
+Quanto peso dare a ciascuno dei due voti è un iperparametro, cioè un valore che si
 regola a mano. Se tutto il peso va alla pertinenza, si torna a scegliere come
 prima, con il rischio che i tre articoli dicano tre volte la stessa cosa.
 
@@ -413,15 +413,15 @@ $$
 $$
 
 dove $d$ è il passaggio candidato, $q$ la domanda e $S$ l'insieme dei passaggi
-già scelti. Il criterio è la somiglianza con la domanda meno la somiglianza
-con il più vicino fra i passaggi già scelti, e i due termini sono pesati da un
+già scelti. Il criterio è la somiglianza con la domanda meno la somiglianza con
+il più vicino fra i passaggi già scelti, e i due termini sono pesati da un
 $\lambda$ compreso fra zero e uno; al primo passo $S$ è vuoto, e quel massimo
-vale zero. Il secondo termine premia la novità: un passaggio molto rilevante,
-ma quasi identico a uno già scelto, cede il posto a uno un po’ meno rilevante
-che aggiunge qualcosa. Con $\lambda = 1$ si torna alla sola rilevanza. La
-somiglianza è quella dell'archivio vettoriale, cioè il coseno fra due vettori
-di rappresentazione, e nella formulazione originale i due $\mathrm{sim}$
-possono essere metriche diverse.
+si pone uguale a zero. Il secondo termine premia la novità: un passaggio molto
+rilevante, ma quasi identico a uno già scelto, cede il posto a uno un po’ meno
+rilevante che aggiunge qualcosa. Con $\lambda = 1$ si torna alla sola
+rilevanza. La somiglianza è quella dell'archivio vettoriale, cioè il coseno fra
+due vettori di rappresentazione, e nella formulazione originale i due
+$\mathrm{sim}$ possono essere due misure di somiglianza diverse.
 
 `````
 
@@ -523,12 +523,12 @@ nuovo *select*.
 
 Il montatore del contesto ne esegue due al suo interno: *select*, quando
 sceglie i passaggi per rilevanza finché il budget lo consente, e una forma
-grezza di *compress*, quando tronca l'ultimo passaggio. Aggiunge poi una
-scelta che le quattro mosse non coprono, cioè *dove* collocare ciò che è
-entrato: il passaggio migliore va in fondo, a ridosso della domanda, per la
-curva a U del *lost in the middle*. Nel montatore manca invece *write*, perché
-non conserva niente da un passo all'altro; il loop engineering la trasformerà
-in uno stato salvato su file, che il {doc}`repository come memoria
+grezza di *compress*, quando tronca l'ultimo passaggio. Aggiunge poi una scelta
+che le quattro mosse non coprono, cioè *dove* collocare ciò che è entrato: il
+passaggio migliore va in fondo, a ridosso della domanda, per la curva a U del
+*lost in the middle*. Nel montatore manca invece *write*, perché non conserva
+niente da un passo all'altro; il loop engineering introdurrà questa mossa sotto
+forma di stato salvato su file, che il {doc}`repository come memoria
 </Harness/il-repository-come-memoria>` estende a un progetto intero. La quarta
 mossa, *isolate*, apre la strada alla progettazione multi-agente e chiama in
 causa il {doc}`loop engineering <loop-engineering>`: decidere *quando*
@@ -613,7 +613,7 @@ fascicolo, sia la più coerente, ma non è così. Chi ha messo a confronto i due
 modi su cento libri ha contato gli errori di coerenza, come un salto nel
 racconto, un fatto importante dimenticato o un'informazione ripetuta: la
 scheda in fila ne contiene più del doppio, anche se è più ricca di dettagli.
-Poiché viene riscritta trentasette volte, ha trentasette occasioni di
+Poiché viene scritta trentasette volte, ha trentasette occasioni di
 sbagliare; i colleghi che non sanno che cosa c'era prima, alla fine, sbagliano
 meno.
 
@@ -634,7 +634,7 @@ al più $m = \lceil L/(w-s) \rceil$ chiamate, tutte sequenziali. Si tratta di
 una ricorrenza con uno stato di dimensione fissa, e ne eredita il
 {doc}`collo di bottiglia sequenziale
 </NaturalLanguageProcessing/modelli-sequenza>`: l’informazione del primo pezzo
-raggiunge l’uscita attraverso $m$ riscritture, mentre ogni chiamata vede, in
+raggiunge l’uscita attraverso $m$ stesure, mentre ogni chiamata vede, in
 forma compressa, tutto ciò che la precede.
 
 Il riassunto ad albero esegue $\lceil L/w \rceil$ chiamate indipendenti sui
@@ -658,13 +658,14 @@ riassunti di cento libri usciti di recente, scelti così perché non comparisser
 già nei dati di addestramento, con 1193 annotazioni umane. L’aggiornamento
 incrementale produce più errori di coerenza, contati su tutte le categorie
 insieme (840 segnalati dagli annotatori, contro 353), ma più dettaglio. La
-fusione gerarchica dà meno dettaglio e fa meno errori in ogni categoria tranne
-una, le incoerenze, cioè le contraddizioni fra due parti dello stesso
-riassunto. Gli annotatori, infine, a volte preferiscono il compromesso
-dell’aggiornamento incrementale {cite}`chang2024booookscore`. Il confine fra i
-pezzi farebbe prevedere il contrario sulla coerenza, e la misura lo smentisce.
-È una misura di qualità, riportata e non rifatta qui; il calcolo sulle chiamate
-misura soltanto quante sono e quanto ciascuna deve aspettare le altre.
+fusione gerarchica dà meno dettaglio e, in rapporto al numero di frasi, fa meno
+errori in ogni categoria tranne una, quella delle contraddizioni fra due parti
+dello stesso riassunto. Gli annotatori, infine, a volte preferiscono il
+compromesso dell’aggiornamento incrementale {cite}`chang2024booookscore`. Il
+confine fra i pezzi farebbe prevedere il contrario sulla coerenza, e la misura
+lo smentisce. È una misura di qualità, riportata e non rifatta qui; il calcolo
+sulle chiamate misura soltanto quante sono e quanto ciascuna deve aspettare le
+altre.
 
 `````
 
@@ -714,7 +715,7 @@ il tempo: [l’albero richiede tre turni, perché le trentaquattro chiamate del
 primo livello partono insieme]{.pt-matita}, mentre la fila ne richiede
 trentasette, uno dopo l’altro. Cambia anche il percorso che l’informazione del
 primo pezzo compie prima di arrivare al riassunto finale: attraversa tre
-riassunti nell’albero e trentasette riscritture del sunto nella fila.
+riassunti nell’albero e trentasette stesure del sunto nella fila.
 
 ## Come si guasta un contesto
 
@@ -752,33 +753,32 @@ Il guasto più insidioso è il primo, l'avvelenamento, che funziona come una
 diceria. Basta che in un gruppo di persone entri una voce falsa, come «il
 negozio chiude alle 18», perché da quel momento tutti la ripetano come vera:
 chi arriva dopo la sente già «confermata» da tre persone e non la mette in
-dubbio. Nel contesto succede lo stesso. Se al passo tre il modello «decide»
-per sbaglio che l'utente si chiama Marco, ai passi quattro, cinque e sei quel
-Marco è ormai lì, scritto, e il modello gli parla come se il nome fosse sempre
-stato vero: l'errore è diventato una premessa. Per questo, con gli agenti,
+dubbio. Nel contesto succede lo stesso. Se al passo tre il modello «decide» per
+sbaglio che l'utente si chiama Marco, ai passi quattro, cinque e sei quel Marco
+è ormai lì, scritto, e il modello gli parla come se il nome fosse sempre stato
+quello giusto: l'errore è diventato una premessa. Per questo, con gli agenti,
 conviene ripulire il contesto invece di lasciarlo crescere all'infinito.
 
-Ne deriva un rimedio che si applica in un secondo: quando una conversazione
-comincia a dire cose sbagliate, aprine una nuova invece di insistere. Se
-correggi il modello dentro la stessa chat, l'errore resta dov'è, in mezzo al
-resto della conversazione, e il modello continua a rileggerlo. Una chat nuova
-riparte invece da un foglio bianco, e per chi usa la chat è l'unico modo di
-togliere la diceria dal gruppo.
+Ne deriva un rimedio che si applica in un secondo: quando in una conversazione
+il modello comincia a dire cose sbagliate, aprine una nuova invece di
+insistere. Se correggi il modello dentro la stessa chat, l'errore resta dov'è,
+in mezzo al resto della conversazione, e il modello continua a rileggerlo. Una
+chat nuova riparte invece da un foglio bianco, e per chi usa la chat è l'unico
+modo di togliere la diceria dal gruppo.
 
-Che un contesto più lungo non sia per forza migliore è stato misurato. La
-prova è quella di Liu e colleghi, la stessa da cui viene l'idea dei fogli
-sepolti in mezzo alla pila; qui conta l'altra metà del risultato, quella che
-riguarda la lunghezza. Al modello si davano una domanda e un mucchio di
-documenti in cui cercare la risposta, e il documento giusto veniva messo ora
-in cima, ora in mezzo, ora in fondo. Con venti o trenta documenti, e quello
-giusto nel mezzo, il modello rispondeva peggio di quando non riceveva nessun
-documento e doveva rispondere a memoria. Si trattava di un modello solo, e di
-quel momento: vale il fatto che, oltre un certo punto, aggiungere documenti
-peggiora la risposta, non il numero preciso a cui questo succede. Nemmeno una
-finestra più capiente bastava: gli stessi modelli, nella versione capace di
-contenere molto più testo, non sfruttavano meglio i documenti che vi
-trovavano. [Lo spazio dichiarato non è lo spazio che il modello sa
-sfruttare]{.pt-matita}.
+Che un contesto più lungo non sia per forza migliore è stato misurato. La prova
+è quella di Liu e colleghi, la stessa da cui viene l'idea dei fogli sepolti in
+mezzo alla pila; qui conta l'altra metà del risultato, quella che riguarda la
+lunghezza. Al modello si davano una domanda e un mucchio di documenti in cui
+cercare la risposta, e il documento giusto veniva messo ora in cima, ora in
+mezzo, ora in fondo. Con venti o trenta documenti, e quello giusto nel mezzo,
+il modello rispondeva peggio di quando non riceveva nessun documento e doveva
+rispondere a memoria. Si trattava di un modello solo, e di quel momento: vale
+il fatto che, oltre un certo punto, aggiungere documenti peggiora la risposta,
+non il numero preciso a cui questo succede. Nemmeno una finestra più capiente
+bastava: due dei modelli provati esistevano anche in una versione capace di
+contenere molto più testo, che non sfruttava meglio i documenti ricevuti. [Lo
+spazio dichiarato non è lo spazio che il modello sa sfruttare]{.pt-matita}.
 
 `````
 
@@ -786,19 +786,20 @@ sfruttare]{.pt-matita}.
 
 I guasti di *distraction* e di *confusion* si possono leggere come una
 diluizione dell'attenzione, secondo un'interpretazione che non viene dalla
-letteratura: man mano che il contesto si allunga, il segnale rilevante si
-distribuisce su più token, e la capacità del modello di isolarlo diminuisce. I
-fenomeni si sovrappongono più di quanto la distinzione dei nomi lasci pensare.
-Liu e colleghi {cite}`liu2024lost` misurano la posizione, cioè la curva a U
-dell'accuratezza in funzione del punto in cui si trova l'informazione, e
-insieme la lunghezza. Sul QA multi-documento fanno variare il numero di
-documenti in finestra. Su GPT-3.5-Turbo, nel caso peggiore (quando il documento
-rilevante capita in mezzo), con venti o trenta documenti l'accuratezza scende
-sotto quella a libro chiuso, cioè sotto il 56,1 per cento di risposte esatte
-che quel modello ottiene senza alcun documento davanti. Il numero riguarda un
-solo modello in un dato momento, e non va trattato come una soglia universale;
-vale invece il fatto che la curva, a un certo punto, piega verso il basso, e
-che da lì in poi aggiungere contesto fa più danno che vantaggio.
+letteratura: man mano che il contesto si allunga, l'attenzione si distribuisce
+su più token, e la capacità del modello di isolare quelli rilevanti diminuisce.
+I fenomeni si sovrappongono più di quanto la distinzione dei nomi lasci
+pensare. Liu e colleghi {cite}`liu2024lost` misurano l'effetto della posizione,
+cioè la curva a U dell'accuratezza in funzione del punto in cui si trova
+l'informazione, e insieme quello della lunghezza. Sul QA multi-documento fanno
+variare il numero di documenti in finestra. Su GPT-3.5-Turbo, nel caso peggiore
+(quando il documento rilevante capita in mezzo), con venti o trenta documenti
+l'accuratezza scende sotto quella a libro chiuso, cioè sotto il 56,1 per cento
+di risposte esatte che quel modello ottiene senza alcun documento davanti. Il
+numero riguarda un solo modello in un dato momento, e non va trattato come una
+soglia universale; vale invece il fatto che la curva, a un certo punto, piega
+verso il basso, e che da lì in poi aggiungere contesto fa più danno che
+vantaggio.
 
 Dallo stesso lavoro viene un secondo risultato: i modelli a contesto esteso,
 almeno dove il confronto è possibile, non usano il loro contesto meglio dei
@@ -814,12 +815,13 @@ cui token irrilevanti, ma presenti, attirano indebitamente l'attenzione. Il
 stato e non di posizione, e il *clash* è un problema di coerenza
 dell'insieme.
 
-A ogni guasto si può associare un rimedio: *compress* contro la distraction,
-*select* contro la confusion, l'igiene dello stato (rimuovere ciò che si è
-rivelato falso) contro il poisoning, la deduplicazione delle fonti contro il
-clash. È un'associazione plausibile, ma non misurata. Contro il *poisoning* il
-rimedio più semplice è anche il più drastico: azzerare la sessione e ripartire
-da un contesto pulito, portando con sé solo ciò che è stato verificato.
+A ogni guasto si può associare un rimedio: *compress* contro la *distraction*,
+*select* contro la *confusion*, l'igiene dello stato (rimuovere ciò che si è
+rivelato falso) contro il *poisoning*, la deduplicazione delle fonti contro il
+*clash*. È un'associazione plausibile, ma non misurata. Contro il *poisoning*
+il rimedio più semplice è anche il più drastico: azzerare la sessione e
+ripartire da un contesto pulito, portando con sé solo ciò che è stato
+verificato.
 
 `````
 
@@ -843,14 +845,15 @@ progetto completo: le misure, il tipo di legno, la foto di un tavolo che ti
 piace, perché il tuo sia nello stesso stile, e le due pagine del catalogo della
 ferramenta con le viti giuste, invece del catalogo intero. In fondo al foglio
 c'è il dettaglio decisivo, la regola che stabilisce se il tavolo è riuscito:
-«deve stare in piano e reggere 40 chili». Con il progetto in mano il
-falegname lavora quasi da solo e sbaglia di meno, perché ha davanti tutto ciò
-che gli serve *prima* di cominciare. La regola finale, poi, non serve solo a
-te, ma anche a lui: quando il tavolo è pronto, [lui lo appoggia a terra, ci
-carica sopra il peso e, se traballa, ripialla la gamba corta prima di
-consegnartelo]{.pt-matita}. Il PRP è quel foglio, scritto per un assistente
-che programma: le regole, gli esempi, le pagine di manuale che servono e la
-prova finale, tutto insieme, pronto da riusare nel lavoro successivo.
+«deve stare in piano e reggere 40 chili». Con il progetto in mano il falegname
+lavora quasi da solo e sbaglia di meno, perché ha davanti tutto ciò che gli
+serve *prima* di cominciare. La regola finale, poi, non serve solo a te, ma
+anche a lui: quando il tavolo è pronto, [lui lo appoggia a terra, ci carica
+sopra il peso e, se traballa, ripialla la gamba troppo lunga prima di
+consegnartelo]{.pt-matita}. Il PRP è quel foglio, scritto per un assistente che
+programma: le regole, gli esempi, le pagine di manuale che servono e la prova
+finale, tutto insieme. Nel lavoro successivo cambia la richiesta, mentre le
+regole e lo schema del foglio si riusano.
 
 `````
 
@@ -862,8 +865,8 @@ a seconda dell'assistente), con le convenzioni, i vincoli e ciò che va
 evitato; il {doc}`repository come memoria
 </Harness/il-repository-come-memoria>` tratta questo file come un indice e non
 come un manuale. Il secondo è una raccolta di esempi di codice tratti dal
-repository, che condizionano l'assistente sullo stile reale del progetto invece
-che su uno stile generico. Il terzo è la documentazione pertinente (API,
+repository, che condizionano l'assistente allo stile reale del progetto invece
+che a uno stile generico. Il terzo è la documentazione pertinente (API,
 riferimenti), cioè una selezione e non l'intera libreria. Il quarto è un
 **validation gate**, cioè il criterio oggettivo con cui verificare che il
 lavoro sia davvero finito: i test da far passare, il *linter*, il comando che
@@ -872,7 +875,7 @@ stato puro, perché rendono esplicite le mosse *select* e *write* in un
 artefatto versionabile. Il quarto anticipa la {doc}`sezione sul loop
 engineering <loop-engineering>`: [il *validation gate* è il seme del loop
 engineering]{.pt-matita}, perché trasforma un tentativo singolo in un ciclo, in
-cui si genera, si verifica contro il gate e, se la verifica fallisce, si ripete
+cui si genera, si verifica con il gate e, se la verifica fallisce, si ripete
 con l'esito nel contesto. Che fornire al modello più contesto strutturato
 riduca gli errori è un'affermazione di chi propone il metodo
 {cite}`medin2025contextintro`: un'intuizione sensata, ma senza un confronto
@@ -882,16 +885,15 @@ controllato alle spalle.
 
 La stessa idea ha anche una variante più leggera. Invece del progetto per un
 singolo lavoro, si inserisce nel contesto un metodo di lavoro: schemi di
-ragionamento riusabili, come «scomponi il problema» o «verifica il
-risultato», che fanno da impalcatura al modo in cui il modello procede.
-Ebouky, Bartezzaghi e Rigotti li hanno studiati con il nome di **strumenti
-cognitivi** (*cognitive tools*), e hanno misurato che, con questi schemi nel
-contesto, il modello risolve più problemi di matematica senza che i suoi pesi
-siano stati modificati {cite}`ebouky2025cognitive`. È lo stesso principio del
-PRP, applicato al ragionamento invece che al codice, e si colloca un gradino
-sopra gli «organi» della scala di Kim, in quello che Kim chiama dei
-«sistemi neurali»: non un singolo prompt, ma uno schema che mette in fila più
-passi.
+ragionamento riusabili, come «scomponi il problema» o «verifica il risultato»,
+che fanno da impalcatura al modo in cui il modello procede. Ebouky, Bartezzaghi
+e Rigotti li hanno studiati con il nome di **strumenti cognitivi** (*cognitive
+tools*), e hanno misurato che, con questi schemi nel contesto, il modello
+risolve più problemi di matematica senza che i suoi pesi siano stati modificati
+{cite}`ebouky2025cognitive`. È lo stesso principio del PRP, applicato al
+ragionamento invece che al codice, e si colloca un gradino sopra gli «organi»
+della scala di Kim, fra quelli che Kim chiama «sistemi neurali»: non un singolo
+prompt, ma uno schema che mette in fila più passi.
 
 Che la materia stia prendendo la forma di una disciplina lo mostra
 un'indagine del 2025, che ha classificato oltre millequattrocento articoli
@@ -930,8 +932,8 @@ come un sistema, e non trattata come una casella di testo.
   cambiano stanno in cima, sempre nello stesso ordine, così non vanno riletti.
 - Un documento più lungo del tavolo si riassume a pezzi: in fila, con una
   scheda riscritta pezzo dopo pezzo, che esce più ricca di dettagli; oppure ad
-  albero, con le schede delle schede, che è più rapido e, secondo le misure,
-  più coerente.
+  albero, con le schede delle schede: questo secondo modo è più rapido e,
+  secondo le misure, più coerente.
 - Un contesto si guasta in quattro modi: un errore entra e da quel momento
   viene ripetuto come se fosse vero; il contesto diventa così lungo che il
   modello si concentra sul testo che ha davanti e dimentica ciò che sa;
@@ -959,7 +961,7 @@ come un sistema, e non trattata come una casella di testo.
   validazione, e non a una «frase magica».
 - Una scala di complessità utile è la metafora biologica di Kim: atomi
   (istruzioni) → molecole (*few-shot*) → cellule (memoria) → organi (flussi a
-  più passi, sotto-agenti, strumenti). La fonte aggiunge due gradini: i
+  più passi, sotto-agenti, strumenti). Kim aggiunge due gradini: i
   sistemi neurali (strumenti cognitivi, con qualche misura) e i campi, che
   sono una frontiera speculativa e non un risultato consolidato.
 - Montare il contesto è un problema di budget, cioè uno zaino, che diventa
@@ -979,22 +981,22 @@ come un sistema, e non trattata come una casella di testo.
   {cite}`lewis2020retrieval`), compress (riassumere o potare), isolate
   (partizionare fra sotto-agenti). Ognuna perde qualcosa; inoltre la cache dei
   prompt premia un prefisso stabile, con ciò che cambia in fondo.
-- Un documento più lungo della finestra si riassume in fila
-  ($\lceil L/(w-s) \rceil$ chiamate sequenziali) o ad albero (circa
-  altrettante chiamate, con un cammino critico logaritmico); nel confronto su
-  cento libri l'albero produce meno errori di coerenza e meno dettaglio
+- Un documento più lungo della finestra si riassume in fila ($\lceil L/(w-s)
+  \rceil$ chiamate sequenziali) o ad albero (circa altrettante chiamate, con un
+  cammino critico logaritmico); nel confronto su cento libri l'albero produce
+  meno errori di coerenza, ma conserva meno dettagli
   {cite}`chang2024booookscore`.
 - Il catalogo di Breunig {cite}`breunig2025contexts` distingue quattro guasti:
-  poisoning (un errore che si sedimenta e si autoalimenta), distraction (il
+  *poisoning* (un errore che si sedimenta e si autoalimenta), *distraction* (il
   contesto lungo che fa prevalere ciò che vi si legge su ciò che il modello ha
-  appreso), confusion (token irrilevanti usati perché presenti) e clash
-  (contesto contraddittorio). Il *lost in the middle* {cite}`liu2024lost`
-  misura sia la posizione (curva a U) sia la lunghezza. Sul modello misurato,
-  con venti o trenta documenti e nel caso peggiore (documento rilevante in
-  mezzo), l'accuratezza scende sotto il risultato a libro chiuso, e la
-  finestra dichiarata non è la finestra utile, come conferma anche RULER
-  {cite}`hsieh2024ruler`. Contro il poisoning il rimedio più semplice è
-  azzerare la sessione.
+  appreso), *confusion* (token irrilevanti usati perché presenti) e *clash*
+  (contesto contraddittorio). Lo studio sul *lost in the middle*
+  {cite}`liu2024lost` misura sia l'effetto della posizione (curva a U) sia
+  quello della lunghezza. Su GPT-3.5-Turbo, con venti o trenta documenti e nel
+  caso peggiore (documento rilevante in mezzo), l'accuratezza scende sotto il
+  risultato a libro chiuso, e la finestra dichiarata non è la finestra utile,
+  come conferma anche RULER {cite}`hsieh2024ruler`. Contro il *poisoning* il
+  rimedio più semplice è azzerare la sessione.
 - Il PRP (Widing, 2025 {cite}`widing2025prp`) trasforma il context engineering
   in una procedura ripetibile, fatta di regole, esempi, documentazione e
   validation gate (il criterio oggettivo che stabilisce se il lavoro è

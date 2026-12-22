@@ -14,7 +14,7 @@
   prefers-reduced-motion) vede la figura conclusa.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 336"
-     role="img" aria-label="Animazione in due pannelli. A sinistra, da un punto sull'asse verticale partono gruppi di venti cammini casuali teal che si aprono a ventaglio fino al tempo t, dove ciascuno lascia un punto. A destra una retta tratteggiata segna il valore esatto della soluzione, attorno a lei una fascia ocra si stringe man mano che i cammini aumentano, e una spezzata terracotta segue la media della condizione iniziale nei punti di arrivo: dopo 200 cammini sta dentro la fascia, vicino al valore esatto.">
+     role="img" aria-label="Animazione in due pannelli. A sinistra, da un punto sull'asse verticale partono gruppi di venti cammini casuali teal che si aprono a ventaglio fino al tempo t, dove ciascuno lascia un punto. A destra una retta tratteggiata segna il valore esatto della soluzione, attorno a essa una fascia ocra si stringe man mano che i cammini aumentano, e una spezzata terracotta segue la media della condizione iniziale nei punti di arrivo: dopo 200 cammini sta dentro la fascia, vicino al valore esatto.">
   <style>
     svg  { --d: 12.0s; }
     .ax  { stroke:#34302A; stroke-width:2; fill:none; }

@@ -103,9 +103,9 @@ finito di $q$ punti $\mathbf{x}_1, \dots, \mathbf{x}_q$, il vettore dei valori
 $\big(f(\mathbf{x}_1), \dots, f(\mathbf{x}_q)\big)$ ha distribuzione gaussiana
 multivariata, con medie $\mu(\mathbf{x}_i)$ e covarianze $k(\mathbf{x}_i,
 \mathbf{x}_j)$. Si tratta di un *prior* sulle funzioni: prima di osservare i
-dati, sono possibili tutte le curve coerenti con il kernel. Condizionando sulle
-osservazioni la distribuzione si restringe, e il risultato è ancora un processo
-gaussiano {cite}`rasmussen2006gaussian`.
+dati, sono possibili tutte le curve coerenti con il kernel. Condizionata alle
+osservazioni, la distribuzione si restringe, e il risultato è ancora un
+processo gaussiano {cite}`rasmussen2006gaussian`.
 
 Non tutte le funzioni $k$ sono ammissibili. Perché quelle covarianze
 definiscano una gaussiana per ogni scelta dei punti, ogni matrice
@@ -298,9 +298,9 @@ parametro il cui valore predefinito è zero.
 ## La previsione: media e incertezza insieme
 
 La previsione si ottiene passando dal **prior**, la distribuzione sulle
-funzioni prima di osservare qualsiasi misura, al **posteriore**, la
+funzioni prima di osservare qualsiasi misura, alla **posteriore**, la
 distribuzione condizionata alle osservazioni. In concreto, la
-previsione è il posteriore valutato nei punti che interessano.
+previsione è la posteriore valutata nei punti che interessano.
 
 `````{tab} Elementare
 
@@ -424,7 +424,7 @@ scende mai sotto $2\sigma_n$. Se la domanda è «che valore misurerò domani»,
 serve l'intervallo; se è «quanto vale la grandezza vera», serve la banda sulla
 funzione.
 
-Nella classificazione la verosimiglianza non è più gaussiana, e il posteriore
+Nella classificazione la verosimiglianza non è più gaussiana, e la posteriore
 non ha forma chiusa: servono approssimazioni, come quella di Laplace o
 l’*expectation propagation*; `GaussianProcessClassifier` di scikit-learn usa
 quella di Laplace {cite}`rasmussen2006gaussian`.

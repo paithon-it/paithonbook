@@ -102,7 +102,7 @@ restano della stessa grandezza.
 Se il fattore fosse 0,99 a tutti i mille passi, del nostro 0,8 resterebbe
 $0{,}8 \times 0{,}99^{1000}$, cioè tre centomillesimi e mezzo: praticamente
 nulla. Nella procedura vera il fattore attenua meno nei primi passi, e del
-pixel sopravvive circa un centocinquantesimo: dei suoi 0,8 resta circa mezzo
+pixel sopravvive circa un centocinquantesimo: del suo 0,8 resta circa mezzo
 centesimo. Questo succede a *tutti* i pixel insieme, e alla fine la foto è
 diventata un pulviscolo che non conserva nulla di ciò che era.
 
@@ -175,7 +175,7 @@ perché l'ultimo passo non diverga. Con questa scelta $\bar{\alpha}_t$ scende
 quasi linearmente nel tratto centrale e resta piatto ai due estremi. Nello
 stesso lavoro la varianza del passo inverso non è più fissata, ma viene
 appresa come interpolazione in scala logaritmica fra $\beta_t$ e la varianza
-del posteriore $\tilde{\beta}_t$; questa scelta migliora la verosimiglianza e
+della posteriore $\tilde{\beta}_t$; questa scelta migliora la verosimiglianza e
 permette di campionare con meno passi.
 
 Definiamo $\alpha_t = 1-\beta_t$ e $\bar{\alpha}_t = \prod_{i=1}^{t}
@@ -351,10 +351,10 @@ $$
 
 dove $\theta$ sono i parametri della rete e $\sigma_t^2$ è una varianza
 fissata, non appresa. DDPM prova due valori, $\sigma_t^2 = \beta_t$ e la
-varianza del posteriore $\tilde{\beta}_t =
+varianza della posteriore $\tilde{\beta}_t =
 \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t$, e li trova
 sperimentalmente equivalenti sui mille passi. La derivazione adotta il primo,
-ma le due scelte smetteranno di equivalersi con DDIM, quando i passi scendono a
+ma le due scelte smettono di equivalersi con DDIM, quando i passi scendono a
 poche decine. Con la seconda scelta si ha $\tilde{\beta}_1 = 0$, e questo
 spiega perché all'ultimo passo non si aggiunga rumore fresco.
 
@@ -391,7 +391,7 @@ quello predetto.
 
 Predire $\boldsymbol{\epsilon}$, predire $\boldsymbol{\mu}$ e predire il dato
 pulito sono formulazioni legate da relazioni affini: dato $\mathbf{x}_t$,
-ciascuna si ricava dall'altra, ad esempio $\hat{\mathbf{x}}_0 =
+ciascuna si ricava dalle altre, ad esempio $\hat{\mathbf{x}}_0 =
 (\mathbf{x}_t -
 \sqrt{1-\bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta)/\sqrt{\bar{\alpha}_t}$.
 Come problemi di regressione, però, non sono equivalenti. Il bersaglio
@@ -432,7 +432,7 @@ successo.
 
 Non è però l'unica in assoluto: anche predire il dato pulito o la velocità
 $\mathbf{v}$ con una loss quadratica funziona, purché si scelga il peso sui
-livelli di rumore, ed è la scelta adottata dalla distillazione e da Stable
+livelli di rumore, ed è la scelta adottata nella distillazione e in Stable
 Diffusion 2 {cite}`salimans2022progressive`. La {doc}`sezione sul limite
 continuo </ModelliDiffusione/sde-e-ode>` mostra che le parametrizzazioni
 differiscono soltanto per quel peso.
@@ -462,12 +462,12 @@ aggiunge disturbo nuovo. Nessuno ha disegnato il 3: la cifra è emersa da mille
 rimescolamenti.
 ```
 
-La {numref}`fig-diffusione-denoising` comprime in pochi passi ciò che nel DDPM
-originale ne richiede mille. Il meccanismo, però, non è una ripulitura
-progressiva: [per quasi tutto il viaggio il rumore aggiunto dal rimescolamento
-è molto più grande di quello sottratto]{.pt-matita}, e l'immagine emerge per
-un'altra via. Lo si vede anche nell'animazione, dove il disturbo non cala
-gradualmente, ma resta a lungo e scompare tardi.
+La {numref}`fig-diffusione-denoising` mostra alcune istantanee di un percorso
+che nel DDPM originale richiede mille passi. Il meccanismo, però, non è una
+ripulitura progressiva: [per quasi tutto il viaggio il rumore aggiunto dal
+rimescolamento è molto più grande di quello sottratto]{.pt-matita}, e
+l'immagine emerge per un'altra via. Lo si vede anche nell'animazione, dove il
+disturbo non cala gradualmente, ma resta a lungo e scompare tardi.
 
 `````{tab} Elementare
 
@@ -483,7 +483,7 @@ da un pulviscolo appena estratto, mai visto prima; poi, dal passo
    0,99995), perché questa mossa è l'attenuazione dell'andata rifatta al
    contrario. Salgono insieme l'immagine che sta sotto e il rumore che la
    copre;
-3. rimescola: getta sopra una manciata di rumore nuovo, estratto in quel
+3. rimescola: ci getta sopra una manciata di rumore nuovo, estratto in quel
    momento. All'ultimo passo, e soltanto lì, questa terza mossa si salta.
 
 Se la rete ha appena indicato tutto il disturbo, perché cancellarne solo una
@@ -573,8 +573,9 @@ $$
 $$
 
 dove il primo termine è la media appresa $\boldsymbol{\mu}_\theta(\mathbf{x}_t,
-t)$ e $\sigma_t \mathbf{z}$ è rumore fresco con $\sigma_t = \sqrt{\beta_t}$.
-Al passo finale, $t = 1$, si pone $\mathbf{z} = 0$ e si restituisce la media.
+t)$ e $\sigma_t \mathbf{z}$ è rumore fresco con $\sigma_t = \sqrt{\beta_t}$. Al
+passo finale, $t = 1$, si pone $\mathbf{z} = \mathbf{0}$ e si restituisce la
+media.
 
 I tre termini del passo hanno ampiezze molto diverse, e il loro rapporto
 smentisce la descrizione a parole che di solito accompagna il passo. Il rumore
@@ -618,16 +619,16 @@ minimo.
 
 La riscalatura, invece, amplifica il segnale, che nessuno degli altri due
 termini tocca, e a ogni passo porta $\sqrt{\bar{\alpha}_t} \to
-\sqrt{\bar{\alpha}_{t-1}}$. Dall'estremo rumoroso della catena a $t = 1$ il
-rapporto fra l'ampiezza del segnale e quella del rumore passa da
-$\sqrt{\bar{\alpha}_T / (1-\bar{\alpha}_T)} = 0{,}0064$ a
-$\sqrt{\bar{\alpha}_1 / (1-\bar{\alpha}_1)} = 100$, cioè cresce di un fattore
-quindicimila: 157 vengono dall'amplificazione del segnale e 100 dalla
-riduzione del rumore. Descrivere il campionamento come «togliere un velo di
-rumore alla volta» rende quindi conto di metà del guadagno e di circa un
-decimo dello spostamento (a $t = 500$ la correzione vale $0{,}0105$ su uno
-spostamento complessivo di $0{,}1007$), e tace la riscalatura, che è l'altra
-metà.
+\sqrt{\bar{\alpha}_{t-1}}$. Dall'estremo rumoroso della catena fino a $t = 1$
+il rapporto fra l'ampiezza del segnale e quella del rumore passa da
+$\sqrt{\bar{\alpha}_T / (1-\bar{\alpha}_T)} = 0{,}0064$ a $\sqrt{\bar{\alpha}_1
+/ (1-\bar{\alpha}_1)} = 100$, cioè cresce di circa $15\,700$ volte: un fattore
+157 viene dall'amplificazione del segnale e uno di 100 dalla riduzione del
+rumore. Descrivere il campionamento come «togliere un velo di rumore alla
+volta» rende quindi conto di circa metà del guadagno, contato in ordini di
+grandezza, e di circa un decimo dello spostamento (a $t = 500$ la correzione
+vale $0{,}0105$ su uno spostamento complessivo di $0{,}1007$), e tace la
+riscalatura, che è l'altra metà.
 
 Il rapporto considerato è quello fra le due ampiezze, non fra le due potenze,
 mentre la letteratura di solito sceglie le potenze: chi lo definisce come
@@ -687,12 +688,12 @@ riguarda il peso dei livelli.
 Nel voto che il principio detta, infatti, i mille livelli non contano allo
 stesso modo: quelli quasi puliti, dove ripulire è facile, peserebbero una
 cinquantina di volte più di quelli pieni di rumore. DDPM li fa contare tutti
-uguali, e così dà importanza ai passi difficili da ripulire, che nel voto del
-principio contavano pochissimo. (Qui si confrontano due modi di pesare lo
-stesso voto sul disturbo; non si torna a confrontare la domanda sul disturbo
-con quella sulla foto, che era la conversione vista prima.) Il voto di DDPM
-non è quindi quello che il principio detta, ma una sua versione riequilibrata
-a mano; e il voto del principio, seguito alla lettera, dà immagini peggiori.
+allo stesso modo, e così dà importanza ai passi difficili da ripulire, che nel
+voto del principio contavano pochissimo. (Qui si confrontano due modi di pesare
+lo stesso voto sul disturbo; non si torna a confrontare la domanda sul disturbo
+con quella sulla foto, che era la conversione vista prima.) Il voto di DDPM non
+è quindi quello che il principio detta, ma una sua versione riequilibrata a
+mano; e il voto del principio, seguito alla lettera, dà immagini peggiori.
 
 Lo svantaggio si vede là dove il principio faceva la sua promessa: il modello
 riequilibrato dichiara le fotografie vere dell'archivio meno probabili di
@@ -736,16 +737,16 @@ con il prior, $D_{KL}\big(q(\mathbf{x}_T \mid
 \mathbf{x}_0)\,\|\,p(\mathbf{x}_T)\big)$, che non contiene parametri e si può
 ignorare.
 
-Ogni KL confronta il posteriore condizionato al dato,
-$q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$, con il passo appreso
-$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$. Il posteriore condizionato non
-va confuso con l'inverso vero $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$
-incontrato prima, che è gaussiano solo per approssimazione: condizionando
-anche su $\mathbf{x}_0$, la distribuzione diventa gaussiana *esatta*. Per il
-teorema di Bayes, infatti, è proporzionale a
-$q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1} \mid \mathbf{x}_0)$
-(la proprietà di Markov toglie $\mathbf{x}_0$ dal primo fattore), cioè al
-prodotto di due gaussiane in $\mathbf{x}_{t-1}$, e completando il quadrato
+Ogni KL confronta la posteriore condizionata al dato, $q(\mathbf{x}_{t-1} \mid
+\mathbf{x}_t, \mathbf{x}_0)$, con il passo appreso $p_\theta(\mathbf{x}_{t-1}
+\mid \mathbf{x}_t)$. La posteriore condizionata non va confusa con l'inverso
+vero $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$ incontrato prima, che è gaussiano
+solo per approssimazione: condizionando anche a $\mathbf{x}_0$, la
+distribuzione diventa gaussiana *esatta*. Per il teorema di Bayes, infatti, è
+proporzionale a $q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1} \mid
+\mathbf{x}_0)$ (la proprietà di Markov toglie $\mathbf{x}_0$ dal primo
+fattore), cioè al prodotto di due gaussiane in $\mathbf{x}_{t-1}$, e
+completando il quadrato si ottiene
 
 $$
 q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0) = \mathcal{N}\!\big(\mathbf{x}_{t-1};\ \tilde{\boldsymbol{\mu}}_t,\ \tilde{\beta}_t \mathbf{I}\big),
@@ -863,11 +864,11 @@ Song, Chenlin Meng e Stefano Ermon propongono i *Denoising Diffusion Implicit
 Models* (DDIM) {cite}`song2021denoising`.
 
 La promessa è notevole: [con lo stesso modello già addestrato, senza
-riaddestrarlo, si ottengono campioni di qualità paragonabile in un centinaio
-di passi invece che in mille]{.pt-matita}, o anche in venti, se si accetta una
+riaddestrarlo, si ottengono campioni di qualità paragonabile in un centinaio di
+passi invece che in mille]{.pt-matita}, o anche in venti, se si accetta una
 certa perdita di qualità. La generazione diventa quindi dieci volte più veloce
-nel primo caso e cinquanta nel secondo, ed è l'intervallo dichiarato dagli
-autori.
+nel primo caso e cinquanta nel secondo, che sono gli estremi dell'intervallo
+dichiarato dagli autori.
 
 `````{tab} Elementare
 
@@ -940,14 +941,14 @@ $\mathbf{x}_0$, lo riporta al livello $s$ e compone il rumore che a quel
 livello gli spetta in parte con la direzione già stimata e in parte, nella
 misura fissata da $\eta$, con rumore fresco {cite}`song2021denoising`. Per
 $\eta = 1$ e $s = t-1$ si ha $\sigma_t^2 = \tilde{\beta}_t$, e si ritrova il
-campionamento ancestrale di DDPM nella variante con la varianza del
+campionamento ancestrale di DDPM nella variante con la varianza della
 posteriore, non in quella con $\sigma_t^2 = \beta_t$ adottata in precedenza.
 Per $\eta = 0$ il passo diventa deterministico, e dato $\mathbf{x}_T$ l'uscita
 $\mathbf{x}_0$ è una funzione, non un campione.
 
-A questo punto la distinzione fra le due varianti, irrilevante sui mille
-passi, diventa decisiva: a una cinquantina di passi la scelta $\sigma_t^2 =
-\beta_t$ produce campioni molto peggiori della variante con $\tilde{\beta}_t$,
+A questo punto la distinzione fra le due varianti, irrilevante sui mille passi,
+diventa decisiva: a una cinquantina di passi la scelta $\sigma_t^2 = \beta_t$
+produce campioni molto peggiori di quelli della variante con $\tilde{\beta}_t$,
 che a sua volta è peggiore del caso deterministico. Per questo DDIM è una
 scoperta, e non una semplice scorciatoia: accorciare la catena richiede di
 cambiare quanto rumore si rimette a ogni gradino, oltre che di saltarne
@@ -1253,9 +1254,9 @@ forme dei tensori (in `rumorizza` il coefficiente va allargato a
   ripercorrere i passi uno per uno.
 - La rete impara a indicare il disturbo, e non l'immagine pulita: non il
   pizzico dell'ultimo passo, ma tutto il disturbo accumulato a partire dalla
-  foto pulita. Chiedere il disturbo invece della foto decide quali livelli di
-  rovina contano di più nel voto (i passi poco rovinati), e con quel voto DDPM
-  ha ottenuto le immagini migliori. La risposta esatta la conosciamo sempre,
+  foto pulita. Chiedere il disturbo invece della foto cambia anche quanto
+  contano nel voto i diversi livelli di rovina: rispetto al voto sulla foto,
+  pesano di più i passi poco rovinati. La risposta esatta la conosciamo sempre,
   perché il disturbo lo abbiamo fabbricato noi: è il mazzo di carte con le
   soluzioni sul retro.
 - Generare vuol dire partire da un pulviscolo mai visto e ripetere mille volte
@@ -1277,28 +1278,30 @@ forme dei tensori (in `rumorizza` il coefficiente va allargato a
   centocinquanta volte e il disturbo è calato di cento: un guadagno di
   quindicimila volte.
 - Sotto il cofano il voto discende da un principio, che chiede al modello di
-  ritenere probabili le fotografie vere; DDPM però lo riequilibra a mano a
-  favore dei livelli più rovinati, e così il modello genera immagini migliori
-  ma giudica peggio quelle vere. Indicando il disturbo, la rete impara anche
-  il verso della salita: su una mappa sterminata in cui ogni punto è
-  un'immagine possibile e l'altezza è la sua credibilità, è la direzione in
-  cui spostarsi, in ogni punto, per guadagnare quota. Le due scuole che per
-  anni hanno lavorato in parallelo («insegniamo a togliere il rumore» e
-  «insegniamo il verso della salita») costruivano lo stesso oggetto.
+  ritenere probabili le fotografie vere; DDPM però lo riequilibra a mano: il
+  principio darebbe agli sbagli sul disturbo un peso molto maggiore nei livelli
+  meno rovinati, mentre DDPM li conta allo stesso modo in tutti i livelli, e
+  così il modello genera immagini migliori ma giudica peggio quelle vere.
+  Indicando il disturbo, la rete impara anche il verso della salita: su una
+  mappa sterminata in cui ogni punto è un'immagine possibile e l'altezza è la
+  sua credibilità, è la direzione in cui spostarsi, in ogni punto, per
+  guadagnare quota. Le due scuole che per anni hanno lavorato in parallelo
+  («insegniamo a togliere il rumore» e «insegniamo il verso della salita»)
+  costruivano lo stesso oggetto.
 - DDIM cambia la procedura, non il modello. La scala di mille gradini non è
-  l'unica che attraversa quei livelli di rovina: ne esiste una famiglia, tutte
-  percorribili con la stessa rete già addestrata, e una di esse non ha
-  scossoni. Meno scossoni ha la procedura, meglio sopporta i salti, e quella
-  senza scossoni si può percorrere con qualche decina di fermate invece di
-  mille. La varietà resta allora affidata interamente al pulviscolo di
+  l'unica che attraversa quei livelli di rovina: esiste un'intera famiglia di
+  scale, tutte percorribili con la stessa rete già addestrata, e una di esse
+  non ha scossoni. Meno scossoni ha la procedura, meglio sopporta i salti, e
+  quella senza scossoni si può percorrere con qualche decina di fermate invece
+  di mille. La varietà resta allora affidata interamente al pulviscolo di
   partenza, che diventa un codice dell'immagine: dallo stesso pulviscolo esce
   sempre la stessa figura, e passando gradualmente da un codice all'altro
   un'immagine sfuma nell'altra.
 - La rete che indovina il disturbo è la U-Net già vista nella segmentazione:
-  guarda la foto da lontano e poi da vicino, con dei ponti fra le due viste.
-  Il numero del passo entra come un'etichetta attaccata alla foto, che la rete
-  rilegge a ogni stadio del lavoro. In seguito un Transformer prenderà il suo
-  posto, come racconta il {doc}`Diffusion Transformer
+  guarda la foto sempre più da lontano e poi si riavvicina, con dei ponti fra
+  le due fasi. Il numero del passo entra come un'etichetta attaccata alla foto,
+  che la rete rilegge a ogni stadio del lavoro. In seguito un Transformer
+  prenderà il suo posto, come racconta il {doc}`Diffusion Transformer
   </ModelliDiffusione/diffusion-transformer>`.
 ```
 
@@ -1328,13 +1331,14 @@ forme dei tensori (in `rumorizza` il coefficiente va allargato a
 - Il rapporto fra iniezione e sottrazione è
   $\sqrt{\alpha_t(1-\bar{\alpha}_t)}/\sqrt{\beta_t}$, cioè fra 7 e 10 per i
   primi novecento passi (scende a 1 solo negli ultimi cento): si inietta molto
-  più di quanto si sottragga. Il livello di rumore cala comunque, ma
-  pochissimo per passo (quattro decimillesimi a $t = 500$), perché la
-  sottrazione è allineata al rumore, mentre l'iniezione si somma in varianza.
-  Metà del guadagno sul rapporto fra le ampiezze di segnale e rumore (un
-  fattore $157$ su $15\,000$ complessivi) viene dalla riscalatura, non dalla
-  sottrazione. La letteratura definisce quel rapporto sui quadrati delle
-  ampiezze, e in quel caso anche i numeri vanno elevati al quadrato.
+  più di quanto si sottragga. Il livello di rumore cala comunque, ma pochissimo
+  per passo (quattro decimillesimi a $t = 500$), perché la sottrazione è
+  allineata al rumore, mentre l'iniezione si somma in varianza. Il rapporto fra
+  le ampiezze di segnale e rumore cresce di circa $15\,700$ volte, cioè $157$
+  (la riscalatura) per $100$ (la riduzione del rumore): in ordini di grandezza,
+  circa metà del guadagno viene dalla riscalatura, non dalla sottrazione. La
+  letteratura definisce quel rapporto sui quadrati delle ampiezze, e in quel
+  caso anche i numeri vanno elevati al quadrato.
 - Sotto il cofano: la loss è una versione ripesata di $-\mathrm{ELBO}$, il
   bound variazionale da minimizzare, in cui i passi ad alto rumore sono
   favoriti di un fattore ~50 a scapito della verosimiglianza; predire il

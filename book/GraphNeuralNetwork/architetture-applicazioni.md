@@ -20,9 +20,9 @@ l'impostazione che la {doc}`sezione «Il mondo come grafo»
 </GraphNeuralNetwork/dati-a-grafo>` ha chiamato transduttiva. Un utente che si
 iscrive oggi a un social, ad esempio, non c'era quando la rete è stata
 addestrata. Il problema non sta nei parametri che la rete ha imparato, che
-andrebbero bene anche per lui, perché l'arrivo di un nuovo iscritto cambia i
-collegamenti soltanto nei suoi dintorni. Sta invece nella procedura di
-addestramento, che richiede di avere davanti l'intero grafo fin dall'inizio.
+andrebbero bene anche per lui, perché sono gli stessi per tutti i nodi. Sta
+invece nella procedura di addestramento, che richiede di avere davanti l'intero
+grafo fin dall'inizio.
 
 Il secondo limite riguarda la scala, e lo si vede seguendo a ritroso le
 dipendenze del calcolo. Per calcolare lo stato di un nodo servono gli stati di
@@ -54,7 +54,7 @@ GraphSAGE cambia il modo di addestrare la rete partendo da una domanda
 semplice. Che cosa succederebbe se l'addestramento, invece di guardare l'intero
 grafo una volta per tutte, guardasse ogni volta un solo nodo con i suoi
 dintorni? La rete imparerebbe fin dall'inizio a lavorare su pezzi di grafo
-sempre diversi, e ciò che impara sarebbe una ricetta del tipo «prendi la
+sempre diversi, e ne ricaverebbe una ricetta del tipo «prendi la
 persona, guarda i suoi amici, combina le loro informazioni nel modo giusto».
 [Puoi applicare una ricetta così anche a una persona che non hai mai visto,
 purché tu sappia chi sono i suoi amici]{.pt-matita}. Questo modo di lavorare si
@@ -74,11 +74,11 @@ estratti; gli altri, a questo giro, restano fuori.
 
 Un sondaggio a campione, però, non dà mai due volte lo stesso risultato: se lo
 rifai domani bussando ad altre venticinque porte, il numero cambia. Quando si
-cerca una media questo non è un problema, perché gli scarti in più e in meno si
-compensano. Quando si cerca il valore più alto, invece, lo è: il reddito più
-alto del quartiere, chiesto a venticinque porte su diecimila, è quasi sempre
-più basso di quello vero. Per questo, quando c'è il tempo di bussare a tutte le
-porte, si bussa a tutte.
+cerca una media questo è un problema minore, perché gli scarti in più e in meno
+tendono a compensarsi. Quando si cerca il valore più alto, invece, lo scarto va
+sempre dalla stessa parte: il reddito più alto del quartiere, chiesto a
+venticinque porte su diecimila, è quasi sempre più basso di quello vero. Per
+questo, quando c'è il tempo di bussare a tutte le porte, si bussa a tutte.
 
 `````
 
@@ -101,8 +101,8 @@ dimensione fissa, campionato uniformemente. È il campionamento a rendere il
 costo per nodo indipendente dal grado: con $S$ vicini campionati per strato e
 $K$ strati, il sottografo che alimenta un nodo ha al più $S^K$ foglie, per
 quanto grande sia il grafo. Poiché $\mathbf{W}^{(k)}$ e le funzioni di
-aggregazione non dipendono da *quali* nodi si stiano considerando, ma solo dalle
-loro feature, [il modello si applica senza modifiche a nodi e grafi mai
+aggregazione sono gli stessi per tutti i nodi, e di ciascuno usano soltanto le
+feature, [il modello si applica senza modifiche a nodi e grafi mai
 visti]{.pt-matita}: l'inferenza su un nodo nuovo richiede soltanto di
 conoscerne il vicinato, non di riaddestrare la rete.
 
@@ -127,8 +127,8 @@ obiettivo di skip-gram con *negative sampling* che node2vec usa sui cammini
 $\mathbf{z}_u = \mathbf{h}_u^{(K)}$ è l'uscita di una funzione delle feature,
 mentre in node2vec è una riga di una tabella.
 
-La funzione $\mathrm{AGGREGATE}$ deve restare invariante rispetto all'ordine dei
-vicini, e Hamilton e colleghi ne propongono tre varianti:
+La funzione $\mathrm{AGGREGATE}$ dovrebbe restare invariante rispetto
+all'ordine dei vicini, e Hamilton e colleghi ne propongono tre varianti:
 
 - **mean**: la media, eventualmente pesata, dei vettori dei vicini. Con una
   piccola modifica (si somma $v$ ai suoi vicini prima della media, invece di
@@ -173,8 +173,8 @@ in una riga: è la `SAGEConv`, che nel modello compare due volte. Il
 campionamento dei vicini nel codice non si vede, perché non è compito dello
 strato: se ne occupa un componente a parte, il `NeighborLoader`, che fornisce
 alla rete un pezzo di grafo alla volta invece del grafo intero. In questo modo
-si può addestrare la rete anche quando il grafo intero non entrerebbe in
-memoria.
+si può addestrare la rete anche quando il grafo intero non entrerebbe nella
+memoria della GPU.
 
 ```python
 import torch
@@ -226,12 +226,12 @@ colleghi, la porta sui grafi con un modo suo di calcolare i pesi
 
 Ricordi l'evidenziatore della {doc}`sezione sull'attenzione
 </Transformers/attenzione>`? Davanti a una parola, il modello ripassava tutte
-le altre e le colorava con intensità diverse, secondo quanto contavano. La GAT
-fa la stessa cosa sui vicini di un nodo del grafo. Quando aggiorna un nodo non
-calcola più una media in cui tutti valgono uguale. Prima decide, vicino per
+le altre e le colorava con intensità diverse, a seconda di quanto contavano. La
+GAT fa la stessa cosa sui vicini di un nodo del grafo. Quando aggiorna un nodo
+non calcola più una media in cui tutti valgono uguale. Prima decide, vicino per
 vicino, *quanto* pesarlo, e assegna a ciascuno un voto fra 0 e 1, con i voti
 che sommano a 1. Poi calcola la media *pesata* con quei voti, cioè moltiplica
-ogni bigliettino per il voto del suo mittente prima di sommarli.
+ogni bigliettino per il voto del suo mittente e poi li somma.
 
 Un nodo con tre vicini distribuisce quattro voti, uno per ciascun vicino e
 uno per sé stesso: $0{,}53$ al primo vicino, $0{,}20$ al secondo, $0{,}07$ al
@@ -271,7 +271,7 @@ $$
 
 dove il vicinato, come nell'articolo originale, comprende il nodo stesso ($j$
 varia in $\mathcal{N}(i) \cup \{i\}$): senza questo cappio il nodo
-dimenticherebbe la propria feature, che è il difetto che i cappi della GCN
+dimenticherebbe la propria feature, ed è il difetto che i cappi della GCN
 erano nati per evitare. Nella formula $\|$ indica la concatenazione e
 $\mathbf{W} \in \mathbb{R}^{F' \times F}$ la trasformazione lineare condivisa.
 Poiché moltiplica a sinistra, questa matrice ha le dimensioni scambiate
@@ -298,23 +298,24 @@ tiene distinte $\mathbf{W}_Q$, $\mathbf{W}_K$ e $\mathbf{W}_V$.
 Il punteggio della GAT ha però un limite che la formula non mostra. Scrivendo
 $\mathbf{a} = [\mathbf{a}_1 \,\|\, \mathbf{a}_2]$ si ha
 $\mathbf{a}^\top[\mathbf{W}\mathbf{h}_i \,\|\, \mathbf{W}\mathbf{h}_j] =
-\mathbf{a}_1^\top\mathbf{W}\mathbf{h}_i + \mathbf{a}_2^\top\mathbf{W}\mathbf{h}_j$,
-e la LeakyReLU è monotona crescente. Ne segue che l'ordine dei vicini secondo
-$\alpha_{ij}$ dipende soltanto dal termine in $j$, ed è lo stesso per
-ogni nodo $i$ che li considera: su un vicinato comune, il vicino preferito da
-un nodo è il preferito da tutti. Brody, Alon e Yahav chiamano questa
-attenzione *statica*, e la correggono spostando la non linearità prima del
-prodotto con $\mathbf{a}$,
-$e_{ij} = \mathbf{a}^\top \mathrm{LeakyReLU}\big(\mathbf{W}[\mathbf{h}_i \,\|\,
-\mathbf{h}_j]\big)$. Il modello che ne risulta, GATv2, ha un'attenzione
-dinamica allo stesso costo {cite}`brody2022attentive`. Per uno strato e una
-testa il costo è $O(|V|FF' + |E|F')$, lineare nel numero di archi.
+\mathbf{a}_1^\top\mathbf{W}\mathbf{h}_i +
+\mathbf{a}_2^\top\mathbf{W}\mathbf{h}_j$, e la LeakyReLU è monotona crescente.
+Ne segue che l'ordine dei vicini secondo $\alpha_{ij}$ dipende soltanto dal
+termine in $j$, ed è lo stesso per ogni nodo $i$ che li considera: su un
+vicinato comune, il vicino preferito da un nodo è il preferito da tutti. Brody,
+Alon e Yahav chiamano questa attenzione *statica*, e la correggono spostando la
+non linearità prima del prodotto con $\mathbf{a}$, $e_{ij} = \mathbf{a}^\top
+\mathrm{LeakyReLU}\big(\mathbf{W}[\mathbf{h}_i \,\|\, \mathbf{h}_j]\big)$, dove
+$\mathbf{W}$ ha ora $2F$ colonne e $\mathbf{a}$ ha $F'$ componenti. Il modello
+che ne risulta, GATv2, ha un'attenzione dinamica allo stesso costo
+{cite}`brody2022attentive`. Per uno strato e una testa il costo è
+$O(|V|FF' + |E|F')$, lineare nel numero di archi.
 
 Svolgiamo un esempio a mano. Un nodo $i$ ha tre vicini, i cui punteggi,
 calcolati dopo la $\mathrm{LeakyReLU}$, valgono $e_{i1}=2$, $e_{i2}=1$ ed
 $e_{i3}=0$; il punteggio del cappio, cioè quello che il nodo assegna a sé
 stesso, vale $e_{ii}=1$. La softmax si calcola su tutti e quattro i termini, e
-il denominatore è $e^{2}+e^{1}+e^{0}+e^{1} = 13{,}83$:
+il denominatore è $e^{2}+e^{1}+e^{0}+e^{1} \approx 13{,}83$:
 
 $$
 \alpha_{i1} = \frac{7{,}39}{13{,}83} \approx 0{,}53,
@@ -351,13 +352,14 @@ $$
 
 Anche la GAT, in PyTorch Geometric, è uno strato pronto all'uso. L'argomento
 `heads` fissa il numero di teste di attenzione, le stesse del capitolo sui
-Transformer: meccanismi che lavorano in parallelo sugli stessi
-vicini, ciascuno libero di pesarli secondo un criterio suo. Negli strati
-intermedi i risultati delle teste si concatenano (`concat=True`), e per questo
-la dimensione dell'uscita cresce in proporzione al numero di teste; nell'ultimo
-strato si calcola invece la media, perché lì serve una risposta sola.
-L'esempio usa un anello di sei nodi con quattro feature ciascuno, sedici canali
-per testa e tre classi in uscita:
+Transformer: meccanismi che lavorano in parallelo sugli stessi vicini, ciascuno
+libero di pesarli secondo un criterio suo. Negli strati intermedi i risultati
+delle teste si concatenano (`concat=True`), e per questo la dimensione
+dell'uscita cresce in proporzione al numero di teste; nell'ultimo strato si
+calcola invece la media, perché lì serve una risposta sola (nell'esempio la
+testa finale è una, e la media non cambia niente). L'esempio usa un anello di
+sei nodi con quattro feature ciascuno, sedici canali per testa e tre classi in
+uscita:
 
 ```python
 import torch
@@ -418,8 +420,8 @@ Sia nell'anello sia nei triangoli ogni atomo ha due vicini, ciascuno di quei
 vicini ne ha a sua volta due, e così via: il passaparola racconta a ogni atomo
 esattamente la stessa storia. Alla fine tutti gli atomi hanno lo stesso valore,
 e la somma di sei numeri uguali dà lo stesso totale nei due casi. [Nessuna rete
-che funzioni a passaparola, per quanti giri faccia, riesce a distinguere quelle
-due molecole]{.pt-matita}.
+che funzioni a passaparola, per quanti giri faccia, riesce a distinguere quei
+due grafi]{.pt-matita}.
 
 `````
 
@@ -440,17 +442,18 @@ La scelta dell'aggregatore determina il **potere espressivo** (*expressive
 power*) della rete, cioè l'insieme dei grafi diversi che essa riesce a
 distinguere. Il risultato di riferimento è di Xu, Hu, Leskovec e Jegelka, del
 2019 {cite}`xu2019powerful`, e lega le GNN a un classico test di isomorfismo,
-il **1-WL** di Weisfeiler–Lehman, noto anche come *color refinement*. Il test
+l’**1-WL** di Weisfeiler–Lehman, noto anche come *color refinement*. Il test
 1-WL colora iterativamente i nodi combinando l'etichetta di ciascuno con il
 *multinsieme* delle etichette dei vicini, che è la struttura del message
 passing. Le versioni di ordine superiore, i test $k$-WL, che l'articolo non
-usa, distinguono grafi che 1-WL confonde.
+usa, distinguono grafi che 1-WL confonde (nella formulazione più comune da $k =
+3$ in poi, perché 2-WL equivale a 1-WL).
 
 Morris e colleghi hanno dimostrato in modo indipendente lo stesso legame fra
-GNN e 1-WL, e passano anche agli ordini superiori: le loro $k$-GNN scambiano
-messaggi fra sottoinsiemi di $k$ nodi invece che fra nodi singoli, sono
-strettamente più espressive, ma richiedono un numero di oggetti che cresce come
-$N^k$ {cite}`morris2019weisfeiler`.
+GNN e 1-WL, e sono passati anche agli ordini superiori: le loro $k$-GNN
+scambiano messaggi fra sottoinsiemi di $k$ nodi invece che fra nodi singoli, da
+$k = 3$ in poi sono strettamente più espressive, ma richiedono un numero di
+oggetti che cresce come $N^k$ {cite}`morris2019weisfeiler`.
 
 Il nome «test di isomorfismo» promette più di quanto il test mantenga: 1-WL è
 un’euristica incompleta, come dichiara lo stesso articolo. Se due grafi
@@ -493,17 +496,18 @@ $$
 \mathbf{h}_v^{(k)} = \mathrm{MLP}^{(k)}\!\Big( \big(1 + \epsilon^{(k)}\big)\, \mathbf{h}_v^{(k-1)} + \sum_{u \in \mathcal{N}(v)} \mathbf{h}_u^{(k-1)} \Big),
 $$
 
-dove $\mathrm{MLP}^{(k)} \colon \mathbb{R}^{F_{k-1}} \to \mathbb{R}^{F_k}$ è
-un piccolo percettrone multistrato ed $\epsilon^{(k)}$ è uno scalare appreso
-che regola il peso del nodo rispetto ai vicini. La variante GIN-0 lo fissa a
-zero, e in quel caso la garanzia viene meno: il Corollario 6 la dà per infinite
+dove $\mathrm{MLP}^{(k)} \colon \mathbb{R}^{F_{k-1}} \to \mathbb{R}^{F_k}$ è un
+piccolo percettrone multistrato ed $\epsilon^{(k)}$ è uno scalare appreso che
+regola il peso del nodo rispetto ai vicini. La variante GIN-0 lo fissa a zero,
+e in quel caso la garanzia viene meno: il Corollario 6 la dà per infinite
 scelte di $\epsilon$, fra cui tutti gli irrazionali, e lo zero non è fra
 queste. Il termine $(1+\epsilon^{(k)})\mathbf{h}_v^{(k-1)}$ è il modo in cui
 GIN ottiene la seconda delle tre iniettività, quella della combinazione con lo
-stato del nodo. La somma sui vicini, seguita da un MLP, basta perché GIN
-eguagli il potere di 1-WL, che è il massimo ottenibile da una GNN a message
-passing. Resta valida l'avvertenza sul ciclo e sui due triangoli: quel massimo
-lascia fuori casi elementari come questo.
+stato del nodo. Con abbastanza strati e un readout iniettivo, la somma sui
+vicini seguita da un MLP basta perché GIN eguagli il potere di 1-WL, che è il
+massimo ottenibile da una GNN a message passing. Resta valida l'avvertenza sul
+ciclo e sui due triangoli: quel massimo lascia fuori casi elementari come
+questo.
 
 `````
 
@@ -524,12 +528,13 @@ lavorano su grafi qualunque, erano valutati su mutagenicità, tossicità e
 proprietà degli alcani {cite}`scarselli2009graph,micheli2009neural`.
 
 Nella chimica computazionale l'idea si è diffusa con i *fingerprint molecolari
-neurali* di Duvenaud e colleghi, del 2015 {cite}`duvenaud2015convolutional`.
-Un *fingerprint*, cioè un'impronta, è il vettore con cui si descrive una
-molecola a un modello: quanti anelli contiene, quali gruppi chimici, quanto
-pesa. Fino ad allora lo si calcolava con una procedura fissa, scritta da un
-chimico; nel modello di Duvenaud è la rete a ricavarlo dalla struttura della
-molecola, imparando quali parti contano per la proprietà da prevedere.
+neurali* di Duvenaud e colleghi, del 2015 {cite}`duvenaud2015convolutional`. Un
+*fingerprint*, cioè un'impronta, è il vettore con cui si descrive una molecola
+a un modello: quanti anelli contiene, quali gruppi chimici, quali altri
+frammenti della sua struttura. Fino ad allora lo si calcolava con una procedura
+fissa, scritta da un chimico; nel modello di Duvenaud è la rete a ricavarlo
+dalla struttura della molecola, imparando quali parti contano per la proprietà
+da prevedere.
 
 Il caso più noto è halicin, un nuovo antibiotico. La rete che lo ha
 individuato è una rete a message passing, e la molecola è attiva su batteri
@@ -555,10 +560,10 @@ denaro vi transiti (in gergo, un «mulo»). Un classificatore che esamina i cont
 uno per uno non se ne accorge, mentre una GNN, che propaga il segnale lungo gli
 archi, può farlo. Per questo l'antiriciclaggio è diventato un banco di prova
 per le reti su grafo, e si è rivelato severo: sul grafo di oltre duecentomila
-transazioni Bitcoin pubblicato nel 2019, con le etichette lecita e illecita,
-una GCN non batteva ancora una foresta casuale che vedeva, di ogni
-transazione, le caratteristiche proprie e quelle aggregate dei vicini diretti
-{cite}`weber2019anti`.
+transazioni Bitcoin pubblicato nel 2019, in cui i nodi sono le transazioni, con
+le etichette lecita e illecita, una GCN non batteva ancora una foresta casuale
+che vedeva, di ogni transazione, le caratteristiche proprie e quelle aggregate
+dei vicini diretti {cite}`weber2019anti`.
 
 **Mappe e traffico.** Dal 2020 Google Maps calcola i tempi di percorrenza con
 una GNN sviluppata insieme a DeepMind. Il grafo è la rete stradale: i nodi sono
@@ -573,7 +578,7 @@ come un grafo di particelle che interagiscono, e imparano a prevederne
 l'evoluzione nel tempo {cite}`sanchezgonzalez2020learning`. Lo stesso schema è
 alla base di GraphCast {cite}`lam2023graphcast`, che per la previsione
 meteorologica rappresenta il pianeta come un grafo di punti sulla superficie
-terrestre. Lo si ritrova anche in diverse applicazioni della fisica delle
+terrestre. Lo si ritrova anche in diverse applicazioni alla fisica delle
 particelle, dove i segnali lasciati nei rivelatori diventano i nodi di un
 grafo; ne fa il punto una rassegna del 2021 {cite}`shlomi2021graph`.
 
@@ -596,7 +601,7 @@ vicini, si cancellano le differenze che si volevano cogliere.
 
 L'oversmoothing non è l'unica ragione per cui le pile di molti strati danno
 cattivi risultati: una pila alta è anche più difficile da addestrare.
-Basta però a spiegare perché, per classificare i nodi di grafi come quello
+Aiuta però a capire perché, per classificare i nodi di grafi come quello
 delle citazioni, di solito ci si ferma a due o tre strati. Per andare più in
 profondità servono scorciatoie che portino avanti anche lo stato precedente,
 prese dalle reti per immagini, che impilano centinaia di strati: con queste
@@ -628,19 +633,19 @@ affatto il grafo.
 - **Oversmoothing.** Li, Han e Wu {cite}`li2018deeper` mostrano che uno strato
   GCN è, in sostanza, un passo di *smoothing* laplaciano: iterandolo molte
   volte, le feature dei nodi convergono verso un punto fisso in cui i nodi
-  differiscono solo per un fattore legato al grado, e diventano di fatto
-  indistinguibili. La derivazione spettrale della sezione sul message passing
-  rende il meccanismo esplicito. $\hat{\mathbf{A}}$ ha autovalori in $[-1,1]$,
-  con il massimo pari a $1$, quindi $\hat{\mathbf{A}}^K$ spegne tutte le
-  componenti tranne quella lungo l'autovettore dominante, che è
+  differiscono solo per un fattore legato al grado, e a parità di grado
+  diventano di fatto indistinguibili. La derivazione spettrale della sezione
+  sul message passing rende il meccanismo esplicito. $\hat{\mathbf{A}}$ ha
+  autovalori in $(-1,1]$, perché i cappi escludono il $-1$, e su un grafo
+  connesso il massimo, $1$, compare una volta sola; quindi $\hat{\mathbf{A}}^K$
+  spegne tutte le componenti tranne quella lungo l'autovettore dominante, che è
   $\tilde{\mathbf{D}}^{1/2}\mathbf{1}$: a ogni nodo resta un vettore comune,
   moltiplicato per la radice del proprio grado. Ne segue che, senza
   accorgimenti, oltre pochi strati l'oversmoothing contribuisce al calo di
   accuratezza. Non ne è però la sola causa, perché anche il gradiente che
   svanisce rende difficile addestrare una pila profonda. L'oversmoothing si
   misura con l'energia di Dirichlet normalizzata della sezione sul message
-  passing, che tende a zero. Tre rimedi affrontano il problema in modi
-  diversi.
+  passing, che tende a zero. Tre rimedi affrontano il problema in modi diversi.
 
   **Highway GCN** {cite}`rahimi2018semi` introduce in ogni strato un *gate* che
   decide quanta parte del vecchio stato lasciar passare accanto al nuovo; negli
@@ -674,24 +679,23 @@ affatto il grafo.
   normalizzata con i cappi, e supponiamo che le derivate delle funzioni di
   messaggio e di aggiornamento siano limitate da due costanti $c_1$ e $c_2$.
   Allora la sensibilità dello stato di $v$ alla feature di un nodo $u$ a
-  distanza $K$ soddisfa
-  $\big\lVert \partial \mathbf{h}_v^{(K)} / \partial \mathbf{x}_u \big\rVert
-  \le (c_1 c_2)^K \big(\hat{\mathbf{A}}^K\big)_{vu}$, e l'elemento di
-  $\hat{\mathbf{A}}^K$ che compare a destra è piccolo quando i cammini più
-  brevi fra i due nodi sono pochi, o attraversano nodi con molti vicini, come
-  accade a due gruppi uniti da un solo arco. Da questo limite gli autori
-  ricavano una curvatura degli archi, la *Balanced Forman*, che individua i
-  colli di bottiglia, e un *rewiring* che aggiunge archi dove la curvatura è
-  più negativa {cite}`topping2022oversquashing`.
+  distanza $K$ soddisfa $\big\lVert \partial \mathbf{h}_v^{(K)} / \partial
+  \mathbf{x}_u \big\rVert \le (c_1 c_2)^K \big(\hat{\mathbf{A}}^K\big)_{vu}$, e
+  l'elemento di $\hat{\mathbf{A}}^K$ che compare a destra è piccolo quando i
+  cammini più brevi fra i due nodi sono pochi, o attraversano nodi con molti
+  vicini, come accade a due gruppi uniti da un solo arco. A partire da questo
+  limite gli autori definiscono una curvatura degli archi, la *Balanced
+  Forman*, che individua i colli di bottiglia, e un *rewiring* che aggiunge
+  archi dove la curvatura è più negativa {cite}`topping2022oversquashing`.
 - **Scalabilità.** Il campionamento di GraphSAGE e PinSage riduce il costo, ma
-  l'addestramento su grafi con miliardi di nodi resta un problema aperto di
-  progettazione dei sistemi, e non solo dei modelli.
+  l'addestramento su grafi con miliardi di nodi e di archi resta un problema
+  aperto di progettazione dei sistemi, e non solo dei modelli.
 - **Eterofilia.** Molte GNN presuppongono l’**omofilia**, cioè che i nodi
   collegati abbiano etichette simili, una proprietà che l'aggregazione dei
   vicini sfrutta implicitamente. Sui grafi eterofili, dove i nodi collegati
   tendono a differire, Zhu e colleghi (2020) trovano che le architetture
-  standard fanno peggio di un percettrone che ignora la struttura, e
-  propongono tre accorgimenti che ne migliorano molto l'accuratezza: tenere
+  standard fanno peggio di un percettrone multistrato che ignora la struttura,
+  e propongono tre accorgimenti che ne migliorano molto l'accuratezza: tenere
   separati lo stato del nodo e quello dei vicini, considerare anche i vicini a
   due salti e combinare le uscite degli strati intermedi {cite}`zhu2020beyond`.
 
@@ -732,8 +736,9 @@ vettore di lunghezza fissa. L’oversmoothing, al contrario, resta per intero,
 perché nasce dalla media che a ogni strato si calcola con i vicini e non dalla
 distanza fra i nodi. Se i vicini diventano tutti i nodi e l'attenzione li pesa
 allo stesso modo, la media cancella le differenze in un solo passo.
-Un'attenzione appresa, insieme alle connessioni residue e agli strati densi di
-un Transformer, frena l'oversmoothing senza eliminarlo.
+Un'attenzione appresa, da sola, non basta a evitare l'oversmoothing: a
+frenarlo, senza eliminarlo, sono le connessioni residue e gli strati densi di
+un Transformer.
 
 `````{tab} Elementare
 
@@ -760,17 +765,18 @@ grafo.
 Queste firme esistono già. Sono le configurazioni di numeri sui nodi che nella
 sezione sul message passing abbiamo chiamato le frequenze del grafo, dalla più
 liscia alla più agitata, e il loro nome tecnico è autovettori del laplaciano.
-La prima dice all'incirca «da che parte del grafo stai», le successive lo
-dicono con un dettaglio via via più fine. Nessuno le sceglie a mano: si
-ricavano dalla forma del grafo.
+La prima, tolta quella che ha quasi lo stesso valore dappertutto, dice
+all'incirca «da che parte del grafo stai», le successive lo dicono con un
+dettaglio via via più fine. Nessuno le sceglie a mano: si ricavano dalla forma
+del grafo.
 
 Su una fila di nodi, il grafo più semplice che esista, queste configurazioni
 sono onde, dalla più lenta alla più rapida, come le onde con cui i Transformer
 segnano la posizione delle parole. Le onde del grafo e quelle dei Transformer
-sono imparentate, ma non coincidono: si costruiscono in modi diversi, e nessuna
-si ottiene dall'altra. In comune resta l'idea di segnare una posizione con onde
-di frequenza crescente, che sul grafo vale per una forma qualunque e non solo
-per una fila.
+sono imparentate, ma non coincidono: si costruiscono in modi diversi, e le une
+non si ottengono dalle altre. In comune resta l'idea di segnare una posizione
+con onde di frequenza crescente, che sul grafo vale per una forma qualunque e
+non solo per una fila.
 
 La struttura del grafo si può restituire anche in un secondo modo, senza
 firmare i nodi: si dice all'attenzione quanti passi separano due nodi, perché
@@ -828,38 +834,36 @@ ingresso: l'uscita di ciascun nodo dipende soltanto dalla sua feature e dal
 multinsieme delle feature di tutti i nodi, e quindi è la stessa qualunque siano
 gli archi, anche se non ce ne fosse nessuno. Senza informazione aggiuntiva il
 modello non distingue un anello da una stella. Sarebbe un errore attribuire
-questa cecità all'invarianza rispetto alle permutazioni, che è un'altra cosa:
-è la proprietà *desiderabile* già incontrata, e anche una GNN è equivariante
+questa cecità all'invarianza rispetto alle permutazioni, che è un'altra cosa: è
+la proprietà *desiderabile* già incontrata, e anche una GNN è equivariante
 rispetto alle permutazioni senza essere affatto cieca alla topologia. Le
-simmetrie in gioco sono due, e
-diverse: la GNN è equivariante rispetto alle permutazioni che riordinano
-$(\mathbf{A}, \mathbf{X})$ insieme; il Transformer senza informazione sul
-grafo lo è rispetto a quelle che riordinano $\mathbf{X}$ da sola, qualunque
-cosa faccia $\mathbf{A}$. Questa seconda simmetria è molto più grande, e
-imporla costringe la funzione a ignorare $\mathbf{A}$. Più che di un difetto
-di simmetria si tratta di un'informazione che non entra nel modello, e
-che si deve reiniettare. Le strade per farlo sono due, le stesse già descritte
-nel capitolo sui Transformer.
+simmetrie in gioco sono due, e diverse: la GNN è equivariante rispetto alle
+permutazioni che riordinano $(\mathbf{A}, \mathbf{X})$ insieme; il Transformer
+senza informazione sul grafo lo è rispetto a quelle che riordinano $\mathbf{X}$
+da sola, qualunque cosa faccia $\mathbf{A}$. Questa seconda simmetria è molto
+più grande, e imporla costringe la funzione a ignorare quali nodi $\mathbf{A}$
+collega. Più che di un difetto di simmetria si tratta di un'informazione che
+non entra nel modello, e che si deve reiniettare. Le strade per farlo sono due,
+le stesse già descritte nel capitolo sui Transformer.
 
 La prima strada è una codifica posizionale. Si calcolano i primi $k$
-autovettori non banali del laplaciano normalizzato
-$\mathbf{L} = \mathbf{U}\boldsymbol{\Lambda}
-\mathbf{U}^\top$, e si prende la riga $i$-esima di $\mathbf{U}_{:,1:k}$ come
-firma del nodo $i$, che indichiamo con $\mathbf{p}_i$. La costruzione viene dal
-lavoro di Dwivedi e colleghi che ha riunito i banchi di prova per le GNN
-{cite}`dwivedi2020benchmarking`, e riprende le *laplacian eigenmaps* della
-riduzione di dimensionalità. Nel Graph Transformer di Dwivedi e Bresson
-{cite}`dwivedi2020generalization` la firma non si concatena alle feature del
-nodo, ma vi si somma dopo una proiezione lineare: prima si calcola
-$\mathbf{p}_i^0 = \mathbf{C}^0\mathbf{p}_i +
-\mathbf{c}^0$, con $\mathbf{C}^0 \in \mathbb{R}^{d \times k}$, e poi
-$\mathbf{h}_i^0 = \hat{\mathbf{h}}_i^0 + \mathbf{p}_i^0$. La proiezione serve
-perché $k$ e $d$ non coincidono. È la stessa operazione che il capitolo sui
-Transformer descrive per la codifica sinusoidale, dove la firma della
-posizione si somma all'embedding del token invece di affiancarsi a esso.
-Diverse implementazioni successive, invece, la concatenano. Nel modello di
-Dwivedi e Bresson la codifica entra soltanto nello strato d'ingresso, non negli
-strati intermedi.
+autovettori non banali del laplaciano normalizzato $\mathbf{L} =
+\mathbf{U}\boldsymbol{\Lambda} \mathbf{U}^\top$, e si prende la riga $i$-esima
+di $\mathbf{U}_{:,1:k}$ (le colonne si contano da zero, così che quella banale
+resti fuori) come firma del nodo $i$, che indichiamo con $\mathbf{p}_i$. La
+costruzione viene dal lavoro di Dwivedi e colleghi che ha riunito i banchi di
+prova per le GNN {cite}`dwivedi2020benchmarking`, e riprende le *laplacian
+eigenmaps* della riduzione di dimensionalità. Nel Graph Transformer di Dwivedi
+e Bresson {cite}`dwivedi2020generalization` la firma non si concatena alle
+feature del nodo, ma vi si somma dopo una proiezione lineare: prima si calcola
+$\mathbf{p}_i^0 = \mathbf{C}^0\mathbf{p}_i + \mathbf{c}^0$, con $\mathbf{C}^0
+\in \mathbb{R}^{d \times k}$, e poi $\mathbf{h}_i^0 = \hat{\mathbf{h}}_i^0 +
+\mathbf{p}_i^0$. La proiezione serve perché $k$ e $d$ non coincidono. È la
+stessa operazione che il capitolo sui Transformer descrive per la codifica
+sinusoidale, dove la firma della posizione si somma all'embedding del token
+invece di affiancarsi a esso. Diverse implementazioni successive, invece, la
+concatenano. Nel modello di Dwivedi e Bresson la codifica entra soltanto nello
+strato d'ingresso, non negli strati intermedi.
 
 La giustificazione sta nelle frequenze del grafo: gli autovettori sono i modi
 di variazione del grafo, ordinati per frequenza, e su un grafo a catena sono
@@ -868,11 +872,12 @@ grafo qualunque l'idea della codifica posizionale sinusoidale, come sostengono
 gli autori («*naturally generalize*»).
 
 La generalizzazione non è però un'identità, e le due famiglie differiscono in
-modi misurabili. Le frequenze degli autovettori della catena sono $\pi k/N$,
-spaziate linearmente e legate alla lunghezza $N$, mentre quelle di Vaswani
-sono $10000^{-2i/d}$, geometriche e indipendenti dalla lunghezza. Vaswani e
-colleghi le scelsero così sperando che il modello potesse estrapolare a
-sequenze più lunghe di quelle viste in addestramento, ma le misure successive
+modi misurabili. Le frequenze degli autovettori della catena sono $\pi k/N$ per
+il laplaciano $\mathbf{D} - \mathbf{A}$ e $\pi k/(N-1)$ per quello
+normalizzato, spaziate linearmente e legate alla lunghezza $N$, mentre quelle
+di Vaswani sono $10000^{-2i/d}$, geometriche e indipendenti dalla lunghezza.
+Vaswani e colleghi le scelsero così sperando che il modello potesse estrapolare
+a sequenze più lunghe di quelle viste in addestramento, ma le misure successive
 non lo hanno confermato: con la codifica sinusoidale la perplessità peggiora
 già poco oltre la lunghezza di addestramento {cite}`press2022train`. Sulla
 catena, poi, gli autovettori sono soli coseni, mentre la codifica sinusoidale
@@ -882,11 +887,12 @@ definito a meno del segno, mentre una colonna della codifica posizionale no.
 Restano due avvertenze pratiche. La prima riguarda l'ambiguità degli
 autovettori: sono definiti a meno del segno ($-\mathbf{u}$ è altrettanto
 valido) e, se l'autovalore è ripetuto, a meno di una rotazione dentro
-l'autospazio. Al segno si rimedia campionandolo a caso durante
-l'addestramento, così che il modello impari a non dipenderne; alla rotazione
-no. La seconda riguarda il costo: la decomposizione richiede $O(N^3)$, quindi
-si calcola una volta sola, in preprocessing, e solo per i primi $k$
-autovettori.
+l'autospazio. Al segno si rimedia campionandolo a caso durante l'addestramento,
+così che il modello impari a non dipenderne; alla rotazione, che ammette
+infinite basi, questo rimedio non basta, e servono architetture costruite
+apposta. La seconda riguarda il costo: la decomposizione completa richiede
+$O(N^3)$, quindi ci si limita ai primi $k$ autovettori, che su una matrice
+sparsa costano molto meno, e li si calcola una volta sola, in preprocessing.
 
 Esistono anche firme prive di questa ambiguità. La più semplice è la
 *random-walk positional encoding* di Dwivedi e colleghi, che assegna a ogni
@@ -960,7 +966,7 @@ PE = np.concatenate([np.sin(np.outer(t, omega)), np.cos(np.outer(t, omega))], ax
 PE = PE / np.linalg.norm(PE, axis=0)
 S = abs(PE.T @ vec)              # ogni colonna di PE contro ogni autovettore
 
-print("\nfrequenze degli autovettori (pi*k/N):", np.round(np.pi * np.arange(1, 5) / N, 3))
+print("\nfrequenze dei coseni (pi*k/N):       ", np.round(np.pi * np.arange(1, 5) / N, 3))
 print("frequenze di Vaswani (10000^-2i/d):  ", np.round(omega[:4], 3))
 print("colonne di PE piu' simili all'autovettore banale u0:",
       int((S.argmax(1) == 0).sum()), "su", PE.shape[1])
@@ -978,7 +984,7 @@ autovettore 3: |somiglianza| con cos(pi*3*(n+0.5)/N) = 0.9785   (autovalore 0.19
 gli autovalori crescono: [0.    0.022 0.086 0.191 0.331]
 il segno è arbitrario: -v risolve la stessa equazione -> True
 
-frequenze degli autovettori (pi*k/N): [0.196 0.393 0.589 0.785]
+frequenze dei coseni (pi*k/N):        [0.196 0.393 0.589 0.785]
 frequenze di Vaswani (10000^-2i/d):   [1.    0.316 0.1   0.032]
 colonne di PE piu' simili all'autovettore banale u0: 12 su 16
 massima somiglianza con un autovettore non banale: 0.916
@@ -987,27 +993,29 @@ massima somiglianza con un autovettore non banale: 0.916
 Il confronto con i coseni dà $0{,}9891$, $0{,}9851$ e $0{,}9785$. Sono tre
 misure di somiglianza, e il valore $1$ significherebbe «la stessa identica
 onda». I primi tre autovettori del laplaciano di una catena sono dunque i primi
-tre coseni, e gli autovalori crescono con la frequenza, come prevede la
-lettura spettrale. Che le somiglianze non arrivino a $1{,}0000$ ha una ragione
-precisa, e non dipende dal rumore numerico. Il laplaciano usato qui, quello
+tre coseni, e gli autovalori crescono con la frequenza, come prevede la lettura
+spettrale. Che le somiglianze non arrivino a $1{,}0000$ ha una ragione precisa,
+e non dipende dal rumore numerico. Il laplaciano usato qui, quello
 normalizzato, pesa ogni nodo per il numero dei suoi vicini, e i due nodi agli
 estremi della catena ne hanno uno invece di due: questo deforma leggermente
-l'onda ai bordi. Con il laplaciano che non pesa i nodi, $\mathbf{L}
-= \mathbf{D} - \mathbf{A}$, la corrispondenza è esatta: $1{,}0000$ su tutti e
-tre gli autovettori.
+l'onda ai bordi e ne alza di poco la frequenza, da $\pi k/N$ a $\pi k/(N-1)$.
+Con il laplaciano che non pesa i nodi, $\mathbf{L} = \mathbf{D} - \mathbf{A}$,
+la corrispondenza è esatta: $1{,}0000$ su tutti e tre gli autovettori.
 
-Il confronto con la codifica del Transformer mostra dove la parentela si
-ferma. Le frequenze degli autovettori sono $0{,}196$, $0{,}393$, $0{,}589$,
-$0{,}785$: crescono a passo costante, e il passo è $\pi/N$, che dipende
-dalla lunghezza della catena. Le frequenze scelte nel lavoro che ha introdotto
-i Transformer {cite}`vaswani2017attention` sono invece $1{,}000$, $0{,}316$,
-$0{,}100$, $0{,}032$: calano geometricamente e non dipendono da $N$, tanto che
-su una finestra di sedici posizioni le più basse sono così lente da risultare
-quasi piatte. Di conseguenza dodici colonne su sedici della codifica del
-Transformer somigliano soprattutto all'autovettore *banale*, quello a
-frequenza zero, e nessuna coincide con un autovettore vero, perché la
-somiglianza migliore si ferma a $0{,}916$. Le due famiglie sono dunque basi di
-onde su una linea, ordinate per frequenza ma costruite in due modi diversi.
+Il confronto con la codifica del Transformer mostra dove la parentela si ferma.
+Le frequenze dei coseni di confronto, che sono quelle esatte di $\mathbf{D} -
+\mathbf{A}$, valgono $0{,}196$, $0{,}393$, $0{,}589$, $0{,}785$: crescono a
+passo costante, e il passo è $\pi/N$ (per il laplaciano normalizzato
+$\pi/(N-1)$), che dipende dalla lunghezza della catena. Le frequenze scelte nel
+lavoro che ha introdotto i Transformer {cite}`vaswani2017attention` cominciano
+invece con $1{,}000$, $0{,}316$, $0{,}100$, $0{,}032$ (le prime quattro delle
+otto usate): calano geometricamente e non dipendono da $N$, tanto che su una
+finestra di sedici posizioni le più basse sono così lente da risultare quasi
+piatte. Di conseguenza dodici colonne su sedici della codifica del Transformer
+somigliano soprattutto all'autovettore *banale*, quello a frequenza zero, e
+nessuna coincide con un autovettore vero, perché la somiglianza migliore si
+ferma a $0{,}916$. Sono dunque due famiglie di onde su una linea, ordinate per
+frequenza ma costruite in due modi diversi.
 
 Il controllo sul segno conferma l'ambiguità: la stessa equazione è soddisfatta
 da $\mathbf{u}$ e da $-\mathbf{u}$, e nessuna delle due soluzioni è «quella
@@ -1024,12 +1032,12 @@ PyTorch e offrono uno strato già pronto per ciascuno dei modelli visti finora
 vicini e decine di raccolte di dati su cui fare prove. Oggi scrivere una GNN
 richiede poche righe di codice, come ormai accade per una rete convoluzionale.
 
-L'attenzione che nella GAT pesa i vicini di un nodo è la stessa dei
-Transformer, e questo legame dice qualcosa di più generale: le reti su grafo
-non sono un campo isolato. Sono il punto in cui convoluzione, attenzione e
-apprendimento di rappresentazioni si ritrovano, e si ritrovano per una ragione
-precisa: [ciascuna di esse nasce dall'elenco delle trasformazioni che si
-possono applicare al dato senza cambiarne il significato]{.pt-matita}. Per
+L'attenzione che nella GAT pesa i vicini di un nodo è parente stretta di quella
+dei Transformer, e questo legame dice qualcosa di più generale: le reti su
+grafo non sono un campo isolato. Sono il punto in cui convoluzione, attenzione
+e apprendimento di rappresentazioni si ritrovano, e si ritrovano per una
+ragione precisa: [ciascuna di esse nasce dall'elenco delle trasformazioni che
+si possono applicare al dato senza cambiarne il significato]{.pt-matita}. Per
 un'immagine una di queste trasformazioni è lo spostamento, per un grafo il
 riordino dei nodi, e a un elenco diverso corrisponde una rete diversa.
 
@@ -1064,24 +1072,25 @@ riordino dei nodi, e a un elenco diverso corrisponde una rete diversa.
   renderli indistinguibili (oversmoothing); l'informazione che sta lontana si
   perde passando per imbuti stretti (over-squashing); i grafi con miliardi di
   collegamenti restano costosi da addestrare; e quasi tutte queste reti danno
-  per scontato che chi è collegato si somigli, come gli amici con gusti simili,
-  e nelle reti in cui vale il contrario possono funzionare peggio di un
-  modello che non guarda affatto il grafo.
-  Per classificare i nodi di grafi come quello delle citazioni ci si ferma di
-  solito a due o tre strati: con più strati i nodi diventano troppo simili, e
-  una pila alta è anche più difficile da addestrare.
+  per scontato che i nodi collegati si somiglino, come gli amici con gusti
+  simili, e nelle reti in cui vale il contrario possono funzionare peggio di un
+  modello che non guarda affatto il grafo. Per classificare i nodi di grafi
+  come quello delle citazioni ci si ferma di solito a due o tre strati: con più
+  strati i nodi diventano troppo simili, e una pila alta è anche più difficile
+  da addestrare.
 - I Graph Transformer tolgono il vincolo del vicinato e lasciano parlare ogni
   nodo con ogni altro. Così spariscono gli imbuti per cui l'informazione
   lontana doveva passare, anche se ogni nodo deve ancora riassumere le voci di
   tutti in una fila di numeri di lunghezza fissa. La somiglianza crescente fra
   i nodi, invece, resta, e con un'attenzione che pesa tutti allo stesso modo
-  arriva in un passo solo. In più il grafo smette di contare, perché un
-  modello che collega tutti con tutti non guarda mai chi sia collegato a chi.
-  La struttura va restituita assegnando a ogni nodo una firma che dica dove si
+  arriva in un passo solo. In più il grafo smette di contare, perché un modello
+  che collega tutti con tutti non guarda mai chi sia collegato a chi. La
+  struttura va restituita assegnando a ogni nodo una firma che dica dove si
   trova nel grafo: sono le configurazioni di numeri chiamate frequenze del
   grafo (gli autovettori del laplaciano), che su una fila di nodi sono onde di
   frequenza crescente, imparentate con quelle con cui i Transformer segnano la
-  posizione delle parole ma diverse da esse.
+  posizione delle parole ma diverse da esse. In alternativa si può dire al
+  modello quanti passi separano due nodi.
 ```
 
 `````
@@ -1102,7 +1111,7 @@ riordino dei nodi, e a un elenco diverso corrisponde una rete diversa.
   anziché completo, ma calcola il punteggio con una piccola rete e non ha una
   proiezione separata per i *value*.
 - I compiti a livello di grafo richiedono un readout (somma, media, massimo).
-  La somma è la più espressiva perché conserva la molteplicità dei vicini, e
+  La somma è la più espressiva perché conserva la molteplicità dei nodi, e
   GIN la usa per eguagliare il test 1-WL di Weisfeiler–Lehman, che è il tetto
   del potere espressivo di una GNN a message passing. Il teorema richiede però
   tre iniettività (aggregazione, combinazione, readout), abbastanza strati e
@@ -1133,11 +1142,11 @@ riordino dei nodi, e a un elenco diverso corrisponde una rete diversa.
   (Graphormer). Sulla catena quegli autovettori sono sinusoidi, e in questo
   senso la costruzione generalizza la codifica sinusoidale a un grafo
   qualunque; non la contiene però come caso particolare, perché le frequenze
-  sono $\pi k/N$ e non $10000^{-2i/d}$. Lo schema GPS tiene insieme i due
-  canali, il message passing per l'informazione locale e l'attenzione per
-  quella lontana; con MPNN messe a punto con la stessa cura, però, il
-  vantaggio sul Long Range Graph Benchmark si annulla in diversi insiemi di
-  dati (Tönshoff e colleghi, 2024).
+  sono multipli di $\pi/N$ (o di $\pi/(N-1)$, con il laplaciano normalizzato) e
+  non $10000^{-2i/d}$. Lo schema GPS tiene insieme i due canali, il message
+  passing per l'informazione locale e l'attenzione per quella lontana; con MPNN
+  messe a punto con la stessa cura, però, il vantaggio sul Long Range Graph
+  Benchmark si annulla in diversi insiemi di dati (Tönshoff e colleghi, 2024).
 ```
 
 `````

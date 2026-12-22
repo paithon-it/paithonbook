@@ -15,7 +15,7 @@ sento triste», il programma riconosceva lo schema «mi sento X» e ricomponeva 
 pezzi della frase nella domanda «Da quanto tempo ti senti X?», senza capire
 nulla di ciò che leggeva.
 
-Prima delle reti neurali, il NLP era fatto in larga parte di schemi, regole e
+Prima delle reti neurali, l'NLP era fatto in larga parte di schemi, regole e
 conteggi. Questi strumenti si usano ancora ovunque: nel modulo di iscrizione
 che segnala se l'indirizzo email non è valido, in `grep` e negli altri comandi
 con cui da mezzo secolo i programmatori cercano testo dentro i file. Servono
@@ -74,7 +74,7 @@ il {doc}`capitolo sulle reti neurali </RetiNeurali/overview>`. Per descrivere
 quali sequenze di segnali potesse distinguere una rete di questi neuroni,
 Kleene introdusse questa notazione {cite}`kleene1956representation`. Le
 espressioni regolari e le reti neurali, gli strumenti «vecchi» e quelli «nuovi»
-del NLP, hanno dunque la stessa origine.
+dell'NLP, hanno dunque la stessa origine.
 
 Ken Thompson, uno dei padri del sistema operativo Unix, le portò dentro i
 programmi alla fine degli anni Sessanta {cite}`thompson1968regular`. Le inserì
@@ -109,8 +109,10 @@ volte ci è già passata. Per questo non si può scrivere un'espressione regolar
 che verifichi «ogni parentesi aperta ne ha una chiusa» quando le parentesi si
 possono annidare senza limiti: dovrebbe tenere il conto di quante parentesi ha
 aperto, e non ha un posto in cui annotarlo. Lo stesso vale per le frasi dentro
-le frasi, che sono parentesi fatte di parole: «il gatto che dorme sul divano
-che ho comprato quando…». Per analizzarle serviranno gli strumenti della
+le frasi, che sono parentesi fatte di parole: in «il topo che il gatto che il
+cane insegue rincorre scappa» ogni soggetto aspetta il proprio verbo, e
+l'ultimo arrivato, il cane, è il primo a trovarlo, come l'ultima parentesi
+aperta è la prima a chiudersi. Per analizzarle serviranno gli strumenti della
 {doc}`sezione su sintassi e
 parsing </NaturalLanguageProcessing/struttura-frase>`.
 
@@ -179,9 +181,9 @@ bilanciate, non soddisfa questa proprietà: in $a^p b^p$ la sottostringa
 ripetibile sarebbe composta di sole $a$, e ripeterla altererebbe l'uguaglianza
 fra il numero di $a$ e quello di $b$. [Nessuna espressione regolare può quindi
 verificare strutture annidate a profondità arbitraria]{.pt-matita}, come le
-parentesi bilanciate o le subordinate dentro altre subordinate. Per la sintassi
-delle lingue naturali servono strumenti più potenti, oppure modelli che la
-apprendono dai dati.
+parentesi bilanciate o le subordinate incassate l'una nel mezzo dell'altra. Per
+la sintassi delle lingue naturali servono strumenti più potenti, oppure modelli
+che la apprendono dai dati.
 
 La garanzia di un tempo lineare nella lunghezza del testo viene dall'automa,
 non dal teorema, e riguarda i motori che costruiscono l'automa, come `grep` o
@@ -735,7 +737,7 @@ Martin {cite}`jurafsky2026speech`.
   programmi che la eseguono per tentativi, inoltre, su certi schemi ambigui si
   bloccano.
 - ELIZA, `grep` e il modulo che ti avverte che l'email non è valida cercano
-  tutti degli schemi: è il NLP «a regole», ancora diffuso ovunque nella pulizia
+  tutti degli schemi: è l'NLP «a regole», ancora diffuso ovunque nella pulizia
   dei dati.
 - Normalizzare vuol dire decidere che cosa contare come «la stessa parola»: si
   porta tutto in minuscolo, si uniformano le codifiche, si tolgono le stopword
@@ -775,7 +777,7 @@ Martin {cite}`jurafsky2026speech`.
   a profondità arbitraria. Il modulo `re` di Python procede per backtracking, e
   su schemi ambigui può impiegare un tempo esponenziale.
 - ELIZA, `grep` e i validatori dei moduli web si basano sul pattern matching,
-  il NLP «a regole» ancora presente ovunque nella pulizia dei dati.
+  l'NLP «a regole» ancora presente ovunque nella pulizia dei dati.
 - La normalizzazione (minuscole, Unicode, stopword) stabilisce che cosa contare
   come «la stessa parola». Lo stemming tronca i suffissi con regole fisse; la
   lemmatizzazione risale alla forma di dizionario (*andavamo* → *andare*).

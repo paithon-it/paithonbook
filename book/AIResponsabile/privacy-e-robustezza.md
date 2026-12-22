@@ -45,14 +45,15 @@ transizione, con un'applicazione scaglionata che la {doc}`sezione sulla
 governance </AIResponsabile/allineamento-e-governance>` riporta data per data.
 
 Due principi del regolamento riguardano da vicino chi addestra un modello. Il
-primo è che per trattare i
-dati di qualcuno occorre una **base giuridica**, cioè una delle giustificazioni
-che la legge ammette: il consenso della persona, l'esecuzione di un contratto,
-oppure il *legittimo interesse* di chi tratta i dati, che però va motivato e
-messo per iscritto. Il secondo è che la persona conserva su quei dati alcuni
-diritti, che può esercitare in qualunque momento: sapere quali suoi dati sono
-trattati (accesso, art. 15), farli correggere (rettifica, art. 16), farli
-cancellare (cancellazione, art. 17) e opporsi al trattamento (art. 21).
+primo è che per trattare i dati di qualcuno occorre una **base giuridica**,
+cioè una delle sei giustificazioni che la legge ammette, fra cui il consenso
+della persona, l'esecuzione di un contratto e il *legittimo interesse* di chi
+tratta i dati, che però va motivato e messo per iscritto. Il secondo è che la
+persona conserva su quei dati alcuni diritti, che può esercitare in qualunque
+momento: sapere quali suoi dati sono trattati (accesso, art. 15), farli
+correggere (rettifica, art. 16), farli cancellare (cancellazione, art. 17) e
+opporsi al trattamento (art. 21). Gli ultimi due valgono però solo a certe
+condizioni.
 
 ```{figure} ../figures/gdpr-e-llm.svg
 :name: fig-flusso-dati-personali
@@ -62,18 +63,18 @@ cancellare (cancellazione, art. 17) e opporsi al trattamento (art. 21).
 Le stazioni che un dato personale attraversa, e le norme che le accompagnano.
 La terza stazione si chiama *inferenza*, ed è il momento in cui il modello, già
 addestrato, risponde a una domanda. L'addestramento e la risposta a una domanda
-richiedono basi giuridiche diverse: quella valida per il primo non vale
-automaticamente per la seconda. I quattro diritti, in basso, accompagnano il
-dato lungo tutto il percorso.
+possono essere due trattamenti distinti: la base giuridica valida per il primo
+non vale automaticamente per la seconda. I quattro diritti, in basso,
+accompagnano il dato lungo tutto il percorso.
 ```
 
 Il passaggio più delicato della {numref}`fig-flusso-dati-personali` è la
-seconda stazione, dove i dati diventano pesi. I pesi sono i milioni di numeri
-interni che l'addestramento corregge poco alla volta finché il modello non
-funziona. Nelle altre stazioni un dato resta un dato: sta in un archivio, si
-può trovare e si può cancellare. Nei pesi, invece, il dato non compare più in
-nessun punto preciso, eppure la sua influenza resta, distribuita su quei
-milioni di numeri. Di conseguenza, ad addestramento concluso, [per toglierlo
+seconda stazione, dove i dati diventano pesi. I pesi sono i numeri interni,
+milioni o miliardi, che l'addestramento corregge poco alla volta finché il
+modello non funziona. Nelle altre stazioni un dato resta un dato: sta in un
+archivio, si può trovare e si può cancellare. Nei pesi, invece, il dato non
+compare più in nessun punto preciso, eppure la sua influenza resta, distribuita
+su tutti quei numeri. Di conseguenza, ad addestramento concluso, [per toglierlo
 con certezza bisogna riaddestrare il modello senza quel dato]{.pt-matita}.
 
 Il riaddestramento si può rendere meno oneroso dividendo i dati in blocchi e
@@ -141,12 +142,13 @@ positivi in corrispondenza di un tasso di falsi positivi molto basso, per
 esempio lo $0{,}1\%$. Un attacco che in media supera appena il caso può infatti
 riconoscere con certezza pochi membri, e il rischio per la persona sta proprio
 in quei pochi casi. Il loro attacco, LiRA, confronta la loss dell'esempio con
-quella di modelli-ombra addestrati con e senza di esso, mediante un test del
-rapporto di verosimiglianza. La causa più comune della differenza di
-comportamento è l’*overfitting* trattato nella {doc}`sezione su sovradattamento
-e validazione </MachineLearning/overfitting-validazione>`, qui considerato come
-una vulnerabilità: più un modello si adatta ai singoli esempi, più li rende
-riconoscibili. Gli autori avvertono però che non è l'unica causa.
+quella di modelli-ombra addestrati alcuni con quell'esempio e altri senza,
+mediante un test del rapporto di verosimiglianza. La causa più comune della
+differenza di comportamento è l’*overfitting* trattato nella {doc}`sezione su
+sovradattamento e validazione </MachineLearning/overfitting-validazione>`, qui
+considerato come una vulnerabilità: più un modello si adatta ai singoli esempi,
+più li rende riconoscibili. Shokri e colleghi avvertono però che non è l'unica
+causa.
 
 L’**estrazione di dati di addestramento** (*training data extraction*) è un
 attacco più aggressivo. Carlini e colleghi {cite}`carlini2021extracting`
@@ -191,15 +193,15 @@ ricoveri, e ne ha già tolto i nomi. Restano però la data di nascita esatta,
 l'indirizzo esatto e il sesso, e queste tre informazioni insieme indicano una
 persona quasi quanto il nome. L'ospedale allora le rende più generiche: la data
 diventa una fascia d'età, l'indirizzo diventa la città. Con $k = 5$ continua
-così finché ogni combinazione di fascia e città compare almeno cinque volte.
-Chi cerca una vicina di casa (quarant'anni, di Pavia) si trova davanti
-cinque righe uguali, e non sa quale sia la sua.
+così finché ogni combinazione di fascia, città e sesso non compare almeno
+cinque volte. Chi cerca una vicina di casa (quarant'anni, di Pavia) si trova
+davanti cinque righe uguali, e non sa quale sia la sua.
 
 Il metodo ha però due punti deboli, e si vedono nella stessa tabella. Se le
-cinque righe dei quarantenni di Pavia hanno tutte la stessa diagnosi, non serve
-sapere quale sia la riga della vicina, perché la diagnosi si legge comunque. E
-se chi guarda sa qualcosa in più (per esempio che la vicina non è mai stata
-operata), le cinque righe possibili diventano due, o una sola. Si può
+cinque righe delle quarantenni di Pavia hanno tutte la stessa diagnosi, non
+serve sapere quale sia la riga della vicina, perché la diagnosi si legge
+comunque. E se chi guarda sa qualcosa in più (per esempio che la vicina non è
+mai stata operata), le cinque righe possibili diventano due, o una sola. Si può
 pretendere che in ogni gruppo di cinque righe compaiano diagnosi diverse, e che
 siano distribuite come nell'intero ospedale; ma nessuna di queste regole può
 sapere che cosa conosce già chi guarda la tabella.
@@ -224,8 +226,8 @@ valori sensibili «ben rappresentati». La $t$-closeness di Li e colleghi
 {cite}`li2007tcloseness` richiede invece che in ogni classe la distribuzione del
 valore sensibile disti al più $t$ da quella della tabella intera, con la
 distanza misurata come distanza di trasporto (*Earth Mover's Distance*). Sono
-tutte proprietà della tabella, e tutte presuppongono di sapere quali colonne
-l'avversario potrà incrociare con altre fonti. La stima di Sweeney sul
+tutte proprietà della tabella, e tutte presuppongono che si sappia quali
+colonne l'avversario potrà incrociare con altre fonti. La stima di Sweeney sul
 censimento statunitense del 1990 mostra quanto poche ne bastino: CAP, sesso e
 data di nascita rendono probabilmente unico l’$87\%$ della popolazione
 {cite}`sweeney2000simple`. Golle, rifacendo il calcolo, ottiene il $61\%$ sugli
@@ -233,44 +235,46 @@ stessi dati e il $63\%$ su quelli del 2000 {cite}`golle2006revisiting`.
 
 `````
 
-Il $k$-anonimato protegge finché chi guarda ha davanti quella sola tabella. Il
-problema nasce quando le tabelle sono due, e il caso che lo ha reso evidente è
+Il $k$-anonimato nasce proprio contro chi ha una seconda tabella da incrociare
+con la prima, ma la protezione vale soltanto per le colonne che si è pensato di
+generalizzare. Il problema si presenta quando a indicare una persona sono
+colonne che nessuno considerava pericolose, e il caso che lo ha reso evidente è
 la gara del {doc}`Netflix Prize </SistemiRaccomandazione/overview>`. I voti
 pubblicati per la gara appartenevano a circa 480.000 utenti senza nome: al
 posto della persona c'era un codice, seguito dal film, dal voto e dalla data.
-Nel 2008 Arvind Narayanan e Vitaly Shmatikov si chiesero quante informazioni
-su una persona servissero per ritrovarne la riga in quella tabella
+Nel 2008 Arvind Narayanan e Vitaly Shmatikov si chiesero quante informazioni su
+una persona servissero per ritrovarne i voti in quella tabella
 {cite}`narayanan2008robust`. La risposta, misurata sui dati della gara, è che
 ne servono poche. Con otto voti, due dei quali potevano perfino essere
-sbagliati, e con le date approssimate a quattordici giorni, il $99\%$ delle
-righe si individuava in modo univoco; con due voti soltanto e le date
+sbagliati, e con le date approssimate a quattordici giorni, il $99\%$ degli
+utenti si individuava in modo univoco; con due voti soltanto e le date
 approssimate a tre giorni, il $68\%$.
 
 Quelle poche informazioni si trovano in rete. Su Internet Movie Database gli
-utenti votano i film firmando con il proprio nome, e gli autori provarono ad
-associare le righe delle due tabelle. Poterono esaminare pochi utenti, una
-cinquantina, perché il regolamento del sito limitava la raccolta dei dati e
-loro lo rispettarono, come un malintenzionato non farebbe. Di questi, due
-corrispondevano senza ambiguità a una riga della gara: la riga più somigliante
-si staccava dalla seconda di circa $28$ e $15$ deviazioni standard, mentre per
-quasi tutti gli altri il distacco non superava $2$. Gli stessi autori avvertono
-che da un campione così piccolo non si può ricavare nessuna percentuale: questa
-parte dello studio dimostra che la strada si può percorrere, non quante
-persone si ritroverebbero percorrendola.
+utenti votano i film in pubblico, spesso con il proprio nome, e gli autori
+provarono ad associare gli utenti delle due raccolte. Poterono esaminare pochi
+utenti, una cinquantina, perché il regolamento del sito limitava la raccolta
+dei dati e loro lo rispettarono, come un malintenzionato non farebbe. Di
+questi, due corrispondevano senza ambiguità a un utente della gara: il più
+somigliante si staccava dal secondo di circa $28$ e $15$ deviazioni standard
+dei punteggi di somiglianza, mentre per quasi tutti gli altri il distacco non
+superava $2$. Gli stessi autori avvertono che da un campione così piccolo non
+si può ricavare nessuna percentuale: questa parte dello studio dimostra che la
+strada si può percorrere, non quante persone si ritroverebbero percorrendola.
 
 ```{figure} ../figures/aggancio-che-rompe-anonimato.svg
 :name: fig-aggancio-anonimato
-:alt: "Due tabelle affiancate. A sinistra la tabella pubblicata dalla gara, dove al posto della persona c'è il codice 4231 e le colonne sono film, voto e data: Fargo 4 il 3 marzo, Rain Man 5 l'11 marzo, Lebowski 3 il 2 aprile; l'ultima riga dice che ci sono altri 180 film votati e mai resi pubblici. A destra i voti firmati e pubblici di Anna Rossi sugli stessi tre film, con voti uguali e date che differiscono di pochi giorni: Rain Man 5 il 9 marzo, Fargo 4 il 5 marzo, Lebowski 3 il 4 aprile. Tre linee, due delle quali incrociate, uniscono le righe che combaciano. In basso la conclusione: il codice 4231 è Anna Rossi, e con lei i 180 film che non aveva mai messo sotto il proprio nome."
+:alt: "Due tabelle affiancate. A sinistra la tabella pubblicata per la gara, dove al posto della persona c'è il codice 4231 e le colonne sono film, voto e data: Fargo 4 il 3 marzo, Rain Man 5 l'11 marzo, Lebowski 3 il 2 aprile; l'ultima riga dice che ci sono altri 180 film votati e mai resi pubblici. A destra i voti firmati e pubblici di Anna Rossi sugli stessi tre film, con voti uguali e date che differiscono di pochi giorni: Rain Man 5 il 9 marzo, Fargo 4 il 5 marzo, Lebowski 3 il 4 aprile. Tre linee, due delle quali incrociate, uniscono le righe che combaciano. In basso la conclusione: il codice 4231 è Anna Rossi, e con lei i 180 film che non aveva mai messo sotto il proprio nome."
 :width: 92%
 
 Nessuna delle due tabelle, da sola, rivela chi sia la persona. Le righe che
 coincidono su poche caselle fanno da collegamento, e attraverso quel
-collegamento si attribuisce un nome a tutto il resto della riga che ne era
-priva.
+collegamento si attribuisce un nome a tutte le altre righe con lo stesso
+codice.
 ```
 
 La {numref}`fig-aggancio-anonimato` mostra che il difetto non stava nella
-quantità di dati pubblicati dalla gara: [l'identità di una persona non sta nel
+quantità di dati pubblicati per la gara: [l'identità di una persona non sta nel
 suo nome, ma nella combinazione di ciò che resta quando il nome è
 tolto]{.pt-matita}. Quanto quella combinazione sia rara, poi, non dipende dalla
 tabella, ma da che cosa sa chi la guarda. Per questo generalizzare i valori
@@ -285,10 +289,10 @@ che valga anche contro un avversario a cui non si è pensato. La risposta più
 solida nasce nel 2006 nella comunità crittografica, ed è la **privacy
 differenziale** (*differential privacy*) di Cynthia Dwork e colleghi
 {cite}`dwork2006calibrating`. L'idea rovescia la prospettiva: invece di
-chiedersi «questo output rivela qualcosa?», ci si chiede «l'output
-cambierebbe se un singolo individuo entrasse nei dati o ne uscisse?». Se la
-risposta è «quasi per niente», nessun individuo corre rischi per il fatto di
-esserci, perché la sua presenza non lascia una traccia rilevabile.
+chiedersi «questo output rivela qualcosa?», ci si chiede «l'output cambierebbe
+se un singolo individuo entrasse nei dati o ne uscisse?». Se la risposta è
+«quasi per niente», nessun individuo corre un rischio molto maggiore per il
+fatto di esserci, perché la sua presenza lascia una traccia appena rilevabile.
 
 `````{tab} Elementare
 
@@ -299,7 +303,7 @@ verità. Se esce croce, non risponde per sé: lancia la moneta una seconda volta
 e dice «sì» se viene testa, «no» se viene croce. Così, se qualcuno ha risposto
 «sì», tu non puoi accusarlo, perché quel «sì» potrebbe averlo deciso la moneta.
 
-Eppure la percentuale vera di evasori si può ricavare lo stesso, con un
+Eppure la percentuale vera di evasori si può stimare lo stesso, con un
 semplice calcolo. Su mille persone, circa cinquecento hanno ottenuto testa al
 primo lancio e hanno detto la verità. Le altre cinquecento hanno risposto a
 caso, e di queste la metà, cioè duecentocinquanta, avrà detto «sì» soltanto per
@@ -341,18 +345,20 @@ $$
 
 Qui $\mathcal{M}$ è la procedura randomizzata che produce l'output;
 $\mathcal{D}$ e $\mathcal{D}'$ sono *dataset vicini*, identici a meno di una
-riga; $\varepsilon \ge 0$ è il **budget di privacy**. La disuguaglianza afferma
-che aggiungere o togliere una persona può moltiplicare la probabilità di
+riga; $\varepsilon \ge 0$ è il **budget di privacy**, cioè la perdita di
+privacy che si è disposti ad accettare. La disuguaglianza afferma che
+aggiungere o togliere una persona può moltiplicare la probabilità di
 *qualunque* esito al più per $e^{\varepsilon}$. Con $\varepsilon = 0{,}5$ il
 fattore è $e^{0{,}5}\approx 1{,}65$, uno scarto modesto.
 
 Che cosa costituisca «una riga» è però una scelta, e da essa dipende chi sia
-protetto dalla garanzia. Se una persona contribuisce con $k$ righe (un
-paziente con molti esami, un utente con molti messaggi), una garanzia
-$\varepsilon$ per riga vale per quella persona al più $k\varepsilon$, per la
-proprietà di *privacy di gruppo* {cite}`dwork2014algorithmic`. In particolare
-DP-SGD, l'algoritmo che porta la privacy differenziale nell'addestramento delle
-reti, nella sua forma standard protegge il singolo esempio e non la persona.
+protetto dalla garanzia. Se una persona contribuisce con $k$ righe (un paziente
+con molti esami, un utente con molti messaggi), una garanzia $\varepsilon$ per
+riga diventa, per quella persona, una garanzia $k\varepsilon$, cioè più debole,
+per la proprietà di *privacy di gruppo* {cite}`dwork2014algorithmic`. In
+particolare DP-SGD, l'algoritmo che porta la privacy differenziale
+nell'addestramento delle reti, nella sua forma standard protegge il singolo
+esempio e non la persona.
 
 La *risposta randomizzata* usata nei sondaggi su domande imbarazzanti è un
 meccanismo
@@ -420,9 +426,9 @@ ricompare in DP-SGD. Per $\varepsilon < 1$ basta $\sigma \ge
 garanzia ottenuta è $(\varepsilon,\delta)$, non $\varepsilon$ pura.
 
 Le garanzie si compongono. Applicando agli stessi dati $m$ meccanismi
-$(\varepsilon_j,\delta_j)$ si ottiene al più una garanzia
-$\big(\sum_j \varepsilon_j,\ \sum_j \delta_j\big)$-DP; per $m$ meccanismi
-uguali, la composizione avanzata dà invece
+$(\varepsilon_j,\delta_j)$-DP, l'insieme dei risultati è $\big(\sum_j
+\varepsilon_j,\ \sum_j \delta_j\big)$-DP; per $m$ meccanismi uguali, la
+composizione avanzata dà invece
 
 $$
 \big(\varepsilon\sqrt{2m\ln(1/\delta')} + m\varepsilon(e^{\varepsilon}-1),
@@ -430,32 +436,34 @@ $$
 $$
 
 Ammettendo un $\delta' > 0$, finché $m$ resta sotto
-$2\ln(1/\delta')/\varepsilon^2$ il budget cresce come $\sqrt{m}$ anziché come
-$m$. Oltre quella soglia prevale il secondo termine, che è lineare, e per pochi
-meccanismi la somma semplice resta il limite migliore. Per la $\varepsilon$-DP
-pura, senza $\delta'$, la somma è il limite corretto.
+$2\ln(1/\delta')/(e^{\varepsilon}-1)^2$ prevale il primo termine, e il budget
+cresce all'incirca come $\sqrt{m}$ anziché come $m$. Oltre quella soglia
+prevale il secondo termine, che è lineare. La somma semplice resta il limite
+migliore per pochi meccanismi, e per qualunque $m$ quando $\varepsilon \ge \ln
+2$, perché allora il secondo termine da solo vale almeno $m\varepsilon$. Per la
+$\varepsilon$-DP pura, senza $\delta'$, la somma è il limite corretto.
 
 `````
 
-Anche un semplice conteggio, pubblicato esatto, può rivelare troppo.
-Supponiamo di voler pubblicare quanti dipendenti di un'azienda guadagnano più
-di una certa soglia, e di pubblicare il numero esatto, $42$. Il mese dopo una
-persona lascia l'azienda (e in un'azienda si sa chi se ne è andato), e il
-numero pubblicato diventa $41$. A chiunque seguisse quel numero abbiamo appena
-rivelato che quella persona stava sopra la soglia: per far trapelare proprio
-l'informazione che si voleva tenere riservata è bastato pubblicare due volte
-una statistica in apparenza innocua.
+Anche un semplice conteggio, pubblicato esatto, può rivelare troppo. Supponiamo
+di voler pubblicare quanti dipendenti di un'azienda guadagnano più di una certa
+soglia, e di pubblicare il numero esatto, $42$. Il mese dopo una persona lascia
+l'azienda (e in un'azienda si sa chi se ne è andato), gli stipendi degli altri
+non cambiano, e il numero pubblicato diventa $41$. A chiunque seguisse quel
+numero abbiamo appena rivelato che quella persona stava sopra la soglia: per
+far trapelare proprio l'informazione che si voleva tenere riservata è bastato
+pubblicare due volte una statistica in apparenza innocua.
 
-Il rimedio è pubblicare il conteggio *perturbato*, cioè sommandogli un numero
-casuale: è il meccanismo di Laplace, che prende il nome dalla distribuzione da
-cui quel numero si estrae. La quantità di rumore necessaria dipende dalla
-sensibilità, cioè da quanto una sola persona può far cambiare quel numero: di
-uno, perché una persona o è nel conteggio o non lo è, quindi $\Delta f = 1$.
-Con $\varepsilon = 0{,}5$, che corrisponde a una protezione severa, la scala
-del rumore è $b = \Delta f/\varepsilon = 2$; più $\varepsilon$ è piccolo, più
-rumore si aggiunge. Al valore vero, $42$, si somma un numero estratto attorno
-allo zero, di solito compreso entro un paio di unità e ogni tanto molto più
-grande.
+Il rimedio è pubblicare il conteggio *perturbato*, cioè con l'aggiunta di un
+numero casuale: è il meccanismo di Laplace, che prende il nome dalla
+distribuzione da cui quel numero si estrae. La quantità di rumore necessaria
+dipende dalla sensibilità, cioè da quanto una sola persona può far cambiare
+quel numero: di uno, perché una persona o è nel conteggio o non lo è, quindi
+$\Delta f = 1$. Con $\varepsilon = 0{,}5$, che corrisponde a una protezione
+severa, la scala del rumore è $b = \Delta f/\varepsilon = 2$; più $\varepsilon$
+è piccolo, più rumore si aggiunge. Al valore vero, $42$, si somma un numero
+estratto attorno allo zero, di solito compreso entro un paio di unità e ogni
+tanto molto più grande.
 
 In `numpy` il meccanismo richiede tre righe, e il codice si può eseguire così
 com'è:
@@ -478,25 +486,25 @@ print("vero:", vero, " privati:", np.round(stime, 1))
 vero: 42  privati: [42.6 40.8 37.  35.2 44. ]
 ```
 
-Se si pubblicasse molte volte, in media il rumore tenderebbe ad annullarsi,
-perché è centrato sullo zero e sbaglia per eccesso quanto per difetto. Ogni
-pubblicazione, però, è una sola estrazione, e conta il singolo valore estratto.
-Con scala $2$ lo scarto resta entro tre unità in circa tre casi su quattro. È
-una proprietà della distribuzione di Laplace, che non si potrebbe ricavare da
-cinque numeri soltanto, ma questi cinque la rispecchiano: tre estrazioni cadono
-entro quel margine. Le altre due no: una sbaglia di cinque unità, l'altra
-pubblica $35{,}2$ invece di $42$. È l'effetto, visibile a occhio, di
-$\varepsilon = 0{,}5$ su un conteggio piccolo.
+Se si pubblicasse molte volte lo stesso conteggio, in media il rumore
+tenderebbe ad annullarsi, perché è centrato sullo zero e sbaglia per eccesso
+quanto per difetto. Ogni pubblicazione, però, è una sola estrazione, e conta il
+singolo valore estratto. Con scala $2$ lo scarto resta entro tre unità in circa
+tre casi su quattro. È una proprietà della distribuzione di Laplace, che non si
+potrebbe ricavare da cinque numeri soltanto, ma questi cinque la rispecchiano:
+tre estrazioni cadono entro quel margine. Le altre due no: una sbaglia di
+cinque unità, l'altra pubblica $35{,}2$ invece di $42$. È l'effetto, visibile a
+occhio, di $\varepsilon = 0{,}5$ su un conteggio piccolo.
 
 Resta aperta la questione da cui l'esempio era partito: il problema nasceva dal
 pubblicare due volte, mentre la garanzia appena ottenuta copre una sola
 pubblicazione. La regola, in questo caso, è semplice ma sfavorevole: gli
-$\varepsilon$ delle singole pubblicazioni si sommano, e il totale si chiama
-budget di privacy. Due pubblicazioni a $\varepsilon = 0{,}5$ ciascuna mettono
-chi osserva nella stessa posizione di una sola pubblicazione a
-$\varepsilon = 1$; dieci pubblicazioni portano il totale a $5$, e a quel punto
-la protezione è scarsa. Il budget è quindi una riserva limitata, e ogni
-pubblicazione ne consuma una parte.
+$\varepsilon$ delle singole pubblicazioni si sommano, e il limite che si fissa
+al totale si chiama budget di privacy. Due pubblicazioni a $\varepsilon =
+0{,}5$ ciascuna mettono chi osserva nella stessa posizione in cui lo metterebbe
+una sola pubblicazione a $\varepsilon = 1$; dieci pubblicazioni portano il
+totale a $5$, e a quel punto la protezione è scarsa. Il budget è quindi una
+riserva limitata, e ogni pubblicazione ne consuma una parte.
 
 La formula rassicurante «adesso nessuno può sapere se quella persona c'era»
 dice più del vero, e non è ciò che la privacy differenziale promette. Una
@@ -514,11 +522,12 @@ L'ufficio del personale deve comunicare quanti dipendenti guadagnano sopra la
 soglia, e prima di annunciare il numero tira un dado speciale. Questo dado non
 ha facce da uno a sei: dà un numero vicino allo zero, più spesso piccolo che
 grande, a volte positivo e a volte negativo, e l'ufficio lo somma al conteggio
-vero. L'ampiezza del dado dipende da due cose: di quanto una sola persona può
-spostare il conteggio, cioè di uno, e la posizione della manopola, messa a
-$0{,}5$. Si divide la prima per la seconda, uno diviso mezzo, e il dado ha
-ampiezza due: i suoi tiri restano entro tre unità circa tre volte su quattro, e
-la quarta volta si allontanano di più.
+vero. L'ampiezza del dado dipende da due cose: lo spostamento massimo che una
+sola persona può causare nel conteggio, cioè uno, e la posizione della
+manopola, messa a $0{,}5$. Si divide la prima per la seconda, uno diviso mezzo,
+e il dado ha ampiezza due. L'ampiezza non è un massimo, ma dice quanto i tiri
+si allargano di solito: qui restano entro tre unità circa tre volte su quattro,
+e la quarta volta si allontanano di più.
 
 Che cosa garantisce quel dado? Supponi che, senza Mario in azienda, un certo
 numero esca dieci volte su cento. Con Mario in azienda, la manopola a $0{,}5$
@@ -575,14 +584,14 @@ che la *sua partecipazione* non abbia cambiato quasi nulla.
 
 Aggiungere rumore a un conteggio è facile, perché si tratta di un solo numero,
 pubblicato una sola volta. Una rete neurale, invece, è fatta di milioni di
-numeri, che nessuno pubblica: vengono corretti poco alla volta, migliaia di
-volte, e ogni correzione dipende dai dati. Ogni passo è quindi un'occasione in
-più per lasciare nei pesi un'impronta dei dati. Il metodo che ha reso
-praticabile la privacy differenziale in questo campo è la **DP-SGD** di Abadi
-e colleghi {cite}`abadi2016deep`. La sigla sta per *differentially private
-stochastic gradient descent*, cioè la consueta discesa stocastica del
-gradiente con la privacy differenziale incorporata, e rispetto
-all'addestramento ordinario cambia due sole cose.
+numeri, corretti poco alla volta, migliaia di volte, e ogni correzione dipende
+dai dati. Ogni passo è quindi un'occasione in più per lasciare nei pesi
+un'impronta dei dati. Il metodo che ha reso praticabile la privacy
+differenziale in questo campo è la **DP-SGD** di Abadi e colleghi
+{cite}`abadi2016deep`. La sigla sta per *differentially private stochastic
+gradient descent*, cioè la consueta discesa stocastica del gradiente con la
+privacy differenziale incorporata. Rispetto all'addestramento ordinario, il
+metodo cambia due sole cose.
 
 `````{tab} Elementare
 
@@ -611,10 +620,9 @@ vale poco, finché non si sa in quale posizione è stata messa la manopola.
 
 A ogni passo, su un minibatch, DP-SGD calcola separatamente il gradiente della
 loss per ciascun esempio, $\mathbf{g}_i = \nabla_\theta \ell(\theta,
-\mathbf{x}^{(i)}, y^{(i)})$, dove $\ell$ è la loss del singolo esempio, e lo
-sottopone a due operazioni. La prima, il **clipping per-esempio**
-(*per-example clipping*), limita la norma di ciascun gradiente a una soglia
-$C$,
+\mathbf{x}^{(i)}, y^{(i)})$, dove $\ell$ è la loss del singolo esempio. Seguono
+due operazioni. La prima, il **clipping per-esempio** (*per-example clipping*),
+limita la norma di ciascun gradiente a una soglia $C$,
 
 $$
 \bar{\mathbf{g}}_i = \mathbf{g}_i \,/\, \max\!\left(1,\ \frac{\lVert \mathbf{g}_i \rVert_2}{C}\right),
@@ -649,18 +657,20 @@ $$
 \sigma \;\ge\; c_2\,\frac{q\sqrt{T\ln(1/\delta)}}{\varepsilon},
 $$
 
-cioè il budget cresce come $q\sqrt{T}$, senza il fattore $\sqrt{\ln(T/\delta)}$
-che la composizione avanzata avrebbe aggiunto.
+cioè, a $\sigma$ e $\delta$ fissati, il budget cresce come $q\sqrt{T}$, senza
+il fattore $\sqrt{\ln(T/\delta)}$ che la composizione avanzata avrebbe
+aggiunto.
 
-Oggi lo stesso calcolo si esegue di norma con la privacy differenziale di
-Rényi {cite}`mironov2017renyi`, che lo generalizza. Un meccanismo è
-$(\alpha, \varepsilon_\alpha)$-RDP se la divergenza di Rényi di ordine $\alpha$
-fra le sue uscite su dataset vicini è al più $\varepsilon_\alpha$. Il
-meccanismo gaussiano con sensibilità $1$ e moltiplicatore $\sigma$ è
-$(\alpha,\ \alpha/(2\sigma^2))$-RDP per ogni $\alpha > 1$; nella composizione
-gli $\varepsilon_\alpha$ si sommano, e alla fine si torna a una garanzia
-$\big(\varepsilon_\alpha + \ln(1/\delta)/(\alpha - 1),\ \delta\big)$-DP,
-scegliendo l’$\alpha$ che dà il valore più piccolo.
+Oggi lo stesso calcolo si esegue di norma con la privacy differenziale di Rényi
+{cite}`mironov2017renyi`, che lo generalizza. Un meccanismo è $(\alpha,
+\varepsilon_\alpha)$-RDP se la divergenza di Rényi di ordine $\alpha$ fra le
+sue uscite su dataset vicini è al più $\varepsilon_\alpha$. Il meccanismo
+gaussiano con sensibilità $1$ e moltiplicatore $\sigma$, applicato a tutti i
+dati, è $(\alpha,\ \alpha/(2\sigma^2))$-RDP per ogni $\alpha > 1$ (con il
+sottocampionamento il valore è più piccolo, e si calcola numericamente); nella
+composizione gli $\varepsilon_\alpha$ si sommano, e alla fine si torna a una
+garanzia $\big(\varepsilon_\alpha + \ln(1/\delta)/(\alpha - 1),\
+\delta\big)$-DP, scegliendo l’$\alpha$ che dà il valore più piccolo.
 
 Il costo computazionale deriva dal clipping, che richiede i gradienti dei
 singoli esempi e non soltanto la loro somma: la memoria e il tempo di ciascun
@@ -701,8 +711,9 @@ Esiste anche una via complementare per tutelare la privacy: invece di
 proteggere l'output di un modello addestrato su dati raccolti in un unico
 posto, si evita del tutto di raccoglierli. È l'idea del **federated learning**
 (apprendimento federato), proposta da McMahan e colleghi
-{cite}`mcmahan2017communication` per addestrare la tastiera predittiva di
-milioni di telefoni senza inviare a un server ciò che le persone digitano.
+{cite}`mcmahan2017communication` per addestrare un modello sui dati di molti
+telefoni (ad esempio quello della tastiera predittiva, che impara da ciò che le
+persone digitano) senza inviarli a un server.
 
 `````{tab} Elementare
 
@@ -719,11 +730,11 @@ ricomincia.
 
 Anche ciò che il modello ha imparato, però, rivela più di quanto sembri: a
 volte, dal modello che torna al server, si riesce a risalire ai pazienti su cui
-è stato addestrato. Per questo, prima di rimandarlo, ogni ospedale gli
-aggiunge un po’ di casualità, come faceva la moneta del sondaggio, e il server
-viene costruito in modo da vedere soltanto la somma dei contributi di tutti gli
-ospedali, mai quello di uno solo. [Tenere i dati a casa riduce il rischio, ma
-non lo elimina]{.pt-matita}.
+è stato addestrato. Per questo, prima di rimandarlo, ogni ospedale gli aggiunge
+un po’ di casualità, come faceva la moneta del sondaggio, e maschera il proprio
+contributo in modo che il server possa leggere soltanto la somma di tutti, mai
+quello di un ospedale solo. [Tenere i dati a casa riduce il rischio, ma non lo
+elimina]{.pt-matita}.
 
 `````
 
@@ -764,7 +775,7 @@ con altissima sicurezza. Un'immagine modificata in questo modo è un *esempio
 avversario*. Pochi mesi prima Biggio e colleghi avevano descritto la stessa
 proprietà per classificatori più semplici, attaccandoli lungo il gradiente
 {cite}`biggio2013evasion`. L'anno dopo Goodfellow, Shlens e Szegedy spiegarono
-il fenomeno e ne diedero il metodo di costruzione più semplice
+il fenomeno e proposero il metodo più semplice per costruire questi esempi
 {cite}`goodfellow2015explaining`. Il loro esempio è diventato celebre, e la
 {numref}`fig-esempio-avversario` lo riproduce in forma schematica.
 
@@ -781,10 +792,9 @@ immagine viene poi classificata come «gibbone» (un primate) con il $99{,}3\%$
 di confidenza, anche se a occhio nudo le due immagini sono identiche.
 ```
 
-Si noti che il modello era sicuro al $58\%$ quando aveva ragione, ed è sicuro
-al $99\%$ quando ha torto. La confidenza che
-il modello dichiara non misura la sua affidabilità, e per questo quel
-numero non si può usare come una garanzia.
+Nota che il modello è sicuro al $58\%$ quando ha ragione e al $99\%$ quando ha
+torto. La confidenza che il modello dichiara non misura la sua affidabilità, e
+per questo quel numero non si può usare come una garanzia.
 
 La lettera greca nel riquadro centrale, $\rho$ (si legge «ro»), è il budget
 della perturbazione: indica di quanto si è disposti a modificare ciascun pixel.
@@ -812,14 +822,14 @@ noi il panda resta un panda.
 Nella letteratura il raggio della perturbazione ammessa si indica con
 $\varepsilon$, la stessa lettera del budget di privacy differenziale: sono le
 notazioni standard di due campi diversi, che si sovrappongono quando i due
-argomenti si trattano insieme. Qui il raggio si indica con $\rho$, perché la
-$\varepsilon$ della privacy fa parte del nome stesso delle sue definizioni
+argomenti si trattano insieme. Qui il raggio si indica con $\rho$, perché
+l’$\varepsilon$ della privacy fa parte del nome stesso delle sue definizioni
 ($\varepsilon$-DP), e rinominarla creerebbe più confusione. Con $\delta$ la
-sovrapposizione si ripete, e il rimedio cambia: la perturbazione è un vettore
-e si scrive in grassetto, $\boldsymbol{\delta}$, mentre il margine della
+sovrapposizione si ripete, e il rimedio cambia: la perturbazione è un vettore e
+si scrive in grassetto, $\boldsymbol{\delta}$, mentre il margine della
 $(\varepsilon,\delta)$-DP è uno scalare e resta in carattere tondo. Negli
-articoli sugli esempi avversari, comunque, il raggio
-continua a chiamarsi $\varepsilon$.
+articoli sugli esempi avversari, comunque, il raggio continua a chiamarsi
+$\varepsilon$.
 
 Il metodo più semplice, proposto da Goodfellow, Shlens e Szegedy, si chiama
 **Fast Gradient Sign Method** (FGSM). Fissati i pesi $\theta$, la loss non si
@@ -838,13 +848,14 @@ perturbazione, cioè la massima variazione ammessa per ogni singola componente.
 Il vincolo corrisponde a una norma $\ell_\infty$: la stessa lettera, con
 il pedice, indica una norma, mentre senza pedice indica la loss.
 
-Prendendo il solo segno, ogni componente riceve lo stesso spostamento
-$\pm\rho$, e questa scelta è la soluzione esatta del problema linearizzato. Al
-primo ordine la loss cresce di $\boldsymbol{\delta}^{\top}\mathbf{g}$, con
-$\mathbf{g} = \nabla_{\mathbf{x}}\ell$ e $\boldsymbol{\delta}$ la
-perturbazione. Fra le perturbazioni con $\lVert\boldsymbol{\delta}\rVert_\infty
-\le \rho$ il massimo di questa quantità vale $\rho\,\lVert\mathbf{g}\rVert_1$
-(disuguaglianza di Hölder) e si raggiunge per $\boldsymbol{\delta} =
+Poiché del gradiente si prende il solo segno, ogni componente riceve uno
+spostamento della stessa ampiezza, $\pm\rho$, e questa scelta è la soluzione
+esatta del problema linearizzato. Al primo ordine la loss cresce di
+$\boldsymbol{\delta}^{\top}\mathbf{g}$, con $\mathbf{g} =
+\nabla_{\mathbf{x}}\ell$ e $\boldsymbol{\delta}$ la perturbazione. Fra le
+perturbazioni con $\lVert\boldsymbol{\delta}\rVert_\infty \le \rho$ il massimo
+di questa quantità vale $\rho\,\lVert\mathbf{g}\rVert_1$ (disuguaglianza di
+Hölder) e si raggiunge per $\boldsymbol{\delta} =
 \rho\,\operatorname{sign}(\mathbf{g})$. [La perturbazione è quindi
 impercettibile sul singolo pixel e la più dannosa possibile, finché vale
 l'approssimazione lineare]{.pt-matita}. L'aumento
@@ -853,35 +864,35 @@ perché somma $d$ componenti. È questa la spiegazione *lineare* di Goodfellow,
 Shlens e Szegedy, che richiede soltanto che il modello sia abbastanza lineare
 nell'intorno dell'input.
 
-Nell'esempio originale bastava $\rho = 0{,}007$ per far passare il panda
-($57{,}7\%$) a gibbone ($99{,}3\%$). Gli autori osservano che quel valore
+Nell'esempio originale bastava $\rho = 0{,}007$ per far passare la risposta da
+panda ($57{,}7\%$) a gibbone ($99{,}3\%$). Gli autori osservano che quel valore
 corrisponde al bit meno significativo di una codifica a 8 bit *dopo la
 conversione in numeri reali operata dalla rete*. La precisazione è importante,
-perché sul solo intervallo unitario lo stesso bit varrebbe
-$1/255 \approx 0{,}004$. Il valore $0{,}007$ è il passo più piccolo
-rappresentabile *su quella scala*, e non un valore scelto sotto una soglia di
-percettibilità. Su un'altra scala il passo è diverso (sull'intervallo
-unitario, appunto, $0{,}004$), e infatti in letteratura gli attacchi si
-regolano in multipli di $1/255$.
+perché sul solo intervallo unitario lo stesso bit varrebbe $1/255 \approx
+0{,}004$. Il valore $0{,}007$ è il passo più piccolo rappresentabile *su quella
+scala*, e non un valore scelto sotto una soglia di percettibilità. Su un'altra
+scala il passo è diverso (sull'intervallo unitario, appunto, $0{,}004$), e
+infatti in letteratura gli attacchi si regolano in multipli di $1/255$.
 
 FGSM compie un unico passo, ed è quindi un attacco *debole*. La sua versione
 iterativa è stata introdotta da Kurakin e colleghi
 {cite}`kurakin2017adversarial`; aggiungendo una partenza casuale, cioè un punto
 iniziale scelto a caso fra le perturbazioni ammesse, si ottiene la **Projected
-Gradient Descent** (PGD) di Madry e colleghi
-{cite}`madry2018towards`. Il passo si ripete più volte con un'ampiezza $\alpha$
-piccola, e ogni volta il punto ottenuto si riproietta dentro la palla di raggio
-$\rho$ centrata nell'input originale,
+Gradient Descent** (PGD) di Madry e colleghi {cite}`madry2018towards`. Il passo
+si ripete più volte con un'ampiezza $\alpha$ piccola (che non è l'ordine
+$\alpha$ della divergenza di Rényi), e ogni volta il punto ottenuto si
+riproietta dentro la palla di raggio $\rho$ centrata nell'input originale,
 
 $$
 \mathbf{x}^{t+1} = \Pi_{\mathcal{B}(\mathbf{x},\rho)}\!\Big( \mathbf{x}^{t} + \alpha \operatorname{sign}\!\big(\nabla_{\mathbf{x}} \ell(\theta, \mathbf{x}^{t}, y)\big) \Big),
 $$
 
-dove $\Pi_{\mathcal{B}(\mathbf{x},\rho)}$ è la proiezione sull'insieme delle
-perturbazioni ammesse (la palla $\ell_\infty$ di raggio $\rho$ centrata in
-$\mathbf{x}$). PGD è considerato l'attacco «di primo ordine» più forte e,
-soprattutto, è alla base della difesa. Madry e colleghi formulano la robustezza
-come un problema **min-max**, $\min_\theta
+dove $\Pi_{\mathcal{B}(\mathbf{x},\rho)}$ è la proiezione sull'insieme degli
+input ammessi (la palla $\ell_\infty$ di raggio $\rho$ centrata in
+$\mathbf{x}$). Madry e colleghi considerano la PGD il più forte fra gli
+attacchi «di primo ordine», quelli che usano soltanto il gradiente, e la
+mettono alla base della difesa. Formulano infatti la robustezza come un
+problema **min-max**, $\min_\theta
 \mathbb{E}_{(\mathbf{x},y)}\big[\max_{\boldsymbol{\delta} \in
 \mathcal{B}(\mathbf{0},\rho)} \ell(\theta, \mathbf{x}+\boldsymbol{\delta},
 y)\big]$, in cui l'attaccante (il $\max$ interno, risolto da PGD) e il
@@ -889,18 +900,19 @@ difensore (il $\min$ esterno, l'addestramento) si affrontano.
 
 Il teorema di Danskin giustifica l'uso, nell'addestramento, del gradiente
 calcolato nel punto trovato dall'attacco: se il massimo interno fosse risolto
-esattamente, quel gradiente sarebbe una direzione di discesa per il problema
-esterno. Il teorema vale per funzioni con derivata continua, e una rete con
-ReLU, a rigore, non lo è.
+esattamente, l'opposto di quel gradiente sarebbe una direzione di discesa per
+il problema esterno. Il teorema vale per funzioni con derivata continua, e
+quella di una rete con ReLU, a rigore, non lo è.
 
-Il costo è di $K$ passi di PGD per ogni passo di addestramento, cioè circa
-$K+1$ volte il costo dell'addestramento normale. Anche il compromesso fra
-accuratezza e robustezza si può misurare. Su CIFAR-10 con $\rho = 8/255$ la
-rete di Madry e colleghi (una ResNet allargata dieci volte) classifica
-correttamente il $45{,}8\%$ degli esempi attaccati con PGD a $20$ passi, con
-pieno accesso al modello, e l’$87{,}3\%$ degli esempi intatti. La stessa
-architettura addestrata normalmente arriva al $95{,}2\%$ sugli esempi intatti,
-ma sotto lo stesso attacco scende al $3{,}5\%$.
+Se per ogni passo di addestramento si eseguono $K$ passi di PGD (la lettera che
+nel federated learning contava i client), il costo è circa $K+1$ volte quello
+dell'addestramento normale. Anche il compromesso fra accuratezza e robustezza
+si può misurare. Su CIFAR-10 con $\rho = 8/255$ la rete di Madry e colleghi
+(una ResNet allargata dieci volte) classifica correttamente il $45{,}8\%$ degli
+esempi attaccati con PGD a $20$ passi, da un avversario che ha pieno accesso al
+modello, e l’$87{,}3\%$ degli esempi intatti. La stessa architettura addestrata
+normalmente arriva al $95{,}2\%$ sugli esempi intatti, ma sotto lo stesso
+attacco scende al $3{,}5\%$.
 
 `````
 
@@ -929,7 +941,7 @@ tipo: si modifica ogni pixel di pochissimo, e non si modifica nient'altro. È un
 tipo di manomissione comodo da studiare, ma non è quello che si incontra nella
 realtà. Un cartello stradale si può ruotare, mettere in ombra, coprire per metà
 con un adesivo; una frase si può dire con altre parole. Un modello addestrato
-a resistere ai ritocchi minuscoli non per questo resiste a nessuna di queste
+a resistere ai ritocchi minuscoli non per questo resiste anche a queste
 modifiche.
 
 Difendersi dagli esempi avversari è una rincorsa continua. Si propone una
@@ -966,17 +978,18 @@ stato costruito, e non soltanto quanti ne sono stati usati.
 
 `````{tab} Superiore
 
-Nella forma più usata, FGSM e PGD operano dentro la palla $\ell_\infty$,
-mentre la certificazione con il randomized smoothing opera in una palla
-$\ell_2$: è una scelta che dipende dal **modello di minaccia** (*threat
-model*). Quel perimetro, però, non descrive l'avversario reale, ma ciò che è
-comodo trattare, perché è differenziabile, si può proiettare e quindi si presta
-all'ottimizzazione. Le perturbazioni che contano nella pratica non hanno una
-norma $\ell_p$ piccola: una rotazione, un ritaglio, un'ombra, un adesivo su un
-segnale stradale, una frase riformulata. Un modello robusto a
-$\rho = 8/255$ non è per questo robusto a nessuna di queste. Ne segue che
-«robusto» è sempre una proprietà relativa a un perimetro dichiarato e a un
-attacco misurato, mai un attributo del modello in sé.
+Nella forma più usata, FGSM e PGD operano dentro la palla $\ell_\infty$, mentre
+la certificazione con il randomized smoothing opera in una palla $\ell_2$: nel
+primo caso la norma fa parte del **modello di minaccia** (*threat model*) che
+si è scelto, nel secondo discende dal rumore gaussiano. Una palla $\ell_p$,
+però, non descrive l'avversario reale, ma ciò che è comodo trattare, perché su
+di essa si proietta con facilità e si può quindi ottimizzare con il gradiente.
+Le perturbazioni che contano nella pratica non hanno una norma $\ell_p$
+piccola: una rotazione, un ritaglio, un'ombra, un adesivo su un segnale
+stradale, una frase riformulata. Un modello robusto a $\rho = 8/255$ non è per
+questo robusto anche rispetto a queste. Ne segue che «robusto» è sempre una
+proprietà relativa a un perimetro dichiarato e a un attacco misurato, mai un
+attributo del modello in sé.
 
 Molte difese euristiche proposte dopo il 2015 sono state in seguito aggirate.
 Athalye e colleghi {cite}`athalye2018obfuscated` mostrarono che davano una
@@ -1017,9 +1030,9 @@ dove $\Phi^{-1}$ è l'inversa della funzione di ripartizione della normale
 standard. Il raggio cresce con $\sigma$ e con la nettezza del voto, ma la
 stessa $\sigma$ che lo allarga perturba di più gli input e abbassa
 l'accuratezza. Su ImageNet gli autori certificano un'accuratezza top-1 del
-$49\%$ entro norma $\ell_2$ pari a $0{,}5$. Tradotta in norma $\ell_\infty$ su
-un'immagine di $d$ componenti (il numero di pixel per il numero di canali), la
-stessa garanzia si restringe di un fattore $\sqrt{d}$.
+$49\%$ per perturbazioni di norma $\ell_2$ fino a $0{,}5$. Tradotta in norma
+$\ell_\infty$ su un'immagine di $d$ componenti (il numero di pixel per il
+numero di canali), la stessa garanzia si restringe di un fattore $\sqrt{d}$.
 
 Anche questa garanzia ha un perimetro preciso. Il teorema riguarda il
 classificatore lisciato, non quello di partenza; e poiché il classificatore
@@ -1036,10 +1049,10 @@ Gli esempi avversari agiscono in fase di *inferenza*, su un modello già
 addestrato. Esiste una minaccia analoga che agisce invece in fase di
 *addestramento*: il **data poisoning** (avvelenamento dei dati), in cui
 l'attaccante inserisce esempi malevoli nel dataset per degradare il modello o
-per installarvi una **backdoor**. Una backdoor è un innesco segreto (un
-piccolo adesivo su un segnale stradale, una parola-chiave in un testo) che,
-quando è presente, provoca a comando una risposta scelta dall'attaccante,
-mentre su tutti gli altri input il modello si comporta normalmente
+per installarvi una **backdoor**. Una backdoor è un comportamento nascosto:
+quando nell'input compare un innesco segreto (un piccolo adesivo su un segnale
+stradale, una parola-chiave in un testo), il modello dà la risposta scelta
+dall'attaccante, mentre su tutti gli altri input si comporta normalmente
 {cite}`gu2017badnets`. Per questo la provenienza dei dati di addestramento va
 presa sul serio.
 
@@ -1051,7 +1064,7 @@ oppure modificare una pagina poco prima che ne venga acquisita un'istantanea.
 Con una sessantina di dollari si sarebbe potuto controllare così lo $0{,}01\%$
 di una grande raccolta di immagini con didascalia {cite}`carlini2024poisoning`.
 Souly e colleghi, a loro volta, trovano che per impiantare una backdoor
-semplice (testo senza senso dopo una parola d'innesco) servono circa 250
+semplice (testo senza senso dopo una parola d'innesco) bastano circa 250
 documenti avvelenati, per modelli che vanno da 600 milioni a 13 miliardi di
 parametri, benché il modello più grande veda più di venti volte i dati puliti
 del più piccolo {cite}`souly2025poisoning`. A decidere è il numero assoluto dei
@@ -1116,12 +1129,12 @@ verdi, e su un brano corto lo cancella.
 
 C'è poi un limite più profondo del testo corto e della riscrittura, che non
 dipende da chi attacca ma dal testo stesso: il metodo delle due liste funziona
-soltanto dove il modello aveva una scelta. Se il modello sta scrivendo qualcosa
-di quasi obbligato (dopo «Barack» viene «Obama», e non ci sono alternative),
-allora o rispetta il sorteggio e scrive una sciocchezza, o scrive la parola
-giusta e non lascia traccia. In un testo ricco di scelte, come un racconto, il
-segno si nasconde benissimo; nel codice sorgente, nelle citazioni o negli
-elenchi di numeri non trova quasi posto.
+soltanto dove il modello può scegliere. Se il modello sta scrivendo qualcosa di
+quasi obbligato (dopo «Barack» viene «Obama», e non ci sono alternative), e
+«Obama» è capitato fra le parole rosse, allora o rispetta il sorteggio e scrive
+una sciocchezza, o scrive la parola giusta e non lascia traccia. In un testo
+ricco di scelte, come un racconto, il segno si nasconde benissimo; nel codice
+sorgente, nelle citazioni o negli elenchi di numeri non trova quasi posto.
 
 Sulle immagini l'idea è la stessa, ma cambiano i mezzi: la filigrana nascosta
 modifica di pochissimo migliaia di pixel secondo uno schema segreto, in modo
@@ -1140,12 +1153,15 @@ ceralacca con il timbro di famiglia: solo chi possiede il timbro sa imprimerlo,
 ma chiunque può confrontare l'impronta con il disegno del timbro, che è
 pubblico. Il timbro corrisponde a una chiave segreta, il disegno a una chiave
 che il produttore distribuisce a tutti, e il confronto lo esegue un programma.
-Se il sigillo non corrisponde, il cartellino è falso, e lo si scopre subito.
+Se il sigillo non corrisponde, il cartellino è falso, e lo si scopre subito. Il
+sigillo, però, dice chi ha firmato il cartellino, non che ciò che c'è scritto
+sia vero.
 
-La differenza fra i due metodi si vede bene con una foto dello schermo, che
-copia i pixel e scarta tutto il resto: il cartellino sparisce, mentre la
-filigrana resta, anche se un po’ indebolita. In compenso il cartellino racconta
-la storia del file, mentre la filigrana dice soltanto «sono artificiale».
+La differenza fra i due metodi si vede bene con una cattura dello schermo (uno
+*screenshot*), che copia i pixel e scarta tutto il resto: il cartellino
+sparisce, mentre la filigrana resta, anche se un po’ indebolita. In compenso il
+cartellino racconta la storia del file, mentre la filigrana dice soltanto «sono
+artificiale».
 
 Né la filigrana né il cartellino offrono una protezione completa, e
 migliorarli non basta. Il cartellino si stacca in un secondo. Per la
@@ -1186,42 +1202,43 @@ cadono nella lista verde. Un testo si dichiara marcato se $z > 4$:
 nell'approssimazione normale, un testo non marcato supera questa soglia con
 probabilità di circa $3 \cdot 10^{-5}$.
 
-Il lavoro originale propone un esempio con mille token tutti verdi,
-$\gamma = 0{,}5$ e un attaccante che conosce le liste e sceglie ogni
-sostituzione nel modo per lui più efficace, così che ciascuna sostituzione
-elimini due verdi. In questo caso la soglia cade a
-$500 + 4\sqrt{250} \approx 563$ verdi. Per scendere sotto la soglia bisogna
-togliere almeno $437$ verdi, cioè eseguire almeno $219$ sostituzioni, più di un
-token su cinque; gli autori, con un calcolo più approssimativo, parlano di
-circa un quarto dei token. Con la marca morbida, quella che aggiunge ai logit
-soltanto un bias, i verdi di partenza sono meno,
-e per scendere sotto la soglia bastano meno sostituzioni. Chi non conosce le
-liste, invece, deve modificare più token, perché ogni sostituzione gli produce
-in media un solo rosso. Una finestra di contesto più ampia rende le liste più
-difficili da ricostruire per chi attacca, ma in cambio più fragili rispetto
-alle modifiche.
+Il lavoro originale propone un esempio con mille token tutti verdi, $\gamma =
+0{,}5$ e un attaccante che conosce le liste e sceglie ogni sostituzione nel
+modo per lui più efficace, così che ciascuna sostituzione elimini due verdi. In
+questo caso la soglia cade a $500 + 4\sqrt{250} \approx 563$ verdi. Per
+scendere sotto la soglia bisogna togliere almeno $437$ verdi, cioè eseguire
+almeno $219$ sostituzioni, più di un token su cinque; gli autori, con un
+calcolo più approssimativo, parlano di circa un quarto dei token. Con la marca
+morbida, quella che aggiunge ai logit soltanto un bias, i verdi di partenza
+sono meno, e per scendere sotto la soglia bastano meno sostituzioni. Chi non
+conosce le liste, invece, deve modificare più token, perché ogni sostituzione
+produce in media un solo rosso. Una finestra di contesto più ampia rende le
+liste più difficili da ricostruire per chi attacca, ma in cambio più fragili
+rispetto alle modifiche.
 
 Un limite più strutturale dipende dal testo e non dall'attaccante: la marca si
-può nascondere soltanto dove il modello aveva una scelta, cioè dove l'entropia
+può nascondere soltanto dove il modello può scegliere, cioè dove l'entropia
 della distribuzione sul token successivo è alta. Su un testo a bassa entropia
 (codice, citazioni, completamenti quasi deterministici) o non si riesce a
 marcare, o si marca alterando il testo; è il caso limite di «Barack» seguito da
 «Obama», quando «Obama» è finito nella lista rossa. Lo stesso lavoro lega
 esplicitamente il numero atteso di token verdi all'entropia media della
 sequenza: le sequenze ad alta entropia si rilevano con pochi token, quelle a
-bassa entropia ne richiedono molti di più. I due parametri del metodo, la
-quota verde $\gamma$ e l'entità del bias sui logit, aumentano la capacità di
-rilevazione a scapito della qualità del testo, e il limite che possono
-raggiungere è fissato dall'entropia, non dalla sola lunghezza.
+bassa entropia ne richiedono molti di più. I parametri del metodo sono due. Un
+bias più forte sui logit aumenta la capacità di rilevazione a scapito della
+qualità del testo; una quota verde $\gamma$ più piccola rende ogni token verde
+più indicativo, ma restringe la scelta del modello. In entrambi i casi il
+limite che si può raggiungere è fissato dall'entropia, non dalla sola
+lunghezza.
 
-Il punto debole è la parafrasi, che erode la marca. Se il testo viene
-riscritto da un altro modello, la frazione di verdi torna verso $\gamma$, e sui
-brani corti scende sotto la soglia del test; sui brani lunghi ne resta spesso
+Il punto debole è la parafrasi, che erode la marca. Se il testo viene riscritto
+da un altro modello, la frazione di verdi torna verso $\gamma$, e sui brani
+corti scende sotto la soglia del test; sui brani lunghi ne resta spesso
 abbastanza per rilevarla ancora, a condizione di esaminare più token. A chi
-attacca serve però un parafrasatore abbastanza abile da non degradare il
-testo. Sulle immagini, il ridimensionamento, il ritaglio, la ricompressione o
-una foto dello schermo erodono il segnale, e la foto dello schermo cancella
-anche i metadati C2PA.
+attacca serve però un parafrasatore abbastanza abile da non degradare il testo.
+Sulle immagini, il ridimensionamento, il ritaglio, la ricompressione o una foto
+dello schermo erodono il segnale, e tanto la foto quanto la cattura dello
+schermo cancellano anche i metadati C2PA.
 
 Esiste infine un limite di natura teorica, che non dipende
 dall'implementazione. Zhang e colleghi {cite}`zhang2023watermarks` dimostrano
@@ -1330,14 +1347,16 @@ risposta sbagliata. La quarta riga dell'uscita mostra che la spinta
 complessiva vale $0{,}82$, contro il $6{,}00$ dell'esempio di partenza: meno di
 un settimo.
 
-Le spinte, però, non si sommano in modo lineare: $0{,}82$ non è trenta volte
+Le lunghezze delle spinte, però, non si sommano: $0{,}82$ non è trenta volte
 $0{,}15$, che farebbe $4{,}5$. Le trenta spinte sono concordi nel verso, perché
-ciascuna fa salire l'errore, ma ciascuna muove una caratteristica diversa,
-cioè agisce lungo un asse diverso. Gli spostamenti lungo assi diversi si
-compongono come nel teorema di Pitagora: si elevano al quadrato, si sommano, e
-della somma si prende la radice. Il calcolo si può rifare a mano: $0{,}15$ al
-quadrato fa $0{,}0225$, moltiplicato per trenta fa $0{,}675$, e la radice di
-$0{,}675$ è $0{,}82$.
+ciascuna fa salire l'errore, ma ciascuna muove una caratteristica diversa, cioè
+agisce lungo un asse diverso. Gli spostamenti lungo assi diversi si compongono
+come nel teorema di Pitagora: si elevano al quadrato, si sommano, e della somma
+si prende la radice. Il calcolo si può rifare a mano: $0{,}15$ al quadrato fa
+$0{,}0225$, moltiplicato per trenta fa $0{,}675$, e la radice di $0{,}675$ è
+$0{,}82$. Gli effetti sul punteggio del modello (il numero che poi trasforma in
+probabilità), invece, si sommano uno all'altro, ed è per questo che trenta
+spinte così piccole bastano a cambiare la risposta.
 
 L'ultima riga dice quanto l'esempio sia rappresentativo. Su cinquecento esempi
 nuovi, mai visti in addestramento, una spinta di questa ampiezza ribalta il
@@ -1394,21 +1413,21 @@ Poiché il logit di partenza era $2{,}09$, questa variazione basta a far
 scendere la probabilità da $0{,}890$ a $0{,}190$.
 
 La variazione del logit cresce con il numero di dimensioni, perché somma un
-contributo per ciascuna componente. [In alta dimensione (dove vivono immagini e
-testi) bastano tante piccole spinte concordi per superare il
-confine]{.pt-matita}. In PyTorch la stessa formula si scriverebbe con
-`x.requires_grad_(True)`, un passaggio `loss.backward()` e
-`x + rho * x.grad.sign()`: l'idea è identica, e il gradiente rispetto
-all'input viene calcolato automaticamente.
+contributo per ciascuna componente. [In alta dimensione (dove vivono le
+immagini, o gli embedding di un testo) bastano tante piccole spinte concordi
+per superare il confine]{.pt-matita}. In PyTorch la stessa formula si
+scriverebbe con `x.requires_grad_(True)`, un passaggio `loss.backward()` e `x +
+rho * x.grad.sign()`: l'idea è identica, e il gradiente rispetto all'input
+viene calcolato automaticamente.
 
 `````
 
 La privacy e la robustezza si somigliano più di quanto la distanza fra i due
 argomenti lasci pensare: in nessuna delle due esiste la proprietà di essere «al
-sicuro», ma soltanto garanzie, ciascuna con il suo costo e il suo perimetro.
-Con lo stesso criterio si legge la {doc}`sezione sulla sicurezza dei modelli di
-linguaggio </AIResponsabile/sicurezza-llm>`, che rivolge la stessa domanda a
-questi modelli.
+sicuro»: esistono soltanto garanzie, ciascuna con il suo costo e il suo
+perimetro. Con lo stesso criterio si legge la {doc}`sezione sulla sicurezza dei
+modelli di linguaggio </AIResponsabile/sicurezza-llm>`, che rivolge la stessa
+domanda a questi modelli.
 
 `````{tab} Elementare
 
@@ -1422,10 +1441,10 @@ questi modelli.
   visto.
 - In Europa una legge stabilisce che cosa si può fare con i dati di una
   persona, e le dà il diritto di sapere quali suoi dati sono trattati, di farli
-  correggere e di farli cancellare. La difficoltà è che dai pesi di un modello
-  già addestrato i dati si tolgono con certezza solo riaddestrando il modello,
-  per intero o almeno nella parte che li aveva visti: dagli archivi si
-  cancellano con un clic, dai pesi no.
+  correggere e, a certe condizioni, di farli cancellare. La difficoltà è che
+  dai pesi di un modello già addestrato i dati si tolgono con certezza solo
+  riaddestrando il modello, per intero o almeno nella parte che li aveva visti:
+  dagli archivi si cancellano con un clic, dai pesi no.
 - Il metodo della moneta lanciata prima di rispondere protegge la singola
   persona e permette comunque di stimare il totale: si aggiunge un po’ di
   casualità, in quantità nota. Una manopola decide quanta: più casualità vuol
@@ -1437,7 +1456,7 @@ questi modelli.
 - Togliere i nomi non basta: pochi dettagli presi altrove (una manciata di
   voti dati a dei film, con la data) bastano per ritrovare una persona in una
   tabella «anonima», come è successo con i dati del Netflix Prize. E non basta
-  nemmeno rendere più generiche le caselle finché ogni riga ha delle gemelle,
+  nemmeno rendere più generiche le caselle fino a dare a ogni riga delle gemelle,
   se le gemelle hanno tutte la stessa diagnosi.
 - Un'altra strada è non raccogliere affatto i dati: si manda il modello a
   casa di chi li possiede, ciascuno lo addestra un po’ sui propri dati e
@@ -1468,7 +1487,8 @@ questi modelli.
 - I modelli memorizzano i dati rari o ripetuti. Ne derivano gli attacchi di
   *membership inference*, che stabiliscono se un individuo faceva parte dei
   dati di addestramento, e l’estrazione verbatim di dati sensibili dagli LLM.
-  La memorizzazione è l'overfitting considerato come falla di privacy.
+  L'overfitting favorisce la memorizzazione, che però si osserva anche nei
+  modelli che generalizzano bene.
 - La privacy differenziale {cite}`dwork2006calibrating` garantisce, aggiungendo
   un rumore calibrato sulla sensibilità (meccanismo di Laplace), che la
   probabilità di qualunque esito cambi al più di un fattore $e^{\varepsilon}$
@@ -1476,16 +1496,18 @@ questi modelli.
   un'impossibilità di dedurre ({cite}`dwork2014algorithmic`: *nothing is
   learned* è irraggiungibile), e non copre le inferenze sulla popolazione. Il
   valore di $\varepsilon$ va sempre controllato: $e^{0{,}5}\approx 1{,}65$, ma
-  $e^{8}\approx 3000$. DP-SGD {cite}`abadi2016deep` la porta nel deep learning
-  con il clipping per-esempio e il rumore gaussiano; su MNIST fa perdere poco
-  più di un punto di accuratezza a $\varepsilon \approx 8$, cioè con una
-  garanzia debole, e già tre punti a $\varepsilon = 2$.
+  $e^{8}\approx 3000$. DP-SGD {cite}`abadi2016deep` la porta nel deep learning,
+  nella forma più debole $(\varepsilon,\delta)$, con il clipping per-esempio e
+  il rumore gaussiano; su MNIST, con $\delta = 10^{-5}$, fa perdere poco più di
+  un punto di accuratezza a $\varepsilon \approx 8$, cioè con una garanzia
+  debole, e già tre punti a $\varepsilon = 2$.
 - La de-identificazione non protegge: pochi attributi incrociati con una fonte
   esterna bastano a reidentificare (nel Netflix Prize otto voti con le date
-  approssimate individuano il $99\%$ delle righe). Il $k$-anonimato cede già
-  agli attacchi di omogeneità e di conoscenza di sfondo, e vale solo contro chi
-  non ha altre tabelle da incrociare. Per il GDPR i dati pseudonimizzati
-  restano dati personali.
+  approssimate individuano il $99\%$ degli utenti). Il $k$-anonimato cede già
+  agli attacchi di omogeneità e di conoscenza di sfondo, e contro chi incrocia
+  altre tabelle protegge solo per le colonne trattate come
+  quasi-identificatori. Per il GDPR i dati pseudonimizzati restano dati
+  personali.
 - Il federated learning {cite}`mcmahan2017communication` porta il modello ai
   dati invece del contrario (FedAvg); dai gradienti condivisi, però,
   l'informazione trapela, e gli aggiornamenti vanno protetti con la DP e con
@@ -1498,14 +1520,14 @@ questi modelli.
   $\varepsilon$, che in questo capitolo indica già il budget di privacy.
 - La palla $\ell_p$ è una comodità matematica, non il modello di minaccia
   reale: la robustezza si dichiara sempre insieme al perimetro e all'attacco.
-- Sul lato dell'output, il watermarking del testo sbilancia la scelta dei
-  token verso una lista pseudo-casuale e si rileva con un test d'ipotesi
+- Sul lato dell'output, il watermarking del testo sbilancia la scelta dei token
+  verso una lista pseudo-casuale e si rileva con un test d'ipotesi
   {cite}`kirchenbauer2023watermark`. Funziona dove l'entropia è alta, non sul
   testo quasi obbligato, e una parafrasi lo erode fino a cancellarlo sui brani
   corti. Il C2PA allega invece una provenienza firmata, che uno screenshot
-  elimina. Nessun watermark può essere insieme impercettibile e robusto
-  {cite}`zhang2023watermarks`: rende il falso più costoso, ma non stabilisce
-  che cosa sia vero.
+  elimina. Sotto ipotesi plausibili sull'avversario, un watermark non può
+  essere insieme impercettibile e robusto {cite}`zhang2023watermarks`: rende il
+  falso più costoso, ma non stabilisce che cosa sia vero.
 - Non esiste una difesa definitiva: è una corsa agli armamenti. La robustezza
   certificata offre garanzie dimostrate, ma su raggi piccoli, e nel caso del
   *randomized smoothing* {cite}`cohen2019certified` si tratta di garanzie

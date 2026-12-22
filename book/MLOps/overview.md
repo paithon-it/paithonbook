@@ -32,19 +32,18 @@ i calcoli. Il messaggio della figura è che addestrare il modello è soltanto un
 piccola parte del lavoro: il resto è il sistema che gli sta intorno.
 
 Si sente ripetere spesso che moltissimi modelli non arrivano mai **in
-produzione**, cioè a essere usati ogni giorno da persone
-reali. È un'osservazione diffusa, ma più aneddotica che misurata. Il problema
-che sta alla base, però, è documentato. Una rassegna di casi reali lo
-ricostruisce progetto per progetto, e mostra quanti ostacoli si incontrino in
-*ogni* tappa del percorso che porta un modello dal prototipo al servizio: nella
-raccolta e nella verifica dei dati, nella consegna del modello al mondo reale
-(il *deployment*), nella sua sorveglianza e nella sua manutenzione
-{cite}`paleyes2022challenges`. In altre parole, in laboratorio i modelli fanno
-previsioni accurate, ma nessuno ha pensato a come fornire loro i dati in
-produzione, a come aggiornarli e a come tenerli sotto controllo. Tutto ciò che
-sta intorno al modello ha ormai un nome, **MLOps**: la sigla unisce *ML*, per
-machine learning, e *Ops*, per operazioni, cioè la gestione quotidiana di ciò
-che è in funzione.
+produzione**, cioè a essere usati ogni giorno da persone reali. È
+un'osservazione diffusa, ma più aneddotica che misurata. Il problema che sta
+alla base, però, è documentato. Una rassegna di casi reali lo ricostruisce fase
+per fase, e mostra quanti ostacoli si incontrino in *ogni* tappa del percorso
+che porta un modello dal prototipo al servizio: nella raccolta e nella verifica
+dei dati, nella consegna del modello al mondo reale (il *deployment*), nella
+sua sorveglianza e nella sua manutenzione {cite}`paleyes2022challenges`. In
+altre parole, in laboratorio i modelli fanno previsioni accurate, ma nessuno ha
+pensato a come fornire loro i dati in produzione, a come aggiornarli e a come
+tenerli sotto controllo. Tutto ciò che sta intorno al modello ha ormai un nome,
+**MLOps**: la sigla unisce *ML*, per machine learning, e *Ops*, per operazioni,
+cioè la gestione quotidiana di ciò che è in funzione.
 
 In questo capitolo seguiamo il modello fuori dal laboratorio. Vediamo anzitutto
 perché l'addestramento è soltanto una piccola parte del sistema, che cosa si
@@ -115,22 +114,22 @@ ne costituisce una frazione minima.
 
 Il debito più caratteristico è l’**entanglement** (letteralmente, l'intreccio),
 riassunto dal principio **CACE**: *Changing Anything Changes Everything*. In un
-modello di ML nessuna *feature* è indipendente dalle altre. Consideriamo
-modifiche come cambiare la distribuzione di un solo ingresso, aggiungerne o
-toglierne uno, ritoccare un iperparametro. Al riaddestramento successivo
-ciascuna di esse può alterare il peso di tutte le feature, anche di quelle che
-non ha toccato, perché i pesi si stimano congiuntamente: una feature che cambia
-ridistribuisce il contributo di quelle correlate con essa, come accade ai
-coefficienti di una regressione con predittori correlati.
+modello di ML quasi nessuna *feature* agisce indipendentemente dalle altre.
+Consideriamo modifiche come cambiare la distribuzione di un solo ingresso,
+aggiungerne o toglierne uno, ritoccare un iperparametro. Al riaddestramento
+successivo ciascuna di esse può alterare il peso di tutte le feature, anche di
+quelle che non ha toccato, perché i pesi si stimano congiuntamente: una feature
+che cambia ridistribuisce il contributo di quelle correlate con essa, come
+accade ai coefficienti di una regressione con predittori correlati.
 
 Se il modello non viene riaddestrato, cambia soltanto l'ingresso; l'effetto
-sull'uscita dipende però ancora dai valori di tutte le altre feature, tranne che
-nei modelli additivi, nei quali ogni feature contribuisce indipendentemente
-dalle altre. In entrambi i casi, esclusa quell'eccezione, le predizioni si
-spostano in modo non locale e difficile da prevedere. È l'opposto della
-modularità a cui ci ha abituati l'ingegneria del software tradizionale, e per
-questo un sistema di ML non si governa con le sole pratiche del software
-classico.
+sull'uscita dipende però ancora dai valori di tutte le altre feature, tranne
+che nei modelli additivi, nei quali ogni feature contribuisce indipendentemente
+dalle altre. In entrambi i casi, esclusi i modelli additivi non riaddestrati,
+le predizioni si spostano in modo non locale e difficile da prevedere. È
+l'opposto della modularità a cui ci ha abituati l'ingegneria del software
+tradizionale, e per questo un sistema di ML non si governa con le sole pratiche
+del software classico.
 
 `````
 
@@ -322,12 +321,12 @@ controllo per anni.
 Il notebook è la prima delle cinque caselle, non l'ultima. Dopo di lui il
 codice esce dal foglio e diventa un programma di cui si conserva ogni versione
 (`Git`); il programma viene messo dietro uno sportello a cui altri programmi
-possono rivolgersi (l’*API*); lo sportello viene chiuso in una scatola che porta
-con sé, su ogni computer, lo stesso ambiente (il *container*); e solo allora il
-servizio si apre al pubblico, sotto sorveglianza. Le quattro tappe che seguono
-la prima non aggiungono intelligenza al modello, ma creano le condizioni perché
-quell'intelligenza serva a qualcuno. La freccia che in fondo torna indietro è
-l'anello, e da lì si ricomincia.
+possono rivolgersi (l’*API*); lo sportello viene chiuso in una scatola che
+porta con sé, su ogni computer, lo stesso ambiente (l’*immagine* da cui si
+avvia un *container*); e solo allora il servizio si apre al pubblico, sotto
+sorveglianza. Le quattro tappe che seguono la prima non aggiungono intelligenza
+al modello, ma creano le condizioni perché quell'intelligenza serva a qualcuno.
+La freccia che in fondo torna indietro è l'anello, e da lì si ricomincia.
 ```
 
 [Quattro caselle su cinque vengono *dopo* il notebook]{.pt-matita}. La
@@ -369,10 +368,10 @@ Le sezioni del capitolo percorrono l'anello un nodo alla volta.
   cosa ne esce e quanto sbaglia, come ci si accorge della deriva e come si
   decide *quando* intervenire di nuovo sul modello.
 - {doc}`LLMOps </MLOps/llmops>` mostra che cosa cambia con i grandi modelli
-  linguistici (in sigla LLM, *large language model*): sono modelli che non si
-  addestrano ma si *interrogano*, producono testi da giudicare senza che esista
-  una sola risposta giusta, e hanno un costo che si paga per pezzi di testo, i
-  *token*.
+  linguistici (in sigla LLM, *large language model*): sono modelli che di
+  solito si prendono già addestrati e si *interrogano*, producono testi da
+  giudicare senza che esista una sola risposta giusta, e hanno un costo che si
+  misura in pezzi di testo, i *token*.
 - {doc}`Misurare un servizio </MLOps/metriche-di-servizio>` chiarisce che cosa
   si intende per «veloce» quando la risposta non arriva tutta insieme ma una
   parola alla volta: quanto si aspetta la prima parola, con quale ritmo
@@ -394,9 +393,10 @@ Le sezioni del capitolo percorrono l'anello un nodo alla volta.
   quale copia del modello inviarle.
 - {doc}`Il conto in energia </MLOps/energia-e-impronta>` esamina l'unica voce
   del conto che non si dichiara quasi mai: dove si consuma l'energia (quando si
-  genera una parola alla volta, più negli spostamenti dei dati che nei calcoli),
-  come si passa dall'energia ai grammi di anidride carbonica, e perché, in un
-  modello che resta in servizio per anni, rispondere costa più che addestrare.
+  genera una parola alla volta, più negli spostamenti dei dati che nei
+  calcoli), come si passa dall'energia ai grammi di anidride carbonica, e
+  perché, in un modello che resta in servizio per anni e risponde a molte
+  richieste, rispondere costa più che addestrare.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
@@ -434,10 +434,10 @@ Le sezioni del capitolo percorrono l'anello un nodo alla volta.
   di vita del ML, e aggiunge i dati e il modello agli artefatti da versionare,
   accanto al codice {cite}`kreuzberger2023machine`.
 - Il debito tecnico del ML è aggravato dall’entanglement (principio CACE:
-  *Changing Anything Changes Everything*): nessuna feature è indipendente dalle
-  altre. Al riaddestramento i loro pesi si stimano congiuntamente, e anche a
-  modello fermo, salvo nei modelli additivi, l'effetto di ciascuna dipende
-  dalle altre.
+  *Changing Anything Changes Everything*): quasi nessuna feature agisce
+  indipendentemente dalle altre. Al riaddestramento i loro pesi si stimano
+  congiuntamente, e anche a modello fermo, salvo nei modelli additivi,
+  l'effetto di ciascuna dipende dalle altre.
 - Il ciclo di vita è un anello, non una linea: dati → addestramento →
   valutazione → deploy → monitoraggio → (drift) → di nuovo dati. Lo studio di
   Microsoft lo descrive in nove fasi con molte retroazioni

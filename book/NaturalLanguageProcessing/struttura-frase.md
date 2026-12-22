@@ -31,7 +31,7 @@ dipende, con una freccia che porta il nome della relazione. I due formalismi
 mettono quindi in luce aspetti diversi della frase, ma non sono indipendenti:
 da un'analisi a costituenti si ricava un'analisi a dipendenze con regole che
 indicano, in ogni blocco, la parola principale, mentre il passaggio inverso non
-è univoco. Nella pratica il NLP usa entrambi i formalismi.
+è univoco. Nella pratica l'NLP usa entrambi i formalismi.
 
 ## Scatole dentro scatole: i costituenti
 
@@ -619,7 +619,7 @@ A insegnare ai modelli quali sono gli alberi corretti sono delle persone. Un
 **treebank** è un corpus in cui ogni frase è accompagnata dal suo albero
 sintattico, tracciato e ricontrollato da annotatori esperti. Costruirne uno è
 un lavoro linguistico lento e prezioso, e l'arrivo dei treebank ha segnato uno
-spartiacque nel NLP. Per
+spartiacque nell'NLP. Per
 decenni il riferimento è stato il **Penn Treebank** {cite}`marcus1993building`,
 costruito all'Università della Pennsylvania a partire dal 1989 e distribuito ai
 ricercatori attraverso il Linguistic Data Consortium. Contiene oltre quattro

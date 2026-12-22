@@ -32,13 +32,12 @@ smette così di essere una dimostrazione da guardare e diventa uno strumento da
 usare.
 
 Resta da capire che cosa renda possibile tutto questo dal punto di vista
-*tecnico*. La risposta non è un modello più grande ma, al contrario, uno più
-piccolo. [La diffusione smette di operare sui pixel e si sposta su una
+*tecnico*. La risposta non è un modello più grande ma, al contrario, un dato
+più piccolo. [La diffusione smette di operare sui pixel e si sposta su una
 rappresentazione compressa dell'immagine, decine di volte più
 piccola]{.pt-matita}, sulla quale ogni valutazione della rete è molto più
-leggera. Il guadagno si misura in calcoli: con meno numeri da elaborare
-servono meno operazioni e meno memoria sulla GPU, e di conseguenza si attende
-meno.
+leggera. Il guadagno si misura in calcoli: con meno numeri da elaborare servono
+meno operazioni e meno memoria sulla GPU, e di conseguenza si attende meno.
 
 La compressione è affidata a una rete separata, diversa da quella che toglie
 il rumore, e già nota: è il *variational autoencoder* del {doc}`capitolo sui
@@ -100,20 +99,18 @@ La rete che comprime è il variational autoencoder (VAE) di Diederik Kingma e
 Max Welling {cite}`kingma2014auto`, pubblicato nel 2014, quindi più vecchio
 della diffusione moderna e persino delle GAN. Insieme al VAE torna la
 metafora della {doc}`sezione su comprimere e ricostruire
-</ModelliLatenti/comprimere-e-ricostruire>`: la rete che comprime è un
-archivista, e la rappresentazione compatta che produce è la sua scheda; la
-rete che ricostruisce è un copista, che a partire dalla scheda ridipinge il
-quadro.
+</ModelliLatenti/comprimere-e-ricostruire>`: la parte che comprime è un
+archivista, e la rappresentazione compatta che produce è la sua scheda; la rete
+che ricostruisce è un copista, che a partire dalla scheda ridipinge il quadro.
 
 Del capitolo sui modelli latenti serve qui un solo punto: la differenza fra
 l'autoencoder semplice e la sua variante variazionale. L'autoencoder semplice
 impara a comprimere e nient'altro, perché l'unico criterio con cui viene
-addestrato è la somiglianza fra la copia e l'originale; nel suo spazio
-latente, di conseguenza, non si possono estrarre a caso codici da
-decodificare. Il VAE aggiunge due elementi: un margine di tolleranza (l'encoder
-restituisce una media e una deviazione standard invece di un punto) e una
-penalità che tiene la distribuzione dei codici vicina a un centro
-comune, il prior.
+addestrato è la somiglianza fra la copia e l'originale; dal suo spazio latente,
+di conseguenza, non si possono estrarre a caso codici da decodificare. Il VAE
+aggiunge due elementi: un margine di tolleranza (l'encoder restituisce una
+media e una deviazione standard invece di un punto) e una penalità che tiene la
+distribuzione dei codici vicina a un centro comune, il prior.
 
 In Stable Diffusion la penalità ha un peso minimo e un solo scopo: impedire
 che il latente assuma una scala arbitraria. A dare forma allo spazio in cui
@@ -418,10 +415,10 @@ $786\,432$]{.pt-matita}, e da qui deriva il vantaggio dello spazio latente.
 Il fattore 48, però, è il rapporto fra il numero di valori, non fra il numero
 di operazioni. Il costo di una convoluzione cresce con il numero di posizioni
 spaziali, che diminuiscono di $f^2 = 64$ volte; quello della self-attention
-cresce con il quadrato di quel numero, e le coppie di posizioni sono
-$f^4 = 4096$ volte meno. Il 48, invece, è $64 \cdot 3/4$, perché i canali
-passano da 3 a 4. La U-Net che opera sul latente, infine, è dimensionata per
-il latente, e non è quella dei pixel in scala ridotta.
+cresce con il quadrato di quel numero, e le coppie di posizioni sono $f^4 =
+4096$ volte di meno. Il 48, invece, è $64 \cdot 3/4$, perché i canali passano
+da 3 a 4. La U-Net che opera sul latente, infine, è dimensionata per il
+latente, e non è quella dei pixel in scala ridotta.
 
 **3. Condizionamento testuale.** $\tau$ è il text encoder di CLIP
 {cite}`radford2021learning`, il modello contrastivo della {doc}`sezione su come
@@ -481,15 +478,15 @@ stato il costo dell'uso, non quello dell'addestramento.
 ## Quanto dare retta alla richiesta
 
 Resta da stabilire *quanto* l'immagine debba obbedire alla richiesta. Il
-condizionamento sul testo, da solo, funziona più come un suggerimento che
-come un ordine: lasciato libero, il modello tende a produrre immagini
-plausibili che rispettano il testo solo in parte. Ad esempio, il gatto c'è, ma
-l'acquerello si è perso. Il correttivo standard, usato da Stable Diffusion e
-da quasi tutti i modelli che generano immagini su richiesta, si chiama
-**classifier-free guidance** (letteralmente «guida senza classificatore»; da
-dove venga il nome si vedrà fra poco). È stata proposta da Jonathan Ho e Tim
-Salimans {cite}`ho2022classifier`, ed è di una semplicità sorprendente. La
-{numref}`fig-guida-due-direzioni` la mostra per intero.
+condizionamento al testo, da solo, funziona più come un suggerimento che come
+un ordine: lasciato libero, il modello tende a produrre immagini plausibili che
+rispettano il testo solo in parte. Ad esempio, il gatto c'è, ma l'acquerello si
+è perso. Il correttivo standard, usato da Stable Diffusion e da quasi tutti i
+modelli che generano immagini su richiesta, si chiama **classifier-free
+guidance** (letteralmente «guida senza classificatore»; da dove venga il nome
+si vedrà fra poco). È stato proposto da Jonathan Ho e Tim Salimans
+{cite}`ho2022classifier`, ed è di una semplicità sorprendente. La
+{numref}`fig-guida-due-direzioni` lo mostra per intero.
 
 ```{figure} ../figures/guida-due-direzioni.svg
 :name: fig-guida-due-direzioni
@@ -603,16 +600,16 @@ peso della predizione non condizionata diventa negativo, e non ci si limita
 più a seguire il testo: ci si allontana da «un'immagine plausibile
 qualunque».
 
-La differenza fra le due predizioni si può collegare a un classificatore, ma
-il collegamento va inteso come un'ispirazione e non come un'interpretazione.
-Questa differenza approssima
-$-\sqrt{1-\bar{\alpha}_t}\,\nabla_{\mathbf{z}_t} \log p(c \mid
-\mathbf{z}_t)$, con il fattore *negativo* che lega $\boldsymbol{\epsilon}$ e
-score nella sezione sotto il cofano. Punta quindi nel verso opposto al
-gradiente, e sommandola alla predizione di rumore, che il campionatore poi
-sottrae, si sale su $\log p(c \mid \mathbf{z}_t)$. È lo stesso effetto che la
-*classifier guidance* di {cite}`dhariwal2021diffusion` otteneva addestrando un
-classificatore esterno, e da qui viene il nome «senza classificatore».
+La differenza fra le due predizioni si può collegare a un classificatore, ma il
+collegamento va inteso come un'ispirazione e non come un'interpretazione.
+Questa differenza approssima $-\sqrt{1-\bar{\alpha}_t}\,\nabla_{\mathbf{z}_t}
+\log p(c \mid \mathbf{z}_t)$, con il fattore *negativo* che lega
+$\boldsymbol{\epsilon}$ e score nella sezione sotto il cofano. Punta quindi nel
+verso opposto al gradiente: quando la si somma alla predizione di rumore, che
+il campionatore poi sottrae, si sale su $\log p(c \mid \mathbf{z}_t)$. È lo
+stesso effetto che la *classifier guidance* di {cite}`dhariwal2021diffusion`
+otteneva addestrando un classificatore esterno, e da qui viene il nome «senza
+classificatore».
 
 La formula, però, suggerisce una conclusione che gli autori del metodo negano
 esplicitamente, cioè che esista un classificatore implicito. Poiché
@@ -626,28 +623,26 @@ avversario a un classificatore di immagini. Il «classificatore implicito» è
 dunque un aiuto al ragionamento, e non un oggetto che esiste da qualche
 parte.
 
-C'è poi una seconda conseguenza, che le interfacce non dichiarano mai: per
-$w > 1$ il campionatore non campiona più da $p(\mathbf{x} \mid c)$, e nemmeno
-dalla distribuzione «inclinata» $p(\mathbf{x})\,p(c \mid \mathbf{x})^w$ che di
-solito si cita per giustificarlo {cite}`bradley2024classifier`. La
+C'è poi una seconda conseguenza, che le interfacce non dichiarano mai: per $w >
+1$ il campionatore non campiona più da $p(\mathbf{x} \mid c)$, e nemmeno dalla
+distribuzione «inclinata» $p(\mathbf{x})\,p(c \mid \mathbf{x})^w$ che di solito
+si cita per giustificare la formula {cite}`bradley2024classifier`. La
 {doc}`sezione sulla guida </ModelliDiffusione/guida>` misura che cosa la guida
-faccia alla distribuzione, su un caso in cui tutto si calcola a mano.
-Il valore predefinito $w = 7{,}5$ sta ben oltre il punto in cui la
-somiglianza statistica con i dati veri comincia a peggiorare: è un
-iperparametro che regola la preferenza, non la qualità, e la distinzione
-conta ogni volta che si valuta un modello con una metrica invece che a
-occhio.
+faccia alla distribuzione, su un caso in cui tutto si calcola a mano. Il valore
+predefinito $w = 7{,}5$ sta ben oltre il punto in cui la somiglianza statistica
+con i dati veri comincia a peggiorare: è un iperparametro che regola la
+preferenza, non la qualità, e la distinzione conta ogni volta che si valuta un
+modello con una metrica invece che a occhio.
 
-Il costo della guida è dunque di tre tipi. Sul piano computazionale richiede
-due valutazioni della U-Net per ogni passo, in pratica un batch di due. Sul
-piano statistico, al crescere di $w$ aumenta l'aderenza al prompt ma cala la
-diversità dei campioni, con saturazione e artefatti per valori estremi: è il
-compromesso fra fedeltà e varietà misurato sistematicamente nell'articolo
+I costi della guida sono dunque di tre tipi. Sul piano computazionale la guida
+richiede due valutazioni della U-Net per ogni passo, in pratica un batch di
+due. Sul piano statistico, al crescere di $w$ aumenta l'aderenza al prompt ma
+cala la diversità dei campioni, con saturazione e artefatti per valori estremi:
+è il compromesso fra fedeltà e varietà misurato sistematicamente nell'articolo
 {cite}`ho2022classifier`. Sul piano concettuale, infine, si perde la garanzia
 di campionare da una distribuzione definita. Il *negative prompt* delle
-interfacce comuni è la stessa formula con $\varnothing$ sostituito da un
-prompt negativo $c_{\mathrm{neg}}$, e l'estrapolazione allontana il campione
-da esso.
+interfacce comuni è la stessa formula con $\varnothing$ sostituito da un prompt
+negativo $c_{\mathrm{neg}}$, e l'estrapolazione allontana il campione da esso.
 
 `````
 
@@ -762,8 +757,8 @@ salto.
 `````{tab} Elementare
 
 Il restauratore è bravissimo, e non lo si vuole rimandare a scuola.
-Riaddestrarlo costerebbe moltissimo, e ritoccando tutti i suoi numeri su
-pochi esempi nuovi, ciascuno un quadro con il suo schizzo, si guasterebbero
+Riaddestrarlo costerebbe moltissimo, e se si ritoccassero tutti i suoi numeri
+su pochi esempi nuovi, ciascuno un quadro con il suo schizzo, si guasterebbero
 anche quelli che gli servono per il resto del lavoro. Si vuole soltanto che
 impari a seguire uno schizzo. Il suo lavoro ha due fasi: prima si allontana
 dalla scheda e ne vede le forme grandi, poi si riavvicina per scrivere la
@@ -883,7 +878,7 @@ convoluzionale, la cui uscita è il $\mathbf{c}_f$ dell'equazione. Poiché si
 trova prima della convoluzione a zero d'ingresso, questa rete riceve
 gradiente solo a partire dal terzo passo.
 
-L'obiettivo è la stessa perdita di denoising, condizionata su testo e
+L'obiettivo è la stessa perdita di denoising, condizionata a testo e
 controllo, $\mathbb{E}\,\|\boldsymbol{\epsilon} -
 \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, t, \tau(c), \mathbf{c}_f)\|^2$,
 dove $\tau(c)$ sono gli embedding del prompt come nella perdita di LDM. La

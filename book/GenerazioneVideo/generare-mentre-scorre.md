@@ -41,7 +41,7 @@ elaborare l'intera sequenza, futuro compreso {cite}`yin2025slow`.
 
 Per poter mostrare il fotogramma $i$ appena è pronto, si scompone la
 probabilità del video intero in un prodotto di probabilità condizionate: una
-per ogni fotogramma, ciascuna condizionata sul passato. È la regola della
+per ogni fotogramma, ciascuna condizionata al passato. È la regola della
 catena, la stessa con cui un modello linguistico genera una parola dopo
 l'altra:
 
@@ -53,7 +53,7 @@ $$
 dove $\mathbf{x}^{i}$ è il fotogramma latente $i$ e $\mathbf{x}^{<i}$ indica i
 fotogrammi che lo precedono. Ciascun fattore è a sua volta un processo di
 diffusione: il fotogramma $i$ parte dal rumore e si ripulisce in $T$ passi,
-condizionato sul passato già generato {cite}`huang2025self`.
+condizionato al passato già generato {cite}`huang2025self`.
 
 Spesso il fattore non è un singolo fotogramma ma un blocco di $k$ fotogrammi
 latenti. Dentro un blocco l'attenzione resta bidirezionale, mentre fra un blocco
@@ -78,14 +78,14 @@ il giocatore non ha ancora premuto, e quindi non può essere già sul tavolo.
 
 Il secondo modo è quello di chi disegna davvero un blocchetto. Comincia dalla
 prima pagina e procede per blocchi di poche pagine: lavora su un blocco alla
-volta e, con poche ripassate, lo porta dalle macchie al disegno, finché è pulito
-e si può mostrare. Mentre disegna guarda soltanto i blocchi già finiti, mai
-quelli che verranno; dentro il blocco a cui sta lavorando, invece, le pagine si
-guardano fra loro, perché sono ancora insieme sul tavolo. Per non dover
-rileggere tutto da capo a ogni blocco nuovo, tiene accanto un taccuino (è la KV
-cache, la stessa dei {doc}`modelli linguistici </Transformers/llm>`): quando
-una pagina è finita, la rilegge una volta, ormai pulita, e vi annota ciò che
-serve a consultarla.
+volta e, con poche ripassate, lo porta dalle macchie al disegno, finché è
+pulito e si può mostrare. Mentre disegna guarda soltanto i blocchi già finiti,
+mai quelli che verranno; dentro il blocco a cui sta lavorando, invece, le
+pagine si guardano fra loro, perché sono ancora insieme sul tavolo. Per non
+dover rileggere tutto da capo a ogni blocco nuovo, tiene accanto un taccuino (è
+la KV cache, la stessa dei {doc}`modelli linguistici </Transformers/llm>`):
+quando una pagina è finita, la rilegge una volta, ormai pulita, e annota sul
+taccuino ciò che serve a consultarla.
 
 Questo modo, però, ha i suoi svantaggi. Il primo è l'attesa: il pubblico vede
 un blocco solo quando è pulito, quindi la prima immagine arriva dopo che è
@@ -124,11 +124,12 @@ causale. L'articolo scrive la stessa maschera come funzione indicatrice, che
 vale 1 dove il collegamento è ammesso e 0 dove è vietato {cite}`yin2025slow`.
 
 In inferenza, per ogni blocco si eseguono i $T$ passi di denoising usando le
-query del blocco corrente e, per i blocchi precedenti, le chiavi e i valori
-letti dalla cache. Terminati i passi, una passata a $t = 0$ sul blocco ormai
-pulito ne calcola chiavi e valori e li scrive nella cache {cite}`yin2025slow`.
-La cache contiene quindi soltanto chiavi e valori calcolati su fotogrammi
-puliti, come la {doc}`KV cache dei modelli linguistici </Transformers/llm>`.
+query, le chiavi e i valori del blocco corrente e, per i blocchi precedenti, le
+chiavi e i valori letti dalla cache. Terminati i passi, una passata a $t = 0$
+sul blocco ormai pulito ne calcola chiavi e valori e li scrive nella cache
+{cite}`yin2025slow`. La cache contiene quindi soltanto chiavi e valori
+calcolati su fotogrammi puliti, come la {doc}`KV cache dei modelli
+linguistici </Transformers/llm>`.
 
 Questo schema ha due limiti. Il primo riguarda la latenza, che non può scendere
 sotto una soglia minima: i fotogrammi di un blocco si ripuliscono insieme,
@@ -339,7 +340,7 @@ riguardano il taccuino.
 Indichiamo con $\mathbf{x}^i_t = (1-t)\,\mathbf{x}^i_0 +
 t\,\boldsymbol{\epsilon}^i$ il fotogramma $i$ al livello di rumore $t$, nella
 convenzione del libro, e con $\mathbf{v}_\theta$ la rete. Nel teacher forcing
-ogni fotogramma si ripulisce condizionato sul passato vero e pulito:
+ogni fotogramma si ripulisce condizionato al passato vero e pulito:
 
 $$
 \mathcal{L}_{\mathrm{TF}} = \sum_{i} \mathbb{E}_{t,\boldsymbol{\epsilon}^i}
@@ -405,10 +406,10 @@ $$
 
 dove $p_\theta$ è la distribuzione dei video generati, $p_{\mathrm{maestro}}$
 quella di un modello bidirezionale già addestrato e $\mathrm{Div}$ una
-divergenza. Questa può essere la KL inversa di DMD, la divergenza di Fisher di
-SiD (*score identity distillation*) o la divergenza di Jensen-Shannon
-approssimata da una GAN, sempre calcolate fra le due distribuzioni diffuse a
-uno stesso livello $t$.
+divergenza. Questa può essere la KL inversa di DMD (*distribution matching
+distillation*), la divergenza di Fisher di SiD (*score identity distillation*)
+o la divergenza di Jensen-Shannon approssimata da una GAN, sempre calcolata fra
+le due distribuzioni diffuse a uno stesso livello $t$.
 
 Nell'articolo il secondo termine è scritto come la distribuzione dei dati, ma
 nessuna delle tre varianti usa video registrati. Con DMD e SiD la
@@ -502,18 +503,19 @@ punteggi, quello del maestro bidirezionale e quello di un modello ausiliario
 addestrato sui campioni dello studente {cite}`yin2025slow, yin2024one`.
 
 In questa fase lo studente non genera i fotogrammi in sequenza: riceve un video
-vero, reso rumoroso a un livello diverso per ogni blocco come in Diffusion
-Forcing, e ne stima i fotogrammi puliti in una sola passata. Sono queste stime
-a entrare nel confronto fra le distribuzioni. Il contesto resta dunque quello
-vero, ed è proprio la scelta che Self Forcing sostituisce con il rollout.
-L'addestramento richiede circa due giorni su 64 H100. Lo studente comincia a
-mostrare i fotogrammi dopo 1,3 secondi e ne sostiene 9,4 al secondo su una
-H100, mentre il maestro impiega 219 secondi per 128 fotogrammi
-{cite}`yin2025slow`.
+vero, reso rumoroso, come in Diffusion Forcing, a un livello estratto blocco
+per blocco fra quelli dei suoi passi, e ne stima i fotogrammi puliti in una
+sola passata; i quattro passi, uno dopo l'altro, servono soltanto quando
+genera. Sono queste stime a entrare nel confronto fra le distribuzioni. Il
+contesto resta dunque quello vero, ed è proprio la scelta che Self Forcing
+sostituisce con il rollout. L'addestramento richiede circa due giorni su 64
+H100. Lo studente comincia a mostrare i fotogrammi dopo 1,3 secondi e ne
+sostiene 9,4 al secondo su una H100, mentre il maestro impiega 219 secondi per
+128 fotogrammi {cite}`yin2025slow`.
 
 La KL inversa è *mode-seeking*: penalizza lo studente che assegna massa di
 probabilità dove il maestro non ne ha, e perdona invece quello che trascura una
-parte dei modi. CausVid ne dichiara la conseguenza: una diversità ridotta,
+parte delle mode. CausVid ne dichiara la conseguenza: una diversità ridotta,
 tipica dei metodi di corrispondenza fra distribuzioni basati sulla KL inversa
 {cite}`yin2025slow`. Il blog di Krea, che distilla un modello più grande con la
 stessa famiglia di metodi, indica lo stesso rischio parlando di *mode collapse*
@@ -573,14 +575,14 @@ cache, durante l'addestramento, arriva a 25 GB per GPU, ma non indica la
 risoluzione né se i suoi GB siano miliardi di byte o GiB. L'accordo fra i due
 valori vale quindi soltanto come controllo sull'ordine di grandezza.
 
-Krea Realtime 14B applica lo stesso meccanismo a quel modello, distillato con
-Self Forcing, e dichiara 11 fotogrammi al secondo con quattro passi su una sola
-GPU B200, con circa un secondo di attesa per il primo fotogramma
-{cite}`millon2025krea`. La fonte è il blog dell'azienda, senza revisione né
-misure ripetute da terzi, e non dice a quale frequenza vada riprodotto il
-video. Se la frequenza è quella del modello di partenza, 16 fotogrammi al
-secondo, anche Krea genera meno fotogrammi al secondo di quanti ne servano per
-guardare il video.
+Krea Realtime 14B porta la generazione a blocchi con la cache su Wan 2.1 14B,
+distillato con Self Forcing, e dichiara 11 fotogrammi al secondo con quattro
+passi su una sola GPU B200, con circa un secondo di attesa per il primo
+fotogramma {cite}`millon2025krea`. La fonte è il blog dell'azienda, senza
+revisione né misure ripetute da terzi, e non dice a quale frequenza vada
+riprodotto il video. Se la frequenza è quella del modello di partenza, 16
+fotogrammi al secondo, anche Krea genera meno fotogrammi al secondo di quanti
+ne servano per guardare il video.
 
 Se la cache cresce senza limite, ogni fotogramma nuovo costa più del precedente
 e la memoria occupata non ha un tetto. Self Forcing mette a confronto tre
@@ -750,8 +752,8 @@ modo che l'ultimo blocco non veda il primo, cioè simulando la condizione della
 generazione lunga {cite}`huang2025self`. L'alternativa più immediata è non
 scartare mai il primo fotogramma, così come StreamingLLM non scarta mai i primi
 token di un testo {cite}`xiao2024efficient`. Krea prova questa soluzione e
-riferisce che riduce gli artefatti, ma limita quanto il video può allontanarsi
-dal suo inizio {cite}`millon2025krea`.
+riferisce che riduce gli artefatti, ma che limita quanto il video può
+allontanarsi dal suo inizio {cite}`millon2025krea`.
 
 Krea individua nella cache anche una seconda fonte di accumulo. Le chiavi e i
 valori dei fotogrammi nella finestra hanno un campo ricettivo maggiore di $w$,
@@ -948,7 +950,7 @@ memoria.
   lo nasconde all'ultimo blocco durante l'addestramento, mentre Krea a ogni
   scarto ricalcola la cache e ricodifica il primo fotogramma, con un costo
   $O(S^2 w(w+1)/2)$.
-- Un mondo interattivo condiziona ogni fotogramma, oltre che sul passato, sui
+- Un mondo interattivo condiziona ogni fotogramma, oltre che al passato, ai
   comandi $\mathbf{a}^{\le i}$. Con la maschera a blocchi un comando raggiunge
   solo il proprio blocco e i successivi, e la durata del blocco limita la
   reattività. Genie 3 dichiara una memoria visiva fino a un minuto, ma non dice

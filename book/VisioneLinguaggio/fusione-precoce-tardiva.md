@@ -182,13 +182,14 @@ prototipo all'uscita dell'encoder; il terzo, con $\beta = 0{,}25$ nel lavoro
 originale, impedisce all'encoder di allontanarsi dai prototipi.
 
 Il difetto tipico di questa costruzione è il **collasso del codebook**
-(*codebook collapse*): molte voci del codebook non vengono mai scelte. Lo si
-contrasta aggiornando i prototipi con una media mobile esponenziale, variante
-proposta nello stesso lavoro; ricollocando i prototipi inutilizzati; oppure
-eliminando del tutto il codebook appreso. In quest'ultimo caso ogni componente
-del vettore viene quantizzata separatamente, su una griglia scalare fissa (FSQ
-{cite}`mentzer2024finite`, e LFQ {cite}`yu2024language`, in cui ogni
-componente diventa $\pm 1$).
+(*codebook collapse*): molte voci del codebook non vengono mai scelte. La media
+mobile esponenziale, che lo stesso lavoro propone per aggiornare i prototipi al
+posto del gradiente, non lo evita, perché sposta soltanto le voci scelte. Lo si
+contrasta ricollocando i prototipi inutilizzati, oppure eliminando del tutto il
+codebook appreso. In quest'ultimo caso ogni componente del vettore viene
+quantizzata separatamente, su una griglia scalare fissa (FSQ
+{cite}`mentzer2024finite`, e LFQ {cite}`yu2024language`, in cui ogni componente
+diventa $\pm 1$).
 
 Rispetto al suono cambia inoltre la forma del dominio. Il suono si presenta
 come una sequenza monodimensionale di frame, l'immagine come un reticolo
@@ -790,8 +791,9 @@ sposta, ma non sparisce, nemmeno con gli encoder continui.
   un termine di perdita la deriva dei logit finali.
 - La quantizzazione perde informazione: ogni patch di $16 \times 16$ pixel
   diventa uno fra 8.192 simboli, e il dettaglio fine (il testo dentro una foto)
-  è il primo a sparire. Il collasso del codebook si contrasta con medie mobili,
-  ricollocazione dei prototipi o quantizzazione scalare su griglia fissa.
+  è il primo a sparire. Il collasso del codebook si contrasta con la
+  ricollocazione dei prototipi inutilizzati o con la quantizzazione scalare su
+  griglia fissa.
 - Una fusione precoce non è necessariamente discreta: Fuyu-8B
   {cite}`bavishi2023fuyu` proietta le patch nel primo strato. Transfusion
   {cite}`zhou2024transfusion` usa un solo modello con due obiettivi,

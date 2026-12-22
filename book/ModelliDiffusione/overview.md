@@ -253,7 +253,7 @@ creativo.
 
 Le due frecce del capitolo, lette questa volta nel verso della generazione. I
 riquadri vanno dal rumore all'immagine nitida, e in alto sta la freccia che
-toglie il rumore, l'unica operazione che una rete deve imparare. La freccia in
+toglie il rumore, l'unica per cui serve una rete addestrata. La freccia in
 basso, che il rumore lo aggiunge, è una procedura fissa e si può calcolare.
 ```
 
@@ -308,24 +308,24 @@ a sé.
 Confrontiamo i due metodi sotto tre aspetti.
 
 **Stabilità.** L'addestramento di una GAN cerca l'equilibrio di un gioco
-minimax $\min_G \max_D V(D,G)$: una dinamica a due giocatori che può
-oscillare, divergere o collassare, come mostra il capitolo sulle GAN. La
-diffusione minimizza invece una singola loss di regressione, $\mathcal{L} =
+minimax $\min_G \max_D V(D,G)$: una dinamica a due giocatori che può oscillare,
+divergere o collassare, come mostra il capitolo sulle GAN. La diffusione
+minimizza invece una singola loss di regressione, $\mathcal{L} =
 \mathbb{E}\lVert\boldsymbol{\epsilon} -
 \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\rVert^2$. Si tratta di un
-obiettivo stazionario, che si minimizza con la discesa del gradiente come
+obiettivo stazionario, che si minimizza con la discesa del gradiente come in
 qualunque problema supervisionato, senza equilibri da inseguire.
 
 **Diversità.** Il minimo della loss quadratica si raggiunge nella media
 condizionata $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}_t]$, come si
 dimostra nella {doc}`sezione sulla loss </RetiNeurali/da-dove-viene-la-loss>`.
-Questa media è definita per *ogni* esempio del dataset e a *ogni* livello di
-rumore, quindi il bersaglio dell'addestramento è l'intera distribuzione, modi
-compresi. Il
-*mode collapse* nasce dalla struttura del gioco avversario, in cui il
-generatore è premiato se inganna $D$, e può riuscirci anche con un solo modo.
-Nella regressione sul rumore non c'è un avversario da ingannare, e un modo
-trascurato resta un errore che la loss penalizza in proporzione alla sua massa.
+Questa media è definita per *ogni* immagine rumorosa $\mathbf{x}_t$ e a *ogni*
+livello di rumore, quindi il bersaglio dell'addestramento è l'intera
+distribuzione, mode comprese. Il *mode collapse* nasce dalla struttura del
+gioco avversario, in cui il generatore è premiato se inganna $D$, e può
+riuscirci anche con una sola moda. Nella regressione sul rumore non c'è un
+avversario da ingannare, e una moda trascurata resta un errore che la loss
+penalizza in proporzione alla sua massa.
 
 L'argomento vale per il minimo, che una rete finita approssima, e la varietà si
 può perdere per altre vie: la guida forte, trattata nella {doc}`sezione sulla
@@ -354,12 +354,12 @@ diffusione guadagna in stabilità dell'addestramento e in copertura della
 varietà, ma richiede più tempo per generare.
 
 Buona parte del lavoro successivo sulla diffusione è servita a ridurre questo
-costo, e per farlo ha spesso reintrodotto un discriminatore, che è il nome
-tecnico dell'esperto d'arte del capitolo sulle GAN. Il duello, invece di
-sparire, è rientrato come strumento ausiliario dentro un sistema che di per sé
-non ne ha bisogno. Dal 2022 in poi, però, i generatori di immagini arrivati al
-pubblico hanno l'impianto della diffusione, e non quello delle GAN: è questo
-impianto che il capitolo analizza pezzo per pezzo.
+costo, e alcuni di quei metodi, per riuscirci, hanno reintrodotto un
+discriminatore, che è il nome tecnico dell'esperto d'arte del capitolo sulle
+GAN. Il duello, invece di sparire, è rientrato come strumento ausiliario dentro
+un sistema che di per sé non ne ha bisogno. Dal 2022 in poi, però, i generatori
+di immagini arrivati al pubblico hanno l'impianto della diffusione, e non
+quello delle GAN: è questo impianto che il capitolo analizza pezzo per pezzo.
 
 ## Dal rumore all'immagine
 
@@ -413,7 +413,7 @@ applicato a uno stato fatto di simboli invece che di numeri, cioè al testo.
 - Nel 2021 un lavoro di riferimento mostra, con le misure, che la diffusione
   supera le migliori GAN nella qualità e nella varietà dei risultati. Nel 2022,
   con DALL·E 2, Imagen, Midjourney e soprattutto Stable Diffusion, che chiunque
-  può scaricare, diventa un fenomeno di massa.
+  può scaricare, la diffusione diventa un fenomeno di massa.
 - Rispetto alle GAN non c'è un duello fra falsario ed esperto, quindi
   l'allenamento non si inceppa. La varietà, se si perde, si perde per altre
   cause, come una guida troppo forte (la manopola che decide quanto il disegno
@@ -434,17 +434,18 @@ applicato a uno stato fatto di simboli invece che di numeri, cioè al testo.
 :class: important
 - Un modello di diffusione impara a invertire una degradazione. L'andata
   (aggiungere rumore in molti piccoli passi) è fissa e semplice da calcolare;
-  il ritorno è l'unica parte che si apprende, e consiste nella stima del
-  rumore presente, non nella sua rimozione. L'idea nasce dalla termodinamica
-  di non equilibrio {cite}`sohl2015deep`, mentre il risultato che la sostiene
-  (per passi piccoli il processo inverso è approssimativamente gaussiano) è di
-  Feller {cite}`feller1949theory`.
+  il ritorno è l'unica parte che si apprende, e ciò che la rete impara è
+  stimare il rumore presente: a toglierlo provvede poi la procedura di
+  campionamento. L'idea nasce dalla termodinamica di non equilibrio
+  {cite}`sohl2015deep`, mentre il risultato che la sostiene (per passi piccoli
+  il processo inverso è approssimativamente gaussiano) è di Feller
+  {cite}`feller1949theory`.
 - DDPM {cite}`ho2020denoising` riduce l'addestramento a una regressione, la
   predizione del rumore iniettato, con loss
   $\mathbb{E}\lVert\boldsymbol{\epsilon} -
   \boldsymbol{\epsilon}_\theta(\mathbf{x}_t,t)\rVert^2$, e lo rende stabile
   come quello di un problema supervisionato.
-- Nel 2021 la diffusione supera le GAN nel FID e nella copertura dei modi
+- Nel 2021 la diffusione supera le GAN nel FID e nella copertura delle mode
   {cite}`dhariwal2021diffusion`. Nel 2022, con DALL·E 2, Imagen, Midjourney e
   Stable Diffusion, rilasciato con i pesi aperti {cite}`rombach2022high`,
   diventa un fenomeno pubblico.

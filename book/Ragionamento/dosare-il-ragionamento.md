@@ -31,7 +31,7 @@ lasciare la dose a chi usa il modello.
 ## Quanti token servono, e quanti se ne scrivono
 
 Un ragionamento di $T$ token costa $q\,T$, dove $q$ è il prezzo di un token
-come lo fattura chi serve il modello (il calcolo vero cresce un po’ più che in
+come lo fattura chi serve il modello (il calcolo vero cresce più che in
 proporzione, perché ogni token nuovo consulta tutti i precedenti). Il
 rendimento è un altro conto: ogni domanda $x$ richiede un certo numero di
 token, $T_{\min}(x)$, e molto sotto quella soglia la risposta non arriva. Il
@@ -48,12 +48,12 @@ due parti.
 `````{tab} Elementare
 
 Il tassametro di un taxi scatta a ogni metro, e quello di un modello che
-ragiona scatta a ogni token scritto. Su cento corse, settanta sono brevi, e ne
-bastano un paio di centinaia di scatti; trenta sono lunghe, da millecinquecento
-a seimila. Il tassista non sa in anticipo quanto sia lontana la meta: guida e a
-ogni incrocio si chiede se è arrivato. Ha anche un vizio. Appena si ferma a un
-indirizzo rifà il giro dell’isolato per essere sicuro che fosse quello, con il
-tassametro che continua a scattare.
+ragiona scatta a ogni token scritto. Su cento corse, settanta sono brevi, e per
+ciascuna bastano un paio di centinaia di scatti; trenta sono lunghe, da
+millecinquecento a seimila. Il tassista non sa in anticipo quanto sia lontana
+la meta: guida e a ogni incrocio si chiede se è arrivato. Ha anche un vizio.
+Appena si ferma a un indirizzo rifà il giro dell’isolato per essere sicuro che
+fosse quello, con il tassametro che continua a scattare.
 
 Sulle corse brevi il giro è la parte più grossa del conto. In media il
 tassametro scatta 873 volte, e il 69,4% degli scatti arriva dopo che la meta è
@@ -220,20 +220,21 @@ domande facili: 2819, token per domanda 873, dopo la prima giusta 69.4%, in cate
 domande difficili: 1181, token per domanda 7384, dopo la prima giusta 30.4%, in catene mai giuste 16.9%; coda per domanda della prova 663
 ```
 
-Con $\nu = 5000$ il tetto più basso rende di più di nessun tetto (2.925 contro
-1.837), perché rinunciare alle domande difficili costa meno che risolverle; con
-$\nu = 20000$ vale l’opposto (15.735 contro 13.144). La politica che si ferma
-alla prima soluzione giusta pareggia con il tetto più basso a $\nu = 5000$
-(2.927 contro 2.925) e supera di 1.090 nessun tetto a $\nu = 20000$. Quei 1.090
-token per domanda sono la coda. In proporzione pesa di più sulle facili, dove
-è il 69,4% dei token contro il 30,4% delle difficili; in token pesa di più
-sulle difficili, che ne danno 663, perché le loro catene sono lunghe. Sulle
+Con $\nu = 5000$ il tetto più basso rende di più della politica senza tetto
+(2.925 contro 1.837), perché rinunciare alle domande difficili costa meno che
+risolverle; con $\nu = 20000$ vale l’opposto (15.735 contro 13.144). La
+politica che si ferma alla prima soluzione giusta pareggia con il tetto più
+basso a $\nu = 5000$ (2.927 contro 2.925) e supera di 1.090 quella senza tetto
+a $\nu = 20000$. Quei 1.090 token per domanda sono la coda. In proporzione pesa
+di più sulle facili, dove è il 69,4% dei token contro il 30,4% delle difficili;
+in token pesa di più sulle difficili, che danno 663 di quei 1.090 pur essendo
+meno di un terzo delle domande, perché le loro catene sono lunghe. Sulle
 difficili un altro 16,9% dei token sta in catene che non arrivano mai, e
 nessuna regola di arresto lo recupera senza sapere in anticipo come finiranno.
 Il tetto non distingue la coda dalla catena lunga che serve, e la politica che
-le distingue richiede un verificatore. Ciò che serve è un modello
-che sappia da sé quando si è fermato nel posto giusto, e il primo passo è
-misurare quanto gli manchi.
+le distingue richiede un verificatore. Ciò che serve è un modello che sappia da
+sé quando si è fermato nel posto giusto, e il primo passo è misurare quanto gli
+manchi.
 
 ## Dopo la prima risposta giusta
 
@@ -294,9 +295,10 @@ $\frac{1}{N}\sum_i \mathbb{1}_i\,(1 - \hat{T}_i/T_i)$ è la quota di token
 scritta dopo la prima risposta giusta, pesata per catena. Un secondo indice,
 l’efficienza sul processo, conta la quota di token che stanno in soluzioni con
 una strategia non ancora usata; gli autori raggruppano le strategie con un
-altro modello. Entrambi richiedono la risposta di riferimento, per sapere dove
-cade la prima soluzione giusta: sono misure fatte a posteriori, e non una
-regola di arresto.
+altro modello, e per questo indice non conta se le soluzioni siano giuste. Solo
+il primo indice richiede la risposta di riferimento, per sapere dove cade la
+prima soluzione giusta; tutti e due però si calcolano sulla catena già finita:
+sono misure fatte a posteriori, e non una regola di arresto.
 
 `````
 
@@ -341,11 +343,11 @@ accuratezza 75.0%, efficienza sul risultato 26.5%
 ```
 
 Misurare lo spreco non lo toglie. Chen e colleghi lo attaccano addestrando il
-modello sui propri testi. Per ogni domanda gli fanno scrivere dieci catene,
-tengono le giuste e gliene fanno imitare una breve: con un fine-tuning
-supervisionato su quella, o con un’ottimizzazione delle preferenze (DPO,
-SimPO e simili) che la preferisce alla più lunga. La breve può essere la più
-corta fra le giuste, oppure la più corta fra le catene tagliate alla prima
+modello sui testi che scrive lui stesso. Per ogni domanda gli fanno scrivere
+dieci catene, tengono le giuste e gliene fanno imitare una breve: con un
+fine-tuning supervisionato su quella, o con un’ottimizzazione delle preferenze
+(DPO, SimPO e simili) che la preferisce alla più lunga. La breve può essere la
+più corta fra le giuste, oppure la più corta fra le catene tagliate alla prima
 soluzione giusta, o alla seconda per lasciare un po’ di rilettura. Il taglio
 alla prima è il più efficiente: nelle loro statistiche 1,1 soluzioni e 681
 token per catena, contro 2,5 e 1.051 per la più corta. Gli autori però non lo
@@ -363,7 +365,7 @@ usano per un agente che ragiona invece di agire e di leggere la risposta
 dell’ambiente {cite}`cuadron2025overthinking`. Qui indica soltanto la lunghezza
 oltre il necessario su una domanda che ha una risposta sola. I due difetti sono
 diversi. Nel lavoro sugli agenti un modello giudice assegna a ogni traiettoria
-un punteggio di overthinking, e lo stesso modello, quando gli si concede più
+un punteggio di *overthinking*, e lo stesso modello, quando gli si concede più
 ragionamento, ha punteggi più bassi; qui invece è proprio la quantità di token
 a essere eccessiva.
 
@@ -399,15 +401,14 @@ per chi arriva, −0,86 per chi no.
 La compagnia allora toglie una quota di compenso a chi gira troppo. Per ogni
 corsa riuscita guarda quanto è lunga rispetto alle altre corse riuscite sulla
 stessa chiamata, e toglie fino al 20% del compenso: poco a chi è sotto la
-media, di più a chi è sopra, e mai niente del tutto, così anche il più veloce
+media, di più a chi è sopra, e a tutti almeno un po’, così anche il più veloce
 perde qualcosa. Il tassista da 220 scatti prende 0,937 e quello da 1.500 prende
 0,825; chi non arriva prende zero, per breve che sia stata la sua corsa.
 L’ordine è sempre lo stesso: arrivato presto, arrivato tardi, non arrivato. Lo
 scarto dalla media degli altri va da +0,30 per la corsa più breve a +0,17 per
 la più lunga, mentre i due che non arrivano salgono a −0,77, perché gli altri
 adesso guadagnano un po’ meno. Ora anche fra chi è arrivato qualcuno viene
-spinto più di un altro, e i tassisti imparano a preferire il percorso
-diretto.
+spinto più di un altro, e i tassisti imparano a preferire il percorso diretto.
 
 Il confronto è con chi ha avuto la stessa chiamata. Con mille scatti il compenso
 è 0,821 se il gruppo ne fa in media 417, e 0,965 se ne fa in media 2.667: mille
@@ -440,15 +441,15 @@ r(x,y) = \mathbb{1}[R(x,y)]\,\bigl(1 - \alpha\,\mathrm{sig}(z)\bigr),
 \qquad z = \frac{T(y) - \bar{T}_x}{S_x},
 $$
 
-dove $\alpha \in [0,1)$ è il peso della penalità,
-$\mathrm{sig}(z) = 1/(1+e^{-z})$, e $\bar{T}_x$ e $S_x$ sono la media e la
-deviazione standard delle lunghezze delle sole risposte giuste a $x$, stimate
-sul gruppo (con meno di due risposte giuste, o con lunghezze tutte uguali,
-$S_x = 0$ e $z$ non è definito: l’implementazione deve decidere che cosa fare).
-Il fattore sta in $(1-\alpha, 1)$: una risposta giusta vale sempre più di una
-sbagliata, qualunque sia la sua lunghezza, e fra le giuste vale di più la più
-breve rispetto al solito per $x$. Con $\alpha = 0$ si torna alla ricompensa
-verificabile.
+dove $\alpha \in [0,1)$ è il peso della penalità, $\mathrm{sig}(z) =
+1/(1+e^{-z})$, e $\bar{T}_x$ e $S_x$ sono la media e la deviazione standard
+delle lunghezze delle sole risposte giuste a $x$, stimate sul gruppo (con una
+sola risposta giusta, o con lunghezze tutte uguali, $S_x = 0$, e senza risposte
+giuste manca anche la media: in questi casi $z$ non è definito, e
+l’implementazione deve decidere che cosa fare). Il fattore sta in $(1-\alpha,
+1)$: una risposta giusta vale sempre più di una sbagliata, qualunque sia la sua
+lunghezza, e fra le giuste vale di più la più breve rispetto al solito per $x$.
+Con $\alpha = 0$ si torna alla ricompensa verificabile.
 
 Gli autori ottimizzano questa ricompensa con il PPO e stimano il vantaggio come
 RLOO, $\hat{A}_i = r_i - \frac{1}{G-1}\sum_{j \ne i} r_j$, cioè sottraendo a
@@ -472,10 +473,11 @@ b_i = \frac{1}{2} - \frac{T_i - T_{\text{corta}}}{T_{\text{lunga}} - T_{\text{co
 $$
 
 per una risposta giusta e $\min(0, b_i)$ per una sbagliata (e zero per tutte se
-le lunghezze coincidono), e la ricompensa è $r_i + w\,b_i$. Una giusta vale
-almeno $1 - w/2$ e una sbagliata al più $0$: l’ordine fra le due classi regge
-soltanto se $w < 2$. Gli autori applicano la penalità dopo una fase iniziale
-senza, perché all’inizio rallenta l’addestramento.
+le lunghezze coincidono), e la ricompensa è $r_i + w\,b_i$, dove $r_i$ è adesso
+la sola parte verificabile, 1 per una risposta giusta e 0 per una sbagliata.
+Una giusta vale almeno $1 - w/2$ e una sbagliata al più $0$: l’ordine fra le
+due classi regge soltanto se $w < 2$. Gli autori applicano la penalità dopo una
+fase iniziale senza, perché all’inizio rallenta l’addestramento.
 
 In entrambi la dose è relativa al gruppo e non a una soglia: $\bar{T}_x$, $S_x$,
 $T_{\text{corta}}$ e $T_{\text{lunga}}$ vengono dalle risposte campionate dal
@@ -625,10 +627,10 @@ Se lo studente li ricopia tutti, sono 59,6 milioni di righe, e il 45,2% viene
 dopo la prima risposta giusta: sono i ricontrolli del maestro. Se per ogni
 esercizio ricopia solo il foglio più corto fra i giusti, sono 3.000 fogli e 5,1
 milioni di righe, il 21,4% dopo la prima risposta giusta. Se taglia ogni foglio
-giusto alla prima risposta giusta e poi ricopia il più corto, scende a 3,4
-milioni, in media 210 righe sui facili e 3.352 sui difficili. Ogni riga
-ricopiata pesa quanto le altre, e nel primo quaderno quasi metà delle righe sono
-ricontrolli.
+giusto alla prima risposta giusta e poi ricopia il più corto, il totale scende
+a 3,4 milioni, in media 210 righe sui facili e 3.352 sui difficili. Ogni riga
+ricopiata pesa quanto le altre, e nel primo quaderno quasi metà delle righe
+sono ricontrolli.
 
 Il quaderno si può anche scegliere per difficoltà. Chi tiene soltanto gli
 esercizi difficili, come fa s1 togliendo quelli che due modelli già disponibili
@@ -672,12 +674,13 @@ con $y_{<t}$ i token precedenti di $y$. La perdita somma $T(y)$ termini per
 ogni esempio, quindi ogni token della catena pesa uguale (vale anche per una
 media sui token del lotto): una coda di ricontrolli pesa nella perdita quanto
 la soluzione, e la sua quota è $\sum_i (T_i - \hat{T}_i)\big/\sum_i T_i$
-sull’insieme $\mathcal{D}$. Se invece l’implementazione divide per $T(y)$
-esempio per esempio, come fa la media sui token con un solo esempio per passo,
-ogni catena pesa uguale e la quota diventa la media delle quote
-$(T_i - \hat{T}_i)/T_i$. Non è la distillazione con le probabilità del maestro
-della sezione sull’imitazione, che confronta intere distribuzioni: qui lo
-studente vede soltanto i token campionati.
+sull’insieme $\mathcal{D}$, con $\hat{T}_i$ i token fino alla fine della prima
+soluzione giusta. Se invece l’implementazione divide per $T(y)$ esempio per
+esempio, come fa la media sui token con un solo esempio per passo, ogni catena
+pesa uguale e la quota diventa la media delle quote $(T_i - \hat{T}_i)/T_i$.
+Non è la distillazione con le probabilità del maestro della sezione
+sull’imitazione, che confronta intere distribuzioni: qui lo studente vede
+soltanto i token campionati.
 
 Il criterio con cui si costruisce $\mathcal{D}$ fissa quindi la dose che lo
 studente imita: tutte le giuste, la più corta fra le giuste per ogni domanda,
@@ -707,7 +710,7 @@ modelli di base più forti e un rinforzo più grande {cite}`guo2025deepseek`.
 
 `````
 
-Il programma fa scrivere otto catene a ciascuna di tremila domande, con le
+Il programma fa scrivere otto catene per ciascuna di tremila domande, con le
 stesse ipotesi della prova dei tetti, e costruisce cinque insiemi di
 distillazione, uno per criterio. Per ciascuno stampa gli esempi, i token per
 esempio e in totale, la quota di token dopo la prima soluzione giusta e i token
@@ -824,9 +827,9 @@ quella lunghezza. Durante l’addestramento, oltre al compenso per l’arrivo,
 perdeva qualcosa per ogni scatto di distanza dal numero chiesto. Se il cliente
 dice «al massimo quattrocento», chi arriva proprio a quattrocento prende metà
 del compenso, chi resta sotto prende di più, tanto più quanto più resta sotto,
-e chi sfora perde un po’ alla volta il resto: una corsa arrivata con qualche
-scatto in più vale ancora più di una non arrivata, finché lo sforamento non
-diventa grande.
+fino al compenso pieno, e chi sfora perde un po’ alla volta il resto: una corsa
+arrivata con qualche scatto in più vale ancora più di una non arrivata, finché
+lo sforamento non diventa grande.
 
 Quante tappe convengano non lo decide il cliente a caso. Più la meta è lontana,
 più tappe servono, perché ciascuna resti semplice; oltre un certo numero, però,
@@ -861,19 +864,19 @@ r = \mathbb{1}[R(x,y)]\;\mathrm{clip}\bigl(\gamma\,(n_{\text{rich}} - n_y) + \de
 \qquad \delta = 0{,}5.
 $$
 
-Per una risposta giusta vale 1 fino a
-$n_y = n_{\text{rich}} - (1-\delta)/\gamma$, scende in linea retta, vale
-$\delta$ esattamente al limite e si annulla a
-$n_y = n_{\text{rich}} + \delta/\gamma$. Gli autori la descrivono come una
-penalità graduale oltre il limite invece di un taglio netto, ma con
-$\delta = 0{,}5$ la rampa è centrata sul limite: la ricompensa piena chiede di
-restare $(1-\delta)/\gamma$ token sotto, e $\delta$ fa sì che una risposta
-giusta con un piccolo sforamento valga ancora più di una sbagliata. L’articolo
-non dichiara $\gamma$ per questa variante: con lo $0{,}0003$ della variante
-esatta sarebbe $(1-\delta)/\gamma \approx 1.667$ token, e con un limite più
-basso la ricompensa piena non si raggiungerebbe con nessuna lunghezza.
-Rispetto al tetto la lunghezza non si impone da fuori: la sceglie il modello,
-che l’ha imparata come parte del compito.
+Per una risposta giusta vale 1 fino a $n_y = n_{\text{rich}} -
+(1-\delta)/\gamma$, scende in linea retta, vale $\delta$ esattamente al limite
+e si annulla a $n_y = n_{\text{rich}} + \delta/\gamma$. Gli autori la
+descrivono come una penalità graduale oltre il limite invece di un taglio
+netto, ma con $\delta = 0{,}5$ la rampa è centrata sul limite: la ricompensa
+piena chiede di restare $(1-\delta)/\gamma$ token sotto, e $\delta$ fa sì che
+una risposta giusta con un piccolo sforamento valga ancora più di una
+sbagliata. L’articolo non dichiara $\gamma$ per questa variante: con lo
+$0{,}0003$ della variante esatta sarebbe $(1-\delta)/\gamma \approx 1.667$
+token, e con un limite più basso la ricompensa piena non si raggiungerebbe con
+nessuna lunghezza. Con il tetto è un programma a fermare la catena da fuori;
+qui è il modello a rispettare la lunghezza richiesta, perché ha imparato a
+farlo come parte del compito.
 
 Wu e colleghi {cite}`wu2025more` mostrano, con esperimenti controllati e un
 modello teorico, che l’accuratezza segue di solito una curva a U rovesciata
@@ -917,12 +920,12 @@ si ripresenta a ogni chiamata, e se ne occupa, nel capitolo sull’harness, il
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- La dose è la scelta di una politica di arresto $\phi$ che massimizza
-  $U(\phi) = \nu\,s(\phi) - q\,\mathbb{E}[T_\phi]$. Il tetto $L_{\max}$ agisce
-  sulla posizione e non sul contenuto: con $\nu = 5000$ conviene quello più
-  basso, con $\nu = 20000$ nessuno. Fermarsi alla prima soluzione giusta
-  pareggia il tetto più basso con $\nu = 5000$ e supera nessun tetto con
-  $\nu = 20000$, ma richiede il verificatore esatto.
+- La dose è la scelta di una politica di arresto $\phi$ che massimizza $U(\phi)
+  = \nu\,s(\phi) - q\,\mathbb{E}[T_\phi]$. Il tetto $L_{\max}$ agisce sulla
+  posizione e non sul contenuto: con $\nu = 5000$ conviene quello più basso,
+  con $\nu = 20000$ nessuno. Fermarsi alla prima soluzione giusta pareggia il
+  tetto più basso con $\nu = 5000$ e supera la politica senza tetto con $\nu =
+  20000$, ma richiede il verificatore esatto.
 - L’efficienza sul risultato $E_{\text{ris}} = \frac{1}{N}\sum_i
   \mathbb{1}_i\,\hat{T}_i/T_i$ vale al più l’accuratezza ed è una misura a
   posteriori, che richiede la risposta di riferimento.
@@ -942,10 +945,10 @@ si ripresenta a ogni chiamata, e se ne occupa, nel capitolo sull’harness, il
 - Chi usa il modello può fissare la dose: il segno `/think` o `/no_think` e il
   tetto di Qwen3, la lunghezza chiesta di L1 con la ricompensa
   $\mathbb{1}[R(x,y)] - \gamma\,|n_{\text{rich}} - n_y|$ oppure con $\delta$ e
-  un clip, che vale $\delta$ al limite e sale o scende in linea retta con lo
-  scarto.
-  L’accuratezza ha di solito un massimo rispetto alla lunghezza, che cresce con
-  la difficoltà e decresce con la capacità del modello.
+  un clip, che al limite vale $\delta$, sotto il limite sale in linea retta
+  fino a 1 e oltre il limite scende fino a 0. L’accuratezza è di solito massima
+  a una certa lunghezza, che cresce con la difficoltà e decresce con la
+  capacità del modello.
 ```
 `````
 

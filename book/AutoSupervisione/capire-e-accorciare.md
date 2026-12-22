@@ -58,19 +58,20 @@ medio di bit necessari per ciascun numero che compone il dato.
 
 Il secondo fatto riguarda la funzione di perdita che si minimizza nel
 pre-addestramento di un modello generativo, la cross-entropia: è proprio quel
-numero di bit, sommato su tutto il testo. Ogni parola che il modello
-considerava improbabile, e che invece compare, richiede molti bit. [Minimizzare
-la cross-entropia su un corpus e minimizzare la lunghezza del file compresso
-sono quindi la stessa istruzione, espressa in due linguaggi
-diversi]{.pt-matita}. L'equivalenza vale per i modelli che assegnano una
-probabilità all'intera sequenza, cioè per i modelli autoregressivi, che
-prevedono la parola successiva. Il modello a maschera calcola la probabilità di
-ogni parola coperta conoscendo tutte le altre: questa non è la probabilità
-della frase, e non definisce un codice. Le perdite contrastive, quelle di
-distillazione e quelle di riduzione di ridondanza, descritte nelle
-{doc}`quattro famiglie </AutoSupervisione/famiglie>`, non ne definiscono
-alcuno. La lettura in termini di compressione riguarda dunque il
-pre-addestramento generativo, e non l'auto-supervisione nel suo insieme.
+numero di bit, in media per ogni parola, e moltiplicata per la lunghezza del
+testo dà i bit di tutto il file. Ogni parola che il modello considerava
+improbabile, e che invece compare, richiede molti bit. [Minimizzare la
+cross-entropia su un corpus e minimizzare la lunghezza del file compresso sono
+quindi la stessa istruzione, espressa in due linguaggi diversi]{.pt-matita}.
+L'equivalenza vale per i modelli che assegnano una probabilità all'intera
+sequenza, cioè per i modelli autoregressivi, che prevedono la parola
+successiva. Il modello a maschera calcola la probabilità di ogni parola coperta
+conoscendo tutte le altre: questa non è la probabilità della frase, e non
+definisce un codice. Le perdite contrastive, quelle di distillazione e quelle
+di riduzione di ridondanza, descritte nelle {doc}`quattro
+famiglie </AutoSupervisione/famiglie>`, non ne definiscono alcuno. La lettura
+in termini di compressione riguarda dunque il pre-addestramento generativo, e
+non l'auto-supervisione nel suo insieme.
 
 Da qui si compie un passo ulteriore, e non piccolo: se addestrare un modello
 vuol dire comprimere, una teoria della compressione è anche una teoria
@@ -230,9 +231,10 @@ ordine 2: entro 0.05 dal fondo dopo 3535 lettere, prezzo previsto 0.0021
 
 Il **fondo** è la sorpresa media di una lettera quando si conosce la lettera
 che la precede. Non si ottiene da un esperimento, ma si calcola direttamente
-dalla tabella delle transizioni. Su testi estratti da questa lingua nessun
-codice, per quanto ingegnoso, spende in media meno di $1{,}4367$ bit per
-lettera.
+dalla tabella delle transizioni. In questa lingua ogni lettera dipende soltanto
+dalla precedente, e perciò conoscere anche quelle prima non servirebbe a
+niente. Su testi estratti da questa lingua nessun codice, per quanto ingegnoso,
+spende in media meno di $1{,}4367$ bit per lettera.
 
 Si tratta però di un limite sulla media della sorgente, e non su *questa*
 particolare stringa. Chi conoscesse il modo in cui queste duecentomila lettere
@@ -269,11 +271,11 @@ Nemmeno chi conosceva la regola raggiunge esattamente il fondo. Queste
 duecentomila lettere sono state estratte a caso, e sono risultate un poco più
 sorprendenti della media: i tre millesimi di bit in più dipendono
 dall'estrazione, e un altro testo prodotto dalla stessa lingua ne darebbe
-qualcuno in più o in meno.
+qualcuno di più o di meno.
 
 I due compressori di uso comune, `zlib` e `lzma`, sono programmi ben fatti,
 scritti da esperti, ma non sanno niente di questa lingua. Cercano pezzi di
-testo già comparsi, ne trovano pochi e corti, e risparmiano qualcosa senza
+testo già comparsi, li trovano quasi sempre corti, e risparmiano qualcosa senza
 avvicinarsi al fondo. La regola la trova soltanto un modello che ha la forma
 adatta a rappresentarla.
 
@@ -331,9 +333,9 @@ bit. La {numref}`fig-il-codice-si-accorcia` mostra le tre curve man mano che il
 testo scorre: tutte partono da due bit, cioè dalla condizione di chi non sa
 niente, e da lì in poi si separano. Il modello di ordine 1 arriva a cinque
 centesimi di bit dal fondo dopo $1821$ lettere; quello di ordine 2 ne richiede
-$3535$, quasi il doppio, e si ferma un po’ più in alto. Il ritardo è la forma
-visibile del suo costo, perché sedici contesti si riempiono di dati più
-lentamente di quattro.
+$3535$, quasi il doppio, e alla fine del testo è ancora un po’ più in alto. Il
+ritardo è la forma visibile del suo costo, perché sedici contesti si riempiono
+di dati più lentamente di quattro.
 
 ```{figure} ../figures/il-codice-si-accorcia.svg
 :name: fig-il-codice-si-accorcia
@@ -343,8 +345,8 @@ lentamente di quattro.
 Il costo dell'apprendimento, sostenuto durante la lettura. Ogni curva è il
 costo medio per lettera accumulato dall'inizio del testo: il modello che non ha
 la forma giusta resta sempre in alto, quello che ce l'ha scende verso il fondo,
-e quello con una forma troppo ricca impiega più tempo e si ferma un po’ più in
-alto.
+e quello con una forma troppo ricca impiega più tempo, e alla fine di questo
+testo è ancora un po’ più in alto.
 ```
 
 ```{admonition} Che cosa insegna il fondo
@@ -456,17 +458,17 @@ perdita contrastiva.)
 Si intende la variante *prefix*, nella quale si richiede anche che nessun
 programma sia prefisso di un altro; ciò equivale a dire che $U$ riconosce la
 fine del programma senza segnali esterni. La variante serve per la
-disuguaglianza di Kraft, $\sum_x 2^{-K(x)} \le 1$, e quindi per due dei fatti
-che seguono: il legame con l'entropia di Shannon e la regola della catena con
-un errore costante. Il limite per i compressori e la non computabilità valgono
-anche per la complessità senza quella richiesta.
+disuguaglianza di Kraft, $\sum_x 2^{-K(x)} \le 1$, e quindi per due risultati:
+il legame con l'entropia di Shannon e la regola della catena con un errore
+costante. Il limite per i compressori e la non computabilità valgono anche per
+la complessità senza quella richiesta.
 
 La dipendenza da $U$ è innocua grazie al **teorema di invarianza**: per due
 macchine universali $U$ e $V$ esiste una costante $c_{U,V}$, che dipende dalle
 due macchine ma non da $x$, tale che $|K_U(x) - K_V(x)| \le c_{U,V}$. La
-costante è la lunghezza di un interprete dell'una scritto per l'altra. Per
-questo si scrive semplicemente $K(x)$, sottintendendo «a meno di una costante
-additiva».
+costante è la lunghezza di un interprete dell'una scritto per l'altra (la
+maggiore delle due, perché ne serve uno per verso). Per questo si scrive
+semplicemente $K(x)$, sottintendendo «a meno di una costante additiva».
 
 Per l'argomento che segue servono tre fatti.
 
@@ -481,9 +483,9 @@ perché un programma che stampa $x$ si può sempre scrivere nella forma «ecco i
 decompressore $C^{-1}$, ecco i dati $C(x)$, eseguilo». (Nella variante prefix
 occorre anche che l'uscita di $C$ sia un codice prefisso, oppure che il
 programma ne dichiari la lunghezza, il che aggiunge un termine
-$O(\log |C(x)|)$.) La complessità di Kolmogorov è quindi il limite inferiore
-di ogni compressore possibile, includendo nella lunghezza il codice del
-compressore: nessun compressore può fare meglio, e chi vi si avvicina lo fa
+$O(\log |C(x)|)$.) La complessità di Kolmogorov è quindi il limite inferiore di
+ogni compressore possibile, includendo nella lunghezza il codice del
+decompressore: nessun compressore può fare meglio, e chi vi si avvicina lo fa
 perché ha trovato una struttura reale nei dati.
 
 Il secondo fatto lega $K$ all'entropia di Shannon, cioè al fondo della lingua a
@@ -527,9 +529,9 @@ tale che $F$ non dimostra $K(x) > c_F$ per nessuna stringa.
 Il paradosso che ne deriva va enunciato in due parti, perché riguarda due fatti
 distinti. Che quasi tutte le stringhe siano incomprimibili si dimostra con un
 conteggio di una riga: i programmi più corti di $n$ bit sono meno delle
-stringhe lunghe $n$, e quindi la maggior parte delle stringhe non ha un
-programma più corto di sé. Che per nessuna stringa, oltre la soglia $c_F$, lo
-si possa dimostrare è invece il risultato di Chaitin.
+stringhe lunghe $n$, e quindi quasi nessuna stringa ha un programma molto più
+corto di sé. Che per nessuna stringa, oltre la soglia $c_F$, lo si possa
+dimostrare è invece il risultato di Chaitin.
 
 Vanno infine tenute distinte $K(x)$ e la quantità di struttura di $x$: una
 stringa casuale ha $K$ massima e struttura nulla. $K(x)$ non indica dove passa
@@ -594,7 +596,8 @@ segue una stima di Mahoney, a cui il premio rimanda: un gigabyte corrisponde
 all'incirca alla quantità di lingua che una persona elabora in una vita, fra
 testi letti e scritti, parole dette e ascoltate. La motivazione dichiarata è la
 tesi di Mahoney: se comprimi il testo meglio dei tuoi predecessori, il tuo
-programma è con ogni probabilità più intelligente dei loro.
+programma è con ogni probabilità più intelligente di quelli che hanno scritto
+loro.
 
 Oltre al premio, Hutter ha proposto insieme a Shane Legg una definizione
 formale di intelligenza, detta **intelligenza universale** (*universal
@@ -713,9 +716,9 @@ di roba qualsiasi, che in sé non ti interessa; nella seconda vanno le poche
 cose che ti servono.
 
 Se le prepari insieme, in un bagaglio solo, porti una volta sola, invece che
-due, le cose che servivano a tutte e due (il caricabatterie, il dentifricio,
+due, le cose che servono a tutte e due (il caricabatterie, il dentifricio,
 l'adattatore della spina), e il bagaglio unico pesa meno della somma delle due
-valigie. Se le due valigie non avevano niente in comune, il bagaglio unico pesa
+valigie. Se le due valigie non hanno niente in comune, il bagaglio unico pesa
 quanto le due valigie separate, e provare non ti è costato niente.
 
 Lo stesso peso si può calcolare anche in un altro modo: prima si pesa la
@@ -798,13 +801,14 @@ K(X, Y) \;=\; K(X) \;+\; K(Y \mid X) \;\pm\; O(\log K(X, Y)),
 $$
 
 dove il termine d'errore va inteso nei due sensi (nella forma con errore
-costante il condizionale si prende rispetto al programma più corto di $X$, e non
-rispetto a $X$ nudo, cioè $K(X,Y) = K(X) + K(Y \mid X^*) + O(1)$). La formula si
-legge così: [comprimere $X$ e $Y$ insieme non è sostanzialmente diverso dal
-comprimere prima $X$ e poi $Y$ sfruttando $X$]{.pt-matita}. Ne segue la scelta
-pratica: non si sa addestrare un modello che ottimizzi direttamente il
-condizionale, mentre si sa addestrarne uno sul congiunto, ed è ciò che fa la
-massima verosimiglianza su un corpus grande. Scritto in bit, e con la
+costante il condizionale si prende rispetto al programma più corto di $X$, e
+non rispetto a $X$ nudo, cioè $K(X,Y) = K(X) + K(Y \mid X^*) + O(1)$). La
+formula si legge così: [comprimere $X$ e $Y$ insieme non è sostanzialmente
+diverso dal comprimere prima $X$ e poi $Y$ sfruttando $X$]{.pt-matita}. Ne
+segue la scelta pratica: non si sa addestrare un modello che ottimizzi
+direttamente il condizionale, mentre si sa addestrarne uno sul congiunto, ed è
+ciò che fa la massima verosimiglianza su un corpus grande. Scritto in bit, con
+$x_{1:N}$ che indica la sequenza ottenuta mettendo in fila $X$ e $Y$, e con la
 fattorizzazione autoregressiva usata da un transformer, l'obiettivo della
 massima verosimiglianza diventa
 
@@ -840,7 +844,7 @@ Qui $C$ va inteso come il programma che addestra il modello e comprime con il
 codice prequenziale discusso nel paragrafo sul prezzo del modello: la sua
 descrizione (architettura, algoritmo di addestramento, seme) non cresce con i
 dati. Se invece i pesi addestrati facessero parte di $C$, $K(C)$ li conterrebbe
-e potrebbe raggiungere la dimensione dei dati, che è il caso del codice in due
+e potrebbe raggiungere la dimensione dei dati, come accade nel codice in due
 parti discusso nello stesso paragrafo. Con questa lettura, dei due termini che
 si aggiungono a $\varepsilon$ uno è una costante vera, la descrizione del
 compressore, mentre l'altro, quello della regola della catena, cresce come il
@@ -849,8 +853,9 @@ basta: diviso per la lunghezza di $Y$, l'eccesso tende a zero, purché $|Y|$
 cresca più in fretta di $\log K(X, Y)$. In questo passaggio il rimpianto sul
 congiunto, che si sa minimizzare addestrando, diventa rimpianto sul
 condizionale, che è la grandezza d'interesse. Il rimpianto sul condizionale è
-$|C(Y \mid X)| - K(Y \mid X)$, cioè il numero di bit spesi per $Y$,
-disponendo di $X$, oltre il minimo necessario.
+$|C(Y \mid X)| - K(Y \mid X)$, cioè il numero di bit spesi per $Y$, disponendo
+di $X$, oltre il minimo necessario; qui $|C(Y \mid X)|$ è il costo incrementale
+$|C(X, Y)| - |C(X)|$.
 
 Il secondo pilastro dell'argomento è che la rete è una macchina, e la discesa
 del gradiente è una ricerca nello spazio dei programmi che quella macchina può
@@ -866,13 +871,13 @@ sono grandi, più si avvicinano al compressore di Kolmogorov, e quindi minore
 
 Il termine tecnico dell'argomento è rimpianto (*regret*), lo stesso che
 {doc}`Quando i dati cambiano </MachineLearning/dati-che-cambiano>` usa per
-l'apprendimento che procede un esempio alla volta. Là misurava di quanto un
-algoritmo che impara strada facendo sbaglia più della migliore scelta fissa,
+l'apprendimento che procede un esempio alla volta. Là misurava quanto un
+algoritmo che impara strada facendo sbaglia in più della migliore scelta fissa,
 valutata a posteriori. Qui misura quanti bit un compressore spende in più del
 migliore possibile per scrivere i dati $Y$ del compito disponendo dei dati non
 etichettati $X$, cioè $|C(Y \mid X)| - K(Y \mid X)$. È la quantità che mette
-l'auto-supervisione alla pari con l'apprendimento supervisionato, ed è anche
-la più fraintesa.
+l'auto-supervisione alla pari con l'apprendimento supervisionato, ed è anche la
+più fraintesa.
 
 Il rimpianto non misura quanto sei bravo: [misura quanta parte del valore
 contenuto nei dati non etichettati ti è sfuggita]{.pt-matita}. Un rimpianto
@@ -908,12 +913,12 @@ capace» da «non ho trovato niente perché non c'era niente».
 
 Accanto al rimpianto serve una seconda quantità, che dice quanto c'era da
 guadagnare. Il divario fra la lunghezza dei dati compressi separatamente e
-quella dei dati compressi insieme si chiama **informazione mutua algoritmica**
-(*algorithmic mutual information*), e corrisponde a quanto i dati non
-etichettati contengono già del compito che interessa. Questo divario è il
-massimo guadagno che il pre-addestramento possa dare: un compressore migliore
-ne estrae una parte maggiore, nessun compressore può crearlo dove non c'è, e il
-rimpianto è la parte che non è stata estratta.
+quella dei dati compressi insieme, misurato con il compressore ideale, si
+chiama **informazione mutua algoritmica** (*algorithmic mutual information*), e
+corrisponde a quanto i dati non etichettati contengono già del compito che
+interessa. Questo divario è il massimo guadagno che il pre-addestramento possa
+dare: un compressore migliore ne estrae una parte maggiore, nessun compressore
+può crearlo dove non c'è, e il rimpianto è la parte che non è stata estratta.
 
 ```{admonition} Un corollario inatteso, sulle architetture
 :class: tip
@@ -984,16 +989,16 @@ essa si basa tutta la pratica del sondaggio lineare, descritta in {doc}`Il
 collasso e la misura </AutoSupervisione/collasso-e-misura>`.
 
 C'è anche un altro fatto, misurato ma non spiegato: i modelli che indovinano il
-pixel successivo producono rappresentazioni lineari migliori di quelli
-addestrati a ricostruire i pixel mascherati, alla maniera di BERT. La
-spiegazione che Sutskever azzarda è che, quando si copre una frazione dei
-pixel, il quindici per cento nell'esperimento, quasi tutte le previsioni si
-possono risolvere guardando un po’ prima e un po’ dopo; indovinare il pixel
-successivo, invece, obbliga a tenere conto anche della struttura lontana. Ciò
-che cambia è la difficoltà della previsione più difficile. Rispondendo a una
-domanda, Sutskever aggiunge che lo stesso sospetto dovrebbe valere per i
-modelli di diffusione, e questo, se fosse vero, renderebbe il mistero più
-grande invece che più piccolo.
+pixel successivo producono rappresentazioni che un classificatore lineare
+separa meglio di quelle dei modelli addestrati a ricostruire i pixel
+mascherati, alla maniera di BERT. La spiegazione che Sutskever azzarda è che,
+quando si copre una frazione dei pixel, il quindici per cento nell'esperimento,
+quasi tutte le previsioni si possono risolvere guardando un po’ prima e un po’
+dopo; indovinare il pixel successivo, invece, obbliga a tenere conto anche
+della struttura lontana. Ciò che cambia è la difficoltà della previsione più
+difficile. Rispondendo a una domanda, Sutskever aggiunge che lo stesso sospetto
+dovrebbe valere per i modelli di diffusione, e questo, se fosse vero,
+renderebbe il mistero più grande invece che più piccolo.
 
 La fonte di questo argomento è di un tipo poco comune. Quello di Berkeley è un
 intervento orale, seguito dalle domande del pubblico, e non un articolo
@@ -1116,15 +1121,15 @@ persone alte pesino di più non rende l'altezza una definizione del peso.
 L'obiezione più seria, che è anche il punto in cui l'argomento si separa dalle
 sue versioni entusiaste, è che il compressore va spedito insieme al file,
 altrimenti chi lo riceve non sa decomprimerlo. Nelle misure di Delétang e
-colleghi e di Huang e colleghi il modello resta escluso, e i loro «bit per
-carattere» sono calcolati a modello dato. Nella lingua a quattro lettere,
-invece, il costo del modello era incluso, perché il modello imparava leggendo
-e chi riceveva poteva ripetere gli stessi conteggi. Se lo si include anche
-nelle altre misure, il risultato cambia molto.
+colleghi e di Huang e colleghi il modello resta escluso, e le loro percentuali
+e i loro «bit per carattere» sono calcolati a modello dato. Nella lingua a
+quattro lettere, invece, il costo del modello era incluso, perché il modello
+imparava leggendo e chi riceveva poteva ripetere gli stessi conteggi. Se lo si
+include anche nelle altre misure, il risultato cambia molto.
 
 `````{tab} Elementare
 
-Io e te concordiamo un dizionario di abbreviazioni: «AS» sta per
+Tu e io concordiamo un dizionario di abbreviazioni: «AS» sta per
 «apprendimento auto-supervisionato», e così via. I miei messaggi diventano
 molto più corti. Qualcuno, però, ti deve consegnare il dizionario, e se è più
 grande di tutti i messaggi che ci scriveremo in vita nostra, nel complesso ho
@@ -1136,7 +1141,7 @@ occupano centoquaranta miliardi di byte, cioè centoquaranta gigabyte. Per
 scrivere il gigabyte di Wikipedia in ottantatré megabyte, meno di un decimo,
 devi prima consegnare quel dizionario. Tenendo conto di tutto, quindi, quel
 modello non ha compresso Wikipedia, ma l'ha resa centoquaranta volte più
-grande. Perché un dizionario così diventi conveniente, il messaggio dovrebbe
+grande. Perché un dizionario così diventasse conveniente, il messaggio dovrebbe
 essere almeno centocinquanta volte più lungo: ogni gigabyte di testo fa
 risparmiare poco più di novecento megabyte, e i centoquaranta gigabyte del
 dizionario si recuperano solo dopo un centinaio e mezzo di gigabyte di testo.
@@ -1238,11 +1243,11 @@ codice uniforme, e lo svantaggio si recupera solo in seguito.
 `````
 
 Il codice prequenziale non è una finezza da teorici, e lo dimostra il fatto che
-ci si arriva anche dalla pratica, senza nominarlo. Se si addestra un
-modello con una sola passata sui dati, basta sommare le log-probabilità man
-mano che l'addestramento procede, e quella somma è già la lunghezza dei dati
-compressi dal modello. È il codice prequenziale espresso in una riga, e
-coincide con l'osservazione di Sutskever a Berkeley. Con una sola passata,
+ci si arriva anche dalla pratica, senza nominarlo. Se si addestra un modello
+con una sola passata sui dati, basta sommare le log-probabilità man mano che
+l'addestramento procede, e quella somma, cambiata di segno, è già la lunghezza
+dei dati compressi dal modello. È il codice prequenziale espresso in una riga,
+e coincide con l'osservazione di Sutskever a Berkeley. Con una sola passata,
 infatti, ogni esempio viene previsto da un modello che non l'ha ancora visto,
 ed è questa condizione a rendere corretta la misura.
 
@@ -1327,16 +1332,17 @@ esempi. Le due letture non si contraddicono su nessun fatto, ma sul
 significato delle parole: quando due persone discutono se un modello sia
 intelligente, spesso usano due metri diversi senza dichiararlo.
 
-Resta un punto che nessuna delle due letture nega, ed è forse la conclusione più
-solida. Quanto ci si avvicini al fondo di una sorgente dipende da chi comprime,
-e l'esperimento sulla lingua a quattro lettere lo ha misurato con sei
+Resta un punto che nessuna delle due letture nega, ed è forse la conclusione
+più solida. Quanto ci si avvicini al fondo di una sorgente dipende da chi
+comprime, e l'esperimento sulla lingua a quattro lettere lo ha misurato con sei
 compressori diversi. Che un fondo esista, e che stia sotto la dimensione dei
 dati grezzi, non dipende invece da nessun compressore: lo mostra per contrasto
-la riga dei dati casuali, quel $100{,}8\%$, in cui il fondo coincide con la
-dimensione dei dati grezzi e nessuno ha niente da guadagnare.
+il caso dei dati casuali, in cui il file compresso è risultato il $100{,}8\%$
+dell'originale; lì il fondo coincide con la dimensione dei dati grezzi e
+nessuno ha niente da guadagnare.
 
 Se il mondo che ci circonda non fosse pieno di regolarità, ci troveremmo tutti
-nella situazione di quella riga, e nessuna forma di intelligenza sarebbe
+nella situazione di quei dati, e nessuna forma di intelligenza sarebbe
 possibile. [La comprimibilità, prima che una proprietà della mente che
 comprime, è una proprietà del mondo in cui viviamo]{.pt-matita}.
 
@@ -1423,18 +1429,18 @@ comprime, è una proprietà del mondo in cui viviamo]{.pt-matita}.
   prima è il far combaciare le distribuzioni: cercare $F$ con
   $\operatorname{distr}(F(X)) \approx \operatorname{distr}(Y)$ su due corpora
   non appaiati è un compito non supervisionato che, come quello supervisionato,
-  *deve* riuscire, se la dimensionalità è abbastanza alta da rendere il
-  vincolo quasi determinante (i cifrari a sostituzione si risolvono così). La
-  seconda, che contiene la prima, è la compressione congiunta. L'ideale è
-  $K(Y \mid X)$, ma per la regola della catena
-  $K(X,Y) = K(X) + K(Y \mid X) \pm O(\log K(X,Y))$, e quindi basta comprimere
-  tutto insieme, che è ciò che fa la massima verosimiglianza su un corpus
-  grande. Il passaggio da scrivere per esteso è che il costo incrementale
-  $|C(X,Y)| - |C(X)|$ è al più $K(Y \mid X)$ più il rimpianto, più $K(C)$ e
-  un termine logaritmico; l'eccesso per simbolo tende a zero se $C$ è il
-  programma che addestra e comprime in linea (la cui descrizione non cresce
-  con i dati) e se $|Y|$ cresce più in fretta di $\log K(X,Y)$. Il divario fra
-  compressione congiunta e separata è l’informazione mutua algoritmica.
+  *deve* riuscire, se la dimensionalità è abbastanza alta da rendere il vincolo
+  quasi determinante (i cifrari a sostituzione si risolvono così). La seconda,
+  che contiene la prima, è la compressione congiunta. L'ideale è $K(Y \mid X)$,
+  ma per la regola della catena $K(X,Y) = K(X) + K(Y \mid X) \pm O(\log
+  K(X,Y))$, e quindi basta comprimere tutto insieme, come fa la massima
+  verosimiglianza su un corpus grande. Il passaggio da scrivere per esteso è
+  che il costo incrementale $|C(X,Y)| - |C(X)|$ è al più $K(Y \mid X)$ più il
+  rimpianto, più $K(C)$ e un termine logaritmico; l'eccesso per simbolo tende a
+  zero se $C$ è il programma che addestra e comprime in linea (la cui
+  descrizione non cresce con i dati) e se $|Y|$ cresce più in fretta di $\log
+  K(X,Y)$. Il divario fra compressione congiunta e separata è l’informazione
+  mutua algoritmica.
 - La quantità garantita è il rimpianto, non la prestazione: un rimpianto basso
   equivale a dire che nessun compressore avrebbe estratto da $X$ più aiuto per
   $Y$. La garanzia vale anche quando $X$ è inutile (il caso limite dichiarato
@@ -1474,23 +1480,22 @@ comprime, è una proprietà del mondo in cui viviamo]{.pt-matita}.
   $0{,}27$ in prequenziale {cite}`blier2018description`. Il suo difetto noto è
   il fenomeno del ritardo sui primi blocchi.
 - Limiti dichiarati da Sutskever stesso, nelle risposte alle domande del
-  pubblico, che sono i tre più utili. La teoria ignora il costo di calcolo
-  (una debolezza pratica enorme, a suo dire), e quindi rende indistinguibili i
+  pubblico: sono i tre più utili. La teoria ignora il costo di calcolo (una
+  debolezza pratica enorme, a suo dire), e quindi rende indistinguibili i
   modelli autoregressivi, di diffusione e a energia, a meno di un fattore
   dieci-quindici nel calcolo. L'analogia fra discesa del gradiente e ricerca
   fra programmi si rompe sulla procedura di ricerca, tanto che per il
   compressore ideale l'ordine dei dati è irrilevante, mentre per una rete non
-  lo è. La teoria, infine, considera un insieme di dati fisso, mentre
-  l'insieme di prova si suppone infinito, e su dati che non finiscono la
-  dimensione del compressore smette di contare (ed è il contrappeso al prezzo
-  del modello).
+  lo è. La teoria, infine, considera un insieme di dati fisso, mentre l'insieme
+  di prova si suppone infinito, e su dati che non finiscono la dimensione del
+  compressore smette di contare (ed è il contrappeso al prezzo del modello).
 - Limiti esterni. $K$ non è computabile, quindi si confrontano compressori fra
   loro, ma non si misura mai la distanza dall'ottimo; l'intelligenza è in larga
   parte compressione con perdita, mentre la teoria descritta è tutta senza
   perdita; e con la definizione alternativa di Chollet
   {cite}`chollet2019measure`, che misura l'efficienza nell'acquisire abilità
   nuove, un buon compressore addestrato su tutto internet può risultare poco
-  intelligente. La riga dei dati casuali ricorda infine che l'esistenza di
+  intelligente. Il caso dei dati casuali ricorda infine che l'esistenza di
   qualcosa da comprimere è una proprietà della sorgente, mentre quanto ci si
   avvicini al suo fondo è una proprietà del compressore.
 ```

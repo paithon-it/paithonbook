@@ -163,13 +163,13 @@ $$
 dove $p_\theta$ è il decoder con parametri $\theta$. Con un decoder gaussiano a
 varianza fissa $\sigma_x^2$ il primo termine vale, a meno di una costante,
 $-\lVert \mathbf{x} - \hat{\mathbf{x}} \rVert^2 / (2\sigma_x^2)$, dove
-$\hat{\mathbf{x}}$ è la ricostruzione. È la forma usata nell'articolo, dove
-questo termine è la distanza $L_2$ fra l'immagine e la sua ricostruzione. Il
-secondo termine mantiene ogni $q_\phi(\mathbf{z} \mid \mathbf{x})$ vicina alla
-prior, cioè impedisce alle varianze di ridursi a zero e alle medie di
-allontanarsi. La derivazione completa si trova nella sezione sull'ELBO. La
-stessa forma, una verosimiglianza meno un termine KL, ritorna nella loss del
-modello di Dreamer.
+$\hat{\mathbf{x}}$ è la ricostruzione. È la forma usata nell'articolo, che
+chiama questo termine distanza $L_2$ fra l'immagine e la sua ricostruzione, e
+nel codice pubblicato ne calcola il quadrato. Il secondo termine mantiene ogni
+$q_\phi(\mathbf{z} \mid \mathbf{x})$ vicina alla prior, cioè impedisce alle
+varianze di ridursi a zero e alle medie di allontanarsi. La derivazione
+completa si trova nella sezione sull'ELBO. La stessa forma, una verosimiglianza
+meno un termine KL, ritorna nella loss del modello di Dreamer.
 
 ```{figure} ../figures/vae-autoencoder-che-immaginano.svg
 :name: fig-latente-campionabile
@@ -197,8 +197,9 @@ l'addestramento. Su *CarRacing* V ha circa 4,3 milioni di parametri.
 
 [Un fotogramma compresso è una fotografia e non un film, quindi non dice che
 cosa succederà]{.pt-matita}. Il secondo modulo impara la **dinamica** del
-gioco, cioè risponde a questa domanda: dati il codice dell'istante attuale e
-l'azione scelta, quale sarà il codice all'istante successivo?
+gioco, cioè risponde a questa domanda: dati il codice dell'istante attuale,
+l'azione scelta e la memoria di ciò che è successo prima, quale sarà il codice
+all'istante successivo?
 
 M è una LSTM, la rete ricorrente con i *gate* (i cancelli che decidono che cosa
 ricordare e che cosa dimenticare) incontrata nella {doc}`sezione sui modelli
@@ -269,7 +270,7 @@ dei tre argomenti che compaiono a destra della barra verticale.
 
 Poiché i parametri della miscela dipendono solo da $\mathbf{h}_{t+1}$,
 l'azione influisce sulla predizione solo attraverso la ricorrenza: se non vi
-entrasse, M predirebbe lo stesso futuro qualunque cosa l'agente faccia, e
+entrasse, M predirebbe lo stesso futuro qualunque cosa l'agente facesse, e
 perderebbe la sua funzione, che è prevedere le conseguenze di una scelta. La
 convenzione sui pedici è la stessa del controller, che sceglie $\mathbf{a}_t$
 leggendo $\mathbf{z}_t$ e $\mathbf{h}_t$: lo stato $\mathbf{h}_t$ esiste
@@ -278,15 +279,15 @@ leggendo $\mathbf{z}_t$ e $\mathbf{h}_t$: lo stato $\mathbf{h}_t$ esiste
 
 Restano gli altri simboli. $z_{t+1,i}$ è la $i$-esima delle 32 componenti del
 prossimo codice, e ciascuna ha la *propria* miscela di $K = 5$ gaussiane, con
-pesi $\pi_{k,i}$ (prodotti da una softmax, con somma 1) e con
-$\mu_{k,i}$ e $\sigma_{k,i}$ che ne danno il centro e l'incertezza. La
-fattorizzazione nel prodotto afferma che la scelta della gaussiana è
-indipendente da una dimensione all'altra. Di conseguenza il modello non pesa
-cinque «versioni del futuro» già confezionate, ma ne può comporre $5^{32}$,
-combinando le alternative di ogni dimensione. La fattorizzazione è però anche
-una rinuncia, che gli autori dichiarano: fra le componenti del prossimo codice
-non è modellata alcuna correlazione, quindi le trentadue scelte possono essere
-incoerenti fra loro.
+pesi $\pi_{k,i}$ (prodotti da una softmax, con somma 1) e con $\mu_{k,i}$ e
+$\sigma_{k,i}$ che ne danno il centro e l'incertezza. La fattorizzazione nel
+prodotto afferma che la scelta della gaussiana è indipendente da una dimensione
+all'altra. Di conseguenza il modello non pesa cinque «versioni del futuro» già
+confezionate, ma ne può comporre $5^{32}$, combinando le alternative di ogni
+dimensione. La fattorizzazione è però anche una rinuncia, che gli autori
+dichiarano: fra le componenti del prossimo codice, una volta fissato lo stato
+$\mathbf{h}_{t+1}$, non è modellata alcuna correlazione, quindi le trentadue
+scelte possono essere incoerenti fra loro.
 
 L'addestramento minimizza la log-verosimiglianza negativa dei codici osservati
 nelle partite raccolte,
@@ -323,8 +324,8 @@ di $288 \times 3 + 3 = 867$ parametri. Qui sta la tesi dell'articolo: [se V e M
 hanno estratto la struttura utile del mondo, per agire basta una policy
 lineare]{.pt-matita}.
 
-Gli autori misurano quanto contino il codice e la memoria togliendo i
-componenti uno alla volta, sempre su *CarRacing*, con un procedimento detto
+Gli autori misurano quanto contino il codice e la memoria togliendo o cambiando
+un componente alla volta, sempre su *CarRacing*, con un procedimento detto
 *ablazione*. Ogni risultato è la media del punteggio su cento piste, e il
 numero dopo il ± è la deviazione standard, cioè una misura di quanto il
 punteggio cambia da una pista all'altra.
@@ -380,11 +381,11 @@ $$
 dove $[\mathbf{z}_t ; \mathbf{h}_t]$ è la concatenazione del codice visivo e
 dello stato della memoria ($32 + 256 = 288$ numeri), $\mathbf{W}_c$ è una
 matrice $3 \times 288$ e $\mathbf{b}_c$ è un vettore di tre bias, uno per
-ciascuna azione (sterzo, acceleratore, freno). In totale i parametri sono
-$288 \times 3 + 3 = 867$. La tangente iperbolica non aggiunge capacità,
-perché si limita a comprimere le uscite nell'intervallo $[-1, 1]$
-(acceleratore e freno vengono poi riportati in $[0, 1]$): la policy è quindi,
-a tutti gli effetti, lineare.
+ciascuna azione (sterzo, acceleratore, freno). In totale i parametri sono $288
+\times 3 + 3 = 867$. La tangente iperbolica aggiunge ben poco, perché si limita
+a comprimere le uscite nell'intervallo $[-1, 1]$ (acceleratore e freno vengono
+poi riportati in $[0, 1]$): la policy è quindi lineare, a parte questa
+compressione finale.
 
 Un controller così piccolo si può addestrare senza gradiente: gli autori
 usano **CMA-ES**, una strategia evolutiva che a ogni generazione mette in gara
@@ -511,7 +512,7 @@ generato. Il campionamento dalla miscela avviene a temperatura $\tau$, un
 parametro che agisce in due punti: divide i logit da cui la softmax ricava i
 pesi $\pi_{k,i}$, e riscala le varianze $\sigma_{k,i}^2$. L'incertezza
 aumenta per $\tau > 1$ e si spegne per $\tau \to 0$, dove M diventa quasi una
-LSTM deterministica che collassa su una sola modalità.
+LSTM deterministica che collassa su una sola moda.
 
 Il problema strutturale è che C viene ottimizzato *rispetto a M*, e non
 rispetto all'ambiente. Di conseguenza ogni errore sistematico del modello
@@ -548,7 +549,7 @@ ma con una deviazione standard molto più stretta (139 contro 556): l'agente ha
 comunque imparato, ed è meno bravo ma più regolare.
 
 Gli autori stessi lo riconoscono: alzare $\tau$ rende più difficile per C
-trovare policy avversarie, ma alzarla troppo rende l'ambiente virtuale così
+trovare policy avversarie, ma alzarlo troppo rende l'ambiente virtuale così
 difficile che l'agente non impara alcunché, e la temperatura è quindi un
 iperparametro da calibrare. L'articolo non propone alcun criterio per
 sceglierla a priori, né sostiene che il valore 1,15 valga anche altrove.
@@ -599,8 +600,8 @@ l'effetto maggiore.
 :alt: "Due curve che oscillano come un'altalena partono dallo stesso punto e restano sovrapposte per una quindicina di passi, tanto da sembrare una sola; poi si separano sempre di più. L'asse orizzontale conta i passi, quello verticale dice dove si trova l'altalena. Una fascia ombreggiata copre la parte finale del grafico, da dove lo scarto ha superato la tolleranza in poi."
 :width: 92%
 
-La stessa spinta iniziale, due altalene quasi identiche: una vera e una
-immaginata. Per sedici passi il sogno è una fotocopia della realtà; poi si
+La stessa partenza e la stessa spinta, due altalene quasi identiche: una vera e
+una immaginata. Per sedici passi il sogno è una fotocopia della realtà; poi si
 stacca. La fascia ombreggiata, a destra della riga tratteggiata, comincia dove
 lo scarto peggiore fin lì ha superato la soglia di tolleranza scelta: da lì in
 avanti il sogno non serve più ad allenare nessuno.
@@ -669,13 +670,13 @@ solo per molti passi, oppure dal risultato dell'agente che si allena al suo
 interno]{.pt-matita}.
 
 La seconda caratteristica, a prima vista, sembra smentire l'accumulo degli
-errori. La distanza fra le due altalene,
-misurata passo per passo, a tratti si riduce: al passo 17 vale 0,43 e al 19 è
-scesa a 0,06, perché oscillando le due altalene ogni tanto si ritrovano per
-caso dalla stessa parte. Il record invece, cioè lo scarto peggiore registrato
-fino a quel passo, non diminuisce mai, ed è l'unica misura onesta della
-qualità di un sogno: un modello che al passo 19 sembra tornato preciso ha già
-sbagliato di 0,43, e tutti i passi successivi partono da quell'errore.
+errori. La distanza fra le due altalene, misurata passo per passo, a tratti si
+riduce: al passo 17 vale 0,43 e al 19 è scesa a 0,06, perché oscillando le due
+altalene ogni tanto si ritrovano per caso dalla stessa parte. Il record invece,
+cioè lo scarto peggiore registrato fino a quel passo, non diminuisce mai, ed è
+l'unica misura onesta della qualità di un sogno: un modello che al passo 19
+sembra tornato preciso ha già sbagliato di 0,43, e passa quasi per il punto
+giusto con una velocità sbagliata, da cui partono tutti i passi successivi.
 
 La terza caratteristica è che il numero di passi affidabili non dipende solo
 dal modello, ma anche da quanto scarto si è disposti a tollerare. Nella figura
@@ -717,18 +718,19 @@ invece di dover aspettare la fine della partita.
 
 DreamerV2 (ICLR 2021) è il primo agente che raggiunge il livello umano sui 55
 giochi Atari del banco di prova imparando i comportamenti soltanto dentro un
-modello del mondo addestrato a parte {cite}`hafner2021mastering`. In questo
-contesto «livello umano» è una misura aggregata: il punteggio di ogni gioco
-viene normalizzato (0 per chi preme tasti a caso, 1 per un giocatore
-professionista), e la mediana sui 55 giochi supera 1.
+modello del mondo addestrato con un obiettivo suo, separato da quello
+dell'agente {cite}`hafner2021mastering`. In questo contesto «livello umano» è
+una misura aggregata: il punteggio di ogni gioco viene normalizzato (0 per chi
+preme tasti a caso, 1 per un giocatore professionista), e la mediana sui 55
+giochi supera 1.
 
-Per confronto, sei anni prima il DQN era arrivato al livello di un
-collaudatore umano professionista su 49 giochi, con più del 75% del punteggio
-del collaudatore in 29 di essi {cite}`mnih2015human`, ma facendo tutte le sue
-prove nel gioco vero. {doc}`MuZero </DeepReinforcementLearning/model-based>`
-(arXiv 2019, *Nature* 2020), invece, si costruiva un modello di tutt'altro
-genere, utile per cercare la mossa al momento di agire e non per generare ciò
-che si vedrà.
+Per confronto, sei anni prima il DQN era arrivato al livello di un collaudatore
+umano professionista su 49 giochi, con più del 75% del punteggio del
+collaudatore in 29 di essi {cite}`mnih2015human`, ma facendo tutte le sue prove
+nel gioco vero. {doc}`MuZero </DeepReinforcementLearning/model-based>` (arXiv
+2019, *Nature* 2020), invece, si costruisce un modello di tutt'altro genere,
+utile per cercare la mossa al momento di agire e non per generare ciò che si
+vedrà.
 
 DreamerV3, pubblicato su *Nature* nel 2025 {cite}`hafner2023mastering`,
 affronta più di 150 compiti (robot simulati, Atari, navigazione 3D) con la
@@ -818,17 +820,16 @@ $$
 dove $\mathcal{L}_{\text{pred}} = -\ln p_\phi(\mathbf{x}_t \mid \mathbf{z}_t,
 \mathbf{h}_t) - \ln p_\phi(r_t \mid \mathbf{z}_t, \mathbf{h}_t) - \ln
 p_\phi(c_t \mid \mathbf{z}_t, \mathbf{h}_t)$ raccoglie i termini delle tre
-teste. Il KL fra la distribuzione dell'encoder e quella del predittore,
-$q_\phi$ e $p_\phi$, è diviso in due termini, con lo stop-gradient
-$\mathrm{sg}$ applicato a lati opposti. Il termine
-$\mathcal{L}_{\text{dyn}} = \max\big(1, D_{\mathrm{KL}}[\mathrm{sg}(q_\phi)
-\,\|\, p_\phi]\big)$ addestra il predittore, mentre $\mathcal{L}_{\text{rep}}
-= \max\big(1, D_{\mathrm{KL}}[q_\phi \,\|\, \mathrm{sg}(p_\phi)]\big)$ spinge
-l'encoder a produrre codici che il predittore riesca a prevedere. I pesi sono
-$\beta_{\text{pred}} = \beta_{\text{dyn}} = 1$ e $\beta_{\text{rep}} =
-0{,}1$. La soglia di un nat (*free bits*) annulla il gradiente dei due KL
-quando sono già piccoli, così che il latente non si riduca a una dinamica
-banale.
+teste. La KL fra la distribuzione dell'encoder e quella del predittore,
+$q_\phi$ e $p_\phi$, è divisa in due termini, con lo stop-gradient
+$\mathrm{sg}$ applicato a lati opposti. Il termine $\mathcal{L}_{\text{dyn}} =
+\max\big(1, D_{\mathrm{KL}}[\mathrm{sg}(q_\phi) \,\|\, p_\phi]\big)$ addestra
+il predittore, mentre $\mathcal{L}_{\text{rep}} = \max\big(1,
+D_{\mathrm{KL}}[q_\phi \,\|\, \mathrm{sg}(p_\phi)]\big)$ spinge l'encoder a
+produrre codici che il predittore riesca a prevedere. I pesi sono
+$\beta_{\text{pred}} = \beta_{\text{dyn}} = 1$ e $\beta_{\text{rep}} = 0{,}1$.
+La soglia di un nat (*free bits*) annulla il gradiente delle due KL quando sono
+già piccole, così che il latente non si riduca a una dinamica banale.
 
 Attore e critico si addestrano dentro rollout immaginati di una quindicina di
 passi, per contenere l'accumulo degli errori del modello. Il critico $p_\psi$
@@ -836,6 +837,7 @@ minimizza $-\sum_t \ln p_\psi(R^\lambda_t \mid \mathbf{s}_t)$ sul
 $\lambda$-ritorno $R^\lambda_t = r_t + \gamma c_t\big[(1-\lambda)\,
 v(\mathbf{s}_{t+1}) + \lambda R^\lambda_{t+1}\big]$, con $R^\lambda_T =
 v(\mathbf{s}_T)$, $\mathbf{s}_t = (\mathbf{h}_t, \mathbf{z}_t)$,
+$v(\mathbf{s}_t)$ il valore atteso della distribuzione $p_\psi$ del critico,
 $\gamma = 0{,}997$ e $\lambda = 0{,}95$. Questo ritorno combina la ricompensa
 sognata con il valore stimato oltre l'orizzonte. L'attore $\pi_\theta$
 massimizza
@@ -853,16 +855,15 @@ attraverso la dinamica, mentre DreamerV2 {cite}`hafner2021mastering` usava
 REINFORCE sulle sole azioni discrete.
 
 Gli stessi iperparametri funzionano su domini diversi grazie a un insieme di
-tecniche di robustezza, di cui gli autori misurano quattro togliendole una
-alla volta: il bilanciamento dei due KL con i free bits, che incide più di
-tutte; il passaggio delle osservazioni vettoriali attraverso
-$\mathrm{symlog}(x) = \mathrm{sign}(x)\ln(|x|+1)$; la predizione di
-ricompense e valori come distribuzione categoriale su intervalli spaziati in
-modo esponenziale, con il bersaglio ripartito fra i due intervalli adiacenti
-(codifica *two-hot*); la normalizzazione dei ritorni per $\max(1, S)$. A
-queste si aggiunge l’1% di distribuzione uniforme mescolato a ogni
-distribuzione categoriale, perché nessuna diventi deterministica
-{cite}`hafner2023mastering`.
+tecniche di robustezza; di quattro di esse gli autori misurano l'effetto
+togliendole una alla volta: il bilanciamento delle due KL con i free bits, che
+incide più di tutte; il passaggio delle osservazioni vettoriali attraverso
+$\mathrm{symlog}(x) = \mathrm{sign}(x)\ln(|x|+1)$; la predizione di ricompense
+e valori come distribuzione categoriale su intervalli spaziati in modo
+esponenziale, con il bersaglio ripartito fra i due intervalli adiacenti
+(codifica *two-hot*); la normalizzazione dei ritorni per $\max(1, S)$. A queste
+si aggiunge l’1% di distribuzione uniforme mescolato a ogni distribuzione
+categoriale, perché nessuna diventi deterministica {cite}`hafner2023mastering`.
 
 Su *Minecraft* l'agente riceve inoltre un vettore con il massimo raggiunto da
 ciascun oggetto dell'inventario, che gli indica quali tappe ha già superato.
@@ -1088,7 +1089,7 @@ serve a conservare il passato.
 - Il vantaggio è l'esperienza risparmiata: chi ha un modello si allena nella
   propria testa, al solo costo del calcolo, mentre chi non ce l'ha deve provare
   tutto nel mondo vero (nel gioco di guida, dove il pilota correva sul serio,
-  sono servite quasi due milioni di gare). Il limite è sempre lo stesso: una
+  sono serviti quasi due milioni di gare). Il limite è sempre lo stesso: una
   strategia è buona quanto il sogno in cui è cresciuta, e un sogno è buono
   quanto le partite che gli sono state fatte guardare.
 ```

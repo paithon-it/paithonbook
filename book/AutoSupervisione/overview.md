@@ -63,13 +63,13 @@ stesso, ed è la parola che è stata coperta, il pezzo di immagine che è stato
 ritagliato o il fotogramma che viene dopo.
 
 Per il resto, nei modelli che indovinano la parola coperta o la parola
-successiva non cambia nulla: la rete è quella dell'apprendimento supervisionato,
-la perdita è la stessa cross-entropia, e il bersaglio prende il posto
-dell'etichetta. Nei metodi che confrontano due versioni della stessa immagine,
-invece, cambiano anche la perdita e l'architettura, e di questi metodi si
-occupa la sezione sulle {doc}`quattro famiglie </AutoSupervisione/famiglie>`.
-In tutti i casi, però, [la risposta era già nei dati, ed è stata soltanto
-nascosta per un momento]{.pt-matita}.
+successiva non cambia nulla: la rete è quella dell'apprendimento
+supervisionato, la perdita è la stessa cross-entropia, e il bersaglio prende il
+posto dell'etichetta. Nei metodi che confrontano due versioni della stessa
+immagine, invece, cambiano anche la perdita e l'architettura, e di questi
+metodi si occupa la sezione sulle {doc}`quattro
+famiglie </AutoSupervisione/famiglie>`. In tutti i casi, però, [la risposta era
+già nei dati, e nessuno ha dovuto scriverla a mano]{.pt-matita}.
 
 Detta così, l'idea può sembrare un trucco: che cosa resta da imparare da una
 risposta che si conosceva già? Per rispondere bisogna guardare quanta
@@ -144,8 +144,8 @@ L'informazione si misura in bit, la stessa unità del gioco delle venti domande
 nella {doc}`teoria dell'informazione </Matematica/teoria-informazione>`. Una
 risposta scelta fra mille possibilità si indovina con dieci domande a cui si
 risponde sì o no, perché ogni domanda dimezza le possibilità rimaste (mille,
-cinquecento, duecentocinquanta, e così via): per questo vale al più dieci bit.
-Un esito binario, come vinto o perso, ne vale uno.
+cinquecento, duecentocinquanta, e così via): per questo vale in media al più
+dieci bit. Un esito binario, come vinto o perso, ne vale in media al più uno.
 
 ```python
 from math import log2
@@ -309,10 +309,10 @@ un raggruppamento </MachineLearning/valutare-un-raggruppamento>`.
 ```{admonition} Una nota sulla fonte
 :class: note
 Della diapositiva del 2016 circolano moltissime riproduzioni, che riportano
-tutte la frase allo stesso modo, ma gli originali non sono più reperibili
-online. L'argomento non si basa su di essi, bensì sul testo del 2021, che è
-firmato, datato e leggibile da chiunque. La torta serve come immagine e come
-riferimento cronologico, non come prova.
+tutte la frase allo stesso modo, ma l'originale non è più reperibile online.
+L'argomento non si basa su di esso, bensì sul testo del 2021, che è firmato,
+datato e leggibile da chiunque. La torta serve come immagine e come riferimento
+cronologico, non come prova.
 ```
 
 ## Cinque pretesti, un solo meccanismo
@@ -443,21 +443,21 @@ sostenuta.
 
 ```{admonition} Da ricordare
 :class: important
-- L'apprendimento auto-supervisionato costruisce un pretesto il cui bersaglio si
-  ricava dal dato con un'operazione meccanica, e alla fine ne conserva l'encoder
-  $f_\theta$, non il compito. Nel modello di linguaggio autoregressivo il
-  pretesto coincide con l'uso, e si conserva anche la testa di previsione. Nel
-  linguaggio (parola coperta o successiva) la perdita è la cross-entropia
-  dell'apprendimento supervisionato, e cambia solo chi produce il bersaglio;
-  nei metodi a maschera sulle immagini può essere anche un errore quadratico
-  sui pixel (MAE); nei metodi a due viste cambiano anche la perdita e
-  l'architettura.
-- Il criterio che distingue le tre forme di apprendimento è l'informazione del
-  bersaglio, e soprattutto il suo denominatore: $\log_2 K \approx 10$ bit per
-  immagine per un'etichetta su $K = 1000$ classi; $\log_2 V \approx 17$ bit per
-  token per un vocabolario da $V = 128\,000$, cioè circa $1{,}4 \cdot 10^5$ bit
-  per una finestra da 8192 token; 1 bit per episodio per una ricompensa
-  binaria, indipendentemente dalla lunghezza dell'episodio.
+- L'apprendimento auto-supervisionato costruisce un pretesto il cui bersaglio
+  si ricava dal dato con un'operazione meccanica, e alla fine ne conserva
+  l'encoder $f_\theta$, non il compito. Nel modello di linguaggio
+  autoregressivo il pretesto coincide con l'uso, e si conserva anche la testa
+  di previsione. Nel linguaggio (parola coperta o successiva) la perdita è la
+  cross-entropia dell'apprendimento supervisionato, e cambia solo chi produce
+  il bersaglio; nei metodi a maschera sulle immagini può essere anche un errore
+  quadratico sui pixel (come nel MAE, il *masked autoencoder*); nei metodi a
+  due viste cambiano anche la perdita e l'architettura.
+- Il criterio che distingue le tre forme di apprendimento è l'informazione che
+  il bersaglio porta in media, e soprattutto il suo denominatore: $\log_2 K
+  \approx 10$ bit per immagine per un'etichetta su $K = 1000$ classi; $\log_2 V
+  \approx 17$ bit per token per un vocabolario da $V = 128\,000$, cioè circa
+  $1{,}4 \cdot 10^5$ bit per una finestra da 8192 token; 1 bit per episodio per
+  una ricompensa binaria, indipendentemente dalla lunghezza dell'episodio.
 - Sono limiti superiori calcolati nell'ipotesi di distribuzione uniforme,
   quindi tetti e non misure. L'entropia condizionata reale è più bassa: con le
   stime di Shannon per l'inglese, $0{,}6$-$1{,}3$ bit per carattere, la

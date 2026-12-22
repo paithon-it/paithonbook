@@ -15,7 +15,7 @@ conversazionale serve dunque una *rappresentazione* del testo. Una
 rappresentazione è un modo di trasformare una frase come *"Il gatto nero salta
 sul muro"* in numeri che una rete neurale possa sommare, moltiplicare e
 confrontare, e per i quali questi calcoli abbiano un significato. Gran parte
-della storia del NLP è la ricerca di rappresentazioni sempre più ricche: il
+della storia dell'NLP è la ricerca di rappresentazioni sempre più ricche: il
 percorso va dalla più semplice, che conta le parole una per una, fino agli
 embedding.
 

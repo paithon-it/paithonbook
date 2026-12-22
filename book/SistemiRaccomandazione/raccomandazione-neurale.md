@@ -1,8 +1,8 @@
 ---
 titolo_ricerca: "Raccomandazione neurale: dal prodotto scalare alla rete"
-descrizione: "Come si sostituisce il prodotto scalare con una rete neurale in un
-  sistema di raccomandazione, e come si misura una classifica con BPR e le sue
-  metriche."
+descrizione: "Come si sostituisce il prodotto scalare con una rete neurale in
+un sistema di raccomandazione, come si impara a ordinare con BPR e come si
+misura una classifica."
 ---
 # La raccomandazione neurale
 
@@ -51,7 +51,7 @@ sommano i prodotti. La manopola "commedia" dell'utente incontra solo la
 manopola "commedia" del film, mai le altre. È come giudicare se una coppia è
 ben assortita sommando, voce per voce, i punti che i due hanno in comune.
 
-Il NCF cambia il giudice. Le due schede vengono messe una sotto l'altra e
+L'NCF cambia il giudice. Le due schede vengono messe una sotto l'altra e
 consegnate a una piccola rete neurale, che durante l'addestramento impara a
 leggerle insieme. Poiché nessuno la obbliga a confrontare ogni voce solo con
 quella corrispondente, in teoria la rete può cogliere combinazioni che la somma
@@ -68,14 +68,14 @@ fine i due mettono insieme i loro giudizi. Ciascun giudice, però, ha bisogno
 delle proprie schede, e così ogni utente e ogni film ne hanno due invece di
 una. Il confronto con la fattorizzazione di prima, che a ciascuno dà una scheda
 sola della stessa lunghezza, non è quindi più alla pari, perché questa versione
-ha il doppio dei numeri da imparare.
+ha il doppio dei numeri nelle schede, e in più quelli della rete.
 
 `````
 
 `````{tab} Superiore
 
 Siano $\mathbf{p}_u, \mathbf{q}_i \in \mathbb{R}^k$ gli embedding della
-fattorizzazione di matrici. Il NCF sostituisce il loro prodotto scalare con un
+fattorizzazione di matrici. L'NCF sostituisce il loro prodotto scalare con un
 percettrone multistrato applicato alla concatenazione:
 
 $$
@@ -152,12 +152,12 @@ conferenza del settore, e ha cambiato la domanda che si pone davanti a un
 risultato nuovo: non più «funziona?», ma «funziona meglio di che cosa, e
 calibrato da chi?».
 
-L'anno successivo Steffen Rendle e colleghi hanno ripetuto il confronto sul
-NCF, sugli stessi banchi di prova del paper originale {cite}`rendle2020neural`,
-e hanno ottenuto due risultati. Il primo è che il vecchio prodotto scalare,
-calibrato con cura, batte la rete. Il secondo è che per un MLP imparare a
-riprodurre un prodotto scalare è sorprendentemente difficile, e richiede molta
-capacità e molti dati.
+L'anno successivo Steffen Rendle e colleghi hanno ripetuto il confronto
+sull'NCF, sugli stessi banchi di prova del paper originale
+{cite}`rendle2020neural`, e hanno ottenuto due risultati. Il primo è che il
+vecchio prodotto scalare, calibrato con cura, batte la rete. Il secondo è che
+per un MLP imparare a riprodurre un prodotto scalare è sorprendentemente
+difficile, e richiede molta capacità e molti dati.
 
 Il risultato non dice che le reti siano inutili, ma che [la maggiore libertà
 della rete richiede più dati]{.pt-matita}. Il prodotto scalare contiene già
@@ -184,21 +184,24 @@ lo fa l'industria» mostra come i sistemi reali lo contengono.
 Tutto questo vale per il filtraggio collaborativo puro, cioè per i modelli che
 vedono soltanto gli identificativi di utente e oggetto. Accanto alle
 interazioni ci possono essere altre informazioni, come l'ora, il dispositivo,
-il prezzo o il genere, che prendono il nome di feature. Una rete può usarle,
-mentre un prodotto scalare fra due embedding non può; per questo, nei sistemi
-industriali, sono reti i modelli che stabiliscono l'ordine finale dei titoli
-proposti.
+il prezzo o il genere, che prendono il nome di feature. Una rete che riceve
+utente e oggetto insieme può usarle tutte. Un prodotto scalare, se i due
+embedding si calcolano a partire dalle feature, può usare quelle che riguardano
+soltanto l'utente (e il momento in cui apre l'app) o soltanto l'oggetto, ma non
+quelle della coppia, ad esempio quante volte quel titolo è già stato proposto a
+quell'utente. Per questo, nei sistemi industriali, sono spesso reti i modelli
+che stabiliscono l'ordine finale dei titoli proposti.
 
 ## La matrice è un grafo
 
-Esiste un secondo modo di andare oltre il prodotto scalare, che non aggiunge
-dati ma sfrutta la struttura di quelli che ci sono. La matrice di interazione è
-infatti il grafo bipartito utenti-oggetti con cui si è chiuso il
-{doc}`capitolo sulle reti neurali su grafo </GraphNeuralNetwork/overview>`,
-con un arco per ogni cella piena. Su quel grafo il compito diventa la
-**link prediction**, cioè la previsione degli archi che mancano. Letta in
-questo modo, [la raccomandazione può propagare l'informazione lungo gli archi,
-andando oltre il singolo confronto fra due embedding]{.pt-matita}.
+Esiste un secondo modo di estendere la fattorizzazione, che non aggiunge dati
+ma sfrutta la struttura di quelli che ci sono. La matrice di interazione è
+infatti il grafo bipartito utenti-oggetti con cui si è chiuso il {doc}`capitolo
+sulle reti neurali su grafo </GraphNeuralNetwork/overview>`, con un arco per
+ogni cella piena. Su quel grafo il compito diventa la **link prediction**, cioè
+la previsione degli archi che mancano. Letta in questo modo, [la
+raccomandazione può propagare l'informazione lungo gli archi, andando oltre il
+singolo confronto fra due embedding]{.pt-matita}.
 
 `````{tab} Elementare
 
@@ -220,11 +223,11 @@ sguardo arriva a un passo solo di distanza.
 
 Il metodo dei vicini, seguito sul disegno, fa tre passi: da te ai film che hai
 visto, da quei film alle persone che li hanno visti (i tuoi vicini), e da loro
-ai film che hanno visto e tu no. Non c'è ragione di fermarsi lì. Un film può
-interessarti anche se piace a persone che somigliano a loro volta a chi
+ai film che hanno visto loro e tu no. Non c'è ragione di fermarsi lì. Un film
+può interessarti anche se piace a persone che somigliano a loro volta a chi
 somiglia a te, e per scoprire un legame di questo tipo bisogna camminare più a
-lungo. Sul disegno questo segnale lontano si può raccogliere; nella tabella no,
-perché lì i passi non si vedono.
+lungo. Sul disegno questo segnale lontano si raccoglie camminando; la tabella
+contiene gli stessi legami, ma lì i passi non si vedono.
 
 Questo modo di camminare si chiama **propagazione**. Ogni pallino ha la sua
 scheda di numeri, e a ogni passo la sostituisce con una somma delle schede dei
@@ -278,15 +281,17 @@ $\mathcal{N}(u)$, senza cappio. LightGCN scarta le *self-connection* per una
 scelta dichiarata, e mostra che la combinazione finale degli strati, che
 include lo strato $0$, ne riproduce già l'effetto. Per il resto
 l'interpretazione è la stessa: un utente che ha visto tutto, o un film visto da
-tutti, contano meno per ciascun arco. Impilando $L$ strati si raccoglie segnale
-fino a $L$ salti di distanza.
+tutti, conta meno in ciascuno dei suoi archi. Impilando $L$ strati si raccoglie
+segnale fino a $L$ salti di distanza.
 
 L'idea circola dal 2017, quando GC-MC formulò il completamento della matrice
 come una convoluzione sul grafo bipartito {cite}`vandenberg2017graph`. La tappa
 di riferimento è **NGCF** {cite}`wang2019neural`, che ricalca la GCN completa,
-con trasformazione lineare, non linearità e propagazione. **LightGCN** toglie
-le prime due operazioni e tiene solo la terza {cite}`he2020lightgcn`. In forma
-matriciale la propagazione si scrive
+con trasformazione lineare, non linearità e propagazione, e vi aggiunge un
+termine d'interazione, il prodotto elemento per elemento fra l'embedding del
+nodo e quello del vicino. **LightGCN** tiene solo la propagazione e toglie
+tutto il resto {cite}`he2020lightgcn`. In forma matriciale la propagazione si
+scrive
 
 $$
 \mathbf{E}^{(\ell+1)} = \mathbf{D}^{-1/2}\, \mathbf{A}\, \mathbf{D}^{-1/2}\,
@@ -310,36 +315,37 @@ gli embedding finiscono per somigliarsi tutti. Il paper presenta la
 combinazione degli strati, che include lo strato $0$, anche come rimedio a
 questo limite. LightGCN è molto più semplice di NGCF e funziona meglio, con un
 miglioramento relativo medio di circa il 16% a parità di protocollo
-sperimentale. Il termine di paragone, però, è interno alla famiglia dei metodi
-a grafo: il paper non afferma che LightGCN batte una fattorizzazione ben
-tarata, ma che togliendo componenti a NGCF si ottiene un modello migliore. Il
-punteggio, del resto, resta il prodotto scalare della fattorizzazione di
-matrici, e a cambiare sono gli embedding che vi entrano.
+sperimentale. Il termine di paragone di quel 16%, però, è un altro metodo a
+grafo. Sulla fattorizzazione di matrici il paper dichiara un vantaggio ampio,
+ma per i numeri rimanda al lavoro su NGCF, e non la ritara: ciò che i suoi
+esperimenti documentano è che togliendo componenti a NGCF si ottiene un modello
+migliore. Il punteggio, del resto, resta il prodotto scalare della
+fattorizzazione di matrici, e a cambiare sono gli embedding che vi entrano.
 
 `````
 
-La storia di LightGCN somiglia a quella del NCF, ma le due non hanno lo stesso
-valore come prova. Nel caso del NCF, a riesaminare il metodo sono
+La storia di LightGCN somiglia a quella dell'NCF, ma le due non hanno lo stesso
+valore come prova. Nel caso dell'NCF, a riesaminare il metodo sono
 state persone diverse da quelle che lo avevano proposto: hanno ritarato con
 cura i metodi di confronto e hanno ripetuto gli esperimenti. Nel caso di
 LightGCN, invece, a presentare la vittoria su NGCF sono gli autori stessi, come
 fa chiunque pubblichi, e per questo la prova, da sola, pesa meno.
 
-Le due storie vanno comunque nella stessa direzione. Il NCF mette una rete al
-posto del prodotto scalare e non ottiene alcun miglioramento; LightGCN toglie
-la rete, tiene solo la propagazione e batte il modello più complicato da cui è
-stato ricavato. La propagazione sul grafo fornisce al modello un'ipotesi in
-più: *chi ha interagito con cose simili alle tue è informativo anche a più di
-un salto di distanza*. Nessuna delle due storie, però, dimostra che
-quest'ipotesi valga più di una fattorizzazione ben calibrata, e un riesame
-indipendente non lo conferma in generale.
+Le due storie vanno comunque nella stessa direzione. L'NCF mette una rete al
+posto del prodotto scalare e, secondo chi l'ha riesaminato, non ottiene alcun
+miglioramento; LightGCN toglie la rete, tiene solo la propagazione e batte il
+modello più complicato da cui è stato ricavato. La propagazione sul grafo
+fornisce al modello un'ipotesi in più: *chi ha interagito con cose simili alle
+tue è informativo anche a più di un salto di distanza*. La vittoria di LightGCN
+su NGCF, però, non dimostra che quest'ipotesi valga più di una fattorizzazione
+ben calibrata, e un riesame indipendente non lo conferma in generale.
 
 Quel riesame è di Anelli e colleghi, che hanno ripetuto gli esperimenti di sei
 modelli a grafo e li hanno confrontati con metodi classici ben calibrati
 {cite}`anelli2023challenging`. Su alcuni dataset i cammini casuali, i metodi
-basati sui vicini fra utenti e un modello lineare battono NGCF e LightGCN; su
-altri il primo posto resta a un modello a grafo. L'esito dipende dalla
-struttura dei dati.
+basati sulla somiglianza fra utenti e un modello lineare battono NGCF e
+LightGCN; su altri il primo posto resta a un modello a grafo. L'esito dipende
+dalla struttura dei dati.
 
 Il grafo offre anche una risposta parziale alla partenza a freddo, il limite
 contro cui il filtraggio collaborativo si arresta. Nella matrice un film appena
@@ -354,9 +360,9 @@ un embedding sensato prima ancora che qualcuno lo guardi.
 
 Questa è la strada dei modelli che uniscono in un solo grafo le interazioni e
 un grafo di conoscenza sugli oggetti, come KGAT {cite}`wang2019kgat`, il cui
-paper misura il guadagno sugli utenti con poche interazioni. NGCF e LightGCN
-usano il solo grafo utente-oggetto, e per un film senza archi non hanno nulla
-da propagare.
+paper misura però il guadagno sugli utenti con poche interazioni, non sugli
+oggetti nuovi. NGCF e LightGCN usano il solo grafo utente-oggetto, e per un
+film senza archi non hanno nulla da propagare.
 
 Leggere la raccomandazione come *link prediction* rende disponibili tutti gli
 strumenti delle reti su grafo. Il caso più noto in produzione, PinSage
@@ -365,13 +371,13 @@ applicazioni </GraphNeuralNetwork/architetture-applicazioni>`, insieme al
 campionamento dei vicini che lo rende praticabile su scala web; lì il grafo
 bipartito è fatto di immagini e bacheche, ma il meccanismo è lo stesso. Questa
 lettura, però, non è *la definizione* del problema: un grafo di interazioni non
-tiene conto dell'ordine nel tempo, e i sistemi in produzione restano
-organizzati intorno al prodotto scalare fra due embedding.
+tiene conto dell'ordine nel tempo, e nei sistemi in produzione la scelta dei
+candidati resta organizzata intorno al prodotto scalare fra due embedding.
 
 ## Imparare a ordinare: BPR
 
 Con il feedback implicito cambia il compito. Quando non ci sono voti, ma solo
-la traccia dei titoli guardati, non c'è nessun numero da prevedere: c'è
+la traccia dei titoli guardati, non c'è nessun numero da prevedere: ci sono
 l'elenco di ciò che hai guardato e l'enorme insieme di ciò che non hai
 guardato. Come si è visto nella {doc}`panoramica <overview>`, questo secondo
 insieme non è un elenco di bocciature. La **Bayesian Personalized Ranking**
@@ -385,7 +391,7 @@ con un prior gaussiano centrato in zero sui parametri, da cui discende un
 termine di regolarizzazione $L_2$. La stessa interpretazione vale per la
 regolarizzazione della fattorizzazione, che a meno di costanti è anch'essa il
 logaritmo di un prior gaussiano cambiato di segno. L'aspetto bayesiano si ferma
-qui: BPR non calcola una distribuzione a posteriori, ma ne cerca solo il
+qui: BPR non calcola la distribuzione a posteriori, ma ne cerca solo il
 massimo.
 
 `````{tab} Elementare
@@ -407,18 +413,18 @@ lo stai spingendo giù per sbaglio. Un libro che il cliente ha già comprato non
 finisce mai fra gli ignorati, perché lo si riconosce; un libro che gli sarebbe
 piaciuto e che non ha mai visto può finirci, e non c'è modo di accorgersene.
 
-Il gioco funziona lo stesso, per due motivi. Il primo è che su un catalogo
-grande questo errore capita di rado, e tanto più di rado quanto più il catalogo
-è grande. Il secondo motivo, il più importante, è che ogni singolo
+Il gioco funziona lo stesso, per due motivi. Il primo è che questo errore
+capita di rado, perché dei mille libri ignorati quelli che al cliente sarebbero
+piaciuti sono pochi. Il secondo motivo, il più importante, è che ogni singolo
 confronto sposta la vetrina di pochissimo: dopo milioni di confronti resta
 impressa la regolarità, non l'errore di un confronto isolato. Per questo il
 metodo ha bisogno di moltissimi confronti approssimativi, e non di pochi
 giudizi precisi.
 
 A un certo punto il gioco smette di insegnare. Quando la vetrina è quasi in
-ordine, i libri pescati a caso stanno già tutti sotto quelli comprati, e da un
-confronto già vinto non si impara niente. Da quel momento i confronti vanno
-scelti, non pescati a caso.
+ordine, i libri pescati a caso stanno quasi sempre già sotto quelli comprati, e
+da un confronto già vinto non si impara niente. Da quel momento i confronti
+vanno scelti, non pescati a caso.
 
 `````
 
@@ -436,9 +442,9 @@ Il paper non discute questa assenza, ma la si può interpretare in modo
 naturale: il bias dell'oggetto è la stessa quantità per tutti gli utenti, cioè
 la parte *non* personalizzata dell'ordinamento, estranea alla P di
 *Personalized*. Reintrodurlo è legittimo, e varie implementazioni lo fanno. In
-tal caso, per un utente senza storia, la classifica si riduce a quella dei
-titoli più popolari, che è però anche il risultato migliore che si possa
-ottenere quando di quell'utente non si sa nulla.
+tal caso, per un utente senza storia, la classifica si riduce all'ordine dei
+bias, vicino a quello della popolarità: non è personalizzata, ma quando di
+quell'utente non si sa nulla è difficile proporre di meglio.
 
 BPR costruisce triple $(u, v, w)$, formate da un utente $u$, da un oggetto $v$
 con cui l'utente ha interagito e da un oggetto $w$ campionato fra quelli che
@@ -453,12 +459,12 @@ $$
 dove $\sigma$ è la sigmoide e $\theta$ raccoglie tutti i parametri del modello.
 La loss ha un'interpretazione probabilistica. Il termine $\sigma(\hat{x}_{uv} -
 \hat{x}_{uw})$ è la probabilità, secondo il modello, che $u$ preferisca $v$ a
-$w$, e la loss è la log-verosimiglianza negativa di aver ordinato bene tutte le
-coppie, supposte indipendenti fra loro; senza questa ipotesi il prodotto delle
-sigmoidi non sarebbe una verosimiglianza. Il termine
+$w$, e il primo termine della loss è la log-verosimiglianza negativa di aver
+ordinato bene tutte le coppie, supposte indipendenti fra loro; senza questa
+ipotesi il prodotto delle sigmoidi non sarebbe una verosimiglianza. Il termine
 $\lambda\,\lVert\theta\rVert^2$ è, a meno di costanti, il logaritmo cambiato di
-segno del prior gaussiano della stima MAP. Si noti che conta solo la
-*differenza* dei punteggi, non il loro valore assoluto.
+segno del prior gaussiano della stima MAP. Si noti che nel primo termine conta
+solo la *differenza* dei punteggi, non il loro valore assoluto.
 
 Il legame con le metriche è diretto. Per l'utente $u$, l'AUC è la frazione di
 coppie (positivo, non osservato) messe nell'ordine giusto,
@@ -470,7 +476,7 @@ $$
 $$
 
 dove $\mathcal{P}_u$ è l'insieme degli oggetti con cui $u$ ha interagito. BPR
-sostituisce l'indicatore, che non è derivabile, con $\ln \sigma(\hat{x}_{uv} -
+sostituisce l'indicatore, che non è derivabile, con $\log \sigma(\hat{x}_{uv} -
 \hat{x}_{uw})$, che lo è. Il gradiente di una tripla rispetto a un parametro
 $\theta$ vale $-\sigma\big(-(\hat{x}_{uv} - \hat{x}_{uw})\big)\,
 \partial(\hat{x}_{uv} - \hat{x}_{uw})/\partial\theta$, e dunque ogni coppia
@@ -481,19 +487,20 @@ contributo forte.
 Gli oggetti non osservati, però, non sono veri negativi. Un oggetto mai visto
 può piacere, e BPR lo tratta come meno preferito senza poter sapere se lo sia
 davvero; è il problema dell'apprendimento *positive-unlabeled*. Il metodo si
-basa sul fatto che, su un catalogo grande, un $w$ estratto a caso sia quasi
-sempre meno gradito. Inoltre BPR ottimizza l'ordine sull'intero catalogo,
-mentre le metriche del paragrafo «Misurare una classifica» premiano solo le
-prime $k$ posizioni. In pratica i negativi $w$ si campionano a caso a ogni
-passo, con un'avvertenza: quando il modello è già ben addestrato, i negativi
-«facili» danno un gradiente quasi nullo, e la scelta mirata dei negativi
-difficili diventa una parte sostanziale del lavoro.
+basa sul fatto che gli oggetti graditi a un utente sono una piccola parte del
+catalogo, e quindi un $w$ estratto a caso è quasi sempre meno gradito. Inoltre
+BPR ottimizza l'ordine sull'intero catalogo, mentre le metriche del paragrafo
+«Misurare una classifica» premiano solo le prime $k$ posizioni. In pratica i
+negativi $w$ si campionano a caso a ogni passo, con un'avvertenza: quando il
+modello è già ben addestrato, i negativi «facili» danno un gradiente quasi
+nullo, e la scelta mirata dei negativi difficili diventa una parte sostanziale
+del lavoro.
 
 `````
 
 ```{figure} ../figures/vetrina-si-ordina.svg
 :name: fig-vetrina-si-ordina
-:alt: "Una vetrina di dieci libri in colonna, dal posto 1 al posto 10. I quattro che il cliente ha comprato partono sparsi, tre di loro nella metà bassa. A ogni confronto si pesca una coppia formata da un libro comprato e da uno ignorato: se il comprato sta già sopra la spinta è quasi nulla e la vetrina non si muove, se sta sotto sale di uno o più posti e l'ignorato scende. Al quarto confronto l'ignorato pescato è un libro che al cliente sarebbe piaciuto: scende di un posto per sbaglio e al confronto dopo è già risalito. Dopo ottanta confronti i quattro comprati sono i primi quattro, e la loss media è scesa da 1,17 a 0,05."
+:alt: "Una vetrina di dieci libri in colonna, dal posto 1 al posto 10. I quattro che il cliente ha comprato partono sparsi, tre dei quali nella metà bassa. A ogni confronto si pesca una coppia formata da un libro comprato e da uno ignorato: se il comprato sta già sopra la spinta è quasi nulla e la vetrina non si muove, se sta sotto sale di uno o più posti e l'ignorato scende. Al quarto confronto l'ignorato pescato è un libro che al cliente sarebbe piaciuto: scende di un posto per sbaglio e al confronto dopo è già risalito. Dopo ottanta confronti i quattro comprati sono i primi quattro, e la loss media è scesa da 1,17 a 0,05."
 :width: 95%
 
 Ottanta confronti a coppie su una vetrina di dieci libri: l'animazione mostra
@@ -507,14 +514,15 @@ quattro libri comprati occupano i primi quattro posti, e nessuno ha mai dato un
 voto.
 ```
 
-In PyTorch la loss di BPR occupa una riga, `-F.logsigmoid(x_uv - x_uw).mean()`,
-ed è quella che muove la vetrina della {numref}`fig-vetrina-si-ordina`. Il
-programma completo usa un feedback implicito simulato, in cui ogni utente ha
-guardato dieci film, due dei quali vengono nascosti per la valutazione. Su
-questi dati confronta BPR con la classifica per popolarità del {doc}`filtraggio
-collaborativo <filtraggio-collaborativo>`, e per ciascuno dei due conta quanti
-dei titoli nascosti finiscono fra i primi dieci della lista: è la recall@10
-definita nel paragrafo «Misurare una classifica».
+In PyTorch il primo termine della loss di BPR occupa una riga,
+`-F.logsigmoid(x_uv - x_uw).mean()`, con la media al posto della somma, ed è
+quello che muove la vetrina della {numref}`fig-vetrina-si-ordina`. Il programma
+completo usa un feedback implicito simulato, in cui ogni utente ha guardato
+dieci film, due dei quali vengono nascosti per la valutazione. Su questi dati
+confronta BPR con la classifica per popolarità del {doc}`filtraggio
+collaborativo <filtraggio-collaborativo>`, e per ciascuno dei due misura quale
+frazione dei titoli nascosti finisce fra i primi dieci della lista: è la
+recall@10 definita nel paragrafo «Misurare una classifica».
 
 ```python
 import torch
@@ -578,17 +586,17 @@ popolarità.
 Il meccanismo è quello della vetrina. La riga della loss guarda di quanto il
 libro comprato sta sopra quello ignorato, e trasforma questo margine in una
 spinta. Se il libro comprato sta già molto sopra, la spinta è quasi zero e la
-vetrina non si muove; se sta sotto, la spinta cresce, e cresce tanto più quanto
-più il libro sta in basso.
+vetrina non si muove; se sta sotto, la spinta è tanto più forte quanto più il
+libro sta in basso, fino a un massimo che non supera.
 
 `F.logsigmoid` esegue in un solo passaggio due operazioni, la sigmoide e il
-logaritmo, già incontrato nella
-{doc}`sezione di analisi </Matematica/analisi-ottimizzazione>`. Il motivo è
-che le due operazioni, eseguite separatamente in `float32` (il formato in cui
-PyTorch rappresenta i numeri), producono valori non validi quando il margine è
-molto negativo. Ecco il confronto su tre margini, uno disastroso, uno
-nullo e uno buono, con il valore della loss nella prima riga e la sua derivata
-nella seconda:
+logaritmo, già incontrato nella {doc}`sezione di
+analisi </Matematica/analisi-ottimizzazione>`. Il motivo è che le due
+operazioni, eseguite separatamente in `float32` (il formato che PyTorch usa per
+i numeri con la virgola, se non gliene si chiede un altro), producono valori
+non validi quando il margine è molto negativo. Ecco il confronto su tre
+margini, uno disastroso, uno nullo e uno buono, con il valore della loss nella
+prima riga e la sua derivata nella seconda:
 
 ```python
 import torch
@@ -625,9 +633,9 @@ diventa `nan`, che sta per *not a number*: da quel momento l'addestramento è
 compromesso.
 
 Eseguiti insieme, i due calcoli si semplificano prima di arrivare a quel numero
-minuscolo, e l'errore vale $100$, cioè il margine da cui si era partiti, con
-una spinta piena a correggerlo. Per i margini normali, zero o cinque punti, le
-due strade danno lo stesso numero.
+minuscolo, e l'errore vale $100$, cioè i cento punti di svantaggio da cui si
+era partiti, con una spinta piena a correggerlo. Per i margini normali, zero o
+cinque punti, le due strade danno lo stesso numero.
 
 `````
 
@@ -644,8 +652,9 @@ diventa esattamente zero non appena $e^{-z}$ supera il massimo valore
 rappresentabile, circa $3{,}4 \cdot 10^{38}$, cioè per $z \lesssim -88{,}7$. Ne
 segue che il logaritmo dà $-\infty$ e la loss $+\infty$, mentre la derivata
 calcolata con la regola della catena, $-\sigma'(z)/\sigma(z)$, è una forma
-$0/0$ che produce `nan`. Un solo `nan` nel gradiente basta a contaminare i
-parametri che aggiorna, e da questi tutti gli altri.
+$0/0$ (nei calcoli di PyTorch, $0 \cdot \infty$) che produce `nan`. Un solo
+`nan` nel gradiente basta a contaminare i parametri che quel gradiente aggiorna
+e, attraverso questi, tutti gli altri.
 
 `````
 
@@ -722,11 +731,11 @@ severo, e l'unico che somiglia alla situazione reale, perché fa comparire anche
 chi a quella data era appena arrivato, cioè le persone su cui si sbaglia di
 più. Cambiando il modo di nascondere, la classifica dei metodi può ribaltarsi.
 
-C'è poi una seconda decisione, che nessuno dichiara: contro quanti titoli deve
-farsi largo quello nascosto. Superarne cento presi a caso è molto più facile
-che superarne un milione, eppure i due risultati portano lo stesso nome.
-Misurare su cento titoli gonfia il punteggio, e non allo stesso modo per tutti:
-anche qui l'ordine fra due sistemi può rovesciarsi.
+C'è poi una seconda decisione, che passa facilmente inosservata: fra quanti
+titoli deve farsi largo quello nascosto. Superarne cento presi a caso è molto
+più facile che superarne un milione, eppure i due risultati portano lo stesso
+nome. Misurare su cento titoli gonfia il punteggio, e non allo stesso modo per
+tutti: anche qui l'ordine fra due sistemi può rovesciarsi.
 
 `````
 
@@ -766,7 +775,7 @@ naturale diventa allora la MRR (*mean reciprocal rank*),
 $\frac{1}{|\mathcal{U}|}\sum_u 1/\mathrm{rank}_u$, cioè la media dell'inverso
 della posizione in cui è finito l'unico oggetto giusto.
 
-A metà strada fra la precision e la NDCG si colloca la *average precision*
+A metà strada fra la precision e la NDCG si colloca l’*average precision*
 della {doc}`sezione sulle metriche </MachineLearning/metriche>`, qui troncata
 al taglio $k$:
 
@@ -783,7 +792,7 @@ alla lista, con uno sconto implicito diverso da quello logaritmico della NDCG.
 Il denominatore cambia fra le implementazioni, e per questo va dichiarato: può
 essere $|\mathrm{Ril}_u|$, $\min(|\mathrm{Ril}_u|,k)$, oppure il numero di
 oggetti rilevanti trovati, che dà la media sulle sole posizioni colpite e non
-penalizza chi ne trova pochi. Con un solo oggetto rilevante la AP@$k$ si riduce
+penalizza chi ne trova pochi. Con un solo oggetto rilevante l'AP@$k$ si riduce
 al reciproco del rango, $1/\mathrm{rank}_u$ (zero se l'oggetto è fuori dai
 primi $k$), e la NDCG@$k$ a $1/\log_2(\mathrm{rank}_u+1)$.
 
@@ -795,26 +804,25 @@ non il gradimento futuro.
 
 Resta da stabilire come si nascondono le interazioni. L'espressione «nascondere
 una parte delle interazioni» lascia aperta una decisione, e le opzioni in uso
-sono tre, con costi diversi. Lo
-*split casuale sulle interazioni* è comodo, ed è la scelta prevalente in
-letteratura, ma mette nell'addestramento interazioni successive a quelle di
-test, cioè addestra il modello su un futuro che al momento della predizione non
-esisteva {cite}`ji2023critical`: è una fuga di informazione. Il *leave-one-out*
-sull'ultima interazione di ciascun utente rispetta la cronologia del singolo
-utente, ma non quella globale, perché il modello vede comunque il futuro degli
-altri utenti. Il *taglio a un istante globale* è l'unico che riproduce la
-situazione di produzione, ed è di gran lunga il più severo, perché fa emergere
-gli utenti che al momento della predizione non avevano ancora una storia. La
-differenza fra le tre opzioni non tocca soltanto il livello delle metriche, ma
-anche l'ordine fra i metodi: al variare del futuro che trapela
-nell'addestramento la graduatoria può rovesciarsi, e non c'è modo di prevedere
-in quale verso.
+sono tre, con costi diversi. Lo *split casuale sulle interazioni* è comodo, ed
+è la scelta prevalente in letteratura, ma mette nell'addestramento interazioni
+successive a quelle di test, cioè addestra il modello su un futuro che al
+momento della predizione non esisteva {cite}`ji2023critical`: è una fuga di
+informazione. Il *leave-one-out* sull'ultima interazione di ciascun utente
+rispetta la cronologia del singolo utente, ma non quella globale, perché il
+modello vede comunque il futuro degli altri utenti. Il *taglio a un istante
+globale* è l'unico che riproduce la situazione di produzione, ed è di gran
+lunga il più severo, perché fa emergere gli utenti che al momento della
+predizione non avevano ancora una storia. La differenza fra le tre opzioni non
+tocca soltanto il livello delle metriche, ma anche l'ordine fra i metodi: al
+variare del futuro che trapela nell'addestramento la graduatoria può
+rovesciarsi, e non c'è modo di prevedere a vantaggio di quale metodo.
 
-La seconda decisione tacita riguarda il numero di candidati, e porta alla
-stessa conclusione. La precision, la recall e la NDCG, così definite,
-presuppongono di ordinare l'intero catalogo degli oggetti con cui l'utente non
-ha interagito, e ordinarlo tutto è oneroso. Molti lavori, perciò, mettono in
-classifica l'oggetto di test contro poche decine o centinaia di negativi
+La seconda decisione, spesso taciuta, riguarda il numero di candidati, e porta
+alla stessa conclusione. La precision, la recall e la NDCG, così definite,
+presuppongono che si ordini l'intero catalogo degli oggetti con cui l'utente
+non ha interagito, e ordinarlo tutto è oneroso. Molti lavori, perciò, mettono
+in classifica l'oggetto di test contro poche decine o centinaia di negativi
 campionati; è esattamente il protocollo con cui sono stati prodotti i numeri di
 NCF, con 100 negativi per utente. Le due quantità portano lo stesso nome ma non
 sono confrontabili, perché battere cento concorrenti è molto più facile che
@@ -826,12 +834,12 @@ Il meccanismo si scrive in una riga. Se l'oggetto di test sta al posto $\rho$
 nella classifica di un catalogo di $m$ oggetti, e se ne campionano
 $n_{\text{neg}}$ negativi senza reimmissione, il numero $X$ di negativi che gli
 stanno sopra segue una distribuzione ipergeometrica, $X \sim
-\mathrm{Ipergeom}(m - 1,\, \rho - 1,\, n_{\text{neg}})$. L'hit rate campionata
-a $k$ vale allora $P(X \le k - 1)$, mentre quella esatta vale $\mathbb{1}[\rho
-\le k]$. Krichene e Rendle mostrano che per questo motivo la metrica campionata
-non è coerente con quella esatta, e ne propongono una correzione. Davanti a una
-recall@10 riportata in un paper, la prima cosa da cercare è su quanti candidati
-è stata calcolata.
+\mathrm{Ipergeom}(m - 1,\, \rho - 1,\, n_{\text{neg}})$. La *hit rate*
+campionata a $k$ vale allora $P(X \le k - 1)$, mentre quella esatta vale
+$\mathbb{1}[\rho \le k]$. Krichene e Rendle mostrano che per questo motivo la
+metrica campionata non è coerente con quella esatta, e ne propongono una
+correzione. Davanti a una recall@10 riportata in un paper, la prima cosa da
+cercare è su quanti candidati è stata calcolata.
 
 `````
 
@@ -877,21 +885,21 @@ La **raccomandazione sequenziale** tratta la storia di un utente, $i_1, \dots,
 i_t$, come una frase da continuare, e stima $P(i_{t+1} \mid i_1, \dots, i_t)$
 sul catalogo allo stesso modo in cui un modello del linguaggio stima la parola
 successiva; al posto delle parole ci sono i titoli del catalogo. Gli strumenti
-sono quelli dei {doc}`capitoli sul NLP </NaturalLanguageProcessing/overview>` e
+sono quelli dei {doc}`capitoli sull'NLP </NaturalLanguageProcessing/overview>` e
 sui {doc}`Transformer </Transformers/overview>`, e il settore ha seguito la
-stessa evoluzione del NLP: prima le reti ricorrenti, poi la self-attention.
+stessa evoluzione dell'NLP: prima le reti ricorrenti, poi la self-attention.
 
 `````{tab} Elementare
 
 Chi ti consiglia la prossima canzone guardando le ultime che hai ascoltato può
 procedere in tre modi. Il primo ascolta le canzoni una alla volta, nell'ordine,
-e tiene a mente un riassunto che aggiorna a ogni brano: arrivato all'ultimo, il
-riassunto dice quali sono i tuoi gusti del momento. Il secondo le ha davanti
-tutte insieme e, per indovinare la prossima, valuta quali delle precedenti
-contano di più, l'ultima o magari una di qualche giorno fa, senza mai guardare
-quelle che vengono dopo. Il terzo si allena in un altro modo: copre a caso
-qualche brano in mezzo alla fila e prova a indovinarlo guardando quelli prima e
-quelli dopo, come in un esercizio di parole mancanti.
+e tiene a mente un riassunto che aggiorna a ogni brano: quando arriva
+all'ultimo, il riassunto dice quali sono i tuoi gusti del momento. Il secondo
+le ha davanti tutte insieme e, per indovinare la prossima, valuta quali delle
+precedenti contano di più, l'ultima o magari una di qualche giorno fa, senza
+mai guardare quelle che vengono dopo. Il terzo si allena in un altro modo:
+copre a caso qualche brano in mezzo alla fila e prova a indovinarlo guardando
+quelli prima e quelli dopo, come in un esercizio di parole mancanti.
 
 Il terzo modo è arrivato per ultimo, e per un po’ è sembrato il migliore. Poi
 qualcuno ha ripetuto le prove. Per ottenere i risultati annunciati bisognava
@@ -914,12 +922,13 @@ due lati, con una softmax sull'intero catalogo {cite}`sun2019bert4rec`.
 
 L'ordine di pubblicazione non è un ordine di qualità. BERT4Rec superava SASRec
 nei confronti del suo paper, ma Petrov e Macdonald riescono a riprodurne i
-risultati con il codice originale solo addestrandolo fino a trenta volte più a
-lungo della configurazione predefinita {cite}`petrov2022systematic`. Klenitskiy
-e Vasilev mostrano poi che SASRec, addestrato con la stessa funzione di costo
-di BERT4Rec, lo supera sia in qualità sia in velocità di addestramento
-{cite}`klenitskiy2023turning`. Una parte del vantaggio attribuito
-all'architettura dipendeva quindi dalla funzione di costo.
+risultati con il codice originale solo addestrando il modello fino a trenta
+volte più a lungo di quanto preveda la configurazione predefinita
+{cite}`petrov2022systematic`. Klenitskiy e Vasilev mostrano poi che SASRec,
+addestrato con la stessa funzione di costo di BERT4Rec, lo supera sia in
+qualità sia in velocità di addestramento {cite}`klenitskiy2023turning`. Una
+parte del vantaggio attribuito all'architettura dipendeva quindi dalla funzione
+di costo.
 
 `````
 
@@ -959,10 +968,11 @@ compromesso conviene quasi sempre, anche se un titolo perso a questo punto non
 ricompare più.
 
 Il secondo tempo è la giuria. Alle poche centinaia di titoli rimasti si può
-finalmente dedicare un calcolo più accurato, e qui entra tutto ciò che il primo
-tempo non poteva considerare: che ore sono, da quale dispositivo stai
-guardando, quante volte quel titolo ti è già stato proposto senza che tu lo
-aprissi. È in questo secondo tempo che si decide l'ordine dei titoli che vedi.
+finalmente dedicare un calcolo più accurato, e qui entra anche ciò che il primo
+tempo non poteva considerare, perché riguarda te e quel titolo insieme: quante
+volte ti è già stato proposto senza che tu lo aprissi, o se l'hai cominciato e
+lasciato a metà. È in questo secondo tempo che si decide l'ordine dei titoli
+che vedi.
 
 `````
 
@@ -981,13 +991,13 @@ tornato in uso per ragioni di efficienza.
 Con $m$ oggetti ed embedding di dimensione $k$, il punteggio esatto di tutto il
 catalogo si calcola in $O(mk)$ per richiesta, e un indice approssimato rende il
 costo sublineare in $m$. Una rete che riceve utente e oggetto insieme, con $c$
-moltiplicazioni per coppia, si valuta in $O(mc)$ e non ammette indici. Nel
-primo strato di un MLP sulla concatenazione,
-$\mathbf{W}[\mathbf{e}_u;\mathbf{e}_i] = \mathbf{W}_u\mathbf{e}_u +
-\mathbf{W}_i\mathbf{e}_i$, il contributo dell'oggetto si può ancora
-precalcolare. Il vincolo nasce con la prima non linearità: da lì in poi ogni
-valore dipende da utente e oggetto insieme, e la ricerca del massimo non è più
-una ricerca del massimo prodotto scalare.
+moltiplicazioni per coppia, si valuta in $O(mc)$ e non ammette gli indici
+costruiti per il prodotto scalare. Nel primo strato di un MLP sulla
+concatenazione, $\mathbf{W}[\mathbf{e}_u;\mathbf{e}_i] =
+\mathbf{W}_u\mathbf{e}_u + \mathbf{W}_i\mathbf{e}_i$, il contributo
+dell'oggetto si può ancora precalcolare. Il vincolo nasce con la prima non
+linearità: da lì in poi ogni valore dipende da utente e oggetto insieme, e la
+ricerca del massimo non è più una ricerca del massimo prodotto scalare.
 
 Ad esempio, un MLP $128 \to 64 \to 32 \to 1$ esegue $128 \cdot 64 + 64 \cdot
 32 + 32 = 10.272$ moltiplicazioni per coppia. Su $m = 10^7$ oggetti sono circa
@@ -1010,8 +1020,9 @@ alto. Gli indici approssimati (a grafo, a quantizzazione) lavorano su questo
 spazio, o su varianti costruite appositamente.
 
 Il secondo stadio, il **ranking**, applica ai soli candidati rimasti un modello
-complesso quanto si vuole, con centinaia di feature di contesto (ora,
-dispositivo, storia recente).
+complesso quanto si vuole, con centinaia di feature, comprese quelle che
+riguardano utente e oggetto insieme (quante volte quel titolo gli è già stato
+proposto) e che un prodotto scalare fra due embedding non può usare.
 
 Le attribuzioni vanno tenute distinte, perché la letteratura le confonde
 spesso. Covington et al. 2016 descrivono i due stadi e il recupero per prodotto
@@ -1041,9 +1052,9 @@ stimata in streaming dalla frequenza dell'oggetto {cite}`yi2019sampling`.
 
 Il modello, poi, è solo una parte del sistema. A ogni aggiornamento gli
 embedding degli oggetti vanno ricalcolati e l'indice va ricostruito: un indice
-vecchio di una settimana non contiene i titoli usciti nel frattempo né tiene
-conto dei gusti cambiati, e i suoi consigli valgono per la settimana
-precedente.
+vecchio di una settimana non contiene i titoli usciti nel frattempo, e degli
+altri conserva gli embedding di allora: i suoi consigli valgono per la
+settimana precedente.
 
 ## Suggerire o pilotare?
 
@@ -1061,58 +1072,60 @@ i motori di ricerca e i social.
 Le domande che si pone sono due. La prima riguarda quanto i lettori siano
 distanti fra loro. Flaxman e colleghi assegnano a ogni giornale una posizione
 su una retta che va da sinistra a destra, e a ogni lettore la posizione media
-dei giornali che legge; trovano così che chi arriva agli articoli dai motori di
-ricerca o dai social sta, in media, più lontano dagli altri lettori di chi va
-direttamente sul sito del giornale. Rispetto a questa prima domanda la bolla
-esiste. La seconda domanda riguarda quanto spesso ciascuno incontri le opinioni
-della parte opposta, e qui il risultato si rovescia: le stesse persone,
-passando dai motori di ricerca e dai social, finiscono più spesso anche su
-articoli della parte politica che gradiscono meno.
+dei giornali che legge. Poi misurano, canale per canale, quanto distano in
+media due lettori presi a caso: fra chi arriva agli articoli dai motori di
+ricerca o dai social la distanza è maggiore che fra chi va direttamente sul
+sito del giornale. Rispetto a questa prima domanda la bolla esiste. La seconda
+domanda riguarda quanto spesso ciascuno incontri le opinioni della parte
+opposta, e qui il risultato si rovescia: le stesse persone, passando dai motori
+di ricerca e dai social, finiscono più spesso anche su articoli della parte
+politica che gradiscono meno. Gli autori osservano inoltre che la maggior parte
+delle letture avviene andando direttamente sui siti dei giornali preferiti, e
+giudicano modesti entrambi gli effetti.
 
 Resta però reale il meccanismo da cui è nato il timore di Pariser, il circuito
 di retroazione già incontrato: il modello impara da dati che il modello stesso
 ha filtrato, come discusso nella sezione {doc}`Quando i dati
 cambiano </MachineLearning/dati-che-cambiano>`.
 
-[A decidere è la metrica, più che la tecnica]{.pt-matita}. Un sistema
+[A decidere è l'obiettivo, più che la tecnica]{.pt-matita}. Un sistema
 addestrato a massimizzare i minuti di visione imparerà, con perfetta coerenza
 matematica, a mostrare tutto ciò che ci tiene incollati allo schermo, compresi
-l'indignazione e il sensazionalismo, se funzionano. Chi sceglie il metro con
-cui il sistema viene premiato, cioè la funzione obiettivo, sceglie in ultima
-analisi il comportamento che il sistema coltiverà nei suoi utenti, ed è da
-questa scelta che passa il confine tra suggerire e pilotare.
+l'indignazione e il sensazionalismo, se funzionano. Chi sceglie il metro in
+base al quale il sistema viene premiato, cioè la funzione obiettivo, sceglie in
+ultima analisi il comportamento che il sistema coltiverà nei suoi utenti, ed è
+da questa scelta che passa il confine tra suggerire e pilotare.
 
 Le contromisure esistono, e sono concrete. Accanto all'accuratezza del sistema
 si può misurare quanto la lista sia varia e quanto spesso faccia incontrare
 qualcosa di buono che non si stava cercando, una proprietà che prende il nome
-di **serendipità**. Si possono poi mettere controlli espliciti nelle mani di
-chi usa il sistema. Da qualche anno, infine, interviene anche la legge: in
-Europa il Digital Services Act, all'articolo 38, impone alle piattaforme e ai
-motori di ricerca di dimensioni molto grandi di offrire, per ciascuno dei loro
-sistemi di raccomandazione, almeno un'opzione che non si basi sulla
-**profilazione**, cioè sulla ricostruzione dei gusti di ciascuno a partire da
-ciò che ha fatto.
+di **serendipità**, e tenerne conto quando si sceglie il modello. Si possono
+poi mettere controlli espliciti nelle mani di chi usa il sistema. Da qualche
+anno, infine, interviene anche la legge: nell'Unione europea il Digital
+Services Act, all'articolo 38, impone alle piattaforme e ai motori di ricerca
+di dimensioni molto grandi di offrire, per ciascuno dei loro sistemi di
+raccomandazione, almeno un'opzione che non si basi sulla **profilazione**, cioè
+sulla ricostruzione dei gusti di ciascuno a partire da ciò che ha fatto.
 
 Nessuna di queste contromisure è una soluzione definitiva, ma conoscere il
 funzionamento del sistema cambia il modo di leggere i suoi consigli. Il
-consiglio nasce da un prodotto scalare fra vettori a cui nessuno ha dato un
-nome, la lista è già stata scremata prima che tu arrivassi, e il sistema
-insegue il metro con cui è stato premiato: chi lo sa può trattare «me l'ha
-consigliato l'app» come un'affermazione da discutere.
+consiglio nasce da un prodotto scalare fra vettori le cui componenti non hanno
+un nome, la lista è già stata scremata prima che tu arrivassi, e il sistema
+insegue il metro in base al quale è stato premiato: chi lo sa può trattare «me
+l'ha consigliato l'app» come un'affermazione da discutere.
 
 `````{tab} Elementare
 
 ```{admonition} Da ricordare
 :class: important
-- Il NCF cambia il giudice: invece di confrontare le due schede voce per voce
+- L'NCF cambia il giudice: invece di confrontare le due schede voce per voce
   con una regola fissa, le mette una sotto l'altra e lascia decidere a una
   piccola rete. In teoria la rete vede combinazioni che la regola fissa non
-  coglie, ma nelle prove il vecchio confronto, tarato con cura, resta
-  difficilissimo da battere. La libertà in più richiede più esempi, perché la
-  rete deve ricavare dai dati ciò che la regola fissa contiene già. Il caso non
-  è isolato: su diciotto metodi neurali riprovati, sette si sono potuti
-  riprodurre, e sei di quei sette venivano spesso battuti da metodi molto più
-  semplici.
+  coglie, ma nelle prove rifatte con cura è il vecchio confronto a vincere. La
+  libertà in più richiede più esempi, perché la rete deve ricavare dai dati ciò
+  che la regola fissa contiene già. Il caso non è isolato: su diciotto metodi
+  neurali riprovati, sette si sono potuti riprodurre, e sei di quei sette
+  venivano spesso battuti da metodi molto più semplici.
 - La tabella dei voti si può disegnare: gli utenti da una parte, i film
   dall'altra, e una linea per ogni visione. Raccomandare vuol dire indovinare
   le linee che ancora non ci sono. Camminando sul disegno per più passi si
@@ -1128,7 +1141,7 @@ consigliato l'app» come un'affermazione da discutere.
   quanto in alto li ha messi (NDCG). Prima ancora, però, conta su che cosa si
   misura: si nasconde una parte di ciò che l'utente ha davvero guardato e si
   controlla se il modello la ritrova. Sia il modo di nascondere sia il numero
-  di titoli contro cui il titolo nascosto deve farsi largo possono ribaltare la
+  di titoli fra cui il titolo nascosto deve farsi largo possono ribaltare la
   classifica dei metodi, e questa è la parte più fragile della valutazione.
 - La tabella dei voti non ha un orologio: il film di ieri sera e quello di
   dieci anni fa hanno lo stesso peso, mentre chi ha appena comprato una tenda
@@ -1136,12 +1149,12 @@ consigliato l'app» come un'affermazione da discutere.
   leggono la storia in ordine la trattano come una frase da continuare, e il
   metodo arrivato per ultimo non è necessariamente il migliore.
 - I sistemi reali lavorano in due tempi: prima una scrematura rapida e
-  grossolana, che da milioni di titoli ne tiene qualche centinaio, poi un
+  grossolana, che su milioni di titoli ne tiene qualche centinaio, poi un
   giudizio accurato sui soli titoli rimasti.
 - Il metro che scegli plasma il sistema, e anche chi lo usa: un sistema
-  premiato sui minuti di visione impara a mostrare tutto ciò che trattiene
-  davanti allo schermo. Il confine tra suggerire e pilotare passa da questa
-  scelta.
+  premiato in base ai minuti di visione impara a mostrare tutto ciò che
+  trattiene davanti allo schermo. Il confine tra suggerire e pilotare passa da
+  questa scelta.
 ```
 
 `````
@@ -1150,36 +1163,37 @@ consigliato l'app» come un'affermazione da discutere.
 
 ```{admonition} Da ricordare
 :class: important
-- Il NCF sostituisce il prodotto scalare con un MLP sulla concatenazione degli
+- L'NCF sostituisce il prodotto scalare con un MLP sulla concatenazione degli
   embedding: il modello è più espressivo in teoria, ma un prodotto scalare ben
   tarato lo batte. Il prodotto scalare è un *bias induttivo* che l'MLP deve
   ricostruire dai dati, e impararlo richiede molta capacità e molti dati. In
-  più, il prodotto scalare ammette il recupero con indici approssimati, che una
-  rete su utente e oggetto insieme non ammette, perché dopo la prima non
-  linearità ogni valore dipende da entrambi. Un riesame di diciotto metodi
-  neurali documenta che il fenomeno è sistemico: dei sette riproducibili, sei
-  venivano spesso battuti da euristiche semplici.
+  più, il prodotto scalare ammette il recupero con gli indici approssimati
+  costruiti apposta, che una rete su utente e oggetto insieme non può usare,
+  perché dopo la prima non linearità ogni valore dipende da entrambi. Un
+  riesame di diciotto metodi neurali mostra che il caso non è isolato: dei
+  sette riproducibili, sei venivano spesso battuti da euristiche semplici.
 - La matrice di interazione è il grafo bipartito utente-oggetto, e leggerla
   come link prediction (prevedere gli archi mancanti) è una riformulazione
   utile, ma non la definizione del problema. La propagazione sul grafo
   raccoglie segnale a più salti di distanza. LightGCN mostra che basta la
-  propagazione, senza una rete sopra, ma il suo +16% è misurato rispetto a
-  NGCF, non rispetto a una fattorizzazione ritarata. Contro metodi classici ben
-  tarati, l'esito dipende dal dataset.
+  propagazione, senza una rete sopra, ma il suo +16% medio (in recall@20 e
+  NDCG@20) è misurato rispetto a NGCF, non rispetto a una fattorizzazione
+  ritarata. Contro metodi classici ben tarati, l'esito dipende dal dataset.
 - Con il feedback implicito si impara a ordinare, non a prevedere voti. La loss
-  BPR $-\log\sigma(\hat{x}_{uv}-\hat{x}_{uw})$, un'approssimazione liscia
-  dell'AUC per utente, chiede solo che l'oggetto scelto superi quello ignorato,
-  e tratta i non osservati come meno preferiti, non come negativi certi. In
-  codice si scrive `-F.logsigmoid(·)`: con le due operazioni separate, in
-  `float32`, $\sigma(z)$ va a zero per $z \lesssim -88{,}7$ e il gradiente
-  diventa `nan`.
+  BPR $-\log\sigma(\hat{x}_{uv}-\hat{x}_{uw})$, che cambiata di segno è
+  un'approssimazione liscia dell'AUC per utente, chiede solo che l'oggetto
+  scelto superi quello ignorato, e tratta i non osservati come meno preferiti,
+  non come negativi certi. Nel codice si scrive `-F.logsigmoid(·)`: con le due
+  operazioni separate, in `float32`, $\sigma(z)$ va a zero per $z \lesssim
+  -88{,}7$ e il gradiente diventa `nan`.
 - Le classifiche si misurano con precision@k, recall@k e NDCG, che premia i
-  successi in cima alla lista. Su queste metriche pesano due decisioni tacite:
-  come si costruisce il test (casuale, leave-one-out, taglio temporale) e su
-  quanti candidati si ordina (catalogo intero o negativi campionati). Entrambe
-  possono invertire l'ordine fra due modelli: con cento negativi su un milione
-  di oggetti, un titolo al posto diecimila entra nei primi dieci della lista
-  campionata praticamente sempre.
+  successi in cima alla lista. Su queste metriche pesano due decisioni spesso
+  taciute: come si costruisce il test (casuale, leave-one-out, taglio
+  temporale) e quanti candidati si ordinano (catalogo intero o negativi
+  campionati). Entrambe possono invertire l'ordine fra due modelli, e
+  campionare i negativi rende anche la prova molto più facile: con cento
+  negativi su un milione di oggetti, un titolo al posto diecimila entra nei
+  primi dieci della lista campionata praticamente sempre.
 - La matrice di interazione non ha un asse dei tempi. La raccomandazione
   sequenziale prevede la prossima interazione come un modello di linguaggio
   prevede la parola successiva, e il settore ne ha ripercorso l'evoluzione,
@@ -1192,8 +1206,8 @@ consigliato l'app» come un'affermazione da discutere.
   oggetto mai visto, arriva dopo. La ricerca del massimo prodotto scalare si
   riconduce a quella del vicino più prossimo aggiungendo una componente agli
   embedding.
-- La metrica scelta plasma il comportamento del sistema e quello degli utenti:
-  il confine tra suggerire e pilotare passa dalla funzione obiettivo.
+- La funzione obiettivo scelta plasma il comportamento del sistema e quello
+  degli utenti: è lì che passa il confine tra suggerire e pilotare.
 ```
 
 `````
@@ -1202,6 +1216,7 @@ Il metro scelto plasma il sistema che si costruisce, e il modo di dividere i
 dati per la misura può ribaltare la graduatoria dei metodi: entrambe le
 osservazioni valgono ben oltre le classifiche di film. Nella validazione delle
 {doc}`serie temporali </SerieTemporali/validazione-e-feature>` il modo di
-dividere i dati smette di essere una scelta, perché i dati hanno un ordine nel
-tempo, e una misura corretta non permette al modello di vedere il futuro che
-gli si chiede di prevedere.
+dividere i dati smette di essere una scelta: anche le interazioni hanno una
+data, ma in una serie è l'ordine nel tempo a contenere l'informazione, e una
+misura corretta non permette al modello di vedere il futuro che gli si chiede
+di prevedere.

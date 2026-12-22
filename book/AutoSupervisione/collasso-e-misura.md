@@ -96,19 +96,20 @@ lo spettro è concentrato su pochi autovalori.
 
 Una variante entropica, il **rango effettivo** (*effective rank*), è diventata
 uno strumento per selezionare i modelli senza ricorrere alle etichette. RankMe
-calcola $\exp\big(-\sum_k p_k \log p_k\big)$ con
-$p_k = \varsigma_k / \sum_l \varsigma_l + \varepsilon$, dove $\varsigma_k$ sono
-i valori singolari della matrice delle rappresentazioni e $\varepsilon$ è una
-piccola costante. Gli autori mostrano che, confrontando esecuzioni diverse dello
-stesso metodo a incorporamento congiunto, questo valore segue da vicino la
-prestazione a valle, tanto da poter servire a scegliere gli iperparametri senza
-etichette {cite}`garrido2023rankme`.
+calcola $\exp\big(-\sum_k p_k \log p_k\big)$ con $p_k = \varsigma_k / \sum_l
+\varsigma_l + \varepsilon$, dove $\varsigma_k$ sono i valori singolari della
+matrice delle rappresentazioni e $\varepsilon$ è una piccola costante (con la
+quale i $p_k$ sommano a uno solo approssimativamente). Gli autori mostrano che,
+confrontando esecuzioni diverse dello stesso metodo a incorporamento congiunto,
+questo valore segue da vicino la prestazione a valle, tanto da poter servire a
+scegliere gli iperparametri senza etichette {cite}`garrido2023rankme`.
 
 Gli stessi autori ne indicano anche i limiti. Un rango alto è una condizione
-necessaria e non sufficiente perché la rappresentazione sia utile: un rumore
-casuale ha rango pieno e non serve a niente. Il valore, poi, va confrontato
-solo fra esecuzioni dello stesso metodo, perché il rango non è l'unico fattore
-che determina la prestazione.
+necessaria e non sufficiente perché la rappresentazione sia utile. Basta
+pensare a un rumore casuale, che ha rango pieno e non serve a niente. Il
+valore, avvertono ancora gli autori, va poi confrontato solo fra esecuzioni
+dello stesso metodo, perché il rango non è l'unico fattore che determina la
+prestazione.
 
 I due indici, d'altra parte, non vanno confrontati fra loro. Il motivo è che,
 per una matrice delle rappresentazioni $\mathbf{Z}$ centrata, gli autovalori
@@ -375,8 +376,8 @@ all'esame, come dire *dove* si trovano le cose invece che *che cosa* sono. È in
 questa prova che si scoprono i modelli che avevano imparato a rispondere bene a
 una domanda sola. La prova è quella giusta perché simula in anticipo l'uso per
 cui la scheda è stata costruita: non risolvere il pretesto, ma fare da punto di
-partenza utile per compiti che, durante l'addestramento, non si sapeva nemmeno
-quali sarebbero stati.
+partenza utile per compiti che, durante l'addestramento, non si conoscevano
+nemmeno.
 
 `````
 
@@ -439,9 +440,9 @@ compito vero non è disponibile.
 :class: important
 - Il collasso ha due forme. Quella completa, in cui tutte le schede sono
   uguali, si vede subito. Quella parziale, detta dimensionale, è insidiosa: le
-  schede sono diverse, ma variano solo lungo poche direzioni, come otto manopole
-  di cui sei incollate fra loro. Il punteggio del gioco non la rivela, perché se
-  il gioco si vince con tre direzioni, tre direzioni bastano.
+  schede sono diverse, ma variano solo lungo poche direzioni, come otto
+  manopole di cui sei sono incollate fra loro. Il punteggio del gioco non la
+  rivela, perché se il gioco si vince con tre direzioni, tre direzioni bastano.
 - Contro la seconda forma non basta chiedere che ogni casella si muova, perché
   due caselle incollate fra loro si muovono tutte e due e superano il
   controllo. Serve una richiesta sulle coppie di caselle, che assegni una

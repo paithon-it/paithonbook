@@ -179,15 +179,16 @@ DCASE, la gara annuale sul rilevamento e la classificazione di scene ed eventi
 acustici. Le predizioni si valutano confrontando gli intervalli predetti con
 quelli veri, in due modi {cite}`mesaros2016metrics`. Nella valutazione per
 segmenti il tempo si divide in tratti di un secondo, e in ciascun tratto si
-contano le classi indovinate, quelle mancate e quelle in più. Nella
-valutazione per eventi un evento predetto conta come giusto se il suo inizio
-cade vicino a quello vero, entro una tolleranza detta *collar*. Per la Task 4
-di DCASE 2021 la tolleranza è di 200 millisecondi sull'inizio, e la fine deve
-cadere entro 200 millisecondi o, se è di più, entro il 20% della durata
-dell'evento. Da questi conteggi si ricavano l'F1 e il tasso d'errore, che
-valgono per una soglia di decisione fissata. Il PSDS considera invece tutte le
-soglie, e riassume in un numero solo come cresce la frazione di eventi
-rilevati quando si accettano più falsi positivi {cite}`bilen2020framework`.
+contano le classi indovinate, quelle mancate e quelle in più. Nella valutazione
+per eventi un evento predetto conta come giusto se il suo inizio cade vicino a
+quello vero, entro una tolleranza detta *collar*. Per la Task 4 di DCASE 2021
+la tolleranza è di 200 millisecondi sull'inizio, e la fine deve cadere entro
+200 millisecondi o, se è di più, entro il 20% della durata dell'evento. Da
+questi conteggi si ricavano l'F1 e il tasso d'errore, che valgono per una
+soglia di decisione fissata. Il PSDS (*polyphonic sound detection score*)
+considera invece tutte le soglie, e riassume in un numero solo come cresce la
+frazione di eventi rilevati quando si accettano più falsi positivi
+{cite}`bilen2020framework`.
 
 Le etichette, però, si riferiscono quasi sempre alla clip e non al singolo
 frame, cioè sono *deboli*. Il problema rientra quindi nell’**apprendimento a
@@ -227,8 +228,9 @@ diventano falsi positivi. Sulla Task 4 di DCASE 2017 (17 classi di veicoli e
 segnali d'allarme) la linear softmax risulta la migliore delle cinque e
 localizza gli eventi almeno quanto il massimo (tasso d'errore dell'84,3 %
 contro l'84,7 %), mentre media, softmax esponenziale e attenzione superano il
-100 %. Poiché il modello non ha mai visto i confini temporali degli eventi, è
-la scelta del pooling a decidere se quelli che produce sono affidabili.
+100 % (il tasso può farlo, perché conta anche gli eventi inventati). Poiché il
+modello non ha mai visto i confini temporali degli eventi, è la scelta del
+pooling a decidere se quelli che produce sono affidabili.
 
 `````
 
@@ -280,13 +282,13 @@ tempo e, essendo multi-etichetta, si prestano naturalmente alla coppia
 sigmoide + BCE.
 
 La metrica di riferimento è la mean Average Precision (mAP), e non
-l'accuratezza, che è inadatta a un problema multi-etichetta e sbilanciato.
-Per la classe $c$ l'average precision somma le precisioni alle varie soglie,
-ciascuna pesata con l'aumento di richiamo che si ottiene a quella soglia:
-$\mathrm{AP}_c = \sum_n (R_n -
-R_{n-1})\,P_n$, dove $P_n$ e $R_n$ sono la precisione e il richiamo alla
-$n$-esima soglia, con $R_0 = 0$. La mAP è la media delle $\mathrm{AP}_c$ sulle
-$C$ classi, e va massimizzata.
+l'accuratezza, che è inadatta a un problema multi-etichetta e sbilanciato. Per
+la classe $c$ l'average precision scorre le soglie dalla più alta alla più
+bassa e ne somma le precisioni, ciascuna pesata con l'aumento di richiamo che
+si ottiene a quella soglia: $\mathrm{AP}_c = \sum_n (R_n - R_{n-1})\,P_n$, dove
+$P_n$ e $R_n$ sono la precisione e il richiamo alla $n$-esima soglia, con $R_0
+= 0$. La mAP è la media delle $\mathrm{AP}_c$ sulle $C$ classi, e va
+massimizzata.
 
 In generale, [un dataset grande e debolmente etichettato sposta il collo di
 bottiglia dalla scarsità dei dati al rumore delle etichette e alla coda lunga
@@ -387,9 +389,9 @@ dalla strada auto-supervisionata della sezione
 Come si è visto nella {doc}`sezione sul Vision Transformer
 </Transformers/multimodalita>`, rinunciare alla convoluzione significa
 rinunciare al suo *bias induttivo* di località, che la convoluzione fornisce
-senza doverlo apprendere dai dati. Senza questo bias servono molti più dati,
-oppure, come fa l'AST, il transfer dei pesi di un ViT pre-addestrato su
-ImageNet, con gli embedding delle tessere e della posizione adattati dallo
+senza che la rete debba apprenderlo dai dati. Senza questo bias servono molti
+più dati, oppure, come fa l'AST, il transfer dei pesi di un ViT pre-addestrato
+su ImageNet, con gli embedding delle tessere e della posizione adattati dallo
 spazio delle immagini a quello degli spettrogrammi. Un Transformer audio
 addestrato da zero su pochi dati resta indietro rispetto a una CNN:
 [l'attenzione conviene quando i dati (o il pre-addestramento)
@@ -468,9 +470,9 @@ rumore bianco, circa $0{,}56$ sul periodogramma di una finestra sola, e tende
 a $0$ per un tono.
 
 Storicamente, energia e ZCR sono fra le prime feature usate per separare le
-parti sonore da quelle non sonore del parlato: sono un antenato rudimentale
-delle feature spettrali di
-{doc}`Dal suono alle feature </Audio/dal-suono-alle-feature>`.
+parti sonore del parlato, in cui le corde vocali vibrano, da quelle sorde: sono
+un antenato rudimentale delle feature spettrali di {doc}`Dal suono alle
+feature </Audio/dal-suono-alle-feature>`.
 
 `````
 
@@ -553,10 +555,10 @@ picco, e infatti $325/\sqrt{2} \approx 230$.
 Lo zcr del tono, invece, è bassissimo: $0{,}049$. Il tono del codice fa 200
 oscillazioni al secondo e noi misuriamo 8.000 volte al secondo, quindi ogni
 oscillazione è descritta da 40 campioni ($8000$ diviso $200$). Ogni
-oscillazione, però, attraversa lo zero due volte, una salendo e una
-scendendo: c'è quindi un attraversamento ogni 20 campioni, e $1$ diviso $20$
-fa $0{,}05$, cioè il valore della tabella a meno degli arrotondamenti ai
-bordi. Più il suono è acuto, più fitti sono gli attraversamenti, e in questo
+oscillazione, però, attraversa lo zero due volte, una salendo e una scendendo:
+c'è quindi un attraversamento ogni 20 campioni, e $1$ diviso $20$ fa $0{,}05$,
+cioè il valore della tabella, a meno di un piccolo effetto ai bordi della
+finestra. Più il suono è acuto, più fitti sono gli attraversamenti, e in questo
 consiste tutto il legame fra lo zcr e le frequenze.
 
 Il silenzio ha energia praticamente nulla, e il suo zcr vale circa $0{,}5$,
@@ -662,10 +664,10 @@ feature migliori, invece di riceverle scritte a mano.
 :class: important
 - Una volta trasformato il suono in spettrogramma log-mel, riconoscerlo diventa
   in gran parte un problema di visione: una CNN 2D lo tratta come un'immagine a
-  un canale, e il transfer learning da ImageNet si applica allo stesso modo che
-  in visione. Il bias però va tenuto presente: sull'asse delle frequenze la
-  condivisione dei pesi assume un'invarianza per traslazione che i dati non
-  hanno.
+  un canale, e il transfer learning da ImageNet si applica allo stesso modo in
+  cui si applica alle fotografie. Il bias però va tenuto presente: sull'asse
+  delle frequenze la condivisione dei pesi assume un'invarianza per traslazione
+  che i dati non hanno.
 - La classificazione a etichetta singola (una sola classe, softmax +
   cross-entropia) e il tagging multi-etichetta (più suoni insieme, sigmoide +
   BCE) sono problemi diversi. Il rilevamento degli eventi sonori aggiunge il

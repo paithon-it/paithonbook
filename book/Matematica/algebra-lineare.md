@@ -221,7 +221,7 @@ dove $\theta$ è l'angolo fra i due vettori e l'apice $\top$ si legge
 il prodotto di una riga per una colonna è la somma dei prodotti delle
 componenti corrispondenti. L'uguaglianza essenziale è la seconda, perché
 mostra che il prodotto scalare misura l'allineamento fra i due vettori. Ne
-discende la **similarità del coseno**, onnipresente nel NLP per confrontare
+discende la **similarità del coseno**, onnipresente nell'NLP per confrontare
 *embedding*:
 
 $$

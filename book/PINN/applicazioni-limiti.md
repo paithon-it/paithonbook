@@ -7,12 +7,12 @@ descrizione: "Dove le reti informate dalla fisica portano un vantaggio reale,
 # Dove la fisica aiuta e dove no
 
 Un neurochirurgo studia un aneurisma, cioè una sacca che si è gonfiata sulla
-parete di un'arteria del cervello e che, se cede, uccide. Al medico interessa
-soprattutto quanto preme il sangue contro quella parete, perché la pressione è
-fra i fattori che decidono se e quando la sacca si romperà. Per misurare la
-pressione dentro un vaso, però, bisogna introdurvi un tubicino, il catetere: è
-una manovra invasiva e rischiosa, che su un'arteria malata raramente si può
-proporre.
+parete di un'arteria del cervello e che, se cede, spesso uccide. Al medico
+interessa soprattutto quanto preme il sangue contro quella parete, perché la
+pressione è fra i fattori che decidono se e quando la sacca si romperà. Per
+misurare la pressione dentro un vaso, però, bisogna introdurvi un tubicino, il
+catetere: è una manovra invasiva e rischiosa, che su un'arteria malata
+raramente si può proporre.
 
 Ciò che si può ottenere, invece, è un filmato. Nel sangue si inietta una
 sostanza che gli apparecchi per immagini riescono a vedere, detta
@@ -20,9 +20,11 @@ sostanza che gli apparecchi per immagini riescono a vedere, detta
 un'immagine dopo l'altra. Il risultato è un filmato che mostra, punto per punto
 e istante per istante, quanto tracciante è presente, e nient'altro: si vede
 dove si trova la macchia, ma non quanto velocemente scorre il sangue, né quanto
-preme. Il problema è lo stesso della molla chiusa nella scatola, trasferito
-dentro un'arteria: misurare ciò che è misurabile e ricavare il resto dalla
-legge fisica.
+preme. (Esiste anche una risonanza, detta a contrasto di fase, che misura la
+velocità del sangue, ma in vasi così piccoli lo fa con poco dettaglio, e
+nemmeno quella misura la pressione.) Il problema è lo stesso della molla chiusa
+nella scatola, trasferito dentro un'arteria: misurare ciò che è misurabile e
+ricavare il resto dalla legge fisica.
 
 Nel 2020 Maziar Raissi, Alireza Yazdani e George Karniadakis pubblicano su
 *Science* un metodo, *Hidden Fluid Mechanics*, che ricostruisce velocità e
@@ -60,9 +62,11 @@ fuori è più bassa; e più è ripido quel dislivello, più forte è la spinta.
 La stessa legge si può leggere anche al contrario. Chi conosce la velocità in
 ogni punto e in ogni istante sa anche come sta cambiando, cioè quanto il sangue
 accelera, così come per la molla dalla curva si ricavavano pendenza e
-curvatura. Se il sangue accelera, qualcosa lo sta spingendo, e a spingerlo è il
-dislivello di pressione. Una volta nota l'accelerazione, il dislivello non è
-più libero: lo ha già stabilito la legge.
+curvatura. Se il sangue accelera, qualcosa lo sta spingendo, e a spingerlo è
+soprattutto il dislivello di pressione, che deve vincere anche l'attrito
+interno del sangue. Una volta noti l'accelerazione e l'attrito, che si ricavano
+entrambi dalla velocità, il dislivello non è più libero: lo ha già stabilito la
+legge.
 
 Resta un'ultima proprietà. Il sangue, come l'acqua, è **incomprimibile**: per
 quanto lo schiacci, il suo volume non cambia. In un fluido incomprimibile la
@@ -71,8 +75,8 @@ punto e quello vicino. Si ricava quindi di quanto la pressione cambia da un
 punto all'altro, non il suo livello: la ricostruzione può dire «qui la pressione
 è più alta di cinque millimetri di mercurio che là», ma non se qui vale 105 o
 205. Per fissare il livello servirebbe una misura vera, presa in un punto
-qualsiasi, e dentro l'arteria malata è proprio la misura che non si può
-prendere.
+     qualsiasi, e dentro l'arteria malata è proprio la misura che raramente si
+     può prendere.
 
 `````
 
@@ -97,15 +101,15 @@ La prima equazione lega il tracciante alla velocità, la seconda lega la
 velocità alla pressione, la terza esprime l'incomprimibilità. Il tracciante
 vincola $\mathbf{u}$ soltanto attraverso il termine $\mathbf{u}\cdot\nabla c$,
 e quindi non dice nulla della velocità dove $\nabla c = \mathbf{0}$, né della
-sua componente tangente alle isolinee di $c$. Gli autori avvertono che, senza
-condizioni al contorno,
-l'unicità del campo di velocità non è garantita, e scelgono domini di
-addestramento in cui il gradiente di concentrazione normale al bordo è
-sufficiente. La pressione compare soltanto attraverso $\nabla p$, e in un
-fluido incomprimibile svolge il ruolo di moltiplicatore di Lagrange del vincolo
-$\nabla\cdot\mathbf{u} = 0$. Ne segue che due pressioni che differiscono per
-una costante producono la stessa loss, e la ricostruzione identifica la
-pressione soltanto a meno di una costante additiva.
+sua componente tangente alle superfici su cui $c$ è costante. Gli autori
+avvertono che, senza condizioni al contorno, l'unicità del campo di velocità
+non è garantita, e scelgono domini di addestramento in cui il gradiente di
+concentrazione normale al bordo è sufficiente. La pressione compare soltanto
+attraverso $\nabla p$, e in un fluido incomprimibile svolge il ruolo di
+moltiplicatore di Lagrange del vincolo $\nabla\cdot\mathbf{u} = 0$. Ne segue
+che due pressioni che differiscono per una costante producono la stessa loss, e
+la ricostruzione identifica la pressione soltanto a meno di una costante
+additiva.
 
 `````
 
@@ -169,7 +173,8 @@ dati. Nel **problema inverso**, invece, una parte della soluzione è osservata,
 spesso in pochi punti e con rumore, e l'incognita è un elemento dell'equazione
 stessa: un coefficiente, un termine sorgente, una condizione al contorno.
 Questi problemi sono notoriamente *mal posti*: l'unicità può venire meno, e
-piccole perturbazioni dei dati producono perturbazioni enormi della stima.
+piccole perturbazioni dei dati possono produrre perturbazioni enormi della
+stima.
 
 La PINN affronta i due casi con la stessa formulazione. Nel problema diretto
 minimizza $\mathcal{L}(\theta)$ rispetto ai soli parametri della rete $\theta$;
@@ -182,18 +187,18 @@ $$
 
 dove il residuo fisico contenuto in $\mathcal{L}$ dipende ora anche da
 $\alpha$. Il gradiente rispetto a questo parametro arriva dalla stessa passata
-di backpropagation che aggiorna i pesi, e quindi soluzione e parametro si
-stimano nello stesso ciclo di discesa.
+di backpropagation che calcola quello rispetto ai pesi, e quindi soluzione e
+parametro si stimano nello stesso ciclo di discesa.
 
 Una semplificazione retorica diffusa descrive i metodi classici come procedure
 per tentativi: si prova un valore, si risolve l'intero problema, si confronta
-con i dati e si riprova. Da quarant'anni non si procede così. Il metodo dello
-stato aggiunto ottiene il gradiente della funzione di scarto rispetto a tutti i
-parametri incogniti con una risoluzione del problema diretto e una del problema
-aggiunto, che costa altrettanto, e questo costo non dipende dal numero dei
-parametri. Il gradiente così ottenuto si usa poi in un metodo quasi-Newton
-{cite}`plessix2006adjoint`. Anche lì, quindi, c'è un solo problema di
-ottimizzazione, e non un ciclo annidato.
+con i dati e si riprova. Da mezzo secolo non serve più procedere così. Il
+metodo dello stato aggiunto ottiene il gradiente della funzione di scarto
+rispetto a tutti i parametri incogniti con una risoluzione del problema diretto
+e una del problema aggiunto, che costa altrettanto, e questo costo non dipende
+dal numero dei parametri. Il gradiente così ottenuto si usa poi in un metodo
+quasi-Newton {cite}`plessix2006adjoint`. Anche lì, quindi, c'è un solo problema
+di ottimizzazione, e non un ciclo annidato.
 
 La differenza vera è che lo stato aggiunto richiede di derivare e scrivere, per
 quella specifica equazione, sia il solutore diretto sia quello aggiunto, mentre
@@ -211,7 +216,7 @@ grandezza inferiore a quello delle PINN: due o tre nell'inferenza di una
 conducibilità, che è il caso inverso, e cinque su un problema a valori iniziali
 risolto con il metodo di Newton, il tutto su un solo core di CPU
 {cite}`karnakov2024discrete`. Il problema inverso resta il terreno più
-favorevole alle PINN, ma anche lì hanno dei rivali.
+favorevole alle PINN, che però anche lì hanno dei rivali.
 
 `````
 
@@ -228,7 +233,7 @@ dei parametri che l'addestramento aggiorna.
 # Il parametro fisico ignoto (qui la diffusivita', cioe' quanto in fretta
 # il calore si propaga nel materiale) diventa un parametro addestrabile,
 # indistinguibile da un peso qualsiasi della rete. `rete` e' la candidata
-# soluzione della PINN della molla.
+# soluzione u(x, t); u_t e u_xx sono le sue derivate nei punti di collocazione.
 alpha = torch.nn.Parameter(torch.tensor(0.5))          # valore iniziale di comodo
 ottimizzatore = torch.optim.Adam(                      # ottimizzato insieme ai pesi
     list(rete.parameters()) + [alpha], lr=1e-3
@@ -262,8 +267,9 @@ incognite dell'equazione: quanto un materiale resiste alla deformazione sotto
 carico (il modulo elastico), quanto si lascia attraversare dal calore (la
 conducibilità), quanto si lascia attraversare da un fluido (la permeabilità).
 Il metodo funziona quando il modello fisico è quello giusto. Se invece
-l'equazione imposta è sbagliata, anche la stima è sbagliata, ma sembra giusta e
-coerente con tutto il resto, e nulla segnala l'errore.
+l'equazione imposta è sbagliata, anche la stima è sbagliata, ma può sembrare
+giusta e coerente con tutto il resto: l'unico segnale, quando c'è, è uno scarto
+dalle misure che l'addestramento non riesce a eliminare.
 
 **Geofisica e sismica.** Risalire alla struttura del sottosuolo a partire dai
 sismogrammi, cioè dai tracciati che i sismografi registrano in superficie, è un
@@ -271,7 +277,7 @@ problema inverso da manuale, e lo si è affrontato anche con le PINN. Resta per�
 un campo di ricerca attivo più che una tecnologia consolidata, perché per lo
 stesso problema esistono già metodi classici, maturi e difficili da battere,
 noti in inglese come *full-waveform inversion*: simulano le onde in un modello
-del sottosuolo e correggono il modello finché i sismogrammi calcolati
+del sottosuolo e correggono il modello finché i sismogrammi calcolati non
 coincidono con quelli registrati.
 
 **Clima e meteo.** [I grandi modelli meteorologici neurali che negli ultimi anni
@@ -290,10 +296,11 @@ misure, che è pieno di lacune e cambia strumenti ogni pochi anni. Sono il
 risultato di un lungo lavoro dei centri meteorologici, che riuniscono tutte le
 osservazioni disponibili e le rendono omogenee, in modo che ogni punto del
 pianeta abbia un valore per ogni ora. Sono i cosiddetti dati di *rianalisi*,
-e da essi i modelli imparano la dinamica dall'osservazione, non da
-una fisica imposta. Torneremo su questi modelli fra qualche pagina, in fondo a
-questa stessa sezione, perché aprono la strada all'idea più interessante di
-tutte.
+nei quali le osservazioni sono combinate con un modello fisico dell'atmosfera,
+che riempie le lacune. I modelli neurali imparano quindi la dinamica dai dati,
+e la fisica vi entra attraverso quei dati, non attraverso la loss. Torneremo su
+questi modelli fra qualche pagina, in fondo a questa stessa sezione, perché
+aprono la strada all'idea più interessante di tutte.
 
 ## I limiti, detti con franchezza
 
@@ -312,13 +319,13 @@ spingono la rete in direzioni diverse.
 
 `````{tab} Elementare
 
-La loss della PINN ha almeno due termini, e per un'equazione che dipende dallo
-spazio e dal tempo ne ha tre o quattro: la fisica, il punto di partenza, i
-bordi e, quando ci sono, le misure. Insieme formano un tiro alla fune: da una
-parte della corda tira la fisica, dall'altra tutto ciò che si sa già. Ogni
-termine ha poi una manopola, che decide quanto è forte la sua squadra: è quel
-100 che, nell'esempio della molla, moltiplicava il termine del punto di
-partenza.
+La loss della PINN ha almeno due termini, e per un'equazione la cui soluzione
+dipende dallo spazio e dal tempo ne ha tre o quattro: la fisica, il punto di
+partenza, i bordi e, quando ci sono, le misure. Insieme formano un tiro alla
+fune: da una parte della corda tira la fisica, dall'altra tutto ciò che si sa
+già. Ogni termine ha poi una manopola, che decide quanto è forte la sua
+squadra: è quel 100 che, nell'esempio della molla, moltiplicava il termine del
+punto di partenza.
 
 Se la giri troppo da una parte vince la fisica, e la rete produce una curva
 liscia che però ignora le misure; se la giri troppo dall'altra, la rete segue
@@ -347,16 +354,16 @@ Nelle formule della letteratura quella manopola si indica con la lettera greca
 rapporto fra le due forze.
 
 C'è poi un problema che nessuna posizione della manopola risolve. La squadra
-della fisica non guarda dove passa la curva, ma quanto si piega, e una curva si
+della fisica guarda quanto si piega la curva più che dove passa, e una curva si
 piega tanto più quanto più in fretta cambia direzione, indipendentemente dalla
 sua altezza: un'increspatura minuscola, se è stretta, si piega moltissimo.
 Basta quindi un ritocco invisibile perché quella squadra strattoni con una
-forza del tutto diversa, e con una squadra così sensibile nessuna
-lunghezza del passo va bene: si avanza al rallentatore, oppure non si avanza
-affatto. Un rimedio che funziona è partire da una versione mite della legge e
-irrigidirla poco alla volta. Per una sostanza trascinata da una corrente, ad
-esempio, si parte da una corrente lenta, che la rete impara senza fatica, e si
-aumenta la velocità a piccoli passi, mentre la curva si assesta.
+forza del tutto diversa, e con una squadra così sensibile nessuna lunghezza del
+passo va bene: si avanza al rallentatore, oppure non si avanza affatto. Un
+rimedio che funziona è partire da una versione mite della legge e irrigidirla
+poco alla volta. Per una sostanza trascinata da una corrente, ad esempio, si
+parte da una corrente lenta, che la rete impara senza fatica, e si aumenta la
+velocità a piccoli passi, mentre la curva si assesta.
 
 `````
 
@@ -385,11 +392,13 @@ $$
 $$
 
 dove il massimo e la media (indicata dalla barra) sono calcolati sulle
-componenti del gradiente rispetto ai pesi, e $\rho = 0{,}9$ (nel lavoro
-originale questo coefficiente si chiama $\alpha$, lettera che qui indica il
-parametro fisico ignoto). In questo modo i termini di dati, che sono quelli da
-amplificare, vengono portati alla scala del termine di fisica. Il metodo costa
-una passata backward in più per ogni termine.
+componenti del gradiente rispetto ai pesi, e $\rho = 0{,}9$ è il valore
+consigliato nell'articolo (dove il coefficiente si chiama $\alpha$, lettera che
+qui indica il parametro fisico ignoto; nel codice pubblicato dagli autori i due
+pesi sono invece scambiati, cioè $\rho = 0{,}1$, e i $\lambda_i$ cambiano più
+lentamente). In questo modo i termini di dati, che sono quelli da amplificare,
+vengono portati alla scala del termine di fisica. Il metodo costa una passata
+backward in più per ogni termine.
 
 Un'altra strada, proposta dallo stesso gruppo, assegna a ogni termine, fisica
 compresa, un peso inversamente proporzionale alla traccia del blocco
@@ -426,32 +435,32 @@ vista, e ne indicano la causa nella regolarizzazione soft, cioè nel fatto di
 imporre la PDE come penalità anziché come vincolo esatto: mostrano che è questa
 scelta a deformare il paesaggio della loss, e che fra le sue conseguenze c'è un
 problema peggio condizionato {cite}`krishnapriyan2021characterizing`. Gli
-autori propongono due rimedi, che riducono l'errore fino a uno o due ordini di
-grandezza: la *curriculum regularization*, che parte da una versione addolcita
-dell'equazione e la irrigidisce gradualmente, e una decomposizione sequenziale
-nel tempo.
+autori propongono due rimedi, che riducono l'errore anche di uno o due ordini
+di grandezza: la *curriculum regularization*, che parte da una versione
+addolcita dell'equazione e la irrigidisce gradualmente, e una decomposizione
+sequenziale nel tempo.
 
 `````
 
 Il secondo motivo di fallimento riguarda la velocità con cui una rete densa
 impara le diverse componenti della soluzione. Impara in fretta quelle a bassa
 frequenza, cioè gli andamenti larghi e lenti, e molto più lentamente quelle ad
-**alta frequenza**, che cambiano molte volte su una distanza breve (il termine
-viene dall'acustica, dove un suono di alta frequenza è un suono acuto). Il
-fenomeno si chiama *spectral bias*.
+**alta frequenza**, che cambiano molte volte su una distanza breve (nei suoni,
+ad esempio, un'alta frequenza corrisponde a un suono acuto). Il fenomeno si
+chiama *spectral bias*.
 
 `````{tab} Elementare
 
 Una rete lavora come un pittore che stende prima, e in fretta, le grandi
 campiture di colore, il cielo e il prato, e aggiunge soltanto alla fine, con
 enorme lentezza, i dettagli minuti, come le foglie e i riflessi. Per molti
-problemi questo va benissimo, ma certe soluzioni fisiche *sono* fatte di
-increspature rapide: l'aria attorno a un aereo supersonico, che cambia di colpo
-nello spazio di pochi centimetri; l'acqua di un fiume in piena, ricca di piccoli
-vortici; il fronte che avanza fra due masse d'aria, dove la temperatura cambia
-completamente nello spazio di pochi chilometri. In questi casi la rete procede
-a fatica nei punti in cui dovrebbe essere precisa, e le mancano i dettagli che
-contano.
+problemi questo va benissimo, ma certe soluzioni fisiche *sono* ricche di
+increspature rapide: l'aria attorno all'ala di un aereo, che aderisce alla
+superficie e a pochi centimetri di distanza scorre già velocissima; l'acqua di
+un fiume in piena, ricca di piccoli vortici; il fronte che avanza fra due masse
+d'aria, dove la temperatura cambia in cento chilometri quanto altrove in mille.
+In questi casi la rete procede a fatica nei punti in cui dovrebbe essere
+precisa, e le mancano i dettagli che contano.
 
 Su un bordo netto, come tagliato col coltello, succede qualcosa di peggio. Il
 voto che dice al pittore se rispetta la regola si dà guardando di quanto cambia
@@ -486,9 +495,9 @@ densa apprende una componente di Fourier decresce con la frequenza
 {cite}`rahaman2019spectral`, e in altri lavori lo stesso fenomeno prende il
 nome di *frequency principle* {cite}`xu2020frequency`. Per una PINN è un
 problema strutturale, perché molte soluzioni di interesse (fronti ripidi,
-strati limite, regimi turbolenti) hanno il loro contenuto alle alte frequenze.
-Lo si attenua con gli stessi accorgimenti del rendering neurale: *Fourier
-features* in ingresso, attivazioni periodiche, riscalamenti.
+strati limite, regimi turbolenti) hanno una parte importante del loro contenuto
+alle alte frequenze. Lo si attenua con gli stessi accorgimenti del rendering
+neurale: *Fourier features* in ingresso, attivazioni periodiche, riscalamenti.
 
 Lo spectral bias va però tenuto distinto da un'altra difficoltà con cui viene
 spesso confuso, quella delle PDE **stiff** (rigide). La rigidezza è un rapporto
@@ -514,7 +523,8 @@ e quella del flusso della sua PINN resta per loro una domanda aperta
 {cite}`wang2021understanding`. De Ryck e colleghi riconducono la difficoltà al
 condizionamento dell'operatore {cite}`deryck2024operator`. Lo spectral bias
 spiega invece i fronti ripidi e gli strati limite, che sono *localmente* ad
-alta frequenza, e fra questi il transitorio iniziale di un problema stiff.
+alta frequenza. Lo stesso vale per il transitorio iniziale di un problema
+stiff.
 
 C'è poi un caso, il più difficile, che lo spectral bias non copre affatto:
 quello in cui la soluzione ha una discontinuità vera, come l'urto in una legge
@@ -588,16 +598,18 @@ oltre. Man mano che il fronte avanza, i pesi si accendono un istante dopo
 l'altro.
 ```
 
-Resta da ripetere il confronto con i solutori classici. Consideriamo un problema
-*standard*: equazione nota, forma regolare, nessun dato sperimentale da
-conciliare con la legge. Su un problema simile il solutore classico visto in
+Resta da ripetere il confronto con i solutori classici. Consideriamo un
+problema *standard*: equazione nota, forma regolare, nessun dato sperimentale
+da conciliare con la legge. Su un problema simile il solutore classico visto in
 apertura di capitolo, se implementato bene, è più rapido di ordini di grandezza
 ed è più preciso. Del solutore classico esistono due versioni mature. Le
 differenze finite dispongono i punti della griglia in righe e colonne regolari,
 mentre gli elementi finiti suddividono la regione in tanti triangoli (o
-tetraedri, nello spazio) e possono quindi seguire una forma qualsiasi. Nei
-confronti sistematici con gli elementi finiti le PINN non li battono né nel
-tempo necessario per arrivare alla soluzione né nell'accuratezza
+tetraedri, nello spazio) e possono quindi seguire una forma qualsiasi. Nel
+confronto sistematico di Grossmann e colleghi con gli elementi finiti, le PINN
+nel complesso non li battono né nel tempo necessario per arrivare alla
+soluzione né nell'accuratezza; in qualche prova la rete, una volta addestrata,
+è più rapida, ma soltanto a dare il valore in punti nuovi
 {cite}`grossmann2024can`.
 
 Il solutore classico ha anche una proprietà che a una rete addestrata manca
@@ -633,7 +645,7 @@ pur sempre un valore deciso in partenza. Il materiale di cui la sbarra è
 fatta, infine, stabilisce quanto in fretta il calore vi si propaga, e
 corrisponde ai coefficienti dell'equazione.
 
-Basta cambiare uno solo dei cinque, come spostare la fiamma o passare dal ferro
+Basta cambiarne uno solo, per esempio spostando la fiamma o passando dal ferro
 al rame, e la rete va riaddestrata da capo.
 
 La {numref}`fig-quattro-ingredienti` disegna quattro dei cinque elementi,
@@ -641,15 +653,16 @@ ciascuno al suo posto.
 
 ```{figure} ../figures/quattro-ingredienti.svg
 :name: fig-quattro-ingredienti
-:alt: "Un rettangolo: in orizzontale la posizione lungo la sbarra, in verticale il tempo, che sale. Il rettangolo intero è etichettato «il dominio». Il suo lato di sotto, marcato in ocra, è «la condizione iniziale: com'era calda prima che tutto cominciasse». I due fianchi, marcati in terracotta, sono le «condizioni al contorno», e portano l'uno l'etichetta «la fiamma», l'altro «il ghiaccio». Dentro il rettangolo otto crocette in teal, sparse e mai appoggiate a un bordo, sono «la sorgente: che cosa la scalda da dentro, in ogni punto e in ogni istante». Il lato di sopra è l'unico lasciato con il tratto sottile del bordo, e sopra di lui c'è scritto che lì non si impone niente, perché il tempo finale non è un dato del problema ma il punto in cui il conto arriva."
+:alt: "Un rettangolo: in orizzontale la posizione lungo la sbarra, in verticale il tempo, che sale. Il rettangolo intero è etichettato «il dominio». Il suo lato di sotto, marcato in ocra, è «la condizione iniziale: com'era calda prima che tutto cominciasse». I due fianchi, marcati in terracotta, sono le «condizioni al contorno», e portano l'uno l'etichetta «la fiamma», l'altro «il ghiaccio». Dentro il rettangolo otto crocette in teal, sparse e mai appoggiate a un bordo, sono «la sorgente: che cosa la scalda da dentro, in ogni punto e in ogni istante». Il lato di sopra è l'unico lasciato con il tratto sottile del bordo, e sopra di lui c'è scritto che lì non si impone niente, perché la temperatura finale non è un dato: è ciò che si cerca."
 :width: 100%
 
 Il rettangolo è il dominio: la sbarra da un capo all'altro, e il tempo per cui
 la si guarda. La condizione iniziale sta sul lato di sotto, le condizioni al
 contorno sui due fianchi, la sorgente dappertutto dentro. In cima non c'è
-niente, e non è una dimenticanza: il tempo finale non è un dato del problema
-ma il punto in cui il conto arriva. I coefficienti non hanno un lato perché non
-stanno sul bordo: stanno nell'equazione che vale in ogni punto del rettangolo.
+niente, e non è una dimenticanza: la temperatura all'istante finale non è un
+dato del problema, è ciò che si cerca. I coefficienti non hanno un lato perché
+non stanno sul bordo: stanno nell'equazione che vale in ogni punto del
+rettangolo.
 ```
 
 `````{tab} Elementare
@@ -661,20 +674,21 @@ volta da capo.
 
 Esiste una famiglia di reti che impara proprio il metodo. Invece della
 *soluzione* di un problema, queste reti imparano il procedimento che porta
-dalla domanda alla risposta: ricevono una temperatura di partenza qualsiasi e
-un materiale che lascia passare il calore più o meno in fretta, e restituiscono
-subito la curva, senza essere riaddestrate. La curva è un'approssimazione,
-buona ma non esatta, e arriva in un istante. [La rete ha imparato il mestiere,
-non il singolo compito]{.pt-matita}, e può riusarlo all'infinito.
+dalla domanda alla risposta: ricevono una temperatura di partenza, anche una
+mai vista purché simile a quelle degli esempi, e un materiale che lascia
+passare il calore più o meno in fretta, e restituiscono subito la curva, senza
+essere riaddestrate. La curva è un'approssimazione, buona ma non esatta, e
+arriva in un istante. [La rete ha imparato il mestiere, non il singolo
+compito]{.pt-matita}, e può riusarlo all'infinito.
 
 Il mestiere, però, ha i suoi confini, come quello di una persona. Chi si è
 esercitato sulle sbarre di ferro che si scaldano non sa per questo come si
 raffredda una stanza; la rete, invece, portata fuori dal terreno su cui si è
 allenata, risponde lo stesso, con la stessa sicurezza, e risponde male. Per i
-problemi in cui piccoli cambiamenti della domanda producono piccoli
-cambiamenti della risposta, si dimostra che esiste una rete abbastanza grande
-da imparare quel mestiere; quanto grande debba essere, la dimostrazione non lo
-dice.
+problemi in cui piccoli cambiamenti della domanda producono piccoli cambiamenti
+della risposta, si dimostra che esiste una rete abbastanza grande da svolgere
+quel mestiere; quanto grande debba essere, e se l'addestramento riesca a
+trovarla, la dimostrazione non lo dice.
 
 Queste reti si chiamano **operatori neurali** (*neural operators*):
 «operatore» è il nome che i matematici danno a un procedimento che riceve un
@@ -691,24 +705,23 @@ coefficienti, della sorgente) e l'uscita è la funzione soluzione. Due
 architetture hanno segnato il campo. Il **DeepONet** di Lu, Jin, Pang, Zhang e
 Karniadakis poggia sul teorema di approssimazione universale *degli operatori*,
 dimostrato da Tianping Chen e Hong Chen nel 1995 per operatori continui su un
-compatto di funzioni. Come tutti i teoremi di quella famiglia, anche questo dice
-che una rete abbastanza grande esiste, non quanto debba essere grande
-{cite}`chen1995universal`. Nel DeepONet una rete *branch* codifica la
-funzione d'ingresso campionata su un insieme di sensori, una rete *trunk*
-codifica il punto di query, e il loro prodotto scalare dà il valore della
-soluzione in quel punto
-{cite}`lu2021learning`. In formule, con $m$ sensori fissi $\mathbf{x}_1, \dots,
-\mathbf{x}_m$, $\mathcal{G}(a)(\mathbf{y}) \approx \sum_{k=1}^{p}
+compatto di funzioni. Come tutti i teoremi di quella famiglia, anche questo
+dice che una rete abbastanza grande esiste, non quanto debba essere grande
+{cite}`chen1995universal`. Nel DeepONet una rete *branch* codifica la funzione
+d'ingresso campionata su un insieme di sensori, una rete *trunk* codifica il
+punto di query, e il loro prodotto scalare dà il valore della soluzione in quel
+punto {cite}`lu2021learning`. In formule, con $m$ sensori fissi $\mathbf{x}_1,
+\dots, \mathbf{x}_m$, $\mathcal{G}(a)(\mathbf{y}) \approx \sum_{k=1}^{p}
 b_k\big(a(\mathbf{x}_1), \dots, a(\mathbf{x}_m)\big)\,\tau_k(\mathbf{y})$, dove
 le $b_k$ sono le uscite della rete branch e le $\tau_k$ quelle della rete trunk
 (il preprint è del 2019, la rivista del 2021). Il **Fourier Neural Operator**
 di Li, Kovachki e colleghi parametrizza il nucleo integrale direttamente nello
 spazio di Fourier {cite}`li2021fourier`: ogni strato trasforma, tiene le sole
 frequenze basse e le ripesa con parametri appresi, antitrasforma. Le alte
-frequenze non sono perdute per sempre, altrimenti il filtro sarebbe
-semplicemente un passa-basso: a rigenerarle sono le nonlinearità fra uno strato
-e l'altro, mentre la trasformazione lineare che scorre accanto al ramo
-spettrale porta avanti quello che il taglio lascia fuori. Uno strato è
+frequenze non sono perdute per sempre, altrimenti l'intera rete si
+comporterebbe come un filtro passa-basso: a rigenerarle sono le nonlinearità
+fra uno strato e l'altro, mentre la trasformazione lineare che scorre accanto
+al ramo spettrale porta avanti quello che il taglio lascia fuori. Uno strato è
 $v_{\ell+1}(\mathbf{x}) = \sigma\big(\mathbf{W}_\ell\,v_\ell(\mathbf{x}) +
 \mathcal{F}^{-1}\big(\mathbf{R}_\ell \cdot
 \mathcal{F}v_\ell\big)(\mathbf{x})\big)$, con $\mathcal{F}$ la trasformata di
@@ -718,21 +731,21 @@ punto e $\sigma$ l'attivazione (preprint del 2020, conferenza ICLR del 2021).
 Gli autori lo presentano come *invariante alla risoluzione* (lo si addestra su
 una griglia e lo si valuta su un'altra), e su Navier–Stokes il riassunto
 dell'articolo dichiara un'inferenza fino a circa tre ordini di grandezza più
-rapida dei solutori tradizionali; il tempo misurato nel corpo dell'articolo, nel
-confronto con il solutore pseudospettrale, indica invece un fattore 440.
+rapida dei solutori tradizionali; il tempo misurato nel corpo dell'articolo,
+nel confronto con il solutore pseudospettrale, indica invece un fattore 440.
 
 Quel numero va però letto con la stessa cautela che si applica alle PINN,
 perché il confronto non è a parità di accuratezza. Il solutore pseudospettrale
 è quello che ha *generato* i dati di addestramento, e nella tabella
 dell'accuratezza dello stesso articolo l'errore relativo dell'operatore, alle
-due viscosità più basse fra quelle provate, è compreso fra l'8% e il 19%, a
-seconda di quanti esempi di addestramento riceve. Sui tempi misurati di nuovo
-da altri si tornerà poco più avanti, dopo i modelli meteorologici. La rassegna
-di McGreivy e Hakim dà la misura del problema: fra gli articoli che dichiarano
-di battere un metodo numerico classico, ne trova 60 su 76 che si confrontano
-con una baseline debole {cite}`mcgreivy2024weak`. Gli operatori neurali restano
-la direzione più interessante di tutte, ma nemmeno le loro velocità dichiarate
-fanno eccezione a questa cautela.
+due viscosità più basse fra quelle provate, è compreso fra l’8% e il 19%, a
+seconda di quanti esempi di addestramento la rete riceve. Sui tempi misurati di
+nuovo da altri si tornerà poco più avanti, dopo i modelli meteorologici. La
+rassegna di McGreivy e Hakim dà la misura del problema: fra gli articoli che
+dichiarano di battere un metodo numerico classico, ne trova 60 su 76 che si
+confrontano con una baseline debole {cite}`mcgreivy2024weak`. Gli operatori
+neurali restano la direzione più interessante di tutte, ma nemmeno le loro
+velocità dichiarate fanno eccezione a questa cautela.
 
 `````
 
@@ -798,7 +811,7 @@ Gli operatori neurali portano l'idea su un altro piano, perché imparano il
 procedimento invece del singolo problema; di norma, però, lo imparano dai soli
 dati, come i modelli meteorologici. La legge rientra nella loss soltanto in
 varianti costruite apposta, come gli operatori neurali informati dalla fisica
-{cite}`li2024physics` e le DeepONet informate dalla fisica
+{cite}`li2024physics` e i DeepONet informati dalla fisica
 {cite}`wang2021learning`, che sommano il residuo dell'equazione allo scarto
 sugli esempi, oppure lo usano al posto degli esempi quando questi mancano.
 
@@ -811,9 +824,9 @@ sugli esempi, oppure lo usano al posto degli esempi quando questi mancano.
   vaso sanguigno a partire dal filmato di un tracciante iniettato nel sangue
   {cite}`raissi2020hidden`. Il metodo funziona perché le leggi della fisica
   legano fra loro le grandezze: chi ne conosce una ovunque sa già qualcosa
-  dell'altra. Non sa tutto, però: dove la macchia è uniforme il filmato non dice
-  niente della corrente, e della pressione si ricavano i dislivelli, non il
-  livello.
+  delle altre. Non sa tutto, però: dove la macchia è uniforme il filmato non
+  dice niente della corrente, e della pressione si ricavano i dislivelli, non
+  il livello.
 - Le applicazioni più promettenti sono la ricostruzione del flusso del sangue e
   dei fluidi a partire da immagini (finora su dati simulati) e la stima delle
   proprietà nascoste di un materiale. Per ricavare la struttura del sottosuolo
@@ -825,16 +838,16 @@ sugli esempi, oppure lo usano al posto degli esempi quando questi mancano.
 - I limiti, detti senza indulgenza {cite}`krishnapriyan2021characterizing`. Il
   metodo può fallire anche su problemi facili. La manopola che bilancia le due
   squadre del tiro alla fune va cercata per tentativi, oppure fatta ristimare
-  durante l'addestramento guardando quanto strattona ciascuna squadra. Resta poi
-  un problema che nessuna posizione della manopola risolve, perché basta un
-  ritocco invisibile della curva a cambiare del tutto la forza con cui strattona
-  la squadra della fisica; vi si rimedia partendo da una legge addolcita, da
-  irrigidire poco alla volta. La rete impara in fretta le forme
-  d'insieme e procede a fatica sui dettagli fini (il pittore che lascia le
-  foglie per ultime), e su un bordo netto serve un voto dato su una macchia
-  intera. Sulle durate lunghe la rete va obbligata a procedere in ordine,
-  dall'inizio alla fine. Soprattutto, come si è visto sulla molla, un punteggio
-  basso non garantisce una risposta giusta.
+  durante l'addestramento guardando quanto strattona ciascuna squadra. Resta
+  poi un problema che nessuna posizione della manopola risolve, perché basta un
+  ritocco invisibile della curva a cambiare del tutto la forza con cui tira la
+  squadra della fisica; vi si rimedia partendo da una legge addolcita, da
+  irrigidire poco alla volta. La rete impara in fretta le forme d'insieme e
+  procede a fatica sui dettagli fini (il pittore che lascia le foglie per
+  ultime), e su un bordo netto serve un voto dato su una macchia intera. Sulle
+  durate lunghe la rete va obbligata a procedere in ordine, dall'inizio alla
+  fine. Soprattutto, come si è visto sulla molla, un punteggio basso non
+  garantisce una risposta giusta.
 - Sui problemi ordinari il solutore classico vince quasi sempre, in velocità,
   in precisione e in garanzie: le PINN lo affiancano, non lo sostituiscono.
 - Il passo successivo sono le reti che imparano il metodo invece del singolo
@@ -859,13 +872,13 @@ sugli esempi, oppure lo usano al posto degli esempi quando questi mancano.
 ```{admonition} Da ricordare
 :class: important
 - Il problema inverso è il caso in cui la formulazione delle PINN è più
-  naturale: si stimano grandezze non misurabili (la pressione in un aneurisma)
-  da ciò che si misura, imponendo la fisica come vincolo
-  {cite}`raissi2020hidden`, purché i dati le identifichino (la velocità solo
-  dove $\nabla c \neq \mathbf{0}$, la pressione solo a meno di una costante). Il
-  parametro ignoto diventa una variabile addestrabile, stimata *insieme* alla
-  soluzione. Il vantaggio sui metodi classici è di uniformità, non di
-  complessità: lo stato aggiunto dà il gradiente in due risoluzioni
+  naturale: si stimano grandezze che raramente si possono misurare (la
+  pressione in un aneurisma) da ciò che si misura, imponendo la fisica come
+  vincolo {cite}`raissi2020hidden`, purché i dati le identifichino (la velocità
+  solo dove $\nabla c \neq \mathbf{0}$, la pressione solo a meno di una
+  costante). Il parametro ignoto diventa una variabile addestrabile, stimata
+  *insieme* alla soluzione. Il vantaggio sui metodi classici è di uniformità,
+  non di complessità: lo stato aggiunto dà il gradiente in due risoluzioni
   {cite}`plessix2006adjoint`, e sui propri problemi di riferimento ODIL usa da
   due a cinque ordini di grandezza di calcolo in meno della PINN
   {cite}`karnakov2024discrete`.
@@ -882,18 +895,18 @@ sugli esempi, oppure lo usano al posto degli esempi quando questi mancano.
   limite. Le PDE stiff sono ostili per il condizionamento, non per lo spectral
   bias (De Ryck e colleghi riconducono la difficoltà al condizionamento
   dell'operatore {cite}`deryck2024operator`), e il flusso del gradiente di una
-  PINN è rigido di per sé, con i gradienti dei termini squilibrati
-  {cite}`wang2021understanding`. Sugli orizzonti lunghi manca l'ordine causale,
-  e un residuo piccolo non implica una soluzione corretta (lo si è misurato
-  sulla molla della legge dentro la loss). Sui problemi standard i solutori
-  classici vincono quasi sempre in velocità, accuratezza e garanzie
+  PINN è rigido di per sé, con i gradienti dei vari termini squilibrati fra
+  loro {cite}`wang2021understanding`. Sugli orizzonti lunghi manca l'ordine
+  causale, e un residuo piccolo non implica una soluzione corretta (lo si è
+  misurato sulla molla della legge dentro la loss). Sui problemi standard i
+  solutori classici vincono quasi sempre in velocità, accuratezza e garanzie
   {cite}`grossmann2024can`.
 - Gli operatori neurali imparano il procedimento, non il singolo problema: la
   mappa condizioni → soluzione, riusabile senza riaddestrare (DeepONet
   {cite}`lu2021learning` e Fourier Neural Operator {cite}`li2021fourier`), di
   norma dai soli dati; la fisica entra nella loss soltanto in varianti come PINO
-  e le DeepONet informate dalla fisica. I fattori di accelerazione dichiarati
-  vanno però verificati a parità di accuratezza: il 1000× del FNO diventa 440×
+  e i DeepONet informati dalla fisica. I fattori di accelerazione dichiarati
+  vanno però verificati a parità di accuratezza: il 1000× dell'FNO diventa 440×
   nel corpo dell'articolo e 7× in una replica indipendente
   {cite}`mcgreivy2024weak`.
 - La direzione indicata dalle PINN non sostituisce la conoscenza umana con i
@@ -906,6 +919,6 @@ Grafi, cataloghi di prodotti da consigliare, serie storiche, equazioni della
 fisica: ogni volta la stessa matematica si è adattata alla struttura di un
 dominio, e con le PINN a quella di una legge. Il {doc}`capitolo su MLOps
 </MLOps/overview>` pone una domanda diversa: non chiede più che cosa un modello
-riesca a imparare, ma che cosa gli succede il giorno dopo, quando smette di
+riesca a imparare, ma che cosa gli succeda il giorno dopo, quando smette di
 essere un esperimento e diventa un servizio che qualcuno usa; dopo vengono il
 perché delle sue decisioni e ciò che dobbiamo a chi le subisce.

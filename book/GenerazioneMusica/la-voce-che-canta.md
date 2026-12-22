@@ -39,13 +39,14 @@ soltanto quel poco che è pubblico.
 Nel passaggio dal parlato al canto cambiano diverse cose, e ogni sistema di
 sintesi del canto è costruito per tenerne conto.
 
-Anzitutto, l'altezza e la durata delle note sono dati del problema. La
-partitura, scrivono gli autori di DiffSinger, è composta da testo, altezze e
-durate {cite}`liu2022diffsinger`. VISinger rappresenta la durata di una nota con
-un numero di frame e la sua altezza con un numero MIDI
-{cite}`zhang2022visinger`. I frame sono i brevi intervalli, lunghi pochi
-millesimi di secondo, in cui il suono viene diviso; il numero MIDI è quello che
-lo standard dei programmi musicali assegna a ogni tasto del pianoforte.
+Anzitutto, l'altezza e la durata delle note sono dati del problema. Si leggono
+nella partitura, nella quale gli autori di DiffSinger contano anche il testo:
+per loro è composta da testo, altezze e durate {cite}`liu2022diffsinger`.
+VISinger rappresenta la durata di una nota con un numero di frame e la sua
+altezza con un numero MIDI {cite}`zhang2022visinger`. I frame sono i brevi
+intervalli, lunghi pochi millesimi di secondo, in cui il suono viene diviso; il
+numero MIDI è quello che lo standard dei programmi musicali assegna a ogni
+tasto del pianoforte.
 
 In secondo luogo, la frequenza fondamentale $f_0$, quella che l'orecchio
 percepisce come altezza, nel canto varia più che nel parlato e presenta
@@ -257,11 +258,13 @@ finestre sovrapposte.
 
 Per cambiare l'altezza, lo spettro di potenza si divide in regioni, e ciascuna
 regione si scala secondo il rapporto $R$ fra l'altezza richiesta e quella del
-campione, in modo da conservare la forma locale dello spettro attorno a ogni
-armonica; il timbro, invece, si modifica cambiando l'ampiezza di ogni armonica.
-Il cambio d'altezza richiede anche una correzione della fase: nell'ipotesi di
-armoniche perfette, cioè di frequenze esattamente multiple della fondamentale,
-alla fase dell'armonica di indice $h$ si aggiunge a ogni frame
+campione. La forma locale dello spettro attorno a ogni armonica, però, resta
+com'è: i picchi si spostano senza allargarsi, e per questo gli autori parlano
+di scalatura non lineare. Il timbro, invece, si modifica cambiando l'ampiezza
+di ogni armonica. Il cambio d'altezza richiede anche una correzione della fase:
+nell'ipotesi di armoniche perfette, cioè di frequenze esattamente multiple
+della fondamentale, alla fase dell'armonica di indice $h$ si aggiunge a ogni
+frame
 
 $$
 \Delta\varphi_h = 2\pi f_{\text{c}} (h+1)(R-1)\,\Delta\tau,
@@ -269,12 +272,13 @@ $$
 
 dove $f_{\text{c}}$ è l'altezza originale del campione, $R$ il rapporto fra
 l'altezza dopo la conversione e $f_{\text{c}}$, $\Delta\tau$ la durata di un
-frame; le armoniche sono numerate da zero, così che quella di indice $h$ ha
-frequenza $(h+1)\,f_{\text{c}}$ {cite}`kenmochi2007vocaloid`. Nell'articolo
-l'altezza del campione si chiama $f_0$, il rapporto $T$, l'indice $i$ e la
-durata $\Delta t$. Qui i nomi sono diversi perché $f_0(\tau)$ indica la
-fondamentale istantanea della voce, $T$ il numero dei passi della diffusione,
-$i$ l'indice dei fonemi e $t$ il passo.
+frame (con finestre sovrapposte, l'intervallo fra l'inizio di un frame e quello
+del successivo); le armoniche sono numerate da zero, così che quella di indice
+$h$ ha frequenza $(h+1)\,f_{\text{c}}$ {cite}`kenmochi2007vocaloid`.
+Nell'articolo l'altezza del campione si chiama $f_0$, il rapporto $T$, l'indice
+$i$ e la durata $\Delta t$. Qui i nomi sono diversi perché $f_0(\tau)$ indica
+la fondamentale istantanea della voce, $T$ il numero dei passi della
+diffusione, $i$ l'indice dei fonemi e $t$ il passo.
 
 La partitura fissa la collocazione nel tempo: il motore dispone i campioni in
 modo che l'attacco della vocale cada esattamente sul Note-On, l'istante in cui
@@ -477,7 +481,8 @@ partitura. La «a» dura 105 frame e non 120, perché la «m» di «mo» le ha t
 gli ultimi 15; allo stesso modo la «o» ne ha 108, dato che la «r» di «re» ne ha
 presi 12. I rapporti misurano ogni fonema rispetto alla nota della sua
 sillaba: la «m» dura un ottavo della nota di «mo», la «r» un ventesimo di
-quella di «re», e le vocali dall’87,5 al 100 per cento della propria nota.
+quella di «re», e le vocali durano dall’87,5 al 100 per cento della propria
+nota.
 
 La convenzione dell'esempio è mista, e le somme lo mostrano. Le consonanti
 prendono i frame dalla nota precedente, ma si misurano sulla nota della propria
@@ -540,9 +545,8 @@ diverso. Prima una rete semplice prepara la fotografia sfocata, l'unica che sa
 produrre; poi la si copre di nebbia fino al passo 54, e non fino al 100, e il
 restauratore riparte da lì. Può farlo perché, a quel punto, la nebbia sopra la
 sfocata e quella sopra la nitida non si distinguono: il restauratore non può
-sapere di stare ripulendo la sfocata e non la nitida, e alla fine
-restituisce una fotografia nitida. In questo modo risparmia quarantasei passi
-su cento.
+sapere se sta ripulendo la sfocata o la nitida, e alla fine restituisce una
+fotografia nitida. In questo modo risparmia quarantasei passi su cento.
 
 Il passo da cui ripartire va scelto con cura, e dipende da quanto la sfocata è
 lontana dalla nitida: più è lontana, più nebbia serve per renderle
@@ -587,7 +591,7 @@ Un decoder ausiliario, addestrato con la perdita L1, produce a partire dalla
 partitura un mel sfocato $\tilde{\mathbf{x}}$. Con la perdita L2 il
 minimizzante è la media condizionata, con la L1 è la mediana (componente per
 componente); quando $p(\mathbf{x}_0 \mid \text{partitura})$ è multimodale,
-entrambi tendono a cadere fra le mode. È questo l’*over-smoothing* di cui
+entrambe tendono a cadere fra le mode. È questo l’*over-smoothing* di cui
 parlano gli autori.
 
 La diffusione poco profonda aggiunge rumore a $\tilde{\mathbf{x}}$ con lo
@@ -675,9 +679,10 @@ Parselmouth), quindi con il vibrato fornito al modello e non generato da esso.
 
 Il calcolo usa due colonne di mel d'esempio: una «vera» e la stessa colonna
 sfocata con una media mobile. Il calendario è quello lineare di DiffSinger, in
-cui il rumore aggiunto a ogni passo cresce in linea retta. A ogni passo si
-calcola il rapporto segnale-rumore, che dice quanto resta del mel rispetto al
-rumore accumulato. Si calcola anche la {doc}`divergenza di Kullback-Leibler
+cui la varianza del rumore aggiunto a ogni passo cresce in linea retta. A ogni
+passo si calcola il rapporto segnale-rumore, che dice quanto resta del mel
+rispetto al rumore accumulato. Si calcola anche la {doc}`divergenza di
+Kullback-Leibler
 </Matematica/teoria-informazione>` fra le due colonne coperte di rumore, che
 vale zero solo quando le due distribuzioni coincidono; qui si misura in nat,
 perché si usa il logaritmo naturale al posto di quello in base 2. Il passo da
@@ -802,11 +807,11 @@ tecnico la descrive. Per questo non si può dire se sia a due stadi, end-to-end
 sulla diffusione. Si può dire soltanto che il problema che affronta è lo stesso
 di DiffSinger e VISinger.
 
-Insieme a StepFun, ACE Studio dirige anche il progetto ACE-Step, il modello
-aperto che genera la canzone intera {cite}`gong2025acestep`. ACE-Step riceve
-etichette di stile e un testo, senza partitura, e produce insieme la voce e
-l'accompagnamento; come ci riesca è l'argomento della sezione dedicata alla
-{doc}`diffusione sull'intera canzone
+Insieme a StepFun, il gruppo di ACE Studio dirige anche il progetto ACE-Step,
+il modello aperto che genera la canzone intera {cite}`gong2025acestep`.
+ACE-Step riceve etichette di stile e un testo, senza partitura, e produce
+insieme la voce e l'accompagnamento; come ci riesca è l'argomento della sezione
+dedicata alla {doc}`diffusione sull'intera canzone
 </GenerazioneMusica/tutta-la-canzone-insieme>`.
 
 `````{tab} Elementare
@@ -853,16 +858,17 @@ l'accompagnamento; come ci riesca è l'argomento della sezione dedicata alla
   nei suoi esperimenti durate e $f_0$ vengono dalla registrazione, vibrato
   compreso. VISinger è un modello end-to-end costruito su VITS: parte dalle
   note e predice $f_0$ e il rapporto $\rho_i = d_i/b_{j(i)}$.
-- La diffusione poco profonda parte da $\mathbf{x}_k$ ottenuto dal mel
-  sfocato del decoder L1, e la rete inversa si addestra sui soli passi da 1 a
-  $k$. È lecita quando la divergenza a coppie
-  $D_{\mathrm{KL}}(k) = \tfrac12\mathrm{SNR}(k)\,\lVert\mathbf{x}_0-\tilde{\mathbf{x}}\rVert^2$
-  è piccola in media sui dati: per Jensen maggiora quella fra le marginali.
-  Con $k = 54$ su $T = 100$ il tempo scende quasi nel rapporto dei passi
-  (0,191 contro 0,348 secondi per secondo di audio).
+- La diffusione poco profonda parte da $\mathbf{x}_k$ ottenuto dal mel sfocato
+  del decoder L1, e la rete inversa si addestra sui soli passi da 1 a $k$. È
+  lecita quando la divergenza a coppie $D_{\mathrm{KL}}(k) =
+  \tfrac12\mathrm{SNR}(k)\,\lVert\mathbf{x}_0-\tilde{\mathbf{x}}\rVert^2$ è
+  piccola in media sui dati: per la disuguaglianza di Jensen, la media maggiora
+  la divergenza fra le marginali. Con $k = 54$ su $T = 100$ il tempo scende
+  quasi nel rapporto dei passi (0,191 contro 0,348 secondi per secondo di
+  audio).
 - ACE Studio (TimeDomain) trasforma una melodia MIDI e un testo in voce
-  cantata; il motore non è pubblicato. Insieme a StepFun, dirige il progetto
-  ACE-Step {cite}`gong2025acestep`.
+  cantata; il motore non è pubblicato. Il gruppo che lo sviluppa dirige,
+  insieme a StepFun, il progetto ACE-Step {cite}`gong2025acestep`.
 ```
 `````
 

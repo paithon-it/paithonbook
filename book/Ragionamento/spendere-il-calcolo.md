@@ -105,7 +105,7 @@ siano tutti e otto insieme capita meno di una volta su quattro: la probabilità
 che almeno uno sia giusto sale a 0,770. Intanto hai scritto 64 parole, e un
 amico che non sa risolvere cruciverba deve ancora guardare gli otto fogli e
 dire quale gli sembra in ordine: per giudicare gli basta vedere se le parole
-stanno bene insieme, che è più facile che trovarle.
+stanno bene insieme, ed è più facile che trovarle.
 
 Sui fogli sbagliati lo spreco è maggiore di quanto sembri. Se la terza parola è
 sbagliata, le cinque successive le scrivi sopra un errore già fatto: anche se
@@ -239,10 +239,10 @@ parole buone, e quando si riscrivono possono venire peggio.
 Tutto dipende da quanto bene ti accorgi dei tuoi errori. Se una parola
 sbagliata ti insospettisce quanto una giusta, due volte su cento, rileggere non
 cambia niente: la griglia riesce nel 17,2% dei casi, cioè come prima, a meno
-delle oscillazioni del caso. Se non ti insospettisce mai, scende al 14,2%,
-perché i dubbi sulle parole giuste le rovinano senza nessuna correzione in
-cambio. [Rileggersi aiuta quanto sai riconoscere i tuoi errori]{.pt-matita}, e
-chi non li vede non li corregge, per quante volte lo costringano a
+delle oscillazioni del caso. Se non ti insospettisce mai, la riuscita scende al
+14,2%, perché i dubbi sulle parole giuste le rovinano senza nessuna correzione
+in cambio. [Rileggersi aiuta quanto sai riconoscere i tuoi errori]{.pt-matita},
+e chi non li vede non li corregge, per quante volte lo costringano a
 ricominciare.
 
 `````
@@ -264,9 +264,10 @@ sarebbe necessario.
 Se nessun passaggio solleva un dubbio il costo è 1, la parola che il budget
 forcing aggiunge in coda. È un’ipotesi favorevole alla profondità: nel modello
 s1 di Muennighoff e colleghi ogni *Wait* fa generare altri token di
-ragionamento, e una rilettura senza dubbi costa più di un token. La soluzione
-si chiude dopo $t + 1$ riletture senza dubbi, cioè dopo $t$ estensioni imposte
-oltre a quella con cui il modello si sarebbe fermato da solo.
+ragionamento, e una rilettura senza dubbi costa più di quella sola parola. La
+soluzione si chiude dopo $t + 1$ riletture senza dubbi, cioè dopo $t$
+estensioni imposte oltre a quella con cui il modello si sarebbe fermato da
+solo.
 
 Una soluzione giusta resta tale dopo una rilettura se non sorge nessun dubbio,
 oppure se il primo dubbio cade in $j$ e il suffisso riscritto riesce:
@@ -281,7 +282,7 @@ lo conferma. Il termine che pesa è il primo: ciascuna rilettura espone
 una soluzione giusta a un falso allarme con probabilità $1 - (1-\omega)^{L}$, e
 l’accuratezza non tende a 1 al crescere di $t$. A $\eta$ fissato tende a un
 valore stazionario che dipende da $L$, $\rho$, $\eta$ e $\omega$ e non dal
-budget: nei valori scelti, fra $t = 8$ e $t = 16$ l’accuratezza si muove di
+budget: con i valori scelti, fra $t = 8$ e $t = 16$ l’accuratezza si muove di
 meno di un punto. Nei dati sperimentali di Muennighoff e colleghi l’accuratezza
 cresce con il numero di volte che si impedisce al modello di fermarsi e poi si
 appiattisce, un andamento simile, che gli autori però attribuiscono ad altro:
@@ -289,15 +290,15 @@ sopprimere il delimitatore troppe volte spinge il modello a ripetersi in cicli,
 e la finestra di contesto pone un limite alla lunghezza della traccia
 {cite}`muennighoff2025s1`.
 
-Il dubbio porta informazione soltanto se $\eta > \omega$. Con $\eta = \omega$ la
-posizione $j^\star$ è indipendente dai valori dei passaggi, e riscrivere un
+Il dubbio porta informazione soltanto se $\eta > \omega$. Con $\eta = \omega$
+la posizione $j^\star$ è indipendente dai valori dei passaggi, e riscrivere un
 suffisso scelto in quel modo lascia invariata la distribuzione della soluzione:
 l’accuratezza resta $\rho^{L}$. Con $\eta < \omega$ peggiora. Muennighoff e
-colleghi osservano anche che, campionando finché la traccia sta sotto un limite
-di lunghezza, l’accuratezza scende al crescere del limite, e avanzano l’ipotesi
-che le tracce lunghe siano quelle in cui il modello ha sbagliato ed è tornato
-sui propri passi: la lunghezza della traccia misura anche la difficoltà, e non
-soltanto lo sforzo utile.
+colleghi osservano anche che, se si campiona finché la traccia non sta sotto un
+limite di lunghezza, l’accuratezza scende al crescere del limite, e avanzano
+l’ipotesi che le tracce lunghe siano quelle in cui il modello ha sbagliato ed è
+tornato sui propri passi: la lunghezza della traccia misura anche la
+difficoltà, e non soltanto lo sforzo utile.
 
 `````
 
@@ -395,13 +396,13 @@ Ad albero i cammini, cioè le soluzioni parziali, avanzano insieme, e a ogni
 passaggio si tengono quelli che il verificatore preferisce. L’algoritmo di
 Snell e colleghi, che applicano una beam search a un verificatore sui passaggi
 {cite}`snell2024scaling`, procede così. Si hanno $N$ cammini. A ogni passaggio
-il verificatore dà un punteggio $v$ a ciascun prefisso, se ne tengono i
-$K = N/b$ migliori, e da ciascuno si scrivono $b$ prolungamenti, in modo da
-tornare a $N$ cammini: con $N = 16$ e $b = 4$ se ne tengono 4, e ciascuno ne
-genera 4. Ogni giro scrive $N$ passaggi e i giri sono $L$, quindi il budget è
-$N L$, lo stesso della larghezza con $N$ soluzioni. Alla fine Snell e colleghi
-scelgono fra gli $N$ cammini finali con il voto pesato della sezione sui
-verificatori; il programma, più semplice, tiene quello di punteggio massimo.
+il verificatore dà un punteggio $v$ a ciascun prefisso, si tengono i $K = N/b$
+migliori, e da ciascuno si scrivono $b$ prolungamenti, in modo da tornare a $N$
+cammini: con $N = 16$ e $b = 4$ se ne tengono 4, e ciascuno ne genera 4. Ogni
+giro scrive $N$ passaggi e i giri sono $L$, quindi il budget è $N L$, lo stesso
+della larghezza con $N$ soluzioni. Alla fine Snell e colleghi scelgono fra gli
+$N$ cammini finali con il voto pesato della sezione sui verificatori; il
+programma, più semplice, tiene quello di punteggio massimo.
 
 Nel gioco del 24, che chiede di combinare quattro numeri con le quattro
 operazioni per ottenere 24, il Tree of Thoughts {cite}`yao2023tree` è la stessa
@@ -438,13 +439,13 @@ Resta il caso in cui l’amico si sbaglia, che è il più insidioso: una parola
 sbagliata che si incastra bene con quelle già scritte e fa sembrare il foglio
 più in ordine di uno giusto. Una parola sbagliata su cento è fatta così. Il
 foglio riceve un voto alto, viene tenuto e copiato quattro volte, e i fogli
-tenuti diventano figli della stessa parola. Con quattro fogli la
-griglia giusta esce con probabilità 0,528, con sedici 0,753; con
-sessantaquattro scende a 0,408, con duecentocinquantasei a 0,038. Più fogli ci
-sono sul tavolo, più è probabile che ce ne sia uno così, e più il voto ripetuto
-a ogni giro lo promuove. Il massimo, fra i numeri di fogli provati, sta nel
-mezzo: pochi fogli danno poche occasioni di arrivare alla griglia giusta,
-troppi ne danno troppe alla parola che inganna.
+tenuti diventano figli della stessa parola. Con quattro fogli la griglia giusta
+esce con probabilità 0,528, con sedici 0,753; con sessantaquattro scende a
+0,408, con duecentocinquantasei a 0,038. Più fogli ci sono sul tavolo, più è
+probabile che ce ne sia uno così, e il voto, ripetuto a ogni giro, lo promuove.
+Il massimo, fra i numeri di fogli provati, sta nel mezzo: pochi fogli danno
+poche occasioni di arrivare alla griglia giusta, troppi ne danno troppe alla
+parola che inganna.
 
 `````
 
@@ -505,16 +506,16 @@ ogni giro.
 `````
 
 Il programma confronta i tre modi a parità di budget. Per la larghezza e
-l’albero $B = N L$ con $N$ da 4 a 256; per la profondità, il cui costo dipende
-dal numero di estensioni, si prende il numero più alto di estensioni il cui
-costo medio sta nel budget: la profondità rispetta il budget in media e non su
-ogni problema, mentre larghezza e albero lo rispettano esattamente. Il
-verificatore è quello della sezione sui verificatori,
-con gli stessi nomi: `MU` e `SALTO` per quanto alza un prefisso giusto e uno che
+l’albero il budget è $B = N L$, con $N$ da 4 a 256; per la profondità, il cui
+costo dipende dal numero di estensioni, si prende il numero più alto di
+estensioni il cui costo medio sta nel budget: la profondità rispetta il budget
+in media e non su ogni problema, mentre larghezza e albero lo rispettano
+esattamente. Il verificatore è quello della sezione sui verificatori, con gli
+stessi nomi: `MU` e `SALTO` per quanto alza un prefisso giusto e uno che
 inganna, e `QUOTA` per la frazione dei passaggi sbagliati che ingannano. Qui è
 una quota dei passaggi e non delle soluzioni, e come là sono assunzioni di chi
-scrive: mostrano il meccanismo, non misurano un verificatore vero. Anche i dubbi
-della rilettura, `ETA` e `OMEGA`, sono scelti per mostrare un meccanismo.
+scrive: mostrano il meccanismo, non misurano un verificatore vero. Anche i
+dubbi della rilettura, `ETA` e `OMEGA`, sono scelti per mostrare un meccanismo.
 
 ```python
 import numpy as np
@@ -681,17 +682,17 @@ soltanto di rivedere il proprio ragionamento non migliora, e a volte peggiora
 engineering </IngegneriaLLM/loop-engineering>`: nel modello giocattolo è come
 dubitare dei passaggi giusti quanto di quelli sbagliati, o più spesso.
 
-Con il verificatore che inganna, la larghezza e l’albero hanno tutte e due il
+Con il verificatore che inganna, la larghezza e l’albero hanno tutti e due il
 massimo, fra i valori di $N$ provati, a $N = 16$, e poi scendono, e l’albero
-scende più in fretta: nel livello medio passa da 0,753 a 0,038 contro il 0,410
-e 0,179 della larghezza. Sui problemi facili il crollo arriva prima: l’albero
-sta sotto la larghezza già a $N = 64$ (0,644 contro 0,712), sugli altri due
-livelli soltanto a $N = 256$. La profondità, da $N = 16$ in poi, resta a 0,936,
-0,868 e fra 0,792 e 0,799, perché non consulta nessun verificatore esterno.
-La quota di passaggi scritti sopra un errore lo conferma: con il verificatore
-che inganna sale dal 7,5% al 14,0% con 16 cammini e dal 5,8% al 37,8% con 256,
-e con $b = 1$ l’albero dà lo stesso risultato della larghezza (0,416 contro
-0,420, a meno del rumore della simulazione).
+scende più in fretta: nel livello medio passa da 0,753 a 0,038 contro 0,410 e
+0,179 della larghezza. Sui problemi facili il crollo arriva prima: l’albero sta
+sotto la larghezza già a $N = 64$ (0,644 contro 0,712), sugli altri due livelli
+soltanto a $N = 256$. La profondità, da $N = 16$ in poi, resta a 0,936, 0,868 e
+fra 0,792 e 0,799, perché non consulta nessun verificatore esterno. La quota di
+passaggi scritti sopra un errore lo conferma: con il verificatore che inganna
+sale dal 7,5% al 14,0% con 16 cammini e dal 5,8% al 37,8% con 256, e con $b =
+1$ l’albero dà lo stesso risultato della larghezza (0,416 contro 0,420, a meno
+del rumore della simulazione).
 
 Questi risultati non dicono che la larghezza sia inutile. Nel modello
 giocattolo i passaggi sono indipendenti e non esiste un’impostazione di
@@ -723,8 +724,9 @@ allo sfruttamento del verificatore: la ricerca produce, per esempio, soluzioni
 di uno o due passaggi, o passaggi ripetitivi e poveri di informazione in fondo
 alla soluzione. Una variante che prima di giudicare un prefisso lo prolunga di
 $h$ passaggi, la *lookahead search*, è per gli autori un caso particolare della
-MCTS senza le sue parti stocastiche; costa $N(h+1)$ e nei loro esperimenti
-rende meno a pari passaggi generati.
+MCTS senza le sue parti stocastiche; costa quanto $N(h+1)$ soluzioni intere e
+nei loro esperimenti rende in genere meno degli altri metodi a parità di
+soluzioni generate.
 
 Allargare il fascio, cioè il numero di cammini tenuti, oltre un certo punto
 peggiora il risultato anche nella traduzione, dove la beam search si usa da
@@ -762,7 +764,7 @@ la dimensione dello spazio, il secondo è il valore.
 `````{tab} Elementare
 
 Il cruciverba si presta alla matita per due ragioni. Ogni parola ha poche
-candidate, perché le lettere degli incroci già scritti ne escludono quasi
+candidate, perché le lettere degli incroci già scritti le escludono quasi
 tutte, e le caselle dicono dove finisce una parola. La soluzione di un problema
 scritta a parole, a matita su sedici fogli come il cruciverba, non ha nessuna
 delle due cose. A una frase puoi far seguire quasi qualunque altra, e non sai
@@ -866,18 +868,19 @@ testo, ogni token possibile      100000   1000    5001
 testo, tre token plausibili           3   1000     478
 ```
 
-Il calcolo dà la scala, ma da solo non separa i due casi: anche le 360 cifre
-del Go sono fuori dalla portata di una ricerca esaustiva, e la MCTS non le
-enumera, le pota con la rete di policy. La differenza sta in che cosa si pota.
-A Go le mosse legali sono date dalle regole, e la policy le ordina; su un testo
-le continuazioni provate sono poche, campionate in uno spazio il cui numero ha
-migliaia di cifre, e il limite sulle estensioni per nodo, necessario per
-restare nel budget, blocca la ricerca in ottimi locali. La strada che R1 segue
-è un’altra: il modello, addestrato con ricompense verificabili, impara a
-tornare sui passaggi già scritti, a rivalutarli e a provare strade alternative
-dentro la propria catena di ragionamento {cite}`guo2025deepseek`. È la
-profondità di prima, imparata invece che imposta da fuori, e come ci si arriva
-lo racconta il {doc}`rinforzo con ricompense verificabili
+Il calcolo dà la scala, ma da solo non separa i due casi: anche le partite del
+Go, un numero di 360 cifre, sono fuori dalla portata di una ricerca esaustiva,
+e la MCTS non le enumera, le pota con la rete di policy. La differenza sta in
+che cosa si pota. A Go le mosse legali sono date dalle regole, e la policy le
+ordina; su un testo le continuazioni provate sono poche, campionate in uno
+spazio il cui numero ha migliaia di cifre, e il limite sulle estensioni per
+nodo, necessario per restare nel budget, blocca la ricerca in ottimi locali. La
+strada che R1 segue è un’altra: il modello, addestrato con ricompense
+verificabili, impara a tornare sui passaggi già scritti, a rivalutarli e a
+provare strade alternative dentro la propria catena di ragionamento
+{cite}`guo2025deepseek`. È la profondità di prima, imparata invece che imposta
+da fuori, e come ci si arriva lo racconta il {doc}`rinforzo con ricompense
+verificabili
 </Ragionamento/rinforzo-verificabile>`.
 
 Resta il budget. Una catena più lunga costa più passaggi, e le estensioni, come
@@ -932,20 +935,21 @@ convenga fermarsi, dentro un agente che ragiona a ogni passo, lo discute il
   perde accuratezza al crescere di $N$ fino a stare sotto la larghezza, prima
   sui problemi facili che sugli altri.
 - Per $b = 1$ l’albero è la larghezza. La lookahead search, caso della MCTS
-  senza le parti stocastiche, rende meno a pari passaggi generati.
-- La ricerca esaustiva è $b^d$: 360 cifre per il Go, 5.001 per mille token su un
-  vocabolario di centomila, 478 con tre token plausibili. R1 trova due ostacoli:
-  lo spazio, che impone un limite alle estensioni per nodo e ottimi locali, e un
-  modello di valore $V(x, u_{\le k})$ che guida ogni passaggio e che è difficile
-  da addestrare in modo iterativo.
+  senza le parti stocastiche, rende in genere meno a parità di soluzioni
+  generate. - La ricerca esaustiva è $b^d$: 360 cifre per il Go, 5.001 per
+  mille token su un vocabolario di centomila, 478 con tre token plausibili. R1
+  trova due ostacoli: lo spazio, che impone un limite alle estensioni per nodo
+  e ottimi locali, e un modello di valore $V(x, u_{\le k})$ che guida ogni
+  passaggio e che è difficile da addestrare in modo iterativo.
 ```
 `````
 
 In larghezza la scelta si fa fuori dalle soluzioni, con un verificatore o con
 il voto, e ad albero la fa un verificatore a ogni passaggio; il difetto del
-verificatore si paga con il numero di tentativi. In profondità il controllo
-viene dal modello, e vale quanto il modello ha imparato a riconoscere i propri
-errori. Come glielo si insegna, con una ricompensa calcolata da un programma
-invece che da un giudizio, e quali difetti restano anche a un programma, lo
-racconta la sezione sul {doc}`rinforzo con ricompense verificabili
+verificatore pesa tanto più quanti più sono i tentativi. In profondità il
+controllo viene dal modello, e vale quanto il modello ha imparato a riconoscere
+i propri errori. Come glielo si insegna, con una ricompensa calcolata da un
+programma invece che da un giudizio, e quali difetti restano anche a un
+programma, lo racconta la sezione sul {doc}`rinforzo con ricompense
+verificabili
 </Ragionamento/rinforzo-verificabile>`.

@@ -20,8 +20,8 @@ Ciascuna di queste idee lascia al loro posto le due reti, il generatore e il
 discriminatore, e si può leggere come una modifica alle regole del loro duello.
 Di volta in volta cambia il modo in cui le due reti analizzano le immagini,
 oppure ciò che il generatore riceve oltre al rumore, il momento in cui riceve
-le istruzioni, o ciò che deve conservare mentre produce l'immagine. Nell'ultima
-variante cambia perfino lo scopo del duello.
+le istruzioni, o ciò che deve conservare mentre produce l'immagine. In una
+variante, VQ-GAN, cambia perfino lo scopo del duello.
 
 ## DCGAN: dare occhi alla rete
 
@@ -61,13 +61,13 @@ quattro, e i filtri stabiliscono quanto ciascuno debba essere chiaro o scuro.
 Con questa architettura le immagini smettono di essere macchie e acquistano
 bordi netti e coerenza.
 
-Sui numeri di partenza si possono anche fare operazioni aritmetiche. Ad esempio,
-si prendono i numeri da cui sono nati tre volti di uomini con gli occhiali, si
-sottraggono quelli di tre uomini senza occhiali e si sommano quelli di tre donne
-senza occhiali: dal risultato il generatore produce il volto di una donna con
-gli occhiali. [Con un solo esemplare per gruppo l'operazione fallisce, perché
-gli «occhiali» corrispondono a una zona di quei numeri, e non a un punto
-preciso]{.pt-matita}.
+Sui numeri di partenza si possono anche fare operazioni aritmetiche. Ad
+esempio, si fa la media, posizione per posizione, dei numeri da cui sono nati
+tre volti di uomini con gli occhiali, si sottrae quella di tre uomini senza
+occhiali e si somma quella di tre donne senza occhiali: dal risultato il
+generatore produce il volto di una donna con gli occhiali. [Con un solo
+esemplare per gruppo l'operazione riesce solo a volte, perché gli «occhiali»
+corrispondono a una zona di quei numeri, e non a un punto preciso]{.pt-matita}.
 `````
 
 `````{tab} Superiore
@@ -92,7 +92,7 @@ L'articolo mostra anche che lo spazio latente $\mathcal{Z}$ ha una struttura
 semantica. Un'operazione di aritmetica vettoriale come "uomo con occhiali $-$
 uomo senza occhiali $+$ donna senza occhiali", decodificata da $G$, produce il
 volto di una donna con gli occhiali. L'articolo stesso avverte, però, che sui
-singoli vettori l'operazione è instabile, e che funziona soltanto mediando i
+singoli vettori l'operazione è instabile, e che dà risultati stabili mediando i
 $\mathbf{z}$ di tre esemplari per concetto. [La struttura esiste, ma è una
 proprietà di regioni dello spazio, non di punti singoli]{.pt-matita}. Resta
 comunque un primo indizio del fatto che la rete apprende una rappresentazione,
@@ -115,17 +115,18 @@ immagini di 28 pixel per lato, ciascuna accompagnata dalla cifra che
 rappresenta.
 
 La richiesta arriva alla rete come tutto il resto, cioè sotto forma di numeri.
-Una cifra fra zero e nove è già un numero; per un'etichetta fatta di parole si
-assegna una volta per tutte un numero a ciascuna parola possibile. In entrambi
-i casi la richiesta diventa un piccolo gruppo di numeri, aggiunto in coda al
-rumore. Sia il generatore sia il discriminatore ricevono questa etichetta: il
-primo la usa come istruzione, il secondo per giudicare non solo *se* l'immagine
-è verosimile, ma anche se corrisponde all'etichetta richiesta. [In questo modo
-l'immagine non si ottiene più per caso: la si chiede su misura]{.pt-matita}.
+Le richieste possibili si elencano una volta per tutte (le dieci cifre, oppure
+le parole ammesse), e a ciascuna si assegna una casella: la richiesta diventa
+così un piccolo gruppo di numeri, uno nella casella scelta e zero in tutte le
+altre, aggiunto in coda al rumore. Sia il generatore sia il discriminatore
+ricevono questa etichetta: il primo la usa come istruzione, il secondo per
+giudicare non solo *se* l'immagine è verosimile, ma anche se corrisponde
+all'etichetta richiesta. [In questo modo l'immagine non si ottiene più per
+caso: la si chiede su misura]{.pt-matita}.
 `````
 
 `````{tab} Superiore
-Si condiziona il gioco minimax su una variabile ausiliaria $y$: la classe, che
+Si condiziona il gioco minimax a una variabile ausiliaria $y$: la classe, che
 la rete riceve codificata come vettore (ad esempio one-hot), oppure
 un'informazione di altro tipo. Il gioco diventa:
 
@@ -156,13 +157,13 @@ cioè il discriminatore ottimo del gioco senza condizioni, classe per classe.
 [Il condizionamento è l'idea da cui deriva quasi tutto ciò che
 segue]{.pt-matita}. La traduzione immagine-a-immagine e, con altri modelli
 generativi (diffusione, modelli autoregressivi), il *text-to-image* sono forme
-di generazione condizionata su un ingresso sempre più ricco, che va da
+di generazione condizionata a un ingresso sempre più ricco, che va da
 un'etichetta discreta a un'intera frase.
 `````
 
 ## SAGAN e BigGAN: guardare lontano, poi crescere
 
-Condizionare una GAN sulla classe non basta a farle disegnare bene mille classi
+Condizionare una GAN alla classe non basta a farle disegnare bene mille classi
 diverse. Nel 2018 due lavori, uno dopo l'altro, affrontano il problema nelle GAN
 condizionate addestrate su ImageNet, la raccolta di oltre un milione di
 fotografie divise in mille classi su cui si addestrano i classificatori di
@@ -258,7 +259,7 @@ s_{ij} = f(\mathbf{x}_i)^\top g(\mathbf{x}_j),\qquad
 \mathbf{o}_j = \mathbf{W}_v \sum_{i=1}^{N}\beta_{j,i}\,h(\mathbf{x}_i),
 $$
 
-e l'uscita del blocco è $\gamma\,\mathbf{o}_i + \mathbf{x}_i$, dove $\gamma$ è
+e l'uscita del blocco è $\gamma\,\mathbf{o}_j + \mathbf{x}_j$, dove $\gamma$ è
 uno scalare appreso e inizializzato a zero: la rete parte così da un
 comportamento locale, e solo gradualmente dà peso alla dipendenza a lunga
 distanza. Il blocco compare sia in $G$ sia in $D$, e richiede un tempo
@@ -278,19 +279,20 @@ viene diviso in parti da 20 componenti, una per risoluzione, ciascuna
 consegnata a un diverso livello del generatore (in tutto $d_z = 120$ componenti
 a $128\times128$, 140 a $256\times256$, 160 a $512\times512$). Sul vantaggio
 del batch più grande gli autori avanzano una congettura: ogni batch copre più
-modi della distribuzione, e per questo fornisce gradienti migliori a entrambe
+mode della distribuzione, e per questo fornisce gradienti migliori a entrambe
 le reti.
 
-Il *truncation trick* interviene al campionamento. Il generatore, addestrato con
-$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, riceve $\mathbf{z}$ da
-una normale troncata, in cui le componenti di modulo superiore a una soglia
-$\tau$ vengono ricampionate. Abbassando $\tau$ i campioni si avvicinano al modo
-della distribuzione d'uscita. L'Inception Score, che nei modelli condizionati
-non penalizza la mancanza di varietà, cresce in modo monotono, mentre il FID
-prima migliora e poi peggiora; gli autori interpretano questo andamento come un
-compromesso fra fedeltà e varietà, analogo a quello fra precisione e richiamo.
-Osservazioni simili erano già state fatte {cite}`marchesi2017megapixel`, ma la
-trattazione sistematica e il nome si devono a BigGAN.
+Il *truncation trick* interviene al campionamento. Il generatore, addestrato
+con $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, riceve $\mathbf{z}$
+da una normale troncata, in cui le componenti di modulo superiore a una soglia
+$\tau$ vengono ricampionate. Abbassando $\tau$ i campioni si avvicinano alla
+moda della distribuzione d'uscita. L'Inception Score, che nei modelli
+condizionati non penalizza la mancanza di varietà, cresce in modo monotono,
+mentre il FID prima migliora e poi peggiora; gli autori interpretano questo
+andamento come un compromesso fra fedeltà e varietà, analogo a quello fra
+precisione e richiamo. Osservazioni simili erano già state fatte
+{cite}`marchesi2017megapixel`, ma la trattazione sistematica e il nome si
+devono a BigGAN.
 
 La troncatura sposta però la distribuzione d'ingresso rispetto a quella
 dell'addestramento. I vettori troncati soddisfano
@@ -422,8 +424,8 @@ un caso di studio su come si diagnostica un modello.
 ### Crescere per gradini
 
 Un'immagine di $4 \times 4$ pixel ha sedici valori per canale, e a questa
-risoluzione l'addestramento è molto più stabile, perché i modi da imparare sono
-pochi. A $1024 \times 1024$ i pixel sono oltre un milione, e l'addestramento
+risoluzione l'addestramento è molto più stabile, perché le mode da imparare sono
+poche. A $1024 \times 1024$ i pixel sono oltre un milione, e l'addestramento
 incontra due difficoltà. Per il discriminatore diventa molto più facile
 distinguere i campioni generati da quelli veri, e questo amplifica
 drasticamente i guasti del gradiente che arriva al generatore; la memoria,
@@ -689,14 +691,14 @@ w''_{ijk} = \frac{w'_{ijk}}{\sqrt{\sum_{i',k'} \big(w'_{i'jk'}\big)^2 + \epsilon
 $$
 
 dove $i$ indicizza i canali d'ingresso, $j$ quelli d'uscita, $k$ le posizioni
-spaziali del filtro, $s_i$ è la scala dettata dallo stile ed $\epsilon$ evita la
-divisione per zero. Questi $w$ sono i pesi della convoluzione, e non hanno
-niente a che vedere con il vettore $\mathbf{w}$ dello spazio latente intermedio:
-sono due notazioni consolidate dello stesso articolo. Gli apici al denominatore
-indicano gli indici della somma, che corre su tutti i canali d'ingresso e su
-tutte le posizioni a canale d'uscita $j$ fissato, cioè calcola la norma
-dell'intero filtro che produce il canale $j$: $i'$ e $k'$ variano, mentre
-l’$i$ e il $k$ del numeratore restano fissi.
+spaziali del filtro, $s_i$ è la scala dettata dallo stile ed $\epsilon$ evita
+la divisione per zero. Questi $w$ sono i pesi della convoluzione, e non hanno
+niente a che vedere con il vettore $\mathbf{w}$ dello spazio latente
+intermedio: sono due notazioni consolidate dello stesso articolo. Gli apici al
+denominatore indicano gli indici della somma, che corre su tutti i canali
+d'ingresso e su tutte le posizioni a canale d'uscita $j$ fissato, cioè calcola
+il quadrato della norma dell'intero filtro che produce il canale $j$: $i'$ e
+$k'$ variano, mentre l’$i$ e il $k$ del numeratore restano fissi.
 
 La differenza sta nell'ipotesi statistica: la demodulazione non misura le
 attivazioni vere, ma ne assume le statistiche, e per questo non offre nessun
@@ -752,7 +754,7 @@ rete che l'ha prodotta.
 
 ## pix2pix e CycleGAN: tradurre le immagini
 
-Se si condiziona una GAN non su un'etichetta ma su un’*intera immagine*, si
+Se si condiziona una GAN non a un'etichetta ma a un’*intera immagine*, si
 ottiene un traduttore di immagini: da uno schizzo a una foto, da una mappa a
 un'immagine satellitare, dal giorno alla notte. È il modello **pix2pix**
 {cite}`isola2017image`, che ha però un limite: richiede coppie allineate, cioè
@@ -831,14 +833,14 @@ Le applicazioni delle GAN sono state moltissime, e tre di esse mostrano bene che
 cosa una GAN sa fare e dove si ferma.
 
 La prima è la **super-risoluzione**. SRGAN {cite}`ledig2017photo` ricostruisce
-dettagli plausibili in immagini a bassa risoluzione, e da qui derivano il
-restauro fotografico e l’*upscaling*, cioè l'ingrandimento di un'immagine senza
-che diventi sgranata. La parola «plausibili» va presa alla lettera, perché
-indica il limite del metodo: [la rete non recupera i dettagli che nella foto
-piccola non c'erano, ma li inventa in modo verosimile]{.pt-matita}. Su una foto
-di famiglia questa è una scelta estetica; su una lastra medica o su un
-fotogramma di sorveglianza è un'insidia, perché il risultato ha l'aspetto di
-un'informazione e non lo è.
+dettagli plausibili in immagini a bassa risoluzione, e la stessa idea si
+ritrova nel restauro fotografico e nell’*upscaling*, cioè l'ingrandimento di
+un'immagine senza che diventi sgranata. La parola «plausibili» va presa alla
+lettera, perché indica il limite del metodo: [la rete non recupera i dettagli
+che nella foto piccola non c'erano, ma li inventa in modo
+verosimile]{.pt-matita}. Su una foto di famiglia questa è una scelta estetica;
+su una lastra medica o su un fotogramma di sorveglianza è un'insidia, perché il
+risultato ha l'aspetto di un'informazione e non lo è.
 
 La seconda è la generazione di **dati sintetici**: volti, lastre mediche, scene
 stradali con cui addestrare altri modelli quando i dati reali sono scarsi o
@@ -984,14 +986,14 @@ sequenza: a sequenza costante, è il campo visivo che si restringe.
 Il secondo stadio è un Transformer autoregressivo sugli indici, addestrato a
 massimizzare $\sum_i \log p(s_i \mid s_{<i})$ sulla sequenza serializzata in
 ordine di scansione. Per risoluzioni superiori a quella di addestramento il
-campionamento avviene a finestra scorrevole, condizionando ogni blocco sul
+campionamento avviene a finestra scorrevole, condizionando ogni blocco al
 contesto che ricade nella finestra: in questo modo si ottengono immagini di
 dimensione arbitraria con una lunghezza di contesto fissa. Gli autori dichiarano
 anche la condizione sotto cui il metodo funziona: il contesto disponibile basta
 finché le statistiche del dataset sono all'incirca invarianti per traslazione,
 oppure finché un condizionamento spaziale garantisce la coerenza. Dove la
 condizione non vale (sintesi non condizionata su dati allineati), si rimedia
-condizionando sulle coordinate.
+condizionando alle coordinate.
 
 La stessa combinazione di perdite (ricostruzione percettiva, perdita avversaria
 sui riquadri, più un termine che regolarizza il latente) è quella con cui è
@@ -1021,7 +1023,7 @@ quello della GAN). La rapidità del passaggio, però, si spiega con i due difett
 delle GAN. Un modello
 di diffusione si addestra minimizzando una loss di regressione, con un bersaglio
 che non dipende da un'altra rete, e quindi senza un duello da tenere in
-equilibrio; e copre i modi della distribuzione molto meglio di una GAN.
+equilibrio; e copre le mode della distribuzione molto meglio di una GAN.
 
 L'idea dei modelli di diffusione è opposta a quella avversaria: si aggiunge a
 un'immagine rumore gaussiano in quantità crescente, si addestra una rete a
@@ -1075,11 +1077,12 @@ Infine R3GAN (2024) {cite}`huang2024gan` riparte dal problema della
 convergenza. Gli autori usano una loss relativistica, in cui il discriminatore
 giudica a coppie quanto un dato vero sembri più vero di uno generato, insieme
 alle penalità $R_1$ e $R_2$ sul gradiente del discriminatore, calcolate
-rispettivamente sui dati reali e su quelli generati. Questa loss ha garanzie di
-convergenza locale, come la GAN regolarizzata della {doc}`sezione
-sull'addestramento avversario </GAN/come-funziona>`. Con essa gli autori
-eliminano uno per uno gli accorgimenti accumulati da StyleGAN, adottano
-un'architettura moderna, e superano StyleGAN2 su FFHQ, ImageNet e CIFAR-10.
+rispettivamente sui dati reali e su quelli generati. Penalizzata in questo
+modo, la loss ha garanzie di convergenza locale, come la GAN regolarizzata
+della {doc}`sezione sull'addestramento avversario </GAN/come-funziona>`. Con
+essa gli autori eliminano uno per uno gli accorgimenti accumulati da StyleGAN,
+adottano un'architettura moderna, e superano StyleGAN2 su FFHQ, ImageNet e
+CIFAR-10.
 
 Un discriminatore, poi, è servito a costruire una parte di Stable Diffusion, e
 questo riguarda anche chi userà soltanto la diffusione. All'ultimo passo della
@@ -1103,8 +1106,8 @@ sistemi che marcano un contenuto generato con una filigrana invisibile (il
 significa "vero".
 ```
 
-Ciascuna delle varianti incontrate modifica le regole del duello, e l'ultima ne
-cambia anche lo scopo.
+Ciascuna delle varianti incontrate modifica le regole del duello, e una,
+VQ-GAN, ne cambia anche lo scopo.
 
 `````{tab} Elementare
 
@@ -1145,11 +1148,11 @@ cambia anche lo scopo.
   all'esperto garantisce che il soggetto sia conservato, perché il falsario
   può nascondere la foto dentro il quadro, in una trama che l'occhio non vede,
   e ritrovarla al ritorno.
-- VQ-GAN cambia lo scopo del duello: l'esperto non serve più a produrre
-  immagini, ma a costruire un alfabeto. Un'immagine diventa una sequenza di
+- VQ-GAN cambia lo scopo del duello: i due non si sfidano più per inventare
+  immagini, ma per costruire un alfabeto. Un'immagine diventa una sequenza di
   256 simboli presi da un catalogo di mille, e generarne una nuova equivale a
-  scrivere una frase nuova, con la stessa macchina che completa il testo.
-  Senza l'esperto il catalogo si riempirebbe di tessere sbiadite, perché per
+  scrivere una frase nuova, con la stessa macchina che completa il testo. Senza
+  l'esperto il catalogo si riempirebbe di tessere sbiadite, perché per
   «somigliare» la scelta più sicura è sempre il grigio medio.
 - Dal 2021 il primato passa ai modelli di diffusione (Stable Diffusion,
   DALL·E 2). Le GAN restano in uso dove conta la velocità (un colpo solo contro

@@ -85,10 +85,10 @@ sono tre perché tre ci stanno nella pagina; in un caso reale sono decine o
 centinaia.
 
 Fila di numeri, vettore e rappresentazione sono quindi tre nomi per lo stesso
-oggetto. Vettore è il nome proprio dell'oggetto, cioè di una fila di numeri.
-La rappresentazione di un nodo, la parola usata nell'introduzione, è invece il
+oggetto. Vettore è il nome proprio dell'oggetto, cioè di una fila di numeri. La
+rappresentazione di un nodo, per usare la parola dell'introduzione, è invece il
 vettore che descrive quel nodo in un certo momento: all'inizio sono le
-caselline accanto al nodo, e dopo che il nodo ha ascoltato i suoi vicini sarà
+caselline accanto al nodo, e dopo che il nodo avrà ascoltato i suoi vicini sarà
 un vettore diverso. «Vettore» dice che cosa è l'oggetto, «rappresentazione»
 quale ruolo ha.
 
@@ -100,9 +100,10 @@ a chi) e i contenuti (che cosa sono i nodi).
 `````{tab} Superiore
 
 Formalmente, un grafo è una coppia $G = (V, E)$, dove $V$ è l'insieme dei nodi,
-di cardinalità $N = |V|$, ed $E \subseteq V \times V$ è l'insieme degli archi.
-La struttura del grafo si codifica nella matrice di adiacenza
-$\mathbf{A} \in \{0,1\}^{N \times N}$, i cui elementi valgono
+di cardinalità $N = |V|$, ed $E \subseteq V \times V$ è l'insieme degli archi
+(in un grafo non diretto ogni arco vi compare nei due versi). La struttura del
+grafo si codifica nella matrice di adiacenza $\mathbf{A} \in \{0,1\}^{N \times
+N}$, i cui elementi valgono
 
 $$
 A_{ij} =
@@ -115,12 +116,13 @@ $$
 Se il grafo è non diretto, $A_{ij} = A_{ji}$, cioè $\mathbf{A}$ è simmetrica
 ($\mathbf{A} = \mathbf{A}^\top$); se è diretto, in generale non lo è. In un
 grafo pesato il peso $w_{ij} \in \mathbb{R}$ dell'arco prende il posto del
-valore 0/1, e $\mathbf{A}$ diventa una matrice reale. Le feature dei nodi si
-dispongono per righe nella matrice delle feature
-$\mathbf{X} \in \mathbb{R}^{N \times F}$, la cui riga $i$-esima è il vettore
-$\mathbf{x}_i \in \mathbb{R}^F$ delle $F$ caratteristiche del nodo $i$. Le
-eventuali feature degli archi si raccolgono in un tensore analogo, indicizzato
-dalle coppie di nodi.
+valore 0/1, e $\mathbf{A}$ diventa una matrice reale. Se i pesi sono distanze,
+di solito li si converte prima in somiglianze, perché in $\mathbf{A}$ un valore
+grande indica un legame forte. Le feature dei nodi si dispongono per righe
+nella matrice delle feature $\mathbf{X} \in \mathbb{R}^{N \times F}$, la cui
+riga $i$-esima è il vettore $\mathbf{x}_i \in \mathbb{R}^F$ delle $F$
+caratteristiche del nodo $i$. Le eventuali feature degli archi si raccolgono in
+un tensore analogo, indicizzato dalle coppie di nodi.
 
 Il grado di un nodo è il numero dei suoi vicini, cioè la somma della sua riga:
 $\deg(i) = \sum_{j} A_{ij}$. Su un grafo diretto questa somma è il grado
@@ -132,10 +134,11 @@ $$
 D_{ii} = \deg(i) = \sum_{j} A_{ij}, \qquad D_{ij} = 0 \ \text{ per } i \neq j,
 $$
 
-dove $D_{ii}$ è il numero di archi che escono dal nodo $i$. Per descrivere un
-grafo con feature bastano $\mathbf{A}$ e $\mathbf{X}$, più le feature degli
-archi se ci sono. La matrice $\mathbf{D}$, invece, se ne ricava, e ha un nome a
-parte perché compare in quasi tutte le normalizzazioni che incontreremo.
+dove $D_{ii}$ è il numero di archi che escono dal nodo $i$, o la somma dei loro
+pesi se il grafo è pesato. Per descrivere un grafo con feature bastano
+$\mathbf{A}$ e $\mathbf{X}$, più le feature degli archi se ci sono. La matrice
+$\mathbf{D}$, invece, se ne ricava, e ha un nome a parte perché compare in
+quasi tutte le normalizzazioni che incontreremo.
 
 `````
 
@@ -151,9 +154,10 @@ uno per pixel, viene srotolata in una fila.
 Un modello così si può addestrare, ma ha tre difetti. Il primo è che dipende
 dall'ordine in cui sono numerati i nodi. Il secondo è che la dimensione
 dell'ingresso è fissata ($N^2$, quindi il modello accetta grafi di un solo
-$N$). Il terzo è che in un grafo ogni nodo ha un numero diverso di vicini,
-quindi il modello non ha niente di simile alla finestra della convoluzione, che
-esamina i vicini di un punto con gli stessi pesi in tutta l'immagine. [Il primo
+$N$). Il terzo è che il modello non ha niente di simile alla finestra della
+convoluzione, che esamina i vicini di un punto con gli stessi pesi in tutta
+l'immagine; e quella finestra non si può prendere in prestito così com'è,
+perché in un grafo il numero dei vicini cambia da un nodo all'altro. [Il primo
 difetto è il più grave, e nasce da una libertà che griglie e sequenze non
 hanno: in un grafo i nodi non hanno un ordine]{.pt-matita}.
 
@@ -181,12 +185,12 @@ restare associata alla stessa persona: se prima la risposta «resta in disparte�
 riguardava l'invitato sulla riga 3, ora deve riguardare ancora lui, su
 qualunque riga sia finito.
 
-Le altre due difficoltà, che hai già incontrato, hanno un'origine comune:
-una rete come quelle dei primi capitoli richiede in ingresso sempre la stessa
-quantità di numeri. A tavola c'è chi ha due amici e chi ne ha cento, quindi non
-esiste una finestra di misura fissa da far scorrere sui vicini. Inoltre le
-tavolate possono essere da sei o da sessanta persone, mentre le foto si possono
-ritagliare tutte nella stessa misura.
+Le altre due difficoltà, che hai già incontrato, hanno un'origine comune: le
+reti viste finora richiedono in ingresso, o nella loro finestra, sempre la
+stessa quantità di numeri. A tavola c'è chi ha due amici e chi ne ha venti,
+quindi non esiste una finestra di misura fissa da far scorrere sui vicini.
+Inoltre le tavolate possono essere da sei o da sessanta persone, mentre le foto
+si possono ritagliare tutte nella stessa misura.
 
 `````
 
@@ -297,15 +301,14 @@ domande diverse: semi-supervisionato indica quante etichette si hanno,
 transduttivo quali nodi si vedono durante l'addestramento, e tutte le
 combinazioni sono possibili.
 
-Nell'impostazione **induttiva** (*inductive*) si impara invece una funzione
-$f$ che generalizza a nodi o a interi grafi *mai visti* durante
-l'addestramento. Questa impostazione è indispensabile quando il grafo evolve
-nel tempo, come un social a cui si iscrivono nuovi utenti, o quando ogni
-esempio è un grafo distinto, come in un dataset di molecole. I metodi di
-rappresentazione basati sui cammini casuali, che vedremo tra poco, sono
-intrinsecamente transduttivi e ignorano le feature dei nodi; le reti neurali
-su grafo moderne, induttive per costruzione, superano entrambi i limiti
-{cite}`hamilton2020graph`.
+Nell'impostazione **induttiva** (*inductive*) si impara invece una funzione $f$
+che generalizza a nodi o a interi grafi *mai visti* durante l'addestramento.
+Questa impostazione è indispensabile quando il grafo evolve nel tempo, come un
+social a cui si iscrivono nuovi utenti, o quando ogni esempio è un grafo
+distinto, come in un dataset di molecole. I metodi di rappresentazione basati
+sui cammini casuali, che vedremo tra poco, sono intrinsecamente transduttivi e
+ignorano le feature dei nodi; le reti neurali su grafo moderne, che di norma
+sono induttive, superano entrambi i limiti {cite}`hamilton2020graph`.
 
 `````
 
@@ -315,16 +318,17 @@ Prima che le reti neurali su grafo diventassero centrali si è affermata un'idea
 più semplice, che per qualche anno è rimasta il modo migliore conosciuto per
 descrivere i nodi di un grafo.
 
-L'obiettivo è dare a ogni nodo una fila di qualche decina di numeri, costruita
-in modo che due nodi vicini nel grafo ricevano due file che si somigliano,
-numero per numero. Un vettore costruito con questo scopo, cioè in modo che
-oggetti simili abbiano vettori vicini, si chiama **embedding**, il nome che il
-capitolo sul linguaggio ha già usato per le parole. Un embedding resta una fila
-di numeri: il nome dice soltanto a che scopo è stata costruita.
+L'obiettivo è dare a ogni nodo una fila di decine o centinaia di numeri,
+costruita in modo che due nodi vicini nel grafo ricevano due file che si
+somigliano, numero per numero. Un vettore costruito con questo scopo, cioè in
+modo che oggetti simili abbiano vettori vicini, si chiama **embedding**, il
+nome che il capitolo sul linguaggio ha già usato per le parole. Un embedding
+resta una fila di numeri: il nome dice soltanto a che scopo è stata costruita.
 
 Nel caso delle parole, a ogni parola corrisponde un punto, e parole di
 significato simile finiscono vicine. «Vicine» va preso alla lettera, come su
-una mappa, con la differenza che le coordinate non sono due ma qualche decina.
+una mappa, con la differenza che le coordinate non sono due ma decine o
+centinaia.
 
 Il modo di ottenere lo stesso risultato su un grafo è sorprendente: si riusa,
 quasi senza modifiche, la stessa procedura con cui si imparano gli embedding
@@ -350,11 +354,11 @@ pescata a sorte. Alla fine [i nodi che capitano spesso vicini nelle
 passeggiate, cioè quelli ben connessi fra loro, hanno file simili]{.pt-matita}.
 È l'idea di **DeepWalk**.
 
-Una variante di poco successiva, **node2vec**, aggiunge due iperparametri
-(due valori da regolare prima di cominciare) che decidono *che tipo* di
-passeggiata fare: più «esploratrice», che si allontana, oppure più «pigra», che
-resta nei dintorni del punto di partenza. Regolandoli si sceglie se cogliere
-comunità ampie o ruoli locali.
+Una variante di poco successiva, **node2vec**, aggiunge due iperparametri (due
+valori da regolare prima di cominciare) che decidono *che tipo* di passeggiata
+fare: più «esploratrice», che si allontana, oppure più «pigra», che resta nei
+dintorni del punto di partenza. Regolandoli, secondo gli autori, si sceglie se
+cogliere comunità ampie o ruoli locali.
 
 `````
 
@@ -386,9 +390,10 @@ tabelle. Il denominatore costa $O(|V|)$ per ogni coppia, per cui in pratica lo
 si evita con la softmax gerarchica, la scelta di DeepWalk, oppure con il
 *negative sampling*, che non normalizza ma spinge verso l'alto
 $\mathbf{u}_j^\top \mathbf{z}_i$ per le coppie osservate e verso il basso per
-$b$ coppie estratte a caso. Con il negative sampling, e nel limite di cammini
-infinitamente lunghi, DeepWalk fattorizza implicitamente una matrice che si
-scrive in forma chiusa {cite}`qiu2018network`,
+altre coppie estratte a caso, $b$ per ciascuna di quelle osservate. Con il
+negative sampling, e nel limite di cammini infinitamente lunghi, DeepWalk
+fattorizza implicitamente una matrice che si scrive in forma chiusa
+{cite}`qiu2018network`,
 
 $$
 \mathbf{Z}\,\mathbf{U}^\top \approx \log\!\Big( \frac{\mathrm{vol}(G)}{b\,c}
@@ -398,18 +403,19 @@ $$
 dove il logaritmo è preso elemento per elemento, $\mathbf{Z}$ e $\mathbf{U}$
 sono le due tabelle (una riga per nodo) e $\mathrm{vol}(G) = \sum_{ij} A_{ij}$.
 Nella matrice compaiono le potenze della matrice di transizione
-$\mathbf{D}^{-1}\mathbf{A}$ fino alla semiampiezza della finestra: DeepWalk, in
-altri termini, è una fattorizzazione di matrici sotto un altro nome.
+$\mathbf{D}^{-1}\mathbf{A}$ fino alla semiampiezza della finestra: DeepWalk con
+il negative sampling, in altri termini, è una fattorizzazione di matrici sotto
+un altro nome.
 
 node2vec {cite}`grover2016node2vec` rende il cammino *distorto* (*biased*): due
 iperparametri $p$ e $q$ controllano la probabilità, a ogni passo, di tornare
 indietro, di restare nei paraggi o di allontanarsi. Regolando $p$ e $q$ si
 passa con continuità da un'esplorazione «in ampiezza», di tipo BFS, a una «in
-profondità», di tipo DFS. La prima tende a cogliere l’*equivalenza strutturale*
-(nodi con ruoli simili, ad esempio due «hub»); la seconda esplora regioni più
-ampie e coglie l’*omofilia* (nodi della stessa comunità). In entrambi i casi
-l'embedding di un nodo si apprende come riga di una tabella, allo stesso modo
-delle parole.
+profondità», di tipo DFS. Secondo gli autori la prima tende a cogliere
+l’*equivalenza strutturale* (nodi con ruoli simili, ad esempio due «hub»); la
+seconda esplora regioni più ampie e coglie l’*omofilia* (nodi della stessa
+comunità). In entrambi i casi l'embedding di un nodo si apprende come riga di
+una tabella, allo stesso modo delle parole.
 
 `````
 
@@ -420,10 +426,10 @@ più recenti. Hanno però tre limiti, che le reti neurali su grafo superano.
   contiene il vettore di quel nodo e non vale per nessun altro. Un nodo nuovo
   non ha una riga, e bisogna riaddestrare, perché non c'è modo di generalizzare
   a un grafo mai visto.
-- Ignorano le caratteristiche dei nodi. Guardano soltanto chi è collegato a
-  chi e trascurano del tutto la tabella $\mathbf{X}$: due nodi con le stesse
-  connessioni ma contenuti molto diversi producono gli stessi cammini, e il
-  metodo non ha modo di distinguerli.
+- Ignorano le caratteristiche dei nodi. Guardano soltanto chi è collegato a chi
+  e trascurano del tutto la tabella $\mathbf{X}$: due nodi con le stesse
+  connessioni ma contenuti molto diversi producono cammini con le stesse
+  probabilità, e il metodo non ha modo di distinguerli.
 - Non condividono niente fra un nodo e l'altro. Ogni nodo ha il suo vettore,
   imparato a parte, e non esiste una *procedura* riusabile che, dati i
   collegamenti e le caratteristiche, calcoli la rappresentazione di un nodo
@@ -463,9 +469,9 @@ pratica: un grafo di cinque nodi si può guardare, mentre un social network con
 un miliardo di persone non si può disegnare. Oltre una certa dimensione resta
 soltanto l'elenco dei collegamenti, e per questo il grafo va scritto. Il modo
 standard è una tabella quadrata con una riga e una colonna per nodo, in cui
-ogni casella indica se i due nodi corrispondenti sono collegati. Ciascuna delle
-tabelle che seguono riscrive la figura in un altro modo, e per costruirla basta
-contare i vicini e riportare i risultati.
+ogni casella indica se i due nodi corrispondenti sono collegati. Le tabelle che
+seguono riportano in numeri ciò che si legge nella figura, e per costruirle
+basta contare i vicini e riportare i risultati.
 
 Gli archi del grafo sono 1–2, 1–3, 2–3, 3–4 e 4–5. Il grafo è non diretto e
 non pesato, quindi la matrice di adiacenza $\mathbf{A}$ contiene soltanto 0 e
@@ -485,11 +491,11 @@ $$
 $$
 
 Il grado di ogni nodo è il numero di linee che ne escono, e si ottiene sommando
-la sua riga. Contando i vicini, il nodo 1 ne ha 2 (il 2 e il 3), il nodo 2 ne
-ha 2, il nodo 3 ne ha 3 (è l'unico «snodo», evidenziato in figura), il nodo 4
-ne ha 2 e il nodo 5 ne ha 1 (solo il 4). I gradi sono quindi $(2, 2, 3, 2, 1)$,
-e la loro somma è $2+2+3+2+1 = 10$, esattamente il doppio dei 5 archi. Deve
-essere così, perché ogni arco conta per i due nodi che collega.
+la sua riga. Il nodo 1 ha 2 vicini (il 2 e il 3), il nodo 2 ne ha 2, il nodo 3
+ne ha 3 (è l'unico «snodo», evidenziato in figura), il nodo 4 ne ha 2 e il nodo
+5 ne ha 1 (solo il 4). I gradi sono quindi $(2, 2, 3, 2, 1)$, e la loro somma è
+$2+2+3+2+1 = 10$, esattamente il doppio dei 5 archi. Deve essere così, perché
+ogni arco conta per i due nodi che collega.
 
 La matrice dei gradi $\mathbf{D}$ è diagonale, cioè ha numeri diversi da zero
 soltanto sulla diagonale che scende dall'angolo in alto a sinistra, e su quella
@@ -507,9 +513,9 @@ $$
 $$
 
 Il message passing userà di continuo un'ultima operazione: aggiungere a ogni
-nodo un arco che lo collega a sé stesso, cioè dichiarare ogni nodo vicino di
-sé. Un arco di questo tipo si chiama **cappio** (*self-loop*), e serve a far
-sì che un nodo, quando «ascolta» i vicini, non dimentichi sé stesso.
+nodo un arco che lo collega a sé stesso, cioè dichiarare ogni nodo vicino di sé
+stesso. Un arco di questo tipo si chiama **cappio** (*self-loop*), e serve a
+far sì che un nodo, quando «ascolta» i vicini, non dimentichi sé stesso.
 
 Nella tabella, aggiungere i cappi significa mettere degli 1 sulla diagonale,
 cioè sommare la tabella che ha 1 lungo la diagonale e 0 in tutte le altre
@@ -571,10 +577,11 @@ I gradi serviranno subito, quando ogni nodo ascolterà i suoi vicini. Il modo
 più semplice di mettere insieme le loro voci è sommarle, ma così il nodo 3, che
 contando sé stesso ascolta quattro voci, raccoglierebbe il doppio del nodo 5,
 che ne ascolta due, per il solo fatto di avere più conoscenze. Succede lo
-stesso in una riunione, dove chi arriva con venti amici sovrasta chi ne porta
-due. Il rimedio è abbassare ogni voce in base ai gradi dei due nodi che l'arco
-collega, quello di chi parla e quello di chi ascolta; di quanto, esattamente,
-lo dice con i numeri la sezione sul message passing.
+stesso in una stanza affollata: chi ha intorno venti persone che parlano sente
+un frastuono, chi ne ha due sente appena due voci. Il rimedio è abbassare ogni
+voce in base ai gradi dei due nodi che l'arco collega, quello di chi parla e
+quello di chi ascolta; di quanto, esattamente, lo dice con i numeri la sezione
+sul message passing.
 
 Una proprietà, infine, conta più di tutte: se si cambiano i nomi ai nodi, la
 tabella cambia, ma il grafo resta lo stesso.

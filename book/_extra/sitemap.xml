@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/algebra-lineare.html</loc>
-    <lastmod>2026-12-03T03:34:50+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/sistemi-lineari.html</loc>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/probabilita-statistica.html</loc>
-    <lastmod>2026-12-11T21:55:26+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/concentrazione.html</loc>
@@ -150,7 +150,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/processi-gaussiani.html</loc>
-    <lastmod>2026-12-11T23:27:51+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/TeoriaApprendimento/overview.html</loc>
@@ -186,7 +186,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/da-dove-viene-la-loss.html</loc>
-    <lastmod>2026-12-03T08:13:20+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/backpropagation.html</loc>
@@ -398,11 +398,11 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/imitazione.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-22T08:09:46+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/offline-rl.html</loc>
-    <lastmod>2026-12-11T23:46:33+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/gerarchia.html</loc>
@@ -414,15 +414,15 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/overview.html</loc>
-    <lastmod>2026-12-03T02:07:00+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/strumenti-classici.html</loc>
-    <lastmod>2026-12-03T03:36:27+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/rappresentare-testo.html</loc>
-    <lastmod>2026-12-11T21:33:02+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/tokenizzatori.html</loc>
@@ -434,11 +434,11 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/classificazione-testo.html</loc>
-    <lastmod>2026-12-03T09:11:53+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/modelli-ngram.html</loc>
-    <lastmod>2026-12-03T09:46:11+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/modelli-sequenza.html</loc>
@@ -446,19 +446,19 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/seq2seq-traduzione.html</loc>
-    <lastmod>2026-12-03T10:52:49+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/etichettare-sequenze.html</loc>
-    <lastmod>2026-12-11T21:33:02+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/struttura-frase.html</loc>
-    <lastmod>2026-12-11T21:33:02+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/dialogo-chatbot.html</loc>
-    <lastmod>2026-12-11T21:33:02+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/overview.html</loc>
@@ -486,7 +486,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/multimodalita.html</loc>
-    <lastmod>2026-12-03T09:36:07+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/multilingua.html</loc>
@@ -506,7 +506,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/rag.html</loc>
-    <lastmod>2026-12-12T00:03:29+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/tendenzefuture.html</loc>
@@ -566,7 +566,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneLinguaggio/fusione-precoce-tardiva.html</loc>
-    <lastmod>2026-12-03T10:09:18+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneLinguaggio/risoluzione-e-dettaglio.html</loc>
@@ -574,7 +574,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneLinguaggio/vedere-quel-che-non-ce.html</loc>
-    <lastmod>2026-12-03T11:14:46+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/overview.html</loc>
@@ -582,11 +582,11 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/agenti-e-tool-use.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/rag-avanzato.html</loc>
-    <lastmod>2026-12-11T22:04:11+00:00</lastmod>
+    <lastmod>2026-12-22T08:09:46+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Agenti/context-engineering.html</loc>
@@ -598,483 +598,483 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/overview.html</loc>
-    <lastmod>2026-12-03T10:45:39+00:00</lastmod>
+    <lastmod>2026-12-22T09:13:01+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/prompt-engineering.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:08:59+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/context-engineering.html</loc>
-    <lastmod>2026-12-03T11:48:24+00:00</lastmod>
+    <lastmod>2026-12-22T10:08:59+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/IngegneriaLLM/loop-engineering.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T09:13:01+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/overview.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/verificatori.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/spendere-il-calcolo.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/rinforzo-verificabile.html</loc>
-    <lastmod>2026-12-12T23:13:35+00:00</lastmod>
+    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/dosare-il-ragionamento.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/catene-fedeli.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/overview.html</loc>
-    <lastmod>2026-12-03T08:15:16+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/il-repository-come-memoria.html</loc>
-    <lastmod>2026-12-11T23:25:53+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/il-primo-turno.html</loc>
-    <lastmod>2026-12-03T08:57:49+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/passaggio-di-consegne.html</loc>
-    <lastmod>2026-12-11T23:25:53+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/finito-vuol-dire-collaudato.html</loc>
-    <lastmod>2026-12-03T09:43:39+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/gli-strumenti.html</loc>
-    <lastmod>2026-12-03T10:13:00+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/quando-nessuno-guarda.html</loc>
-    <lastmod>2026-12-03T10:42:22+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/il-conto.html</loc>
-    <lastmod>2026-12-11T23:25:53+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/dal-ciclo-al-grafo.html</loc>
-    <lastmod>2026-12-03T11:41:37+00:00</lastmod>
+    <lastmod>2026-12-22T10:16:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/l-harness-che-si-riscrive.html</loc>
-    <lastmod>2026-12-11T23:25:53+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/overview.html</loc>
-    <lastmod>2026-12-11T23:24:15+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/costo-del-coordinamento.html</loc>
-    <lastmod>2026-12-11T23:24:15+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/topologie.html</loc>
-    <lastmod>2026-12-11T23:24:15+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/protocolli-e-consenso.html</loc>
-    <lastmod>2026-12-11T23:24:15+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/imparare-insieme.html</loc>
-    <lastmod>2026-12-11T23:24:15+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/sciami-e-simulazioni.html</loc>
-    <lastmod>2026-12-11T23:12:20+00:00</lastmod>
+    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/overview.html</loc>
-    <lastmod>2026-12-12T09:43:46+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:04+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/dal-suono-alle-feature.html</loc>
-    <lastmod>2026-12-11T22:42:56+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:04+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/classificazione-audio.html</loc>
-    <lastmod>2026-12-11T22:42:56+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:04+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/rappresentazioni-auto-supervisionate.html</loc>
-    <lastmod>2026-12-11T22:42:56+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/codec-neurali.html</loc>
-    <lastmod>2026-12-11T22:42:56+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:04+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Audio/generazione-audio.html</loc>
-    <lastmod>2026-12-11T22:42:56+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:04+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SpeechRecognition/overview.html</loc>
-    <lastmod>2026-12-11T21:39:40+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:05+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SpeechRecognition/modelli-asr.html</loc>
-    <lastmod>2026-12-11T22:50:45+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:05+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SpeechRecognition/sintesi-vocale.html</loc>
-    <lastmod>2026-12-11T22:50:45+00:00</lastmod>
+    <lastmod>2026-12-22T10:23:05+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/overview.html</loc>
-    <lastmod>2026-12-11T22:18:18+00:00</lastmod>
+    <lastmod>2026-12-22T10:31:21+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/comprimere-e-ricostruire.html</loc>
-    <lastmod>2026-12-11T23:55:03+00:00</lastmod>
+    <lastmod>2026-12-22T10:31:21+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-salto-probabilistico.html</loc>
-    <lastmod>2026-12-11T23:55:03+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-latente-che-si-usa.html</loc>
-    <lastmod>2026-12-11T23:45:46+00:00</lastmod>
+    <lastmod>2026-12-22T10:31:21+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GAN/overview.html</loc>
-    <lastmod>2026-12-11T21:38:51+00:00</lastmod>
+    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GAN/come-funziona.html</loc>
-    <lastmod>2026-12-11T22:15:22+00:00</lastmod>
+    <lastmod>2026-12-22T10:31:23+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GAN/applicazioni-evoluzioni.html</loc>
-    <lastmod>2026-12-11T23:00:12+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/overview.html</loc>
-    <lastmod>2026-12-11T23:06:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/come-funziona.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/sde-e-ode.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/flow-matching.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/stable-diffusion.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/diffusion-transformer.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/campionatori-veloci.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/pochi-passi.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/guida.html</loc>
-    <lastmod>2026-12-12T10:28:17+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/diffusione-discreta.html</loc>
-    <lastmod>2026-12-12T11:09:47+00:00</lastmod>
+    <lastmod>2026-12-22T10:42:58+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VerosimiglianzaEsatta/overview.html</loc>
-    <lastmod>2026-12-03T07:37:40+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VerosimiglianzaEsatta/pixel-per-pixel.html</loc>
-    <lastmod>2026-12-03T09:02:11+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VerosimiglianzaEsatta/flussi.html</loc>
-    <lastmod>2026-12-03T09:02:11+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VerosimiglianzaEsatta/a-che-serve.html</loc>
-    <lastmod>2026-12-03T08:54:11+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:42+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/overview.html</loc>
-    <lastmod>2026-12-11T23:39:25+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:45+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/memoria-associativa.html</loc>
-    <lastmod>2026-12-12T00:03:30+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:45+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/boltzmann.html</loc>
-    <lastmod>2026-12-12T09:38:12+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:45+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/oltre-la-partizione.html</loc>
-    <lastmod>2026-12-12T08:38:50+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:45+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/energia-come-compatibilita.html</loc>
-    <lastmod>2026-12-12T09:02:44+00:00</lastmod>
+    <lastmod>2026-12-22T10:44:45+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliEnergia/paesaggi-di-oggi.html</loc>
-    <lastmod>2026-12-12T09:38:12+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/overview.html</loc>
-    <lastmod>2026-12-11T23:46:26+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:49+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/famiglie.html</loc>
-    <lastmod>2026-12-12T00:14:43+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:49+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/collasso-e-misura.html</loc>
-    <lastmod>2026-12-12T09:47:12+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/capire-e-accorciare.html</loc>
-    <lastmod>2026-12-12T09:47:12+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:49+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/dibattito-rl.html</loc>
-    <lastmod>2026-12-12T09:36:31+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:49+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/overview.html</loc>
-    <lastmod>2026-12-12T09:13:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:51+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/mondi-in-miniatura.html</loc>
-    <lastmod>2026-12-11T23:50:41+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:51+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/jepa.html</loc>
-    <lastmod>2026-12-12T09:13:42+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/inferenza-attiva.html</loc>
-    <lastmod>2026-12-12T09:13:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:51+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/simulatori-e-dibattito.html</loc>
-    <lastmod>2026-12-12T09:13:42+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/overview.html</loc>
-    <lastmod>2026-12-11T23:22:54+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/comprimere-il-tempo.html</loc>
-    <lastmod>2026-12-11T23:44:08+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/spazio-e-tempo.html</loc>
-    <lastmod>2026-12-12T09:10:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/addestrare-e-misurare.html</loc>
-    <lastmod>2026-12-12T09:10:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/generare-mentre-scorre.html</loc>
-    <lastmod>2026-12-12T00:55:51+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneVideo/il-suono-delle-immagini.html</loc>
-    <lastmod>2026-12-12T09:10:42+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneMusica/overview.html</loc>
-    <lastmod>2026-12-12T09:08:27+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:54+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneMusica/la-voce-che-canta.html</loc>
-    <lastmod>2026-12-12T09:08:27+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:54+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneMusica/la-canzone-come-linguaggio.html</loc>
-    <lastmod>2026-12-12T00:20:01+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:54+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneMusica/tutta-la-canzone-insieme.html</loc>
-    <lastmod>2026-12-12T00:48:16+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:54+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GenerazioneMusica/prima-il-progetto.html</loc>
-    <lastmod>2026-12-12T09:08:27+00:00</lastmod>
+    <lastmod>2026-12-22T10:46:54+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GraphNeuralNetwork/overview.html</loc>
-    <lastmod>2026-12-12T00:19:20+00:00</lastmod>
+    <lastmod>2026-12-22T10:49:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GraphNeuralNetwork/dati-a-grafo.html</loc>
-    <lastmod>2026-12-12T10:04:25+00:00</lastmod>
+    <lastmod>2026-12-22T10:49:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GraphNeuralNetwork/message-passing.html</loc>
-    <lastmod>2026-12-12T10:04:25+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GraphNeuralNetwork/knowledge-graph.html</loc>
-    <lastmod>2026-12-12T10:04:25+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GraphNeuralNetwork/architetture-applicazioni.html</loc>
-    <lastmod>2026-12-12T10:04:25+00:00</lastmod>
+    <lastmod>2026-12-22T10:49:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiRaccomandazione/overview.html</loc>
-    <lastmod>2026-12-11T22:56:57+00:00</lastmod>
+    <lastmod>2026-12-22T11:09:20+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiRaccomandazione/filtraggio-collaborativo.html</loc>
-    <lastmod>2026-12-11T22:19:20+00:00</lastmod>
+    <lastmod>2026-12-22T11:09:20+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiRaccomandazione/raccomandazione-neurale.html</loc>
-    <lastmod>2026-12-11T22:56:57+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SerieTemporali/overview.html</loc>
-    <lastmod>2026-12-11T23:17:08+00:00</lastmod>
+    <lastmod>2026-12-22T11:09:26+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SerieTemporali/componenti-e-classici.html</loc>
-    <lastmod>2026-12-12T08:54:26+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SerieTemporali/validazione-e-feature.html</loc>
-    <lastmod>2026-12-12T00:36:38+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SerieTemporali/forecasting-neurale.html</loc>
-    <lastmod>2026-12-12T08:54:26+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/overview.html</loc>
-    <lastmod>2026-12-03T11:22:22+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/come-funziona.html</loc>
-    <lastmod>2026-12-03T11:22:22+00:00</lastmod>
+    <lastmod>2026-12-22T11:33:20+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/equazioni-come-medie.html</loc>
-    <lastmod>2026-12-03T10:28:51+00:00</lastmod>
+    <lastmod>2026-12-22T11:33:20+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/applicazioni-limiti.html</loc>
-    <lastmod>2026-12-03T11:22:22+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/overview.html</loc>
-    <lastmod>2026-12-12T09:56:32+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/dal-notebook-alla-produzione.html</loc>
-    <lastmod>2026-12-03T11:55:19+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/dati-e-pipeline.html</loc>
-    <lastmod>2026-12-11T21:29:44+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/deployment-e-serving.html</loc>
-    <lastmod>2026-12-11T21:53:56+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/monitoring-e-drift.html</loc>
-    <lastmod>2026-12-11T22:29:21+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/llmops.html</loc>
-    <lastmod>2026-12-11T23:09:09+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/metriche-di-servizio.html</loc>
-    <lastmod>2026-12-11T23:40:22+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/capacita-e-costo.html</loc>
-    <lastmod>2026-12-12T00:07:53+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/gateway-e-affidabilita.html</loc>
-    <lastmod>2026-12-12T09:56:32+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/servire-un-agente.html</loc>
-    <lastmod>2026-12-12T13:30:25+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/energia-e-impronta.html</loc>
-    <lastmod>2026-12-12T09:44:40+00:00</lastmod>
+    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/overview.html</loc>
-    <lastmod>2026-12-03T11:51:06+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/modelli-trasparenti-e-importanza.html</loc>
-    <lastmod>2026-12-12T09:22:28+00:00</lastmod>
+    <lastmod>2026-12-22T11:15:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/spiegazioni-locali.html</loc>
-    <lastmod>2026-12-12T09:45:52+00:00</lastmod>
+    <lastmod>2026-12-22T11:15:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/attribuzione-e-meccanicistica.html</loc>
-    <lastmod>2026-12-12T09:14:27+00:00</lastmod>
+    <lastmod>2026-12-22T11:15:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AIResponsabile/overview.html</loc>
-    <lastmod>2026-12-12T09:09:54+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AIResponsabile/equita-e-bias.html</loc>
-    <lastmod>2026-12-11T23:49:19+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AIResponsabile/privacy-e-robustezza.html</loc>
-    <lastmod>2026-12-12T09:09:54+00:00</lastmod>
+    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AIResponsabile/sicurezza-llm.html</loc>
-    <lastmod>2026-12-12T09:09:54+00:00</lastmod>
+    <lastmod>2026-12-22T11:20:18+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AIResponsabile/allineamento-e-governance.html</loc>
-    <lastmod>2026-12-12T09:09:54+00:00</lastmod>
+    <lastmod>2026-12-22T11:20:18+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Conclusioni/overview.html</loc>
-    <lastmod>2026-12-12T09:03:47+00:00</lastmod>
+    <lastmod>2026-12-22T11:20:18+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/references.html</loc>
@@ -1082,6 +1082,6 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/aggiornamenti.html</loc>
-    <lastmod>2026-12-14T12:19:06+00:00</lastmod>
+    <lastmod>2026-12-22T17:47:24+00:00</lastmod>
   </url>
 </urlset>

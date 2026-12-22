@@ -64,9 +64,9 @@ avanti da solo, mentre il videogioco deve rispondere alle *tue* mosse. Se premi
 «salta» sull'orlo di un burrone, una mossa che nessuno aveva previsto, il gioco
 deve sapere *che cosa succede dopo*, e deve saperlo in ogni situazione
 possibile: deve avere, in qualche forma, un modello del suo piccolo mondo.
-Genie è un videogioco senza motore di gioco. Dietro non c'è un programma con le
-regole scritte da qualcuno, ma una rete che ha imparato quelle regole
-guardando.
+Genie genera videogiochi, e lo fa senza un motore di gioco. Dietro non c'è un
+programma con le regole scritte da qualcuno, ma una rete che ha imparato quelle
+regole guardando.
 
 La sorpresa è che a Genie nessuno ha mai mostrato un joystick. Come fa, allora,
 a sapere quali comandi esistono? I ricercatori gli impongono una regola severa:
@@ -133,13 +133,15 @@ dai token del passato *e* dall'azione latente $\tilde{a}_t$.
 
 È il decoder del tokenizer a riportare i token in pixel: il modello di dinamica
 non vede mai un pixel e non ne produce mai uno. Il ruolo decisivo spetta al
-collo di bottiglia. L'azione latente può trasmettere a $g_\theta$ solo tre bit
-per passo, quanti ne servono per distinguere otto codici, e per questo
-[$\tilde{a}_t$ è spinta a codificare il *cambiamento controllabile* (la mossa)
-e a lasciare tutto il resto (sfondo, fisica, inerzia) al modello di
-dinamica]{.pt-matita}. In inferenza del modello di azioni latenti si conserva
-soltanto il codebook, e a scegliere l'azione, fotogramma per fotogramma, è
-l'utente.
+collo di bottiglia. Durante l'addestramento un altro decoder, quello del
+modello di azioni latenti, deve ricostruire il fotogramma successivo dai soli
+fotogrammi passati e dall'azione latente, che porta tre bit per passo, quanti
+ne servono per distinguere otto codici. Ciò che si ricava già dal passato non
+ha bisogno di quei tre bit, e per questo [$\tilde{a}_t$ è spinta a codificare
+il *cambiamento controllabile* (la mossa) e a lasciare tutto il resto (sfondo,
+fisica, inerzia) al modello di dinamica]{.pt-matita}. In inferenza del modello
+di azioni latenti si conserva soltanto il codebook, e a scegliere l'azione,
+fotogramma per fotogramma, è l'utente.
 
 Le azioni apprese mantengono un significato coerente anche in ambienti mai
 visti. Inoltre, se si addestra lo stesso schema su video di manipolazione
@@ -149,7 +151,7 @@ a piattaforme.
 
 GameNGen di Valevski e colleghi {cite}`valevski2025diffusion` segue la strada
 opposta, e per contrasto aiuta a capire Genie. Si tratta di un modello di
-diffusione condizionato sulle azioni, addestrato sulle partite registrate di un
+diffusione condizionato alle azioni, addestrato sulle partite registrate di un
 agente di reinforcement learning che gioca a *DOOM*. Simula il gioco a 20
 fotogrammi al secondo su una sola TPU e produce brevi clip che i valutatori
 umani distinguono da quelle vere poco meglio del caso. In GameNGen le azioni
@@ -158,7 +160,7 @@ neurale, non un modello che impara da video qualsiasi.
 
 `````
 
-I successori di Genie sono arrivati in fretta, e di loro conta soltanto la
+I successori di Genie sono arrivati in fretta, e di questi conta soltanto la
 struttura, perché i dettagli invecchiano presto. Come per Sora serve cautela:
 la fonte sono annunci sul blog di DeepMind, e manca un articolo che descriva il
 modello. Due tappe sono importanti. La prima è **Genie 2** (4 dicembre 2024),
@@ -172,7 +174,7 @@ con una frase, come «fa’ piovere» o «aggiungi un cane»
 {cite}`parkerholder2025genie3`.
 
 I limiti, che gli autori stessi elencano, contano più delle immagini
-spettacolari: sono loro a separare una dimostrazione da un prodotto. Le
+spettacolari: sono questi a separare una dimostrazione da un prodotto. Le
 sessioni durano qualche minuto. Il repertorio dei comandi è ristretto:
 scarseggiano le azioni possibili, non i luoghi in cui andare. Un testo
 leggibile compare nella scena quasi soltanto se è stato scritto nella
@@ -196,14 +198,14 @@ dell'interpretabilità, il campo che studia che cosa succede dentro una rete.
 
 I ricercatori prendono un piccolo GPT, con 8 strati e la stessa architettura
 dei modelli di linguaggio, e lo addestrano su un solo tipo di testo: sequenze
-di mosse del gioco dell'Otello, scritte come elenchi di caselle («E3, D2, …»).
+di mosse del gioco dell'Otello, scritte come elenchi di caselle («F5, D6, …»).
 Le partite sono venti milioni, tutte generate da un programma.
 
 Tutto l'esperimento si fonda sulle regole del gioco. Nell'Otello si posano
 pedine su una griglia di 64 caselle, e una mossa è valida soltanto se accerchia
 almeno una pedina avversaria, che allora cambia colore. Per questo le caselle
 in cui si può posare una pedina cambiano a ogni turno, e dipendono dalla
-disposizione dell'intera scacchiera.
+disposizione dell'intero tavoliere, la scacchiera di questo gioco.
 
 Il modello, però, non ha mai visto una scacchiera, non conosce le regole e non
 sa che esistono pedine bianche e nere: per lui le mosse sono token, come le
@@ -211,7 +213,7 @@ parole di una frase. Eppure, alla fine dell'addestramento, propone mosse
 *legali* con un tasso d'errore dello 0,01%: una mossa illegale ogni diecimila.
 
 A questo punto la domanda è come ci riesca: accumulando statistiche
-superficiali sulle sequenze (dopo «E3, D2» viene spesso «C4»), oppure
+superficiali sulle sequenze (dopo «F5, D6» viene spesso «C3»), oppure
 costruendosi dentro, da qualche parte, una scacchiera?
 
 `````{tab} Elementare
@@ -237,16 +239,16 @@ lettore con un passaggio di calcolo in più, invece, scende sotto le 2 caselle
 su 100.
 
 Poco dopo si è scoperto che al lettore semplice bastava cambiare domanda:
-invece di chiedere «di che colore è questa pedina?», doveva chiedere «questa
-pedina è mia o dell'avversario?». L'informazione su come è disposta la
-scacchiera, dunque, *dentro la rete c'è*, anche se l'addestramento non l'ha
-mai richiesta; quanto sia facile estrarla, però, dipende da chi la cerca e da
-come la chiede.
+invece di chiedere, casella per casella, «nera, bianca o vuota?», doveva
+chiedere «mia, dell'avversario o vuota?». L'informazione su come è disposta la
+scacchiera, dunque, *dentro la rete c'è*, anche se l'addestramento non l'ha mai
+richiesta; quanto sia facile estrarla, però, dipende da chi la cerca e da come
+la chiede.
 
 Il secondo passo, il più bello, è il test del falso ricordo. Gli sperimentatori
-intervengono su quei numeri e li ritoccano in modo da spostare una pedina
-*nella mente* della rete, mentre la sequenza di mosse resta identica. Se la
-scacchiera interna fosse un semplice ornamento, le mosse proposte non
+intervengono su quei numeri e li ritoccano in modo da far cambiare colore a una
+pedina *nella mente* della rete, mentre la sequenza di mosse resta identica. Se
+la scacchiera interna fosse un semplice ornamento, le mosse proposte non
 cambierebbero. Invece cambiano, e cambiano in modo coerente con la scacchiera
 contraffatta: la rete gioca in base a ciò che «crede» di vedere. [La rete,
 quindi, non ripete sequenze a pappagallo: dentro di sé ha un piccolo mondo, e
@@ -281,10 +283,10 @@ predizione]{.pt-matita}.
 
 Neel Nanda e collaboratori (2023) {cite}`nanda2023emergent` hanno poi mostrato
 che la rappresentazione è in realtà *lineare*, purché la si cerchi nel sistema
-di riferimento giusto, che è relativo a chi muove: «mia/dell'avversario» al
-posto di «nero/bianco». L’1,7% delle sonde non lineari, quindi, non indicava
-che l'informazione fosse codificata in modo intricato: quelle sonde stavano
-compensando una scelta di coordinate. Nel loro GPT la sonda lineare su
+di riferimento giusto, che è relativo a chi muove: «mia/dell'avversario/vuota»
+al posto di «nera/bianca/vuota». L’1,7% delle sonde non lineari, quindi, non
+indicava che l'informazione fosse codificata in modo intricato: quelle sonde
+stavano compensando una scelta di coordinate. Nel loro GPT la sonda lineare su
 «mia/dell'avversario» arriva fino al 99,6% di accuratezza, contro circa il 75%
 di quella su «nero/bianco», e intervenire lungo le direzioni che individua
 cambia le mosse previste.
@@ -312,8 +314,8 @@ testa, compaiono strade che non esistono e cavalcavia impossibili, e basta
 imporre qualche deviazione perché la rete smetta di funzionare.
 
 Le rappresentazioni che emergono in questo modo, quindi, possono essere
-frammentarie: funzionano finché si resta nelle situazioni su cui la rete si è
-addestrata, e diventano fragili appena se ne esce. Un caso mai visto, ma
+frammentarie: funzionano finché si resta nelle situazioni su cui la rete è
+stata addestrata, e diventano fragili appena se ne esce. Un caso mai visto, ma
 estratto dalla stessa distribuzione dei dati di addestramento, resta dentro la
 distribuzione; un caso che se ne discosta si dice invece **fuori
 distribuzione** (*out of distribution*).
@@ -332,7 +334,7 @@ diminuisce in modo prevedibile al crescere del modello e dei dati
 ## Dove i world model lavorano già
 
 Mentre il dibattito continua, i world model sono già al lavoro. In robotica
-V-JEPA 2, nella variante condizionata sulle azioni descritta nella
+V-JEPA 2, nella variante condizionata alle azioni descritta nella
 {doc}`sezione sulla JEPA </WorldModels/jepa>`, usa le previsioni nello spazio
 delle rappresentazioni per *pianificare*: prova mentalmente i comandi possibili
 e sceglie quello che avvicina il braccio all'obiettivo. Lo
@@ -355,7 +357,7 @@ storico dell'apprendimento per rinforzo, in cui i programmi che imparano per
 tentativi finiscono per conoscere a memoria i pochi ambienti disponibili,
 invece di imparare ad adattarsi.
 
-C'è poi una ragione strutturale per cui i video sono un candidato naturale per
+C'è poi una ragione strutturale per cui i video sono candidati naturali per
 l'apprendimento auto-supervisionato su larga scala.
 
 `````{tab} Elementare
@@ -490,12 +492,12 @@ nome.
   restano due cose diverse, come mostrano i pittori fiamminghi, che rendevano
   la luce nel vetro quasi due secoli prima che qualcuno scrivesse la legge
   della rifrazione.
-- Genie {cite}`bruce2024genie` è un videogioco senza motore di gioco: ha
-  guardato trentamila ore di partite giocate da altri e, senza che nessuno gli
-  dicesse quali tasti premevano i giocatori, si è costruito un joystick a otto
-  pulsanti. Le versioni successive (dicembre 2024 e agosto 2025) fanno lo
-  stesso in tre dimensioni e in tempo reale, ma restano dimostrazioni scelte da
-  chi le pubblica, non prodotti.
+- Genie {cite}`bruce2024genie` genera videogiochi senza avere un motore di
+  gioco: ha guardato trentamila ore di partite giocate da altri e, senza che
+  nessuno gli dicesse quali tasti premevano i giocatori, si è costruito un
+  joystick a otto pulsanti. Le versioni successive (dicembre 2024 e
+  agosto 2025) fanno lo stesso in tre dimensioni e in tempo reale, ma restano
+  dimostrazioni scelte da chi le pubblica, non prodotti.
 - Othello-GPT è l'esempio più istruttivo: una rete che ha soltanto «ascoltato»
   radiocronache di partite si è costruita in testa una scacchiera. La prova si
   svolge in due passi, e il secondo è quello decisivo. Nel primo un lettore del
@@ -503,9 +505,9 @@ nome.
   rete: un lettore semplice sbaglia una casella su cinque se chiede «bianca o
   nera», molto meno se chiede «mia o dell'avversario», e uno con un passaggio
   di calcolo in più ne sbaglia meno di 2 su 100. Nel secondo, il test del falso
-  ricordo, gli sperimentatori spostano una pedina *nella mente* della rete, e
-  le mosse cambiano di conseguenza. La rete, quindi, non ripete a pappagallo:
-  dentro di sé ha un piccolo mondo, e lo usa.
+  ricordo, gli sperimentatori fanno cambiare colore a una pedina *nella mente*
+  della rete, e le mosse cambiano di conseguenza. La rete, quindi, non ripete a
+  pappagallo: dentro di sé ha un piccolo mondo, e lo usa.
 - Un'altra rete, però, addestrata sui percorsi dei taxi di New York, dà
   indicazioni quasi sempre giuste e ha in testa una mappa piena di strade che
   non esistono. Un modello del mondo, dunque, può nascere da solo; quanto sia
@@ -539,13 +541,13 @@ nome.
   possedere il meccanismo.
 - Genie {cite}`bruce2024genie` genera *ambienti interattivi* a partire da
   30.000 ore di video di videogiochi a piattaforme, privi di etichette. Combina
-  8 azioni latenti che il modello scopre da solo (un VQ-VAE con collo di
-  bottiglia) e un modello
-  di dinamica di tipo MaskGIT, che opera sui token del tokenizer video e non
-  sui pixel. GameNGen, all'opposto, simula un solo gioco con azioni osservate.
-  Genie 2, del dicembre 2024, e Genie 3, dell'agosto 2025, estendono
-  l'approccio a mondi 3D in tempo reale, ma sono annunci via blog con
-  dimostrazioni selezionate, non ancora prodotti.
+  un modulo che ricava da solo 8 azioni latenti (un VQ-VAE, il cui codebook di
+  8 voci fa da collo di bottiglia) e un modello di dinamica di tipo MaskGIT,
+  che opera sui token del tokenizer video e non sui pixel. GameNGen,
+  all'opposto, simula un solo gioco con azioni osservate. Genie 2, del dicembre
+  2024, e Genie 3, dell'agosto 2025, estendono l'approccio a mondi 3D in tempo
+  reale, ma sono annunci via blog con dimostrazioni selezionate, non ancora
+  prodotti.
 - In Othello-GPT {cite}`li2023emergent` un GPT addestrato soltanto su sequenze
   di mosse sviluppa una rappresentazione interna della scacchiera. La
   rappresentazione si legge con sonde (1,7% di errore con sonde non lineari sui
@@ -560,9 +562,9 @@ nome.
   altissima, mappa implicita incoerente e crollo delle prestazioni appena si
   esce dalla distribuzione d'addestramento.
 - Le applicazioni già operative comprendono la pianificazione robotica con
-  V-JEPA 2, la generazione di scenari rari per la guida autonoma e quella di
+  V-JEPA 2-AC, la generazione di scenari rari per la guida autonoma e quella di
   ambienti illimitati per addestrare agenti.
-- I video sono il candidato naturale per l'auto-supervisione su larga scala: i
+- I video sono i candidati naturali per l'auto-supervisione su larga scala: i
   dati sono sterminati, e il bersaglio è il fotogramma successivo (o una sua
   rappresentazione, nella scelta JEPA). Kang e colleghi misurano che cosa la
   predizione garantisca: una generalizzazione quasi perfetta dentro la

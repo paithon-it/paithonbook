@@ -73,13 +73,13 @@ moltissimo {cite}`li2025continuum`.
 
 L'insieme delle chiamate che un agente compie per svolgere un compito, con le
 dipendenze fra di esse, prende il nome di **programma**. Un programma è una
-catena di chiamate e di interruzioni, oppure un grafo quando l'agente lancia più
-chiamate in parallelo {cite}`luo2025autellix`. [Il motore, però, vede soltanto
-richieste, e non ha un modo sicuro di sapere che due di esse appartengono allo
-stesso programma]{.pt-matita}. Autellix e Continuum (il lavoro di Li e
-colleghi), due sistemi progettati per servire agenti, risolvono il problema nel
-modo più semplice: il cliente apre una sessione, o dichiara un identificativo di
-programma, e lo allega a ogni chiamata.
+catena di chiamate e di interruzioni, oppure un grafo quando l'agente lancia
+più chiamate in parallelo {cite}`luo2025autellix`. [Il motore, però, vede
+soltanto richieste, e non ha un modo sicuro di sapere che due di esse
+appartengono allo stesso programma]{.pt-matita}. Autellix e Continuum (il
+lavoro di Li e colleghi), due sistemi progettati per servire agenti, risolvono
+il problema nel modo più semplice: il cliente apre una sessione, o dichiara un
+programma, e ne allega l'identificativo a ogni chiamata.
 
 Con questa informazione il motore può decidere che cosa fare della KV cache di
 un programma fermo in attesa di uno strumento, a quale programma dare la
@@ -239,24 +239,24 @@ cameriere, il giro si ferma sia all'uscita sia al rientro. È la stessa scelta
 che il copista di {doc}`Misurare un servizio </MLOps/metriche-di-servizio>`
 faceva fra rifare gli appunti e portarli in archivio, e si decide allo stesso
 modo. Il tempo per riapparecchiare non dipende da quanti bicchieri lascia ogni
-portata, perché si fa seguendo la comanda, come il copista rifaceva gli appunti
-dalle righe dell'atto; il carrello, invece, pesa quanto la tavola che porta.
-Nel locale in cui ogni portata lascia quattro bicchieri, come le quattro righe
-di appunti del copista, si fa prima a riapparecchiare; in quello in cui ne
-lascia uno solo, per le telefonate lunghe conviene il carrello.
+portata, perché il cameriere segue la comanda, come il copista rifaceva gli
+appunti dalle righe dell'atto; il carrello, invece, pesa quanto la tavola che
+porta. Nel locale in cui ogni portata lascia quattro bicchieri, come le quattro
+righe di appunti del copista, si fa prima a riapparecchiare; in quello in cui
+ne lascia uno solo, per le telefonate lunghe conviene il carrello.
 
-Per le telefonate che conosce, il maître sa già quanto durano; per le altre
-guarda l'orologio, e più a lungo la comitiva resta fuori, più si convince che
-ci resterà ancora a lungo. Quella sera due accorgimenti cambiano i suoi
-calcoli. Il primo è il commis, l'aiutante di sala, che spinge il carrello
-mentre il cameriere fa il giro: così il carrello non ferma più nessuno, ma il
-commis può fare un solo viaggio per giro, e il maître gli affida i tavoli che,
-lasciati com'erano o sparecchiati, sprecherebbero più sedie-minuto. Il secondo
-è che il cameriere riapparecchia i tavoli sparecchiati un pezzo alla volta, con
-le mani che il giro gli lascia libere, perché a ogni tavolo porta un piatto
-solo. Ora che riapparecchiare rallenta appena il giro, sparecchiare conviene
-già con telefonate più brevi. Quando la comitiva rientra, infine, il maître la
-fa sedere prima dei clienti arrivati dopo di lei.
+Delle telefonate che conosce il maître sa già quanto durano; per le altre
+guarda l'orologio, e più a lungo la comitiva resta fuori, più lui si convince
+che ci resterà ancora. Quella sera due accorgimenti cambiano i suoi calcoli. Il
+primo è il commis, l'aiutante di sala, che spinge il carrello mentre il
+cameriere fa il giro: così il carrello non ferma più nessuno, ma il commis può
+fare un solo viaggio per giro, e il maître gli affida i tavoli che, lasciati
+com'erano o sparecchiati, sprecherebbero più sedie-minuto. Il secondo è che il
+cameriere riapparecchia i tavoli sparecchiati un pezzo alla volta, con le mani
+che il giro gli lascia libere, perché a ogni tavolo porta un piatto solo. Ora
+che riapparecchiare rallenta appena il giro, sparecchiare conviene già con
+telefonate più brevi. Quando la comitiva rientra, infine, il maître la fa
+sedere prima dei clienti arrivati dopo di lei.
 
 `````
 
@@ -299,13 +299,14 @@ t^* = \frac{\min(S_{\text{scar}}, S_{\text{spos}})}{L\, m_{\text{kv}}}
 $$
 
 In regime saturo la soglia è lineare in $L$, con un'intercetta proporzionale al
-carico espresso in token, $M_{\text{altri}}/m_{\text{kv}}$, che domina quando la
-scheda è piena. Il rapporto fra i due argomenti del minimo coincide con quello
-fra il tempo del ricalcolo e il tempo del trasferimento contato nei due versi:
-vale 0,67 per l'attenzione piena e 2,7 per la GQA con i valori del calcolo a
-numeri tondi, e cresce con $N_p/m_{\text{kv}}$. Per questo, con un modello da
-settanta miliardi di parametri a GQA, gli autori trovano che conservare e
-spostare sono migliori dello scarto.
+carico espresso in token, $M_{\text{altri}}/m_{\text{kv}}$, che domina quando
+la scheda è piena. Il rapporto fra i due argomenti del minimo coincide con
+quello fra il tempo del ricalcolo e il tempo del trasferimento contato nei due
+versi: vale 0,67 per l'attenzione piena e 2,7 per la GQA con i valori del
+calcolo a numeri tondi, e cresce con $N_p/m_{\text{kv}}$. Con un modello da
+settanta miliardi di parametri che usa la GQA il rapporto supera dieci, e
+spostare costa molto meno di scartare; le misure degli autori lo confermano, e
+in quel caso anche conservare va meglio dello scarto.
 
 Il calcolo suppone che la durata dell'interruzione sia nota, che il ricalcolo
 avvenga in un'iterazione sola e che il trasferimento sia sincrono; InferCept
@@ -392,12 +393,11 @@ stesso menù, chi rientra dopo molte portate è vicino al dolce: farlo sedere
 subito gli permette di finire prima e di liberare presto il posto. Dove le
 portate già mangiate non dicono niente su quante ne mancano, farlo passare
 avanti non accorcia nulla, e sul piatto della bilancia resta soltanto la tavola
-da non rifare.
-Chi rientra in tempo si siede di nuovo senza fare la fila, e fra quelli in fila
-il maître fa entrare prima chi è arrivato prima al ristorante. Una sera i
-tavoli occupati e quelli promessi riempiono la sala, e dalla porta non può
-entrare più nessuno: allora il maître libera il tavolo promesso alla comitiva
-arrivata per ultima.
+che non bisogna rifare. Chi rientra in tempo si siede di nuovo senza fare la
+fila, e fra quelli in fila il maître fa entrare prima chi è arrivato prima al
+ristorante. Una sera i tavoli occupati e quelli promessi riempiono la sala, e
+dalla porta non può entrare più nessuno: allora il maître libera il tavolo
+promesso alla comitiva arrivata per ultima.
 
 `````
 
@@ -411,9 +411,9 @@ benefici in tempo di completamento sommato sui programmi e suppone, come
 InferCept, che in coda ci sia sempre una richiesta in attesa di quel posto.
 Fissare la cache per un tempo di vita $T$ costa $u\,T$, cioè un ritardo $T$ per
 ciascuna delle $u$ richieste escluse. Se lo strumento dura $X$, il costo atteso
-sarebbe $u\,\mathbb{E}[\min(X, T)]$, di cui $u\,T$ è un maggiorante prudente:
-usarlo porta a scegliere un tempo di vita più breve. Se la chiamata successiva
-arriva entro $T$, il beneficio è
+è, a rigore, $u\,\mathbb{E}[\min(X, T)]$, di cui $u\,T$ è un maggiorante
+prudente: usarlo porta a scegliere un tempo di vita più breve. Se la chiamata
+successiva arriva entro $T$, il beneficio è
 
 $$
 \mathrm{Ben} = u\, t_{\text{rip}} + \zeta\, \frac{\bar{w}}{\bar{M}}\, \mathrm{Mem}
@@ -423,7 +423,7 @@ $$
 dove $t_{\text{rip}}$ è il tempo necessario a ricostruire la cache (con un
 prefill o ricaricandola dall'host), che ritarda le $u$ richieste escluse, e
 $\bar{w}$ è la media mobile dell'attesa in coda delle richieste rimosse dalla
-memoria. Quest'ultima è un'attesa del programma stesso, che gli autori
+memoria. Questa attesa la subisce il programma stesso, e gli autori la
 riscalano con lo stesso rapporto fra la memoria della cache e quella media.
 Siano $J$ il numero di chiamate di un programma e $k$ quello delle chiamate già
 servite. Il fattore $\zeta = -\mathrm{Corr}(k, J - k)$ (la $\eta$ del lavoro
@@ -461,14 +461,14 @@ A ogni iterazione lo scheduler di un motore decide quali richieste entrano nel
 batch, e la regola predefinita di vLLM è l'ordine d'arrivo delle richieste
 (FCFS, *first come, first served*). Per un agente, però, conta il tempo del
 programma intero, dalla prima chiamata all'ultima, e l'ordine d'arrivo delle
-richieste non ne tiene conto. Ogni nuova chiamata di un programma lungo entra in
-coda come una richiesta qualunque; così un programma corto, che a sua volta fa
-più di una chiamata, trova davanti a sé le chiamate del programma lungo ogni
-volta che ne invia una. Autellix chiama
-questo fenomeno **blocco in testa alla coda a livello di programma**
-(*head-of-line blocking*: chi sta davanti nella fila ferma tutti quelli che
-stanno dietro). È lo stesso effetto che, in Misurare un servizio, un prompt
-lunghissimo aveva sulle risposte in corso {cite}`luo2025autellix`.
+richieste non ne tiene conto. Ogni nuova chiamata di un programma lungo entra
+in coda come una richiesta qualunque; così un programma corto, che a sua volta
+fa più di una chiamata, trova davanti a sé le chiamate del programma lungo ogni
+volta che ne invia una. Autellix chiama questo fenomeno **blocco in testa alla
+coda a livello di programma** (*head-of-line blocking*: chi sta davanti nella
+fila ferma tutti quelli che stanno dietro). Somiglia all'effetto che, in
+Misurare un servizio, un prompt lunghissimo aveva sulle risposte in corso
+{cite}`luo2025autellix`.
 
 Le soluzioni proposte ragionano sul programma intero e si dividono in due
 famiglie. Autellix dà la precedenza al programma che fino a quel momento ha
@@ -582,15 +582,15 @@ tavolata che mangia da due ore ordina l'ottava portata un attimo prima che tu
 ordini il primo dei tuoi due piatti, e tu aspetti dietro di lei. Mentre mangi,
 lei ordina la nona, e quando ordini il secondo piatto aspetti di nuovo.
 
-L'ideale sarebbe servire per primo chi ha meno portate ancora da mangiare, ma il
-maître non sa quante ne ordinerà ciascuno. Sa però quanto ciascuno ha già
+L'ideale sarebbe servire per primo chi ha meno portate ancora da mangiare, ma
+il maître non sa quante ne ordinerà ciascuno. Sa però quanto ciascuno ha già
 mangiato, e serve per primo chi ha mangiato meno. Dove quasi tutti prendono uno
 o due piatti e pochi restano tutta la sera, chi ha già mangiato molto è quasi
 certamente uno di quei pochi, e ne ha ancora per molto. In quel locale, quindi,
 servire prima chi ha mangiato meno vuol dire quasi sempre servire prima chi ha
-meno da mangiare. Nella simulazione chi prende uno o due piatti finisce in circa
-metà del tempo che gli servirebbe con le comande servite in ordine d'arrivo, una
-per una, e anche la durata media della cena di tutti si accorcia.
+meno da mangiare. Nella simulazione chi prende uno o due piatti finisce in poco
+più di metà del tempo che gli servirebbe con le comande servite in ordine
+d'arrivo, una per una, e anche la durata media della cena di tutti si accorcia.
 
 In un locale a menù fisso, dove tutti mangiano sette portate, la regola si
 rovescia. Chi ha già mangiato molto è vicino al dolce, e farlo aspettare tiene
@@ -611,12 +611,12 @@ tempo.
 A volte una tavolata grande si divide in gruppetti che ordinano per conto loro,
 e se ne va soltanto quando ha finito il gruppetto con più portate. In quel caso
 il maître conta la fila di portate più lunga che un gruppetto abbia già
-mangiato, perché è quella a decidere quando la tavolata se ne andrà, e serve
-tutti i gruppetti secondo quel numero, così che nessuno resti indietro. Il
-maître fa tutto questo leggendo il numero del tavolo sulle comande. Una sera,
-infine, una tavolata appena seduta detta l'intero menù, e le portate partono una
-dopo l'altra senza che nessuno debba chiederle; ma per farlo la tavolata deve
-sapere fin dall'inizio tutto quello che ordinerà.
+mangiato, perché è l'indizio migliore che ha di quanto la tavolata resterà
+ancora, e serve tutti i gruppetti secondo quel numero, così che nessuno resti
+indietro. Il maître fa tutto questo leggendo il numero del tavolo sulle
+comande. Una sera, infine, una tavolata appena seduta detta l'intero menù, e le
+portate partono una dopo l'altra senza che nessuno debba chiederle; ma per
+farlo la tavolata deve sapere fin dall'inizio tutto quello che ordinerà.
 
 `````
 
@@ -688,9 +688,10 @@ abbassa la media di tutti perché i programmi corti guadagnano più di quanto
 perdano i lunghi. Con sette chiamate per tutti, il lavoro è una somma di sette
 geometriche, una distribuzione IFR, e PLAS diventa la regola peggiore.
 Continuum sceglie l'ordine d'arrivo del programma perché nelle sue tracce i
-programmi vicini alla fine hanno meno lavoro residuo ($\zeta > 0$). In
-definitiva, scegliere fra le due famiglie equivale a stimare la forma della
-distribuzione delle lunghezze, e la stima va rifatta quando il carico cambia.
+programmi che hanno già fatto molte chiamate hanno in media meno lavoro davanti
+($\zeta > 0$). In definitiva, scegliere fra le due famiglie equivale a stimare
+la forma della distribuzione delle lunghezze, e la stima va rifatta quando il
+carico cambia.
 
 Un programma può anche dichiarare la propria struttura. In Parrot i segnaposto
 di ingresso e di uscita nel prompt, detti *variabili semantiche*, collegano una
@@ -843,8 +844,8 @@ quel caso i programmi grandi e paralleli finirebbero per dominare una replica.
 
 `````
 
-Le decisioni del motore riguardano tutte la stessa risorsa, la memoria e il
-calcolo della scheda, ma la misurano in unità diverse: memoria per tempo in
+Le decisioni del motore riguardano tutte le stesse risorse, la memoria e il
+calcolo della scheda, ma le misurano in unità diverse: memoria per tempo in
 InferCept, tempo di completamento dei programmi in Continuum e in Autellix,
 tempo di calcolo nella scelta della replica. Ciascuna, inoltre, fallisce in un
 punto diverso: la durata di uno strumento che nessuno sa prevedere, la
@@ -905,11 +906,11 @@ vogliono sulla stessa replica.
   strumento smentisce le previsioni; il costo $uT$ è una stima prudente
   {cite}`li2025continuum`.
 - PLAS dà la precedenza al programma che ha ricevuto meno servizio, ATLAS a
-  quello con il cammino critico più corto, entrambi con code discrete e un
-  correttivo contro la fame {cite}`luo2025autellix`. Su un server solo, fra le
-  regole che non conoscono il lavoro residuo, LAS rende minimi la coda e il
-  tempo medio quando le lunghezze sono DFR; con lunghezze IFR prevalgono, nella
-  stessa classe, le regole che non interrompono il servizio
+  quello con il cammino critico già servito più corto, entrambi con code
+  discrete e un correttivo contro la fame {cite}`luo2025autellix`. Su un server
+  solo, fra le regole che non conoscono il lavoro residuo, LAS rende minimi la
+  coda e il tempo medio quando le lunghezze sono DFR; con lunghezze IFR
+  prevalgono, nella stessa classe, le regole che non interrompono il servizio
   {cite}`nuyens2004foreground`. PLAS non soddisfa quelle ipotesi, ma la
   simulazione ritrova il verso del risultato.
 - Fra più repliche, la regola E2 sfrutta la cache se i token trovati superano
@@ -921,7 +922,7 @@ vogliono sulla stessa replica.
 `````
 
 Ogni decisione del motore ha un costo in secondi di scheda: la memoria tenuta
-ferma, i prefill ripetuti, i trasferimenti fra scheda e host, le repliche
-accese per un prefisso troppo richiesto. Quei secondi consumano energia, e il
+ferma, i prefill ripetuti, i trasferimenti fra scheda e host, le copie di un
+prefisso troppo richiesto su più repliche. Quei secondi consumano energia, e il
 {doc}`conto in energia </MLOps/energia-e-impronta>` li segue fino alla corrente
 elettrica che li alimenta e all'anidride carbonica che ne deriva.

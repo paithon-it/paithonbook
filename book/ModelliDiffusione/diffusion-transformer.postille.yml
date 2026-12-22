@@ -1,7 +1,7 @@
 # Le postille di questa pagina, una per capoverso del testo comune.
 # Ognuna vale finché la sua impronta combacia col testo del capoverso.
 - inizio: "In tutti i modelli di diffusione"
-  impronta: "f0a0002e0f2c"
+  impronta: "75c032ce32ff"
   postilla: "U-Net: nata per il microscopio, per anni nessuno l'ha sostituita"
 - inizio: "Le prime alternative si cercano nel"
   impronta: "e72ac32aa6b0"
@@ -25,7 +25,7 @@
   impronta: "836e748459bf"
   postilla: "DiT-XL/2 con guida: FID 2,27 su ImageNet 256 per 256, alla pari con StyleGAN-XL"
 - inizio: "La U-Net, dunque, non era essenziale."
-  impronta: "488fde522838"
+  impronta: "12d3b50f35ad"
   postilla: "A calcolo quasi pari vince il Transformer; il divario sulla scala non è misurato"
 - inizio: "Sull'architettura il rapporto dice poco, ma"
   impronta: "505383a4ba62"
@@ -43,7 +43,7 @@
   impronta: "8089c58f8fd9"
   postilla: "Parole e tessere si guardano; scala regolare fino a 8 miliardi di parametri"
 - inizio: "La seconda novità è la meno"
-  impronta: "ea116e35c22e"
+  impronta: "1302e7164e8a"
   postilla: "Da 4 a 16 canali: il VAE non è solo un risparmio di calcolo, pesa sulla qualità"
 - inizio: "La terza novità riguarda il modo"
   impronta: "a471297b8d1b"
@@ -67,5 +67,5 @@
   impronta: "01756eb82ee8"
   postilla: "Quattro mattoni da campi diversi: il VAE, nato per generare, qui comprime"
 - inizio: "La U-Net è del 2015 ed"
-  impronta: "670ecec09cab"
+  impronta: "1c06d1b59359"
   postilla: "Tre dei quattro mattoni non nacquero per generare immagini"

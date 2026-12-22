@@ -25,7 +25,7 @@
   impronta: "02a5cf98af2d"
   postilla: "Batching dinamico: GPU più sfruttata in cambio di qualche millisecondo d'attesa"
 - inizio: "Il batching dinamico ha anche un"
-  impronta: "f8728564e530"
+  impronta: "4c3c9599906f"
   postilla: "Due richieste uguali in gruppi diversi possono differire nelle ultime cifre"
 - inizio: "La seconda leva consiste nel ridurre"
   impronta: "78957a8d6860"

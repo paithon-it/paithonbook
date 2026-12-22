@@ -283,14 +283,14 @@ messaggio all'ultimo sia una sequenza di mosse lecite.
 
 Uno dei primi protocolli di questo tipo ha più di quarant'anni: è il Contract
 Net di Reid G. Smith {cite}`smith1980contract`, che la sezione sulle topologie
-ha presentato come mercato. Là interessava a chi viene assegnato il lavoro;
-qui interessa la forma dello scambio. Annuncio, offerta, assegnazione e rapporto
-finale sono quattro messaggi, ciascuno con il proprio tipo dichiarato, che si
-susseguono in un ordine fisso. Dopo l'assegnazione esiste un oggetto che prima
-non c'era: un contratto, con un responsabile e una scadenza. Da quel momento
-il programma sa rispondere da solo alla domanda «questo compito ha un
-titolare?», senza rileggere niente, e il rapporto finale dice se il titolare
-ha svolto il compito. La stessa sequenza si ritrova ogni volta che, prima di
+ha presentato come mercato. Là interessava sapere a chi viene assegnato il
+lavoro; qui interessa la forma dello scambio. Annuncio, offerta, assegnazione e
+rapporto finale sono quattro messaggi, ciascuno con il proprio tipo dichiarato,
+che si susseguono in un ordine fisso. Dopo l'assegnazione esiste un oggetto che
+prima non c'era: un contratto, con un responsabile e una scadenza. Da quel
+momento il programma sa rispondere da solo alla domanda «questo compito ha un
+titolare?», senza rileggere niente, e il rapporto finale dice se il titolare ha
+svolto il compito. La stessa sequenza si ritrova ogni volta che, prima di
 affidare un compito, si chiede a più agenti se sono in grado di svolgerlo.
 
 ## Aggregare i giudizi: il teorema di Condorcet
@@ -301,11 +301,12 @@ maggioranza. Dietro questa soluzione c'è il teorema più antico della materia.
 Nel 1785 Nicolas de Condorcet, matematico e uomo politico, pubblica un saggio
 sull'applicazione del calcolo delle probabilità alle decisioni prese a
 maggioranza. La sua domanda era se una giuria numerosa giudichi meglio di un
-singolo giudice. La risposta è affermativa, ma a due condizioni, e sono
-queste condizioni a interessarci. La prima è che ciascun giurato, preso
-singolarmente, dia la risposta giusta più della metà delle volte. La seconda è
-che i giurati sbaglino in modo indipendente, cioè che non sbaglino tutti sulle
-stesse domande. Nei sistemi di agenti è la seconda a venire meno più spesso.
+singolo giudice. La risposta è affermativa, ma a due condizioni, e sono queste
+condizioni a interessarci. La prima è che ciascun giurato, preso singolarmente,
+dia la risposta giusta più della metà delle volte. La seconda è che i giurati
+sbaglino in modo indipendente, cioè che l'errore di uno non cambi la
+probabilità che sbaglino gli altri. Nei sistemi di agenti è la seconda a venire
+meno più spesso.
 
 `````{tab} Elementare
 
@@ -315,12 +316,12 @@ che si vedesse come. Ecco il calcolo. Supponiamo che a ogni domanda le
 risposte possibili siano soltanto due, che le domande siano mille, ed
 elenchiamo tutti i casi possibili.
 
-Il primo caso è che rispondano bene tutti e tre. Ciascuno ci riesce sette
-volte su dieci, e perché ci riescano tutti e tre insieme bisogna moltiplicare
-sette decimi per sette decimi per sette decimi: sette per sette per sette fa
+Il primo caso è che rispondano bene tutti e tre. Ciascuno ci riesce sette volte
+su dieci, e perché ci riescano tutti e tre insieme bisogna moltiplicare sette
+decimi per sette decimi per sette decimi: sette per sette per sette fa
 trecentoquarantatré, quindi trecentoquarantatré domande su mille. Moltiplicare
-in questo modo ha senso finché le tre persone non sbagliano tutte sulle stesse
-domande.
+in questo modo ha senso soltanto se ciascuno sbaglia per conto suo, cioè se
+l'errore di uno non rende né più né meno probabile quello degli altri.
 
 Il secondo caso è che rispondano bene in due su tre. Può succedere in tre
 modi, a seconda di chi sbaglia, e ciascun modo vale sette per sette per tre
@@ -391,18 +392,19 @@ si allunga; nel voto, invece, i votanti non comunicano fra loro, e il costo
 resta lineare in $n$. Il voto è perciò il caso più favorevole per un sistema
 multi-agente.
 
-Il teorema presuppone due sole alternative, mentre le risposte di un agente
-non sono binarie. Quando le alternative sono molte, la formula non dà più
-l'accuratezza della maggioranza ma un suo limite inferiore: i voti sbagliati,
-infatti, si disperdono su risposte diverse invece di sommarsi su un'unica
-risposta falsa. Cambia anche la soglia. Consideriamo il voto di pluralità, in
-cui vince la risposta che riceve più voti, e supponiamo che i voti siano
-indipendenti e che ciascun votante scelga la risposta giusta con probabilità
-$p$ e la più probabile fra le sbagliate con probabilità $q$. Per
-$n \to \infty$ la pluralità tende alla verità non appena $p > q$, anche con
-$p < 1/2$ {cite}`list2001epistemic`. Ad esempio, una risposta giusta scelta
-con probabilità del 40% prevale su dieci risposte sbagliate scelte ciascuna
-con probabilità del 6%. La dicotomia attorno alla soglia $1/2$, enunciata dal
+Il teorema presuppone due sole alternative, mentre le risposte di un agente non
+sono binarie. Quando le alternative sono molte, la formula non dà più
+l'accuratezza del voto ma un suo limite inferiore: la risposta giusta può
+vincere anche con meno della metà dei voti, perché quelli sbagliati si
+disperdono su risposte diverse invece di sommarsi su un'unica risposta falsa.
+Cambia anche la soglia. Consideriamo il voto di pluralità, in cui vince la
+risposta che riceve più voti, e supponiamo che i voti siano indipendenti e che
+ciascun votante scelga la risposta giusta con probabilità $p$ e la più
+probabile fra le sbagliate con probabilità $q$. Per $n \to \infty$ la pluralità
+tende alla verità non appena $p > q$, anche con $p < 1/2$
+{cite}`list2001epistemic`. Ad esempio, una risposta giusta scelta con
+probabilità del 40% prevale su dieci risposte sbagliate scelte ciascuna con
+probabilità del 6%. La dicotomia attorno alla soglia $1/2$, enunciata dal
 teorema, riguarda quindi il solo caso binario.
 
 L'ipotesi di indipendenza si può indebolire, e la letteratura lo ha fatto in
@@ -526,10 +528,10 @@ P_n = (1-\lambda) \sum_{k=\lfloor n/2 \rfloor + 1}^{n}
 \lim_{n \to \infty} P_n = 1 - \lambda,
 $$
 
-dove il fattore $1-\lambda$ non dipende da $n$ e fissa un tetto che nessun
-numero di votanti può superare. Con $\lambda = 0{,}2$ e $p_0 = 0{,}875$ si
-ottiene $p = 0{,}7$, lo stesso valore del caso indipendente, ma il tetto è
-$0{,}8$ invece dell’$1$ di Condorcet.
+dove il limite vale per $p_0 > 1/2$, e il fattore $1-\lambda$ non dipende da
+$n$ e fissa un tetto che nessun numero di votanti può superare. Con $\lambda =
+0{,}2$ e $p_0 = 0{,}875$ si ottiene $p = 0{,}7$, lo stesso valore del caso
+indipendente, ma il tetto è $0{,}8$ invece dell’$1$ di Condorcet.
 
 Il fenomeno si descrive in generale attraverso la varianza. Per $n$ votanti
 scambiabili, ciascuno con varianza $\sigma^2$ e correlazione a coppie $\rho$,
@@ -730,11 +732,11 @@ l'ultimo passaggio contestato]{.pt-matita}. Il numero di udienze necessarie
 dipende dal caso: più è intricato, più udienze servono per arrivare a quel
 dettaglio.
 
-In questo sta anche il limite del meccanismo: tutto funziona finché il
-giudice sa distinguere un argomento sbagliato da uno valido. Se invece si
-lascia convincere da chi è più sicuro di sé, da chi parla con più scioltezza
-o da chi usa parole difficili, il dibattito non premia chi ha ragione, ma chi
-è più persuasivo, che è una qualità diversa e a volte opposta.
+In questo sta anche il limite del meccanismo: tutto funziona finché il giudice
+sa distinguere un argomento sbagliato da uno valido. Se invece si lascia
+convincere da chi è più sicuro di sé, da chi parla con più scioltezza o da chi
+usa parole difficili, il dibattito non premia chi ha ragione, ma chi è più
+persuasivo, ed essere persuasivi è una qualità diversa e a volte opposta.
 
 C'è poi un problema che non riguarda il giudice. Se accusa e difesa hanno
 studiato sugli stessi libri e credono entrambe alla stessa cosa falsa, in aula
@@ -925,7 +927,7 @@ inoltra a tutti gli altri ciò che ha appena ricevuto. Con ipotesi diverse
 cambia il limite. Con **messaggi firmati**, cioè con firme non falsificabili e
 verificabili da chiunque, il vincolo dei due terzi cade, e l'algoritmo
 $\mathrm{SM}(f)$ risolve il problema con qualunque numero $f$ di traditori;
-sotto $n = f+2$ i generali leali sono al più uno, e il problema perde
+sotto $n = f+2$ resta al più un generale leale, e il problema perde
 significato.
 
 Delle tre ipotesi sui messaggi orali, la terza merita attenzione, perché è
@@ -959,13 +961,13 @@ terzi è quindi un costo che si sostiene dopo aver ottenuto l'ipotesi che FLP
 nega, cioè un limite ai tempi.
 
 Le vie per aggirare FLP sono tre, e sono tutte in uso. La prima è la
-**sincronia parziale**, cioè i timeout: si scommette su un tempo massimo, e si
-accetta di sbagliare quando la scommessa non riesce. La seconda è la
-**randomizzazione**, che rinuncia alla terminazione certa e si accontenta
-della terminazione con probabilità $1$ {cite}`benor1983another`. La terza
-sono i **rilevatori di guasti**, cioè un oracolo esterno, necessariamente
-fallibile, che dichiara quali processi sono morti
-{cite}`chandra1996unreliable`.
+**sincronia parziale**, cioè i timeout: si scommette su un tempo massimo, e
+quando la scommessa non riesce si accetta di aspettare ancora, non di decidere
+male. La seconda è la **randomizzazione**, che rinuncia alla terminazione certa
+e si accontenta della terminazione con probabilità $1$
+{cite}`benor1983another`. La terza sono i **rilevatori di guasti**, cioè
+oracoli esterni, necessariamente fallibili, che dichiarano quali processi sono
+morti {cite}`chandra1996unreliable`.
 
 Paxos {cite}`lamport1998part` e Raft {cite}`ongaro2014raft`, i due algoritmi
 con cui si mantengono coerenti le basi di dati replicate, si basano sulla

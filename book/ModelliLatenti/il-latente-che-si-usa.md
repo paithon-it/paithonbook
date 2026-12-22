@@ -316,8 +316,8 @@ che contengono ciascuna un po’ di entrambe ({numref}`fig-assi-girati`).
 :width: 100%
 
 Ogni pallino è un codice, e le due nuvole sono la stessa nuvola: a spostarsi
-sono gli assi, non i codici. Quella marcata resta dov’è, alla stessa distanza
-dal centro, e cambiano soltanto i due numeri con cui la si scrive: $0{,}50$ e
+sono gli assi, non i codici. Quello marcato resta dov'è, alla stessa distanza
+dal centro, e cambiano soltanto i due numeri con cui lo si scrive: $0{,}50$ e
 $0{,}90$ diventano $0{,}88$ e $0{,}53$.
 ```
 
@@ -328,7 +328,7 @@ ortogonale, cioè una rotazione o una riflessione degli assi,
 $\mathbf{R}\mathbf{z}$ ha la stessa distribuzione di $\mathbf{z}$. Un decoder
 che, prima di elaborare il codice, annulla la rotazione applicando
 $\mathbf{R}^\top$ produce esattamente gli stessi dati, e la probabilità dei
-dati $p_\theta(\mathbf{x})$ non cambia nemmeno di un nat.
+dati $p_\theta(\mathbf{x})$ non cambia affatto.
 
 Il teorema di Locatello e colleghi generalizza l’esempio a ogni prior a
 componenti indipendenti, $p(\mathbf{z}) = \prod_j p(z_j)$. Per un prior di
@@ -444,10 +444,11 @@ ricostruzione non insegnerebbe niente all’encoder.
 
 Il punto debole del metodo è il dizionario. Una voce che nessun codice sceglie
 non riceve gradiente da nessuno dei tre termini e resta inutilizzata, e la
-capacità effettiva del dizionario scende sotto $K$. Il lavoro originale propone,
-in appendice, di aggiornare il dizionario con medie mobili esponenziali
-{cite}`oord2017neural`; altri lavori riavviano le voci inutilizzate su codici
-presi dai dati {cite}`dhariwal2020jukebox`.
+capacità effettiva del dizionario scende sotto $K$. Il lavoro originale
+propone, in appendice, di aggiornare le voci scelte con medie mobili
+esponenziali invece che con il gradiente {cite}`oord2017neural`, ma nemmeno
+così una voce mai scelta si muove; altri lavori, perciò, riavviano le voci
+inutilizzate su codici presi dai dati {cite}`dhariwal2020jukebox`.
 
 Vediamo ora dove si colloca il VQ-VAE in questa famiglia di modelli. [Con
 un latente categorico la riparametrizzazione non è disponibile]{.pt-matita}:
@@ -488,7 +489,7 @@ cui la riparametrizzazione non si applica e serve lo straight-through.
 learning </DeepReinforcementLearning/offline-rl>`**, dove si impara a decidere
 da partite già giocate senza poterne giocare di nuove, il modello ha l’uso più
 insolito dei quattro: non serve né a generare né a comprimere, ma a delimitare
-le azioni ammissibili. Un VAE condizionato sullo stato si addestra
+le azioni ammissibili. Un VAE condizionato allo stato si addestra
 sulle coppie di stato e azione presenti nei dati, e genera le azioni plausibili
 in quello stato; l’agente sceglie poi la migliore soltanto fra queste, invece
 che fra tutte, così da non valutare azioni che nei dati non compaiono mai.
@@ -517,7 +518,7 @@ nessuna immagine, e il sogno si interromperebbe dopo pochi passi.
 :class: important
 - Si può mettere una manopola sul costo della scheda e chiedere all’archivista
   di essere ancora più sintetico. Sulle quattro tacche provate il compromesso
-  va sempre nello stesso verso: la scheda costa meno e la copia peggiora, e in
+  va sempre nello stesso verso: la scheda costa meno e la copia peggiora, e su
   nessuna tacca migliorano tutte e due.
 - Girando la manopola le righe della scheda si spengono, e non sempre una alla
   volta: già al valore normale quattro righe su otto restano a zero. A
@@ -597,8 +598,8 @@ qualcosa che non esiste, e nel dubbio il modello copre più del necessario.
 Il {doc}`capitolo sulle GAN </GAN/overview>`, che segue, descrive modelli che
 rinunciano alla verosimiglianza. Il generatore definisce ancora una
 distribuzione da cui si sa campionare, ma di cui non si calcola la densità. Non
-ci sono né un limite inferiore né un costo di descrizione, e al posto
-dell’obiettivo c’è una seconda rete, il discriminatore, che esamina il
-risultato e giudica se è credibile. Si perde la possibilità di dire quanto un
-dato sia probabile; in cambio i campioni sono di norma più nitidi, anche se
-l’addestramento è meno stabile.
+ci sono né un limite inferiore né un costo di descrizione, e al posto di
+quell'obiettivo c'è il giudizio di una seconda rete, il discriminatore, che
+esamina il risultato e dice se è credibile. Si perde la possibilità di dire
+quanto un dato sia probabile; in cambio i campioni sono di norma più nitidi,
+anche se l’addestramento è meno stabile.

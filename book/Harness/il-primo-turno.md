@@ -120,13 +120,14 @@ $$
 
 dove $F = (f_1, \dots, f_N)$ è l'elenco delle funzionalità, una sequenza
 ordinata per priorità, $\mathbf{p}_k \in \{0, 1\}^N$ è il vettore dei loro
-esiti, $R_0$ è la prima nota del registro e $c_0$ è il primo commit. A questi
-si aggiunge la procedura che ricostruisce l'ambiente, `init.sh`. La procedura
-e i passi di prova sono *uscite* della sessione $0$: appartengono quindi allo
-stato persistente $M$, e non a ciò che è fissato prima di cominciare.
-Separare la sessione $k = 0$ toglie alle sessioni successive due compiti che
-altrimenti ciascuna rifarebbe da capo, con esiti diversi: ricostruire come si
-avvia e come si controlla il progetto, e decidere che cosa resta da fare.
+esiti, $R_0$ è la prima nota del registro e $c_0$ è il primo commit, che
+contiene anche la procedura che ricostruisce l'ambiente, `init.sh`. La
+procedura e i passi di prova sono *uscite* della sessione $0$: appartengono
+quindi allo stato persistente $M$, e non a ciò che è fissato prima di
+cominciare. Separare la sessione $k = 0$ toglie alle sessioni successive due
+compiti che altrimenti ciascuna rifarebbe da capo, con esiti diversi:
+ricostruire come si avvia e come si controlla il progetto, e decidere che cosa
+resta da fare.
 
 Il costo della fase separata si ammortizza nel corso delle sessioni. Senza
 questa fase, ogni sessione sostiene un costo di ricostruzione $\rho_k$, in
@@ -151,8 +152,11 @@ l'esito cambia: una sessione che ricostruisce l'ambiente può ricostruirlo in
 modo diverso, ed è verosimile che il beneficio principale stia proprio lì,
 nella coerenza, più che nei token risparmiati. La seconda riserva riguarda
 $\bar{\rho}$, che non cresce necessariamente con il progetto. La ricostruzione
-evitata cresce, ma cresce anche il costo della lettura: il registro si
-allunga a ogni sessione, e un elenco di duecento voci occupa migliaia di token.
+evitata cresce, ma cresce anche il costo della lettura: il registro si allunga
+a ogni sessione, e un elenco di duecento voci, letto per intero, occupa decine
+di migliaia di token. Se la lettura arrivasse a costare più della ricostruzione
+evitata, $\bar{\rho}$ non sarebbe più positivo e, sempre a parità di esito, la
+fase separata non converrebbe a nessuna durata.
 
 `````
 
@@ -457,13 +461,14 @@ soltanto che nessuno ha spostato il metro durante la misura]{.pt-matita}.
 
 ```{admonition} Da ricordare
 :class: important
-- La sessione $0$ ha le stesse istruzioni, lo stesso catalogo e lo stesso
-  ciclo delle altre, ma un compito diverso e il repository vuoto come
-  partenza; produce $M_1 = (F, \mathbf{0}, R_0, c_0)$ e la procedura che
-  ricostruisce l'ambiente {cite}`young2025harnesses`.
+- La sessione $0$ ha le stesse istruzioni, lo stesso catalogo e lo stesso ciclo
+  delle altre, ma un compito diverso e il repository vuoto come partenza;
+  produce $M_1 = (F, \mathbf{0}, R_0, c_0)$, con la procedura che ricostruisce
+  l'ambiente dentro $c_0$ {cite}`young2025harnesses`.
 - La fase separata si ammortizza dopo $K^{*} = \kappa_0/\bar{\rho}$ sessioni,
-  con $K^{*} > 1$ per costruzione; il confronto è a parità di esito, e il
-  beneficio principale è verosimilmente la coerenza.
+  con $K^{*} > 1$ per costruzione, se il risparmio netto $\bar{\rho}$ è
+  positivo; il confronto è a parità di esito, e il beneficio principale è
+  verosimilmente la coerenza.
 - Ammissibilità: $F_k = F_{k-1}$ e $p_{k,i} = 1 \Rightarrow V_i = 1$. Il
   vincolo impedisce di migliorare la misura cambiando il metro (*reward
   tampering*), non l'effetto di Goodhart, che resta anche con $F$ fisso;

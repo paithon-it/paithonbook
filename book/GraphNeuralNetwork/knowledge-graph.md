@@ -36,13 +36,13 @@ rappresenta.
 
 Un **knowledge graph** è un grafo in cui su ogni arco è scritta la relazione
 che lega le due cose collegate: «si trova in», «è capitale di», «ha diretto».
-L'unità elementare di questo grafo è una piccola frase di tre parole, come
+L'unità elementare di questo grafo è una piccola frase di tre parti, come
 queste:
 
 > (Torino, si-trova-in, Piemonte) · (Torino, attraversata-da, Po) ·
 > (Po, sfocia-in, Adriatico)
 
-Le tre parole sono, in quest'ordine, il soggetto, la relazione e l'oggetto, e
+Le tre parti sono, in quest'ordine, il soggetto, la relazione e l'oggetto, e
 l'ordine conta: «Piemonte si-trova-in Torino» sarebbe un altro arco, e per
 giunta falso. Questa piccola frase si chiama **tripla**.
 Migliaia di triple messe insieme formano un grafo in cui i nodi sono cose
@@ -85,11 +85,11 @@ possono esistere più archi, con relazioni diverse, e la direzione conta ($r$ e
 la sua inversa sono relazioni distinte).
 
 Alle triple si associa di solito uno schema, detto anche ontologia, formato da
-una gerarchia di tipi (`Città` è un `LuogoAbitato` è un `Luogo`) e dai vincoli
-di dominio e di codominio di ogni relazione (`sindaco-di` va da una `Persona` a
-un `LuogoAbitato`). Lo schema ha due usi pratici: validare le triple che entrano
-nel grafo e permettere l'inferenza per ereditarietà, cioè dedurre triple non
-scritte da quelle scritte.
+una gerarchia di tipi (`Città` è un `LuogoAbitato`, che è un `Luogo`) e dai
+vincoli di dominio e di codominio di ogni relazione (`sindaco-di` va da una
+`Persona` a un `LuogoAbitato`). Lo schema ha due usi pratici: validare le
+triple che entrano nel grafo e permettere l'inferenza per ereditarietà, cioè
+dedurre triple non scritte da quelle scritte.
 
 La proprietà semantica decisiva è l’**ipotesi di mondo aperto** (*open world
 assumption*): [la mancanza di una tripla non equivale alla sua
@@ -120,14 +120,14 @@ su WN18 e nel 66% su FB15k, alla pari con i modelli migliori di allora. Le
 versioni ripulite FB15k-237 e WN18RR sono nate per eliminare questa scorciatoia
 {cite}`toutanova2015observed,dettmers2018convolutional`.
 
-La seconda debolezza riguarda i pareggi. Se un modello assegna lo stesso
-punteggio a molte entità, la risposta vera finisce al primo posto ogni volta che
-i pari merito si risolvono a suo favore; per questo la posizione va calcolata
-dichiarando dove si colloca la risposta vera fra i pari (in testa, in coda o a
-caso). Ad esempio, Sun e colleghi hanno trovato modelli (ConvKB e CapsE) che su
-FB15k-237 assegnavano alla tripla vera lo stesso punteggio di 125 e di 197
-candidate in media, e dovevano a questo una parte del vantaggio pubblicato
-{cite}`sun2020reevaluation`.
+La seconda debolezza riguarda i pareggi. Se un modello assegna a molte entità
+lo stesso punteggio, il più alto, la risposta vera finisce al primo posto ogni
+volta che i pari merito si risolvono a suo favore; per questo la posizione va
+calcolata dichiarando dove si colloca la risposta vera fra i pari (in testa, in
+coda o a caso). Ad esempio, Sun e colleghi hanno trovato modelli (ConvKB e
+CapsE) che su FB15k-237 assegnavano alla tripla vera lo stesso punteggio di 125
+e di 197 candidate in media, e dovevano a questo una parte del vantaggio
+pubblicato {cite}`sun2020reevaluation`.
 
 `````
 
@@ -223,23 +223,27 @@ valere sia per un passo sia per due, ma una freccia che sposta di tre, percorsa
 due volte, sposta di sei: di nuovo, l'unica freccia possibile è quella di
 lunghezza zero.
 
-Concatenare frecce *diverse*, invece, funziona benissimo: «fratello-di» seguita
-da «madre-di» dà «zio-di», e per ottenere quest'ultima freccia basta sommare le
-altre due. La somma smette di funzionare soltanto quando la relazione da
-concatenare è sempre la stessa.
+Concatenare frecce *diverse*, invece, si può: «fratello-di» seguita da
+«madre-di» dà «zio-di», e per ottenere quest'ultima freccia basta sommare le
+altre due. La somma, però, non tiene conto dell'ordine: «madre-di» seguita da
+«fratello-di» dà di nuovo «madre-di» (la madre di tuo fratello è tua madre),
+eppure le due frecce sommate sono le stesse. E smette di funzionare quando
+anche il risultato deve essere la stessa freccia di partenza, come in
+«antenato-di».
 
 Da questi limiti è nata una lunga serie di modelli che sostituiscono la freccia
 con un'altra trasformazione, e ciascuno rimedia a un caso ma ne perde un altro.
 La trasformazione più riuscita è la rotazione: invece di spostare il punto, lo
 si fa girare attorno al centro. Due quarti di giro fanno mezzo giro, quindi le
 catene di relazioni diverse si compongono come prima; e mezzo giro fatto due
-volte riporta al punto di partenza, come richiede «confina-con». [Nemmeno la
-rotazione, però, riesce a esprimere l'ereditarietà lungo la
-catena]{.pt-matita}, perché l'unico giro che, fatto due volte, equivale a
-farlo una volta sola è il giro nullo. Per l'ereditarietà servono modelli in
-cui un'entità diventa una scatola capace di contenerne altre, come la scatola
-«città» dentro la scatola «luogo»: un modo molto più naturale di dire «è un
-caso particolare di».
+volte riporta al punto di partenza, come richiede «confina-con». Anche la
+rotazione, però, porta in un punto solo, e i film dello stesso attore restano
+ammucchiati. [E nemmeno la rotazione riesce a esprimere l'ereditarietà lungo la
+catena]{.pt-matita}, perché l'unico giro che, fatto due volte, equivale a sé
+stesso è il giro nullo. Per l'ereditarietà servono modelli in cui un'entità
+diventa una scatola capace di contenerne altre, come la scatola «città» dentro
+la scatola «luogo»: un modo molto più naturale di dire «è un caso particolare
+di».
 
 C'è infine una strada del tutto diversa: portare su un grafo di fatti il
 passaparola fra vicini. Qui però gli archi non sono tutti uguali, e un
@@ -313,17 +317,18 @@ relazioni riflessive.
 
 Resta da discutere un caso, sul quale la presentazione più diffusa di TransE
 individua il limite sbagliato. Una traslazione rappresenta senza difficoltà la
-composizione: se dalla
-coppia di fatti $r_1(a,b)$ e $r_2(b,c)$ deve seguire $r_3(a,c)$, basta porre
-$\mathbf{r}_3 = \mathbf{r}_1 + \mathbf{r}_2$. Per questo, nella tassonomia
-diventata standard con RotatE {cite}`sun2019rotate`, TransE risulta capace di
-composizione, di inversione e di antisimmetria, e incapace della sola
-simmetria. Ciò che TransE non rappresenta è il caso particolare in cui le tre
-relazioni coincidono, cioè la **transitività** (`antenato-di`, `parte-di`,
-`sottoclasse-di`, che sono la norma in qualunque grafo con un'ontologia). In
-quel caso servirebbero insieme $\mathbf{a} + 2\mathbf{r} \approx \mathbf{c}$ e
-$\mathbf{a} + \mathbf{r} \approx \mathbf{c}$, cioè ancora una volta
-$\mathbf{r} \approx \mathbf{0}$.
+composizione: se dalla coppia di fatti $r_1(a,b)$ e $r_2(b,c)$ deve seguire
+$r_3(a,c)$, basta porre $\mathbf{r}_3 = \mathbf{r}_1 + \mathbf{r}_2$. Per
+questo, nella tassonomia diventata standard con RotatE {cite}`sun2019rotate`,
+TransE risulta capace di composizione, di inversione e di antisimmetria, e
+incapace della sola simmetria. Ciò che TransE non rappresenta è il caso
+particolare in cui le tre relazioni coincidono, cioè la **transitività**
+(`antenato-di`, `parte-di`, e `sottoclasse-di`, che non manca in nessun grafo
+con un'ontologia). In quel caso servirebbero insieme $\mathbf{a} + 2\mathbf{r}
+\approx \mathbf{c}$ e $\mathbf{a} + \mathbf{r} \approx \mathbf{c}$, cioè ancora
+una volta $\mathbf{r} \approx \mathbf{0}$. Alla somma sfugge anche l'ordine:
+`fratello-di` seguita da `madre-di` dà `zio-di`, `madre-di` seguita da
+`fratello-di` dà di nuovo `madre-di`, ma il vettore composto è lo stesso.
 
 [I modelli successivi della famiglia coprono altre proprietà, ma non la
 transitività]{.pt-matita}. Nei modelli bilineari diagonali come DistMult
@@ -341,18 +346,21 @@ coniugandone il vettore. Nella stessa tassonomia la composizione resta esclusa
 sia per DistMult sia per ComplEx.
 
 Infine RotatE rappresenta ogni relazione come una rotazione componente per
-componente, con punteggio
-$f(h,r,t) = -\lVert \mathbf{h} \odot \mathbf{r} - \mathbf{t} \rVert$, dove
-$\odot$ è il prodotto elemento per elemento e
-$r_k = e^{\mathrm{i}\theta_{r,k}}$. In questo modello la simmetria corrisponde
-ad angoli $\theta_{r,k} \in \{0, \pi\}$, l'inversa al coniugato e la
-composizione alla somma degli angoli, e le quattro proprietà coesistono.
-Neppure RotatE, però, rappresenta la transitività, per lo stesso motivo
-algebrico: una rotazione di modulo uno che, applicata due volte, deve dare sé
-stessa è l'identità, e la relazione torna a non spostare niente. Le
-gerarchie richiedono famiglie di modelli di altro tipo, in cui un'entità non è
-un punto ma un oggetto capace di contenerne un altro (ordini parziali, scatole,
-spazi iperbolici).
+componente, con punteggio $f(h,r,t) = -\lVert \mathbf{h} \odot \mathbf{r} -
+\mathbf{t} \rVert$, dove $\odot$ è il prodotto elemento per elemento e $r_k =
+e^{\mathrm{i}\theta_{r,k}}$. In questo modello la simmetria corrisponde ad
+angoli $\theta_{r,k} \in \{0, \pi\}$, l'antisimmetria ad averne almeno uno
+diverso da questi, l'inversa al coniugato e la composizione alla somma degli
+angoli, e le quattro proprietà coesistono. La somma degli angoli, però, come
+quella dei vettori di TransE, non distingue l'ordine della composizione.
+Restano fuori anche le relazioni uno-a-molti, perché anche una rotazione porta
+ogni testa in un punto solo, e la transitività, per lo stesso motivo algebrico:
+una rotazione di modulo uno che, applicata due volte, deve dare sé stessa è
+l'identità, e la relazione torna a non spostare niente. Le gerarchie richiedono
+famiglie di modelli di altro tipo, in cui un'entità non è un punto ma un
+oggetto capace di contenerne un altro (ordini parziali, scatole), oppure è un
+punto, ma di uno spazio iperbolico, dove un albero trova posto con poca
+distorsione.
 
 Quanto al numero di parametri, con embedding di dimensione $d$, TransE e
 DistMult ne hanno $d(|\mathcal{E}| + |\mathcal{R}|)$, tutti reali; ComplEx il
@@ -365,7 +373,7 @@ $d|\mathcal{E}| + d^2|\mathcal{R}|$.
 I quattro modelli si addestrano anche in modi diversi: TransE e DistMult con la
 *margin ranking loss* di TransE, ComplEx con la perdita logistica su triple
 vere e corrotte, RotatE con un campionamento dei negativi che pesa ogni tripla
-corrotta secondo quanto il modello stesso la ritiene plausibile
+corrotta a seconda di quanto il modello stesso la ritiene plausibile
 (*self-adversarial*), così che i negativi ormai facili smettano di contare.
 
 L'ultima via è quella del message passing. **R-GCN**
@@ -384,7 +392,7 @@ $|\mathcal{N}_v^{r}|$). Il problema evidente è il numero di parametri, che
 cresce con il numero di relazioni: un grafo con mille tipi di arco
 richiederebbe mille matrici. Lo si tiene sotto controllo imponendo che le
 $\mathbf{W}_r$ siano combinazioni di poche matrici di base comuni a tutte le
-relazioni, una forma di condivisione dei pesi fra relazioni simili.
+relazioni, una forma di condivisione dei pesi fra relazioni diverse.
 
 Rispetto a TransE, la differenza è che qui l'embedding di un'entità si calcola
 dal suo vicinato, invece di essere una riga di una tabella: è la stessa
@@ -408,8 +416,9 @@ Il primo vantaggio è la capacità di comporre più fatti. Se il grafo contiene,
 ad esempio, «il regista di questo film è X» e «X è nato in questa città», alla
 domanda «in che città è nato il regista di questo film» si risponde percorrendo
 due archi. Su un archivio di testi, invece, il modo usuale di rispondere è
-cercare i brani più simili alla domanda e passarli a un modello di
-linguaggio. È il retrieval denso della {doc}`sezione su retrieval e RAG
+cercare i brani più simili alla domanda e passarli a un modello di linguaggio.
+Il primo dei due passi è il retrieval denso della {doc}`sezione su retrieval e
+RAG
 </Transformers/rag>`, in cui i brani non si confrontano parola per parola:
 ciascuno viene trasformato in un vettore, e si cercano i vettori più vicini a
 quello della domanda.
@@ -434,7 +443,9 @@ possibilità di rispondere alle domande che chiedono di contare. A una domanda
 come «quanti registi italiani hanno girato almeno tre film ambientati a Napoli»
 non sanno rispondere in modo affidabile né un modello di linguaggio né un
 sistema di ricerca per somiglianza: serve un'interrogazione a una struttura
-ordinata, come un grafo di fatti, su cui eseguire il conteggio.
+ordinata, come un grafo di fatti, su cui eseguire il conteggio. Il numero che
+ne esce è esatto per i fatti scritti nel grafo, e non comprende quelli che
+mancano.
 
 La tecnica che fornisce a un modello di linguaggio documenti recuperati al
 momento, invece di affidarsi a ciò che il modello ricorda, si chiama RAG, dalle
@@ -463,16 +474,16 @@ sembrare autorevole quando è già falso. Per questo, prima di cominciare, la
 domanda da porsi non è se il grafo sarebbe utile, ma chi lo aggiornerà fra due
 anni.
 
-Inoltre i grandi modelli di linguaggio hanno assorbito una parte dei compiti che
-si affidavano ai grafi di fatti: molte domande fattuali ricevono oggi una
+Inoltre i grandi modelli di linguaggio hanno assorbito una parte dei compiti
+che si affidavano ai grafi di fatti: molte domande fattuali ricevono oggi una
 risposta corretta senza che nessun grafo sia stato consultato. Ci sono però
-cose che i modelli non offrono, e sono la ragione per cui questa struttura resta
-utile:
-un cammino che si può verificare anello per anello, la possibilità di contare e
-quella di dichiarare regole che il sistema non può violare (ad esempio che il
-sindaco di un luogo debba essere una persona e non un'altra città, o che
-nessuno possa essere nato dopo essere morto). [Sono garanzie, non conoscenza, e
-sono le garanzie a giustificare il costo di costruire il grafo]{.pt-matita}.
+cose che i modelli non offrono, e sono la ragione per cui questa struttura
+resta utile: un cammino che si può verificare anello per anello, la possibilità
+di contare e quella di dichiarare regole e controllare che nessun fatto le
+violi (ad esempio che il sindaco di un luogo debba essere una persona e non
+un'altra città, o che nessuno possa essere nato dopo essere morto). [Sono
+garanzie, non conoscenza, e sono le garanzie a giustificare il costo di
+costruire il grafo]{.pt-matita}.
 
 `````{tab} Elementare
 
@@ -480,7 +491,7 @@ sono le garanzie a giustificare il costo di costruire il grafo]{.pt-matita}.
 :class: important
 - Un knowledge graph è un grafo di fatti: i nodi sono cose (persone, luoghi,
   film, prodotti) e ogni arco porta un'etichetta che indica la relazione.
-  L'unità minima è una piccola frase di tre parole, la tripla: soggetto,
+  L'unità minima è una piccola frase di tre parti, la tripla: soggetto,
   relazione, oggetto. Con nodi di tipi diversi e archi di tipi diversi è
   un grafo eterogeneo, mentre quelli visti finora avevano nodi tutti
   dello stesso tipo.
@@ -489,22 +500,24 @@ sono le garanzie a giustificare il costo di costruire il grafo]{.pt-matita}.
   esistono esempi di fatti falsi, e per addestrare un modello bisogna
   fabbricarli guastando i fatti veri, cioè sostituendo una delle due estremità
   con un'entità pescata a caso.
-- La parte più costosa del lavoro è costruirlo: trovare i nomi nel testo,
-  capire di quale Torino si parla, accorgersi che «la Juve» e «Juventus Football
-  Club» sono lo stesso nodo ed estrarre dalle frasi i legami fra le cose. I
-  modelli che si applicano al grafo sono la parte più piccola del lavoro.
-- Il modo più semplice di rappresentarlo con dei numeri è fare di ogni cosa un
-  punto e di ogni relazione una freccia sempre uguale: da «Roma», seguendo la
-  freccia «capitale-di», si arriva vicino a «Italia». Il metodo funziona, ma una
-  freccia porta in un solo punto, e quindi non può legare un attore a dieci
-  film. Non sa esprimere nemmeno le relazioni che si ereditano lungo la catena
-  (se sei antenato di mio nonno, sei antenato anche mio), perché lì la freccia
-  dovrebbe valere sia per un passo sia per due, e l'unica freccia che ci riesce
-  è quella di lunghezza zero. Da qui è nata una lunga serie di modelli che
-  sostituiscono la freccia con una trasformazione più flessibile (la più
-  riuscita è la rotazione). Nessuno di loro, però, risolve l'ereditarietà lungo
-  la catena, per la quale servono entità fatte a scatola, che si contengono
-  l'una nell'altra.
+- La parte più costosa del lavoro è costruire il grafo: trovare i nomi nel
+  testo, capire di quale Torino si parla, accorgersi che «la Juve» e «Juventus
+  Football Club» sono lo stesso nodo ed estrarre dalle frasi i legami fra le
+  cose. I modelli che si applicano al grafo sono la parte più piccola del
+  lavoro.
+- Il modo più semplice di rappresentare il grafo con dei numeri è fare di ogni
+  cosa un punto e di ogni relazione una freccia sempre uguale: da «Roma»,
+  seguendo la freccia «capitale-di», si arriva vicino a «Italia». Il metodo
+  funziona, ma una freccia porta in un solo punto, e quindi non può legare un
+  attore a dieci film. Non sa esprimere nemmeno le relazioni che si ereditano
+  lungo la catena (se sei antenato di mio nonno, sei antenato anche mio),
+  perché lì la freccia dovrebbe valere sia per un passo sia per due, e l'unica
+  freccia che ci riesce è quella di lunghezza zero. Da qui è nata una lunga
+  serie di modelli che sostituiscono la freccia con una trasformazione più
+  flessibile (la più riuscita è la rotazione). Anche una rotazione porta in un
+  solo punto, quindi l'attore con dieci film resta un problema. E nessuno di
+  questi modelli risolve l'ereditarietà lungo la catena, per la quale servono
+  entità fatte a scatola, che stanno l'una dentro l'altra.
 - L'altra strada è portare su questo grafo il passaparola della GCN, con una
   ricetta di riscrittura diversa per ogni tipo di arco. In questo modo la fila
   di numeri di un'entità si calcola da ciò che le sta intorno, invece di essere
@@ -515,9 +528,9 @@ sono le garanzie a giustificare il costo di costruire il grafo]{.pt-matita}.
   mettere insieme più fatti in catena, non nel conoscere i fatti (per questo ci
   sono i modelli di linguaggio). Un grafo permette di mostrare il percorso che
   ha prodotto la risposta, così che sia verificabile, di rispondere a domande
-  che chiedono di contare e di dichiarare regole che il sistema non può violare.
-  Un grafo che nessuno aggiorna invecchia peggio di un archivio di documenti,
-  perché sembra ancora autorevole quando è già falso.
+  che chiedono di contare, e di dichiarare regole controllando che nessun fatto
+  le violi. Un grafo che nessuno aggiorna invecchia peggio di un archivio di
+  documenti, perché sembra ancora autorevole quando è già falso.
 ```
 
 `````
@@ -540,28 +553,33 @@ sono le garanzie a giustificare il costo di costruire il grafo]{.pt-matita}.
   traslazioni ($\mathbf{h}+\mathbf{r}\approx\mathbf{t}$), cioè prende sul serio
   l'aritmetica delle analogie del capitolo sul linguaggio. Non rappresenta le
   relazioni uno-a-molti, le simmetriche e le riflessive; rappresenta invece la
-  composizione ($\mathbf{r}_3 = \mathbf{r}_1 + \mathbf{r}_2$), mentre la
-  transitività, che ne è un caso particolare, costringe a $\mathbf{r} \approx
-  \mathbf{0}$. I modelli successivi (DistMult perde antisimmetria e inversione;
-  ComplEx le recupera entrambe, ma la composizione resta esclusa sia da
-  DistMult sia da ComplEx; RotatE ha tutte e quattro le proprietà) non
-  risolvono la transitività: per le gerarchie servono rappresentazioni che
-  contengono invece di spostare (ordini, scatole, spazi iperbolici).
+  composizione ($\mathbf{r}_3 = \mathbf{r}_1 + \mathbf{r}_2$), senza
+  distinguerne l'ordine, mentre la transitività, che ne è un caso particolare,
+  costringe a $\mathbf{r} \approx \mathbf{0}$. I modelli successivi (DistMult
+  perde antisimmetria e inversione; ComplEx le recupera entrambe, ma la
+  composizione resta esclusa sia da DistMult sia da ComplEx; RotatE ha tutte e
+  quattro le proprietà, ma anche una rotazione porta ogni testa in un punto
+  solo) non risolvono la transitività: per le gerarchie servono
+  rappresentazioni di altro tipo, come regioni che si contengono (ordini,
+  scatole) o spazi iperbolici, in cui un albero trova posto con poca
+  distorsione.
 - R-GCN {cite}`schlichtkrull2018modeling` estende il message passing al grafo
   eterogeneo con una matrice di pesi per ogni tipo di relazione, espressa come
   combinazione di matrici di base condivise per evitare che il numero di
   parametri cresca senza controllo.
 - Il vantaggio durevole sta nel comporre più fatti, non nel conoscerli (per
   questo ci sono i grandi modelli di linguaggio): presentare il cammino come
-  spiegazione e rispondere a domande aggregate. Il costo è la manutenzione: un
-  grafo non aggiornato invecchia peggio di un archivio di documenti, perché
-  sembra ancora autorevole.
+  spiegazione, rispondere a domande aggregate e dichiarare vincoli che si
+  possono controllare. Il costo è la manutenzione: un grafo non aggiornato
+  invecchia peggio di un archivio di documenti, perché sembra ancora
+  autorevole.
 ```
 
 `````
 
-Anche estendendo la GCN ai tipi di relazione, come fa R-GCN, un'entità mai
-vista resta esclusa se non porta con sé niente di proprio, e il problema è più
-generale: una rete addestrata guardando il grafo intero non sa che cosa fare
-dei nodi che arrivano dopo. Da qui riparte la {doc}`sezione su GraphSAGE e GAT
+Anche quando si estende la GCN ai tipi di relazione, come fa R-GCN, un'entità
+mai vista resta esclusa se non porta con sé niente di proprio, e il problema è
+più generale: una rete addestrata guardando il grafo intero non sa che cosa
+fare dei nodi che arrivano dopo. Da qui riparte la {doc}`sezione su GraphSAGE e
+GAT
 </GraphNeuralNetwork/architetture-applicazioni>`.

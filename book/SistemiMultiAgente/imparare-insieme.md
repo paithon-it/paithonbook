@@ -46,16 +46,15 @@ convergenza viste in quel capitolo non valgono più.
 ## Non stazionarietà: il terreno si muove sotto i piedi
 
 Il reinforcement learning classico si fonda su un'ipotesi precisa: l'ambiente è
-un processo decisionale di Markov **stazionario**, cioè la transizione
-$P(s' \mid s, a)$ e la ricompensa $r(s, a)$ non cambiano nel tempo. In altri
-termini, le regole del mondo sono fisse (la stessa mossa nella stessa
-situazione segue sempre la stessa legge di transizione), e sono fissi anche i
-premi (la stessa azione nella stessa situazione riceve sempre lo stesso
-premio). Sotto questa ipotesi si dimostra che il
-Q-learning tabellare converge al valore ottimo, e quindi a una strategia
-ottima, purché ogni mossa venga provata abbastanza spesso in ogni situazione.
-[Se l'ambiente cambia mentre l'agente impara, la dimostrazione non vale
-più]{.pt-matita}.
+un processo decisionale di Markov **stazionario**, cioè la transizione $P(s'
+\mid s, a)$ e la ricompensa $r(s, a)$ non cambiano nel tempo. In altri termini,
+le regole del mondo sono fisse (la stessa mossa nella stessa situazione segue
+sempre la stessa legge di transizione), e sono fissi anche i premi (la stessa
+azione nella stessa situazione riceve sempre, in media, lo stesso premio).
+Sotto questa ipotesi si dimostra che il Q-learning tabellare converge al valore
+ottimo, e quindi a una strategia ottima, purché ogni mossa venga provata
+abbastanza spesso in ogni situazione. [Se l'ambiente cambia mentre l'agente
+impara, la dimostrazione non vale più]{.pt-matita}.
 
 `````{tab} Elementare
 
@@ -107,15 +106,16 @@ tabellare. La dimostrazione tratta l'algoritmo come un'approssimazione
 stocastica di un operatore di Bellman fisso: l'operatore è una contrazione di
 fattore $\gamma$ con un unico punto fisso, e l'iterazione converge da qualunque
 inizializzazione, purché ogni coppia stato-azione sia visitata infinite volte e
-i passi soddisfino le condizioni di Robbins-Monro. Se $P^i_t$ varia, l'operatore
-cambia a ogni passo, e con esso si sposta il punto fisso che l'iterazione
-insegue. In pratica la stessa coppia $(s, a^i)$ restituisce ritorni diversi non
-per la stocasticità di $P$, ma perché l'avversario di oggi non è quello di ieri;
-e il campione estratto dal buffer di *experience replay* descrive una partita
-che non si sta più giocando. Il capitolo sul deep reinforcement learning aveva
-già elencato le fragilità di quella famiglia di algoritmi (campioni correlati,
-bersaglio mobile, la *deadly triad*). Il caso multi-agente le aggrava tutte,
-perché il bersaglio si muove per una ragione in più.
+i passi soddisfino le condizioni di Robbins-Monro. Se $P^i_t$ varia,
+l'operatore cambia a ogni passo, e con esso si sposta il punto fisso che
+l'iterazione insegue. In pratica la stessa coppia $(s, a^i)$ restituisce
+ritorni diversi non soltanto per la stocasticità di $P$, ma anche perché
+l'avversario di oggi non è quello di ieri; e il campione estratto dal buffer di
+*experience replay* descrive una partita che non si sta più giocando. Il
+capitolo sul deep reinforcement learning aveva già elencato le fragilità di
+quella famiglia di algoritmi (campioni correlati, bersaglio mobile, la *deadly
+triad*). Il caso multi-agente le aggrava tutte, perché il bersaglio si muove
+per una ragione in più.
 
 `````
 
@@ -171,20 +171,20 @@ senza garanzia.
 
 Il modello che riunisce le due difficoltà (più agenti che imparano, ciascuno
 con un'osservazione parziale, e una ricompensa comune) è il **Dec-POMDP**,
-definito dalla tupla
-$(N, \mathcal{S}, \{\mathcal{A}^i\}, P, R, \{\Omega^i\}, O, \gamma)$. I suoi
-elementi sono gli agenti, gli stati, le azioni di ciascuno, la transizione
-$P(s' \mid s, a)$ sull'azione congiunta, una ricompensa unica $R(s,a)$ per
-tutta la squadra, gli insiemi di osservazioni $\Omega^i$ e la funzione
-$O(o \mid a, s')$, che dà la probabilità di ricevere le osservazioni
-$o = (o^1, \dots, o^N)$ {cite}`oliehoek2016concise`. La policy dell'agente $i$
-non è una funzione dello stato, ma della sua storia di osservazioni,
-$\pi^i(a^i \mid \bar{o}^i)$, perché nessuna osservazione locale è markoviana.
-Il modello, inoltre, non prevede alcun canale di comunicazione esplicito: gli
-agenti si influenzano solo in modo implicito, con azioni che cambiano lo stato
-e quindi le osservazioni altrui, e il coordinamento deve essere interamente
-contenuto nelle policy fissate in anticipo. La comunicazione esplicita richiede
-un'estensione, il Dec-POMDP-Com, in cui i messaggi sono azioni con un costo.
+definito dalla tupla $(N, \mathcal{S}, \{\mathcal{A}^i\}, P, R, \{\Omega^i\},
+O, \gamma)$. I suoi elementi sono gli agenti, gli stati, le azioni di ciascuno,
+la transizione $P(s' \mid s, a)$ sull'azione congiunta, una ricompensa unica
+$R(s,a)$ per tutta la squadra, gli insiemi di osservazioni $\Omega^i$ e la
+funzione $O(o \mid a, s')$, che dà la probabilità di ricevere le osservazioni
+$o = (o^1, \dots, o^N)$ {cite}`oliehoek2016concise`; $\gamma$ è il solito
+fattore di sconto. La policy dell'agente $i$ non è una funzione dello stato, ma
+della sua storia di osservazioni, $\pi^i(a^i \mid \bar{o}^i)$, perché nessuna
+osservazione locale è markoviana. Il modello, inoltre, non prevede alcun canale
+di comunicazione esplicito: gli agenti si influenzano solo in modo implicito,
+con azioni che cambiano lo stato e quindi le osservazioni altrui, e il
+coordinamento deve essere interamente contenuto nelle policy fissate in
+anticipo. La comunicazione esplicita richiede un'estensione, il Dec-POMDP-Com,
+in cui i messaggi sono azioni con un costo.
 
 La generalità del modello rende il problema molto difficile, e lo si vede già
 contando le policy. Una policy deterministica dell'agente $i$ a orizzonte $h$
@@ -210,8 +210,8 @@ soluzione entro un errore assoluto fissato resta NEXP-difficile
 
 `````
 
-Un Dec-POMDP (il problema di più agenti che decidono ciascuno sulla propria
-osservazione parziale, con una ricompensa comune), quindi, si risolve
+Un Dec-POMDP (il problema di più agenti che decidono ciascuno in base alla
+propria osservazione parziale, con una ricompensa comune), quindi, si risolve
 esattamente soltanto nei casi più piccoli. I metodi principali (la baseline
 controfattuale, l'addestramento centralizzato, la fattorizzazione del valore,
 il self-play) lo approssimano ciascuno in un modo diverso, e di ciascuno va
@@ -274,9 +274,10 @@ $$
 $$
 
 dove $\theta^i$ sono i parametri dell'agente $i$, $\pi^i_{\theta^i}$ la sua
-policy, $o^i_t$ la sua osservazione al passo $t$ e $G_t$ il ritorno scontato
-della squadra. Il fattore di sinistra riguarda soltanto $i$, quello di destra
-riguarda tutti: l'aggiornamento dei parametri di $i$ viene moltiplicato
+policy, $o^i_t$ la sua osservazione al passo $t$ (per brevità la policy dipende
+qui da questa sola, e non da tutta la storia $\bar{o}^i$) e $G_t$ il ritorno
+scontato della squadra. Il fattore di sinistra riguarda soltanto $i$, quello di
+destra riguarda tutti: l'aggiornamento dei parametri di $i$ viene moltiplicato
 per un numero a cui hanno contribuito anche gli altri $N-1$ agenti.
 
 Quantifichiamo l'effetto su un modello dichiaratamente di comodo: lo stimatore
@@ -310,8 +311,8 @@ destinazione.
 Contro questo rumore esiste un rimedio parziale ma diretto, la **baseline
 controfattuale**. Invece di moltiplicare il gradiente per il ritorno di tutti,
 si sottrae al valore dell'azione congiunta quello che la squadra avrebbe
-ottenuto se $i$ avesse giocato una mossa media, lasciando fisse le mosse degli
-altri:
+ottenuto in media se $i$ avesse estratto di nuovo la propria mossa dalla sua
+policy, lasciando fisse le mosse degli altri:
 
 $$
 A^i\big(s, a^1,\dots,a^N\big) \;=\; Q\big(s, a^1,\dots,a^N\big)
@@ -325,15 +326,15 @@ corre sulle sue azioni possibili $b$. È l'idea di COMA
 {cite}`foerster2018counterfactual`, che trasporta il vantaggio dell'architettura
 attore-critico dall'asse temporale a quello strutturale.
 
-Il beneficio è più limitato di quanto la formula lasci credere. Il
-termine sottratto non dipende da $a^i$, quindi è una baseline legittima, che
-non altera il valore atteso del gradiente, e rimuove la parte del ritorno che
-$i$ otterrebbe comunque, cioè il rumore quantificato poco fa. In generale, però,
-$A^i$ resta una funzione anche delle azioni $a^{-i}$, perché il valore congiunto
-non si scompone: soltanto nel modello additivo di comodo la differenza si
-riduce al solo $g^i$. In definitiva la baseline controfattuale non introduce
-distorsione nel gradiente e di solito ne riduce la varianza, ma non isola il
-contributo di $i$.
+Il beneficio è più limitato di quanto la formula lasci credere. Il termine
+sottratto non dipende da $a^i$, quindi è una baseline legittima, che non altera
+il valore atteso del gradiente, e rimuove la parte del ritorno che $i$
+otterrebbe comunque, cioè il rumore quantificato poco fa. In generale, però,
+$A^i$ resta una funzione anche delle azioni $a^{-i}$, perché il valore
+congiunto non si scompone: soltanto nel modello additivo di comodo la
+differenza si riduce al solo $g^i$, misurato rispetto alla sua media. In
+definitiva la baseline controfattuale non introduce distorsione nel gradiente e
+di solito ne riduce la varianza, ma non isola il contributo di $i$.
 
 `````
 
@@ -350,28 +351,29 @@ squadra e ricavarne il merito di ciascuno, invece di stabilirlo in
 anticipo]{.pt-matita}. Le vie per farlo sono due.
 
 La prima misura il merito **per differenza**: confronta il risultato effettivo
-con quello che si sarebbe ottenuto se un membro della squadra, al posto della
-mossa che ha fatto, ne avesse fatta una a caso fra quelle che fa di solito, e
-tutti gli altri avessero giocato come hanno giocato. Per un lavoro di gruppo
-con un voto solo, equivale a chiedersi che voto avrebbe preso lo stesso lavoro
-se uno dei membri avesse scritto la sua parte come gli capitava, mentre gli
-altri scrivevano la loro come l'hanno scritta. Le ricompense di questo tipo si
-chiamano *difference rewards* e le hanno proposte David Wolpert e Kagan Tumer,
-prima che il metodo COMA le portasse dentro l'architettura attore-critico. Il
-rumore dovuto ai compagni si abbassa; il merito del singolo, però, non viene
-isolato, perché il risultato effettivo dipende comunque anche dalle scelte dei
-compagni.
+con quello che si sarebbe ottenuto in media se un membro della squadra, al
+posto della mossa che ha fatto, ne avesse fatta una a caso fra quelle che fa di
+solito, e tutti gli altri avessero giocato come hanno giocato. Per un lavoro di
+gruppo con un voto solo, equivale a chiedersi che voto avrebbe preso in media
+lo stesso lavoro se uno dei membri avesse scritto la sua parte come gli capita
+di solito, mentre gli altri scrivevano la loro come l'hanno scritta. Le
+ricompense di questo tipo si chiamano *difference rewards* e le hanno proposte
+David Wolpert e Kagan Tumer, sia con la media sia con una sola mossa di
+confronto fissata in anticipo, prima che il metodo COMA le portasse dentro
+l'architettura attore-critico. Il rumore dovuto ai compagni si abbassa; il
+merito del singolo, però, non viene isolato, perché il risultato effettivo
+dipende comunque anche dalle scelte dei compagni.
 
 La seconda via consiste nell'imparare a **scomporre il risultato**, cioè a
 stimare il contributo di ciascuno partendo dal solo premio di squadra, e porta
 con sé anche un modo di addestrare gli agenti insieme per poi farli giocare in
-modo indipendente. È lo
-stesso problema che la {doc}`sezione sulle topologie <topologie>` aveva
-lasciato aperto, cioè attribuire una colpa lungo un organigramma. La differenza
-è che qui il merito si può ricostruire, perché c'è un punteggio e un punteggio
-si può derivare: si può calcolare di quanto cambierebbe modificando ciascun
-parametro. Nell'organigramma, invece, la catena era fatta di riassunti in
-linguaggio naturale, e nessuno di questi metodi vi si può trasferire.
+modo indipendente. È lo stesso problema che la {doc}`sezione sulle topologie
+<topologie>` aveva lasciato aperto, cioè attribuire una colpa lungo un
+organigramma. La differenza è che qui il merito si può ricostruire, perché c'è
+un punteggio, e il suo valore medio si può derivare: si può calcolare di quanto
+cambierebbe modificando ciascun parametro. Nell'organigramma, invece, la catena
+era fatta di riassunti in linguaggio naturale, e nessuno di questi metodi vi si
+può trasferire.
 
 ## Addestramento centralizzato, esecuzione decentralizzata
 
@@ -509,7 +511,7 @@ P\big(s' \mid s, a^1, \dots, a^N, \pi^1, \dots, \pi^N\big)
 \;=\; P\big(s' \mid s, a^1, \dots, a^N\big),
 $$
 
-cioè, se si condiziona sulle azioni di tutti, la transizione non dipende più
+cioè, se si condiziona alle azioni di tutti, la transizione non dipende più
 dalle policy, e quindi non cambia quando le policy cambiano. La non
 stazionarietà colpirebbe invece un critico decentralizzato, che vede solo $a^i$
 e dovrebbe marginalizzare sulle altre azioni usando le policy correnti.
@@ -706,9 +708,9 @@ accelerano l'addestramento, ma non ne sono un ingrediente necessario.
 
 Il self-play ingenuo, che consiste nell'allenarsi sempre contro l'ultima
 versione di sé, funziona benissimo quando «essere più bravi» è una relazione
-d'ordine: se A batte B e B batte C, allora A batte C. In molti giochi questa
-proprietà non vale, e allora l'idea stessa di una classifica lineare
-della bravura non corrisponde a niente.
+transitiva: se A batte B e B batte C, allora A batte C. In molti giochi questa
+proprietà non vale, e allora l'idea stessa di una classifica lineare della
+bravura non corrisponde a niente.
 
 `````{tab} Elementare
 
@@ -724,13 +726,13 @@ battere le forbici e gioca sasso, cioè fa la stessa cosa della versione 1. Dopo
 tre generazioni sei tornato al punto di partenza, e continuerai a girare in
 tondo per sempre.
 
-Se misuri i progressi nel modo consueto, guardando quanto spesso la
-versione nuova batte quella precedente, vedi il cento per cento di vittorie a
-ogni generazione, per sempre: una linea che resta in cima e non scende mai, il
+Se misuri i progressi nel modo consueto, guardando quanto spesso la versione
+nuova batte quella precedente, vedi il cento per cento di vittorie a ogni
+generazione, per sempre: una linea che resta in cima e non scende mai, il
 grafico più rassicurante che esista. Se invece metti la versione nuova contro
-quella di due generazioni prima, perde sempre, e contro l'insieme di tutte le
-versioni passate in media non guadagna niente. Il progresso era un'illusione
-ottica prodotta dal metro di misura.
+quella di due generazioni prima, la nuova perde sempre, e contro l'insieme di
+tutte le versioni passate in media non guadagna niente. Il progresso era
+un'illusione ottica prodotta dal metro di misura.
 
 `````
 
@@ -770,8 +772,8 @@ basa il rimedio della popolazione.
 Il rimedio consiste nel cambiare avversario: non l'ultima versione, ma la
 popolazione di tutte le versioni passate. La miglior risposta alla media
 empirica delle versioni precedenti è il **gioco fittizio** (*fictitious play*)
-di Brown. Julia Robinson ha dimostrato che in un gioco a due giocatori e somma
-zero la sua frequenza empirica converge a un equilibrio di Nash
+di Brown. Julia Robinson ha dimostrato che in un gioco a due giocatori e a
+somma zero la sua frequenza empirica converge a un equilibrio di Nash
 {cite}`robinson1951iterative`, anche se lentamente. Fuori dalla somma zero la
 convergenza può mancare: Shapley ne dà un controesempio con tre strategie per
 giocatore, in cui la frequenza gira attorno all'equilibrio senza raggiungerlo
@@ -908,7 +910,7 @@ stesse orbite di un sistema di Lotka e Volterra con $n-1$ specie
 
 ```{figure} ../figures/orbite-che-non-cadono.svg
 :name: fig-orbite-chiuse
-:alt: "Due scene affiancate, e in ciascuna un punto percorre all'infinito un anello chiuso attorno a una crocetta, senza finirci mai dentro. A sinistra il piano di Volterra: in orizzontale quante prede ci sono, in verticale quanti predatori, e due anelli annidati girano in senso antiorario attorno alla crocetta dell'equilibrio, così che dove i predatori sono tanti le prede calano e viceversa. A destra un triangolo con i vertici «tutti sasso», «tutti carta» e «tutti forbici»: ogni punto dentro il triangolo dice quanta parte della popolazione gioca ciascuna mossa, la crocetta al centro è un terzo ciascuno, e anche qui i due anelli girano attorno al centro senza cadervi dentro. Su ciascun anello esterno una punta di freccia dice da che parte si gira."
+:alt: "Due scene affiancate, e in ciascuna un punto percorre all'infinito un anello chiuso attorno a una crocetta, senza finirci mai dentro. A sinistra il piano di Volterra: in orizzontale quante prede ci sono, in verticale quanti predatori, e due anelli annidati girano in senso antiorario attorno alla crocetta dell'equilibrio, così che dove i predatori sono tanti le prede calano, e dove le prede sono tante i predatori aumentano. A destra un triangolo con i vertici «tutti sasso», «tutti carta» e «tutti forbici»: ogni punto dentro il triangolo dice quanta parte della popolazione gioca ciascuna mossa, la crocetta al centro è un terzo ciascuno, e anche qui i due anelli girano attorno al centro senza cadervi dentro. Su ciascun anello esterno una punta di freccia dice da che parte si gira."
 :width: 100%
 
 Le due orbite, ciascuna disegnata sul proprio piano. A sinistra le prede sono
@@ -965,8 +967,8 @@ comincia a produrre soltanto quella. Contro l'avversario corrente vince quasi
 sempre, quindi il suo punteggio è ottimo, ma non sa più fare nient'altro.
 Quando il poliziotto se ne accorge, il falsario passa a un altro tipo di volto
 e il poliziotto lo insegue, come nel giro di sasso, carta e forbici. In
-letteratura questo fenomeno si chiama **collasso dei modi** (*mode collapse*):
-i «modi» sono i tipi diversi di immagine che il falsario dovrebbe saper
+letteratura questo fenomeno si chiama **collasso delle mode** (*mode collapse*):
+le «mode» sono i tipi diversi di immagine che il falsario dovrebbe saper
 produrre, e il collasso è che di tutti quei tipi ne è rimasto uno solo. Al
 collasso si arriva anche per altre strade, legate al modo in cui il falsario
 viene premiato, e le descrive il capitolo sulle GAN.
@@ -981,8 +983,8 @@ la stessa motivazione.
 `````{tab} Superiore
 
 Nella formulazione minimax il generatore e il discriminatore condividono
-un'unica funzione di valore: uno la minimizza, l'altro la massimizza, e il gioco
-è a due giocatori e somma zero. Il traguardo non è un minimo di
+un'unica funzione di valore: uno la minimizza, l'altro la massimizza, e il
+gioco è a due giocatori e a somma zero. Il traguardo non è un minimo di
 $\mathcal{L}$, ma un equilibrio di Nash, il punto in cui a nessuno dei due
 conviene più deviare da solo.
 
@@ -1012,15 +1014,15 @@ aggiornano in alternanza, con $\eta < 2$, le orbite restano limitate ma non
 convergono al centro. L'oscillazione appartiene dunque alla dinamica del
 gradiente sui giochi, prima ancora che alle reti.
 
-Il **collasso dei modi** è, in una delle sue forme, il self-play ingenuo visto
+Il **collasso delle mode** è, in una delle sue forme, il self-play ingenuo visto
 dall'altro lato. Il generatore si specializza sull'unica regione dello spazio
 che inganna l'avversario corrente, ottiene contro di lui un tasso di successo
 altissimo e perde il resto del supporto; quando il discriminatore lo raggiunge,
-il generatore si sposta su un'altra regione, e ruota così fra i modi dei dati
-senza mai coprirli insieme {cite}`metz2017unrolled`. Questo non è l'unico
+il generatore si sposta su un'altra regione, e ruota così fra le mode dei dati
+senza mai coprirle insieme {cite}`metz2017unrolled`. Questo non è l'unico
 meccanismo: la sezione su come funziona una GAN fa discendere il collasso anche
 dall'ordine dei quantificatori nell'ottimizzazione alternata e dalla *loss*
-non-saturante, che quasi non penalizza l'abbandono di un modo. Fra le
+non-saturante, che quasi non penalizza l'abbandono di una moda. Fra le
 contromisure note ce n'è una che qui si riconosce immediatamente, e che il
 capitolo sulle GAN non elenca: mostrare al discriminatore anche campioni
 prodotti da versioni passate del generatore. È una lega in miniatura, con la
@@ -1126,10 +1128,10 @@ critico non esiste più.
   lavoro di gruppo a scuola, chi è sparito registra lo stesso otto degli altri
   e quindi non impara niente, mentre chi ha lavorato vede il proprio contributo
   coperto dal rumore dei compagni, tanto più quanto più i compagni sono
-  numerosi. Il rimedio è misurare ciascuno per differenza,
-  chiedendosi che voto avrebbe preso lo stesso lavoro se lui, e soltanto lui,
-  al posto della mossa che ha fatto ne avesse fatta una a caso fra quelle che
-  fa di solito, mentre tutti gli altri giocavano come hanno giocato
+  numerosi. Il rimedio è misurare ciascuno per differenza, chiedendosi che voto
+  avrebbe preso in media lo stesso lavoro se lui, e soltanto lui, al posto
+  della mossa che ha fatto ne avesse fatta una a caso fra quelle che fa di
+  solito, mentre tutti gli altri giocavano come hanno giocato
   {cite}`foerster2018counterfactual`. Questa misura abbassa il rumore, ma non
   isola il merito del singolo.
 - Il principio che funziona è CTDE: informazione privilegiata in allenamento,
@@ -1169,10 +1171,10 @@ critico non esiste più.
 ```{admonition} Da ricordare
 :class: important
 - Quando più agenti imparano insieme, per ciascuno l'ambiente non è
-  stazionario: la transizione indotta $P^i_t$ dipende dalle policy degli
-  altri, che cambiano. La stessa coppia $(s, a^i)$ rende diversamente non per
-  effetto del rumore, ma perché l'avversario è migliorato, e la garanzia di
-  convergenza del Q-learning, che presuppone un operatore di Bellman fisso,
+  stazionario: la transizione indotta $P^i_t$ dipende dalle policy degli altri,
+  che cambiano. La stessa coppia $(s, a^i)$ rende diversamente non soltanto per
+  effetto del rumore, ma anche perché l'avversario è migliorato, e la garanzia
+  di convergenza del Q-learning, che presuppone un operatore di Bellman fisso,
   viene meno.
 - Il quadro formale è il gioco stocastico, che con osservazione parziale
   diventa il Dec-POMDP {cite}`oliehoek2016concise`. Risolverlo esattamente a
@@ -1186,37 +1188,37 @@ critico non esiste più.
   indipendenti, il rapporto fra segnale e rumore scende come $1/\sqrt{N-1}$ (un
   terzo con dieci agenti): è il passeggero a scrocco in forma di gradiente. Il
   rimedio è misurare ciascuno per differenza, confrontando il risultato
-  effettivo con quello che si sarebbe ottenuto se quell'agente, e non gli
-  altri, avesse sostituito la propria mossa con una qualsiasi fra quelle che
-  gioca di solito. È la mossa di COMA {cite}`foerster2018counterfactual`, che
-  di solito riduce quel rumore senza però isolare il contributo del singolo.
+  effettivo con quello che si sarebbe ottenuto in media se quell'agente, e non
+  gli altri, avesse sostituito la propria mossa con una qualsiasi fra quelle
+  che gioca di solito. È la mossa di COMA {cite}`foerster2018counterfactual`,
+  che di solito riduce quel rumore senza però isolare il contributo del
+  singolo.
 - Il principio che funziona è CTDE: informazione privilegiata in addestramento,
   sola osservazione locale in esecuzione. MADDPG {cite}`lowe2017multi` dà a
-  ogni agente un critico che vede le azioni di tutti, e condizionando su quelle
+  ogni agente un critico che vede le azioni di tutti, e, condizionata a quelle,
   la transizione non dipende più dalle policy. Il bersaglio di regressione
   invece ne dipende ancora, perché è un valore atteso sul futuro, e contro
   questo residuo il lavoro originale allena più policy per agente e le estrae a
   caso; le garanzie di convergenza del caso a un agente solo, qui, non si
   trasferiscono. QMIX {cite}`rashid2018qmix` fattorizza $Q_{tot}$ in modo
   monotono ($\partial Q_{tot}/\partial Q^i \ge 0$), così l'argmax individuale
-  coincide con quello congiunto (è la condizione IGM, per la quale la
-  monotonia è sufficiente ma non necessaria {cite}`son2019qtran`). Lo
-  svantaggio è che i giochi non monotoni, come l'accordo su una convenzione
-  comune, non si rappresentano esattamente. MAPPO {cite}`yu2022surprising`
-  ricorda infine che un metodo semplice e ben regolato va misurato prima di
-  sostituirlo.
+  coincide con quello congiunto (è la condizione IGM, per la quale la monotonia
+  è sufficiente ma non necessaria {cite}`son2019qtran`). Lo svantaggio è che i
+  giochi non monotoni, come l'accordo su una convenzione comune, non si
+  rappresentano esattamente. MAPPO {cite}`yu2022surprising` ricorda infine che
+  un metodo semplice e ben regolato va misurato prima di sostituirlo.
 - Il pregio del self-play è che il curriculum si genera da solo, con un
   avversario che resta sempre al limite delle capacità dell'agente: è la linea
   che va da AlphaGo {cite}`silver2016mastering` ad AlphaGo Zero
   {cite}`silver2017mastering`, che parte dalle sole regole.
 - Nei giochi non transitivi, come sasso-carta-forbici, non esiste un ordine
-  della bravura (la parte ciclica della matrice dei guadagni misura
-  quanto il gioco se ne allontana {cite}`balduzzi2018reevaluating`), e il
-  self-play ingenuo cicla: vince sempre contro la versione precedente, perde
-  sempre contro quella di due generazioni prima, e la sua sfruttabilità resta
-  al massimo. Il rimedio è allenarsi contro una popolazione invece che contro
-  l'ultima versione (il gioco fittizio, che converge nei giochi a somma zero
-  {cite}`robinson1951iterative`): è la *league* di AlphaStar
+  della bravura (la parte ciclica della matrice dei guadagni misura quanto il
+  gioco se ne allontana {cite}`balduzzi2018reevaluating`), e il self-play
+  ingenuo cicla: vince sempre contro la versione precedente, perde sempre
+  contro quella di due generazioni prima, e la sua sfruttabilità resta al
+  massimo. Il rimedio è allenarsi contro una popolazione invece che contro
+  l'ultima versione (il gioco fittizio, che converge nei giochi a due giocatori
+  e a somma zero {cite}`robinson1951iterative`): è la *league* di AlphaStar
   {cite}`vinyals2019grandmaster`, con agenti principali, sfruttatori e tutte le
   versioni congelate del passato.
 ```

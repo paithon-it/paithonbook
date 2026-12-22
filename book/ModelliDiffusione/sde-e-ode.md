@@ -55,11 +55,12 @@ Ora applichiamo la stessa procedura un milione di volte invece di mille, con
 passi mille volte più corti. Al limite si ottiene una descrizione continua:
 invece di dire «a ogni passo fai così», si dice «in ogni istante il valore si
 sposta un po’ in questa direzione e trema un po’ con questa intensità». Lo
-spostamento si chiama **deriva** e dice verso dove il valore è trascinato; il
-tremore si chiama **diffusione** e dice quanto il valore oscilla. Una regola di
-questo tipo, che descrive come una grandezza cambia istante per istante, in
-matematica si chiama equazione differenziale. La sua soluzione non è un numero,
-come per le equazioni studiate a scuola, ma un intero percorso.
+spostamento si chiama **deriva** e dice in quale direzione il valore è
+trascinato; il tremore si chiama **diffusione** e dice quanto il valore
+oscilla. Una regola di questo tipo, che descrive come una grandezza cambia
+istante per istante, in matematica si chiama equazione differenziale. La sua
+soluzione non è un numero, come per le equazioni studiate a scuola, ma un
+intero percorso.
 
 Il tremore ha un comportamento che sorprende: gli scossoni si accumulano più
 lentamente degli spostamenti ordinari. Chi fa mille passi da un metro,
@@ -159,9 +160,9 @@ $\sigma_t = \sqrt{1-\bar{\alpha}_t}$. Nel tempo continuo vale il significato
 nuovo.
 
 La forma chiusa ha una conseguenza pratica, che spiega perché questi modelli si
-addestrano in tempi ragionevoli: il campionamento è **senza simulazione**
-(*simulation-free*). Per ottenere $\mathbf{x}_t$ a un istante qualsiasi non
-occorre integrare l'equazione passo per passo: basta estrarre
+addestrano in tempi ragionevoli: il campionamento di $\mathbf{x}_t$ è **senza
+simulazione** (*simulation-free*). Per ottenere $\mathbf{x}_t$ a un istante
+qualsiasi non occorre integrare l'equazione passo per passo: basta estrarre
 $\boldsymbol{\epsilon}$ e calcolare $\mathbf{x}_t = \alpha_t\mathbf{x}_0 +
 \sigma_t\boldsymbol{\epsilon}$.
 
@@ -194,7 +195,7 @@ dice che cosa succede: la varianza si conserva.
 In pratica, le due famiglie si distinguono per la scala dei numeri con cui la
 rete lavora. Nella prima i valori diventano enormi verso la fine del processo,
 e la rete deve trattare numeri che variano di ordini di grandezza; nella
-seconda i valori restano sempre attorno a uno, che per una rete neurale è la
+seconda i valori restano sempre attorno a uno, e per una rete neurale è la
 condizione più comoda. La seconda famiglia mantiene i valori in quella fascia
 senza alcun intervento; chi usa la prima deve riscalarli prima di passarli alla
 rete, e una volta fatto il riscalamento il vantaggio della seconda scompare.
@@ -249,7 +250,8 @@ discreta di DDPM resta $\alpha_t = \sqrt{\bar{\alpha}_t}$.
 Esiste anche una variante **sub-VP**, che usa la stessa deriva con
 $g^2(t)=\beta(t)\,(1-\alpha_t^4)$, da cui $\sigma_t^2=(1-\alpha_t^2)^2$. La
 sua varianza resta a ogni istante al di sotto di quella della VP, e
-nell'articolo che la introduce produce verosimiglianze migliori della VP.
+nell'articolo che la introduce produce verosimiglianze migliori di quelle della
+VP.
 
 Il rapporto fra le ampiezze $\alpha_t/\sigma_t$ misura quanto segnale resta
 rispetto al rumore. La letteratura chiama **rapporto segnale/rumore** il suo
@@ -309,7 +311,7 @@ La media e la larghezza coincidono a ogni istante, e i valori della forma
 chiusa, nelle ultime due colonne, si ottengono senza fare mille passi: bastano
 una moltiplicazione e una somma. Si noti che a $t=0{,}25$ la larghezza
 (deviazione standard) vale $1{,}28$ e non $1$, perché i dati di partenza hanno
-già una dispersione propria: sono due punti a distanza tre l'uno dall'altro.
+già una dispersione propria: sono due punti a distanza di tre l'uno dall'altro.
 
 ## L'equazione all'indietro, e il suo unico ingrediente ignoto
 
@@ -411,8 +413,8 @@ dove $\pi_s := p_{T-s}$ è la densità bersaglio a quell'istante.
 
 L'equazione ha la forma della dinamica di Langevin con cui campionano i
 {doc}`modelli a energia </ModelliEnergia/oltre-la-partizione>`, con due
-differenze. La prima è che il bersaglio cambia a ogni istante invece di
-restare fisso: $\pi_s$ parte larga e si stringe verso i dati man mano che il
+differenze. La prima è che la densità bersaglio cambia a ogni istante invece di
+restare fissa: $\pi_s$ parte larga e si stringe verso i dati man mano che il
 rumore scende. È questo l’*annealing*: quello dei livelli di rumore di Song ed
 Ermon, non quello di una temperatura.
 
@@ -583,8 +585,8 @@ la sola ODE nel resto.
 `````
 
 L'equivalenza fra le due strade si verifica in poche righe, senza addestrare
-alcuna rete. Se i dati possono valere soltanto $-1{,}5$ o $+1{,}5$, cioè i due
-*modi* della distribuzione (i due valori attorno a cui i dati si addensano), il
+alcuna rete. Se i dati possono valere soltanto $-1{,}5$ o $+1{,}5$, cioè le due
+*mode* della distribuzione (i due valori attorno a cui i dati si addensano), il
 punteggio esatto si scrive a mano, e la prova riguarda la sola matematica,
 senza gli errori di una rete.
 
@@ -621,9 +623,9 @@ for nome, v in (("ODE", y), ("SDE", z)):
 # -> SDE 0.4998 -1.5001 1.5005 0.0135
 ```
 
-Le due strade arrivano nello stesso punto: metà dei campioni cade su ciascun
-modo, e i modi si trovano a $\pm 1{,}5$. L'ultima colonna riporta la distanza
-media fra un campione e il proprio modo, e mostra la differenza fra le due
+Le due strade arrivano nello stesso punto: metà dei campioni cade su ciascuna
+moda, e le mode si trovano a $\pm 1{,}5$. L'ultima colonna riporta la distanza
+media fra un campione e la propria moda, e mostra la differenza fra le due
 strade: quella casuale lascia una dispersione due volte e mezzo più larga,
 perché continua ad aggiungere rumore fino all'ultimo passo.
 
@@ -672,8 +674,8 @@ rispondere a una qualsiasi di esse sa rispondere anche a tutte le altre.
 - Con quale velocità muoversi? Se si considera l'immagine rovinata come un
   punto in viaggio fra l'immagine pulita e il rumore, la velocità dice in quale
   direzione e quanto in fretta quel punto si sta spostando. Si ottiene
-  combinando le prime due risposte, ed è la grandezza su cui è costruito il
-  metodo detto *flow matching*.
+  combinando le prime due risposte, e una grandezza dello stesso genere è alla
+  base del metodo detto *flow matching*.
 
 Le quattro risposte sono forme della stessa informazione perché l'immagine
 rovinata è composta da due parti, l'immagine pulita e il disturbo, mescolate in
@@ -686,11 +688,11 @@ dell'immagine non resta quasi più nulla: per ricavare dal disturbo l'immagine
 pulita bisogna ingrandire quel poco che ne resta, e con esso ogni errore della
 risposta. Chiedere l'immagine pulita funziona male all'estremo opposto, quando
 il disturbo è pochissimo: nell'immagine ne resta una traccia minuscola, e per
-ricostruire il disturbo dall'immagine indicata bisogna ingrandire quella
-traccia, insieme agli errori della risposta. La quarta domanda, quella sulla
-velocità, nasce per questo motivo: combina le altre due in modo da restare
-affidabile a tutti e due gli estremi, e si usa quando il percorso deve essere
-ridotto a pochi passi.
+ricostruire il disturbo dall'immagine pulita indicata dalla rete bisogna
+ingrandire quella traccia, insieme agli errori della risposta. La quarta
+domanda, quella sulla velocità, nasce per questo motivo: combina le altre due
+in modo da restare affidabile a tutti e due gli estremi, e si usa quando il
+percorso deve essere ridotto a pochi passi.
 
 `````
 
@@ -828,7 +830,8 @@ quella di partenza.
   \mathbf{f}(\mathbf{x},t)\mathrm{d}t + g(t)\mathrm{d}\mathbf{w}$. Con deriva
   lineare il nucleo è gaussiano in forma chiusa,
   $p_t(\mathbf{x}_t\mid\mathbf{x}_0)=\mathcal{N}(\alpha_t\mathbf{x}_0,
-  \sigma_t^2\mathbf{I})$, e il campionamento è *simulation-free*.
+  \sigma_t^2\mathbf{I})$, e il campionamento di $\mathbf{x}_t$ è
+  *simulation-free*.
 - VE: $\mathbf{f}=\mathbf{0}$, $g=\sqrt{\mathrm{d}\sigma^2/\mathrm{d}t}$.
   VP: $\mathbf{f}=-\tfrac12\beta\mathbf{x}$, $g=\sqrt{\beta}$, con
   $\alpha_t^2+\sigma_t^2=1$. Le due differiscono per come fanno scendere il

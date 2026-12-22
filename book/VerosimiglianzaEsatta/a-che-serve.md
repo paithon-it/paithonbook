@@ -11,7 +11,7 @@ normalizzanti <flussi>` si è visto come calcolare la probabilità esatta di un
 dato. Resta da capire a che cosa serva conoscerla. Gli usi sono tre: comprimere
 i dati, scegliere fra più ipotesi e riconoscere un dato fuori posto. Il terzo è
 il più istruttivo: su questo uso i modelli a verosimiglianza esatta hanno dato
-una lezione che conta più dei primi due.
+una lezione che conta più dei primi due usi.
 
 ## Primo: comprimere
 
@@ -47,7 +47,7 @@ che chi decomprime sappia ricalcolare le stesse probabilità, nello stesso
 ordine, e da questa dipende il tempo di calcolo. Con un modello autoregressivo
 la compressione richiede un solo passaggio della rete, perché il file è già
 tutto disponibile. La decompressione, invece, ne richiede uno per ogni valore,
-come la generazione: ogni valore va ricostruito prima di poter calcolare la
+come la generazione: ogni valore va ricostruito prima che si possa calcolare la
 probabilità del successivo.
 
 Proprio per questa equivalenza, negli articoli su questi modelli la qualità non
@@ -67,7 +67,7 @@ si ricostruisce senza perdere niente, ma occupa poco più di un terzo dello
 spazio. L'unica cosa che il modello ha in più di chi non sa niente è sapere che
 cosa aspettarsi.
 
-La parola «esatto», però, vale per uno solo dei due modi di calcolare la
+La parola «esatta», però, vale per uno solo dei due modi di calcolare la
 probabilità. Il modello che mette i pixel in sequenza lavora direttamente sui
 numeri interi dell'immagine, e la probabilità che calcola è quella del file
 stesso. Un flusso invece restituisce l'altezza di una curva, non una
@@ -75,8 +75,8 @@ probabilità: è la differenza fra altezza e area spiegata nella sezione sui
 {doc}`flussi <flussi>`. Sui numeri interi questa differenza permette un
 imbroglio. La curva può diventare altissima e sottilissima proprio sopra
 ciascuno dei 256 valori ammessi: l'area totale resta uguale a uno, ma l'altezza
-sale quanto si vuole. Il modello dichiarerebbe allora altezze enormi, e quindi
-un file che non occupa quasi nessun bit.
+sale quanto si vuole. Il modello dichiarerebbe allora altezze enormi, come se
+il file non occupasse quasi nessun bit.
 
 Il rimedio consiste nello spalmare ogni pixel su tutta la sua casella: ad
 esempio, al posto del valore 128 si usa un numero preso a caso fra 128 e 129.
@@ -116,8 +116,9 @@ $2^{\text{bit per simbolo}}$, definita nei richiami di teoria dell'informazione.
 Su CIFAR-10, il banco di prova storico della famiglia, i valori in bit per
 dimensione sull'insieme di prova sono i seguenti (un valore più basso è
 migliore): NICE $4{,}48$; RealNVP $3{,}49$; Glow $3{,}35$; PixelCNN $3{,}14$;
-Gated PixelCNN $3{,}03$; PixelRNN $3{,}00$; PixelCNN++ $2{,}92$. Il valore più
-alto, $8{,}00$, è quello della distribuzione uniforme sui livelli dei pixel. I
+Gated PixelCNN $3{,}03$; PixelRNN $3{,}00$; PixelCNN++ $2{,}92$. Come termine
+di paragone, la distribuzione uniforme sui livelli dei pixel dà $8{,}00$, cioè
+gli otto bit con cui ogni valore è scritto nell'immagine non compressa. I
 valori dei modelli autoregressivi sono esatti; quelli dei flussi sono limiti
 superiori, perché sono misurati su pixel dequantizzati.
 
@@ -402,13 +403,13 @@ l'equazione, ogni volta e per ogni esempio.
 `````{tab} Elementare
 
 Torniamo all'acqua sul tavolo. Questa volta però il tavolo non si stira a
-scatti: l'acqua scorre. A ogni istante ciascuna goccia ha una velocità, come una
-foglia trasportata da un torrente, e il viaggio dura un tempo fissato, alla fine
-del quale l'acqua è arrivata sulla nuvola semplice. Per sapere di quanto l'acqua
-si è alzata o abbassata non serve più calcolare il determinante su tutta la
-tabella. Basta guardare, istante per istante, se attorno a una goccia la
-corrente allarga o stringe, cioè se le gocce vicine si allontanano o si
-avvicinano, e sommare questi piccoli allargamenti lungo tutto il viaggio.
+scatti: l'acqua scorre. A ogni istante ciascuna goccia ha una velocità, come
+una foglia trasportata da un torrente, e il viaggio dura un tempo fissato, alla
+fine del quale l'acqua è arrivata sulla nuvola semplice. Per sapere di quanto
+l'acqua si è alzata o abbassata non serve più calcolare il determinante su
+tutta la tabella. Basta guardare, istante per istante, se attorno a una goccia
+la corrente si allarga o si stringe, cioè se le gocce vicine si allontanano o
+si avvicinano, e sommare questi piccoli allargamenti lungo tutto il viaggio.
 
 L'allargamento misurato istante per istante si chiama divergenza, e per
 calcolarlo basta la diagonale della tabella, cioè quanto ogni coordinata stira
@@ -426,9 +427,10 @@ Resta però una regola, ed è quella su cui si regge tutto: la corrente deve
 essere dolce, senza strappi, perché due gocce partite da posti diversi non
 finiscano mai nello stesso punto. Se succedesse, al ritorno non si saprebbe più
 da quale dei due posti ripartire, e la macchina non si potrebbe usare al
-contrario. Con una corrente dolce le traiettorie non si incrociano e ogni goccia
-arriva in un posto tutto suo. Inoltre il numero di gocce non cambia: quanti
-numeri entrano nella macchina, tanti ne escono.
+contrario. Con una corrente dolce le traiettorie non si incrociano e ogni
+goccia arriva in un posto tutto suo. Inoltre nessuna goccia sparisce e nessuna
+si aggiunge, e ognuna è descritta all'uscita da tanti numeri quanti
+all'ingresso.
 
 `````
 
@@ -442,7 +444,7 @@ $\mathbf{v}_t$ è anche di classe $C^1$ in $\mathbf{x}$, la mappa è un
 diffeomorfismo. L'invertibilità e la conservazione della dimensione restano
 dunque garantite, e la regolarità del campo prende il posto dei vincoli
 sull'architettura. FFJORD richiede che $\mathbf{v}_t$ e le sue derivate prime
-siano lipschitziane, una condizione che in pratica impone attivazioni lisce ed
+siano lipschitziani, una condizione che in pratica impone attivazioni lisce ed
 esclude la ReLU. La densità lungo la traiettoria segue il cambio di variabile
 istantaneo {cite}`chen2018neural`,
 
@@ -529,7 +531,7 @@ la parola «flusso» ne conserva l'origine.
   visto», non funziona come ci si aspetta. Modelli addestrati su fotografie di
   cani e camion danno una probabilità *più alta* alle fotografie di numeri
   civici, che non hanno mai visto. Una spiegazione plausibile è che quelle
-  immagini sono più lisce, e per un modello «facile» vuol dire «probabile».
+  immagini siano più lisce, e per un modello «facile» vuol dire «probabile».
   «Quanto è probabile» e «l'ho già visto» sono due domande diverse.
 - Se invece di comporre tanti passi grossi si lascia scorrere un movimento
   continuo, i vincoli sulla forma della macchina cadono, a patto che la corrente
@@ -566,10 +568,11 @@ la parola «flusso» ne conserva l'origine.
   viceversa. Secondo una lettura discussa, in alta dimensione la densità
   sarebbe dominata dalla complessità dell'input più che dall'appartenenza al
   supporto {cite}`serra2020input`. Inoltre in $\mathbb{R}^D$ l'insieme tipico
-  non coincide con la regione ad alta densità (il guscio a $\approx\sqrt{D}$),
-  e la densità non è invariante per riparametrizzazioni invertibili
-  {cite}`lelan2021perfect`. Un valore alto di $p_\theta$ non implica
-  $\mathbf{x} \in \operatorname{supp} p_{\text{dati}}$.
+  (per una gaussiana standard, il guscio a distanza $\approx\sqrt{D}$
+  dall'origine) non coincide con la regione ad alta densità, e la densità non è
+  invariante per riparametrizzazioni invertibili {cite}`lelan2021perfect`. Un
+  valore alto di $p_\theta$ non implica $\mathbf{x} \in \operatorname{supp}
+  p_{\text{dati}}$.
 - Nel limite continuo (*neural ODE* {cite}`chen2018neural`) la composizione di
   passi discreti diventa una ODE sul campo di velocità $\mathbf{v}_t$, e
   $\log\lvert\det\mathbf{J}\rvert$ si riduce a $\int_0^T \operatorname{tr}
@@ -595,9 +598,10 @@ la parola «flusso» ne conserva l'origine.
 `````
 
 Ciò che accomuna questi modelli, dunque, è il costo della verosimiglianza
-esatta. La si ottiene soltanto imponendo vincoli su come la rete può essere
-costruita, e ogni modello a verosimiglianza esatta accetta questi vincoli in una
-forma diversa, dalla generazione di un pezzo alla volta ai determinanti facili
-dei flussi. Al costo ci si può anche sottrarre rinunciando a normalizzare: è la
-strada dei {doc}`modelli a energia </ModelliEnergia/overview>`, che conservano
-soltanto il confronto fra un dato e l'altro.
+esatta. Quasi sempre la si ottiene imponendo vincoli su come la rete può essere
+costruita, in forme diverse da un modello all'altro, dalla generazione un pezzo
+alla volta ai determinanti facili dei flussi; i flussi continui se ne liberano
+in gran parte, ma in cambio richiedono di integrare un'equazione differenziale.
+Al costo ci si può anche sottrarre rinunciando a normalizzare: è la strada dei
+{doc}`modelli a energia </ModelliEnergia/overview>`, che conservano soltanto il
+confronto fra un dato e l'altro.

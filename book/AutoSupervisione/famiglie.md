@@ -192,7 +192,7 @@ $$
 
 dove $C_{ij}$ è la correlazione fra la coordinata $i$ della prima vista e la
 coordinata $j$ della seconda. Il metodo **Barlow Twins**
-{cite}`zbontar2021barlow` richiede che $\mathbf{C}$ sia il più vicino possibile
+{cite}`zbontar2021barlow` richiede che $\mathbf{C}$ sia la più vicina possibile
 alla matrice identità, e a questo scopo minimizza la perdita
 
 $$
@@ -226,12 +226,13 @@ stesso vale per quelle di $\mathbf{Z}^B$. Ogni elemento di $\mathbf{C}$ assume
 allora lo stesso valore $\rho$ della diagonale, e il termine di ridondanza vale
 $\lambda \, D(D-1) \, \rho^2$: tutti i $D(D-1)$ elementi fuori diagonale sono
 grandi quanto quelli della diagonale. Una rappresentazione con la stessa
-diagonale e coordinate scorrelate darebbe invece un termine di ridondanza
-nullo se $N > D$; se $N < D$ il rango di $\mathbf{C}$ impedisce di annullarlo,
-ma alle dimensioni del lavoro originale il valore resta comunque migliaia di
-volte più piccolo. Non serve dunque un argomento sulla dinamica
-dell'ottimizzazione: [la penalità si legge direttamente sul valore della
-perdita, perché è scritta nell'obiettivo]{.pt-matita}.
+diagonale e coordinate scorrelate darebbe invece, su un batch di $N$ esempi,
+elementi fuori diagonale dell'ordine di $1/\sqrt{N}$, e quindi un termine di
+ridondanza circa $N\rho^2$ volte più piccolo: con i $2048$ esempi del lavoro
+originale e $\rho$ vicino a uno, circa duemila volte. Non serve dunque un
+argomento sulla dinamica dell'ottimizzazione: [la penalità si legge
+direttamente sul valore della perdita, perché è scritta
+nell'obiettivo]{.pt-matita}.
 
 **VICReg** {cite}`bardes2022vicreg` raggiunge lo stesso scopo con tre termini
 espliciti. Siano $\mathbf{z}_n$ le righe di $\mathbf{Z}$,
@@ -393,13 +394,12 @@ ripetersi e cominciano a dire otto cose distinte. La diagonale, invece, parte
 già dal tetto imposto dal rumore, $0{,}92$, e vi rimane.
 
 Dopo seicento passi la diagonale segna $0{,}93$, un centesimo sopra quel tetto.
-Il centesimo in più dipende dal campione: la correlazione si calcola sulle
-cinquecentododici coppie che il modello ha davanti, e non sulla distribuzione
-da cui provengono, e su un campione finito si trova sempre un po’ di
-somiglianza in più. Lo conferma l'ultima riga, in cui il proiettore, cioè lo
-strato lineare che produce le otto coordinate, descrive esempi che non ha mai
-visto: lì la diagonale torna a $0{,}92$, e il valore fuori diagonale sale
-appena, da $0{,}01$ a $0{,}03$.
+Il centesimo in più viene dall'adattamento al campione: il proiettore, cioè lo
+strato lineare che produce le otto coordinate, è stato regolato proprio sulle
+cinquecentododici coppie su cui si calcola la correlazione, e ne ha imparato
+anche qualche somiglianza casuale. Lo conferma l'ultima riga, in cui il
+proiettore descrive esempi che non ha mai visto: lì la diagonale torna a
+$0{,}92$, e il valore fuori diagonale sale appena, da $0{,}01$ a $0{,}03$.
 
 L'errore più comune è aspettarsi che la diagonale arrivi a uno. La diagonale
 deve invece salire quanto il rumore consente, e in una situazione reale sono le
@@ -413,8 +413,10 @@ L'ultima famiglia non chiede al modello di riconoscere né di confrontare: gli
 copre un pezzo del dato e gli chiede di ricostruirlo. Qui la risposta vuota non
 conviene: se tutte le immagini hanno la stessa rappresentazione, la migliore
 ricostruzione possibile è l'immagine media, uguale per tutte, e la perdita
-resta grande quanto la dispersione delle immagini intorno a quella media. Ne
-segue che [il collasso completo non è un minimo di questa perdita]{.pt-matita}.
+resta grande quanto la dispersione delle immagini intorno a quella media,
+mentre chi sfrutta la parte scoperta per ricostruire quella coperta la fa
+scendere. Ne segue che [il collasso completo non è un minimo di questa
+perdita]{.pt-matita}.
 
 La famiglia si chiama **generativa mascherata**, ed è già comparsa due
 volte: sul testo, con l'esercizio di BERT, in {doc}`GPT, BERT, T5: tre esercizi
@@ -427,13 +429,12 @@ la parte coperta è piccola, la si ricava da ciò che le sta intorno senza capir
 la scena, e per questo il MAE copre i tre quarti dell'immagine.
 
 Rispetto alle altre tre, la famiglia generativa ha anche un difetto: la perdita
-si misura sul dato grezzo. Ricostruire i pixel obbliga il modello a
-impiegare parte della sua capacità anche sul granello di polvere e sul
-riflesso, cioè su dettagli che nessuno potrebbe indovinare e che non
-interessano a nessuno. Da questa obiezione parte la JEPA di LeCun,
-un'architettura che invece dei pixel prova a prevedere la rappresentazione del
-pezzo coperto, descritta per esteso in {doc}`La via di
-LeCun </WorldModels/jepa>`.
+si misura sul dato grezzo. Ricostruire i pixel obbliga il modello a dedicare
+parte della sua capacità anche al granello di polvere e al riflesso, cioè a
+dettagli che nessuno potrebbe indovinare e che non interessano a nessuno. Da
+questa obiezione parte la JEPA di LeCun, un'architettura che invece dei pixel
+prova a prevedere la rappresentazione del pezzo coperto, descritta per esteso
+in {doc}`La via di LeCun </WorldModels/jepa>`.
 
 ## Una rinuncia annunciata, e chi l'ha firmata
 
@@ -463,7 +464,7 @@ costruisce fra immagini e testo.
 |---|---|---|---|
 | contrastiva (respingere) | ritrovare il gemello fra molti rivali | una forza che allontana | nella scelta delle trasformazioni, cioè di che cosa conta come «la stessa foto» |
 | distillazione (rendere le due reti diverse) | indovinare che cosa dice l'altra rete | un’asimmetria fra i due rami | nel come le due reti sono fatte diverse |
-| riduzione di ridondanza (vincolare le statistiche) | accordo fra due viste, coordinate scorrelate | un vincolo sulle coordinate scritto nella perdita | in quali statistiche si decide di vincolare |
+| riduzione di ridondanza (vincolare le statistiche) | accordo fra due viste, coordinate scorrelate | un vincolo sulle coordinate scritto nella perdita | nella scelta di quali statistiche vincolare |
 | generativa mascherata (ricostruire) | rifare il pezzo coperto | il compito stesso | in quanta informazione si toglie |
 
 L'ultima colonna mostra che [costruire un pretesto vuol dire decidere dove
@@ -489,13 +490,13 @@ famiglie sono tre (generativa, contrastiva e predittiva), e la terza, quella
 che predice nello spazio delle rappresentazioni, qui non compare affatto,
 perché non è un modo diverso di evitare il collasso.
 
-La tassonomia in quattro famiglie e quella in tre non si contraddicono,
-perché [i due assi sono indipendenti, e ogni metodo occupa una posizione su
-ciascuno dei due]{.pt-matita}. Una JEPA, ad esempio, sull'asse del *dove*
-predice nello spazio delle rappresentazioni, e sull'asse del *come non
-collassa* si affida a un'asimmetria oppure a un vincolo sulle statistiche.
-Quando due elenchi contano un numero diverso di famiglie, quasi sempre nessuno
-dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
+La tassonomia in quattro famiglie e quella in tre non si contraddicono, perché
+[i due assi sono indipendenti, e ogni metodo occupa una posizione su ciascuno
+dei due]{.pt-matita}. Una JEPA, ad esempio, sull'asse del *dove* predice nello
+spazio delle rappresentazioni, e sull'asse del *come non collassa* si affida a
+un'asimmetria oppure a un vincolo sulle statistiche. Quando due elenchi contano
+un numero diverso di famiglie, quasi sempre nessuno dei due sbaglia: i due
+elenchi classificano gli stessi metodi secondo assi diversi.
 
 `````{tab} Elementare
 
@@ -517,13 +518,14 @@ dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
   dopo il risultato.
 - Vincolare le statistiche: si compila una scheda con otto caselle e si
   chiedono due cose insieme, la somiglianza e la varietà. La somiglianza vuole
-  che due ritagli della stessa foto diano la stessa scheda; la varietà vuole che
-  le otto caselle dicano otto cose diverse. Le due richieste fermano due errori
-  diversi. La somiglianza ferma la risposta vuota, in cui ogni casella scrive
-  sempre lo stesso numero, perché caselle bloccate non contano come somiglianti;
-  la varietà ferma la scheda che dice otto volte la stessa cosa. In tutti e due
-  i casi la penalità è scritta nel punteggio. L'idea viene dalla neurofisiologia
-  degli anni Sessanta.
+  che due ritagli della stessa foto diano la stessa scheda; la varietà vuole
+  che le otto caselle dicano otto cose diverse. Le due richieste fermano due
+  errori diversi. La somiglianza ferma la risposta vuota, in cui ogni casella
+  scrive sempre lo stesso numero, perché nel conto le caselle bloccate non
+  valgono come somiglianti (altri metodi aggiungono una richiesta apposta, che
+  ogni casella vari); la varietà ferma la scheda che dice otto volte la stessa
+  cosa. In tutti e due i casi la penalità è scritta nel punteggio. L'idea viene
+  dalla neurofisiologia degli anni Sessanta.
 - Ricostruire: si copre un pezzo del dato e si chiede di ricostruirlo. Qui la
   risposta vuota non aiuta, perché per ricostruire *quella* foto bisogna averla
   descritta in modo specifico. Bisogna però coprire molto, perché un buco
@@ -544,14 +546,15 @@ dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
 :class: important
 - Le famiglie auto-supervisionate si classificano meglio secondo il modo in cui
   evitano il collasso che secondo il pretesto: repulsione (contrastivi),
-  asimmetria architetturale (distillazione), vincolo esplicito sulle statistiche
-  dell'embedding (regolarizzati), specificità del bersaglio (generativi
-  mascherati). Si riconoscono dal valore che la perdita assume sulla soluzione
-  costante: $\log K$ per l'InfoNCE con $K$ candidati, cioè quello della scelta a
-  caso; $0$ per BYOL e SimSiam, cioè un minimo globale che solo la dinamica
-  evita; $D$ per Barlow Twins, dovuto interamente al termine di invarianza; per
-  la ricostruzione, infine, la varianza del dato (sul testo, l'entropia dei
-  token presi singolarmente), perché la previsione migliore diventa la media.
+  asimmetria architetturale (distillazione), vincolo esplicito sulle
+  statistiche dell'embedding (regolarizzati), specificità del bersaglio
+  (generativi mascherati). Si riconoscono dal valore che la perdita assume
+  sulla soluzione costante: $\log K$ per l'InfoNCE con $K$ candidati, cioè
+  quello della scelta a caso; $0$ per BYOL e SimSiam, se la perdita si scrive
+  come distanza, cioè un minimo globale che solo la dinamica evita; $D$ per
+  Barlow Twins, dovuto interamente al termine di invarianza; per la
+  ricostruzione, infine, la varianza del dato (sul testo, l'entropia dei token
+  presi singolarmente), perché la previsione migliore diventa la media.
 - Distillazione: stop-gradient sul ramo insegnante, testa di predizione sul
   solo ramo studente (BYOL e SimSiam; DINO non ne ha), insegnante come media
   mobile dello studente (BYOL, DINO; in SimSiam pesi condivisi), e in DINO
@@ -561,17 +564,17 @@ dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
 - Barlow Twins {cite}`zbontar2021barlow`: si standardizzano le rappresentazioni
   sul batch, si costruisce la cross-correlazione $\mathbf{C} =
   \frac{1}{N}(\mathbf{Z}^A)^\top \mathbf{Z}^B$ e la si porta verso l'identità.
-  La diagonale a uno esprime l'invarianza, la fuori diagonale a zero la
+  La diagonale a uno esprime l'invarianza, la parte fuori diagonale a zero la
   riduzione di ridondanza. I due termini escludono due collassi diversi.
   L'invarianza esclude l'uscita costante: la standardizzazione manda
   $\mathbf{C}$ a zero, e quel termine vale $D$. La ridondanza esclude le
   coordinate tutte uguali: ogni elemento di $\mathbf{C}$ vale allora lo stesso
   numero $\rho$ della diagonale, e il termine vale $\lambda D(D-1)\rho^2$, cioè
   $D(D-1)$ elementi grandi quanto quelli della diagonale, mentre coordinate
-  scorrelate darebbero zero con $N > D$, e con $N < D$, alle dimensioni usate
-  dagli autori, un valore comunque migliaia di volte più piccolo. Nel lavoro
-  originale $\lambda =
-  5 \cdot 10^{-3}$, $D = 8192$ e $N = 2048$: con $N < D$ la matrice
+  scorrelate darebbero, su un batch di $N$ esempi, elementi dell'ordine di
+  $1/\sqrt{N}$, e quindi un valore circa $N\rho^2$ volte più piccolo: con $N =
+  2048$ e $\rho$ vicino a uno, circa duemila volte. Nel lavoro originale
+  $\lambda = 5 \cdot 10^{-3}$, $D = 8192$ e $N = 2048$: con $N < D$ la matrice
   $\mathbf{C}$ ha rango al più $N - 1$, l'identità non è raggiungibile e la
   perdita agisce da penalità.
 - VICReg {cite}`bardes2022vicreg`: varianza, invarianza, covarianza. Il
@@ -580,21 +583,21 @@ dei due sbaglia: classificano gli stessi metodi secondo assi diversi.
   il meccanismo anti-collasso è quindi esplicito, e non un bias implicito
   dell'architettura. I due rami non devono condividere i pesi né essere l'uno
   la media mobile dell'altro, e possono avere architetture o ingressi diversi.
-- SwAV {cite}`caron2020swav`: si predice l'assegnazione a prototipi di una
-  vista dalla rappresentazione dell'altra, con equipartizione fra i prototipi
-  come vincolo anti-collasso
-  ($\mathbf{Q}\mathbf{1}_N = \tfrac{1}{J}\mathbf{1}_J$,
-  $\mathbf{Q}^\top\mathbf{1}_J = \tfrac{1}{N}\mathbf{1}_N$, risolto con
-  Sinkhorn-Knopp). Sta a cavallo fra i contrastivi e i metodi che
-  vincolano le statistiche.
+- SwAV {cite}`caron2020swav`: a partire dalla rappresentazione di una vista si
+  predice l'assegnazione dell'altra ai prototipi, con equipartizione fra i
+  prototipi come vincolo anti-collasso ($\mathbf{Q}\mathbf{1}_N =
+  \tfrac{1}{J}\mathbf{1}_J$, $\mathbf{Q}^\top\mathbf{1}_J =
+  \tfrac{1}{N}\mathbf{1}_N$, risolto con Sinkhorn-Knopp). Sta a cavallo fra i
+  contrastivi e i metodi che vincolano le statistiche.
 - Nell'esperimento con otto coordinate ridondanti la parte fuori diagonale
-  scende da $0{,}70$ a $0{,}01$, mentre la diagonale parte già dal tetto imposto
-  dal rumore delle viste, $1/(1+\sigma^2) = 0{,}92$ con $\sigma = 0{,}3$, che
-  non è un limite dell'ottimizzazione. Il valore $0{,}93$ raggiunto dopo
-  seicento passi supera quel tetto di un centesimo, perché la perdita si calcola
-  sulla correlazione empirica del batch: applicato a esempi nuovi, lo stesso
-  proiettore torna a $0{,}92$. La diagonale non deve tendere a uno in assoluto,
-  ma al massimo che le trasformazioni consentono.
+  scende da $0{,}70$ a $0{,}01$, mentre la diagonale parte già dal tetto
+  imposto dal rumore delle viste, $1/(1+\sigma^2) = 0{,}92$ con $\sigma =
+  0{,}3$, che non è un limite dell'ottimizzazione. Il valore $0{,}93$ raggiunto
+  dopo seicento passi supera quel tetto di un centesimo, perché il proiettore
+  si è adattato alla correlazione empirica delle cinquecentododici coppie:
+  applicato a esempi nuovi, lo stesso proiettore torna a $0{,}92$. La diagonale
+  non deve tendere a uno in assoluto, ma al massimo che le trasformazioni
+  consentono.
 - I metodi regolarizzati attuano la rinuncia ai metodi contrastivi che compare
   nell'elenco di LeCun discusso in
   {doc}`Le quattro rinunce </ModelliEnergia/paesaggi-di-oggi>`, e LeCun è fra

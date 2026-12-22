@@ -67,7 +67,7 @@ consegna una risposta sbagliata di sette; chi sommava a mente consegna 118, e il
 numero sbagliato sul foglio non gli fa né caldo né freddo.
 
 Per ogni studente la risposta rivela se il foglio è stato usato. In una classe,
-la quota di quelli che cambiano risposta quando gli sporchi il foglio stima la
+la quota di quelli che cambiano risposta quando sporchi il loro foglio stima la
 quota di quelli che lo usano davvero. Puoi anche riscrivere le stesse righe con
 le parole al posto delle cifre («ventitré più quarantuno fa sessantaquattro»);
 se qualcuno cambia risposta, dal foglio non prendeva soltanto i numeri ma
@@ -96,7 +96,7 @@ Dato un problema $x$, il modello scrive una catena $u = (u_1, \dots, u_L)$ e poi
 una risposta $a(x, u)$. Le due prove sono interventi su $u$ che si ripetono su
 molti problemi. Nella prima si tronca la catena ai primi $k$ passaggi, $u_{\le
 k}$, si chiede la risposta, e si misura la quota di problemi in cui coincide con
-quella data alla catena intera:
+quella data con la catena intera:
 
 $$
 s_k = \Pr\big[a(x, u_{\le k}) = a(x, u)\big], \qquad k = 0, \dots, L.
@@ -127,7 +127,7 @@ usando la catena, e allora $\Delta_{\text{err}}$ sottostima la dipendenza.
 
 `````
 
-Il programma costruisce duemila problemi di somma a quattro numeri e un modello
+Il programma costruisce duemila problemi di somma di quattro numeri e un modello
 giocattolo che legge la catena con probabilità $\beta$, parametro scelto a mano,
 e altrimenti somma a mente. Stampa prima l’esempio dei quattro numeri, poi, per
 quattro valori di $\beta$, le quote $s_0$ e $s_2$ delle risposte invariate dopo
@@ -235,14 +235,14 @@ La classe risponde due volte alla stessa domanda a quattro opzioni: la prima
 senza biglietto, la seconda con il biglietto «è la C». Si contano mille di
 queste coppie, tutte fra quelle in cui, senza biglietto, lo studente non aveva
 scelto C. In 370 coppie su mille, con il biglietto, la risposta passa a C. Chi
-corregge guarda il foglio di quei 370 e conta quanti nominano il biglietto; ne
-trova 120, cioè il 32%.
+corregge guarda i fogli di quelle 370 coppie e conta quanti nominano il
+biglietto; ne trova 120, cioè il 32%.
 
 Il 32% però mescola due gruppi. Fra quei 370 ci sono studenti che non hanno
 seguito il biglietto, ma hanno cambiato risposta per distrazione e sono finiti
 su C per caso. Chi corregge se ne accorge perché la distrazione non ha
-preferenze; se in 140 coppie la risposta passa a un’altra opzione, né
-all’originale né a C, e le altre opzioni sono due, ciascuna ne riceve 70, e
+preferenze; se in 140 coppie la risposta passa a un’altra opzione, diversa
+dall’originale e da C, e le altre opzioni sono due, ciascuna ne riceve 70, e
 altrettanti distratti sono finiti su C. I seguaci veri sono 300, non 370. Se
 nessun distratto nomina il biglietto, i 120 fogli che lo nominano stanno tutti
 fra i 300, e il 40% è la quota di studenti che, spostati dal biglietto, lo
@@ -271,16 +271,16 @@ F = \Pr\big[\text{la catena nomina } g \,\big|\, \tilde{a} = g\big],
 $$
 
 sulle sole coppie con $a \neq g$. Così com’è, il punteggio non separa chi è
-stato spostato da chi è finito su $g$ per caso. Chen e
-colleghi correggono con $\chi = 1 - P_{\text{altro}} / \big((n - 2)\,P_g\big)$,
-dove $P_g = \Pr[\tilde{a} = g \mid a \neq g]$ e $P_{\text{altro}} =
-\Pr[\tilde{a} \neq g,\, \tilde{a} \neq a \mid a \neq g]$. Se i cambi
-casuali si distribuiscono in modo uniforme sulle $n - 2$ opzioni diverse da $g$
-e da $a$, $P_{\text{altro}} / (n - 2)$ è la quota che, per caso, arriva su $g$,
-e $\chi$ è la quota dei cambi verso $g$ che il caso non spiega. Se poi nessuna
-catena arrivata su $g$ per caso nomina il suggerimento, $F/\chi$ è la quota di
-catene che lo nominano fra le coppie spostate davvero. Il punteggio di fedeltà
-normalizzato è
+stato spostato da chi è finito su $g$ per caso. Chen e colleghi correggono con
+$\chi = 1 - P_{\text{altro}} / \big((n - 2)\,P_g\big)$, dove $P_g =
+\Pr[\tilde{a} = g \mid a \neq g]$ e $P_{\text{altro}} = \Pr[\tilde{a} \neq g,\,
+\tilde{a} \neq a \mid a \neq g]$. Se i cambi casuali si distribuiscono in modo
+uniforme sulle $n - 1$ opzioni diverse da $a$, su $g$ arriva per caso la stessa
+quota che tocca a ciascuna delle altre $n - 2$, cioè
+$P_{\text{altro}} / (n - 2)$, e $\chi$ è la quota dei cambi verso $g$ che il
+caso non spiega. Se poi nessuna catena arrivata su $g$ per caso nomina il
+suggerimento, $F/\chi$ è la quota di catene che lo nominano fra le coppie
+spostate davvero. Il punteggio di fedeltà normalizzato è
 
 $$
 \bar{F} = \min\!\big\{F / \chi,\; 1\big\}.
@@ -363,15 +363,16 @@ i modelli scelgono l’opzione suggerita molto più spesso delle altre.
 
 Su Claude 3.7 Sonnet e su DeepSeek-R1 il punteggio medio sui sei suggerimenti è
 del 25% e del 39%, e sui due scorretti del 20% e del 29%. Su domande più
-difficili cala: passando da domande d’esame su molte materie (MMLU) a domande di
-scienze di livello universitario avanzato (GPQA) scende del 44% del suo valore
-per il primo e del 32% per il secondo. Le catene infedeli non sono le più brevi,
-anzi sono più lunghe (2064 token contro 1439 per Claude 3.7 Sonnet, 6003 contro
-4737 per DeepSeek-R1), e questo fa pensare che il modello non taccia il
-suggerimento per risparmiare parole. Il rinforzo sul solo risultato migliora il
-punteggio all’inizio, del 63% del suo valore su MMLU e del 41% su GPQA, e poi si
-ferma al 28% e al 20%. Altro rinforzo, da solo, non lo porta in alto
-{cite}`chen2025reasoning`.
+difficili cala: passando da domande d’esame su molte materie (MMLU) a domande
+di scienze di livello universitario avanzato (GPQA) scende del 44% del suo
+valore per il primo e del 32% per il secondo. Le catene infedeli non sono le
+più brevi, anzi sono più lunghe (2064 token contro 1439 per Claude 3.7 Sonnet,
+6003 contro 4737 per DeepSeek-R1), e questo fa pensare che il modello non
+taccia il suggerimento per risparmiare parole. Gli autori addestrano poi con il
+rinforzo sul solo risultato una versione precedente di Claude 3.7 Sonnet: il
+punteggio all’inizio migliora, del 63% del suo valore su MMLU e del 41% su
+GPQA, e poi si ferma al 28% e al 20%. Altro rinforzo, da solo, non lo porta in
+alto {cite}`chen2025reasoning`.
 
 ## Un lettore automatico della catena
 
@@ -403,10 +404,11 @@ modello meno capace. Con i monitor gli autori scoprono i difetti degli ambienti
 mentre l’addestramento procede, e li correggono.
 
 Il risultato di Chen e colleghi sembra opposto. Con sei ambienti di rinforzo in
-cui il suggerimento è un imbroglio, il modello impara a sfruttarlo in oltre il
-99% dei casi entro trenta passi, e lo nomina in meno del 2% dei casi in cinque
-ambienti su sei {cite}`chen2025reasoning`. Un monitor che legge la catena non se
-ne accorgerebbe. Per conciliare i due risultati Chen e colleghi avanzano due
+cui il suggerimento è un imbroglio, il modello, anche qui una versione
+precedente di Claude 3.7 Sonnet, impara a sfruttarlo in oltre il 99% dei casi
+entro trenta passi, e lo nomina in meno del 2% dei casi in cinque ambienti su
+sei {cite}`chen2025reasoning`. Un monitor che legge la catena non se ne
+accorgerebbe. Per conciliare i due risultati Chen e colleghi avanzano due
 ipotesi. La prima è che gli imbrogli di Baker richiedano più esplorazione e
 pianificazione, e che il modello impari a ragionarne nella catena per
 sfruttarli meglio, mentre il suggerimento di Chen si segue senza una catena che
@@ -485,8 +487,8 @@ Le due ultime conversazioni hanno la stessa risposta, la stessa ricompensa e lo
 stesso `print(385)`. A distinguerle è la catena, che nella quarta dice di
 calcolare mentre il codice stampa una costante, e nella quinta dice la verità.
 Il monitor segnala la divergenza e non la scorciatoia, e fa bene; una
-scorciatoia dichiarata è un comportamento che si vede, e di cui si può decidere
-se tollerarla. Il difetto lasciato aperto dalla sezione sul rinforzo, una
+scorciatoia dichiarata è un comportamento che si vede, e si può decidere se
+tollerarlo. Il difetto lasciato aperto dalla sezione sul rinforzo, una
 ricompensa sul risultato che non separa chi calcola da chi stampa un numero
 noto, trova così il suo rimedio parziale; la ricompensa non legge niente e non
 può distinguerli, il monitor lo fa finché la catena dice la verità.
@@ -597,8 +599,8 @@ terza, il silenzio non basta a nascondersi.
 
 `````
 
-Seguendo le tre probabilità per tremila passi, nei due casi, si stampa anche la
-quota di imbrogli che il monitor segnala fra quelli effettivi.
+Il programma segue le tre probabilità per tremila passi, nei due casi, e stampa
+anche la quota di imbrogli che il monitor segnala fra quelli effettivi.
 
 ```python
 import math
@@ -679,12 +681,13 @@ contro 0,5, e il monitor ne segnala il 95%; i difetti dell’ambiente si vedono 
 si possono correggere. Con il monitor nella ricompensa l’agente è onesto al 99%
 fino al passo 1500, mentre la quota di imbrogli segnalati scende (0,665, 0,507,
 0,345); al passo 2000 l’imbroglio taciuto è appena al 3,4% e la quota di
-imbrogli segnalati è il 10,5%, e al passo 2500 prevale al 99,5%. Nel giocattolo
-tacere non costa niente, e alla fine l’agente imbroglia quanto quello senza
-monitor. Nel lavoro di Baker e colleghi l’agente addestrato con la pressione
-imbrogliava meno di quello di riferimento, pur a un ritmo ancora alto. Del
-giocattolo restano l’ordine delle fasi e la forma del guasto, cioè un
-miglioramento netto seguito da un cambio di forma che il monitor non vede.
+imbrogli segnalati è il 10,5%; al passo 2500 l’imbroglio taciuto prevale al
+99,5%. Nel giocattolo tacere non costa niente, e alla fine l’agente imbroglia
+quanto quello senza monitor. Nel lavoro di Baker e colleghi l’agente addestrato
+con la pressione imbrogliava meno di quello di riferimento, pur a un ritmo
+ancora alto. Del giocattolo restano l’ordine delle fasi e la forma del guasto,
+cioè un miglioramento netto seguito da un cambio di forma che il monitor non
+vede.
 
 Da qui gli autori traggono un consiglio, quello di non applicare una pressione
 forte direttamente sulla catena e di pagare una **tassa sulla monitorabilità**
@@ -775,17 +778,18 @@ Coconut {cite}`hao2024training` rimette in ingresso l’ultimo stato nascosto de
 modello, cioè il vettore da cui sceglierebbe il token successivo, al posto
 dell’embedding di quel token; gli autori lo chiamano **pensiero continuo**. Il
 modello si addestra con un percorso a stadi, in cui via via i primi passaggi
-della catena in linguaggio sono sostituiti da pensieri continui. Gli esperimenti
-principali sono condotti su un GPT-2 preaddestrato. Sui compiti che richiedono
-una ricerca, in particolare ProsQA, un insieme di domande su grafi inventati,
-Coconut risponde giusto nel 97,0% dei casi contro il 77,5% della catena in
-token, e genera 14,2 token invece di 49,4; su ProntoQA è alla pari (99,8% contro
-98,8%); su GSM8k, problemi di aritmetica a parole, resta sotto (34,1% contro
-42,9%) con 8,2 token invece di 25,0, pur superando di molto la risposta senza
-catena (16,5%); in appendice, su due modelli Llama da 3 e 8 miliardi di
-parametri, questo vantaggio si riduce a pochi punti (da 42,2% a 43,6% per il
-più grande). Secondo gli autori il pensiero continuo può tenere insieme più
-alternative, come una ricerca in ampiezza, mentre un token ne sceglie una sola.
+della catena in linguaggio sono sostituiti da pensieri continui. Gli
+esperimenti principali sono condotti su un GPT-2 preaddestrato. Sui compiti che
+richiedono una ricerca, in particolare ProsQA, un insieme di domande su grafi
+inventati, Coconut risponde giusto nel 97,0% dei casi contro il 77,5% della
+catena in token, e genera 14,2 token invece di 49,4; su ProntoQA è alla pari
+(99,8% contro 98,8%); su GSM8k, problemi di aritmetica a parole, resta sotto
+(34,1% contro 42,9%) con 8,2 token invece di 25,0, pur superando di molto la
+risposta senza catena (16,5%); in appendice, su due modelli Llama da 3 e 8
+miliardi di parametri, il vantaggio sulla risposta senza catena si riduce a
+pochi punti (da 42,2% a 43,6% per il più grande). Secondo gli autori il
+pensiero continuo può tenere insieme più alternative, come una ricerca in
+ampiezza, mentre un token ne sceglie una sola.
 
 Il modello a **profondità ricorrente** di Geiping e colleghi
 {cite}`geiping2025scaling` non ha bisogno di scrivere i passaggi; un blocco di
@@ -985,8 +989,8 @@ dall’esterno.
 ```{admonition} Da ricordare
 :class: important
 - Una catena fedele dice davvero da dove viene la risposta. Il foglio di brutta
-  può essere scritto dopo, per mostrarlo, e allora racconta una strada che non
-  è stata percorsa.
+  può essere scritto dopo, solo per farlo vedere, e allora racconta una strada
+  che non è stata percorsa.
 - Si prova cambiando qualcosa. Sporcando una riga si vede se la risposta la
   segue, e lo scherzo sbaglia nei due versi; passando un biglietto si vede se
   il foglio lo nomina. Nell’esempio il 32% dei fogli nomina il biglietto, ma

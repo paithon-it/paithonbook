@@ -16,12 +16,13 @@ che le somigliano. Il sistema non sa nulla dei film, né la trama, né il genere
 né il regista: conosce soltanto la tabella dei voti, e per prevedere non gli
 serve altro.
 
-Il nome risale al 1992 e nasce a Xerox PARC con Tapestry, un sistema che
+Il nome risale al 1992 e nasce allo Xerox PARC con Tapestry, un sistema che
 filtrava la posta elettronica e i messaggi dei newsgroup
-{cite}`goldberg1992using`. Per decidere quali messaggi lasciar passare, Tapestry
-guardava le reazioni che altri lettori avevano scritto a mano sui documenti. Due
-anni dopo GroupLens automatizzò il passo successivo, la ricerca dei lettori con
-i gusti più vicini ai tuoi {cite}`resnick1994grouplens`.
+{cite}`goldberg1992using`. Per decidere quali messaggi lasciar passare,
+Tapestry guardava le reazioni che altri lettori avevano scritto a mano sui
+documenti, ma era l'utente a indicare di quali lettori fidarsi. Due anni dopo
+GroupLens automatizzò proprio questo passo, la ricerca dei lettori con i gusti
+più vicini ai tuoi {cite}`resnick1994grouplens`.
 
 Le due parole del nome descrivono ciò che accade. Il filtraggio è collaborativo
 perché ognuno, quando mette un voto, aiuta senza saperlo degli sconosciuti che
@@ -53,14 +54,18 @@ portano alla stessa previsione, due stelle: per la prima è il voto di Bruno a
 ```
 
 Il vicino indicato nella {numref}`fig-matrice-voti` non è però il più simile a
-Carla. La misura di somiglianza più usata è la similarità del coseno, introdotta
-nella {doc}`sezione di algebra lineare </Matematica/algebra-lineare>`; qui la
-si calcola, per ogni coppia di utenti, soltanto sui film votati da tutti e due.
-Con questa misura Carla somiglia a Dario per $1{,}00$, ad Anna per $0{,}99$, a
-Bruno per $0{,}96$ e a Elena per $0{,}67$: nella classifica dei più simili,
-Bruno è soltanto terzo. Al primo posto c'è Dario, che però ha un solo film in
-comune con Carla: basta questo a farlo sembrare identico a lei. È un difetto
-della misura, e si vede già su una griglia di venticinque caselle.
+Carla. La misura di somiglianza più usata è la similarità del coseno,
+introdotta nella {doc}`sezione di algebra
+lineare </Matematica/algebra-lineare>`; qui la si calcola, per ogni coppia di
+utenti, soltanto sui film votati da tutti e due. Con questa misura la
+similarità di Carla con Dario è $1{,}00$, con Anna $0{,}99$, con Bruno $0{,}96$
+e con Elena $0{,}67$: nella classifica dei più simili, Bruno è soltanto terzo.
+Al primo posto c'è Dario, che però ha un solo film in comune con Carla: basta
+questo a farlo sembrare identico a lei. È un difetto della misura, e si vede
+già su una griglia di venticinque caselle. Al secondo c'è Anna, che ha due film
+in comune con Carla, come Bruno, e a *Notting Hill* ha dato una stella sola. Il
+disegno indica un solo vicino per semplicità: nella pratica si fa la media dei
+voti di più vicini, pesata per la loro somiglianza.
 
 C'è poi un aspetto, il più importante, che il disegno non mostra, perché nella
 griglia le celle piene sono la maggioranza. In un catalogo reale ciascuno ha
@@ -110,23 +115,23 @@ Con i pesi di prima la media degli scarti vale
 $(0{,}9 \cdot (-1) + 0{,}2 \cdot 1) / (0{,}9 + 0{,}2) \approx -0{,}64$, e Carla,
 che in media dà $3{,}3$, riceve una previsione di circa $2{,}7$.
 
-La seconda versione va da oggetto a oggetto, e ribalta il punto di vista: invece
-di cercare utenti simili, cerco *film* simili. Qui «simili» non vuol dire dello
-stesso genere, ma «votati in modo simile dalle stesse persone». È il celebre
-«chi ha comprato questo ha comprato anche...» di Amazon: per stimare quanto ti
-piacerà un film, guardo i voti che *tu* hai dato ai film che gli somigliano.
-Questa versione ha un vantaggio pratico: i gusti delle persone cambiano, mentre
-le somiglianze fra i film sono più stabili, e per questo si possono calcolare in
-anticipo, una volta per tutte.
+La seconda versione va da oggetto a oggetto, e ribalta il punto di vista:
+invece di cercare utenti simili, cerco *film* simili. Qui «simili» non vuol
+dire dello stesso genere, ma «votati in modo simile dalle stesse persone». È il
+celebre «chi ha comprato questo ha comprato anche...» di Amazon: per stimare
+quanto ti piacerà un film, guardo i voti che *tu* hai dato ai film che gli
+somigliano. Questa versione ha un vantaggio pratico: i gusti delle persone
+cambiano, mentre le somiglianze fra i film sono più stabili, e per questo si
+possono calcolare in anticipo e aggiornare di rado.
 
 `````
 
 `````{tab} Superiore
 
 Rappresentiamo ogni utente $u$ con la riga $\mathbf{r}_u$ della matrice dei
-voti, un vettore con una componente per ciascun film, quasi tutte mancanti. Come
-misura della somiglianza fra due utenti adottiamo la similarità del coseno,
-introdotta nella {doc}`sezione di algebra lineare
+voti, un vettore che ha tante componenti quanti sono i film, quasi tutte
+mancanti. Come misura della somiglianza fra due utenti adottiamo la similarità
+del coseno, introdotta nella {doc}`sezione di algebra lineare
 </Matematica/algebra-lineare>`, ristretta all'insieme $\mathcal{I}_{uv}$ dei
 film votati da entrambi:
 
@@ -160,15 +165,16 @@ quella lettera indica il numero di fattori latenti, che è una grandezza del
 tutto diversa.
 
 La formula ha due casi degeneri, e il secondo è meno ovvio del primo. Il caso
-$|\mathcal{I}_{uv}| = 0$ è evidente: la similarità non è definita e i due utenti
-restano scollegati, un falso negativo sgradevole ma riconoscibile. Con
+$|\mathcal{I}_{uv}| = 0$ è evidente: la similarità non è definita e i due
+utenti restano scollegati, un falso negativo sgradevole ma riconoscibile. Con
 $|\mathcal{I}_{uv}| = 1$, invece, la formula restituisce sempre
 $\mathrm{sim}(u,v) = 1$, qualunque siano i due voti: anche se uno ha dato 1 e
 l'altro 5, numeratore e denominatore coincidono. Il metodo produce così un
 vicino con la similarità massima, e quindi con il peso massimo nella media,
 senza che i dati lo giustifichino. Centrare i voti sposta il problema di un
-passo senza risolverlo: su un solo film la correlazione di Pearson non è nemmeno
-definita, e su due vale $\pm 1$ ogni volta che è definita.
+passo senza risolverlo: su un solo film la correlazione di Pearson, che a ogni
+voto sottrae la media dell'utente sui film in comune, non è nemmeno definita, e
+su due vale $\pm 1$ ogni volta che è definita.
 
 Per sapere quanto spesso si presenti questo caso basta una stima semplice. Se
 due utenti hanno $n_u$ e $n_v$ voti, sparsi a caso su $m$ film, in media hanno
@@ -207,12 +213,13 @@ $$
 {\sum_{v \in \mathcal{N}_i(u)} \lvert \mathrm{sim}(u,v)\rvert} .
 $$
 
-Nella *similarità*, invece, la centratura cambia la metrica, e con essa il nome.
-Se la media sottratta è calcolata sui soli film di $\mathcal{I}_{uv}$, si
+Nella *similarità*, invece, la centratura cambia la metrica, e con essa il
+nome. Se la media sottratta è calcolata sui soli film di $\mathcal{I}_{uv}$, si
 ottiene esattamente la correlazione di Pearson; se è la media di *tutti* i voti
 dell'utente, si ottiene il **coseno centrato** (*mean-centered cosine*), una
-variante vicina ma distinta. Delle due centrature, nella previsione e nella
-similarità, si possono adottare entrambe, una sola o nessuna.
+variante vicina ma distinta. Le due centrature, nella previsione e nella
+similarità, sono indipendenti: si può adottare l'una, l'altra, entrambe o
+nessuna.
 
 Anche il nome della correlazione è ambiguo. GroupLens calcolava medie e somme
 sui soli articoli votati da entrambi {cite}`resnick1994grouplens`, e la sua è la
@@ -354,9 +361,9 @@ gliel'ha mai proposta.
 `````{tab} Superiore
 
 Associamo a ogni utente $u$ un vettore $\mathbf{p}_u \in \mathbb{R}^k$ e a ogni
-film $i$ un vettore $\mathbf{q}_i \in \mathbb{R}^k$, dove $k$ è dell'ordine
-delle decine, mentre la matrice originale ha decine di migliaia di colonne. Il
-voto previsto è
+film $i$ un vettore $\mathbf{q}_i \in \mathbb{R}^k$, dove $k$ è di solito
+dell'ordine delle decine o delle centinaia, mentre la matrice originale ha
+decine di migliaia di colonne. Il voto previsto è
 
 $$
 \hat{r}_{ui} \;=\; \mu + b_u + b_i + \mathbf{p}_u^\top \mathbf{q}_i ,
@@ -384,18 +391,19 @@ dell'algebra lineare. Su una matrice completa la migliore approssimazione di
 rango $k$ in norma di Frobenius ha forma chiusa, la SVD troncata: è il teorema
 di Eckart e Young, presentato nella {doc}`sezione su ortogonalità e proiezioni
 </Matematica/ortogonalita-proiezioni>`. Se mancano dei valori, quella
-forma chiusa non esiste più. Minimizzare l'errore sulle sole celle osservate è
-un'approssimazione di rango basso *pesata* (con peso $1$ sulle celle note e $0$
-sulle altre), un problema non convesso e NP-difficile già per rango uno
-{cite}`gillis2011lowrank`, per cui nella pratica ci si accontenta di un minimo
-locale. Riempire di zeri le celle vuote per tornare alla SVD vorrebbe dire
-dichiarare che ogni film non visto vale zero stelle. Nella fattorizzazione per
-feedback esplicito, quindi, le celle vuote sono incognite e restano fuori dalla
-somma. Se nel gergo del Netflix Prize il metodo si chiama ancora «SVD», è per
-un'eredità del nome, che non ha più legami con la matematica. A renderlo
-popolare fu Simon Funk, che l’11 dicembre 2006 descrisse in un post come
-addestrarlo con la discesa del gradiente sui soli voti noti, un fattore alla
-volta {cite}`funk2006netflix`.
+forma chiusa non esiste più. Anche trascurando la penalità, minimizzare
+l'errore sulle sole celle osservate è un'approssimazione di rango basso
+*pesata* (con peso $1$ sulle celle note e $0$ sulle altre), un problema non
+convesso e NP-difficile già per rango uno {cite}`gillis2011lowrank`, per cui
+nella pratica ci si accontenta di un minimo locale. Riempire di zeri le celle
+vuote per tornare alla SVD vorrebbe dire dichiarare che ogni film non visto
+vale zero stelle. Nella fattorizzazione per feedback esplicito, quindi, le
+celle vuote sono incognite e restano fuori dalla somma. Se nel gergo del
+Netflix Prize il metodo si chiama ancora «SVD», è per un'eredità del nome: il
+legame con la SVD vale soltanto per la matrice completa. A renderlo popolare fu
+Simon Funk, che l’11 dicembre 2006 descrisse in un post come addestrarlo con la
+discesa del gradiente sui soli voti noti, un fattore alla volta
+{cite}`funk2006netflix`.
 
 Questo vincolo, però, vale per il feedback esplicito e non è una proprietà
 generale della raccomandazione: sul feedback implicito il metodo canonico fa
@@ -404,12 +412,12 @@ l'opposto. Hu, Koren e Volinsky osservano che il feedback raccolto fornisce
 {cite}`hu2008collaborative`. Il loro modello introduce quindi due quantità
 distinte. La prima, che chiamiamo $\pi_{ui}$ per non usare due volte la stessa
 lettera, è una **preferenza** $\pi_{ui} = \mathbb{1}[n_{ui} > 0]$, che vale $1$
-se un'interazione c'è stata.
-La seconda è una **confidenza** $c_{ui} = 1 + \alpha\, n_{ui}$, che dice quanto
+se un'interazione c'è stata. La seconda è una **confidenza** $c_{ui} = 1 +
+\alpha\, n_{ui}$, con $\alpha > 0$ da scegliere sui dati, che dice quanto
 crediamo a quella preferenza: chi ha guardato una serie dieci volte è un caso
 più solido di chi l'ha aperta una sera. Qui $n_{ui}$ non è un voto, ma il
 conteggio delle interazioni, che è tutto ciò che il feedback implicito lascia.
-Si minimizza
+Il modello non ha né la media globale né i bias, e si minimizza
 
 $$
 \sum_{u,i} c_{ui}\big(\pi_{ui} - \mathbf{p}_u^\top \mathbf{q}_i\big)^2
@@ -442,21 +450,21 @@ vent'anni ed è tutt'altro che superato: ricalibrato con cura, resta competitivo
 con i metodi più recenti sugli stessi banchi di prova su cui questi erano stati
 presentati {cite}`rendle2022revisiting`.
 
-Per il caso esplicito restano due algoritmi di ottimizzazione fra cui scegliere.
-La discesa stocastica del gradiente (SGD) considera le triple $(u, i, r_{ui})$
-una alla volta: calcolato l'errore $e_{ui} = r_{ui} - \hat{r}_{ui}$, aggiorna
-$b_u \leftarrow b_u + \eta\,(e_{ui} - \lambda b_u)$,
-$b_i \leftarrow b_i + \eta\,(e_{ui} - \lambda b_i)$,
-$\mathbf{p}_u \leftarrow \mathbf{p}_u +
-\eta\,(e_{ui}\,\mathbf{q}_i - \lambda\,\mathbf{p}_u)$ e
-$\mathbf{q}_i \leftarrow \mathbf{q}_i +
-\eta\,(e_{ui}\,\mathbf{p}_u - \lambda\,\mathbf{q}_i)$, con un costo di $O(k)$
-per voto {cite}`koren2009matrix`. ALS, invece, risolve in forma chiusa
-alternando $\mathbf{P}$ e $\mathbf{Q}$: fissata $\mathbf{Q}$, il calcolo di ogni
-$\mathbf{p}_u$ è una regressione ridge sui film che $u$ ha votato. Trascurando
-per brevità i bias, siano $\mathbf{Q}_u$ la matrice che ha per righe i
-$\mathbf{q}_i^\top$ di quei film e $\tilde{\mathbf{r}}_u$ il vettore dei voti
-corrispondenti; allora
+Per il caso esplicito restano due algoritmi di ottimizzazione fra cui
+scegliere. La discesa stocastica del gradiente (SGD) considera le triple $(u,
+i, r_{ui})$ una alla volta: calcolato l'errore $e_{ui} = r_{ui} -
+\hat{r}_{ui}$, aggiorna, con un tasso di apprendimento $\eta$ che assorbe il
+fattore $2$ della derivata, $b_u \leftarrow b_u + \eta\,(e_{ui} - \lambda
+b_u)$, $b_i \leftarrow b_i + \eta\,(e_{ui} - \lambda b_i)$, $\mathbf{p}_u
+\leftarrow \mathbf{p}_u + \eta\,(e_{ui}\,\mathbf{q}_i - \lambda\,\mathbf{p}_u)$
+e $\mathbf{q}_i \leftarrow \mathbf{q}_i + \eta\,(e_{ui}\,\mathbf{p}_u -
+\lambda\,\mathbf{q}_i)$, con un costo di $O(k)$ per voto
+{cite}`koren2009matrix`. L'ALS, invece, alterna $\mathbf{P}$ e $\mathbf{Q}$ e
+ogni volta risolve in forma chiusa il problema che resta: fissata $\mathbf{Q}$,
+il calcolo di ogni $\mathbf{p}_u$ è una regressione ridge sui film che $u$ ha
+votato. Trascurando per brevità i bias, siano $\mathbf{Q}_u$ la matrice che ha
+per righe i $\mathbf{q}_i^\top$ di quei film e $\tilde{\mathbf{r}}_u$ il
+vettore dei voti corrispondenti; allora
 
 $$
 \mathbf{p}_u = \big(\mathbf{Q}_u^\top \mathbf{Q}_u + \lambda\, n_u\, \mathbf{I}\big)^{-1}
@@ -484,9 +492,9 @@ arriva dipende quindi anche da quello da cui si è partiti.
 
 `````
 
-[I fattori latenti non hanno un significato fissato in partenza]{.pt-matita}. Il
-prodotto $\mathbf{P}\mathbf{Q}^\top$, infatti, resta lo stesso se si sostituisce
-$\mathbf{P}$ con $\mathbf{P}\mathbf{A}$ e $\mathbf{Q}$ con
+[I fattori latenti non hanno un significato fissato in partenza]{.pt-matita}.
+Il prodotto $\mathbf{P}\mathbf{Q}^\top$, infatti, resta lo stesso se si
+sostituisce $\mathbf{P}$ con $\mathbf{P}\mathbf{A}$ e $\mathbf{Q}$ con
 $\mathbf{Q}\mathbf{A}^{-\top}$, per qualunque matrice invertibile $\mathbf{A}$
 di dimensioni $k \times k$, perché
 $\mathbf{P}\mathbf{A}\,(\mathbf{Q}\mathbf{A}^{-\top})^\top =
@@ -496,7 +504,7 @@ fattore è quindi definito solo a meno di una trasformazione, e nessuna
 coordinata si può chiamare «commedia» se non dopo averla confrontata con
 un'etichetta esterna. Per questo una raccomandazione ottenuta con la
 fattorizzazione è difficile da spiegare, e le spiegazioni che si leggono nelle
-interfacce («perché hai visto X») vengono di solito dalla variante
+interfacce («perché hai visto X») si ricavano più facilmente dalla variante
 oggetto-oggetto del filtraggio a vicini.
 
 ## Il modello in PyTorch
@@ -620,14 +628,15 @@ utenti ha almeno un film in comune, e di queste l’83% ne ha uno o due soltanto
 identici utenti che non lo sono, e per questo qui si passa direttamente ai
 fattori latenti.
 
-L'addestramento è un normale ciclo di PyTorch. A ogni epoca, cioè a ogni
-passaggio completo sui voti, il modello fa le sue previsioni, si calcola di
-quanto ha sbagliato, e l'ottimizzatore aggiorna i vettori latenti. L'errore si
-misura con l'errore quadratico medio, la MSE incontrata nella {doc}`sezione
-sulle metriche </MachineLearning/metriche>`. Il Netflix Prize usava l'RMSE,
-cioè la radice quadrata della MSE stampata dal codice. Una MSE di $0{,}35$
-corrisponde quindi a un errore di circa $0{,}59$ stelle, perché
-$\sqrt{0{,}35} \approx 0{,}59$.
+L'addestramento è un normale ciclo di PyTorch. Un passaggio completo sui voti
+si chiama epoca, e i voti vi entrano a gruppi (*batch*): per ogni gruppo il
+modello fa le sue previsioni, si calcola di quanto ha sbagliato, e
+l'ottimizzatore aggiorna i vettori latenti. L'errore si misura con l'errore
+quadratico medio, la MSE incontrata nella {doc}`sezione sulle
+metriche </MachineLearning/metriche>`. Il Netflix Prize usava l'RMSE, cioè la
+radice quadrata della MSE stampata dal codice. Una MSE di $0{,}35$ corrisponde
+quindi a un errore di circa $0{,}59$ stelle, perché $\sqrt{0{,}35} \approx
+0{,}59$.
 
 Alla loss si aggiunge la regolarizzazione $L_2$ della formula, che nel codice
 corrisponde al `weight_decay` dell'ottimizzatore: a ogni passo spinge i
@@ -665,15 +674,15 @@ epoca 20 · MSE visti 0.034 · MSE tenuti da parte 0.481 · banale 0.997
 epoca 30 · MSE visti 0.014 · MSE tenuti da parte 0.348 · banale 0.997
 ```
 
-Sui voti di addestramento l'MSE scende a $0{,}014$, praticamente zero, ma questo
-numero, da solo, non dimostra niente. Il modello ha infatti
-$(300 + 200) \cdot 8 + 500 + 1 = 4.501$ parametri: un vettore di otto numeri per
-ciascuno dei 300 utenti e dei 200 film, un bias per ciascuno di loro e la media
-globale. L'otto è il `k=8` del codice, un po’ più dei quattro fattori con cui i
-voti sono stati costruiti, perché nei dati reali quel numero non si conosce. I
-voti di addestramento sono $4.800$, quasi un parametro per voto, e con tanta
-libertà un errore basso su quei voti è ciò che ci si aspetta anche da un modello
-che li ha soltanto memorizzati.
+Sui voti di addestramento l'MSE scende a $0{,}014$, praticamente zero, ma
+questo numero, da solo, non dimostra niente. Il modello ha infatti $(300 + 200)
+\cdot 8 + 500 + 1 = 4.501$ parametri: un vettore di otto numeri per ciascuno
+dei 300 utenti e dei 200 film, un bias per ciascuno di loro e la media globale.
+L'otto è il `k=8` del codice, il doppio dei quattro fattori con cui i voti sono
+stati costruiti, perché nei dati reali quel numero non si conosce. I voti di
+addestramento sono $4.800$, quasi un parametro per voto, e con tanta libertà un
+errore basso su quei voti è ciò che ci si aspetta anche da un modello che li ha
+soltanto memorizzati.
 
 Il numero che conta è l'errore sui voti tenuti da parte, che non entrano
 nell'addestramento (anche se 91 stanno su celle già viste). Su questi voti l'MSE
@@ -690,8 +699,9 @@ Con la stessa misura si sceglie il valore di `weight_decay`. L'addestramento si
 ripete da cinque partenze diverse (cinque semi per l'inizializzazione), provando
 quattro valori con Adam e due con AdamW, una variante di Adam che applica la
 regolarizzazione in un altro punto del passo. Per ciascun valore si guardano
-l'intervallo in cui cadono gli errori sulle cinque partenze e la norma media dei
-vettori $\mathbf{p}_u$, che dice quanto la regolarizzazione li ha accorciati.
+l'intervallo in cui cadono gli errori delle cinque partenze e la norma media
+dei vettori $\mathbf{p}_u$, che dice quanto la regolarizzazione li ha
+accorciati.
 
 ```python
 def addestra(ottimizzatore, lam, seme):
@@ -735,15 +745,16 @@ AdamW           0.1   0.011-0.015  0.294-0.365 (media 0.323)   1.29
 
 Senza regolarizzazione, l'errore sui voti tenuti da parte va da $0{,}39$ a
 $0{,}55$, secondo la partenza. Con $10^{-4}$ l'errore di addestramento non
-cambia, ma quello sui voti nuovi scende fra $0{,}27$ e $0{,}35$: il peggiore dei
-cinque modelli regolarizzati batte il migliore dei cinque senza
+cambia, ma quello sui voti nuovi scende fra $0{,}27$ e $0{,}35$: il peggiore
+dei cinque modelli regolarizzati batte il migliore dei cinque senza
 regolarizzazione. Passando a $10^{-3}$ l'errore di addestramento sale a
-$0{,}08$, mentre quello sui voti nuovi scende ancora un poco in media ($0{,}289$
-contro $0{,}315$) e, soprattutto, smette di dipendere dalla partenza. A
-$10^{-2}$, infine, i vettori latenti finiscono a zero (norma $0{,}00$) e il
-modello non personalizza più. Restano la media e i bias, che, stimati su sedici
-voti per utente e ventiquattro per film, contengono più rumore che informazione,
-e l'errore ($1{,}016$) supera quello della previsione banale.
+$0{,}08$, mentre quello sui voti nuovi scende ancora un poco in media
+($0{,}289$ contro $0{,}315$) e, soprattutto, quasi non dipende più dalla
+partenza. A $10^{-2}$, infine, i vettori latenti finiscono a zero (norma
+$0{,}00$) e il modello non personalizza più. Restano la media e i bias; questi
+ultimi, stimati su sedici voti per utente e ventiquattro per film, contengono
+più rumore che informazione, perché nella formula che genera i nostri voti i
+bias non ci sono, e l'errore ($1{,}016$) supera quello della previsione banale.
 
 Il valore buono sta in mezzo, e si cerca sui dati. In questo esempio, però, gli
 stessi voti messi da parte servono sia a scegliere il valore sia a misurare
@@ -751,12 +762,11 @@ l'errore, che risulta quindi un po’ ottimista: per un numero da riportare
 servirebbe un terzo insieme di voti, distinto dai primi due.
 
 Con $10^{-4}$ AdamW dà praticamente gli stessi numeri del modello senza
-regolarizzazione, e per ottenere da AdamW la stessa regolarizzazione che Adam
-produce con $10^{-4}$ bisogna impostare
-$10^{-1}$, un valore mille volte più grande. Dunque [lo stesso numero, in due
-ottimizzatori quasi uguali, produce una regolarizzazione diversa]{.pt-matita}.
-La ragione sta nel modo in cui la regolarizzazione del codice si discosta da
-quella della formula.
+regolarizzazione. Dei due valori provati, quello che si avvicina all'effetto di
+Adam con $10^{-4}$ è $10^{-1}$, mille volte più grande. Dunque [lo stesso
+numero, in due ottimizzatori quasi uguali, produce una regolarizzazione
+diversa]{.pt-matita}. La ragione sta nel modo in cui la regolarizzazione del
+codice si discosta da quella della formula.
 
 `````{tab} Elementare
 
@@ -767,29 +777,30 @@ inventarsi numeri enormi per riprodurre un voto isolato. Quanto stringere il
 freno lo dicono i voti messi da parte. Se il freno è troppo allentato, il
 modello impara i voti a memoria; se è troppo stretto, le manopole restano tutte
 a zero, cioè il modello dà a ciascuno soltanto la media del sito con le sue due
-correzioni, e sbaglia più di chi desse a tutti il voto medio.
+correzioni, e nel nostro esempio sbaglia più di chi desse a tutti il voto
+medio.
 
 Nel codice, però, il freno differisce da quello della formula in tre punti. Il
-primo è che frena tutte le manopole a ogni ritocco, anche quelle delle persone e
-dei film che in quel momento non sono coinvolti. Il secondo è che frena perfino
-il numero che contiene la media dei voti del sito, che non andrebbe toccato,
-perché non inventa niente: registra un fatto. Il terzo riguarda Adam, che fa
-passi più o meno della stessa lunghezza qualunque sia la spinta che riceve, e
-quindi ingrandisce le spinte piccole. La spinta del freno è piccolissima, e Adam
-la ingrandisce come tutte le altre, mentre AdamW la tiene fuori da questo
-ingrandimento. Per questo lo stesso numero scritto nel codice frena mille volte
-di più in Adam che in AdamW.
+primo è che frena tutte le manopole a ogni ritocco, anche quelle delle persone
+e dei film che in quel momento non sono coinvolti. Il secondo è che frena
+perfino il numero che contiene la media dei voti del sito, che non andrebbe
+toccato, perché non inventa niente: registra un fatto. Il terzo riguarda Adam,
+che fa passi più o meno della stessa lunghezza qualunque sia la spinta che
+riceve, e quindi ingrandisce le spinte piccole. La spinta del freno è
+piccolissima, e Adam la ingrandisce come tutte le altre, mentre AdamW la tiene
+fuori da questo ingrandimento. Per questo lo stesso numero scritto nel codice
+frena circa mille volte di più in Adam che in AdamW.
 
 `````
 
 `````{tab} Superiore
 
 Il parametro `weight_decay` si discosta dalla penalità della formula in tre
-punti. In primo luogo penalizza a ogni passo *tutti* i parametri, non soltanto i
-$\mathbf{p}_u, \mathbf{q}_i, b_u, b_i$ delle coppie del batch; nella loss,
+punti. In primo luogo penalizza a ogni passo *tutti* i parametri, non soltanto
+i $\mathbf{p}_u, \mathbf{q}_i, b_u, b_i$ delle coppie del batch; nella loss,
 invece, la penalità sta dentro la somma su $\mathcal{K}$, e ogni $\mathbf{p}_u$
-vi compare una volta per ciascuno dei suoi voti, cioè con peso $\lambda n_u$. In
-secondo luogo agisce anche sulla media globale $\mu$, che il regolarizzatore
+vi compare una volta per ciascuno dei suoi voti, cioè con peso $\lambda n_u$.
+In secondo luogo agisce anche sulla media globale $\mu$, che il regolarizzatore
 della loss non include, e la attira verso zero invece che verso la media dei
 voti. In terzo luogo, in Adam il termine $\lambda\theta$ entra nel gradiente,
 $g = \partial\mathcal{L}/\partial\theta + \lambda\theta$, e l'aggiornamento
@@ -798,19 +809,22 @@ divide per la radice del momento secondo, come spiega la {doc}`sezione
 sull'ottimizzazione </DeepLearning/ottimizzazione-regolarizzazione>`. Il
 decadimento effettivo vale quindi circa $\eta\lambda/\sqrt{\hat{v}}$: è diverso
 per ogni parametro, e tanto più forte quanto più piccoli sono i suoi gradienti.
+C'è poi una differenza di scala: nel codice l'errore quadratico è una media sul
+batch, mentre la penalità vi si aggiunge per intero, e quindi i valori dei due
+$\lambda$ non si possono confrontare direttamente.
 
-AdamW {cite}`loshchilov2019decoupled` applica invece il decadimento direttamente
-ai pesi, $\theta \leftarrow \theta(1 - \eta\lambda)$, fuori dalla
-normalizzazione. Con $\eta = 0{,}01$ e $\lambda = 10^{-4}$ si ottiene un fattore
-$1 - 10^{-6}$ per passo, e nei $570$ passi dell'addestramento ($30$ epoche da
-$19$ batch) i pesi cambiano di meno di un millesimo: per questo AdamW con
-$10^{-4}$ dà praticamente gli stessi numeri del modello senza regolarizzazione.
-Il fatto che ad AdamW serva un $\lambda$ mille volte più grande per ottenere lo
-stesso effetto di Adam con $10^{-4}$ indica l'ordine di grandezza di
-$\sqrt{\hat{v}}$ sui gradienti degli embedding, circa $10^{-3}$. Chi vuole
-applicare la formula alla lettera scrive la penalità dentro la loss, sui soli
-parametri del batch e senza $\mu$; AdamW elimina il terzo scostamento, ma lascia
-i primi due.
+AdamW {cite}`loshchilov2019decoupled` applica invece il decadimento
+direttamente ai pesi, $\theta \leftarrow \theta(1 - \eta\lambda)$, fuori dalla
+normalizzazione. Con $\eta = 0{,}01$ e $\lambda = 10^{-4}$ si ottiene un
+fattore $1 - 10^{-6}$ per passo, e nei $570$ passi dell'addestramento ($30$
+epoche da $19$ batch) i pesi cambiano di meno di un millesimo: per questo AdamW
+con $10^{-4}$ dà praticamente gli stessi numeri del modello senza
+regolarizzazione. Il fatto che ad AdamW serva un $\lambda$ circa mille volte
+più grande per ottenere un effetto paragonabile a quello di Adam con $10^{-4}$
+indica l'ordine di grandezza di $\sqrt{\hat{v}}$ sui gradienti degli embedding,
+circa $10^{-3}$. Chi vuole applicare la formula alla lettera scrive la penalità
+dentro la loss, sui soli parametri del batch e senza $\mu$; AdamW elimina il
+terzo scostamento, ma lascia i primi due e la differenza di scala.
 
 `````
 
@@ -829,9 +843,9 @@ molto di più, quindi gli errori che si ottengono su MovieLens non sono questi.
 
 Il filtraggio collaborativo usa soltanto la matrice delle interazioni, e da
 questo dipendono due suoi limiti: la partenza a freddo e il bias di popolarità.
-[Entrambi si attenuano con informazioni esterne alla matrice o con
-l'esplorazione, non con un modello migliore addestrato sugli stessi
-dati]{.pt-matita}.
+[Nessuno dei due si elimina con un modello migliore addestrato sugli stessi
+dati: servono informazioni esterne alla matrice, oppure
+l'esplorazione]{.pt-matita}.
 
 `````{tab} Elementare
 
@@ -886,22 +900,23 @@ su quell'oggetto. I rimedi richiedono perciò informazioni o strumenti esterni
 al filtraggio collaborativo. Da un lato ci sono i modelli *content-based* o
 ibridi, che inizializzano l'embedding dai metadati (genere, cast, descrizione,
 per gli oggetti) o da questionari e dati demografici (per gli utenti).
-Dall'altro ci sono le
-strategie di esplorazione, che mostrano l'oggetto nuovo a qualcuno per
-raccogliere interazioni mirate nei primi giorni di vita. Queste ultime ricadono
-nel problema dei {doc}`bandit a più braccia </ReinforcementLearning/banditi>`:
-UCB, il Thompson sampling e il bandit contestuale con cui Li e colleghi
-sceglievano le notizie da proporre {cite}`li2010contextual`.
+Dall'altro ci sono le strategie di esplorazione, che mostrano l'oggetto nuovo a
+qualcuno per raccogliere interazioni mirate nei primi giorni di vita. Queste
+ultime ricadono nel problema dei {doc}`bandit a più
+braccia </ReinforcementLearning/banditi>`: UCB, il Thompson sampling e LinUCB,
+una versione contestuale di UCB con cui Li e colleghi sceglievano le notizie da
+proporre {cite}`li2010contextual`.
 
 In attesa che una di queste strategie abbia effetto, il ripiego standard è la
 classifica dei titoli più popolari, una scelta meno rozza di quanto sembri. Per
 un utente di cui non si sa nulla il termine $\mathbf{p}_u^\top \mathbf{q}_i$ è
-rumore attorno allo zero, o è esattamente zero se l'embedding è finito a zero, e
-del modello resta soltanto $\mu + b_i$: un ordinamento per gradimento medio del
-titolo, uguale per tutti. Il sistema propone quindi già una classifica non
-personalizzata, e conviene costruirla di proposito e renderla robusta, perché
-$b_i$ stimato su una manciata di voti è esposto allo stesso rischio della
-similarità calcolata su due film in comune.
+rumore attorno allo zero, o è esattamente zero se l'embedding è finito a zero,
+e del modello resta soltanto $\mu + b_i$: un ordinamento per gradimento medio
+del titolo, diverso da quello per numero di interazioni ma anch'esso uguale per
+tutti. Il sistema propone quindi già una classifica non personalizzata, e
+conviene costruirla di proposito e renderla robusta, perché $b_i$ stimato su
+una manciata di voti è esposto allo stesso rischio della similarità calcolata
+su due film in comune.
 
 **Bias di popolarità.** La distribuzione delle interazioni è a coda lunga, e
 l'obiettivo di minimizzare l'errore medio concentra la capacità del modello
@@ -912,7 +927,10 @@ esposizione. Le contromisure (ripesare le coppie per propensità inversa,
 penalizzare la popolarità nel punteggio, imporre quote di diversità nella lista
 finale) rendono il sistema più equo verso la coda sacrificando qualche punto di
 accuratezza sulla testa, e il punto in cui fermarsi è un compromesso da
-scegliere.
+scegliere. Popolarità e propensità, però, si stimano di solito dalla matrice
+stessa, e per questo tali contromisure attenuano il bias senza eliminarlo: sui
+titoli mai mostrati a nessuno le informazioni possono venire soltanto
+dall'esterno della matrice o dall'esplorazione.
 
 La popolarità, tuttavia, non è soltanto una patologia. Raccomandare i titoli più
 popolari significa ordinare gli oggetti secondo
@@ -979,20 +997,20 @@ dati dalla matrice al grafo, che per la partenza a freddo offre qualche rimedio.
 ```{admonition} Da ricordare
 :class: important
 - Il filtraggio collaborativo prevede i gusti di un utente dai giudizi degli
-  utenti (o degli oggetti) simili, usando soltanto la matrice dei voti, senza
-  alcuna informazione sui contenuti.
+  utenti simili (o da quelli sugli oggetti simili), usando soltanto la matrice
+  dei voti, senza alcuna informazione sui contenuti.
 - La fattorizzazione di matrici comprime la matrice in fattori latenti,
   $\hat{r}_{ui} = \mu + b_u + b_i + \mathbf{p}_u^\top \mathbf{q}_i$, con una
   loss MSE regolarizzata sui soli voti osservati. La restrizione ai voti
   osservati vale per il feedback esplicito: per il feedback implicito il metodo
   canonico (iALS) somma su tutte le celle e le distingue con un peso di
   confidenza.
-- In PyTorch il modello è composto da quattro `nn.Embedding` (due per i
-  vettori latenti, due per i bias) e da un prodotto scalare: poche righe, per la
-  famiglia di modelli che al Netflix Prize superò i metodi a vicini. Con quasi
-  un parametro per voto, l'MSE di addestramento non misura la generalizzazione:
-  nell'esempio vale $0{,}014$ sui voti visti, contro $0{,}35$ su quelli tenuti
-  da parte.
+- In PyTorch il modello è composto da quattro `nn.Embedding` (due per i vettori
+  latenti, due per i bias), da un parametro per la media globale e da un
+  prodotto scalare: poche righe, per la famiglia di modelli che al Netflix
+  Prize superò i metodi a vicini. Con quasi un parametro per voto, l'MSE di
+  addestramento non misura la generalizzazione: nell'esempio l'MSE vale
+  $0{,}014$ sui voti visti, contro $0{,}35$ su quelli tenuti da parte.
 - La regolarizzazione $L_2$ si calibra sui voti tenuti da parte: con Adam e
   `weight_decay` $10^{-4}$ l'MSE scende in media da $0{,}446$ a $0{,}315$,
   mentre con $10^{-2}$ gli embedding vanno a zero e il modello smette di

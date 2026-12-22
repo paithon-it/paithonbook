@@ -20,16 +20,16 @@ filone dei suoi studi. Non poteva immaginare che, più di sessant'anni dopo,
 questa sua formula sarebbe diventata uno degli strumenti più usati per spiegare
 la singola decisione di una rete neurale.
 
-L'importanza delle feature risponde a una domanda globale: da quali colonne
-dei dati dipende il modello, *in media*? Chi si vede negare un prestito, però,
-non chiede una media: vuole sapere perché è stata respinta *la sua*
-domanda. Una domanda di questo tipo si dice **locale**, perché riguarda una
-sola risposta del modello e non il suo comportamento complessivo. I modi più
-diffusi di risponderle sono tre: LIME, SHAP e le spiegazioni controfattuali. A
-questi si aggiungono due forme di spiegazione abbastanza diverse dalle prime da
-meritare un paragrafo ciascuna: la regola, che dice fin dove la risposta resta
-la stessa, e l'elenco di ciò che manca, cioè di quello che, se ci fosse,
-cambierebbe la risposta.
+L'importanza delle feature risponde a una domanda globale: da quali colonne dei
+dati dipende il modello, *in media*? Chi si vede negare un prestito, però, non
+chiede una media: vuole sapere perché è stata respinta *la sua* domanda. Una
+domanda di questo tipo si dice **locale**, perché riguarda una sola risposta
+del modello e non il suo comportamento complessivo. I modi più diffusi di
+risponderle sono tre: LIME, SHAP e le spiegazioni controfattuali. A questi si
+aggiungono due forme di spiegazione abbastanza diverse dai primi tre da
+meritare un paragrafo ciascuna: la regola, che dice quali condizioni bastano
+perché la risposta resti la stessa, e l'elenco di ciò che manca, cioè di quello
+che, se ci fosse, cambierebbe la risposta.
 
 ## Perché proprio *questa* risposta
 
@@ -52,8 +52,8 @@ tuttavia semplice *attorno a un punto*. Succede lo stesso con una strada di
 montagna piena di curve: guardata da vicino, per pochi metri, sembra dritta.
 Quel tratto dritto descrive la strada soltanto lì, e dieci tornanti più avanti
 non dice più niente; d'altra parte nessuno gli chiede di farlo. Su questa idea,
-«complicato ovunque, semplice qui accanto», si basano gli strumenti per
-rispondere a Maria.
+«complicato ovunque, semplice qui accanto», si basa il primo degli strumenti
+per rispondere a Maria.
 
 `````
 
@@ -111,10 +111,12 @@ LIME li costruisce estraendo a caso, per ogni casella, un valore fra quelli
 degli altri clienti, e per questo i fantasmi si trovano sparsi un po’
 dappertutto.
 
-Solo il peso, che fa contare poco quelli lontani, li rende «vicini». E
-più caselle ha la pratica, più è raro che un fantasma costruito in questo modo
-somigli a Maria in tutte: alla fine la somma si appoggia su pochi fantasmi, gli
-unici con un peso non trascurabile.
+Solo il peso, che fa contare poco quelli lontani, li rende «vicini». E più
+caselle ha la pratica, più è raro che un fantasma costruito in questo modo
+somigli a Maria in tutte: o la somma si appoggia su pochi fantasmi, gli unici
+con un peso non trascurabile, oppure si fanno contare anche quelli meno simili
+(è ciò che fa il programma degli autori, se non gli si dice altro), e allora la
+spiegazione non riguarda più soltanto i dintorni di Maria.
 
 I punti assegnati alle voci della somma *sono* la spiegazione. Ad esempio: «il
 reddito basso ha spinto verso il no di tanto, i debiti di tanto, l'anzianità
@@ -167,10 +169,12 @@ definito nello spazio dell'input, ma su una **rappresentazione interpretabile**
 binaria $\{0,1\}^{d'}$, che indica la presenza o l'assenza di $d'$ componenti.
 Le componenti sono segmenti contigui di pixel (*superpixel*) per le immagini,
 parole per il testo, intervalli di valori per le colonne numeriche. Le
-perturbazioni si ottengono spegnendo a caso alcune di queste componenti, e non
-modificando i valori originali. È così che LIME si applica a un'immagine:
-nell'esperimento dei lupi e degli husky, la macchia di neve diventata celebre
-è un gruppo di superpixel accesi, e non un insieme di pixel scelti uno per uno.
+perturbazioni si ottengono spegnendo a caso alcune di queste componenti (sui
+dati in tabella ogni valore si estrae a caso, e la componente resta accesa
+soltanto se il valore estratto cade nello stesso intervallo di quello vero). È
+così che LIME si applica a un'immagine: nell'esperimento dei lupi e degli
+husky, la macchia di neve diventata celebre è un gruppo di superpixel accesi, e
+non un insieme di pixel scelti uno per uno.
 
 In pratica si campionano dei punti $\mathbf{z}$ e su ciascuno si valuta
 $f(\mathbf{z})$, la sola cosa che serve del modello: per questo LIME è
@@ -182,25 +186,28 @@ regressione lineare. I coefficienti appresi sono le attribuzioni.
 
 La località, però, non interviene dove ci si aspetterebbe. Nell'implementazione
 tabellare degli autori, i campioni non vengono generati attorno a
-$\mathbf{x}_0$, ma estratti dalla distribuzione marginale del training set:
-l'opzione `sample_around_instance` è falsa per default, e per di più le colonne
-continue vengono discretizzate in quartili prima di essere perturbate.
-[Soltanto il peso $\pi_{\mathbf{x}_0}$, applicato a valle, introduce la
-vicinanza a $\mathbf{x}_0$]{.pt-matita}. Di conseguenza la fedeltà locale
-dipende da quanti dei punti generati sull'intero dominio cadono vicino a
-$\mathbf{x}_0$, e in alta dimensione questi punti sono pochi.
+$\mathbf{x}_0$, ma estratti, colonna per colonna, dalla distribuzione del
+training set: per default le colonne continue vengono discretizzate in quartili
+prima di essere perturbate, e l'opzione `sample_around_instance`, che per
+default è falsa, ha effetto soltanto senza la discretizzazione. [A distinguere
+i campioni vicini a $\mathbf{x}_0$ da quelli lontani è soltanto il peso
+$\pi_{\mathbf{x}_0}$, applicato a valle]{.pt-matita}. Di conseguenza la fedeltà
+locale dipende da quanti dei punti generati sull'intero dominio cadono vicino a
+$\mathbf{x}_0$, e in alta dimensione questi punti sono pochi. Per default,
+però, la larghezza del kernel cresce con la radice del numero di colonne, e con
+le colonne discretizzate anche il campione più lontano conserva circa il 41%
+del peso massimo: i campioni contano quasi tutti, ma a scapito della località.
 
-Il metodo ha quattro limiti, che vanno dichiarati. Il primo è l’instabilità. Il
-campionamento casuale e la scelta del kernel rendono la spiegazione sensibile
-ai dettagli, e rieseguire LIME sullo stesso punto può dare coefficienti
-diversi, in buona parte per via del campionamento marginale dei dati in
-tabella. L'instabilità si misura rilanciando il metodo con semi diversi e
-confrontando, fra due rilanci, gli insiemi $\mathcal{K}_1$ e $\mathcal{K}_2$
-delle $k$ feature in testa con l'indice di Jaccard $|\mathcal{K}_1 \cap
-\mathcal{K}_2| / |\mathcal{K}_1 \cup \mathcal{K}_2|$. Se l'indice è lontano da
-$1$, la spiegazione dipende dall'estrazione dei campioni; aumentarne il numero
-la stabilizza, ma ogni campione in più richiede una valutazione del modello in
-più.
+Il metodo ha quattro limiti, che vanno dichiarati. Il primo è l’instabilità.
+Rieseguire LIME sullo stesso punto può dare coefficienti diversi, perché i
+campioni si estraggono ogni volta a caso; e anche a parità di campioni la
+spiegazione dipende dalla scelta del kernel. L'instabilità si misura
+rilanciando il metodo con semi diversi e confrontando, fra due rilanci, gli
+insiemi $\mathcal{K}_1$ e $\mathcal{K}_2$ delle $k$ feature in testa con
+l'indice di Jaccard $|\mathcal{K}_1 \cap \mathcal{K}_2| / |\mathcal{K}_1 \cup
+\mathcal{K}_2|$. Se l'indice è lontano da $1$, la spiegazione dipende
+dall'estrazione dei campioni; aumentarne il numero la stabilizza, ma ogni
+campione in più richiede una valutazione del modello in più.
 
 Una richiesta più forte è che punti vicini ricevano spiegazioni vicine.
 Alvarez-Melis e Jaakkola la misurano con una stima locale della costante di
@@ -228,12 +235,13 @@ la stima per campionamento dei valori di Shapley presentata insieme a SHAP. I
 punti perturbati cadono in buona parte fuori dal supporto dei dati, e un
 modello li può riconoscere. Slack e colleghi {cite}`slack2020fooling`
 costruiscono un classificatore che sui dati veri decide in base a un attributo
-protetto e sui campioni perturbati risponde con una regola innocua: LIME e
-KernelSHAP restituiscono la regola innocua, e l'attributo protetto sparisce
-dalla spiegazione. Un'attribuzione ottenuta per campionamento certifica
-il modello sui punti che ha interrogato, non sui clienti veri. Questi limiti
-spingono ad affiancare a LIME un metodo con fondamenti più solidi, sapendo però
-che l'ultimo dei quattro colpisce anche quello.
+protetto e sui campioni perturbati risponde con una regola innocua: LIME e, un
+po’ meno facilmente, KernelSHAP restituiscono la regola innocua, e l'attributo
+protetto sparisce dal primo posto della spiegazione. Un'attribuzione ottenuta
+per campionamento certifica il modello sui punti che ha interrogato, non sui
+clienti veri. Questi limiti spingono ad affiancare a LIME un metodo con
+fondamenti più solidi, sapendo però che l'ultimo dei quattro colpisce anche
+quello.
 
 `````
 
@@ -318,10 +326,13 @@ convenzione vuol dire «niente». Il primo modo dice su che cosa si appoggia il
 modello; il secondo dice che cosa raccontano i dati, perché tiene conto di come
 reddito e pagamenti vanno insieme nei clienti veri.
 
-La scelta sposta i numeri: se cambia ciò che si mette al posto del valore
-vero, cambia la risposta del modello quando non sa niente; e poiché tutti i
-meriti sono la ripartizione della distanza *da quella risposta*, cambiano
-anche loro.
+La scelta sposta i numeri. Se si mette un valore fisso, cambia la risposta del
+modello quando non sa niente; e poiché tutti i meriti sono la ripartizione
+della distanza *da quella risposta*, cambiano anche loro. Fra i primi due modi,
+invece, quella risposta resta la stessa, cioè la media delle risposte su tutti
+i clienti: a cambiare sono i punteggi intermedi, quelli che il modello dà
+quando conosce soltanto una parte delle colonne, e con essi il modo in cui la
+distanza si divide.
 
 Il modo di dividere rispetta quattro richieste di buon senso, ciascuna con il
 suo nome. L’**efficienza** chiede che la somma dei meriti torni senza avanzi,
@@ -338,16 +349,16 @@ punteggio del cliente fosse la somma di due punteggi calcolati a parte, il
 merito di una colonna sul totale sarebbe la somma dei meriti che la colonna
 riceve su ciascuno dei due. Così un calcolo complicato, se è una somma, si può
 spezzare nei suoi addendi: si calcolano i meriti su ciascuno e si sommano i
-risultati. È così che si trattano i modelli in cui a rispondere sono centinaia
-di alberi che votano.
+risultati. È così che si trattano i modelli in cui la risposta è la somma, o la
+media, delle risposte di centinaia di alberi.
 
-Sono richieste che sembrano ragionevoli a chiunque, anche se c'è chi discute
+Sono richieste che sembrano ragionevoli a chiunque, anche se c'è chi contesta
 che siano quelle giuste per spiegare un modello. La formula del 1953 si usa
 ancora perché [c'è un solo modo di dividere il merito che le soddisfa tutte e
-quattro insieme]{.pt-matita}. Il modo è unico, però, soltanto dopo aver deciso
-che cosa risponde il modello quando non gli si fa sapere una colonna: questa
-decisione spetta a chi fa il calcolo, e nessuna delle quattro richieste dice
-quale sia quella giusta.
+quattro insieme]{.pt-matita}. Il modo è unico, però, soltanto dopo che si è
+deciso che cosa risponde il modello quando non gli si fa sapere una colonna:
+questa decisione spetta a chi fa il calcolo, e nessuna delle quattro richieste
+dice quale sia quella giusta.
 
 `````
 
@@ -444,15 +455,16 @@ Kononenko, che la proposero nel 2010 {cite}`strumbelj2010efficient` e la
 estesero nel 2014 {cite}`strumbelj2014explaining`.
 
 Nel 2017 Scott Lundberg e Su-In Lee {cite}`lundberg2017unified` hanno riunito
-sei metodi esistenti, fra cui LIME e DeepLIFT, in una sola famiglia: quella
-dei metodi che spiegano una risposta come somma di contributi delle feature.
-Hanno poi mostrato che in questa famiglia una sola soluzione rispetta le
-proprietà richieste, cioè i valori di Shapley, che chiamano valori **SHAP**
-(*SHapley Additive exPlanations*), e come stimarla in modo efficiente. LIME ha
-la stessa forma, e a distinguerlo da SHAP è il peso dato alla somiglianza fra
-i casi generati: LIME lo fissa a occhio, SHAP lo ricava dalla formula di
-Shapley. Da allora SHAP è diventato uno degli strumenti più usati per spiegare
-una decisione dall'esterno, a modello già addestrato.
+sei metodi esistenti, fra cui LIME e DeepLIFT, in una sola famiglia: quella dei
+metodi che spiegano una risposta come somma di contributi delle feature. Hanno
+poi mostrato che in questa famiglia una sola soluzione rispetta le proprietà
+richieste, cioè i valori di Shapley, che chiamano valori **SHAP** (*SHapley
+Additive exPlanations*), e come stimarla in modo efficiente. LIME ha la stessa
+forma, e a distinguerlo da SHAP è il peso dato a ciascuno dei casi generati:
+LIME lo fissa a occhio, in base alla somiglianza con il caso da spiegare, SHAP
+lo ricava dalla formula di Shapley. Da allora SHAP è diventato uno degli
+strumenti più usati per spiegare una decisione dall'esterno, a modello già
+addestrato.
 
 `````{tab} Elementare
 
@@ -474,8 +486,8 @@ caso. I meriti sono esatti, s'intende, rispetto al modo che si è scelto per
 
 C'è un caso in cui l'effetto di questa scelta si vede con chiarezza. Nella
 pratica di Maria due caselle dicono quasi la stessa cosa, lo stipendio al mese
-e quello all'anno, e il modello ne guarda una sola. Spegnendo una casella alla
-volta si finisce per chiedere al modello che cosa direbbe di chi guadagna
+e quello all'anno, e il modello ne guarda una sola. Spegnendo una delle due e
+non l'altra si finisce per chiedere al modello che cosa direbbe di chi guadagna
 mille euro al mese e centomila all'anno, cioè di un cliente che non esiste. Il
 risultato è che [il merito va tutto alla casella che il modello guarda, e zero
 all'altra]{.pt-matita}, anche se per Maria l'altra diceva la stessa identica
@@ -521,7 +533,7 @@ Qui si ripresenta la domanda se si voglia spiegare il modello o il mondo, e da
 essa nasce l'equivoco più comune: KernelSHAP spiega sistematicamente il modello,
 mentre chi legge il risultato crede spesso che spieghi il mondo.
 
-TreeSHAP, introdotto in un lavoro successivo degli stessi autori
+TreeSHAP, introdotto in un lavoro successivo di Lundberg, Lee e altri
 {cite}`lundberg2020local`, elimina invece il campionamento per i modelli ad
 albero: propaga lungo l'albero le popolazioni delle coalizioni, con costo
 $O(T L D^2)$, dove $T$ è il numero di alberi, $L$ quello delle foglie e $D$
@@ -561,15 +573,14 @@ modello quando di questo cliente non sa niente: $0{,}20$. Nel disegno la
 risposta base è scritta $\mathbb{E}[f(x)]$, la notazione matematica per «la
 media delle risposte del modello su tutti i clienti». È una delle scelte
 possibili, la più comune: al posto di «niente» si mette la media di tutti,
-invece di uno zero o dei valori di un cliente preso a caso. Se si cambia
-questa scelta si sposta la riga tratteggiata di sinistra e, con essa, tutte le
-barre. Dalla risposta base si impilano poi i contributi, uno per riga,
-partendo dal basso: le
-barre che vanno verso destra, in terracotta, alzano la risposta; quella che
-torna verso sinistra, in teal, la abbassa. La seconda riga tratteggiata è la
-risposta per questo cliente, $0{,}44$, e la somma dei contributi la raggiunge
-esattamente ($0{,}20 + 0{,}18 +
-0{,}10 + 0{,}04 - 0{,}08 = 0{,}44$): è la proprietà chiamata efficienza.
+invece di uno zero o dei valori di un cliente preso a caso. Se si cambia questa
+scelta si sposta la riga tratteggiata di sinistra e, con essa, tutte le barre.
+Dalla risposta base si impilano poi i contributi, uno per riga, partendo dal
+basso: le barre che vanno verso destra, in terracotta, alzano la risposta;
+quella che torna verso sinistra, in teal, la abbassa. La seconda riga
+tratteggiata è la risposta per questo cliente, $0{,}44$, e la risposta base più
+la somma dei contributi la raggiunge esattamente ($0{,}20 + 0{,}18 + 0{,}10 +
+0{,}04 - 0{,}08 = 0{,}44$): è la proprietà chiamata efficienza.
 ```
 
 ## Controfattuali: cosa sarebbe dovuto cambiare
@@ -587,10 +598,11 @@ Gli autori sostenevano che il GDPR non dà un diritto vincolante a farsi
 spiegare il funzionamento del modello, e proponevano il controfattuale come la
 spiegazione che serve comunque all'interessato: gli permette di capire la
 decisione, di contestarla e di sapere che cosa cambiare, senza aprire il
-modello. Nel 2025 la Corte di giustizia, con la sentenza C-203/22, ha indicato
-che, per rispettare i requisiti di trasparenza e intelligibilità, può essere
-appropriato dire all'interessato in che misura una variazione dei suoi dati
-avrebbe portato a un risultato diverso.
+modello. Nel 2025 la Corte di giustizia, con la sentenza C-203/22, ha
+riconosciuto invece all'interessato il diritto a una spiegazione della
+procedura e dei principi applicati ai suoi dati, e ha indicato che può essere
+appropriato dirgli in che misura una variazione dei suoi dati avrebbe portato a
+un risultato diverso.
 
 `````{tab} Elementare
 
@@ -646,11 +658,11 @@ feature immutabili come l'età o l'etnia).
 
 Il problema ha poi un parallelo tecnico esatto: cercare la perturbazione minima
 di $\mathbf{x}_0$ che cambia l'uscita del modello è, formalmente, lo stesso
-problema degli esempi avversari, cioè delle modifiche impercettibili dell'input
-che ingannano una rete. Le hanno scoperte Szegedy e colleghi
-{cite}`szegedy2014intriguing` e le hanno spiegate Goodfellow, Shlens e Szegedy
+problema degli esempi avversari, cioè degli input modificati in modo
+impercettibile che ingannano una rete. Li hanno scoperti Szegedy e colleghi
+{cite}`szegedy2014intriguing` e li hanno spiegati Goodfellow, Shlens e Szegedy
 {cite}`goodfellow2015explaining`; il {doc}`capitolo sull'AI
-responsabile </AIResponsabile/privacy-e-robustezza>` le tratta nella sezione
+responsabile </AIResponsabile/privacy-e-robustezza>` li tratta nella sezione
 che porta il loro nome. La matematica è la stessa, ma l'intento è opposto: un
 esempio avversario nasconde la perturbazione per ingannare il modello, mentre
 un controfattuale la mostra per spiegarlo e per offrire una via d'azione.
@@ -672,23 +684,22 @@ delle loro somiglianze.
 `````{tab} Elementare
 
 Per Maria, la ricerca del controfattuale più vicino indica una sola strada:
-guadagnare seimila euro in più all’anno. Sulla carta è la strada meno
-costosa, ma per lei può essere impraticabile, se ha appena cambiato lavoro e
-per un anno lo stipendio non si muoverà. Le sarebbe servito sapere che c’erano
-anche altre strade: ridurre di trecento euro al mese le rate dei debiti,
-oppure restare altri sei anni nell’impiego attuale, arrivando a otto anni di
-anzianità invece di due.
+guadagnare seimila euro in più all’anno. Sulla carta è la strada meno costosa,
+ma per lei può essere impraticabile, se per contratto lo stipendio resterà
+fermo per un anno. Le sarebbe servito sapere che c’erano anche altre strade:
+ridurre di trecento euro al mese le rate dei debiti, oppure restare altri sei
+anni nell’impiego attuale, arrivando a otto anni di anzianità invece di due.
 
 La ricerca trova una sola strada, e sempre sulla stessa voce, per il modo in
 cui misura il costo. Lo spostamento di ogni voce si misura rispetto a quanto
 quella voce varia di solito fra le persone, e con questa misura ogni passo
-verso il sì ha un costo diverso a seconda della voce: per Maria il reddito è
-la voce su cui il sì costa meno.
+verso il sì ha un costo diverso a seconda della voce: in questo modello, per
+Maria come per chiunque altro, il reddito è la voce su cui il sì costa meno.
 
 Combinare più voci non aiuta, perché ogni tratto di strada percorso con la
 rata costa più dello stesso tratto percorso con il reddito: conviene fare
 tutta la strada con il reddito. Per questo, chiedendo tre risposte senza
-chiedere che siano diverse, se ne otterrebbero tre versioni della stessa:
+chiedere che siano diverse, si otterrebbero tre versioni della stessa:
 seimila euro in più, o qualche centinaio di euro oltre.
 
 [Per avere tre strade diverse bisogna premiare la differenza]{.pt-matita}. Si
@@ -856,29 +867,30 @@ regola.
 Una regola di questo tipo si legge così:
 
 > «Finché il reddito supera i 30 000 € e negli ultimi due anni non ci sono
-> state rate non pagate, questo modello dice sì, qualunque cosa facciano le
+> state rate non pagate, questo modello dice quasi sempre sì, qualunque cosa
+facciano le
 > altre colonne.»
 
 Una regola come questa si chiama **anchor**, in italiano àncora, e cambia il
 tipo di risposta. LIME dice quanto ogni colonna ha pesato *in questo caso*,
-mentre [un anchor dice fin dove la risposta resta la stessa, e questa è una
-promessa verificabile]{.pt-matita}: si prende la regola, si cercano altri casi
-che la soddisfano e si controlla se il modello risponde sempre allo stesso
-modo.
+mentre [un anchor dice quali condizioni bastano perché la risposta resti quasi
+sempre la stessa, e questa è una promessa verificabile]{.pt-matita}: si prende
+la regola, si cercano altri casi che la soddisfano e si controlla se il modello
+risponde sempre allo stesso modo.
 
 Da questa verifica nascono le due misure che accompagnano ogni anchor. La
 **precisione** (*precision*) dice quanto spesso la regola indovina la risposta
 del modello: se su cento clienti che soddisfano la regola il modello dice sì a
 novantasette, la precisione è del 97%. La **copertura** (*coverage*) dice a
 quanti clienti la regola si applica: se su diecimila clienti duemila hanno un
-reddito sopra 30 000 e nessuna rata non pagata, la copertura è del 20%.
+reddito sopra i 30 000 € e nessuna rata non pagata, la copertura è del 20%.
 
-Le due misure variano in senso opposto: più condizioni si aggiungono, più la
-regola diventa precisa e meno persone la soddisfano. Una regola con dieci
-condizioni è quasi sempre esatta, ma vale per quasi nessuno; una regola con
-una condizione sola vale per molti, ma sbaglia spesso. In pratica un buon
-anchor vale per il maggior numero possibile di persone senza scendere sotto la
-precisione richiesta, e di solito è anche il più corto.
+Le due misure variano di solito in senso opposto: più condizioni si aggiungono,
+meno persone soddisfano la regola, e di norma la regola diventa più precisa.
+Una regola con dieci condizioni è quasi sempre esatta, ma vale per quasi
+nessuno; una regola con una condizione sola vale per molti, ma sbaglia spesso.
+In pratica un buon anchor vale per il maggior numero possibile di persone senza
+scendere sotto la precisione richiesta, e di solito è anche il più corto.
 
 Su una fotografia il problema si complica: prima ancora di scrivere una regola
 bisogna decidere che cosa sia una condizione, cioè tornare a dividere
@@ -922,9 +934,10 @@ cerca quello di copertura massima, $\operatorname{cov}(A) =
 procede aggiungendo una condizione alla volta e stimando ogni volta la
 precisione per campionamento. Dato che ogni valutazione ha un costo, la scelta
 del candidato da affinare è formulata come un problema di *best-arm
-identification*, lo stesso che affrontano i {doc}`bandit a più
-braccia </ReinforcementLearning/banditi>`, e l'algoritmo KL-LUCB fornisce gli
-intervalli di confidenza sulla precisione.
+identification*, la variante dei {doc}`bandit a più
+braccia </ReinforcementLearning/banditi>` in cui conta soltanto trovare il
+braccio migliore, e l'algoritmo KL-LUCB fornisce gli intervalli di confidenza
+sulla precisione.
 
 Rispetto a LIME, il vantaggio è la fedeltà dichiarata: [un anchor non
 approssima il modello ma ne delimita il comportamento, e la sua precisione è un
@@ -957,12 +970,13 @@ il minimo indispensabile che deve essere presente.
 
 La seconda domanda è: quale tratto, se ci fosse, farebbe diventare l'immagine
 un $8$? Un piccolo arco a sinistra, che chiuda le due pance. Quel tratto è un
-**negativo pertinente** (*pertinent negative*): non c'è nell'immagine, e la
-sua assenza è parte del motivo per cui la risposta è $3$ e non $8$. È la
-stessa domanda del controfattuale («che cosa avrebbe cambiato la risposta?»),
-posta però soltanto su ciò che si può aggiungere. Il tratto si cerca fra
-quelli che una mano potrebbe scrivere: anche trenta pixel accesi a caso qua e
-là ribaltano la risposta, ma nessuno li riconoscerebbe come un otto.
+**negativo pertinente** (*pertinent negative*): non c'è nell'immagine, e la sua
+assenza è parte del motivo per cui la risposta è $3$ e non $8$. È la stessa
+domanda del controfattuale («che cosa avrebbe cambiato la risposta?»), posta
+però soltanto su ciò che si può aggiungere. Il tratto si cerca fra quelli che
+una mano potrebbe scrivere: anche trenta pixel sparsi qua e là, se scelti
+apposta, possono ribaltare la risposta, ma nessuno li riconoscerebbe come un
+otto.
 
 È la differenza fra dire «è un tre per via di questi tratti» e dire «è un tre
 e non un otto perché manca questo». La seconda frase è il modo in cui le
@@ -1085,17 +1099,16 @@ somma dei phi:      4.0
 f(x) - f(base):     4.0
 ```
 
-Il programma stampa tre numeri: $1{,}5$, $2{,}0$ e $0{,}5$. Ci si
-aspetterebbe piuttosto $1$ e $2$, i due coefficienti scritti nella formula, e
-niente per la terza colonna, che nella formula non ha un coefficiente suo.
-Per capire perché non è così, il modo più chiaro è rifare il calcolo con carta
-e penna, usando le quattro proprietà una dopo l'altra.
+Il programma stampa tre numeri: $1{,}5$, $2{,}0$ e $0{,}5$. Ci si aspetterebbe
+piuttosto $1$ e $2$, i due coefficienti scritti nella formula, e niente per la
+terza colonna, che nella formula non ha un coefficiente suo. Per capire perché
+non è così, conviene rifare il calcolo con carta e penna, usando le quattro
+proprietà una dopo l'altra.
 
-Si comincia dall’additività: un calcolo che è una somma si può spezzare in
+Si comincia dall’additività: quando un calcolo è una somma, si può dividerlo in
 pezzi, calcolare i meriti su ciascun pezzo e sommare i risultati. Qui i pezzi
-sono i tre addendi, e su ciascuno il merito si vede a occhio. Per ogni
-addendo, i tre numeri fra parentesi sono i meriti delle tre colonne,
-nell'ordine.
+sono i tre addendi, e su ciascuno il merito si vede a occhio. Per ogni addendo,
+i tre numeri fra parentesi sono i meriti delle tre colonne, nell'ordine.
 
 - $x_0$ da solo. In qualunque ordine, accendere la prima colonna porta questo
   addendo da $0$ a $1$, e le altre due colonne non lo modificano mai. Meriti:
@@ -1121,7 +1134,7 @@ all'interazione.
 
 La simmetria è intervenuta soltanto nel terzo pezzo. Dentro $x_0x_2$ le due
 colonne hanno lo stesso ruolo, e per questo ricevono mezzo punto ciascuna;
-nel calcolo completo, invece, i loro ruoli sono diversi, e infatti prendono
+nel calcolo completo, invece, hanno ruoli diversi, e infatti prendono
 $1{,}5$ e $0{,}5$. L'additività permette di spezzare il calcolo, e solo dopo
 averlo spezzato si può usare la simmetria, nel pezzo in cui vale.
 
@@ -1152,8 +1165,8 @@ quando il modello è fatto di alberi, si usa TreeSHAP.
   peso; su una fotografia sono la stessa immagine con qualche pezzo spento. I
   punti della somma sono la spiegazione. LIME funziona con qualunque modello,
   ma è instabile: rilanciato sullo stesso caso dà numeri diversi, e la
-  spiegazione cambia anche secondo quanto largo si prende il vicinato e come
-  si è deciso di dividere il caso in parti.
+  spiegazione cambia anche a seconda di quanto largo si prende il vicinato e di
+  come si è deciso di dividere il caso in parti.
 - I valori di Shapley (una formula del 1953, nata per dividere fra i soci il
   guadagno di un'impresa) ripartiscono fra le colonne lo scarto fra la
   risposta su questo caso e la risposta base, cioè quella che il modello dà
@@ -1161,31 +1174,32 @@ quando il modello è fatto di alberi, si usa TreeSHAP.
   aggiunge, su tutti gli ordini in cui le colonne possono entrare in campo: è
   il calcolo con 10, 30, 20 e 50.
 - Sono l'unico modo di dividere che rispetta quattro richieste ragionevoli: la
-  somma torna senza avanzi; chi svolge lo stesso ruolo riceve lo stesso
-  merito; chi non aggiunge mai niente riceve zero; un calcolo che è una somma
-  si può spezzare in pezzi, calcolare i meriti sui pezzi e sommarli. Prima,
+  somma torna senza avanzi; chi svolge lo stesso ruolo riceve lo stesso merito;
+  chi non aggiunge mai niente riceve zero; se un calcolo è una somma, si può
+  dividerlo in pezzi, calcolare i meriti su ciascuno e poi sommarli. Prima,
   però, bisogna stabilire che cosa significa «non far sapere» una colonna al
-  modello, e questa decisione sposta la risposta base e, con essa, tutti i
-  meriti.
+  modello, e questa decisione sposta i meriti e, se al posto del valore vero si
+  mette un valore fisso, anche la risposta base.
 - SHAP è il modo di calcolarli in tempi ragionevoli, perché provare tutte le
   combinazioni è impossibile: se il modello è una scatola chiusa qualsiasi ne
-  prova solo alcune, se è fatto di alberi ne sfrutta la forma per calcolarli
-  in modo esatto. Il risultato si legge nel grafico a cascata, una barra per
-  colonna. Resta una riserva: spegnendo una casella alla volta si finisce per
-  interrogare il modello su clienti che non esistono, e fra due colonne che
+  prova solo alcune, se è fatto di alberi ne sfrutta la forma per calcolarli in
+  modo esatto. Il risultato si legge nel grafico a cascata, una barra per
+  colonna. Resta una riserva: spegnendo alcune caselle e non altre si finisce
+  per interrogare il modello su clienti che non esistono, e fra due colonne che
   dicono la stessa cosa il merito va tutto a quella che il modello guarda.
-- I controfattuali dicono qual è la modifica più piccola che avrebbe
-  ribaltato la risposta («se il tuo reddito fosse stato 30 000 invece di
-  24 000»): una via d'uscita concreta, purché resti vicina alla situazione
-  reale e riguardi qualcosa su cui si può agire. Un controfattuale da solo,
-  però, indica sempre la stessa leva, e per questo conviene chiederne alcuni,
-  premiando quelli diversi fra loro. E vale per il modello che l'ha
-  prodotto, non per un altro modello accurato quanto lui.
-- Gli anchor sostituiscono i numeri con una regola («finché il reddito supera
-  30 000, è sì») e ne dichiarano i limiti: la precisione, cioè quanto spesso
-  la regola indovina la risposta del modello, e la copertura, cioè a quanti
-  casi si applica. A differenza di LIME, dicono fin dove la risposta non
-  cambia. Indovinare il modello, però, non vuol dire avere ragione.
+- I controfattuali dicono qual è la modifica più piccola che avrebbe ribaltato
+  la risposta («se il tuo reddito fosse stato di 30 000 € invece che di 24 000,
+  la risposta sarebbe stata sì»): una via d'uscita concreta, purché resti
+  vicina alla situazione reale e riguardi qualcosa su cui si può agire. Un
+  controfattuale da solo, però, indica una strada soltanto, e per questo
+  conviene chiederne alcuni, premiando quelli diversi fra loro. E vale per il
+  modello che l'ha prodotto, non per un altro modello accurato quanto lui.
+- Gli anchor sostituiscono i numeri con una regola («finché il reddito supera i
+  30 000 €, la risposta è quasi sempre sì») e ne dichiarano i limiti: la
+  precisione, cioè quanto spesso la regola indovina la risposta del modello, e
+  la copertura, cioè a quanti casi si applica. A differenza di LIME, dicono in
+  quali casi la risposta resta quasi sempre la stessa. Indovinare il modello,
+  però, non vuol dire avere ragione.
 - I positivi e i negativi pertinenti sono le due domande del tre e dell'otto:
   quali tratti bastano perché resti un tre, e quale tratto, se ci fosse, lo
   farebbe diventare un otto. La seconda domanda è il modo in cui le persone
@@ -1232,14 +1246,15 @@ quando il modello è fatto di alberi, si usa TreeSHAP.
   matematico degli esempi avversari {cite}`goodfellow2015explaining`, con
   intento opposto: spiegare invece di ingannare. Con distanza $L_1$ e modello
   lineare il minimo muove una voce sola; DiCE {cite}`mothilal2020explaining`
-  ne cerca $k$ insieme, premiando la diversità con $\det\mathbf{K}$. In
-  presenza di molteplicità predittiva un controfattuale può non valere per un
-  modello quasi equivalente {cite}`pawelczyk2020counterfactual`.
+  cerca $k$ controfattuali insieme, premiando la diversità con
+  $\det\mathbf{K}$. In presenza di molteplicità predittiva un controfattuale
+  può non valere per un modello quasi equivalente
+  {cite}`pawelczyk2020counterfactual`.
 - Gli anchor {cite}`ribeiro2018anchors` sostituiscono i pesi con una regola e
-  ne dichiarano i limiti: la *precisione* (quanto spesso la regola riproduce
-  la predizione del modello, garantita con confidenza $1 - \delta$) e la
-  *copertura* (a quanti casi si applica). Dicono fin dove la risposta non
-  cambia, cosa che LIME non fa.
+  ne dichiarano i limiti: la *precisione* (quanto spesso la regola riproduce la
+  predizione del modello, garantita con confidenza $1 - \delta$) e la
+  *copertura* (a quanti casi si applica). Delimitano una zona in cui la
+  risposta resta quasi sempre la stessa, cosa che LIME non fa.
 - Il CEM {cite}`dhurandhar2018explanations` distingue i positivi pertinenti
   (che cosa basta perché la risposta sia questa) dai negativi pertinenti (che
   cosa, assente, la tiene ferma). Il negativo pertinente è un controfattuale

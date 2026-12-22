@@ -157,11 +157,11 @@ migliore.
 Da questa osservazione nasce la seconda famiglia di metodi. Allo studente non
 si chiede più di ripercorrere il cammino del maestro, ma di produrre immagini
 distribuite come quelle del maestro: prese tutte insieme, devono mostrare gli
-stessi tipi di immagine nelle stesse proporzioni. Sul singolo caso la
-richiesta è più debole, perché nessuna immagine deve coincidere con una del
-maestro, mentre sull'insieme è più forte. Ha poi una conseguenza notevole:
-[uno studente così può risultare migliore del maestro, perché non è obbligato
-a riprodurne gli errori]{.pt-matita}.
+stessi tipi di immagine nelle stesse proporzioni. La richiesta è più debole,
+perché nessuna immagine deve coincidere con una del maestro: conta soltanto
+l'insieme. Ha una conseguenza notevole: [uno studente così può risultare
+migliore del maestro, perché non è obbligato a riprodurne gli
+errori]{.pt-matita}.
 
 Resta il problema tecnico: come si misura se due insiemi di immagini sono
 distribuiti allo stesso modo. Le risposte sono due. La prima affida il
@@ -214,7 +214,7 @@ diffusione ausiliario, addestrato in linea sui campioni dello studente. Il
 gradiente si annulla quando i due punteggi coincidono, cioè quando le due
 distribuzioni sono uguali. Conta anche il verso della KL: quella inversa
 penalizza lo studente che mette massa dove il maestro non ne ha, e lascia quasi
-impunito quello che ignora qualche modo del maestro. Questo comportamento si
+impunito quello che ignora qualche moda del maestro. Questo comportamento si
 dice *mode-seeking*, e spiega perché questi metodi concentrano la
 distribuzione, con qualità alta e copertura più bassa.
 
@@ -246,7 +246,7 @@ vincolo riguarda la distribuzione, non la traiettoria]{.pt-matita}. Ne segue
 che lo studente può superare il maestro; nella distillazione progressiva la
 perdita non lo favorisce, perché lì il bersaglio è l'uscita del maestro. Lo si
 è anche osservato: modelli a uno o due passi superano il maestro a molti passi
-su metriche percettive, pur coprendo meno modi del maestro. Lo
+su metriche percettive, pur coprendo meno mode del maestro. Lo
 svantaggio è un addestramento con tre reti in gioco, con i problemi di
 stabilità che ne derivano.
 
@@ -313,8 +313,8 @@ $$
 c_{\text{skip}}(\varepsilon)=1,\; c_{\text{out}}(\varepsilon)=0 .
 $$
 
-[Senza la condizione al contorno la funzione costante soddisferebbe la
-consistenza, e sarebbe la soluzione degenere]{.pt-matita}.
+[Senza la condizione al contorno anche una funzione costante soddisferebbe la
+consistenza, e sarebbe una soluzione degenere]{.pt-matita}.
 
 Le funzioni così costruite sono i **consistency model**
 {cite}`song2023consistency`, che si addestrano in due modi. La **distillazione
@@ -362,7 +362,7 @@ pratica.
 `````{tab} Elementare
 
 La distillazione progressiva e i consistency model sembrano tecniche diverse,
-ma viste da una certa distanza sono lo stesso procedimento. La famiglia che fa
+ma visti da una certa distanza sono lo stesso procedimento. La famiglia che fa
 combaciare le distribuzioni resta fuori da questo quadro per sua natura: il
 suo studente non impara dove porta la strada del maestro, ma una strada
 qualsiasi, purché le destinazioni, prese tutte insieme, si distribuiscano come
@@ -488,8 +488,8 @@ for t_meta in (0.6, 0.3, 0.1):
 
 Gli scarti sono dell'ordine del millesimo e vengono dall'errore dei passi
 grossolani usati per la prova; la consistenza, invece, vale sulla traiettoria
-vera. Una rete addestrata a rispettarla eredita questa proprietà, e questa
-proprietà ne fa un generatore a un passo.
+vera. Una rete addestrata a rispettarla, e vincolata a restituire il proprio
+ingresso all'estremo pulito della traiettoria, è un generatore a un passo.
 
 ```python
 velocita_media = (destinazione - z) / (T_MIN - 1.0)
@@ -505,7 +505,7 @@ ricavata dalla destinazione, quindi un passo fatto con essa la riproduce per
 un'identità algebrica, $\mathbf{z} + (s-t)\,(\Phi - \mathbf{z})/(s-t) = \Phi$:
 quello che il codice stampa è la definizione stessa, e fissa che cosa una rete
 a un passo deve imparare. La misura vera è il passo con la velocità istantanea,
-che non porta nessun punto sui due modi. La difficoltà sta quindi nell'imparare
+che non porta nessun punto sulle due mode. La difficoltà sta quindi nell'imparare
 quella media, e non nel campionare.
 
 ## Che cosa si perde
@@ -543,11 +543,11 @@ passi, e le tabelle degli articoli non sempre lo dichiarano.
   maestro. Dieci giri portano da mille passi a uno, e arrivare a quattro passi
   non costa più che addestrare il modello di partenza. Lo studente però non può
   superare il maestro, perché ne copia i tratti.
-- La seconda famiglia chiede un requisito più debole sul singolo caso e più
-  forte sull'insieme: che le immagini prodotte siano distribuite come quelle
-  del maestro. Così lo studente può risultare migliore del maestro, perché non
-  è obbligato a copiarne gli errori. In compenso tende a dimenticare qualche
-  tipo di immagine: la correzione punisce più chi disegna dove il maestro non
+- La seconda famiglia chiede un requisito più debole, che riguarda soltanto
+  l'insieme: che le immagini prodotte siano distribuite come quelle del
+  maestro. Così lo studente può risultare migliore del maestro, perché non è
+  obbligato a copiarne gli errori. In compenso tende a dimenticare qualche tipo
+  di immagine: la correzione punisce più chi disegna dove il maestro non
   disegnerebbe che chi dimentica.
 - La terza famiglia, quella dei consistency model, parte da un'ovvietà: da
   qualunque punto di una traiettoria, la destinazione è la stessa. Una rete a
@@ -597,7 +597,7 @@ passi, e le tabelle degli articoli non sempre lo dichiarano.
   è $O((s-t)^2)$. In tempo continuo la consistenza si scrive
   $\partial_t\Phi + (\nabla_{\mathbf{x}}\Phi)\mathbf{u}_t=\mathbf{0}$, e
   contiene un prodotto Jacobiano-vettore.
-- I costi da dichiarare: una copertura dei modi inferiore per chi fa
+- I costi da dichiarare: una copertura delle mode inferiore per chi fa
   combaciare le distribuzioni (per chi insegue le traiettorie, una qualità del
   singolo campione inferiore), la guida da incorporare nella distillazione e
   confronti da fare a parità di valutazioni della rete.

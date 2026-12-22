@@ -100,7 +100,7 @@ da un'unica distribuzione; è questa ipotesi a rendere lecito mescolarli e
 dividerli a caso fra *train* e *test*. Nelle serie temporali l'ipotesi viene
 meno in due modi: le osservazioni sono dipendenti ($X_t$ è correlata con
 $X_{t-1}, X_{t-2}, \dots$) e la loro distribuzione può cambiare nel tempo.
-[Ogni tecnica del capitolo nasce per tenere conto di questa doppia
+[Quasi tutte le tecniche del capitolo nascono per tenere conto di questa doppia
 violazione]{.pt-matita}.
 
 `````
@@ -113,7 +113,7 @@ propri e un proprio modo di valutare il risultato.
 
 I compiti sono quattro, e il più importante è il forecasting: stimare i valori
 *futuri* della serie a partire da quelli passati. È l'unico dei quattro in cui
-la grandezza da stimare è la serie stessa, più avanti nel tempo. Accanto al
+si stima la serie stessa in istanti che devono ancora venire. Accanto al
 forecasting ci sono gli altri tre:
 
 - **Classificazione di serie**, cioè assegnare un'etichetta a un'intera
@@ -157,10 +157,10 @@ stessa previsione, e la prima con un metodo solo. Quale delle due sbagli meno
 sui dati veri lo si scopre provando.
 
 Nemmeno con un metodo costruito apposta, però, domenica si prevede con la
-stessa precisione di lunedì: [fra oggi e domenica devono passare sei giorni che
-nessuno ha ancora visto, e ciascuno aggiunge la propria incertezza]{.pt-matita}.
-Lo si vede nelle previsioni del tempo: a un giorno sono quasi sempre giuste, a
-dieci giorni molto meno.
+stessa precisione di lunedì: [da lunedì a domenica ci sono sette giorni che
+nessuno ha ancora visto, e ciascuno aggiunge la propria
+incertezza]{.pt-matita}. Lo si vede nelle previsioni del tempo: a un giorno
+sono quasi sempre giuste, a dieci giorni molto meno.
 
 Questa incertezza non cresce sempre senza limite. La temperatura di una città
 tende a tornare verso un suo valore di riposo, e a marzo non arriverà mai a
@@ -170,8 +170,8 @@ l'incertezza non diventa più ampia di così.
 
 Il prezzo di un'azione, invece, non ha un valore di riposo: dopo un crollo
 riparte dal livello a cui è sceso, senza tendere a risalire a quello di prima.
-Per questo l'incertezza sul prezzo continua a crescere quanto più lontano
-guardi.
+Per questo l'incertezza sul prezzo continua a crescere man mano che guardi più
+lontano.
 
 `````
 
@@ -202,26 +202,27 @@ economica, perché richiede un solo modello, ma è soggetta
 all’**accumulo dell'errore** (*error compounding*): l'errore commesso al passo
 $j$ entra nell'input del passo $j+1$ e si propaga.
 
-Su un modello lineare ben specificato, tuttavia, la ricorsione non perde nulla:
-la media condizionata di un AR si propaga per linearità, e la ricorsione *è* la
-previsione ottima. La perdita nasce in due punti, che vanno tenuti distinti. Il
-primo è la non linearità: in una ricorsione $x_{t+1} = f(x_t) +
-\varepsilon_{t+1}$ reinserire come input la previsione puntuale produce una
-media sbagliata, perché $\mathbb{E}[f(X)] \neq f(\mathbb{E}[X])$; per questo i
-modelli probabilistici come DeepAR campionano traiettorie invece di propagare
-la media. Il secondo è la specificazione: se il modello a un passo è sbagliato,
-l'errore di specificazione viene riapplicato $h$ volte, mentre la strategia
-diretta stima per ogni orizzonte la migliore proiezione di $x_{T+h}$ sul
-passato, e resta robusta dove la ricorsiva se ne allontana.
+Su un modello lineare ben specificato e a parametri noti, tuttavia, la
+ricorsione non perde nulla: la media condizionata di un AR si propaga per
+linearità, e la ricorsione *è* la previsione ottima. La perdita nasce in due
+punti, che vanno tenuti distinti. Il primo è la non linearità: in una
+ricorsione $x_{t+1} = f(x_t) + \varepsilon_{t+1}$ reinserire come input la
+previsione puntuale produce in generale una media sbagliata, perché di solito
+$\mathbb{E}[f(X)] \neq f(\mathbb{E}[X])$; per questo i modelli probabilistici
+come DeepAR campionano traiettorie invece di propagare la media. Il secondo è
+la specificazione: se il modello a un passo è sbagliato, l'errore di
+specificazione viene riapplicato $h$ volte, mentre la strategia diretta stima
+per ogni orizzonte la migliore proiezione di $x_{T+h}$ sul passato, e resta
+robusta dove la ricorsiva se ne allontana.
 
 D'altra parte la strategia diretta ha più varianza, perché stima un modello per
 ogni orizzonte senza alcun vincolo di coerenza fra orizzonti vicini. Inoltre
 non sfugge all'errore di stima: il coefficiente $\hat\phi_h$ di una regressione
-di $x_{t+h}$ su $x_t$ è distorto verso lo zero in campione finito, come lo è
-$\hat\phi^{\,h}$, e ripetere la stima su altri campioni non elimina la
-distorsione. In definitiva la ricorsiva è la più efficiente quando il modello a
-un passo è ben specificato, la diretta la più robusta quando non lo è, e quale
-delle due prevalga sui dati reali è una questione empirica
+di $x_{t+h}$ su $x_t$ è distorto in campione finito, di solito verso il basso,
+come lo è $\hat\phi^{\,h}$, e ripetere la stima su altri campioni non elimina
+la distorsione. In definitiva la ricorsiva è la più efficiente quando il
+modello a un passo è ben specificato, la diretta la più robusta quando non lo
+è, e quale delle due prevalga sui dati reali è una questione empirica
 {cite}`marcellino2006comparison`.
 
 Per una ragione diversa, che non dipende dall'errore di stima e vale per tutte
@@ -239,33 +240,34 @@ $$
 \mathrm{Var}(e_{T+h}) = \sigma^2 \sum_{j=0}^{h-1} \psi_j^2
 $$
 
-non decresce mai con $h$ {cite}`hyndman2021forecasting`. Se
-$\sum_j \psi_j^2 < \infty$, cioè se il processo è stazionario, la varianza
-converge a $\mathrm{Var}(x_t)$ e la banda di previsione smette di allargarsi;
-in caso contrario cresce senza limite. Per un AR(1) i pesi sono
-$\psi_j = \phi^j$ e la varianza vale $\sigma^2(1-\phi^{2h})/(1-\phi^2)$; per la
-passeggiata aleatoria i pesi sono tutti uguali a uno, la varianza vale
-$h\sigma^2$ e la banda si allarga come $\sqrt{h}$. Con innovazioni gaussiane,
-infine, la banda al livello $1-\alpha$ è
-$\hat{x}_{T+h} \pm z_{1-\alpha/2}\,\sigma\big(\sum_{j<h}\psi_j^2\big)^{1/2}$.
+non decresce mai con $h$ {cite}`hyndman2021forecasting`. Se $\sum_j \psi_j^2 <
+\infty$, cioè se il processo è stazionario, la varianza converge a
+$\mathrm{Var}(x_t)$ e la banda di previsione tende a una larghezza limite; in
+caso contrario cresce senza limite. Per un AR(1) i pesi sono $\psi_j = \phi^j$
+e la varianza vale $\sigma^2(1-\phi^{2h})/(1-\phi^2)$; per la passeggiata
+aleatoria, che si scrive in quella forma solo a partire da un istante iniziale,
+i pesi sono tutti uguali a uno, la varianza vale $h\sigma^2$ e la banda si
+allarga come $\sqrt{h}$. Con innovazioni gaussiane, infine, la banda al livello
+$1-\alpha$ è $\hat{x}_{T+h} \pm
+z_{1-\alpha/2}\,\sigma\big(\sum_{j<h}\psi_j^2\big)^{1/2}$.
 
 `````
 
 ## Perché è un problema diverso (e difficile)
 
 Le serie temporali meritano un capitolo a sé, e non un paragrafo dentro il
-Machine Learning, perché due loro proprietà violano ciascuna un'ipotesi che
-altrove davamo per scontata.
+Machine Learning, perché due loro proprietà violano, ciascuna a suo modo,
+un'ipotesi che altrove davamo per scontata.
 
 La prima è l’**autocorrelazione**, cioè la correlazione fra la serie e una sua
 copia spostata indietro di $k$ passi, che si indica con $\rho_k$. Il numero $k$
 si chiama **ritardo** (*lag*), il termine che compare nel codice e nei manuali.
 Il calcolo ricalca quello di una correlazione fra due file di numeri, la serie
 e la sua copia spostata, accoppiate elemento per elemento: il primo valore con
-il primo, il secondo con il secondo, e così via. A differenza di una
-correlazione ordinaria, però, la media e la somma dei quadrati degli scarti si
-calcolano una volta sola, su tutta la serie. Stimata su $n$ punti di media
-$\bar{x}$, l'autocorrelazione è
+il primo, il secondo con il secondo, e così via. A differenza di quanto accade
+in una correlazione ordinaria, però, la media e la somma dei quadrati degli
+scarti si calcolano una volta sola, su tutta la serie. Stimata su $n$ punti di
+media $\bar{x}$, l'autocorrelazione è
 
 $$
 \hat\rho_k = \frac{\sum_{t=k+1}^{n} (x_t - \bar{x})(x_{t-k} - \bar{x})}
@@ -344,12 +346,12 @@ questo valore, però, è dovuta alla tendenza. In una serie che cresce sempre,
 infatti, due giorni consecutivi si somigliano più di due giorni presi a caso in
 tutta la sua storia, e questo accade anche quando la serie non ha nessuna
 memoria vera. Per eliminare l'effetto della tendenza si traccia la retta che
-segue meglio la crescita e, di ogni punto, si tiene soltanto di quanto sta
-sopra o sotto quella retta; nel programma basta una riga. Sulla serie che
-resta il coefficiente scende a $0{,}78$, un valore ancora alto: la dipendenza
-fra valori vicini è reale, e la tendenza ne spiega soltanto una parte.
+segue meglio la crescita e, di ogni punto, si tiene soltanto la distanza, sopra
+o sotto, da quella retta; nel programma basta una riga. Sulla serie che resta
+il coefficiente scende a $0{,}78$, un valore ancora alto: la dipendenza fra
+valori vicini è reale, e la tendenza ne spiega soltanto una parte.
 
-Anche per studiare il ciclo, cioè la stagionalità, bisogna prima togliere la
+Anche per studiare la stagionalità bisogna prima togliere la
 retta, perché altrimenti la tendenza terrebbe alta l'autocorrelazione a
 qualunque ritardo. Tolta la retta, il contrasto è netto: con sei passi di
 ritardo, cioè mezzo ciclo, la serie e la sua copia si trovano in punti opposti
@@ -377,20 +379,21 @@ Ne ricaviamo un criterio per leggere qualunque coefficiente: un valore compreso
 entro $\pm 2/\sqrt{n}$, qui quattordici centesimi, non si distingue dal caso. I
 programmi di statistica disegnano questa fascia attorno allo zero nel grafico
 dei coefficienti. Il nostro $0{,}14$ cade sul bordo della fascia: è una
-somiglianza del tipo che il caso produce da solo, di tanto in tanto, quando si
-rimescolano duecento numeri. Del valore $0{,}94$ di partenza, invece, non è
-rimasto niente: [gli stessi identici valori, messi in un altro ordine, non
-permettono più di prevedere nulla]{.pt-matita}, perché la prevedibilità della
-serie stava nel loro ordine.
+somiglianza del tipo che il caso produce da solo, una volta su venti circa,
+quando si rimescolano duecento numeri. Del valore $0{,}94$ di partenza, invece,
+non è rimasto niente: [gli stessi identici valori, messi in un altro ordine,
+non permettono più di prevedere nulla]{.pt-matita}, perché la prevedibilità
+della serie stava nel loro ordine.
 
 I tre ritardi esaminati sono solo alcuni dei possibili, e il criterio del caso
 vale per tutti: la {numref}`fig-copia-che-scivola` mostra l'autocorrelazione a
 ogni ritardo, dal primo al ventiquattresimo, con la fascia disegnata attorno
-allo zero.
+allo zero. Su ventiquattro barre, una che ne esca di poco è da attendersi anche
+per puro caso.
 
 ```{figure} ../figures/copia-che-scivola.svg
 :name: fig-copia-che-scivola
-:alt: "In alto una serie temporale ondulata e una sua copia di un altro colore, che scivola verso destra un passo alla volta: quando lo scorrimento è di sei passi le due onde sono capovolte, cresta contro avvallamento, e quando è di dodici tornano a sovrapporsi. In basso un correlogramma si riempie di pari passo, una barra per ogni scorrimento: parte da uno, scende fino a un minimo profondamente negativo a sei, risale a un massimo a dodici e ripete l'onda più smorzata fino a ventiquattro. Una fascia grigia chiara attorno allo zero segna i valori che non si distinguono dal caso."
+:alt: "In alto una serie temporale ondulata e una sua copia di un altro colore, che scivola verso destra un passo alla volta: quando lo scorrimento è di sei passi le due onde sono capovolte, cresta contro avvallamento, e quando è di dodici tornano a sovrapporsi. In basso un correlogramma si riempie di pari passo, una barra per ogni scorrimento: parte da uno, scende fino a un minimo profondamente negativo a sei, risale a un massimo a dodici e ripete l'onda più smorzata fino a ventiquattro. Una fascia grigio chiaro attorno allo zero segna i valori che non si distinguono dal caso."
 :width: 100%
 
 Sopra, la serie e la stessa serie in ritardo: a sei passi le due onde sono
@@ -438,18 +441,19 @@ togliere tendenza e stagionalità, per riportarla a qualcosa di stabile.
 
 Per togliere una tendenza ci sono due modi, e non si possono scambiare. Se il
 livello del fiume sale lungo una linea regolare, tracci quella linea e di ogni
-giorno tieni soltanto di quanto il livello stava sopra o sotto. Se invece ogni
-piena lascia il letto del fiume un po’ più alto per sempre, una linea non
-basta, perché il letto continua a spostarsi sotto di essa: allora lasci perdere
-il livello e guardi soltanto di quanto è cambiato rispetto a ieri.
+giorno tieni soltanto la distanza del livello dalla linea, sopra o sotto. Se
+invece ogni piena lascia per sempre il letto del fiume un po’ più alto o un po’
+più basso di prima, una linea non basta, perché il letto continua a spostarsi
+sotto di essa: allora lasci perdere il livello e guardi soltanto di quanto è
+cambiato rispetto a ieri.
 
 Per capire quale dei due casi hai davanti esistono due prove sui dati, chiamate
 ADF e KPSS. Si leggono in coppia perché partono da sospetti opposti: l'ADF dal
 sospetto che il letto si sposti, il KPSS dal sospetto che il fiume sia stabile.
-Nessuna delle due, però, dà una certezza. Entrambe funzionano come un esame
-del sangue, che può trovare un valore fuori posto ma non può garantire che tu
-stia bene: ciascuna dice soltanto se l'acqua misurata dà motivo di abbandonare
-il proprio sospetto.
+Nessuna delle due, però, dà una certezza. Entrambe funzionano come un esame del
+sangue, che può trovare un valore fuori posto ma non può garantire che tu stia
+bene: ciascuna dice soltanto se l'acqua misurata dà motivo di abbandonare il
+sospetto da cui è partita.
 
 `````
 
@@ -473,7 +477,8 @@ assoluta. Su questa ipotesi poggia l'intera famiglia dei modelli ARMA. Le serie
 reali la violano in tre modi ricorrenti. Una tendenza rende $\mu$ variabile nel
 tempo; la stagionalità rende $\mu$ periodica e, quando ha una radice unitaria
 stagionale, fa crescere la varianza con $t$; un cambio di regime, o rottura
-strutturale, altera $\mu$, $\gamma(0)$ o entrambi a partire da un certo istante.
+strutturale, altera $\mu$, $\gamma(0)$ o entrambe, e a volte la dipendenza
+stessa fra i valori, a partire da un certo istante.
 
 La strategia standard consiste nel ricondurre la serie alla stazionarietà prima
 di modellarla, e lo strumento dipende dalla violazione che si ha davanti. Una
@@ -489,10 +494,10 @@ trattamenti non è affatto neutro.
 Per decidere quale dei due casi si ha davanti esistono test appositi, ADF e
 KPSS, che hanno ipotesi nulle opposte e vanno letti insieme; la procedura in
 tre tempi di Box e Jenkins, nella forma in cui oggi si pratica, li usa al suo
-primo passo. Nessuno dei due test, però, «dimostra» qualcosa, così come nessuna
+primo passo. Nessuno dei due test, però, «dimostra» nulla, così come nessuna
 diagnostica dimostra che un modello sia giusto: ciascuno dice soltanto se i
-dati contengono prove contro la propria ipotesi nulla, che per l'ADF è la
-radice unitaria e per il KPSS la stazionarietà.
+dati contengono prove contro la sua ipotesi nulla, che per l'ADF è la radice
+unitaria e per il KPSS la stazionarietà.
 
 `````
 
@@ -502,8 +507,8 @@ supervisionato: che gli esempi siano indipendenti fra loro e provengano tutti
 dalla stessa distribuzione. L'autocorrelazione viola l'indipendenza; la non
 stazionarietà, di cui il cambio di regime è la forma improvvisa, viola
 l'unicità della distribuzione. Una serie può avere l'una senza l'altra (una
-serie stazionaria, ad esempio, può essere fortemente autocorrelata), e ogni
-metodo del capitolo tiene conto di entrambe.
+serie stazionaria, ad esempio, può essere fortemente autocorrelata), e quasi
+tutti i metodi del capitolo tengono conto di entrambe.
 
 ## Dai modelli classici alle reti
 
@@ -512,12 +517,12 @@ statistici classici e le reti neurali, e nella storia della disciplina sono
 comparse in quest'ordine. Una terza famiglia, i modelli additivi come Prophet,
 sta a metà strada e viene presentata insieme alle reti. In questo capitolo, fra
 le due famiglie trova posto la valutazione, cioè il modo di dare un voto a una
-previsione senza usare informazioni dal futuro, che serve a stabilire quale
+previsione senza usare informazioni sul futuro, che serve a stabilire quale
 metodo funziona.
 
 1. **Componenti e modelli classici**: come si scompone una serie in tendenza,
    stagionalità e residuo, e i due metodi storici di riferimento, la famiglia
-   ARIMA di Box e Jenkins e il lisciamento esponenziale nella forma
+   ARIMA di Box e Jenkins e il lisciamento esponenziale nella forma di
    Holt-Winters. Ancora oggi sono la linea di base, cioè il termine di
    confronto semplice che un metodo più sofisticato deve battere per
    giustificare il lavoro in più che richiede.
@@ -559,12 +564,11 @@ una rete ricorrente addestrata su tutte le serie insieme prevede il resto
 cioè le medie delle previsioni di più metodi, che facevano meglio dei metodi
 singoli {cite}`makridakis2020m4`.
 
-Le competizioni M lasciano una lezione che vale per tutti i metodi del
-capitolo: [una previsione seria è un numero *con la sua
-incertezza*]{.pt-matita}. Un modello che dice «domani 24 gradi» vale meno di
-uno che dice «domani fra 22 e 26 gradi, e sono sicuro all’80%», perché il
-secondo dichiara anche quanto è incerto: quell’80% significa che otto volte su
-dieci il valore vero cade dentro la forbice.
+C'è poi una lezione che vale per tutti i metodi del capitolo: [una previsione
+seria è un numero *con la sua incertezza*]{.pt-matita}. Un modello che dice
+«domani 24 gradi» vale meno di uno che dice «domani fra 22 e 26 gradi, e sono
+sicuro all’80%», perché il secondo dichiara anche quanto è incerto: quell’80%
+significa che otto volte su dieci il valore vero cade dentro la forbice.
 
 C'è però un limite: come la maggior parte degli intervalli di previsione,
 quelli dei metodi del capitolo tendono a risultare più stretti del dovuto
@@ -579,10 +583,9 @@ mostra come.
 ```{admonition} Da ricordare
 :class: important
 - Una serie temporale è una fila di numeri, ciascuno con accanto la data in cui
-  è stato misurato. A differenza degli esempi dell'apprendimento
-  supervisionato, che si potevano rimescolare, qui l'ordine *è*
-  l'informazione: se mescoli le date distruggi ciò che rendeva la serie
-  prevedibile.
+  è stato misurato. Gli esempi dell'apprendimento supervisionato si potevano
+  rimescolare; qui, invece, l'ordine *è* l'informazione: se mescoli le date
+  distruggi ciò che rendeva la serie prevedibile.
 - Il compito principale è la previsione (*forecasting*): stabilire come
   proseguirà la serie, osservando una grandezza sola o molte insieme, per il
   solo giorno dopo o per l'intera settimana. Più lontano guardi, più giorni
@@ -591,12 +594,12 @@ mostra come.
   fermarsi mai se non ce l'ha. Accanto alla previsione ci sono altri tre
   compiti: riconoscere a quale tipo appartiene una serie, trovare i punti
   anomali al suo interno e ricostruire i valori mancanti.
-- La difficoltà ha due cause distinte: ogni valore somiglia a quelli vicini
-  (l’autocorrelazione), e le regole cambiano nel tempo (una tendenza che sale,
-  una stagione che torna, un cambio improvviso). Una serie si dice stabile, o
-  *stazionaria*, quando oscilla sempre attorno allo stesso valore e con la
-  stessa ampiezza, e quando la somiglianza fra due giorni dipende da quanto
-  distano fra loro e non da dove cadono nel calendario.
+- La difficoltà ha due cause distinte: ogni valore è legato a quelli che lo
+  precedono (l’autocorrelazione), e le regole cambiano nel tempo (una tendenza
+  che sale, una stagione che torna, un cambio improvviso). Una serie si dice
+  stabile, o *stazionaria*, quando oscilla sempre attorno allo stesso valore e
+  con la stessa ampiezza, e quando la somiglianza fra due giorni dipende da
+  quanto distano fra loro e non da dove cadono nel calendario.
 - Quando si valuta un modello, futuro e passato non si mescolano: lo si
   addestra sul prima e lo si verifica sul dopo, sempre.
 - Il capitolo procede in tre tappe: i modelli classici; come si valuta
@@ -621,11 +624,12 @@ mostra come.
   anomalie e l'imputazione. Nella previsione a più passi l'incertezza cresce
   con l'orizzonte perché si sommano i contributi delle $h$ innovazioni non
   ancora osservate: la varianza dell'errore a $h$ passi è
-  $\sigma^2\sum_{j<h}\psi_j^2$, non decresce mai e, su un processo
-  stazionario, converge alla varianza del processo, per cui la banda smette di
-  allargarsi. L'accumulo dell'errore (*error compounding*) della strategia
-  ricorsiva è un fenomeno distinto: è la distorsione che il reinserimento
-  delle previsioni introduce quando il modello è mal specificato o non lineare.
+  $\sigma^2\sum_{j<h}\psi_j^2$, non decresce mai e, su un processo stazionario,
+  converge alla varianza del processo, per cui la banda si assesta su una
+  larghezza limite. L'accumulo dell'errore (*error compounding*) della
+  strategia ricorsiva è un fenomeno distinto: è la distorsione che il
+  reinserimento delle previsioni introduce quando il modello è mal specificato
+  o non lineare.
 - Il problema è difficile perché l'ipotesi i.i.d. viene meno in due modi
   distinti: le osservazioni sono dipendenti (autocorrelazione) e la
   distribuzione cambia nel tempo (non stazionarietà: tendenza, stagionalità,

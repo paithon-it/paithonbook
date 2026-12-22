@@ -7,7 +7,7 @@
   prefers-reduced-motion) vede la figura conclusa.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 384"
-     role="img" aria-label="A sinistra la curva della rete lungo il segmento che va dalla baseline all'ingresso: parte ripida e si appiattisce. Un pallino la percorre a passi, e a ogni passo un segmento mostra la pendenza in quel punto, che all'inizio è grande e alla fine quasi nulla. A destra una barra accumula la somma delle pendenze e si ferma esattamente sulla riga che segna la differenza fra l'uscita sull'ingresso e quella sulla baseline.">
+     role="img" aria-label="A sinistra la curva della rete lungo il segmento che va dalla baseline all'ingresso: parte ripida e si appiattisce. Un pallino la percorre a passi, e a ogni passo un segmento mostra la pendenza in quel punto, che all'inizio è grande e alla fine quasi nulla. A destra una barra accumula la somma delle pendenze e si ferma sulla riga che segna la differenza fra l'uscita sull'ingresso e quella sulla baseline.">
   <style>
     svg  { --d: 10.0s; }
     .ax  { stroke:#C5BEAA; stroke-width:2; fill:none; }

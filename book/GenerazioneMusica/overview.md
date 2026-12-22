@@ -32,7 +32,7 @@ circa duemila per ciascuna altezza {cite}`kenmochi2007vocaloid`. Quando scrivi
 le note e le parole, il motore sceglie i frammenti corrispondenti, li porta
 all'altezza richiesta e li concatena, smussando il timbro nei punti di
 giunzione. La voce che si ascolta è quindi sempre quella di Saki Fujita,
-ricomposta a frammenti.
+ricomposta a partire da frammenti.
 
 All'epoca Yamaha non vendeva Vocaloid come prodotto proprio: ne concedeva in
 licenza la tecnologia e il programma ad aziende terze, come la Crypton, che
@@ -121,9 +121,10 @@ $p(\mathbf{x} \mid \boldsymbol{\ell})$, cioè produrre una delle molte canzoni
 che quel testo ammette, scegliendo più spesso quelle più plausibili. [Il testo
 è lungo poche centinaia di caratteri, mentre il suono è fatto di milioni di
 numeri]{.pt-matita}, e il modello deve decidere da sé quasi tutto ciò che il
-testo lascia indeterminato. A differenza di un brano strumentale, per il quale
-basta rispettare a grandi linee una descrizione, in una canzone il testo deve
-essere pronunciato parola per parola dentro la musica.
+testo lascia indeterminato. A differenza di quanto accade in un brano
+strumentale, per il quale basta rispettare a grandi linee una descrizione, in
+una canzone il testo deve essere pronunciato parola per parola dentro la
+musica.
 
 `````{tab} Elementare
 
@@ -136,10 +137,11 @@ Per cominciare, sul foglio manca il tempo: c'è scritto soltanto l'ordine delle
 parole, e non in quale istante comincia ciascun verso né quanto dura.
 
 Poi ci sono le parole stesse. La parola «mare», pronunciata in una frase, dura
-una frazione di secondo; cantata sulla nota lunga di un ritornello, la sua «a»
-può durare da sola più di un secondo, mentre la «m» e la «r» restano brevi. A
-stabilire le durate è la musica, non la parola: se canti il foglio con i tempi
-con cui lo leggeresti ad alta voce, ottieni una recita e non una canzone.
+una frazione di secondo; quando è cantata sulla nota lunga di un ritornello, la
+sua «a» può durare da sola più di un secondo, mentre la «m» e la «r» restano
+brevi. A stabilire le durate è la musica, non la parola: se canti il foglio con
+i tempi con cui lo leggeresti ad alta voce, ottieni una recita e non una
+canzone.
 
 Conta anche il modo in cui hai imparato. Tutto ciò che sai sul canto viene dai
 dischi, e in un disco la band e la voce stanno sullo stesso nastro: nessuno ti
@@ -177,8 +179,8 @@ testo; nel *lyrics-to-singing* la durata è vincolata dalla musica, che
 il modello genera insieme alla voce, e il testo non la indica
 {cite}`dhariwal2020jukebox`.
 
-La seconda è che il canto altera fonemi, durate e prosodia in modo molto
-diverso dal parlato, e questo complica l'allineamento fra testo e melodia
+La seconda è che il canto altera molto, rispetto al parlato, fonemi, durate e
+prosodia, e questo complica l'allineamento fra testo e melodia
 {cite}`yuan2025yue`. Una sillaba cantata assume l'altezza e la durata della
 nota su cui è cantata: di conseguenza le durate apprese sul parlato non
 permettono di stabilire quanto dura una sillaba cantata.
@@ -484,12 +486,13 @@ della canzone (strofa, ritornello, ponte) il suo nome e le sue parole:
 l'allineamento resta così da trovare soltanto all'interno della sezione, e il
 testo che serve è sempre vicino {cite}`yuan2025yue`.
 
-La quarta affida all'utente l'inizio di ogni frase. Gli autori di
-DiffRhythm, fornendo al modello il testo senza istanti, non ottengono un canto
+La quarta affida all'utente l'inizio di ogni frase. Gli autori di DiffRhythm,
+fornendo al modello il testo senza istanti, non ottengono un canto
 comprensibile, né con un'attenzione né affiancando direttamente il testo al
 suono. Il loro modello chiede quindi in quale istante comincia ogni frase, e a
 partire da quell'istante i fonemi della frase si dispongono in sequenza, uno
-per frame {cite}`ning2025diffrhythm`.
+per frame {cite}`ning2025diffrhythm`. Quanto ciascuno debba durare nel canto
+non è indicato, e tocca al modello deciderlo.
 
 La quinta è un progetto scritto prima del suono. In ACE-Step 1.5 un
 modello di linguaggio scrive in anticipo le caratteristiche del brano (battiti
@@ -508,7 +511,7 @@ senza saltarne delle parti {cite}`gong2026acestep`. Ne parla la sezione
   registrati da una cantante reale, senza reti neurali e senza aver imparato
   niente da esempi: la melodia e la durata di ogni sillaba le scrive chi usa il
   programma.
-- Una canzone richiede più di un brano strumentale: una voce che pronuncia
+- Una canzone richiede più cose di un brano strumentale: una voce che pronuncia
   parole date, un accompagnamento mescolato alla voce e una forma che si
   mantiene per minuti. Il testo che la descrive sta in un foglio, mentre il
   suono è fatto di milioni di numeri.

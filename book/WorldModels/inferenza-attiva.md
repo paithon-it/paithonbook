@@ -84,7 +84,7 @@ idee verso il mondo, agire piega il mondo verso le tue idee]{.pt-matita}.
 Resta però una difficoltà: davanti al buio non puoi misurare la sorpresa vera,
 perché per calcolarla dovresti conoscere già la spiegazione migliore di tutte,
 e non la conosci. Quello che puoi misurare è lo sconcerto, cioè quanto il buio
-stona con la spiegazione che in quel momento ti sei dato.
+stona con la spiegazione che in quel momento ti sei data.
 
 Diamo alla scena dei numeri, inventati ma coerenti fra loro. La sorpresa vera
 vale 3: è quella che resterebbe anche con la spiegazione migliore possibile,
@@ -109,8 +109,9 @@ sorprese si ripetono, non basta più correggere l'idea che ti sei fatto oggi:
 conviene cambiare il modello che produce quelle idee. Secondo gli autori
 imparare «non è fondamentalmente diverso dal percepire, opera semplicemente su
 una scala di tempo più lenta». Non esiste quindi una fase di addestramento
-separata dall'uso: c'è un unico processo, sempre in corso, che procede a tre
-velocità diverse.
+separata dall'uso: c'è un unico processo, sempre in corso, che procede a
+velocità diverse: si percepisce e si agisce da un istante all'altro, si impara
+più lentamente.
 
 `````
 
@@ -147,8 +148,8 @@ F \;=\; \underbrace{D_{\mathrm{KL}}\big[Q(s) \,\|\, P(s)\big]}_{\text{complessit
 \;-\; \underbrace{\mathbb{E}_{Q(s)}\big[\ln P(o \mid s)\big]}_{\text{accuratezza}},
 $$
 
-che è la loss di un VAE con priore $P(s)$ e ha la stessa forma
-(verosimiglianza più KL) della loss del modello del mondo di Dreamer. Si
+che è la loss di un VAE con priore $P(s)$ e ha la stessa forma (KL meno
+log-verosimiglianza attesa) della loss del modello del mondo di Dreamer. Si
 noti che $F$ dipende anche da $o$, e che un agente può procurarsi le proprie
 osservazioni agendo.
 
@@ -262,10 +263,12 @@ distingue un modello che descrive il mondo da un modello che prescrive un
 comportamento.
 
 Su questo punto l'inferenza attiva si separa nettamente dai world model di
-Dreamer e della JEPA. In quei sistemi il modello stima la dinamica
-$p_\theta(s_{t+1} \mid s_t, a_t)$, e di solito anche la ricompensa, ma è il
-compito a stabilire che cosa sia desiderabile, attraverso una ricompensa
-definita fuori dal modello. Nell'inferenza attiva, invece, la desiderabilità
+Dreamer e della JEPA. In quei sistemi il modello stima la dinamica, cioè in
+quale stato $s_{t+1}$ porti l'azione $a_t$ compiuta nello stato $s_t$: Dreamer
+ne stima una distribuzione, $p_\theta(s_{t+1} \mid s_t, a_t)$, e con essa la
+ricompensa, mentre la JEPA ne dà una predizione sola. A stabilire che cosa sia
+desiderabile, però, è il compito, attraverso una ricompensa o un obiettivo
+definiti fuori dal modello. Nell'inferenza attiva, invece, la desiderabilità
 sta dentro il modello, sotto forma di priori, e non esiste un secondo oggetto
 da specificare.
 
@@ -379,8 +382,8 @@ Sviluppando la divergenza, il rischio vale $-H[Q(\tilde{o} \mid \pi)] -
 \mathbb{E}_{Q(\tilde{o} \mid \pi)}[\ln P(\tilde{o} \mid C)]$, e contiene dunque
 anche l'entropia delle osservazioni previste. Annullare l'ambiguità, di
 conseguenza, non elimina ogni spinta a informarsi, perché resta quel termine di
-entropia; nel caso limite in cui si tolgano anche le preferenze, gli autori lo
-descrivono come «tenersi aperte le opzioni». Scompare invece l'altra metà: la
+entropia; il caso limite in cui si tolgano anche le preferenze è descritto
+dagli autori come «tenersi aperte le opzioni». Scompare invece l'altra metà: la
 spinta a cercare i posti da cui si vede bene.
 
 `````
@@ -395,15 +398,16 @@ e un organismo che non anticipa arriva sempre tardi. Cercare l'ombra prima di
 avere caldo, ad esempio, è un atto di previsione, e nient'altro.
 
 La seconda idea è la scomparsa di un componente che altrove sembra
-obbligatorio. Negli altri world model ci sono sempre due oggetti da specificare,
-il modello e la ricompensa; nell'inferenza attiva ce n'è uno solo, perché ciò
-che si desidera è scritto nello stesso posto in cui è scritto ciò che ci si
-aspetta. Si tratta di una semplificazione concettuale reale, ed è per questo
-che il dibattito sul rinforzo ha chiamato in causa l'inferenza attiva.
+obbligatorio. Negli altri world model ci sono sempre due oggetti da
+specificare, il modello e l'obiettivo, di solito una ricompensa; nell'inferenza
+attiva ce n'è uno solo, perché ciò che si desidera è scritto nello stesso posto
+in cui è scritto ciò che ci si aspetta. Si tratta di una semplificazione
+concettuale reale, ed è per questo che il dibattito sul rinforzo ha chiamato in
+causa l'inferenza attiva.
 
 La terza idea riguarda la scala dei tempi. Percepire, agire e imparare sono la
-stessa operazione svolta a tre velocità diverse, e non tre programmi distinti
-che si alternano. Chi ha letto il {doc}`capitolo sull'auto-supervisione
+stessa operazione svolta a velocità diverse, e non tre programmi distinti che
+si alternano. Chi ha letto il {doc}`capitolo sull'auto-supervisione
 </AutoSupervisione/overview>` vi riconosce la versione biologica di ciò che
 quel capitolo sostiene sui dati: nessuno scrive il bersaglio, perché il
 bersaglio è il segnale successivo.
@@ -531,16 +535,15 @@ controllo KL si minimizza un costo che somma il costo di stato e la
 divergenza da una distribuzione di riferimento. La struttura dei due obiettivi
 è la stessa, e in tre righe di calcolo la somiglianza diventa un'identità.
 
-Fissato il prompt $x$, poniamo
-$\tilde{P}(y) = \pi_{\text{ref}}(y \mid x)\,e^{\,r_\phi(x, y)/\beta}$ e
-$Z(x) = \sum_y \tilde{P}(y)$. La funzione $\tilde{P}$ non è normalizzata, e
-$Z(x)$, che rappresenta l'evidenza non normalizzata dell'evento «questa uscita
-è ottima», in generale non è una probabilità. Per $r_\phi \le 0$ vale però
-$Z(x) \le 1$, e ci si può sempre ricondurre a questo caso sottraendo a
-$r_\phi$ una costante, operazione che non cambia la policy ottima. Il rapporto
-$\pi^\star = \tilde{P}/Z(x)$ è la policy ottima che la {doc}`sezione
-sul post-addestramento </Transformers/post-training>` ricava per altra via.
-Allora
+Fissato il prompt $x$, poniamo $\tilde{P}(y) = \pi_{\text{ref}}(y \mid
+x)\,e^{\,r_\phi(x, y)/\beta}$, sottintendendo la dipendenza da $x$, e $Z(x) =
+\sum_y \tilde{P}(y)$. La funzione $\tilde{P}$ non è normalizzata, e $Z(x)$, che
+rappresenta l'evidenza non normalizzata dell'evento «questa uscita è ottima»,
+in generale non è una probabilità. Per $r_\phi \le 0$ vale però $Z(x) \le 1$, e
+ci si può sempre ricondurre a questo caso sottraendo a $r_\phi$ una costante,
+operazione che non cambia la policy ottima. Il rapporto $\pi^\star =
+\tilde{P}/Z(x)$ è la policy ottima che la {doc}`sezione sul
+post-addestramento </Transformers/post-training>` ricava per altra via. Allora
 
 $$
 \frac{J(\theta)}{\beta}
@@ -552,13 +555,14 @@ $$
 La $F$ con cui si chiude la catena di uguaglianze è, termine per termine,
 l'energia libera variazionale: $\pi_\theta$ svolge il ruolo di $Q$, il modello
 generativo non normalizzato è $\tilde{P}$, l'osservazione si riduce al singolo
-evento «questa uscita è ottima» e $-\ln Z(x)$ è la sorpresa di quell'evento.
-Massimizzare l'obiettivo dell'RLHF e minimizzare un'energia libera variazionale
-sono quindi la stessa operazione. Il risultato non è una nostra
-interpretazione: Korbak, Perez e Buckley lo dimostrano nel 2022, ricavando
-$J(\theta)$ come ELBO sulla log-verosimiglianza di quell'evento, con
-$\pi_{\text{ref}}$ nel ruolo di priore {cite}`korbak2022rl`. Il terzo autore
-lavora sull'inferenza attiva, e questo spiega da dove provenga il collegamento.
+evento «questa uscita è ottima» e $-\ln Z(x)$, quando $r_\phi \le 0$, è la
+sorpresa di quell'evento. Massimizzare l'obiettivo dell'RLHF e minimizzare
+un'energia libera variazionale sono quindi la stessa operazione. Il risultato
+non è una nostra interpretazione: Korbak, Perez e Buckley lo dimostrano nel
+2022, ricavando $J(\theta)$ come ELBO sulla log-verosimiglianza di
+quell'evento, con $\pi_{\text{ref}}$ nel ruolo di priore {cite}`korbak2022rl`.
+Il terzo autore lavora sull'inferenza attiva, e questo spiega da dove provenga
+il collegamento.
 
 Restano però due differenze che nessun passaggio algebrico elimina. La prima è
 che i due termini KL non sono lo stesso termine. Nel rischio dell'energia
@@ -574,14 +578,14 @@ come l'inferenza di una distribuzione a posteriori.
 La seconda differenza riguarda ciò che sparisce togliendo l'ambiguità. Non
 sparisce l'intero valore dell'informazione: sviluppando la divergenza, il
 rischio conserva il termine $-H[Q(\tilde{o} \mid \pi)]$, e in modo simmetrico
-$-\beta D_{\mathrm{KL}}[\pi_\theta \| \pi_{\text{ref}}] =
-\beta H[\pi_\theta] + \beta \, \mathbb{E}_{\pi_\theta}[\ln \pi_{\text{ref}}]$,
-cioè un bonus di entropia sulla policy più un richiamo al priore. A questo
-termine {cite}`korbak2022rl` attribuisce il fatto che l'RLHF non collassi su
-un'unica risposta e conservi la fluidità e la varietà del modello di partenza.
-Sparisce l'ambiguità in senso stretto: nessuno dei due schemi ha stati
-nascosti da disambiguare, per cui la spinta a cercare i posti da cui si vede
-bene non ha su che cosa agire.
+$-\beta D_{\mathrm{KL}}[\pi_\theta \| \pi_{\text{ref}}] = \beta H[\pi_\theta] +
+\beta \, \mathbb{E}_{\pi_\theta}[\ln \pi_{\text{ref}}]$, cioè un bonus di
+entropia sulla policy più un richiamo al priore. A questo termine gli autori
+{cite}`korbak2022rl` attribuiscono il fatto che l'RLHF non collassi su un'unica
+risposta e conservi la fluidità e la varietà del modello di partenza. Sparisce
+l'ambiguità in senso stretto: nessuno dei due schemi ha stati nascosti da
+disambiguare, per cui la spinta a cercare i posti da cui si vede bene non ha su
+che cosa agire.
 
 `````
 
@@ -610,20 +614,20 @@ il sistema.
   sudare quando fa caldo, conviene cercare l'ombra prima. Anticipare richiede
   un modello di ciò che succederà, cioè un modello del mondo.
 - Prima di scegliere una mossa, un agente di questo tipo la valuta con due
-  misure: quanto lo porta verso le condizioni che vuole (il valore di ottenere)
-  e quanto gli insegnerebbe su ciò che non sa (il valore di sapere). Sono le
-  due metà di un voto solo, misurate con la stessa unità, e quanto l'agente
-  esplori dipende da quanto sono forti le sue preferenze.
+  misure: quanto lo porterebbe verso le condizioni che vuole (il valore di
+  ottenere) e quanto gli insegnerebbe su ciò che non sa (il valore di sapere).
+  Sono le due metà di un voto solo, misurate con la stessa unità, e quanto
+  l'agente esplori dipende da quanto sono forti le sue preferenze.
 - La differenza rispetto ai sistemi di Dreamer e della JEPA è che là ci sono
-  due cose da scrivere, il modello del mondo e il premio, mentre qui ce n'è una
-  sola, perché ciò che si desidera sta nello stesso posto in cui sta ciò che ci
-  si aspetta.
+  due cose da scrivere, il modello del mondo e il premio (o la meta), mentre
+  qui ce n'è una sola, perché ciò che si desidera sta nello stesso posto in cui
+  sta ciò che ci si aspetta.
 - La regola d'oro della cucina, con cui si rifiniscono i modelli di linguaggio
   («insegui il voto, ma non allontanarti dalla ricetta di partenza»), ha la
   stessa forma della formula dell'energia libera, scritta con altre lettere, e
   non è una toppa: lo hanno dimostrato tre ricercatori nel 2022. I pezzi delle
   due formule, però, non servono allo stesso scopo.
-- L'inferenza attiva non è il seguito di Dreamer e della JEPA: è una teoria di
+- L'inferenza attiva non è il seguito di Dreamer e della JEPA: è una teoria su
   come funzionano gli esseri viventi, non il modo in cui oggi si costruiscono i
   programmi che giocano o generano video.
 ```
@@ -662,9 +666,9 @@ il sistema.
   deve prescrivere gli stati da occupare, e gli autori chiamano bias di
   ottimismo questa asimmetria.
 - La differenza strutturale rispetto ai world model di Dreamer e della JEPA è
-  che là si ha $p_\theta(s_{t+1}\mid s_t,a_t)$ più una ricompensa specificata
-  all'esterno, mentre qui c'è un solo oggetto, perché la desiderabilità sta nei
-  priori.
+  che là si hanno un modello della dinamica e, a parte, una ricompensa o un
+  obiettivo specificati all'esterno, mentre qui c'è un solo oggetto, perché la
+  desiderabilità sta nei priori.
 - I limiti dichiarati: le realizzazioni sono modelli di laboratorio e non
   sistemi allo stato dell'arte, anche perché $G$ va calcolata su $n^T$
   politiche ($n$ azioni, orizzonte $T$). Gli autori non propongono il quadro

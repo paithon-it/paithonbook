@@ -18,19 +18,20 @@ descrizione: "Che cos'è l'AI responsabile: il caso COMPAS, le tre famiglie di
 ```
 
 **COMPAS** è un software venduto ai tribunali statunitensi che assegna a ogni
-imputato un punteggio di rischio: la probabilità, stimata da un algoritmo, che
-quella persona torni a delinquere. I giudici consultano questi punteggi quando
-decidono se un imputato aspetterà il processo a casa o in carcere, se
-concedergli la libertà vigilata e quanti anni di pena infliggergli. Nel maggio
-del 2016 la redazione investigativa di ProPublica dedica al software
-un'inchiesta destinata a diventare un caso di scuola {cite}`angwin2016machine`.
-Julia Angwin e i suoi colleghi ricostruiscono i punteggi di oltre settemila
-imputati della contea di Broward, in Florida, e li confrontano con ciò che è
-accaduto davvero nei due anni successivi. Il risultato non lascia dubbi: fra
-gli imputati che *non* avrebbero commesso nuovi reati, quelli neri erano stati
-etichettati «ad alto rischio» quasi il doppio delle volte rispetto ai bianchi.
-La macchina, pensata per essere più imparziale di un giudice in carne e ossa,
-aveva ereditato un pregiudizio.
+imputato un punteggio di rischio da 1 a 10: un algoritmo stima quanto è
+probabile, rispetto a un gruppo di riferimento, che quella persona torni a
+delinquere. I giudici consultano questi punteggi quando decidono se un imputato
+aspetterà il processo a casa o in carcere, se concedergli la libertà vigilata e
+quanti anni di pena infliggergli. Nel maggio del 2016 la redazione
+investigativa di ProPublica dedica al software un'inchiesta destinata a
+diventare un caso di scuola {cite}`angwin2016machine`. Julia Angwin e i suoi
+colleghi ricostruiscono i punteggi di oltre settemila imputati della contea di
+Broward, in Florida, e li confrontano con ciò che è accaduto davvero nei due
+anni successivi. Il risultato è netto: fra gli imputati che in quei due anni
+*non* erano stati riarrestati, quelli neri erano stati etichettati «ad alto
+rischio» quasi il doppio delle volte rispetto ai bianchi. La macchina, pensata
+per essere più imparziale di un giudice in carne e ossa, aveva ereditato un
+pregiudizio.
 
 Nessuno aveva scritto quel pregiudizio nel codice, perché il pregiudizio stava
 nei dati. Un sistema di questo tipo non impara chi ha commesso un reato, dato
@@ -42,16 +43,17 @@ registro una regolarità che è vera nei dati e ingiusta verso le persone. Se lo
 strumento di misura è distorto, anche i numeri che produce lo sono, per quanto
 siano corretti i calcoli eseguiti su di essi.
 
-Un anno prima, in un laboratorio del MIT, la ricercatrice Joy Buolamwini si
-era imbattuta in un problema che la toccava personalmente: i sistemi
-commerciali di analisi del volto non riconoscevano il suo viso, a meno che non
-indossasse una maschera bianca. Nel 2018, insieme a Timnit Gebru, misura il
-fenomeno in modo sistematico su tre prodotti in commercio, nello studio
-*Gender Shades* {cite}`buolamwini2018gender`. Nel classificare il genere, gli
-stessi sistemi sbagliano in meno di un caso su cento con gli uomini dalla pelle
-chiara, e fra un caso su cinque e più di uno su tre con le donne dalla pelle
-scura. L'errore, quindi, non è distribuito a caso fra le persone, ma colpisce
-sempre gli stessi gruppi.
+Un anno prima, in un laboratorio del MIT, la ricercatrice Joy Buolamwini si era
+imbattuta in un problema che la toccava personalmente: i sistemi commerciali di
+analisi del volto non rilevavano il suo viso, cioè non si accorgevano che
+nell'immagine ce ne fosse uno, a meno che non indossasse una maschera bianca.
+Nel 2018, insieme a Timnit Gebru, misura il fenomeno in modo sistematico su tre
+prodotti in commercio, nello studio *Gender Shades*
+{cite}`buolamwini2018gender`. Nel classificare il genere, gli stessi sistemi
+sbagliano in meno di un caso su cento con gli uomini dalla pelle chiara; con le
+donne dalla pelle scura l'errore va, a seconda del prodotto, da un caso su
+cinque a più di uno su tre. L'errore, quindi, non è distribuito a caso fra le
+persone, ma colpisce sempre gli stessi gruppi.
 
 I due episodi portano alla stessa conclusione: un modello non è uno strumento
 neutro, perché impara dai dati, e i dati contengono la storia, le
@@ -113,10 +115,10 @@ di solito, lo $0{,}8\%$ e il $34{,}7\%$, sono i massimi di due sistemi diversi;
 all'interno di un solo sistema, Face++, il rapporto fra i due gruppi è di oltre
 quaranta a uno ($34{,}5\%$ contro $0{,}8\%$).
 
-Nell'inchiesta su COMPAS, fra gli imputati che non recidivavano, il tasso di
-**falsi positivi** (imputati innocui etichettati ad alto rischio) era del
-$44{,}9\%$ per gli imputati neri e del $23{,}5\%$ per i bianchi
-{cite}`angwin2016machine`.
+Nell'inchiesta su COMPAS i punteggi da 5 in su contano come «alto rischio»; fra
+gli imputati che non recidivavano, il tasso di **falsi positivi** (imputati
+innocui etichettati ad alto rischio) era del $44{,}9\%$ per gli imputati neri e
+del $23{,}5\%$ per i bianchi {cite}`angwin2016machine`.
 
 Il caso COMPAS contiene però una sottigliezza, che si vede nella risposta
 dell'azienda. Northpointe, che produceva il software (oggi Equivant), replicò
@@ -161,10 +163,10 @@ Orizzontale vuol dire che vale per tutti i settori insieme, invece di prevedere
 una regola per la sanità, una per le banche e una per i trasporti. L'idea su
 cui si regge il regolamento è valutare anzitutto il *rischio* che ciascun
 impiego comporta per le persone, più che la tecnologia in astratto. Questo
-criterio funziona finché il sistema ha un impiego preciso. I modelli di uso
-generale, però, non hanno un impiego proprio, e per loro il regolamento ha
-dovuto aggiungere un criterio diverso, la potenza del modello: la
-{doc}`sezione su allineamento e governance
+criterio funziona finché il sistema ha un impiego preciso. I modelli per
+finalità generali, però, non hanno un impiego proprio, e per loro il
+regolamento ha dovuto aggiungere un criterio diverso, la potenza del modello:
+la {doc}`sezione su allineamento e governance
 </AIResponsabile/allineamento-e-governance>` descrive in che modo. Con questo
 regolamento l'AI responsabile smette di essere soltanto un tema da conferenza
 accademica e diventa materia di diritto.
@@ -208,8 +210,10 @@ distinte ma intrecciate fra loro.
   che fa coincide con ciò che volevamo.
 - **Governance**, che si potrebbe tradurre con «chi comanda e chi risponde»: le
   regole, le verifiche affidate a qualcuno diverso da chi ha costruito il
-  sistema, le responsabilità legali. Chi risponde dei danni quando un modello
-  sbaglia? L'AI Act è un primo tentativo di risposta.
+  sistema, le responsabilità legali. Chi controlla un modello prima che venga
+  usato, e chi risponde dei danni quando sbaglia? L'AI Act risponde soprattutto
+  alla prima domanda, con obblighi e sanzioni; il risarcimento dei danni resta
+  affidato ad altre leggi.
 
 [Nessuna di queste dimensioni si riduce a un numero da tenere
 d'occhio]{.pt-matita}, e nessuna è garantita da uno strumento da installare,
@@ -269,17 +273,17 @@ Tre cambiamenti quantitativi hanno reso il tema ineludibile.
    parametri in su, colgono nei dati regolarità sottili, comprese quelle che
    *vorremmo* non imparassero, come le correlazioni spurie fra caratteristiche
    protette ed esito. Il problema, tuttavia, non richiede modelli di queste
-   dimensioni: il punteggio di COMPAS si ottiene da 137 domande, in parte
-   risposte dell'imputato e in parte dati tratti dal casellario giudiziario
-   {cite}`angwin2016machine`, e già questo è bastato a produrre la disparità
-   fra imputati neri e bianchi.
+   dimensioni: il questionario di COMPAS ha 137 domande, a cui si risponde in
+   parte interrogando l'imputato e in parte con dati tratti dal casellario
+   giudiziario {cite}`angwin2016machine`, e già il punteggio che se ne ricava è
+   bastato a produrre la disparità fra imputati neri e bianchi.
 2. Diffusione. Lo stesso modello è messo a disposizione di un'intera
    popolazione, e [uno scarto sistematico, a differenza del rumore, non si
-   annulla nella media al crescere dei casi, ma si accumula]{.pt-matita}. Un
-   *bias* con un effetto trascurabile sul singolo caso diventa così un effetto
-   su interi gruppi sociali, proprio nei contesti (credito, giustizia, impiego,
-   servizi essenziali) che l'AI Act classifica come ad alto rischio
-   {cite}`euaiact2024`.
+   annulla nella media al crescere dei casi, e i suoi effetti si
+   accumulano]{.pt-matita}. Un *bias* con un effetto trascurabile sul singolo
+   caso diventa così un effetto su interi gruppi sociali, proprio nei contesti
+   (credito, giustizia, impiego, servizi essenziali) in cui ricadono molti
+   degli usi che l'AI Act classifica come ad alto rischio {cite}`euaiact2024`.
 3. Opacità. Le reti profonde raggiungono un'accuratezza elevata, ma dicono poco
    sul *perché* delle loro risposte: la funzione appresa è distribuita su
    milioni di pesi e non corrisponde a un ragionamento leggibile. Cresce così
@@ -290,23 +294,24 @@ Tre cambiamenti quantitativi hanno reso il tema ineludibile.
 
 ## Tre famiglie di danno
 
-Le preoccupazioni dell'AI responsabile si raccolgono in tre famiglie, dalle più
+Tolta la trasparenza, a cui è dedicato il capitolo sull'interpretabilità, le
+preoccupazioni dell'AI responsabile si raccolgono in tre famiglie, dalle più
 visibili alle più strutturali: il modello che tratta peggio qualcuno, il
 modello che si lascia spiare o ingannare, e il modello che fa quello che gli
 abbiamo detto invece di quello che volevamo.
 
-La prima famiglia riguarda l’equità e i *bias*, cioè i pregiudizi
-sistematici: da dove nascono (dai dati, dalle etichette, dal modo in cui è
-stato scelto l'obiettivo), come si *misurano* e quali tecniche cercano di
-ridurli, senza l'illusione che esista una cura definitiva. Per misurarli
-bastano le quattro caselle della matrice di confusione introdotta in
-{doc}`Valutare un modello </MachineLearning/metriche>`: veri positivi, falsi
-positivi, falsi negativi e veri negativi. L'unica differenza è che la tabella
-si compila *separatamente per ogni gruppo di persone*, e poi le tabelle dei
-diversi gruppi si confrontano. Se ne ricavano i due numeri su cui si regge
-l'intero capitolo: quanti dei casi positivi il sistema riconosce (il tasso di
-veri positivi) e quanti allarmi dà per errore sui casi negativi (il tasso di
-falsi positivi).
+La prima famiglia riguarda l’equità e i *bias*, cioè i pregiudizi sistematici:
+da dove nascono (dai dati, dalle etichette, dal modo in cui è stato scelto
+l'obiettivo), come si *misurano* e quali tecniche cercano di ridurli, senza
+l'illusione che esista una cura definitiva. Per misurarli bastano le quattro
+caselle della matrice di confusione introdotta in {doc}`Valutare un
+modello </MachineLearning/metriche>`: veri positivi, falsi positivi, falsi
+negativi e veri negativi. L'unica differenza è che la tabella si compila
+*separatamente per ogni gruppo di persone*, e poi le tabelle dei diversi gruppi
+si confrontano. Se ne ricavano i tre numeri su cui si regge il discorso
+sull'equità: quanti dei casi positivi il sistema riconosce (il tasso di veri
+positivi), quanti allarmi dà per errore sui casi negativi (il tasso di falsi
+positivi) e quanto spesso un suo «sì» è giusto (il valore predittivo positivo).
 
 La seconda famiglia comprende privacy, robustezza e sicurezza, a cui sono
 dedicate due sezioni. La prima sezione si chiede in che modo un modello possa,
@@ -330,21 +335,21 @@ cerchi di mantenere questi sistemi entro limiti accettabili.
 
 Molte di queste domande non hanno una risposta puramente tecnica. Decidere
 *quale* nozione di equità far valere, *quanto* rischio sia tollerabile e *chi*
-ne risponda quando un modello danneggia qualcuno sono scelte sociali e
-politiche, che nessuna formula può compiere al posto nostro.
+ne risponda quando un modello danneggia qualcuno è una scelta sociale e
+politica, che nessuna formula può compiere al posto nostro.
 
 C'è poi una domanda che viene prima di tutte le altre, e che un capitolo
 tecnico rischia di trascurare: chi ha deciso di adottare quel sistema, e per
 risolvere quale problema. Quando un tribunale adotta un software di punteggi,
-il problema che vuole risolvere riguarda quasi sempre i tempi, i costi e la
-quantità di fascicoli da smaltire, e quasi mai l'esigenza di decisioni più
-giuste. C'è anche un vantaggio meno confessabile: davanti a un reclamo un
-numero si difende meglio di una motivazione scritta, perché sembra non avere un
-autore. Per questo «come rendo equo il modello?» non è sempre la prima domanda
-da porsi: a volte viene prima «questo compito va affidato a un modello?», e la
-risposta legittima può essere no. A questa domanda non si risponde con una
-metrica, ma ignorarla significa dare per scontata proprio la decisione che ha
-causato tutto il resto.
+il problema che vuole risolvere riguarda spesso i tempi, i costi e la quantità
+di fascicoli da smaltire, più che l'esigenza di decisioni più giuste. C'è anche
+un vantaggio meno confessabile: davanti a un reclamo un numero si difende
+meglio di una motivazione scritta, perché sembra non avere un autore. Per
+questo «come rendo equo il modello?» non è sempre la prima domanda da porsi: a
+volte viene prima «questo compito va affidato a un modello?», e la risposta
+legittima può essere no. A questa domanda non si risponde con una metrica, ma
+ignorarla significa dare per scontata proprio la decisione che ha causato tutto
+il resto.
 
 `````{tab} Elementare
 
@@ -405,14 +410,14 @@ scelte di valore dichiarate apertamente dove non basta.
 
 ```{admonition} Da ricordare
 :class: important
-- Un modello non è neutro: impara dagli esempi che gli diamo, e si porta
-  dietro le distorsioni della storia che quegli esempi contengono. I due casi
-  da tenere a mente sono il software dei tribunali americani, che etichettava
-  «ad alto rischio» gli imputati neri innocui quasi il doppio delle volte
-  rispetto ai bianchi, e i riconoscitori di volti. Questi ultimi sbagliavano in
-  meno di un caso su cento con gli uomini dalla pelle chiara e, a seconda del
-  sistema, fra uno su cinque e più di uno su tre con le donne dalla pelle
-  scura.
+- Un modello non è neutro: impara dagli esempi che gli diamo, e si porta dietro
+  le distorsioni della storia che quegli esempi contengono. I due casi da
+  tenere a mente sono il software dei tribunali americani, che etichettava «ad
+  alto rischio» gli imputati neri innocui quasi il doppio delle volte rispetto
+  ai bianchi, e i riconoscitori di volti. Questi ultimi sbagliavano in meno di
+  un caso su cento con gli uomini dalla pelle chiara; con le donne dalla pelle
+  scura l'errore andava, a seconda del sistema, da un caso su cinque a più di
+  uno su tre.
 - Il pregiudizio entra in un modello in due modi diversi, da tenere separati:
   perché di un gruppo ci sono pochi esempi, oppure perché i dati registrano una
   cosa diversa da quella che credevamo (nel registro c'è «arrestato», non «ha
@@ -449,12 +454,12 @@ scelte di valore dichiarate apertamente dove non basta.
   strumento), allineamento e governance.
 - Il tema è urgente adesso per tre cambiamenti che agiscono insieme (modelli
   potenti, diffusi su un'intera popolazione, opachi), con effetti reali su
-  credito, giustizia, sanità e lavoro, gli usi «ad alto rischio»
-  dell’AI Act europeo del 2024.
+  credito, giustizia, sanità e lavoro, i settori di molti degli usi «ad alto
+  rischio» dell’AI Act europeo del 2024.
 - Più definizioni di equità sono matematicamente incompatibili quando i tassi
-  di base (la frequenza reale dell'esito in ciascun gruppo) differiscono: la
-  parità del valore predittivo, quella dei falsi positivi e quella dei falsi
-  negativi, fuori dai casi degeneri, valgono al più due alla volta
+  di base (la frequenza dell'esito in ciascun gruppo) differiscono: la parità
+  del valore predittivo, quella dei falsi positivi e quella dei falsi negativi,
+  fuori dai casi degeneri, valgono al più due alla volta
   {cite}`chouldechova2017fair`. I tassi di base, a loro volta, sono grandezze
   *misurate*, e non sono date dalla natura.
 - Per questo l'AI responsabile è anche una questione sociale e politica, e

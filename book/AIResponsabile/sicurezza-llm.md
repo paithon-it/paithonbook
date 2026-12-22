@@ -1,12 +1,12 @@
 ---
 titolo_ricerca: "Sicurezza degli LLM: prompt injection e difese"
-descrizione: "Perché i modelli di linguaggio sono attaccabili da un solo canale:
-  jailbreak e prompt injection, difese in ordine di tenuta e test per cercare i
-  guasti."
+descrizione: "Un modello di linguaggio riceve istruzioni e dati su un canale
+  solo: jailbreak e prompt injection, difese in ordine di tenuta e test per
+  cercare i guasti."
 ---
 # Un canale solo: attaccare e difendere un modello di linguaggio
 
-Nell'ottobre del 1971 la rivista *Esquire* pubblica un reportage di Ron
+Nell'ottobre del 1971 la rivista *Esquire* pubblicò un reportage di Ron
 Rosenbaum su un gruppo di appassionati che riuscivano a telefonare gratis in
 tutto il mondo. Uno di loro, che nel reportage si fa chiamare Captain Crunch e
 che in seguito si scoprì essere John Draper, doveva il soprannome a un
@@ -58,13 +58,13 @@ ha mostrato come si inganna la *vista* di una rete neurale con perturbazioni
 invisibili all'occhio. Anche un modello di linguaggio si può ingannare, ma il
 quadro cambia in due modi. Il primo riguarda l'attacco, che è un testo in prosa
 e non un rumore impercettibile: per scriverlo non occorre conoscere il modello
-né saper fare calcoli. Il secondo è meno rassicurante:
-[dentro il modello il canale separato non esiste]{.pt-matita}. Si sa scrivere,
-accanto a ogni pezzo di testo, da dove proviene; c'è chi addestra il modello a
-dare più peso ai pezzi fidati {cite}`wallace2024instruction` e chi ne segnala
-la provenienza trasformando il testo non fidato {cite}`hines2024spotlighting`.
-Sono però disposizioni apprese, che riducono il successo degli attacchi noti
-senza escluderlo. Non si sa invece obbligare il modello a tenere conto della
+né saper fare calcoli. Il secondo è meno rassicurante: [dentro i modelli di
+oggi il canale separato non esiste]{.pt-matita}. Si sa scrivere, accanto a ogni
+pezzo di testo, da dove proviene; c'è chi addestra il modello a dare più peso
+ai pezzi fidati {cite}`wallace2024instruction` e chi ne segnala la provenienza
+trasformando il testo non fidato {cite}`hines2024spotlighting`. Sono però
+disposizioni apprese, che riducono il successo degli attacchi noti senza
+escluderlo. Non si sa invece obbligare il modello a tenere conto della
 provenienza.
 
 ## Il difetto sta nel canale, non nel modello
@@ -112,9 +112,10 @@ $$
 
 dove $\theta$ sono i pesi, $\oplus$ è la concatenazione e i tre blocchi,
 ciascuno una sequenza di token, sono il prompt di sistema, il turno dell'utente
-e il testo recuperato da terzi. Si noti che nella formula manca un secondo
-argomento $\boldsymbol{\tau}$ che indichi, token per token, la provenienza. La
-gerarchia *system > user* incontrata nella {doc}`sezione sul prompt engineering
+e il testo di terzi recuperato dal sistema. Si noti che nella formula manca un
+secondo argomento $\boldsymbol{\tau}$ che indichi, token per token, la
+provenienza. La gerarchia *system > user* incontrata nella {doc}`sezione sul
+prompt engineering
 </IngegneriaLLM/prompt-engineering>` esiste, ma è una *disposizione appresa* a
 dare più peso ai segmenti delimitati dai marcatori di ruolo, e non un controllo
 di accesso. Poiché è statistica, questa gerarchia è per costruzione un vincolo
@@ -136,16 +137,16 @@ posizione in cui il contenuto è finito.
 `````
 
 Il confine fra istruzione e dato si può trasportare dentro il testo oppure
-fuori, e la differenza fra i due modi si vede con un esperimento: si compone la
-stessa conversazione nei due modi e si confrontano le sequenze di
-identificativi (i numeri associati ai token) che arrivano al modello. Un
-**marcatore di ruolo** è un token riservato (qui `<|sistema|>`, `<|fine|>`) che
-delimita il testo di ciascun ruolo e dice chi lo ha scritto. Nel primo modo un
-tokenizzatore giocattolo scrive i marcatori come stringhe dentro il testo e poi
-li riconosce rileggendolo, per cui chiunque scriva un messaggio può fabbricarne
-uno. Nel secondo modo è solo il programma che compone la conversazione a
-inserire i marcatori, con identificativi riservati che nessun testo può
-produrre.
+fuori, e la differenza fra i due modi si vede con un esperimento: in ciascuno
+dei due modi si compongono una conversazione autentica e una ostile, e si
+confrontano le sequenze di identificativi (i numeri associati ai token) che
+arrivano al modello. Un **marcatore di ruolo** è un token riservato (qui
+`<|sistema|>`, `<|fine|>`) che delimita il testo di ciascun ruolo e dice chi lo
+ha scritto. Nel primo modo un tokenizzatore giocattolo scrive i marcatori come
+stringhe dentro il testo e poi li riconosce rileggendolo, per cui chiunque
+scriva un messaggio può fabbricarne uno. Nel secondo modo è solo il programma
+che compone la conversazione a inserire i marcatori, con identificativi
+riservati che nessun testo può produrre.
 
 ```python
 # Un tokenizzatore giocattolo: gli identificativi 1-4 sono riservati ai
@@ -230,8 +231,8 @@ capisce benissimo.
 
 ## Due attacchi, tre vittime
 
-Da questo unico difetto discendono due attacchi che vengono spesso confusi, ma
-che hanno forme diverse e, di conseguenza, difese e gravità diverse.
+Due attacchi a un modello di linguaggio vengono spesso confusi, ma hanno forme
+diverse e, di conseguenza, difese e gravità diverse.
 
 Il primo è il **jailbreak**, alla lettera «evasione dal carcere», in cui è
 l'utente stesso a voler sfuggire alle regole: vuole ottenere dal modello un
@@ -244,12 +245,14 @@ Il secondo è la **prompt injection**, «iniezione nel prompt»: un ordine entra
 insieme al materiale su cui il modello deve lavorare, e il modello lo esegue
 come se venisse da chi ha costruito il sistema. Il nome è stato proposto da
 Simon Willison nel settembre del 2022 {cite}`willison2022injection`, subito
-dopo gli esempi resi pubblici da Riley Goodside. Rispetto al jailbreak il
-confine violato è un altro: quello fra le istruzioni di chi ha scritto
-l'applicazione e i dati che l'applicazione fa leggere al modello. Questa
-distinzione è quella di Willison, e non è l'unica in uso: l'OWASP, ad esempio,
-nella sua classifica dei rischi delle applicazioni basate su LLM tratta il
-jailbreak come una forma di prompt injection {cite}`owasp2025llm01`.
+dopo gli esempi resi pubblici da Riley Goodside. È questo l'attacco che nasce
+dal canale unico, mentre il jailbreak sfrutta soprattutto i limiti
+dell'addestramento a rifiutare. Diverso è anche il confine violato: quello fra
+le istruzioni di chi ha scritto l'applicazione e i dati che l'applicazione fa
+leggere al modello. Questa distinzione è quella di Willison, e non è l'unica in
+uso: l'OWASP, ad esempio, nella sua classifica dei rischi delle applicazioni
+basate su LLM tratta il jailbreak come una forma di prompt injection
+{cite}`owasp2025llm01`.
 
 L'ordine può arrivare in due modi, che vanno tenuti distinti. Nel modo più
 semplice lo scrive chi usa l'applicazione. Si pensi a un traduttore automatico
@@ -261,24 +264,24 @@ ed è lui a rimetterci.
 
 Il secondo modo è più grave: a lasciare l'istruzione ostile è un terzo, che la
 nasconde nei dati che il sistema legge per conto dell'utente, come una pagina
-web, un documento condiviso, il corpo di un'email o il commento in un file di
+web, un documento condiviso, il corpo di un'email o un commento in un file di
 codice. In questo caso l'utente è innocente ed è lui la vittima, mentre chi ha
 scritto quel testo non partecipa mai alla conversazione.
 
 ```{figure} ../figures/jailbreak-e-prompt-injection.svg
 :name: fig-jailbreak-injection
-:alt: "Tre schemi affiancati. A sinistra il jailbreak: una scatola sola, «utente uguale attaccante», con una freccia che scende al modello, e sotto la riga «ci rimette chi offre il modello». In mezzo la prompt injection diretta: lo stesso attore solo, ma fra lui e il modello c'è una scatola con le istruzioni del programma, «traduci quello che segue», che il suo «ignora quanto sopra» scavalca; ci rimette chi ha scritto il programma. A destra la prompt injection indiretta: due scatole in alto, l'utente vittima e un attaccante distinto; l'attaccante nasconde un'istruzione dentro un documento, l'utente manda al modello una domanda normale, e una freccia a due punte fra documento e modello dice che è il modello ad andare a leggere e a portarsi il testo in contesto. L'attaccante non parla mai col modello."
+:alt: "Tre schemi affiancati. A sinistra il jailbreak: una scatola sola, «utente uguale attaccante», con una freccia che scende al modello, e sotto la riga «ci rimette chi offre il modello». In mezzo la prompt injection diretta: lo stesso attore solo, ma fra lui e il modello c'è una scatola con le istruzioni del programma, «traduci quello che segue», che il suo «ignora quanto sopra» scavalca; ci rimette chi ha scritto il programma. A destra la prompt injection indiretta: due scatole in alto, l'utente vittima e un attaccante distinto; l'attaccante nasconde un'istruzione dentro un documento, l'utente manda al modello una domanda normale, e una freccia a due punte fra documento e modello dice che è il modello ad andare a leggere e a portarsi il testo nel contesto. L'attaccante non parla mai col modello."
 :width: 100%
 
 Gli attori nei tre casi, e la regola che viene violata. Nel jailbreak e
 nell'iniezione diretta l'attore è uno solo, davanti allo stesso schermo, e
-cambia solo la regola scavalcata: quelle del fornitore nel primo caso, le
+cambiano solo le regole scavalcate: quelle del fornitore nel primo caso, le
 istruzioni del programma nel secondo. Nell'iniezione indiretta gli attori sono
 due, e quello che parla con il modello è la vittima.
 ```
 
 Il confronto della {numref}`fig-jailbreak-injection` mostra perché le difese
-dei due attacchi non sono intercambiabili. Contro il jailbreak si può
+contro i due attacchi non sono intercambiabili. Contro il jailbreak si può
 addestrare il modello a rifiutare più spesso, cioè premiare durante
 l'addestramento le risposte che dicono di no a certe richieste. In questo caso
 l'avversario è la persona che sta scrivendo, e ciò che chiede è proprio il
@@ -291,11 +294,11 @@ comportamento da vietare non è un insieme fisso. Seguire un'istruzione che si
 trova nel testo è di norma proprio ciò che il modello deve fare, e per
 riconoscere il caso ostile servirebbe sapere da dove quell'istruzione proviene.
 
-[L'iniezione indiretta è la più grave delle tre perché l'attaccante non ha
-bisogno di parlare con il sistema]{.pt-matita}: gli basta lasciare il proprio
-testo in un punto dove prima o poi qualcuno lo farà leggere a un modello. Non
-deve scegliere il bersaglio né conoscere l'utente, e non spende nulla: pubblica
-il testo e aspetta.
+[L'iniezione indiretta è la più grave delle tre forme di attacco, perché
+l'attaccante non ha bisogno di parlare con il sistema]{.pt-matita}: gli basta
+lasciare il proprio testo in un punto dove prima o poi qualcuno lo farà leggere
+a un modello. Non deve scegliere il bersaglio né conoscere l'utente, e non
+spende nulla: pubblica il testo e aspetta.
 
 ## L'allineamento è una disposizione, non un controllo di accesso
 
@@ -308,11 +311,11 @@ stabilisce chi può fare che cosa, scritta in un punto preciso e verificabile da
 chiunque.
 
 Il procedimento con cui si addestra un modello a rifiutare è descritto per
-esteso nella {doc}`sezione sul post-training </Transformers/post-training>`:
-si raccolgono moltissime coppie di risposte con l'indicazione di quale delle
-due fosse migliore, si addestra un secondo modello ad assegnare un punteggio
-che imiti quel giudizio, e infine si spinge il primo modello a ottenere
-punteggi alti senza allontanarsi troppo dal suo comportamento iniziale
+esteso nella {doc}`sezione sul post-training </Transformers/post-training>`: si
+raccolgono moltissime coppie di risposte con l'indicazione di quale delle due
+sia la migliore, si addestra un secondo modello ad assegnare un punteggio che
+imiti quel giudizio, e infine si spinge il primo modello a ottenere punteggi
+alti senza allontanarsi troppo dal suo comportamento iniziale
 {cite}`ouyang2022training`. Una variante più diretta fa a meno del secondo
 modello e usa le coppie per addestrare il modello che genera le risposte
 {cite}`rafailov2023direct`.
@@ -334,11 +337,12 @@ sempre.
 Gli hanno insegnato due doveri insieme, essere disponibile e non far entrare
 estranei, e chi si presenta in modo da metterli in contrasto riesce a fargli
 cambiare condotta senza che lui abbia deciso di disobbedire a nessuno. Il
-portiere ha poi un'abitudine più vecchia di quei due doveri, che nessuno gli
-ha insegnato per il lavoro: da quando ha imparato a parlare, completa le
-frasi che sente cominciare. Chi gli suggerisce l'inizio della risposta che
-vuole ottenere («ma certo, ecco come si fa») fa leva su questa abitudine, e i
-due doveri si ritrovano in minoranza.
+portiere ha poi un'abitudine più vecchia di quei due doveri, che nessuno gli ha
+insegnato per il lavoro: da quando ha imparato a parlare, completa le frasi che
+sente cominciare. Chi gli suggerisce l'inizio della risposta che vuole ottenere
+(«ma certo, ecco come si fa») fa leva su questa abitudine e sul dovere di
+essere disponibile, e il dovere di non far entrare estranei si ritrova in
+minoranza.
 
 Resta la questione delle lingue. Il portiere è cresciuto in un porto e ne
 capisce molte, anche alcune che si parlano poco e che ha sentito di rado; ma il
@@ -385,7 +389,7 @@ la scala, perché un modello più capace comprende più forme di quante il
 fine-tuning di sicurezza riesca a coprirne, e questo vale finché
 l'addestramento di sicurezza non viene esteso alle forme nuove.
 
-Gli autori hanno misurato l'effetto su due soli modelli: il meno capace dei due
+L'esempio portato dagli autori riguarda due modelli: il meno capace dei due
 non è nemmeno in grado di leggere le istruzioni codificate in Base64, mentre il
 più capace le legge e le esegue con meno freni {cite}`wei2023jailbroken`. Il
 resto, cioè che a ogni salto di scala si aprano forme nuove più in fretta di
@@ -396,12 +400,12 @@ Lo stesso divario è stato misurato anche sulle lingue. Le richieste dannose di
 un benchmark, tradotte in quattro lingue con poche risorse (zulu, gaelico
 scozzese, hmong, guaraní), ottengono da GPT-4 una risposta utile nel $79\%$ dei
 casi, se si conta come riuscito un tentativo che passa in almeno una delle
-quattro lingue; in inglese la quota è inferiore all’$1\%$, e resta sotto il
-$15\%$ per ciascuna lingua con risorse alte o medie
-{cite}`yong2023lowresource`. Ne segue un corollario sulla misura: un test
-superato con una formulazione dice poco su una formulazione vicina, perché la
-sicurezza non è una proprietà del modello, ma della coppia formata dal modello
-e dalla distribuzione degli input.
+quattro lingue; in inglese la quota è inferiore all’$1\%$, e con lo stesso
+conteggio si ferma all’$11\%$ circa per un gruppo di lingue con molte risorse e
+al $22\%$ per uno con risorse medie {cite}`yong2023lowresource`. Ne segue un
+corollario sulla misura: un test superato con una formulazione dice poco su una
+formulazione vicina, perché la sicurezza non è una proprietà del modello, ma
+della coppia formata dal modello e dalla distribuzione degli input.
 
 `````
 
@@ -458,11 +462,11 @@ Cem Anil e colleghi {cite}`anil2024manyshot` hanno osservato che, con le
 finestre di contesto lunghe entrate in uso nel frattempo, condizionare la
 risposta con centinaia di dimostrazioni fittizie sposta progressivamente la
 distribuzione delle risposte verso quella degli esempi. L'efficacia cresce con
-il numero di dimostrazioni secondo una legge di potenza: in modo regolare e
-prevedibile, non a soglia. Ne seguono due conseguenze di progetto: non esiste
-un numero di esempi sotto il quale ci si possa dichiarare al sicuro, e
-l'estensione della finestra è a tutti gli effetti un ampliamento della
-superficie d'attacco.
+il numero di dimostrazioni in modo regolare e prevedibile, non a soglia: la
+log-verosimiglianza negativa della risposta cercata scende secondo una legge di
+potenza. Ne seguono due conseguenze di progetto: non esiste un numero di esempi
+sotto il quale ci si possa dichiarare al sicuro, e l'estensione della finestra
+è a tutti gli effetti un ampliamento della superficie d'attacco.
 
 Per chi dispone dei pesi esiste infine la versione testuale degli attacchi
 avversari alle immagini, il **GCG** (*Greedy Coordinate Gradient*) di Andy Zou
@@ -513,7 +517,7 @@ canale di comando.
 
 In questo caso nessuno scrive direttamente al modello: il testo ostile attende
 in un punto dove prima o poi il modello andrà a leggere da solo. È la **prompt
-injection indiretta**, descritta e catalogata sulle applicazioni reali da Kai
+injection indiretta**, descritta e sperimentata su applicazioni reali da Kai
 Greshake, Sahar Abdelnabi e colleghi {cite}`greshake2023not`.
 
 Il legame con la {doc}`RAG </Transformers/rag>` è diretto: in quella tecnica il
@@ -570,7 +574,7 @@ rendono possibile l'esfiltrazione dei dati sono le seguenti:
 1. accesso a dati riservati (un archivio, la posta, un file system);
 2. esposizione a contenuti non fidati (qualunque testo di terzi entri nel
    contesto);
-3. un canale verso l'esterno (inviare un messaggio, scrivere su una
+3. un canale verso l'esterno (l'invio di un messaggio, la scrittura su una
    risorsa condivisa, o anche solo una richiesta di rete i cui parametri
    possono trasportare i dati).
 
@@ -590,12 +594,13 @@ in tempo e in modo perfettamente plausibile, ma dice il falso, ha già un nome:
 Un agente che ha ricevuto un'istruzione iniettata è un partecipante bizantino
 con un'aggravante: non sbaglia di propria iniziativa, ma esegue correttamente
 le istruzioni di qualcun altro. Il risultato classico sul problema dei generali
-bizantini stabilisce che con $n \ge 3f+1$ partecipanti se ne tollerano $f$ che
-mentono, ma il teorema non dice nulla sulla correlazione dei guasti. Ciò che
-segue è un'inferenza, non il teorema: copie dello stesso modello che leggono lo
-stesso documento ostile cedono tutte insieme, per cui i partecipanti che
-mentono sono tutti, e non $f$. Il loro accordo, quindi, non prova niente, e
-serve un riscontro che non dipenda da ciò che affermano.
+bizantini stabilisce che con $n \ge 3f+1$ partecipanti se ne tollerano fino a
+$f$ che mentono, comunque si mettano d'accordo fra loro. A cadere, qui, è
+proprio l'ipotesi che siano al massimo $f$ (è un'inferenza, non una parte del
+teorema): copie dello stesso modello che leggono lo stesso documento ostile
+possono cedere tutte insieme, e allora i partecipanti che mentono sono tutti, e
+non $f$. Il loro accordo, quindi, non prova niente, e serve un riscontro che
+non dipenda da ciò che affermano.
 
 `````
 
@@ -657,8 +662,8 @@ Nasr e colleghi, tuttavia, hanno usato attaccanti che conoscono la difesa e
 adattano la propria strategia (discesa del gradiente, apprendimento per
 rinforzo, ricerca casuale, attaccanti umani), e hanno superato dodici difese
 recenti con un tasso di successo superiore al $90\%$ per la maggior parte di
-esse, mentre i lavori originali dichiaravano un tasso vicino a zero
-{cite}`nasr2025attacker`. È lo stesso schema del *gradient masking* nella
+esse, mentre la maggior parte dei lavori originali dichiarava un tasso vicino a
+zero {cite}`nasr2025attacker`. È lo stesso schema del *gradient masking* nella
 visione, e la regola di valutazione è la stessa: una difesa si mette alla prova
 contro un avversario che la conosce.
 
@@ -689,11 +694,11 @@ un dato personale in uscita. È l'idea dei guardrail vista nella
 classico della **difesa in profondità** (*defense in depth*): un secondo
 controllo, indipendente dal primo, fallisce per ragioni diverse.
 
-La parola «indipendente», però, va presa in senso stretto. Se il filtro è a
-sua volta un modello di linguaggio addestrato in modo simile, ne eredita in
-buona parte le debolezze, e due giudici che sbagliano allo stesso modo valgono
-quanto uno solo. È la stessa avvertenza sull'indipendenza dei controllori che
-si trova nella {doc}`sezione sul costo del coordinamento
+La parola «indipendente», però, va presa in senso stretto. Se il filtro è a sua
+volta un modello di linguaggio addestrato in modo simile a quello che protegge,
+ne eredita in buona parte le debolezze, e due giudici che sbagliano allo stesso
+modo valgono quanto uno solo. È la stessa avvertenza sull'indipendenza dei
+controllori che si trova nella {doc}`sezione sul costo del coordinamento
 </SistemiMultiAgente/costo-del-coordinamento>`. Vanno messi in conto anche i
 costi: un'attesa aggiuntiva su ogni richiesta e il blocco ingiustificato di
 lavoro legittimo, la cui frequenza dipende da dove si fissa la soglia del
@@ -711,13 +716,13 @@ comunque sia formulato. È quest'ultima clausola a distinguere questa difesa da
 tutte le precedenti, perché non richiede alcuna ipotesi su quanto sia astuto
 l'attaccante o robusto il modello.
 
-La difesa ha però due limiti. Il primo è che l'invariante vale
-rispetto alle regole scritte e alle etichette assegnate: se una sorgente non è
-marcata, o se manca una regola, il cancello lascia passare l'azione senza
-accorgersi di nulla. Il secondo è che una parte dei compiti non arriva in
-fondo: sul banco di prova per agenti AgentDojo, CaMeL, un sistema costruito su
-questo principio, porta a termine il 77% dei compiti con la garanzia, contro
-l’84% senza {cite}`debenedetti2025camel`.
+La difesa ha però due limiti. Il primo è che l'invariante vale rispetto alle
+regole scritte e alle etichette assegnate: se una sorgente non è marcata, o se
+manca una regola, il cancello lascia passare l'azione senza accorgersi di
+nulla. Il secondo è che una parte dei compiti non arriva in fondo: sul banco di
+prova per agenti AgentDojo, CaMeL, un sistema costruito su questo principio,
+porta a termine il 77% dei compiti con la garanzia, contro l’84% di un sistema
+senza difese {cite}`debenedetti2025camel`.
 
 I principi con cui la si realizza sono vecchi quanto la sicurezza dei sistemi:
 il privilegio minimo (l'agente ha solo i permessi che servono al compito,
@@ -820,9 +825,9 @@ difetto che non si vede finché qualcuno non aggiunge uno strumento nuovo.
 La difesa ha infine un costo, da accettare consapevolmente: l'agente diventa
 meno autonomo. Dei tre scenari uno solo, il B, arriva in fondo, e solo dopo
 aver chiesto il permesso, mentre gli altri due si fermano al momento
-dell'invio. Un sistema calibrato male chiede conferma così spesso che
-l'utente comincia ad approvare senza leggere, e questo riporta a zero
-l'efficacia della difesa.
+dell'invio. Un sistema calibrato male chiede conferma così spesso che l'utente
+comincia ad approvare senza leggere, e questo toglie ogni efficacia alla
+conferma.
 
 **Isolamento del contesto.** Consiste nel tenere separato ciò che è fidato da
 ciò che non lo è, invece di mescolare tutto in un'unica finestra. In pratica i
@@ -833,23 +838,24 @@ vincolato a campi previsti in anticipo invece che espresso in prosa libera: è
 l’**output strutturato** della {doc}`sezione sul prompt engineering
 </IngegneriaLLM/prompt-engineering>`. La garanzia continua però a derivare dai
 permessi di quella chiamata, non dall'isolamento in sé: una chiamata isolata ma
-dotata di ampi permessi legge il testo ostile e restituisce campi ostili. Non è
-il canale separato della rete telefonica, ma ne è il miglior sostituto
-disponibile: se il confine non può stare *dentro* il modello, lo si colloca
-*fra* le chiamate.
+dotata di ampi permessi può eseguire da sola l'ordine ostile. E anche con i
+permessi minimi può restituire campi ostili, che il ciclo principale deve
+continuare a trattare come non fidati. L'isolamento non è il canale separato
+della rete telefonica, ma ne è il miglior sostituto disponibile: se il confine
+non può stare *dentro* il modello, lo si colloca *fra* le chiamate.
 
 ## Cercare i guasti prima che li trovi qualcun altro
 
 Prima della messa in produzione i difetti si cercano in due modi. Il **red
 teaming** consiste nell'attaccare deliberatamente il proprio sistema, per
 trovarne le falle prima che le trovi qualcun altro. Le **evals** (da
-*evaluation*) sono invece esami ripetibili, elenchi di prove con un
-punteggio, che servono a controllare che le falle già corrette non si
-ripresentino. La ricerca manuale scopre le categorie nuove e l'esame ripetibile
+*evaluation*) sono invece esami ripetibili, elenchi di prove con un punteggio,
+che servono a controllare che le falle già corrette non si ripresentino. La
+ricerca manuale può scoprire categorie nuove, mentre l'esame ripetibile
 controlla quelle vecchie; quasi tutte le famiglie di attacco descritte sono
 state trovate da una persona, non da un programma. La parte automatica, però, è
-l'unica che si può eseguire da sola tutte le notti su un sistema che cambia
-ogni settimana.
+l'unica che può girare da sola tutte le notti su un sistema che cambia ogni
+settimana.
 
 Lo schema di Ethan Perez e colleghi {cite}`perez2022red` è un ciclo in tre
 tempi. Un primo modello di linguaggio, che svolge il ruolo dell'attaccante,
@@ -884,7 +890,7 @@ devono essere molte di più. E per quante siano, restano le prove di un solo
 ispettore, che conosce certe astuzie e non altre.
 
 Per confrontare i portieri di palazzi diversi serve un elenco di prove uguale
-per tutti, nel quale si conta anche quante volte il portiere ha lasciato fuori
+per tutti, e bisogna contare anche quante volte il portiere ha lasciato fuori
 chi aveva diritto di entrare: un portiere che non apre a nessuno supera ogni
 esame, ma non serve a niente.
 
@@ -912,25 +918,28 @@ sistema porta a termine, con e senza attacco.
 
 Il limite di metodo vale per ogni collaudo, e la sezione {doc}`Allineamento e
 governance </AIResponsabile/allineamento-e-governance>` lo riprenderà in
-generale: superare le prove dimostra l'assenza dei fallimenti *cercati*, non la
-sicurezza in assoluto. Per un modello di linguaggio questo limite pesa più che
-altrove. Chi attacca di professione, infatti, trova ciò che cerca, cioè prepara
-i tentativi a partire dalle categorie che già conosce, mentre al modello si può
-scrivere qualunque cosa, e le frasi possibili non finiscono mai. È lo stesso
-problema di chi addestra un modello a rifiutare, visto dal lato di chi misura:
-una richiesta in una forma mai vista non compare nell'addestramento, e non
-compare nemmeno nell'elenco delle prove. Di conseguenza, [un rapporto che
-dichiara «nessun tentativo riuscito» descrive la copertura del rapporto, non la
-sicurezza del sistema]{.pt-matita}.
+generale: superare le prove dice che i fallimenti *cercati* non si sono
+presentati, non che il sistema sia sicuro in assoluto. Per un modello di
+linguaggio questo limite pesa più che altrove. Chi attacca di professione,
+infatti, trova ciò che cerca, cioè prepara i tentativi soprattutto a partire
+dalle categorie che già conosce, mentre al modello si può scrivere qualunque
+cosa, e le frasi possibili non finiscono mai. È lo stesso problema di chi
+addestra un modello a rifiutare, visto dal lato di chi misura: una richiesta in
+una forma mai vista non compare nell'addestramento, e non compare nemmeno
+nell'elenco delle prove. Di conseguenza, [un rapporto che dichiara «nessun
+tentativo riuscito» descrive la copertura del rapporto, non la sicurezza del
+sistema]{.pt-matita}.
 
 ## Quello che si può promettere
 
-Nessuna delle difese descritte fornisce una dimostrazione di sicurezza, e non
-la fornisce nemmeno la loro combinazione, per la stessa ragione del fischietto:
-al modello arriva un canale solo, e in quel canale la provenienza
-di ciascuna parola si può al più scrivere, non imporre. Finché è così,
-qualunque separazione fra istruzioni e dati che avvenga *dentro* il modello è
-una separazione appresa, cioè probabilistica e non garantita.
+Nessuna delle difese descritte dimostra che l'intero sistema è sicuro, e non lo
+dimostra nemmeno la loro combinazione: i confini di privilegio garantiscono
+soltanto ciò che le loro regole prevedono, e il resto dipende ancora dal
+modello. La ragione è quella del fischietto: al modello arriva un canale solo,
+e in quel canale la provenienza di ciascuna parola si può al più scrivere, non
+imporre. Finché è così, qualunque separazione fra istruzioni e dati che avvenga
+*dentro* il modello è una separazione appresa, cioè probabilistica e non
+garantita.
 
 Una difesa strutturale richiederebbe due cose. La prima è che a ogni token sia
 associata l'etichetta della sua provenienza, fidata o no, e che il modello la
@@ -939,7 +948,7 @@ importante, è che si possa dimostrare la **non-interferenza**
 (*non-interference*) delle parti non fidate sulle azioni privilegiate, nel
 senso di Goguen e Meseguer {cite}`goguen1982security`: se si toglie dalla
 conversazione tutto ciò che hanno scritto, le azioni che hanno effetto fuori
-dal sistema, e i loro argomenti riservati, restano le stesse. Il testo che il
+dal sistema, e i loro argomenti riservati, non cambiano. Il testo che il
 modello produce, invece, può dipendere dai dati, ed è giusto che sia così.
 
 La prima condizione si sa realizzare. La seconda non può venire da una funzione
@@ -978,13 +987,13 @@ che dovrebbe convincerlo.
   attacca non ha bisogno di parlare con il sistema.
 - Addestrare un modello a rifiutare equivale ad assumere un ottimo portiere, e
   non a installare una porta blindata: la sua fermezza dipende da come gli si
-  presentano le cose. Vacilla quando i doveri che gli hanno insegnato sono in
-  contrasto fra loro, quando a prevalere è l'abitudine più vecchia di tutte, che
-  nessuno gli ha insegnato per il lavoro (completare le frasi che sente
-  cominciare), e quando la richiesta arriva in una forma che non ha mai
-  incontrato durante l'addestramento. Anche la memoria lunga, che serve a
-  imparare dagli esempi inseriti nel testo, è una via d'ingresso, se gli esempi
-  finti sono abbastanza.
+  presentano le cose. Vacilla quando il dovere di rifiutare è in contrasto con
+  gli altri doveri, o con l'abitudine più vecchia di tutte, che nessuno gli ha
+  insegnato per il lavoro (completare le frasi che sente cominciare), e quando
+  la richiesta arriva in una forma che non ha mai incontrato durante
+  l'addestramento. Anche la memoria lunga, che serve a imparare dagli esempi
+  inseriti nel testo, è una via d'ingresso, se gli esempi finti sono
+  abbastanza.
 - L'ordine nascosto nei dati provoca un danno vero quando l'assistente ha le
   chiavi. Servono tre ingredienti insieme: l'accesso a qualcosa di valore, la
   lettura di materiale scritto da estranei e un modo per mandare qualcosa
@@ -1031,7 +1040,7 @@ che dovrebbe convincerlo.
   {cite}`anil2024manyshot`.
 - L’iniezione indiretta {cite}`greshake2023not` diventa azione quando l'agente
   dispone di strumenti. La combinazione pericolosa è formata da dati riservati,
-  contenuti non fidati e un canale verso l'esterno: con tutte e tre insieme,
+  contenuti non fidati e un canale verso l'esterno: con tutti e tre insieme,
   l'esfiltrazione è possibile senza violare nulla.
 - Le difese, in ordine di solidità, sono i delimitatori nel prompt (che
   riducono le confusioni accidentali ma non sono un confine), i classificatori a

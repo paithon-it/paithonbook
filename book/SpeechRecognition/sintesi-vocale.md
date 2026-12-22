@@ -180,7 +180,7 @@ Con la tua bocca puoi sentire anche il caso opposto, cioè suoni diversi che non
 cambiano la parola; lo stesso esperimento mostra la coarticolazione descritta in
 {doc}`Speech Recognition </SpeechRecognition/overview>`. Pronuncia «un cane» e
 poi «un pane»: la «n» non è la stessa (nel secondo caso le labbra si chiudono
-già per la «p» che segue), eppure la parola non cambia. Sono due modi di
+già per la «p» che segue), eppure «un» resta la stessa parola. Sono due modi di
 pronunciare lo stesso fonema, e a scegliere quale usare è il suono che viene
 dopo.
 
@@ -223,10 +223,10 @@ La conversione grafema→fonema (G2P, *grapheme-to-phoneme*) è quasi
 deterministica per le ortografie trasparenti come quella italiana, dove bastano
 poche regole contestuali: ⟨c⟩ → /tʃ/ davanti a ⟨e, i⟩, /k/ altrove. Restano
 imprevedibili l'apertura delle vocali medie e la posizione dell'accento, che
-l'ortografia non segna. Per l'inglese, invece, la conversione è un problema di
-apprendimento a tutti gli effetti, risolto spesso con un dizionario di
-pronuncia affiancato da un modello seq2seq per le parole che il dizionario non
-contiene.
+l'ortografia non segna quasi mai. Per l'inglese, invece, la conversione è un
+problema di apprendimento a tutti gli effetti, risolto spesso con un dizionario
+di pronuncia affiancato da un modello seq2seq per le parole che il dizionario
+non contiene.
 
 Al di sopra dei fonemi si colloca la **prosodia**: il contorno della frequenza
 fondamentale $F_0$, cioè l'intonazione, le durate dei foni e le pause. Si noti
@@ -309,8 +309,11 @@ Le reti neurali entrano nella sintesi proprio attraverso la parametrica; la
 generazione che le mette al centro comincia nel 2016 con WaveNet
 {cite}`oord2016wavenet`, che genera l'onda sonora un campione alla volta,
 sedicimila al secondo, con una sola rete e una qualità fino ad allora
-irraggiungibile. WaveNet era però lentissima: per aggirare questa lentezza, nel
-giro di due anni si arriva alla forma a due stadi che è ancora quella di oggi.
+irraggiungibile. WaveNet era però lentissima, e per leggere un testo aveva
+bisogno che altri componenti le preparassero i fonemi, le durate e
+l'intonazione. Nel giro di due anni si arriva alla forma a due stadi che è
+ancora quella di oggi, e a togliere la lentezza sono i vocoder che generano
+tutti i campioni insieme.
 
 ## Il TTS neurale, in due stadi
 
@@ -518,7 +521,7 @@ contemporaneamente.
 `````{tab} Superiore
 
 WaveNet {cite}`oord2016wavenet` è la stessa rete di {doc}`Generare suono e
-musica </Audio/generazione-audio>`. Qui compare condizionata sul
+musica </Audio/generazione-audio>`. Qui compare condizionata al
 mel-spettrogramma, e i campioni sono indicati con $a$ perché in questo capitolo
 $\mathbf{x}$ è già il vettore acustico di un frame. La rete modella l'onda in
 modo autoregressivo:
@@ -534,8 +537,9 @@ condiziona la generazione. Questo numero di campioni non va confuso con il $T$
 delle colonne del mel-spettrogramma, perché i campioni sono centinaia di volte
 più numerosi delle colonne. Nella versione originale ogni campione è
 quantizzato su 256 livelli con compansione $\mu$-law; il vocoder di Tacotron 2
-sostituisce la softmax sui 256 livelli con una mistura di dieci distribuzioni
-logistiche su campioni a 16 bit, come Parallel WaveNet {cite}`shen2018natural`.
+{cite}`shen2018natural` sostituisce la softmax sui 256 livelli con una mistura
+di dieci distribuzioni logistiche su campioni a 16 bit, come Parallel WaveNet
+{cite}`oord2018parallel`.
 
 L'architettura usa convoluzioni causali dilatate, con una dilatazione che
 raddoppia a ogni strato fino a un valore massimo e poi riparte da uno.
@@ -550,7 +554,7 @@ voce {cite}`oord2018parallel`.
 
 HiFi-GAN {cite}`kong2020hifi` sostituisce l'autoregressione con il gioco
 avversario del capitolo sulle GAN, con una differenza nella funzione di
-perdita: al posto dell'entropia incrociata binaria del GAN originale usa i
+perdita: al posto dell'entropia incrociata binaria della GAN originale usa i
 minimi quadrati (LSGAN), che impediscono ai gradienti di annullarsi. Il
 generatore è una pila di convoluzioni trasposte che sovracampiona il
 mel-spettrogramma fino alla frequenza dell'onda. I discriminatori appartengono
@@ -619,14 +623,14 @@ matematicamente diversissime possono suonare entrambe perfette.
 
 `````{tab} Superiore
 
-Il **MOS** è la media dei giudizi su una scala da 1 a 5,
-$\mathrm{MOS} = \frac{1}{N}\sum_{i=1}^{N} s_i$, dove $s_i$ è il voto
-dell'ascoltatore $i$-esimo e $N$ è il numero di ascoltatori (e non il numero di
-parole del riferimento, come nel WER). Si riporta con l'intervallo di
-confidenza al 95% e richiede un protocollo rigoroso: frasi escluse
-dall'addestramento, ascoltatori madrelingua, cuffie, campioni mescolati con
-parlato reale che fa da ancoraggio. Le alternative sono i test di preferenza
-A/B e ABX.
+Il **MOS** è la media dei giudizi su una scala da 1 a 5, $\mathrm{MOS} =
+\frac{1}{N}\sum_{i=1}^{N} s_i$, dove $s_i$ è il voto dell'ascoltatore $i$-esimo
+e $N$ è il numero di ascoltatori (e non il numero di parole del riferimento,
+come nel WER). Si riporta con l'intervallo di confidenza al 95% e richiede un
+protocollo rigoroso: frasi escluse dall'addestramento, ascoltatori madrelingua,
+cuffie, campioni mescolati con parlato reale che fa da ancoraggio. Le
+alternative sono i test di preferenza A/B e quelli di discriminazione ABX, in
+cui si chiede a quale di due campioni corrisponde un terzo.
 
 Il MOS ha due debolezze strutturali. La prima è che [il MOS è relativo al
 gruppo di ascoltatori e alle condizioni della prova, quindi i numeri di studi
@@ -784,9 +788,9 @@ addestrato a una frequenza va usato a quella stessa frequenza.
 Per l'italiano esistono modelli aperti, cioè scaricabili e utilizzabili da
 chiunque, pesi compresi, addestrati su registrazioni in lingua italiana. Fra
 questi ci sono in particolare i modelli della famiglia **VITS**
-{cite}`kim2021vits`, che fonde i due stadi in un unico modello, addestrato
-tutto insieme dal testo all'onda, e stima al proprio interno dove comincia e
-dove finisce ogni suono.
+{cite}`kim2021vits`, che fondono i due stadi in una sola rete, addestrata tutta
+insieme dal testo all'onda, e stimano al proprio interno dove comincia e dove
+finisce ogni suono.
 
 Riconoscimento e sintesi, collegati da un modello che decide che cosa
 rispondere, formano lo scheletro di un assistente vocale: la catena che si
@@ -799,7 +803,7 @@ sintetica che ti risponde.
 
 ```{admonition} Da ricordare
 :class: important
-- La sintesi vocale percorre al contrario la strada del riconoscimento: dal
+- La sintesi vocale percorre al contrario la strada del riconoscimento: nel
   testo si sciolgono numeri e sigle, si scrivono i suoni, si disegna l'immagine
   a bande e infine si costruisce l'onda. L'immagine a bande (il
   mel-spettrogramma) è il punto d'incontro dei due viaggi, ma le due parti la

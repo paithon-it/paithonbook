@@ -1,7 +1,7 @@
 # Le postille di questa pagina, una per capoverso del testo comune.
 # Ognuna vale finché la sua impronta combacia col testo del capoverso.
 - inizio: "Per un computer un testo è"
-  impronta: "2926fb7cf1cf"
+  impronta: "462838a6ea8d"
   postilla: "Il codice dei caratteri non dice nulla sul senso: serve una rappresentazione"
 - inizio: "Per rappresentare un documento intero, e"
   impronta: "b278e1f382b8"

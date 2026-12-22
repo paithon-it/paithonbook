@@ -84,9 +84,9 @@ lui affina l'occhio.
 
 Il discriminatore è una funzione $D(\mathbf{x};\theta_D)\in[0,1]$ che stima la
 probabilità che $\mathbf{x}$ provenga dai dati reali e non da $G$. La
-formulazione rigorosa usa una mistura: il campione proviene per metà delle
-volte dal dataset e per metà dal generatore, e $D$ stima la probabilità *a
-posteriori* che la sorgente sia quella reale, dato il campione:
+formulazione rigorosa usa una mistura: il campione proviene metà delle volte
+dal dataset e metà dal generatore, e $D$ stima la probabilità *a posteriori*
+che la sorgente sia quella reale, dato il campione:
 
 $$
 D(\mathbf{x}) \approx P(\text{reale} \mid \mathbf{x}) .
@@ -230,9 +230,10 @@ intero: il secondo stabilisce *che cosa* minimizzi una GAN, un risultato che si
 cita spesso e si deriva di rado. Prima però enunciamo le ipotesi, che non sono
 innocue. Si suppone che le due reti abbiano **capacità illimitata**, cioè che
 $D$ sia una funzione qualsiasi a valori in $[0,1]$ e non una rete con un numero
-finito di pesi, e che le distribuzioni in gioco abbiano densità rispetto alla
-stessa misura. Nel caso reale è quest'ultima ipotesi a cadere, come si vede
-nella sezione «Quando il duello si inceppa».
+finito di pesi, e che le distribuzioni in gioco abbiano una densità nello
+spazio dei dati, cioè rispetto alla misura di Lebesgue. Nel caso reale cadono
+tutte e due: la prima perché i pesi sono in numero finito, la seconda per la
+ragione esposta nella sezione «Quando il duello si inceppa».
 
 **Primo passaggio: il discriminatore ottimo.** Fissato $G$, il secondo
 integrale si può riscrivere nello spazio dei dati anziché in quello del rumore,
@@ -518,8 +519,9 @@ I due elenchi si combinano con una moltiplicazione, come si vede con dei numeri
 inventati. Supponiamo che schiarire di un'unità un certo puntino faccia salire
 di $2$ il giudizio dell'esperto, e che aumentare di un'unità un certo peso del
 falsario schiarisca quel puntino di $3$. Allora aumentare quel peso di un'unità
-fa salire il giudizio di $2 \times 3 = 6$. Il falsario ha ottenuto il dato che
-gli serviva, «di quanto conviene cambiare questo peso», con un prodotto in cui
+fa salire il giudizio di $2 \times 3 = 6$. Se il peso tocca più puntini, si fa
+un prodotto per ciascuno e si sommano tutti. Il falsario ha ottenuto il dato
+che gli serviva, «di quanto conviene cambiare questo peso», con prodotti in cui
 il primo fattore viene dall'esperto e il secondo da lui stesso.
 
 C'è poi una condizione nascosta, simmetrica a quella sull'esperto: il falsario
@@ -548,7 +550,7 @@ la prima è l'opposto della stima di $V$ sul minibatch; la seconda non è il
 secondo termine di $V$, ma la sua forma *non saturante*, quella usata nel
 codice. Il gradiente che il passo di $G$ propaga si scrive, per un singolo
 campione, con la regola della catena, spezzando il prodotto nel punto in cui le
-due reti si collegano (sul minibatch si somma sui campioni):
+due reti si collegano (sul minibatch si fa la media sui campioni):
 
 $$
 \frac{\partial \mathcal{L}_G}{\partial \theta_G} =
@@ -758,8 +760,8 @@ $$
 
 una divergenza di Kullback-Leibler rovesciata, più un termine che spinge le due
 distribuzioni ad allontanarsi. L'ipotesi delle densità è la stessa che cade
-quando i supporti sono disgiunti, e il risultato torna nella discussione sul
-*mode collapse*.
+quando i dati stanno su una varietà di dimensione più bassa di quella dello
+spazio, e il risultato torna nella discussione sul *mode collapse*.
 
 `````
 
@@ -789,19 +791,19 @@ regolarità.
   guidarlo. All'opposto, un esperto troppo ingenuo si lascia convincere da
   qualunque quadro, e non dice al falsario niente su che cosa correggere.
 
-  Un ultimo ostacolo non dipende da quanto si è allenato l'esperto. Il
-  falsario parte da un centinaio di numeri e deve riempire milioni di puntini:
-  tutti i quadri che sa fare si descrivono con quel centinaio di numeri, e fra
-  tutti i quadri possibili sono pochissimi, come i punti di un filo teso dentro
-  una stanza. Anche i quadri veri, quelli che hanno un senso, sono pochissimi
-  (o almeno così si suppone), e formano un altro filo. [Due fili tesi in una
+  Un ultimo ostacolo non dipende da quanto si è allenato l'esperto. Il falsario
+  parte da un centinaio di numeri e deve riempire milioni di puntini: tutti i
+  quadri che sa fare si descrivono con quel centinaio di numeri, e fra tutti i
+  quadri possibili sono pochissimi, come i punti di un filo teso dentro una
+  stanza. Anche i quadri veri, quelli che hanno un senso, sono pochissimi (o
+  almeno così si suppone), e formano un altro filo. [Due fili tesi in una
   stanza non si toccano quasi mai]{.pt-matita}. All'esperto basta allora un
-  dettaglio che nessun falso possiede, e li boccia tutti con la stessa
-  sicurezza, sia quelli venuti quasi bene sia quelli venuti malissimo. La
-  domanda «è autentico?» non registra più i progressi del falsario, e alternare
-  meglio i turni non risolve il problema. Per uscirne bisogna cambiare domanda,
-  e chiedere quanto distano i due mucchi di quadri, quello dei veri e quello
-  dei falsi.
+  dettaglio che ai falsi manca, e li boccia tutti con la stessa sicurezza, sia
+  quelli venuti quasi bene sia quelli venuti malissimo. La domanda «è
+  autentico?» non registra più i progressi del falsario, e alternare meglio i
+  turni non risolve il problema. Per uscirne bisogna cambiare domanda, e
+  chiedere quanto distano i due mucchi di quadri, quello dei veri e quello dei
+  falsi.
 - **Mode collapse.** Il falsario scopre *un solo* falso che inganna sempre
   l'esperto, e si limita a rifarlo. Di conseguenza $G$ genera sempre la stessa
   immagine, o pochissime varianti, e perde tutta la varietà dei dati reali.
@@ -822,8 +824,10 @@ regolarità.
   destra o più a sinistra, e un esperto con un unico criterio, «più a destra è
   più falso» oppure il contrario. Quando il falsario sta a destra del quadro
   vero, l'esperto impara a sospettare della destra e il falsario si sposta a
-  sinistra; appena il falsario oltrepassa il quadro vero, l'esperto cambia
-  criterio e il falsario torna indietro. I due si girano attorno come due
+  sinistra; ma quando arriva al quadro vero quel sospetto è al massimo, e lo
+  spinge oltre. Solo allora l'esperto comincia a cambiare criterio, e mentre lo
+  cambia il falsario si allontana ancora dall'altra parte, finché il criterio
+  si rovescia e lo rimanda indietro. I due si girano attorno come due
   ballerini, senza avvicinarsi mai. Chi addestra sceglie la lunghezza dei passi
   prima di cominciare: con passi corti il giro resta lo stesso, con passi
   troppo lunghi si allarga. Il rimedio è una multa all'esperto quando il suo
@@ -866,9 +870,9 @@ regolarità.
   problema, ed è da qui che nasce l'idea di cambiare misura, cioè la
   Wasserstein GAN.
 - **Mode collapse.** $G$ manda molti $\mathbf{z}$ diversi su una stessa uscita
-  $\tilde{\mathbf{x}}$, e $p_G$ collassa su pochi modi di $p_{\text{dati}}$. Il
+  $\tilde{\mathbf{x}}$, e $p_G$ collassa su poche mode di $p_{\text{dati}}$. Il
   fenomeno sembra un paradosso, visto che l'obiettivo ideale ha minimo solo in
-  $p_G = p_{\text{dati}}$ e che la $\mathrm{JSD}$ penalizza i modi mancanti. La
+  $p_G = p_{\text{dati}}$ e che la $\mathrm{JSD}$ penalizza le mode mancanti. La
   spiegazione è che l'addestramento non sta ottimizzando quell'obiettivo, per
   due ragioni. La prima è l'ordine dei quantificatori
   {cite}`goodfellow2016nips`: la soluzione di $\max_D \min_G$ è il generatore
@@ -878,17 +882,17 @@ regolarità.
   ottimo è quello di $\mathrm{KL}(p_G \,\|\, p_{\text{dati}}) -
   2\,\mathrm{JSD}$, e quella KL assegna un costo enorme a un campione
   implausibile ($p_G > 0$ dove $p_{\text{dati}} \approx 0$) e un costo che
-  tende a zero a un modo abbandonato ($p_{\text{dati}} > 0$ dove $p_G \approx
+  tende a zero a una moda abbandonata ($p_{\text{dati}} > 0$ dove $p_G \approx
   0$).
 
   Arjovsky e Bottou {cite}`arjovsky2017towards` ne ricavano una spiegazione del
   collasso; ma è un'interpretazione e non una dimostrazione, e il tutorial di
   Goodfellow la contesta sulla base di due fatti. Il primo è che le GAN
   addestrate a massima verosimiglianza, cioè a minimizzare la KL diretta, che
-  penalizza i modi abbandonati, producono campioni altrettanto nitidi e
-  scelgono altrettanto pochi modi. Il secondo è che il generatore sceglie
-  spesso meno modi di quanti la sua capacità gli permetterebbe, mentre la KL
-  rovesciata preferisce coprirne quanti più può. Goodfellow ne conclude che il
+  penalizza le mode abbandonate, producono campioni altrettanto nitidi e
+  scelgono altrettanto poche mode. Il secondo è che il generatore sceglie
+  spesso meno mode di quante la sua capacità gli permetterebbe, mentre la KL
+  rovesciata preferisce coprirne quante più può. Goodfellow ne conclude che il
   collasso dipende da un difetto della procedura di addestramento più che dalla
   divergenza minimizzata. La causa precisa resta una questione aperta.
 - **Mancata convergenza.** La discesa del gradiente non garantisce di
@@ -990,7 +994,7 @@ trentina di deviazioni standard. Un punto generato è *a segno* se dista meno di
 $0{,}15$ (tre deviazioni standard) dalla media più vicina. Per una gaussiana
 isotropa nel piano la distanza dalla media segue una legge di Rayleigh, e la
 frazione di punti entro tre deviazioni standard è $1 - e^{-9/2} \approx
-98{,}9\%$: è la quota a segno di un generatore perfetto. Un modo è *coperto* se
+98{,}9\%$: è la quota a segno di un generatore perfetto. Una moda è *coperta* se
 almeno l’$1\%$ dei punti generati è a segno attorno alla sua media, contro il
 $12{,}5\%$ di una copertura uniforme.
 
@@ -1001,8 +1005,8 @@ le epoche sono $400$, la loss di $G$ è quella non saturante e i semi vanno da
 $0$ a $3$.
 
 Con $\mathbf{z}$ gaussiano e $G$ continuo, l'immagine di $G$ è connessa: per
-coprire otto modi lontani il generatore deve passare per i corridoi fra un modo
-e l'altro, dove $p_{\text{dati}}$ ha massa trascurabile ma non nulla, e una
+coprire otto mode lontane il generatore deve passare per i corridoi fra una moda
+e l'altra, dove $p_{\text{dati}}$ ha massa trascurabile ma non nulla, e una
 rete piccola vi lascia di solito più punti del dovuto. Il $98{,}9\%$ è la quota
 del generatore perfetto, e non un limite superiore: lo supera un generatore che
 concentra i punti attorno alle medie più di quanto facciano i dati.
@@ -1094,16 +1098,15 @@ suo errore è più alto, fra $0{,}84$ e $0{,}94$, perché nel frattempo l'espert
 con l'errore più basso sceglierebbe quello della prima epoca, che non sa fare
 niente.
 
-Dall'errore del falsario si ricava anche un minimo garantito per la fiducia
-con cui l'esperto crede veri i suoi falsi: almeno il quarantatré per cento con
-un errore di $0{,}84$, almeno il trentanove con $0{,}94$. Confrontando i
-quattro addestramenti, l'errore più basso ($0{,}84$) corrisponde al falsario
-che fa più centri (l’$82\%$), e il più alto ($0{,}94$) a quello che ne fa meno
-(il $76\%$).
-Quattro prove però sono poche per ricavarne una regola, e due di esse sono
-quasi alla pari. Soprattutto, nessuno di questi errori dice quanto manca al
-traguardo: un falsario perfetto farebbe centro quasi sempre, mentre qui si è
-attorno a otto volte su dieci.
+Dall'errore del falsario si ricava anche un minimo garantito per la fiducia con
+cui, in media, l'esperto crede veri i suoi falsi: almeno il quarantatré per
+cento con un errore di $0{,}84$, almeno il trentanove con $0{,}94$.
+Confrontando i quattro addestramenti, l'errore più basso ($0{,}84$) corrisponde
+al falsario che fa più centri (l’$82\%$), e il più alto ($0{,}94$) a quello che
+ne fa meno (il $76\%$). Quattro prove però sono poche per ricavarne una regola,
+e due di esse sono quasi alla pari. Soprattutto, nessuno di questi errori dice
+quanto manca al traguardo: un falsario perfetto farebbe centro quasi sempre,
+mentre qui si è attorno a otto volte su dieci.
 
 `````
 
@@ -1120,7 +1123,7 @@ $\mathbb{E}[D(G(\mathbf{z}))] \ge e^{-\mathcal{L}_G}$, cioè almeno $0{,}43$ con
 $\mathcal{L}_G = 0{,}84$ e almeno $0{,}39$ con $0{,}94$.
 
 In ciascun addestramento $\mathcal{L}_G$ è più alta all'ultima epoca che alla
-prima, mentre i modi coperti passano da $0$ a $8$. Alla prima epoca $D$ è
+prima, mentre le mode coperte passano da $0$ a $8$. Alla prima epoca $D$ è
 vicino a una costante, e per questo $\mathcal{L}_G$ sta attorno a $\ln 2$, non
 perché si sia raggiunta una parità. La loss misura la posizione relativa dei
 due giocatori, e un arresto sul minimo di $\mathcal{L}_G$ sceglierebbe il
@@ -1174,8 +1177,9 @@ e se sono tutti cani c'è mode collapse. Un punteggio alto significa immagini
 nitide e varie.
 
 Il difetto di questa misura è evidente: le immagini vere non vi entrano mai. Un
-generatore potrebbe produrre cani nitidi e assortiti che non somigliano a
-nessun cane esistente, e ottenere comunque un punteggio alto.
+generatore potrebbe produrre immagini di molti tipi, che il giudice riconosce
+con sicurezza e che pure non somigliano a nessuna immagine vera, e ottenere
+comunque un punteggio alto.
 
 Il **FID** corregge proprio questo difetto, e parte da un'osservazione sul modo
 in cui lavora il giudice. Una rete che riconosce oggetti non passa
@@ -1326,10 +1330,10 @@ nella fascia |x| < 1: reali 2.3%, generati 24.7%
 ```
 
 Il FID vale un decimillesimo, eppure quel generatore ha perso l'intera
-struttura a due modi e riempie di campioni la regione che li separa: nella
+struttura a due mode e riempie di campioni la regione che le separa: nella
 fascia $|x| < 1$ cade un quarto delle sue uscite, contro il $2{,}3\%$ dei dati
 reali. Il termine sulle covarianze smaschera il collasso su un punto, ma non la
-perdita di modi a momenti invariati.
+perdita di mode a momenti invariati.
 
 La letteratura ha risposto separando in due misure ciò che il FID fonde in un
 solo numero {cite}`sajjadi2018assessing`. Nella versione che si è affermata
@@ -1371,7 +1375,7 @@ no» minimizza la distanza $W_1$ fra $p_G$ e $p_{\text{dati}}$, cioè fra
 l'insieme delle immagini generate e quello delle immagini vere. A differenza
 della $\mathrm{JSD}$, che vale $\log 2$ per qualunque coppia di supporti
 disgiunti, $W_1$ varia con continuità al variare dei parametri di $G$: indica
-quanto manca all'obiettivo *e* di quanto ci si è avvicinati all'ultimo passo,
+quanto manca all'obiettivo *e* di quanto ci si è avvicinati con l'ultimo passo,
 anche quando i due insiemi sono ancora lontanissimi. È il rimedio al problema
 dei supporti che non si toccano, quello in cui un discriminatore perfetto
 boccia ogni falso con la stessa sicurezza. Questa distanza è diversa da quella
@@ -1455,11 +1459,12 @@ massimo valore singolare, stimata con un passo di iterazione di potenza a ogni
 aggiornamento. Con attivazioni 1-lipschitziane la costante di Lipschitz della
 rete è al più $\prod_l \lVert\mathbf{W}_l\rVert_2$, cioè al più 1. La
 normalizzazione non richiede passaggi all'indietro aggiuntivi, e si usa come
-stabilizzatore anche per discriminatori che non stimano alcuna $W_1$. Lo stesso
-vale per un'altra penalità sui gradienti, la $R_1$ della Dirac-GAN, che spinge
-verso zero la norma del gradiente del discriminatore sui soli campioni reali:
-si usa con la loss non saturante, non richiede alcun vincolo di Lipschitz e
-compare in StyleGAN e StyleGAN2 {cite}`mescheder2018which`.
+stabilizzatore anche per discriminatori che non stimano alcuna $W_1$. Senza
+stimare $W_1$ si usa anche un'altra penalità sui gradienti, la $R_1$ della
+Dirac-GAN, che spinge verso zero la norma del gradiente del discriminatore sui
+soli campioni reali: si accompagna alla loss non saturante, non richiede alcun
+vincolo di Lipschitz e compare in StyleGAN e StyleGAN2
+{cite}`mescheder2018which`.
 `````
 
 
@@ -1603,7 +1608,7 @@ ciascuna delle quali ripara un difetto della precedente, come racconta la
   ma senza mai guardare i dati veri) e soprattutto con il FID, la distanza fra
   la nuvola delle attivazioni reali e quella delle attivazioni generate: più
   basso è meglio. Il FID però guarda solo i primi due momenti: il termine sulle
-  covarianze smaschera il collasso di varianza, ma non la perdita di modi a
+  covarianze smaschera il collasso di varianza, ma non la perdita di mode a
   media e covarianza invariate.
 ```
 

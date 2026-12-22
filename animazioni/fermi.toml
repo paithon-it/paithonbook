@@ -237,3 +237,10 @@ istanti = [0.362, 0.603, 0.983]
 # quinto ancora rumoroso e i primi due attenuati; a corsa finita sugli ultimi
 # due con i primi cinque attenuati. Gli istanti cadono a meta' di un passo (29
 # passi, 29 = 7 blocchi per 4 passi piu' la sosta finale).
+
+[message-passing]
+istanti = [0.317, 0.564, 0.9]
+# perche': i messaggi viaggiano per meno di un secondo a iterazione, e i
+# default cadono tutti fra un viaggio e l'altro: in stampa resterebbe un grafo
+# fermo. I primi due istanti prendono i messaggi a meta' strada, a k = 1 (tutti
+# insieme, dal secondo anello e dal primo) e a k = 2 (dai soli vicini).

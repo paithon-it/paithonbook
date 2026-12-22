@@ -276,7 +276,7 @@ domande che si pongono più spesso a un grafo sono di tre tipi: domande su un
 singolo nodo, su un arco o sull'intero grafo. Esistono anche compiti di altro
 genere, come generare un grafo nuovo (progettare una molecola invece di
 valutarla) o raggruppare i nodi in comunità senza etichette; i tre tipi di
-domanda, però, coprono i compiti con cui si addestra una GNN supervisionata.
+domanda, però, coprono i compiti su cui si addestra una GNN supervisionata.
 
 `````{tab} Elementare
 
@@ -334,7 +334,7 @@ protocollo va dichiarato insieme al valore ottenuto.
 ## Dal dato all'architettura
 
 - Il mondo come grafo. Come si formula un problema in forma di grafo: che cosa
-  sono i nodi e gli archi, e quali informazioni porta ciascuno (le loro
+  sono i nodi e gli archi, e quali informazioni porta ciascuno (le sue
   caratteristiche, in gergo le *feature*); i collegamenti con e senza verso,
   con e senza peso, di più tipi; e i tre tipi di domanda appena descritti, con
   esempi concreti.
@@ -349,18 +349,18 @@ protocollo va dichiarato insieme al valore ottenuto.
   quei fatti in numeri, perché un arco assente significa «non lo so» e non «è
   falso», e perché a una domanda si può rispondere percorrendo il grafo da un
   fatto all'altro, invece di cercare la pagina che contiene la risposta.
-- Oltre la GCN: GraphSAGE, GAT e applicazioni. Due varianti della GCN:
-  *GraphSAGE*, che considera soltanto un campione dei vicini e per questo si
-  applica anche a grafi enormi, e la *Graph Attention Network* (GAT), che pesa
-  i vicini con l'attenzione incontrata nel {doc}`capitolo sui
-  Transformer </Transformers/overview>`. Poi il passaggio dai nodi a un
-  verdetto sull'intero grafo, con il risultato sorprendente che ne deriva:
-  esistono coppie di grafi diversi che nessuna di queste reti riuscirà mai a
-  distinguere. Infine una rassegna di applicazioni (dalla chimica alle frodi,
-  dalle mappe ai sistemi di raccomandazione), i limiti di queste reti e i
-  *Graph Transformer*. Questi ultimi percorrono la strada in senso inverso:
-  sono un Transformer applicato a un grafo, e non una rete su grafo che
-  assomiglia a un Transformer.
+- Oltre la GCN: GraphSAGE, GAT e applicazioni. Due reti che ripartono dalla GCN
+  e cambiano il modo di aggregare i vicini: *GraphSAGE*, che considera soltanto
+  un campione dei vicini e per questo si applica anche a grafi enormi, e la
+  *Graph Attention Network* (GAT), che pesa i vicini con l'attenzione
+  incontrata nel {doc}`capitolo sui Transformer </Transformers/overview>`. Poi
+  il passaggio dai nodi a un verdetto sull'intero grafo, con il risultato
+  sorprendente che ne deriva: esistono coppie di grafi diversi che nessuna di
+  queste reti riuscirà mai a distinguere. Infine una rassegna di applicazioni
+  (dalla chimica alle frodi, dalle mappe ai sistemi di raccomandazione), i
+  limiti di queste reti e i *Graph Transformer*. Questi ultimi percorrono la
+  strada in senso inverso: sono un Transformer applicato a un grafo, e non una
+  rete su grafo che assomiglia a un Transformer.
 
 ## Tre fili che tornano
 
@@ -380,9 +380,9 @@ senza cambiarne il significato? Ad esempio, un'immagine spostata di un pixel
 contiene sempre lo stesso gatto, una frase pronunciata un minuto più tardi
 resta la stessa frase e un grafo con i nodi rinumerati resta lo stesso grafo.
 
-Le trasformazioni che non cambiano la risposta si chiamano **simmetrie** del
-dato, e una volta elencate stabiliscono come deve essere fatta la rete che
-elabora quel dato. Se la risposta riguarda il dato intero, applicare una
+Le trasformazioni che non cambiano il significato del dato si chiamano le sue
+**simmetrie**, e una volta elencate stabiliscono come deve essere fatta la rete
+che elabora quel dato. Se la risposta riguarda il dato intero, applicare una
 simmetria al dato prima di darlo alla rete non deve cambiarla. Se invece la
 risposta ha una posizione, come un'etichetta per ogni pixel, per ogni parola o
 per ogni nodo, deve spostarsi insieme al dato. Il modo più semplice di
@@ -448,14 +448,14 @@ alla lettera, nel togliere archi da quel grafo completo.
 Nel Transformer ogni token calcola la propria nuova rappresentazione come somma
 pesata dei valori di tutti i token della sequenza, sé compreso, con pesi
 calcolati confrontando la sua query con le chiavi di tutti i token. Detta così,
-è una frase su un'architettura per il linguaggio; riletta
-con il vocabolario delle reti su grafo, è la definizione di un passo di message
-passing. L'unica particolarità è che il grafo è completo e ha un cappio su ogni
-nodo, perché ogni token è collegato a ogni altro e a sé stesso; i
-coefficienti di attenzione sono i pesi degli archi. Questo vale per
-l'attenzione senza maschera causale. In un decoder ogni token vede solo sé
-stesso e i token che lo precedono, e il grafo, invece che completo, ha soltanto
-gli archi che puntano in avanti nella sequenza.
+è una frase su un'architettura per il linguaggio; riletta con il vocabolario
+delle reti su grafo, è la definizione di un passo di message passing. L'unica
+particolarità è che il grafo è completo e ha un cappio su ogni nodo, perché
+ogni token è collegato a ogni altro e a sé stesso; i coefficienti di attenzione
+sono i pesi degli archi. Questo vale per l'attenzione senza maschera causale.
+In un decoder ogni token vede solo sé stesso e i token che lo precedono, e il
+grafo, invece che completo, ha soltanto i cappi e gli archi che puntano in
+avanti nella sequenza, da ogni token a quelli che lo ascoltano.
 
 Non si tratta di un'analogia costruita a posteriori, e i lavori che hanno
 unificato il campo lo dicono esplicitamente. Il quadro delle *message passing
@@ -463,11 +463,12 @@ neural network* {cite}`gilmer2017neural` copre le GNN, quello delle *non-local
 neural network* {cite}`wang2018non` copre i metodi «in stile self-attention» a
 partire dal Transformer, e le *graph network* di Battaglia e colleghi
 {cite}`battaglia2018relational` li riuniscono in un'unica formulazione, che
-comprende anche la GAT (la incontreremo fra poco). Ne discende una
-lettura valida in entrambe le direzioni. Da un lato la GAT è la self-attention
-applicata a un grafo sparso invece che completo; dall'altro [uno strato di
-self-attention è una GNN che ha rinunciato alla struttura]{.pt-matita}, e la
-libertà di non doverla conoscere comporta un costo quadratico.
+comprende anche la GAT (la incontreremo fra poco). Ne discende una lettura
+valida in entrambe le direzioni. Da un lato la GAT è la self-attention
+applicata a un grafo sparso invece che completo, con un altro modo di calcolare
+i punteggi; dall'altro [uno strato di self-attention è una GNN che ha
+rinunciato alla struttura]{.pt-matita}, e la libertà di non doverla conoscere
+comporta un costo quadratico.
 
 Questo vale per il singolo strato, non per il Transformer intero: un
 Transformer reinserisce la struttura che serve al linguaggio, cioè l'ordine

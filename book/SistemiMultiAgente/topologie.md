@@ -25,12 +25,13 @@ alla rete, più che il numero di apparati che servono.
 La stessa domanda si pone per una squadra di agenti. La {doc}`sezione sul costo
 del coordinamento <costo-del-coordinamento>` si chiudeva su una differenza fra
 due modi di farli comunicare. Con una trascrizione condivisa, in cui ogni
-agente legge tutti gli interventi degli altri, il numero di token letti cresce
-con il quadrato dei turni; con contesti separati, in cui ogni agente legge
-soltanto i messaggi che lo riguardano, cresce con il numero di agenti. Il
-divario si allarga quanto più la squadra è numerosa, eppure fra i due casi
-non cambiano né il modello né il numero dei partecipanti: [cambia
-chi legge i messaggi di chi, cioè la topologia]{.pt-matita}.
+agente legge tutti gli interventi degli altri, il numero di token letti cresce,
+a parità di iterazioni, con il quadrato del numero di agenti; con contesti
+separati, in cui ogni agente legge soltanto i messaggi che lo riguardano,
+cresce in proporzione al numero di agenti. Il divario si allarga quanto più la
+squadra è numerosa, eppure fra i due casi non cambiano né il modello né il
+numero dei partecipanti: [cambia chi legge i messaggi di chi, cioè la
+topologia]{.pt-matita}.
 
 La parola «topologia», però, ha due sensi affini. Nella {doc}`pagina
 d'apertura del capitolo <overview>` l'aggettivo «topologica» descriveva la
@@ -73,8 +74,8 @@ della festa chi sta in fondo non sa ancora niente.
 
 La seconda domanda è: quanto lavora chi lavora di più? Nel primo caso
 l'organizzatore fa diciannove telefonate, e gli altri una a testa. Nel secondo
-caso nessuno ne fa più di due. Il primo modo è velocissimo, ma tutta la fatica
-ricade su una persona sola.
+caso nessuno ne fa più di due. Con l'organizzatore la notizia passa per
+pochissime mani, ma tutta la fatica ricade su una persona sola.
 
 La terza domanda è la più sgradevole: che cosa succede se la persona più carica
 prende l'influenza? Nel primo caso non passa più nessuna notizia, e diciannove
@@ -141,11 +142,11 @@ s \text{ e } t \text{ collegati in } G - v^{*}\}\bigr|}
 {\binom{|A \setminus \{v^{*}\}|}{2}},
 $$
 
-dove $G - v^{*}$ è il grafo privato di quel nodo e dei suoi archi. Il
-programma stamperà anche il carico del nodo più sollecitato,
-$\ell(v^{*}) = \max_v \ell(v)$.
-Mentre $\kappa$ dice soltanto se il grafo si spezza, $\mathrm{res}$ dice in
-quale misura.
+dove $G - v^{*}$ è il grafo privato di quel nodo e dei suoi archi. Il programma
+stamperà anche il carico del nodo più sollecitato, $\ell(v^{*}) = \max_v
+\ell(v)$. Mentre $\kappa$ dice quanti nodi bisogna togliere per spezzare il
+grafo, $\mathrm{res}$ dice quanto ne resta collegato quando si toglie il più
+carico.
 
 Sugli alberi le tre grandezze non sono indipendenti, ed è questo a rendere il
 progetto non banale. Un albero ha in tutto $N-1$ archi, e con così pochi archi
@@ -193,7 +194,7 @@ affiancate nella {numref}`fig-multiagente-topologie`.
 :width: 85%
 
 Le cinque topologie di coordinamento, in ordine di apparizione. Un
-supervisore che spezza il compito, lo distribuisce e ricompone; una
+supervisore che spezza il compito, lo distribuisce e lo ricompone; una
 catena in cui ognuno passa il lavoro al successivo ed esce di scena; una
 gerarchia, cioè supervisori di supervisori; una lavagna su cui tutti
 scrivono e da cui tutti leggono, senza rivolgersi a nessuno; un mercato, in
@@ -251,10 +252,11 @@ ammala, il cantiere non rallenta, ma si ferma del tutto.
 `````{tab} Superiore
 
 Con $N$ lavoratori, e quindi $N+1$ nodi in tutto contando il supervisore, la
-stella ha $\mathrm{diam}(G) = 2$ e $\Delta(G) = N$, con tutto il grado
-concentrato sul centro. Il costo che pesa di più dipende da ciò che scorre
-negli archi, più che dal loro numero: il supervisore riceve $N$ rapporti e, se
-ciascuno è lungo $\bar{m}$ token, la sua finestra di contesto cresce come
+stella ha $\mathrm{diam}(G) = 2$ e $\Delta(G) = N$, con il centro collegato a
+tutti e ogni altro nodo collegato soltanto al centro. Il costo che pesa di più
+dipende da ciò che scorre negli archi, più che dal loro numero: il supervisore
+riceve $N$ rapporti e, se ciascuno è lungo $\bar{m}$ token, la sua finestra di
+contesto cresce come
 
 $$
 c_{\text{sup}}(N) \;=\; c_0 + N\,\bar{m},
@@ -314,12 +316,12 @@ mai avuto.
 
 C'è poi un secondo problema: gli errori si moltiplicano. Se ognuno di sei
 passaggi riesce novantacinque volte su cento, la fila intera non è affidabile
-al novantacinque per cento: arriva in fondo intatta poco più di settantatré
-volte su cento, cioè fallisce più di una volta su quattro, pur essendo fatta di
-partecipanti che non sbagliano quasi mai. E la fila può essere molto più lunga
-di tre bambini: con quindici in fila i passaggi sono quattordici, cioè
-quattordici occasioni perché la richiesta di partenza si deformi lungo la
-strada.
+al novantacinque per cento: la richiesta arriva in fondo intatta poco più di
+settantatré volte su cento, cioè fallisce più di una volta su quattro, pur
+essendo fatta di partecipanti che non sbagliano quasi mai. E la fila può essere
+molto più lunga di tre bambini: con quindici in fila i passaggi sono
+quattordici, cioè quattordici occasioni perché la richiesta di partenza si
+deformi lungo la strada.
 
 La cosa più sgradevole è che di tutto questo non si vede niente. Con gli
 agenti succede proprio così: due agenti che hanno in mente due versioni diverse
@@ -481,11 +483,11 @@ Il **diametro** misura la prima grandezza, cioè quanti passaggi compie una
 notizia nel caso peggiore. Il **grado massimo** misura la seconda nella forma
 più concreta, cioè quanti interlocutori diretti ha chi ne ha di più. Il
 **carico** guarda la seconda grandezza da un altro lato, e misura quanto un
-nodo fa da tramite: quale frazione degli scambi fra gli altri deve
-attraversarlo. La
-**connettività residua** misura la terza grandezza, cioè quante coppie
-riescono ancora a comunicare dopo che il nodo più carico si è fermato; se vale
-zero, non comunica più nessuno.
+nodo fa da tramite: quale frazione di tutte le coppie di agenti ha un cammino
+minimo che passa da lui, senza che lui sia uno dei due. La **connettività
+residua** misura la terza grandezza, cioè quale quota delle coppie riesce
+ancora a comunicare dopo che il nodo più carico si è fermato; se vale zero, non
+comunica più nessuno.
 
 Si noti che i quattro numeri non si leggono tutti nello stesso verso: per il
 diametro, il grado massimo e il carico è preferibile un valore basso, per la
@@ -529,8 +531,8 @@ def grafo(n, archi):
 
 def metriche(A, agenti):
     """Diametro fra agenti, grado massimo, carico del nodo piu' sollecitato
-    (frazione di cammini minimi che lo attraversano) e frazione di coppie
-    ancora collegate dopo averlo tolto."""
+    (frazione di coppie con un cammino minimo che lo attraversa) e frazione
+    di coppie ancora collegate dopo averlo tolto."""
     D = distanze(A)
     coppie = [(s, t) for i, s in enumerate(agenti) for t in agenti[i + 1:]]
     carico = [sum(1 for s, t in coppie
@@ -635,26 +637,28 @@ foglie), cioè ventotto, e divisa per due dà quattordici collegamenti.
 Nell'ipercubo la somma è quattro per sedici, cioè sessantaquattro, e divisa per
 due dà trentadue collegamenti: più del doppio.
 
-Il vantaggio dell'ipercubo ha una ragione strutturale: in uno schema abbastanza
-regolare nessun nodo sta più al centro degli altri, per cui il traffico si
+Il vantaggio dell'ipercubo ha una ragione strutturale: in uno schema
+simmetrico, in cui la rete vista da un nodo è uguale a quella vista da
+qualunque altro, nessuno sta più al centro degli altri, per cui il traffico si
 ripartisce da sé, e con più strade fra ogni coppia la rimozione di un nodo non
 spezza niente. [Il compromesso fra le tre grandezze vale per chi vuole usare
-pochi collegamenti, e non è una legge]{.pt-matita}: nasce dal fatto che fra
-due partecipanti c'è una strada sola, e chi sta su quella strada ne porta tutto
-il traffico.
+pochi collegamenti, e non è una legge]{.pt-matita}: nasce dal fatto che fra due
+partecipanti c'è una strada sola, e chi sta su quella strada ne porta tutto il
+traffico.
 
-Se la maglia è migliore in tutto, perché nella pratica si usano altre forme? La
-ragione è che i nodi di Baran erano macchine che smistano messaggi, mentre i
-nostri sono agenti che leggono e scrivono. Per un agente un collegamento in più
-non è un cavo da stendere una volta per tutte, ma altro testo da leggere e da
-scrivere a ogni iterazione. Se a ogni iterazione ciascun agente scrive ai suoi
-vicini e legge i messaggi che gli arrivano, ogni collegamento porta due
-messaggi, uno per verso, e il testo letto in un'iterazione è proporzionale al
-numero di collegamenti: sessantaquattro messaggi nell'ipercubo, ventotto
-nell'organigramma, cioè più del doppio per lo stesso lavoro.
+Se la maglia è migliore dell'organigramma in tutte e tre le grandezze, perché
+nella pratica si usano altre forme? La ragione è che i nodi di Baran erano
+macchine che smistavano messaggi, mentre i nostri sono agenti che leggono e
+scrivono. Per un agente un collegamento in più non è un cavo da stendere una
+volta per tutte, ma altro testo da leggere e da scrivere a ogni iterazione. Se
+a ogni iterazione ciascun agente scrive ai suoi vicini e legge i messaggi che
+gli arrivano, ogni collegamento porta due messaggi, uno per verso, e il testo
+letto in un'iterazione è proporzionale al numero di collegamenti:
+sessantaquattro messaggi nell'ipercubo, ventotto nell'organigramma, cioè più
+del doppio per lo stesso lavoro.
 
 La crescita del testo, però, non è quella esplosiva della trascrizione
-condivisa, in cui sedici agenti che leggono tutti gli altri leggerebbero
+condivisa, in cui sedici agenti che leggessero tutti gli altri leggerebbero
 duecentoquaranta messaggi in un'iterazione. Inoltre a ciascun agente ne
 arrivano pochi, quattro, meno dei quattordici che arrivano al centro di una
 stella. Il limite principale
@@ -676,8 +680,8 @@ Le prime tre topologie hanno un tratto in comune: il progettista decide chi
 parla con chi, e lo decide prima che il sistema entri in funzione. Le due
 topologie che restano rinunciano a questa decisione, e in cambio ottengono
 qualcosa che un grafo fissato in anticipo non può dare: si possono aggiungere
-agenti senza toccare gli altri, e assegnare il lavoro mentre il sistema è in
-funzione.
+agenti senza toccare gli altri, e si può assegnare il lavoro mentre il sistema
+è in funzione.
 
 Nella prima, la **lavagna condivisa**, nessun agente scrive a un altro. C'è un
 foglio comune, la lavagna, che tutti leggono e su cui tutti scrivono: un agente
@@ -700,7 +704,7 @@ impossibili, e la conoscenza del significato sa che in quel dominio si parla di
 computazione e non di cucina. Soprattutto, non esiste un ordine giusto in cui
 interpellarle: a volte è un frammento di suono chiaro a far partire tutto, a
 volte è una parola riconosciuta a metà frase a permettere di indovinare quelle
-intorno. Una catena di montaggio avrebbe dovuto fissare quell'ordine in
+intorno. Una catena di montaggio dovrebbe fissare quell'ordine in
 anticipo, mentre la lavagna non lo fissa.
 
 Il sistema si chiama **Hearsay-II** e fu costruito alla Carnegie Mellon
@@ -928,12 +932,12 @@ controllare di persona.
 
 La lavagna e il mercato hanno una cosa in comune: sono i due modi di
 coordinarsi senza un grafo deciso in anticipo, e risolvono lo stesso problema
-in modi opposti e simmetrici. Va però evitato un malinteso, cioè che tutte e
-due rinuncino ai messaggi diretti: il contract
-net è fatto *soltanto* di messaggi diretti, di appena quattro tipi, e la
+in modi opposti e simmetrici. Va però evitato un malinteso, cioè che tutti e
+due rinuncino ai messaggi diretti: il contract net è fatto *soltanto* di
+messaggi diretti, di appena quattro tipi, e la
 {numref}`fig-multiagente-topologie` disegna le frecce che vanno dal banditore a
-ciascun offerente. Ciò che scompare è il progettista che stabilisce in
-anticipo chi scriverà a chi, non il canale di comunicazione.
+ciascun offerente. Ciò che scompare è il progettista che stabilisce in anticipo
+chi scriverà a chi, non il canale di comunicazione.
 
 La lavagna rinuncia al grafo eliminando il destinatario: nessun agente scrive
 a un altro, ognuno lascia una traccia in uno spazio comune e reagisce alle
@@ -1065,8 +1069,8 @@ solo, con un buon foglio di istruzioni e un controllo che sbarra la strada.
   calcolatori: il diametro, il carico sul nodo più sollecitato e ciò che resta
   se quel nodo si ferma. Negli alberi ($|E| = N-1$, $\kappa(G) = 1$) si ottiene
   una delle tre rinunciando alle altre; il vincolo dipende dal numero di archi
-  e non dalle tre grandezze, e un grafo regolare ben connesso le ottiene tutte
-  insieme (l'ipercubo $Q_4$ ha diametro $4$, carico $21\%$ e connettività
+  e non dalle tre grandezze, e un grafo simmetrico e ben connesso le ottiene
+  tutte insieme (l'ipercubo $Q_4$ ha diametro $4$, carico $21\%$ e connettività
   residua $100\%$, contro $6$, $54\%$ e $37\%$ dell'albero binario, ma con più
   del doppio degli archi). Nei sistemi di agenti non lo si usa, perché il testo
   letto per iterazione va come $2|E|\,\bar{m}$ ($64\bar{m}$ contro i
@@ -1108,9 +1112,9 @@ solo, con un buon foglio di istruzioni e un controllo che sbarra la strada.
   annuncio, offerta, assegnazione e rapporto, con ruoli che si assumono e si
   lasciano. Ottimizza l'allocazione senza un pianificatore; gli svantaggi sono
   il costo del bando (fino a $N+2$ messaggi in diffusione e, con gli LLM, fino
-  a $N$ inferenze per assegnare un compito) e l’offerta anomala, cioè l'agente
-  che vince perché si stima meglio, non perché lavora meglio: è la maledizione
-  del vincitore, che diventa selezione avversa quando l'ottimismo è un tratto
+  a $N$ inferenze per le sole offerte) e l’offerta anomala, cioè l'agente che
+  vince perché si stima meglio, non perché lavora meglio: è la maledizione del
+  vincitore, che diventa selezione avversa quando l'ottimismo è un tratto
   stabile.
 - Lavagna e mercato sono i due modi di coordinarsi senza un grafo deciso in
   anticipo, ma non senza messaggi: il contract net è fatto solo di messaggi

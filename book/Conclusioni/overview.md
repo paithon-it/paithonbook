@@ -25,7 +25,7 @@ magia. Adesso possiamo dire com'è andata. In {{ n_capitoli_meno_uno_lettere }}
 capitoli siamo passati dall'algebra lineare alle reti che generano immagini,
 dagli alberi di decisione agli agenti che usano strumenti, dal codice che fa
 lavorare una scheda grafica alle domande su chi risponde quando un modello
-sbaglia. [Dei meccanismi incontrati non è rimasto quasi niente di
+sbaglia. [Nei meccanismi incontrati non è rimasto quasi niente di
 prodigioso]{.pt-matita}: guardati da vicino, sono calcoli.
 
 All'inizio mancavano gli strumenti per capire come funzionano queste macchine e
@@ -75,9 +75,10 @@ abbastanza rapidamente da tenere occupato il processore. Le [reti
 convoluzionali](../DeepLearning/reti-convoluzionali.md) hanno insegnato alle
 macchine a vedere. Il punto di svolta è
 [AlexNet](../DeepLearning/architetture-storiche.md), che nel 2012 vince la gara
-di riconoscimento di immagini ImageNet con quasi undici punti di errore in meno
-rispetto al miglior metodo costruito a mano, cioè basato su caratteristiche
-scelte da un esperto invece che apprese.
+di riconoscimento di immagini ImageNet con un errore, misurato sulle prime
+cinque risposte, più basso di quasi undici punti percentuali rispetto al
+miglior metodo costruito a mano, cioè basato su caratteristiche scelte da un
+esperto invece che apprese.
 
 [Le reti che leggono un testo una parola dopo
 l'altra](../NaturalLanguageProcessing/modelli-sequenza.md), e dopo di loro i
@@ -103,17 +104,18 @@ gatto che non c'è), e non più soltanto come riconoscere quelli che esistono
 (questa foto ritrae un gatto). A questa domanda rispondono i modelli
 generativi, che il libro presenta in cinque famiglie. I [modelli
 latenti](../ModelliLatenti/overview.md) comprimono i dati in poche coordinate,
-le variabili latenti, e a partire da queste li ricostruiscono. Nelle
-[GAN](../GAN/overview.md) un generatore e un discriminatore si addestrano l'uno
-contro l'altro, finché il primo produce esempi che il secondo non distingue più
-da quelli veri. La [diffusione](../ModelliDiffusione/overview.md) parte dal
-rumore e lo ripulisce un poco alla volta. I modelli a [verosimiglianza
+le variabili latenti, e a partire da queste li ricostruiscono; per generare un
+dato nuovo si parte da coordinate nuove. Nelle [GAN](../GAN/overview.md) un
+generatore e un discriminatore si addestrano l'uno contro l'altro, finché il
+primo produce esempi che il secondo non distingue più da quelli veri. La
+[diffusione](../ModelliDiffusione/overview.md) parte dal rumore e lo ripulisce
+un poco alla volta. I modelli a [verosimiglianza
 esatta](../VerosimiglianzaEsatta/overview.md) sanno dire con un numero quanto è
 probabile ogni singolo esempio, ma per riuscirci impongono vincoli stretti
 all'architettura. I [modelli a energia](../ModelliEnergia/overview.md), la
-quinta famiglia, nascono dalla fisica degli anni Ottanta: assegnano un'energia
-bassa alle configurazioni plausibili e alta alle altre. Nel loro linguaggio si
-riscrive anche l'addestramento della diffusione, a meno di una
+quinta famiglia, nascono negli anni Ottanta dalla fisica statistica: assegnano
+un'energia bassa alle configurazioni plausibili e alta alle altre. Nel loro
+linguaggio si riscrive anche l'addestramento della diffusione, a meno di una
 riparametrizzazione.
 
 Accanto alla generazione c'è l'azione. La [ricerca](../Ricerca/overview.md)
@@ -143,7 +145,7 @@ confronti.
 Queste idee non sono nate nell'ordine in cui le hai incontrate. Alcune sono
 molto più vecchie di quanto lasci pensare il posto che occupano nel libro, e
 più vecchie anche delle reti che hanno reso famoso il deep learning. I modelli
-a energia nascono dalla fisica dei primi anni Ottanta, e la matematica su cui
+a energia nascono dalla fisica, nei primi anni Ottanta, e la matematica su cui
 poggia il reinforcement learning risale agli anni Cinquanta. L'idea di un
 modello del mondo, cioè di una piccola copia della realtà su cui provare le
 mosse prima di farle, compare già nel 1943. Dopo il 2012 queste idee hanno
@@ -158,8 +160,8 @@ non il calendario.
 
 `````{tab} Superiore
 I metodi presentati appartengono a epoche molto diverse, e l'ordine
-dell'esposizione non ne segue la cronologia. Alcuni risalgono a decenni fa.
-La rete di Hopfield è del 1982 {cite}`hopfield1982neural` e l'algoritmo di
+dell'esposizione non ne segue la cronologia. Alcuni risalgono a decenni fa. La
+rete di Hopfield è del 1982 {cite}`hopfield1982neural` e l'algoritmo di
 apprendimento della macchina di Boltzmann del 1985 {cite}`ackley1985learning`.
 Bellman pubblica a partire dal 1952 i fondamenti matematici del reinforcement
 learning, e li raccoglie nel libro del 1957 {cite}`bellman1957dynamic`. I
@@ -167,13 +169,14 @@ modelli del mondo risalgono al «modello in scala ridotta» della realtà propos
 da Craik nel 1943 {cite}`craik1943nature`, e all'architettura Dyna di Sutton,
 che nel 1990 alternava passi reali e passi immaginati
 {cite}`sutton1990integrated`. Altri metodi nascono a metà degli anni Dieci (le
-GAN nel 2014, la diffusione fra il 2015 e il 2020, AlphaGo nel 2016), e altri
-ancora si diffondono rapidamente dal 2020 in poi: l'attenzione lineare e i
-modelli a spazio di stati, gli agenti costruiti attorno a un modello di
-linguaggio, la nuova ondata dei modelli del mondo.
+GAN nel 2014; la diffusione nel 2015, anche se si afferma dal 2020; AlphaGo nel
+2016), e altri ancora si diffondono rapidamente dal 2020 in poi: l'attenzione
+lineare e i modelli a spazio di stati, gli agenti costruiti attorno a un
+modello di linguaggio, la nuova ondata dei modelli del mondo.
 
-L'indice del libro, infatti, segue le domande e non le date: il reinforcement
-learning, per esempio, viene prima del linguaggio e dei Transformer.
+L'indice del libro, infatti, segue le domande e non le date: i modelli a
+energia, per esempio, vengono dopo la diffusione, che è nata trent'anni più
+tardi.
 `````
 
 Gli ultimi capitoli non parlano di architetture ma del mestiere di chi lavora
@@ -211,15 +214,16 @@ questo asse, perché riguardano tutti i modelli.
 
 I dati vengono prima di tutto, perché quasi tutto ciò che un modello sa del
 mondo lo impara dagli esempi su cui è addestrato. Il resto lo ha scritto il
-progettista nella forma del modello: la simmetria di una
-convoluzione, l'equazione di un PINN, le regole di un gioco. L'introduzione ha
-paragonato i dati all'ossigeno, e adesso che il percorso è finito il paragone
-si può rendere più preciso. L'ossigeno è lo scarto di una forma di vita diversa
-dalla nostra, e noi siamo diventati ciò che siamo imparando a respirarlo. Allo
-stesso modo i dati sono lo scarto del nostro passaggio nel mondo digitale, e
-ogni famiglia di modelli del libro è costruita per respirarne una forma: le
-reti convoluzionali le immagini, i Transformer il testo, le reti su grafo le
-relazioni fra entità. Cambia il polmone, ma l'aria è sempre la stessa.
+progettista nella forma del modello, nella funzione di perdita o nell'ambiente
+in cui il modello si allena: la simmetria di una convoluzione, l'equazione di
+una PINN, le regole di un gioco. L'introduzione ha paragonato i dati
+all'ossigeno, e adesso che il percorso è finito il paragone si può rendere più
+preciso. L'ossigeno è lo scarto di una forma di vita diversa dalla nostra, e
+noi siamo diventati ciò che siamo imparando a respirarlo. Allo stesso modo i
+dati sono lo scarto del nostro passaggio nel mondo digitale, e ogni famiglia di
+modelli del libro è costruita per respirarne una forma: le reti convoluzionali
+le immagini, i Transformer il testo, le reti su grafo le relazioni fra entità.
+Cambia il polmone, ma l'aria è sempre la stessa.
 
 Per questo il libro insiste su aspetti che, accanto alle architetture, sembrano
 noiosi: come si dividono i dati, che cosa succede quando cambiano mentre il
@@ -237,10 +241,10 @@ Per decenni, per far riconoscere un gatto a un computer, un esperto doveva
 elencargli a mano che cosa guardare: i baffi, le orecchie a punta, la forma
 degli occhi. La svolta del deep learning è stata smettere di dettare quella
 lista. Diamo alla rete milioni di foto e la lasciamo *scoprire da sola* quali
-dettagli contano. La rete impara a riconoscere prima i bordi, poi le forme, poi
-gli oggetti interi, e questa gerarchia non gliel'ha imposta nessuno. La
-capacità di costruirsi le proprie "lenti" per guardare i dati è ciò che
-chiamiamo rappresentazione appresa.
+dettagli contano. I primi strati della rete imparano a riconoscere i bordi,
+quelli successivi le forme, gli ultimi gli oggetti interi, e questa gerarchia
+non gliel'ha imposta nessuno. La capacità di costruirsi le proprie "lenti" per
+guardare i dati è ciò che chiamiamo rappresentazione appresa.
 
 Le lenti mettono anche in ordine ciò che guardano. Viste attraverso di esse,
 due foto di gatti finiscono vicine anche se una è stata scattata in giardino e
@@ -396,8 +400,8 @@ Resta vero che quasi tutti sono problemi di ottimizzazione, ed è questo a
 tenere insieme il libro. Da una famiglia all'altra cambia la natura
 dell'obiettivo: una somma su un campione, un equilibrio fra due giocatori, un
 ritorno atteso lungo traiettorie generate dal modello stesso, una
-verosimiglianza intrattabile. Per DBSCAN, il clustering gerarchico e gli alberi
-di decisione è in discussione perfino l'esistenza di un obiettivo.
+verosimiglianza intrattabile. DBSCAN, il clustering gerarchico e gli alberi di
+decisione restano fuori, perché non minimizzano un obiettivo globale.
 `````
 
 ## Dove sta andando
@@ -473,18 +477,19 @@ fretta, perché è scritta al presente, e il presente è l'autunno del 2026: va
 letta come una fotografia con la sua data, non come una previsione.
 
 `````{tab} Elementare
-Oggi non si addestra più un modello nuovo per ogni problema. Se ne addestra
-*uno solo*, enorme, su una montagna di testi o di immagini, e poi lo si adatta
-con poco sforzo a mille compiti diversi: o lo si addestra ancora un poco su
-qualche migliaio di esempi del compito nuovo, o semplicemente gli si spiega a
-parole che cosa si vuole. Il modello diventa così una base unica su cui si
-costruisce tutto, un po’ come una persona con una solida cultura generale che,
-con una breve formazione, impara mestieri molto diversi.
+Oggi, per i testi e per le immagini, di solito non si addestra più un modello
+nuovo per ogni problema. Se ne addestra *uno solo*, enorme, su una montagna di
+testi o di immagini, e poi lo si adatta con poco sforzo a mille compiti
+diversi: o lo si addestra ancora un poco su qualche migliaio di esempi del
+compito nuovo, o semplicemente gli si spiega a parole che cosa si vuole. Il
+modello diventa così una base unica su cui si costruisce tutto, un po’ come una
+persona con una solida cultura generale che, con una breve formazione, impara
+mestieri molto diversi.
 
-Le domande aperte oggi sono più concrete di quelle di una volta, quando ci si
-chiedeva ancora se una macchina potesse riconoscere un gatto in una foto: a
-quella domanda si è risposto, a queste no. Sono quattro, e per nessuna basta
-costruire modelli più grandi.
+Le domande aperte oggi non sono più quelle di una volta, quando ci si chiedeva
+ancora se una macchina potesse riconoscere un gatto in una foto: a quella
+domanda si è risposto, a queste no. Sono quattro, e per nessuna basta costruire
+modelli più grandi.
 
 La prima riguarda il costo del calcolo. Per interpretare un testo, un
 Transformer confronta fra loro tutte le sue parole, e il numero di confronti
@@ -533,9 +538,10 @@ La quarta è quanto consumano questi modelli. Addestrarli e farli funzionare
 richiede energia elettrica, acqua per raffreddare i computer e chip che
 pochissime aziende al mondo sanno fabbricare. Già nel 2024 i centri di calcolo,
 non solo quelli dell'AI, usavano l’1,5 per cento di tutta l'elettricità
-mondiale, e secondo una stima entro il 2030 il loro consumo sarà
-più che raddoppiato. In fondo la questione è politica prima che tecnica, perché
-chi può sostenere questi costi decide anche chi costruisce i modelli, e dove.
+mondiale, e secondo una stima entro il 2030 il loro consumo sarà più che
+raddoppiato. In fondo la questione è politica prima che tecnica, perché i
+modelli più grandi li costruisce soltanto chi può sostenere questi costi, e
+sono quindi in pochi a decidere come sono fatti e a che cosa servono.
 
 Accanto alle quattro domande c'è una scommessa, una sola: i modelli del mondo.
 Un modello normale impara che cosa viene di solito dopo che cosa; un modello
@@ -584,11 +590,11 @@ resto ne richiede $12nd^2$: $4nd^2$ per le quattro proiezioni (query, chiavi,
 valori, uscita), tutte $d \times d$, e $8nd^2$ per il feedforward, la cui
 dimensione interna è per convenzione $4d$. I due termini si equivalgono dove
 $2n^2d = 12nd^2$, cioè a $n = 6d$. In un decoder che elabora il contesto tutto
-insieme, dove la maschera causale rende inutile metà dei punteggi, la soglia
-raddoppia a $n = 12d$, che è la regola scritta anche in
-{cite}`kaplan2020scaling`. Con un $d$ di qualche migliaio la soglia cade
-comunque a decine di migliaia di token, e al di sotto il collo di bottiglia
-aritmetico sta altrove.
+insieme, dove la maschera causale rende inutile metà dei punteggi e, con loro,
+metà della combinazione dei valori, la soglia raddoppia a $n = 12d$, che è la
+regola scritta anche in {cite}`kaplan2020scaling`. Con un $d$ di qualche
+migliaio la soglia cade comunque a decine di migliaia di token, e al di sotto
+il collo di bottiglia aritmetico sta altrove.
 
 Al di sotto della soglia, invece, il collo di bottiglia di memoria c'è già. Con
 un'attenzione a teste piene la cache di chiavi e valori conserva
@@ -625,18 +631,19 @@ che precipita al crescere della lunghezza. Le due ipotesi vanno dichiarate,
 perché nessuna delle due vale per un agente vero: i passi sono correlati, e la
 riflessione e il re-planning recuperano una parte degli errori.
 
-Quel valore, però, è un caso di riferimento e non il caso peggiore. Fissate le
-probabilità di ogni singolo passo, la correlazione può portare l'esito in
-qualunque punto fra $\max(0,\,1-Tp)$, se i fallimenti si escludono a vicenda, e
-$1-p$, se si verificano tutti insieme. Con $p = 0{,}05$ e $T = 20$ questo
-intervallo diventa $[0;\ 0{,}95]$, e il valore $0{,}3585$ del caso indipendente
-cade al suo interno. Resta comunque la conclusione pratica che essere bravi in
-un singolo passo non basta. Anche misurare l'affidabilità è difficile. Per
-valutare un agente bisogna giudicare una traiettoria e non una risposta,
-distinguendo il successo raggiunto per la strada giusta da quello ottenuto per
-caso. Bisogna poi ripetere le prove, perché lo stesso tasso di successo per
-tentativo dà un pass@$k$ quasi perfetto e un pass$^k$ (tutti e $k$ i tentativi
-riusciti) molto basso {cite}`yao2024taubench` ({doc}`sezione su architetture e
+Quel valore, però, è un caso di riferimento e non il caso peggiore. Se ogni
+errore resta fatale e la probabilità $p$ di sbagliare un singolo passo è
+fissata, la correlazione può portare l'esito in qualunque punto fra
+$\max(0,\,1-Tp)$, se i fallimenti si escludono a vicenda, e $1-p$, se si
+verificano tutti insieme. Con $p = 0{,}05$ e $T = 20$ questo intervallo diventa
+$[0;\ 0{,}95]$, e il valore $0{,}3585$ del caso indipendente cade al suo
+interno. Resta comunque la conclusione pratica che essere bravi in un singolo
+passo non basta. Anche misurare l'affidabilità è difficile. Per valutare un
+agente bisogna giudicare una traiettoria e non una risposta, distinguendo il
+successo raggiunto per la strada giusta da quello ottenuto per caso. Bisogna
+poi ripetere le prove, perché lo stesso tasso di successo per tentativo dà un
+pass@$k$ quasi perfetto e un pass$^k$ (tutti e $k$ i tentativi riusciti) molto
+basso {cite}`yao2024taubench` ({doc}`sezione su architetture e
 valutazione </Agenti/architetture-e-valutazione>`).
 
 Il quarto fronte sono i vincoli fisici. L'energia, l'acqua, il silicio e la
@@ -757,12 +764,13 @@ cambiato.
 
 Una strada esiste già, ed è il simulatore. Il robot impara in un mondo finto,
 dove le prove sono infinite e le cadute non rompono niente: in questo modo un
-robot a quattro zampe arriva a camminare sul terreno piano in meno di quattro
-minuti di addestramento, e su terreno accidentato in venti
-{cite}`rudin2022learning`. Il costo, allora, si sposta nello scarto fra
-simulatore e mondo, il *sim-to-real gap*: attriti, ritardi dei motori e rumore
-dei sensori che il simulatore non riproduce mai del tutto ([sezione sul
-controllo continuo](../DeepReinforcementLearning/controllo-continuo.md)).
+robot a quattro zampe, simulato in migliaia di copie che si allenano insieme,
+arriva a camminare su terreno piano in meno di quattro minuti di addestramento,
+e su terreno accidentato in venti {cite}`rudin2022learning`. Il costo, allora,
+si sposta nello scarto fra simulatore e mondo, il *sim-to-real gap*: attriti,
+ritardi dei motori e rumore dei sensori che il simulatore non riproduce mai del
+tutto ([sezione sul controllo
+continuo](../DeepReinforcementLearning/controllo-continuo.md)).
 
 Ciò che resta nostro non è un elenco di compiti, perché un elenco si riduce di
 una voce ogni volta che un pezzo di mondo diventa numeri e qualcun altro
@@ -802,16 +810,16 @@ dietro i pregiudizi dei testi da cui ha imparato. Nessuno dei due difetti è una
 sorpresa: entrambi nascono da come il modello viene addestrato e valutato.
 
 `````{tab} Elementare
-Un modello linguistico non "sa" le cose: prevede la parola più probabile dopo
-quelle precedenti. Funziona perché, nei testi da cui ha imparato, le parole che
-seguono sono il più delle volte anche quelle giuste. Non sempre, però, e per
-questo a volte il modello inventa con perfetta sicurezza fatti falsi, che
-chiamiamo *allucinazioni*. Contribuisce anche il modo in cui i modelli vengono
-messi alla prova: molti dei test con cui li si confronta danno zero punti a chi
-risponde «non lo so», come a chi sbaglia, e così premiano chi tira a
-indovinare. Le allucinazioni si possono ridurre, facendo cercare al modello le
-fonti prima di rispondere o insegnandogli a dire quanto è sicuro, ma nessuno sa
-ancora come eliminarle del tutto.
+Un modello linguistico non "sa" le cose: calcola quali parole sono più
+probabili dopo quelle precedenti, e ne sceglie una. Funziona perché, nei testi
+da cui ha imparato, le parole che seguono sono il più delle volte anche quelle
+giuste. Non sempre, però, e per questo a volte il modello inventa con perfetta
+sicurezza fatti falsi, che chiamiamo *allucinazioni*. Contribuisce anche il
+modo in cui i modelli vengono messi alla prova: molti dei test con cui li si
+confronta danno zero punti a chi risponde «non lo so», come a chi sbaglia, e
+così premiano chi tira a indovinare. Le allucinazioni si possono ridurre,
+facendo cercare al modello le fonti prima di rispondere o insegnandogli a dire
+quanto è sicuro, ma nessuno sa ancora come eliminarle del tutto.
 
 Poiché impara da testi scritti da noi, il modello assorbe anche i nostri
 pregiudizi: se i dati riflettono discriminazioni, le ripete e a volte le
@@ -845,7 +853,7 @@ limiti </Transformers/tendenzefuture>`).
 I *bias* non sono un bug ma una conseguenza attesa: un modello addestrato su
 corpora enormi e non curati ne assorbe la visione dominante, la riproduce e può
 amplificarla {cite}`bender2021dangers`. Le cause, però, sono più d'una. In
-parte i dati sotto-rappresentano alcuni gruppi, e allora raccoglierne altri
+parte i dati sottorappresentano alcuni gruppi, e allora raccoglierne altri
 aiuta. In parte, e il caso è più grave, i dati rappresentano fedelmente un
 mondo già iniquo: la regolarità che il modello apprende *è* allora la
 disuguaglianza stessa, e nessuna quantità di dati aggiuntivi dello stesso tipo
@@ -864,10 +872,10 @@ A valle restano altre questioni aperte: l'impatto ambientale
 dell'addestramento, la concentrazione del potere in pochi attori, gli effetti
 sul lavoro e sull'informazione. L'AI Act europeo {cite}`euaiact2024`, in vigore
 dall'agosto 2024 ed emendato nel luglio 2026 {cite}`euomnibus2026`, ne affronta
-una parte: regola i sistemi in base al rischio del loro uso, e i modelli di uso
-generale anche in base alla loro capacità ({doc}`sezione su allineamento e
-governance </AIResponsabile/allineamento-e-governance>`). Per noi, in ogni
-caso, il fact-check umano non è opzionale.
+una parte: regola i sistemi in base al rischio del loro uso, e i modelli per
+finalità generali anche in base alla loro capacità ({doc}`sezione su
+allineamento e governance </AIResponsabile/allineamento-e-governance>`). Per
+noi, in ogni caso, il fact-check umano non è opzionale.
 `````
 
 Verificare, però, non è possibile a tutti nello stesso modo, e raramente ci si
@@ -904,13 +912,14 @@ originali, cioè gli articoli scientifici in cui ciascuna di queste idee è stat
 proposta per la prima volta. Quelli degli ultimi quindici anni si trovano quasi
 tutti su arXiv, l'archivio pubblico e gratuito in cui i ricercatori depositano
 i propri lavori. I più vecchi no: Weizenbaum, Rosenblatt e Hopfield hanno
-pubblicato su riviste, che si consultano in biblioteca. I lavori su arXiv, poi,
-non sono omogenei. Alcuni sono la versione definitiva di un lavoro che ha già
-superato una revisione fra pari (il giudizio di altri ricercatori del campo,
-che la rivista o il congresso richiede prima di pubblicare); altri sono
-*preprint* che nessuno ha ancora letto oltre ai loro autori, e dall'esterno i
-due tipi si distinguono a fatica. Vanno letti come si leggono le risposte di un
-modello: senza prendere per buono niente solo perché è scritto bene.
+pubblicato su riviste, e i loro articoli si cercano sul sito dell'editore o in
+biblioteca. I lavori su arXiv, poi, non sono omogenei. Alcuni sono la versione
+definitiva di un lavoro che ha già superato una revisione fra pari (il giudizio
+di altri ricercatori del campo, che la rivista o il congresso richiede prima di
+pubblicare); altri sono *preprint*, che quella revisione non l'hanno ancora
+avuta, e dall'esterno i due tipi si distinguono a fatica. Vanno letti come si
+leggono le risposte di un modello: senza prendere per buono niente solo perché
+è scritto bene.
 
 Soprattutto *riproduci il codice*, perché [un modello si capisce quando lo si
 fa girare e lo si rompe]{.pt-matita}. Il metodo, in quattro passi, sta nella
@@ -954,12 +963,13 @@ per i grafi, Hyndman e Athanasopoulos {cite}`hyndman2021forecasting` per le
 serie temporali, Huyen {cite}`huyen2022designing` per la messa in produzione,
 Molnar {cite}`molnar2022interpretable` per l'interpretabilità, Barocas, Hardt e
 Narayanan {cite}`barocas2023fairness` per l'equità. Diversi di questi manuali
-si leggono integralmente e gratuitamente online. Sono tutti in inglese, come
-quasi tutta la letteratura di questo campo, ed è una delle ragioni per cui
-questo libro esiste in italiano.
+si leggono integralmente e gratuitamente online. Sono quasi tutti in inglese,
+come la letteratura di questo campo (quello di Hyndman e Athanasopoulos ha
+anche un'edizione italiana online), ed è una delle ragioni per cui questo libro
+esiste in italiano.
 
-Poi mettiti alla prova. **Kaggle** è il sito in cui chiunque può misurarsi su
-un problema di dati reale, con una classifica e il codice degli altri
+Poi mettiti alla prova. **Kaggle** è il sito in cui chiunque può misurarsi con
+un problema reale, su dati veri, con una classifica e il codice degli altri
 partecipanti sotto gli occhi. Partecipare a una competizione è il modo più
 rapido per vedere la differenza fra un modello che gira sul tuo computer e un
 modello che funziona su dati che non hai scelto tu. Contribuisci anche a un
@@ -988,11 +998,11 @@ mandamelo: i pulsanti che compaiono servono a questo.
   e l’ottimizzazione (le manopole del mixer, regolate un poco alla volta).
 - Addestrare vuol dire quasi sempre la stessa cosa: misurare quanto il modello
   ha sbagliato e spostare ogni manopola nella direzione che riduce l'errore,
-  finché nessun piccolo giro migliora più. Il punto in cui ci si ferma non è
-  necessariamente il migliore, e ciò che conta è come il modello va su esempi
-  nuovi. Qualche famiglia arriva al risultato per un'altra strada (due reti che
-  si sfidano, oppure imparare agendo invece che da esempi già pronti), ma anche
-  lì si tratta di migliorare qualcosa, un passo alla volta.
+  finché nessun piccolo giro migliora più il risultato. Il punto in cui ci si
+  ferma non è necessariamente il migliore, e ciò che conta è come il modello va
+  su esempi nuovi. Qualche famiglia arriva al risultato per un'altra strada
+  (due reti che si sfidano, oppure imparare agendo invece che da esempi già
+  pronti), ma anche lì si tratta di migliorare qualcosa, un passo alla volta.
 - Le rette delle leggi di scala non si piegano nel tratto misurato, ma sotto
   c'è un pavimento, una quota di imprevedibilità del linguaggio che nessun
   modello può eliminare, e la sua altezza si può solo stimare. Le "direzioni
@@ -1002,12 +1012,14 @@ mandamelo: i pulsanti che compaiono servono a questo.
 - I fronti aperti sono quelli in cui costruire modelli più grandi non basta: il
   costo dei testi lunghissimi, la comprensione del *perché* un modello ha
   risposto in un certo modo, la fiducia in un agente che lavora da solo per una
-  ventina di passi (il 36 su 100 è il caso di riferimento, non il peggiore), e
-  il consumo di energia, acqua e chip, che qualcuno deve sostenere.
+  ventina di passi (se sbaglia un passo su venti, un solo errore rovina tutto e
+  gli errori sono indipendenti fra loro, arriva in fondo 36 volte su 100, e non
+  è il caso peggiore), e il consumo di energia, acqua e chip, che qualcuno deve
+  sostenere.
 - Prima di chiederti quanto sia brava una macchina, chiediti se giocava in
   casa: nel mondo digitale tutto è già un numero, provare costa poco e spesso
-  il giudizio è contenuto nel materiale. Resta nostro rispondere delle scelte e
-  decidere quale punteggio far salire.
+  il giudizio è contenuto nel materiale. Resta compito nostro rispondere delle
+  scelte e decidere quale punteggio far salire.
 - Potenza e responsabilità crescono insieme: i fatti inventati con sicurezza e
   i pregiudizi ereditati dai dati dipendono da come i modelli sono fatti,
   addestrati e messi alla prova, e verificare le risposte del modello non è
@@ -1028,12 +1040,13 @@ mandamelo: i pulsanti che compaiono servono a questo.
   $\theta$, anche a rete non addestrata.
 - Per la maggior parte del libro l'apprendimento è la minimizzazione di un
   rischio empirico, $\theta^\star = \arg\min_\theta \mathcal{L}(\theta)$,
-  spesso con un termine di regolarizzazione; della discesa stocastica si
-  garantisce al più che si avvicini a un punto stazionario, e per le reti
-  sovraparametrizzate la domanda aperta è perché generalizzino. Le eccezioni
-  vanno tenute a mente: GAN (gioco minimax), reinforcement learning (dati che
-  dipendono dalla politica) e modelli a energia (verosimiglianza intrattabile)
-  restano problemi di ottimizzazione, ma con obiettivi di natura diversa.
+  spesso con un termine di regolarizzazione; della discesa stocastica, quando
+  l'obiettivo non è convesso, si garantisce al più che si avvicini a un punto
+  stazionario, e per le reti sovraparametrizzate la domanda aperta è perché
+  generalizzino. Le eccezioni vanno tenute a mente: GAN (gioco minimax),
+  reinforcement learning (dati che dipendono dalla politica) e modelli a
+  energia (verosimiglianza intrattabile) restano problemi di ottimizzazione, ma
+  non sono la minimizzazione diretta di un rischio empirico.
 - Le leggi di scala del pre-addestramento non mostrano un ginocchio nel tratto
   misurato, e il pavimento si stima, non si misura ($E \approx 1{,}69$ per
   Hoffmann, $1{,}82$ per Besiroglu, su un corpus e un tokenizzatore precisi).
@@ -1043,14 +1056,15 @@ mandamelo: i pulsanti che compaiono servono a questo.
   dell'attenzione sui contesti lunghi (la soglia aritmetica è $n = 6d$, o $12d$
   con la maschera causale, e la memoria della cache stringe prima),
   l'interpretabilità, l'affidabilità degli agenti (con $p$ errore per passo e
-  $T$ passi, $(1-p)^T$ è il caso di riferimento sotto indipendenza, dentro
+  $T$ passi, $(1-p)^T$ è la probabilità di arrivare in fondo se gli errori sono
+  indipendenti e tutti fatali; se non sono indipendenti può cadere ovunque in
   $[\max(0,1-Tp);\ 1-p]$) e il consumo energetico con la sua concentrazione
   industriale.
 - Buona parte dei successi più visibili è avvenuta in ambienti dove
   osservazioni, costo per prova e giudizio sono già numerici; fuori da lì
   pesano il costo della prova e lo scarto fra simulatore e mondo. È
-  un'interpretazione, non un risultato. Restano umani rispondere di una scelta
-  e scegliere l'obiettivo, che l'ottimizzazione da sola non sa giudicare.
+  un'interpretazione, non un risultato. Restano compiti umani rispondere di una
+  scelta e fissare l'obiettivo, che l'ottimizzazione da sola non sa giudicare.
 - Potenza e responsabilità crescono insieme: allucinazioni (obiettivo e
   valutazione) e bias (quattro sorgenti, due non correggibili con dati dello
   stesso tipo) dipendono da come i modelli sono fatti, addestrati e valutati, e

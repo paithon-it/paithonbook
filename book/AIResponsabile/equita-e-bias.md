@@ -6,7 +6,7 @@ descrizione: "Da dove entra il bias in un modello, come si misura l'equità fra
 ---
 # Equità e bias algoritmico
 
-Nel 2018 un'inchiesta di Reuters rivela che Amazon, all'inizio dell'anno
+Nel 2018 un'inchiesta di Reuters rivelò che Amazon, all'inizio dell'anno
 precedente, aveva abbandonato senza annunciarlo uno strumento sperimentale per
 la selezione del personale {cite}`dastin2018amazon`. L'idea sembrava
 promettente: addestrare un modello sui curriculum ricevuti negli ultimi dieci
@@ -15,7 +15,7 @@ passato erano stati assunti. Il modello imparò esattamente ciò che gli era sta
 chiesto. Poiché in quei dieci anni l'azienda aveva assunto soprattutto uomini,
 il sistema dedusse che *essere uomo* fosse un buon indizio. Penalizzava
 i curriculum che contenevano la parola «women's», cioè «femminile»,
-come nella riga «capitana della squadra di scacchi femminile», e assegnava un
+come nella riga «capitana del circolo femminile di scacchi», e assegnava un
 punteggio più basso a chi aveva studiato in due college per sole donne.
 Nessuno aveva scritto nel programma una regola contro le donne: il modello
 l'aveva *appresa* dalle assunzioni passate dell'azienda, e la applicava ai
@@ -36,20 +36,20 @@ da creare confusione, ma indica un'altra cosa: un modello troppo semplice non
 per questo discrimina, e un modello che discrimina può essere complesso quanto
 si vuole.
 
-Un modello non inventa il pregiudizio: lo eredita dai dati. Per tenerlo sotto
-controllo bisogna prima capire *da dove* entra, e poi *misurarlo* con
-precisione, usando la tabella a quattro caselle del capitolo di Machine
+Di solito un modello non inventa il pregiudizio: lo eredita dai dati. Per
+tenerlo sotto controllo bisogna prima capire *da dove* entra, e poi *misurarlo*
+con precisione, usando la tabella a quattro caselle del capitolo di Machine
 Learning compilata separatamente per ciascun gruppo. Alla fine del percorso si
 incontra un risultato di impossibilità: alcune richieste di equità, ciascuna
 ragionevole, non possono essere soddisfatte tutte insieme.
 
 ## Da dove entra il bias
 
-Il pregiudizio algoritmico non nasce dal codice, che di per sé non ha
-preferenze per nessuno. Nasce prima, nei dati e nelle scelte con cui sono
-stati raccolti ed etichettati. Etichettare un esempio vuol dire scrivergli
-accanto la risposta che il modello deve imparare a dare («questo candidato
-era bravo», «questa persona ha commesso un reato»).
+Il pregiudizio algoritmico quasi mai nasce dal codice, che di per sé non ha
+preferenze per nessuno. Nasce prima, nei dati e nelle scelte con cui sono stati
+raccolti ed etichettati. Etichettare un esempio vuol dire scrivergli accanto la
+risposta che il modello deve imparare a dare («questo candidato era bravo»,
+«questa persona ha commesso un reato»).
 
 ```{figure} ../figures/bias-nei-modelli.svg
 :name: fig-ciclo-del-bias
@@ -127,37 +127,37 @@ dalla raccolta dei dati alla messa in esercizio.
   descrivono, non un errore nella loro misura.
 - **Bias di rappresentazione (campionamento).** La distribuzione dei dati di
   addestramento $P_{\text{train}}$ differisce da quella della popolazione
-  bersaglio $P_{\text{test}}$, e in particolare sotto-rappresenta alcuni
-  gruppi. È il caso di *Gender Shades*, lo studio raccontato
-  nell’{doc}`apertura del capitolo </AIResponsabile/overview>`. Gli archivi
-  più usati per valutare i sistemi di analisi dei volti contengono pochi volti
-  scuri: nei due esaminati, i soggetti dalla pelle chiara sono il
-  $79{,}6\%$ e l’$86{,}2\%$. Sui sistemi commerciali, che non dichiarano i
-  propri dati di addestramento, l'errore sui volti scuri è molto più alto. Lo
-  studio misura lo sbilanciamento dei dati di valutazione; che la disparità
-  derivi dal campione di addestramento è plausibile, ma non dimostrato.
+  bersaglio $P_{\text{test}}$, e in particolare sottorappresenta alcuni gruppi.
+  L'esempio citato più spesso è *Gender Shades*, lo studio raccontato
+  nell’{doc}`apertura del capitolo </AIResponsabile/overview>`. Gli archivi più
+  usati per valutare i sistemi di analisi dei volti contengono pochi volti
+  scuri: nei due esaminati, i soggetti dalla pelle chiara sono il $79{,}6\%$ e
+  l’$86{,}2\%$. Nei sistemi commerciali, che non dichiarano i propri dati di
+  addestramento, l'errore sui volti dalla pelle scura è molto più alto che su
+  quelli dalla pelle chiara. Lo studio misura lo sbilanciamento dei dati di
+  valutazione; che la disparità derivi dal campione di addestramento è
+  plausibile, ma non dimostrato.
 - **Bias di misura (etichette).** L'etichetta osservata è un *proxy*, cioè
   una grandezza misurabile che sostituisce il costrutto d'interesse: si
   registra l’«arresto» al posto del «reato», il «voto del manager» al posto
   del «rendimento». Se il proxy è più rumoroso o più severo per un gruppo, il
   bias entra attraverso le etichette prima ancora di arrivare al modello.
 - **Bias di feedback (loop).** Le decisioni del modello modificano i dati
-  futuri su cui verrà addestrato il modello successivo. Un caso documentato è
+  futuri su cui verrà addestrato il modello successivo. Un caso studiato è
   quello della *polizia predittiva*. Lum e Isaac {cite}`lum2016predict`
-  applicano un algoritmo di previsione ai reati di droga registrati a
-  Oakland. Trovano che l'algoritmo concentrerebbe i controlli soprattutto nei
-  quartieri poveri e non bianchi, e che colpirebbe i neri a un tasso circa
-  doppio di quello dei bianchi, benché l'uso di droga stimato sia simile nei
-  due gruppi.
-  Ensign e colleghi {cite}`ensign2018runaway` mostrano come il ciclo si chiuda
-  su sé stesso: più controlli dove il modello prevede reati $\Rightarrow$ più
-  reati *registrati* in quei luoghi $\Rightarrow$ previsioni ancora più
-  concentrate. Il segnale si rinforza da solo, indipendentemente dal tasso
-  reale.
+  simulano che cosa succederebbe applicando un algoritmo di previsione ai reati
+  di droga registrati a Oakland. Trovano che l'algoritmo concentrerebbe i
+  controlli soprattutto nei quartieri poveri e non bianchi, e che colpirebbe i
+  neri a un tasso circa doppio di quello dei bianchi, benché l'uso di droga
+  stimato sia simile nei due gruppi. Ensign e colleghi
+  {cite}`ensign2018runaway` mostrano come il ciclo si chiuda su sé stesso: più
+  controlli dove il modello prevede reati $\Rightarrow$ più reati *registrati*
+  in quei luoghi $\Rightarrow$ previsioni ancora più concentrate. Il segnale si
+  rinforza da solo, indipendentemente dal tasso reale.
 
 Dal punto di vista operativo la distinzione è netta. Il bias di
 rappresentazione e quello di feedback si affrontano intervenendo sulla
-raccolta: si aggiungono esempi del gruppo sotto-rappresentato, e si fa in modo
+raccolta: si aggiungono esempi del gruppo sottorappresentato, e si fa in modo
 che la raccolta non dipenda dalle decisioni del modello. [Il bias storico
 non si corregge con altri dati dello stesso tipo]{.pt-matita}, perché
 la disuguaglianza è il fenomeno stesso. Il bias di misura si corregge soltanto
@@ -213,10 +213,10 @@ una media alta può nascondere un gruppo su cui il modello tira a indovinare.
 
 Le schede, però, non correggono niente: rendono visibili i problemi. Non si
 possono compilare in automatico, perché il loro scopo è far riflettere chi le
-scrive; non garantiscono che i dati siano giusti; e richiedono tempo e
-impegno. Il regolamento europeo sull'intelligenza artificiale, l'AI Act, le ha
-rese in parte obbligatorie: per i sistemi ad alto rischio chiede di
-documentare da dove provengono i dati e come sono stati preparati, e il testo
+scrive; non garantiscono che i dati siano giusti; e richiedono tempo e impegno.
+Il regolamento europeo sull'intelligenza artificiale, l'AI Act, le ha rese in
+parte obbligatorie: per i sistemi ad alto rischio chiede di documentare, dove è
+pertinente, da dove provengono i dati e come sono stati preparati, e il testo
 italiano del regolamento chiama questi documenti «schede tecniche».
 
 `````
@@ -248,21 +248,22 @@ e che compilarla richiede impegno.
 
 Le *model card* {cite}`mitchell2019model` fanno lo stesso per i modelli: ne
 descrivono l'uso previsto, i fattori, le metriche, i dati di valutazione e di
-addestramento, le considerazioni etiche e le avvertenze. Chiedono anche
-analisi quantitative *disaggregate* secondo i fattori rilevanti, per esempio
-età, genere e tipo di pelle nella scala di Fitzpatrick per i modelli di
-visione che riguardano persone. Per il linguaggio, i *data statement* di
-Bender e Friedman {cite}`bender2018data` aggiungono la varietà linguistica e
-chi ha parlato, annotato e curato i dati.
+addestramento, le considerazioni etiche e le avvertenze. Chiedono anche analisi
+quantitative *disaggregate* secondo i fattori rilevanti, per esempio età,
+genere e tipo di pelle nella scala di Fitzpatrick per i modelli di visione che
+riguardano persone. Per il linguaggio, i *data statement* di Bender e Friedman
+{cite}`bender2018data` aggiungono la varietà linguistica e le informazioni su
+chi ha prodotto, annotato e curato i dati.
 
 Per i sistemi ad alto rischio il regolamento europeo {cite}`euaiact2024`
 richiede pratiche di governance dei dati che riguardano, fra l'altro, i
 processi di raccolta e l'origine dei dati, e le operazioni di preparazione
 (articolo 10, paragrafo 2, lettere b e c). Nella documentazione tecnica
-(allegato IV, punto 2, lettera d) chiede inoltre i requisiti sui dati in forma
-di schede tecniche (*datasheets*), che descrivono le metodologie di
-addestramento e i dataset usati. Il quadro complessivo è descritto nella
-sezione sulla {doc}`governance </AIResponsabile/allineamento-e-governance>`.
+(allegato IV, punto 2, lettera d) chiede inoltre, ove pertinente, i requisiti
+sui dati in forma di schede tecniche (*datasheets*), che descrivono le
+metodologie di addestramento e i dataset usati. Il quadro complessivo è
+descritto nella sezione sulla
+{doc}`governance </AIResponsabile/allineamento-e-governance>`.
 
 `````
 
@@ -270,7 +271,8 @@ Un esperimento minimo mostra perché la scheda di un modello chiede i risultati
 gruppo per gruppo. Il programma costruisce dati in cui un gruppo, pari a un
 decimo del totale, ha la risposta legata a una colonna diversa da quella del
 gruppo più numeroso. Poi addestra un solo modello su tutti i dati e ne misura
-l'accuratezza in media e per ciascun gruppo, insieme al suo errore standard.
+l'accuratezza, prima in media e poi per ciascun gruppo, nel secondo caso
+insieme all'errore standard.
 
 ```python
 import numpy as np
@@ -316,10 +318,10 @@ determina la risposta nel gruppo grande, e quasi niente alla seconda, che la
 determina nel gruppo piccolo.
 
 [La media assomiglia al gruppo grande perché è calcolata soprattutto sui suoi
-dati]{.pt-matita}. La quota di ciascun gruppo nel dataset, stampata nella
-prima riga, risponde alla domanda sulla composizione che la scheda tecnica
-pone; senza quella quota e senza il calcolo per gruppo, il 54,5% non
-comparirebbe da nessuna parte.
+dati]{.pt-matita}. La quota di ciascun gruppo nel dataset, stampata nella prima
+riga, risponde alla domanda sulla composizione che la scheda tecnica pone. Per
+far comparire il 54,5%, però, serve il calcolo per gruppo, cioè sapere a quale
+gruppo appartiene ciascun esempio.
 
 ## Misurare l'equità guardando i gruppi
 
@@ -362,11 +364,12 @@ gruppo.
 
 Un «sì» è la previsione positiva del modello: annuncia che l'evento di cui ci
 si occupa si verificherà, e non è per forza una buona notizia. Nel caso di un
-prestito il «sì» vuol dire «te lo concediamo»; nel software dei tribunali vuol
-dire «questa persona è ad alto rischio». Allo stesso modo, «l'esito è accaduto»
-vuol dire che l'evento di cui si parla è successo davvero, buono o brutto che
-sia, qualunque cosa avesse previsto il modello. Sono parole neutre, scelte
-perché il calcolo è lo stesso nei due casi.
+prestito il «sì» vuol dire «questa persona restituirà i soldi», e quindi «te lo
+concediamo»; nel software dei tribunali vuol dire «questa persona è ad alto
+rischio». Allo stesso modo, «l'esito è accaduto» vuol dire che l'evento di cui
+si parla è successo davvero, buono o brutto che sia, qualunque cosa avesse
+previsto il modello. Sono parole neutre, scelte perché il calcolo è lo stesso
+nei due casi.
 
 La domanda «il modello è equo?» si può porre in tre modi diversi, che portano
 a tre richieste distinte.
@@ -420,20 +423,20 @@ $$
 
 Il criterio chiede dunque un *selection rate* uguale fra i gruppi. Il suo
 limite è noto: poiché ignora del tutto $Y$, è compatibile con l'assurdo di
-selezionare i candidati *giusti* in un gruppo e a *caso* nell'altro. È però il
-criterio più vicino alla pratica giuridica. Il rapporto fra le due quote di
-selezione, con il gruppo meno selezionato al numeratore, si chiama *disparate
-impact ratio*, e nelle assunzioni statunitensi la regola dei quattro quinti lo
-vuole non inferiore a $0{,}8$: sotto quella soglia le agenzie federali lo
-considerano di norma un indizio di impatto sfavorevole
-{cite}`eeoc1978uniform`. Si tratta di un segnale d'allarme e non di una
-prova, come precisano le stesse linee guida, secondo le quali una differenza
-non significativa, osservata su numeri piccoli, può non contare
+selezionare i candidati *giusti* in un gruppo e candidati presi a *caso*
+nell'altro. È però il criterio più vicino alla pratica giuridica. Il rapporto
+fra le due quote di selezione, con il gruppo meno selezionato al numeratore, si
+chiama *disparate impact ratio*, e nelle assunzioni statunitensi la regola dei
+quattro quinti lo vuole non inferiore a $0{,}8$: sotto quella soglia le agenzie
+federali lo considerano di norma un indizio di impatto sfavorevole
+{cite}`eeoc1978uniform`. Si tratta di un segnale d'allarme e non di una prova,
+come precisano le stesse linee guida, secondo le quali una differenza non
+significativa, osservata su numeri piccoli, può non contare
 {cite}`barocas2023fairness`.
 
-**Equalized odds** (*separation*, $\hat{Y} \perp A \mid Y$), introdotta da Hardt,
-Price e Srebro {cite}`hardt2016equality`: a parità di esito reale la predizione
-non dipende dal gruppo,
+**Equalized odds** (*separation*, $\hat{Y} \perp A \mid Y$), introdotto da
+Hardt, Price e Srebro {cite}`hardt2016equality`: a parità di esito reale la
+predizione non dipende dal gruppo,
 
 $$
 P(\hat{Y}=1 \mid Y=y,\, A=a) \;=\; P(\hat{Y}=1 \mid Y=y,\, A=b), \qquad y\in\{0,1\}.
@@ -461,11 +464,11 @@ po’ più debole: la *sufficiency* ($Y \perp A \mid S$) chiede soltanto che uno
 stesso valore $s$ significhi la stessa cosa in ogni gruppo, $P(Y=1 \mid S=s,\,
 A=a) = P(Y=1 \mid S=s,\, A=b)$, senza pretendere che quella cosa sia $s$. Un
 punteggio calibrato per gruppo soddisfa la sufficiency; il contrario non vale,
-ma per passare dall'una all'altra basta ritarare $S$ con una stessa funzione
-per tutti i gruppi. La calibrazione è una proprietà di $S$, non di $\hat{Y}$, e
-cambiare la soglia non la modifica. Sulla calibrazione si fondano due dei tre
-risultati di impossibilità, quelli di Kleinberg e di Pleiss; il primo, di
-Chouldechova, si fonda invece su una quarta condizione.
+ma per passare dalla sufficiency alla calibrazione basta ritarare $S$ con una
+stessa funzione per tutti i gruppi. La calibrazione è una proprietà di $S$, non
+di $\hat{Y}$, e cambiare la soglia non la modifica. Sulla calibrazione si
+fondano due dei tre risultati di impossibilità, quelli di Kleinberg e di
+Pleiss; il primo, di Chouldechova, si fonda invece su una quarta condizione.
 
 La quarta condizione è simile alla calibrazione ma non coincide con essa,
 perché riguarda la decisione e non il punteggio: è la **parità del valore
@@ -534,7 +537,8 @@ A questo punto non siamo più liberi di scegliere il numero dei falsi allarmi.
 Perché 35 sì giusti siano il settanta per cento di tutti i sì, i sì devono
 essere 50 in totale; e se i sì sono 50 e quelli giusti 35, i falsi allarmi
 sono 15. Il risultato è lo stesso nei due gruppi, necessariamente, perché in
-tutti e due abbiamo preteso gli stessi due settanta per cento.
+tutti e due l'esito riguarda cinquanta persone e abbiamo preteso gli stessi due
+settanta per cento.
 
 I falsi allarmi sono 15 in tutti e due i gruppi, ma provengono da insiemi di
 persone di dimensione diversa. Nel Gruppo A le persone a cui l'esito non è
@@ -570,8 +574,8 @@ il modello dica i suoi sì a caso, cioè che non serva a niente.
 Questo è il nocciolo della disputa su COMPAS. L'inchiesta di ProPublica
 guardava i falsi allarmi e li trovava molto più frequenti fra gli imputati
 neri, come i 15 falsi allarmi su 50 del Gruppo A. L'azienda guardava invece
-quanto spesso il suo «alto rischio» si rivelava giusto, e trovava la stessa
-frequenza nei due gruppi, come il settanta per cento di sì giusti
+quanto spesso il suo «alto rischio» si rivelava giusto, e trovava quasi la
+stessa frequenza nei due gruppi, come il settanta per cento di sì giusti
 dell'esempio. Avevano ragione entrambe.
 
 Della stessa famiglia fanno parte altri due teoremi. Quello di Kleinberg e
@@ -696,15 +700,16 @@ alla calibrazione, costringono al predittore perfetto.
 
 La parte nuova del lavoro è l'altra metà, quella costruttiva. Un vincolo alla
 volta, sui falsi negativi oppure sui falsi positivi generalizzati, si può
-soddisfare conservando la calibrazione, purché il costo d'errore del gruppo
-che sbaglia di più non superi quello del predittore banale dell'altro gruppo.
-Siano $g_a(h)$ e $g_b(h)$ i costi d'errore generalizzati del classificatore
-$h$ sui due gruppi, e sia $b$ il gruppo che sbaglia meno,
-$g_a(h_a) \ge g_b(h_b)$. Il nuovo classificatore del gruppo $b$ restituisce
-con probabilità $\alpha$ la prevalenza $p_b$ del gruppo (il predittore
-banale $h^{p_b}$, che è calibrato ma non fornisce informazione) e altrimenti
-$h_b(\mathbf{x})$. Poiché il costo della mistura è lineare in $\alpha$, i
-costi dei due gruppi coincidono per
+soddisfare conservando la calibrazione, purché il costo d'errore del gruppo che
+sbaglia di più non superi quello del predittore banale dell'altro gruppo. Si
+parte da due classificatori calibrati, $h_a$ e $h_b$, uno per gruppo. Siano
+$g_a$ e $g_b$ i costi d'errore generalizzati sui due gruppi (i falsi negativi
+oppure i falsi positivi, secondo il vincolo scelto), e sia $b$ il gruppo che
+sbaglia meno, $g_a(h_a) \ge g_b(h_b)$. Il nuovo classificatore del gruppo $b$
+restituisce con probabilità $\alpha$ la prevalenza $p_b$ del gruppo (il
+predittore banale $h^{p_b}$, che è calibrato ma non fornisce informazione) e
+altrimenti $h_b(\mathbf{x})$. Poiché il costo della mistura è lineare in
+$\alpha$, i costi dei due gruppi coincidono per
 
 $$
 \alpha \;=\; \frac{g_a(h_a) - g_b(h_b)}{g_b(h^{p_b}) - g_b(h_b)}.
@@ -717,10 +722,10 @@ accuratezza è il gruppo avvantaggiato.
 
 L'ipotesi del teorema non è che il classificatore sia uno solo: nel loro
 impianto ce n'è già uno per gruppo, e il rimedio che propongono ne costruisce
-un terzo. L'ipotesi è che il classificatore di cui si rendono uguali gli
-errori sia a sua volta calibrato, e che quegli errori siano *generalizzati*,
-cioè medie del punteggio restituito dal classificatore e non conteggi di
-decisioni binarie.
+un terzo. L'ipotesi è che i classificatori di cui si rendono uguali gli errori
+siano calibrati, ciascuno nel proprio gruppo, e che quegli errori siano
+*generalizzati*, cioè medie dei punteggi restituiti e non conteggi di decisioni
+binarie.
 
 Il peso di queste ipotesi si vede aggirandole, perché allora
 l'incompatibilità scompare. Consideriamo due gruppi con un punteggio calibrato
@@ -754,9 +759,9 @@ $$
 $$
 
 dove $t$ è la soglia e $\mathbb{1}\{\cdot\}$ vale $1$ quando la condizione è
-vera e $0$ altrimenti. A partire da questa massa, il TPR si ottiene dividendo
-per la prevalenza $p$; il FPR sottraendola da $P(S \ge t)$ e dividendo il
-risultato per $1-p$; il VPP dividendola per $P(S \ge t)$.
+vera e $0$ altrimenti. A partire da questa massa, il TPR si ottiene dividendola
+per la prevalenza $p$; il FPR sottraendo la massa da $P(S \ge t)$ e dividendo
+il risultato per $1-p$; il VPP dividendo la massa per $P(S \ge t)$.
 
 Per la terna dei criteri statistici, *independence*, *separation* e
 *sufficiency*, il risultato è più severo, come riassumono Barocas, Hardt e
@@ -774,14 +779,14 @@ ottenuto con due soglie.
 ### Quel che i teoremi non dicono: i tassi di base sono misure
 
 I tre risultati partono dallo stesso presupposto: il conflitto nasce quando i
-tassi di base differiscono. Il tasso di base, però, non è un dato di natura:
-è la frequenza di un esito così come è stato misurato, e quindi una
-grandezza che il bias di misura, quello delle etichette distorte, può
-alterare. In COMPAS il tasso di base non è la frequenza dei
+tassi di base differiscono e la previsione non è perfetta. Il tasso di base,
+però, non è un dato di natura: è la frequenza di un esito così come è stato
+misurato, e quindi una grandezza che il bias di misura, quello delle etichette
+distorte, può alterare. In COMPAS il tasso di base non è la frequenza dei
 reati, ma quella dei riarresti. Se gli arresti dipendono anche da dove passano
-le pattuglie, la difesa «il nostro punteggio è ugualmente affidabile rispetto
-a quel tasso di base» si riferisce a un numero che contiene già il problema
-che si voleva misurare.
+le pattuglie, la difesa «il nostro punteggio è ugualmente affidabile rispetto a
+quel tasso di base» si riferisce a un numero che contiene già il problema che
+si voleva misurare.
 
 Nessuno dei tre teoremi diventa per questo falso, perché sono catene di
 uguaglianze che restano vere qualunque sia l'esito che si è deciso di
@@ -823,8 +828,8 @@ G'Sell e Chouldechova {cite}`fogliato2020fairness` studiano come valutare
 l'equità quando l'etichetta osservata è una versione rumorosa e
 sistematicamente distorta di quella d'interesse, come accade quando l'arresto
 viene usato come proxy del reato. Concludono che anche piccole distorsioni
-nell'etichetta osservata possono rovesciare le conclusioni di un'analisi
-condotta su di essa.
+nell'etichetta osservata possono mettere in discussione le conclusioni di
+un'analisi condotta su di essa.
 
 Il meccanismo si vede con una costruzione minima. Consideriamo due gruppi con
 lo stesso tasso di base vero, che differiscono solo per la probabilità che
@@ -870,30 +875,31 @@ quanta accuratezza si sacrifica per l'equità.
 
 Dopo la gara puoi spostare il traguardo. Il modello resta com'è, ma la soglia
 di punteggio oltre la quale si dice sì viene fissata più in alto per un gruppo
-e più in basso per l'altro, finché i due tassi di errore coincidono.
+e più in basso per l'altro, finché i due tassi di errore non coincidono (quando
+due soglie non bastano, una parte dei casi si decide a sorte).
 
-[Nessuno dei tre interventi è privo di costi]{.pt-matita}. Riequilibrare i
-dati può abbassare l'accuratezza per tutti. Spostare il traguardo rende uguali
-gli errori senza modificare il punteggio, che resta onesto come prima; a
-rimetterci è il «sì», che dopo l'intervento vale di più in un gruppo che
-nell'altro. Questo intervento è delicato per una ragione evidente: comporta
-trattare due persone in modo diverso a seconda del gruppo, che è proprio il
-difetto da cui eravamo partiti. C'è chi lo considera l'unico rimedio serio e
-chi lo considera a sua volta una discriminazione, e la discussione è aperta
-anche fra i giuristi.
+[Nessuno dei tre interventi è privo di costi]{.pt-matita}. Riequilibrare i dati
+può abbassare l'accuratezza per tutti. Spostare il traguardo rende uguali gli
+errori senza modificare il punteggio, che resta onesto come prima; a rimetterci
+è il «sì», che dopo l'intervento vale di più in un gruppo che nell'altro.
+Questo intervento è delicato per una ragione evidente: comporta trattare due
+persone in modo diverso a seconda del gruppo, il che è proprio il difetto da
+cui eravamo partiti. C'è chi lo considera l'unico rimedio serio e chi lo
+considera a sua volta una discriminazione, e la discussione è aperta anche fra
+i giuristi.
 
 `````
 
 `````{tab} Superiore
 
 - **Pre-processing.** Si trasforma il dataset prima dell'addestramento. Nel
-  *reweighting* di Kamiran e Calders {cite}`kamiran2012preprocessing` ogni
+  *reweighing* di Kamiran e Calders {cite}`kamiran2012preprocessing` ogni
   esempio con gruppo $a$ ed esito $y$ riceve il peso
   $w(a,y) = P(A=a)\,P(Y=y)\,/\,P(A=a,\,Y=y)$, con le probabilità stimate come
   frequenze sul campione. Con questi pesi la distribuzione congiunta si
   fattorizza, cioè $Y$ diventa indipendente da $A$, e l'effetto sperato a
   valle è un classificatore più vicino alla parità demografica. In
-  alternativa si ricampionano i gruppi sotto-rappresentati, oppure si apprende
+  alternativa si ricampionano i gruppi sottorappresentati, oppure si apprende
   una rappresentazione da cui l'attributo protetto non si possa ricostruire.
   Il vantaggio è che questi metodi non dipendono dal modello usato a valle. Il
   limite è che togliere le feature che fanno da *proxy* dell'attributo
@@ -1066,7 +1072,7 @@ for nome, s, y in [("A", sA, yA), ("B", sB, yB)]:
 
 # Calibrazione per gruppo: in ogni fascia di punteggio, quante volte
 # l'esito e' accaduto davvero. Se il punteggio non mente, i due numeri
-# di una stessa fascia coincidono, e coincidono col punteggio medio.
+# di una stessa fascia sono vicini, e vicini al punteggio medio.
 bins = np.linspace(0, 1, 6)
 print("\nCalibrazione (fascia di punteggio -> quante volte l'esito e' accaduto):")
 for nome, s, y in [("A", sA, yA), ("B", sB, yB)]:
@@ -1110,20 +1116,21 @@ per gruppo, le differenze in gioco sono molto più grandi del rumore di
 campionamento.
 
 Le due righe della calibrazione si leggono così: `[0.0,0.2)->0.16` vuol dire
-che, fra le persone con punteggio compreso fra zero e zero virgola due,
-l'esito si è poi verificato nel $16\%$ dei casi. Le due righe sono
-praticamente identiche: in ogni fascia di punteggio la frazione è quasi la
-stessa nei due gruppi. Quella frazione coincide con la media dei punteggi
-*delle persone che cadono in quella fascia*, non con il centro della fascia.
-Nella prima fascia, che va da zero a zero virgola due, le persone si concentrano
-verso l'estremo superiore, e per questo si legge $0{,}16$ e non $0{,}10$. La
-calibrazione per gruppo è rispettata.
+che, fra le persone con punteggio compreso fra zero e zero virgola due, l'esito
+si è poi verificato nel $16\%$ dei casi. Le due righe sono molto simili: in
+ogni fascia di punteggio le frazioni dei due gruppi distano al più quattro
+centesimi. Quella frazione è vicina alla media dei punteggi *delle persone che
+cadono in quella fascia*, non al centro della fascia. Nella prima fascia, che
+va da zero a zero virgola due, le persone si concentrano verso l'estremo
+superiore, e per questo si legge $0{,}16$ e non $0{,}10$. La calibrazione per
+gruppo è rispettata.
 
 Fra i due gruppi restano piccole differenze, tutte nello stesso verso, che non
 indicano un difetto. All'interno di una stessa fascia il Gruppo B ha più
 punteggi vicini all'estremo inferiore, e la media della fascia ne risente. A
-produrle è l'ampiezza delle fasce, non un punteggio che viene meno alla
-sua promessa.
+produrle è soprattutto l'ampiezza delle fasce; nell'ultima, dove il Gruppo B ha
+poco più di cento persone, pesa di più il caso. Il punteggio, in ogni modo, non
+viene meno alla sua promessa.
 
 Eppure, con la soglia unica, la quota di falsi allarmi è tre volte più alta
 nel Gruppo A ($0{,}346$ contro $0{,}110$), e diverge nettamente anche il TPR
@@ -1149,20 +1156,21 @@ errore diversi.
 
 `````{tab} Elementare
 
-Si torna così all'inchiesta su COMPAS, con una precisazione imposta dai
-numeri della simulazione. Nella disputa reale le due parti guardavano due
-colonne diverse della stessa tabella, e nessuna delle due mentiva: i falsi
-allarmi erano diversi nei due gruppi, mentre il sì si rivelava giusto con la
-stessa frequenza. Nella nostra simulazione a soglia unica, invece, nemmeno la
-colonna dell'azienda è uguale nei due gruppi: il `VPP` vale $0{,}656$ e
-$0{,}607$, valori vicini ma diversi.
+Si torna così all'inchiesta su COMPAS. Nella disputa reale le due parti
+guardavano due colonne diverse della stessa tabella, e nessuna delle due
+mentiva: i falsi allarmi erano molto diversi nei due gruppi, mentre il sì si
+rivelava giusto quasi con la stessa frequenza: nel $63\%$ dei casi per gli
+imputati neri e nel $59\%$ per i bianchi. La nostra simulazione a soglia unica
+si comporta allo stesso modo: il `VPP` vale $0{,}656$ e $0{,}607$, valori
+vicini ma non uguali.
 
-Nelle righe con le due soglie una colonna è uguale e l'altra no, come nella
-disputa reale, ma a parti invertite: gli errori sono uguali, e la differenza si
-sposta tutta sul valore del «sì», $0{,}795$ contro $0{,}660$. Qui la disparità
-denunciata da ProPublica sparisce, e a non reggere più è la difesa
-dell'azienda. La disputa nel suo verso reale, con il sì che vale lo stesso e i
-falsi allarmi diversi, è quella dei due gruppi di cento e duecento persone.
+Nelle righe con le due soglie una colonna è quasi uguale nei due gruppi e
+l'altra no, come nella disputa reale, ma a parti invertite: a coincidere, o
+quasi, sono gli errori, e la differenza si sposta tutta sul valore del «sì»,
+$0{,}795$ contro $0{,}660$. Qui la disparità denunciata da ProPublica sparisce,
+e a non reggere più è la difesa dell'azienda. Il caso limite della disputa
+reale, con il sì che vale esattamente lo stesso e i falsi allarmi diversi, è
+quello dei due gruppi di cento e duecento persone.
 
 Resta però una differenza fra la simulazione e la realtà. Nella simulazione
 abbiamo deciso noi la frequenza dell'esito nei due gruppi; con persone reali
@@ -1173,16 +1181,17 @@ qualcuno deve contarla, e la conta con gli strumenti che ha.
 `````{tab} Superiore
 
 La configurazione a soglia unica riproduce il divario nei tassi di errore
-misurato su COMPAS {cite}`angwin2016machine`, ma non la difesa dell'azienda:
-qui è calibrato il punteggio, e il VPP differisce già ($0{,}656$ contro
-$0{,}607$). La configurazione a due soglie riproduce il post-processing di
-Hardt, Price e Srebro {cite}`hardt2016equality`, e mostra che cosa si perde a
-valle: i VPP dei due gruppi si separano, cioè viene meno la parità del valore
-predittivo, il criterio rivendicato da Northpointe
-{cite}`dieterich2016compas`. Anche qui vale l'avvertenza sui tassi di base
-come grandezze misurate: nella simulazione sono noti per costruzione, mentre
-su dati reali si stimano da etichette che possono essere a loro volta
-distorte.
+misurato su COMPAS {cite}`angwin2016machine`, e anche la parità soltanto
+approssimativa del VPP: $0{,}656$ contro $0{,}607$ qui, circa $0{,}63$ contro
+$0{,}59$ nei dati dell'inchiesta. A essere calibrato per costruzione, nella
+simulazione, è il punteggio. La configurazione a due soglie riproduce il
+post-processing di Hardt, Price e Srebro {cite}`hardt2016equality`, e mostra
+che cosa si perde a valle: i VPP dei due gruppi si separano, cioè viene meno
+anche la parità approssimativa del valore predittivo, il criterio rivendicato
+da Northpointe {cite}`dieterich2016compas`. Anche qui vale l'avvertenza sui
+tassi di base come grandezze misurate: nella simulazione sono noti per
+costruzione, mentre su dati reali si stimano da etichette che possono essere a
+loro volta distorte.
 
 `````
 
@@ -1212,8 +1221,8 @@ di codice che nessuno legge.
 - In questo contesto bias vuol dire *pregiudizio*: non va confuso con il
   numero dentro il neurone né con l'errore di un modello troppo semplice, che
   portano lo stesso nome.
-- Il pregiudizio non nasce nel codice: entra prima, da quattro porte. Il
-  passato è ingiusto; di alcuni gruppi ci sono pochi esempi; ciò che è
+- Il pregiudizio di solito non nasce nel codice: entra prima, da quattro porte.
+  Il passato è ingiusto; di alcuni gruppi ci sono pochi esempi; ciò che è
   scritto nei dati non è la cosa che credevamo («arrestato» al posto di «ha
   commesso un reato»); infine il modello si morde la coda, perché le sue
   decisioni di oggi diventano i dati di domani.
@@ -1223,17 +1232,18 @@ di codice che nessuno legge.
   usi va bene. La scheda di un modello dice quanto sbaglia gruppo per gruppo,
   perché una media alta può nascondere un gruppo piccolo su cui il modello
   tira a indovinare.
-- Per misurare il pregiudizio si usa la tabella a quattro caselle del
-  capitolo di Machine Learning, compilata un gruppo alla volta, e si
-  confrontano due numeri: quanti dei casi veri il modello individua, e quanti
-  falsi allarmi dà.
+- Per misurare il pregiudizio si usa la tabella a quattro caselle del capitolo
+  di Machine Learning, compilata un gruppo alla volta, e si confrontano tre
+  numeri: quanti dei casi veri il modello individua, quanti falsi allarmi dà e
+  quanto spesso un suo sì è giusto.
 - Esistono più idee di equità, tutte ragionevoli: la stessa quota di sì per
   tutti; gli stessi errori per tutti; lo stesso significato del punteggio, che
-  non è un voto ma una previsione di probabilità; e un sì che abbia ragione
-  con la stessa frequenza in ogni gruppo. Quando l'esito è più frequente in un
-  gruppo che nell'altro, non si possono avere tutte insieme, e il muro è
-  preciso: fra l'affidabilità del sì, il tasso di falsi allarmi e la quota di
-  persone che sfuggono se ne ottengono al più due alla volta, mai tre.
+  non è un voto ma una previsione di probabilità; e un sì che abbia ragione con
+  la stessa frequenza in ogni gruppo. Quando l'esito è più frequente in un
+  gruppo che nell'altro, e il modello non è infallibile, non si possono avere
+  tutte insieme, e il muro è preciso: fra l'affidabilità del sì, il tasso di
+  falsi allarmi e la quota di persone che sfuggono se ne ottengono al più due
+  alla volta, mai tre.
 - L'esempio che lo mostra si calcola a mano, con due gruppi di cento e duecento
   persone. Se pretendi di individuare la stessa quota di persone a cui l'esito
   è poi capitato *e* di avere la stessa affidabilità quando dici sì, ottieni 15
@@ -1256,31 +1266,34 @@ di codice che nessuno legge.
 
 ```{admonition} Da ricordare
 :class: important
-- Il bias non nasce nel codice ma a monte, nei dati: un passato iniquo, un
-  campione non rappresentativo, etichette-proxy distorte e un *feedback loop*
-  che si autoconferma. *Bias in, bias out* {cite}`mehrabi2021survey`.
+- Il bias di solito non nasce nel codice ma a monte, nei dati: un passato
+  iniquo, un campione non rappresentativo, etichette-proxy distorte e un
+  *feedback loop* che si autoconferma. *Bias in, bias out*
+  {cite}`mehrabi2021survey`.
 - I datasheet {cite}`gebru2021datasheets` e le model card
   {cite}`mitchell2019model` documentano dataset e modelli per fasi
   (motivazione, composizione, raccolta, etichettatura, usi, distribuzione,
   manutenzione) e con analisi disaggregate per gruppo; non correggono il bias,
-  ma lo rendono ispezionabile. Per i sistemi ad alto rischio l'AI Act chiede
-  di documentare l'origine e la preparazione dei dati.
+  ma lo rendono ispezionabile. Per i sistemi ad alto rischio l'AI Act chiede di
+  documentare, ove pertinente, l'origine e la preparazione dei dati.
 - L'equità di gruppo si misura con la matrice di confusione del capitolo di
-  Machine Learning, calcolata *separatamente per gruppo*. I criteri sono tre:
-  parità demografica (stessa quota di sì), equalized odds (stessi TPR e FPR)
-  {cite}`hardt2016equality` e calibrazione (il punteggio è la probabilità
-  dell'esito in ogni gruppo, proprietà di $S$ e non di $\hat{Y}$).
+  Machine Learning, calcolata *separatamente per gruppo*. I criteri sono
+  quattro: parità demografica (stessa quota di sì), equalized odds (stessi TPR
+  e FPR) {cite}`hardt2016equality`, parità del valore predittivo (un sì ha
+  ragione con la stessa frequenza in ogni gruppo) e calibrazione (il punteggio
+  è la probabilità dell'esito in ogni gruppo, proprietà di $S$ e non di
+  $\hat{Y}$).
 - I risultati di impossibilità sono tre, distinti e da non confondere.
   Chouldechova {cite}`chouldechova2017fair`: fra la parità del valore
   predittivo e quelle dei due tassi d'errore, al più due su tre. Kleinberg,
   Mullainathan e Raghavan {cite}`kleinberg2017inherent`: la calibrazione e i
-  due bilanciamenti di classe (punteggi medi, non tassi) non coesistono.
-  Pleiss e colleghi {cite}`pleiss2017fairness`: la calibrazione è compatibile
-  con un solo vincolo d'errore alla volta, sotto l'ipotesi che il
-  classificatore di cui si rendono uguali gli errori sia a sua volta
-  calibrato. Il primo dei tre è il nodo del caso COMPAS
-  {cite}`angwin2016machine`, in cui ProPublica e Northpointe
-  {cite}`dieterich2016compas` avevano ragione entrambe.
+  due bilanciamenti di classe (punteggi medi, non tassi) non coesistono. Pleiss
+  e colleghi {cite}`pleiss2017fairness`: la calibrazione è compatibile con un
+  solo vincolo d'errore alla volta, sotto l'ipotesi che i classificatori di cui
+  si rendono uguali gli errori siano calibrati, ciascuno nel proprio gruppo. Il
+  primo dei tre è il nodo del caso COMPAS {cite}`angwin2016machine`, in cui
+  ProPublica e Northpointe {cite}`dieterich2016compas` avevano ragione
+  entrambe.
 - I tassi di base da cui nasce il conflitto sono grandezze *misurate*: su
   COMPAS sono riarresti, non reati, e il bias di misura li altera
   {cite}`fogliato2020fairness`. Il teorema resta vero, ma non è garantito che

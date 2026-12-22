@@ -40,7 +40,7 @@ il rumore sono collegati da un segmento di retta, e la rete impara la velocità
 con cui lo si percorre. La convenzione è quella del libro, con $t=0$ sul dato e
 $t=1$ sul rumore. Qui $t$ indica il tempo della diffusione, mentre $i$ è
 l’indice del fotogramma: sono due tempi diversi, e il primo scorre anche quando
-il video è fermo. Restano da decidere quale $t$ estrarre a ogni passo
+il video è fermo. Resta da decidere quale $t$ estrarre a ogni passo
 dell’addestramento e di quanto spostarlo quando la risoluzione cresce.
 
 `````{tab} Elementare
@@ -188,7 +188,7 @@ fattore $s$ moltiplica questo rapporto e divide quindi l’SNR per $s^2$. Gli
 autori giustificano lo spostamento con la ridondanza: [a risoluzione alta lo
 stesso segnale è ripetuto su più punti vicini, e il rumore che lo copre si
 cancella in parte]{.pt-matita}. Per un’immagine costante, la media dei pixel
-stima il valore con un errore la cui deviazione standard è $t/(1-t)$ divisa per
+stima il valore con un errore la cui deviazione standard è $t/(1-t)$ diviso per
 la radice del numero di pixel; imponendo che l’errore sia lo stesso a due
 risoluzioni si ottiene per $s$ il rapporto fra i lati. Gli stessi autori
 avvertono però che un’immagine costante non è realistica, e scelgono il valore
@@ -385,13 +385,13 @@ ottenuta accettando un lieve bias nell’obiettivo video, e quindi come un modo
 di far entrare più esempi indipendenti in un batch. Nei loro esperimenti
 provano 0, 4 e 8 immagini per video {cite}`ho2022video`.
 
-Nei modelli con il {doc}`VAE 3D causale </GenerazioneVideo/comprimere-il-tempo>`
-il primo fotogramma è codificato da solo, e questo permette di trattare
-un’immagine come un clip di un fotogramma. CogVideoX mette anche nello
-stesso batch video di durate e risoluzioni diverse. Il motivo è che addestrare
-immagini (un fotogramma) e video di durata fissa fa nascere due modi di
-generazione separati, uno per ciascuno dei due numeri di token
-{cite}`yang2025cogvideox`.
+Nei modelli con il {doc}`VAE 3D
+causale </GenerazioneVideo/comprimere-il-tempo>` il primo fotogramma è
+codificato da solo, e questo permette di trattare un’immagine come un clip di
+un fotogramma. CogVideoX mette anche nello stesso batch video di durate e
+risoluzioni diverse. Il motivo è che addestrare il modello su immagini (un
+fotogramma) e video di durata fissa fa nascere due modi di generazione
+separati, uno per ciascuno dei due numeri di token {cite}`yang2025cogvideox`.
 
 **Tappe.** Stable Video Diffusion procede per stadi: prima le immagini (stadio
 I), poi i video (stadio II), infine un affinamento su un piccolo insieme di
@@ -472,9 +472,9 @@ deve cominciare proprio da quella. La fotografia le arriva in due modi. Il
 primo prende il posto della descrizione scritta: è un riassunto della
 fotografia, una lista di numeri che dice che cosa contiene, preparata da
 un’altra rete che ha imparato ad associare le immagini alle parole. Il secondo
-è la fotografia stessa, appena velata di neve, che le viene messa accanto a
-ogni fotogramma, come un’immagine di riferimento da tenere sott’occhio mentre
-si disegna.
+è la fotografia stessa, appena velata di neve, che viene messa accanto a ogni
+fotogramma, come un’immagine di riferimento da tenere sott’occhio mentre si
+disegna.
 
 Poi c’è la guida. Si interroga la rete due volte, una con la fotografia e una
 senza; si parte dalla freccia ottenuta senza fotografia e le si aggiunge la
@@ -499,8 +499,8 @@ embedding CLIP, cioè il vettore che le assegna l’encoder visivo di un
 {doc}`modello che allinea immagini e testi
 </VisioneLinguaggio/allineare-due-spazi>`; questo vettore prende il posto
 della codifica del testo ricevuta dal modello di base. La seconda è l’immagine
-stessa: perturbata con un rumore gaussiano di intensità
-$\log\sigma\sim\mathcal{N}(-3,\,0{,}5^2)$ e codificata con l’encoder di Stable
+stessa: perturbata con un rumore gaussiano di intensità $\sigma$, estratta con
+$\log\sigma\sim\mathcal{N}(-3,\,0{,}5^2)$, e codificata con l’encoder di Stable
 Diffusion 2.1, si concatena lungo i canali all’ingresso della U-Net, copiata su
 tutti i fotogrammi e senza maschere {cite}`blattmann2023stable`. Chiamiamo
 $\mathbf{c}_{\text{img}}$ questa condizione, per distinguerla dalla codifica
@@ -546,7 +546,7 @@ di $v$ pixel a ogni fotogramma, per 16 fotogrammi, con un po’ di rumore del
 sensore.
 
 La prima misura è la **coerenza**, cioè la similarità coseno media fra
-fotogrammi vicini: se si leggono i due fotogrammi come vettori di pixel, la
+fotogrammi vicini: se si leggono due fotogrammi come vettori di pixel, la loro
 similarità vale 1 quando sono proporzionali e scende quando differiscono. È una
 versione semplificata della consistenza del soggetto di VBench, che non la
 calcola sui pixel ma sulle feature di {doc}`DINO
@@ -762,11 +762,11 @@ multivariata è raramente una buona rappresentazione dei dati.
 
 Make-A-Video osserva che il modello di valutazione della FVD si aspetta clip di
 16 fotogrammi, troppo corti per l’uso pratico: nelle parole degli autori durano
-mezzo secondo, quindi a 32 fotogrammi al secondo {cite}`singer2023makeavideo`.
-Se un video più lungo si taglia in clip di 16 fotogrammi consecutivi,
-un’incoerenza fra istanti più distanti di così, come la deriva lenta
-dell’aspetto di un soggetto, non cade dentro nessuno dei clip che l’estrattore
-esamina.
+mezzo secondo, e se ne ricava una frequenza di 32 fotogrammi al secondo
+{cite}`singer2023makeavideo`. Se un video più lungo si taglia in clip di 16
+fotogrammi consecutivi, un’incoerenza fra istanti più distanti di così, come la
+deriva lenta dell’aspetto di un soggetto, non cade dentro nessuno dei clip che
+l’estrattore esamina.
 
 **Il contenuto.** Ge e colleghi mostrano che una distorsione spaziale media,
 senza alcuna corruzione temporale, dà una FVD di 317,10, mentre una distorsione
@@ -782,12 +782,12 @@ sulla distanza di Fréchet.
 **VBench.** Comprende 16 dimensioni organizzate in modo gerarchico e validate
 con annotazioni umane; in ciascuna, un punteggio più alto è migliore
 {cite}`huang2024vbench`. La consistenza del soggetto si calcola sulle feature
-DINO: per ogni fotogramma si fa la media fra la sua similarità con il primo
-fotogramma e quella con il precedente, e il risultato si media su tutti i
-fotogrammi. Lo sfarfallio parte dalla differenza media assoluta fra
-fotogrammi, la $D$ dell’apertura del capitolo, che si calcola su video di scene
-statiche e va minimizzata; VBench la riporta come $(255-D)/255$, con i pixel
-fra 0 e 255, in modo che anche questa dimensione si massimizzi.
+DINO: per ogni fotogramma dal secondo in poi si fa la media fra la sua
+similarità con il primo fotogramma e quella con il precedente, e il risultato
+si media su tutti questi fotogrammi. Lo sfarfallio parte dalla differenza media
+assoluta fra fotogrammi, la $D$ dell’apertura del capitolo, che si calcola su
+video di scene statiche e va minimizzata; VBench la riporta come $(255-D)/255$,
+con i pixel fra 0 e 255, in modo che anche questa dimensione si massimizzi.
 
 Il grado di dinamica usa il flusso ottico stimato da RAFT: per ogni video, la
 media del 5% dei flussi più grandi decide se il video è statico, e il punteggio
@@ -849,20 +849,21 @@ misurano separatamente, e il primo non permette di prevedere la seconda.
   latente video. Nella convenzione
   $\mathbf{x}_t=(1-t)\mathbf{x}_0+t\boldsymbol{\epsilon}$ il bersaglio è
   $\boldsymbol{\epsilon}-\mathbf{x}_0$, e si estrae un $t$ per clip da una
-  logit-normale; tutti e tre scrivono l’obiettivo nel verso opposto ($x_1$ il
-  dato), mentre CogVideoX resta alla v-prediction con SNR terminale nullo.
-  In generazione si integra da $t=1$ a $t=0$, contro la velocità appresa.
+  logit-normale; tutti e tre scrivono l'obiettivo nel verso opposto
+  ($\mathbf{x}_1$ il dato), mentre CogVideoX resta alla v-prediction con SNR
+  terminale nullo. In generazione si integra da $t=1$ a $t=0$, contro la
+  velocità appresa.
 - Lo spostamento $\tau_s(t)=st/(1+(s-1)t)$ di Stable Diffusion 3 moltiplica
   per $s$ il rapporto rumore-segnale $t/(1-t)$. A risoluzione alta serve più
   rumore, perché i pixel vicini ripetono lo stesso segnale: per un’immagine
   costante $s$ è il rapporto fra i lati, e nel campo liscio dell’esperimento lo
   è approssimativamente. HunyuanVideo usa la stessa $\tau_s$ in inferenza, con
   $s$ che cresce quando i passi diminuiscono.
-- La cura dei dati è una pipeline di annotazioni (tagli, tre didascalie,
-  flusso ottico, OCR, estetica, CLIP) con soglie tarate su preferenze umane. Il
+- La cura dei dati è una pipeline di annotazioni (tagli, tre didascalie, flusso
+  ottico, OCR, estetica, CLIP) con soglie tarate su preferenze umane. Il
   recaptioning usa didascalie dense in addestramento e riscrive il prompt in
-  inferenza. Immagini e video si addestrano insieme (varianza contro bias), per
-  tappe di risoluzione e durata.
+  inferenza. Il modello si addestra insieme su immagini e video (varianza
+  contro bias), per tappe di risoluzione e durata.
 - Da immagine a video (Stable Video Diffusion): l’embedding CLIP dell’immagine
   prende il posto del testo, il suo latente rumoroso si concatena lungo i
   canali, il peso della guida $w_i$ cresce linearmente lungo i fotogrammi, e il
@@ -882,6 +883,6 @@ misurano separatamente, e il primo non permette di prevedere la seconda.
 Il flow matching addestra il modello su clip interi, in cui ogni fotogramma
 condivide il livello di rumore con gli altri. Un video generato mentre scorre
 deve invece vedere soltanto il passato, e imparare a continuare ciò che ha
-prodotto da sé. Come ci si arriva, e fino a che punto il risultato somigli a
-un mondo interattivo, lo descrive la {doc}`sezione sul tempo reale
+prodotto da sé. Come ci si arrivi, e fino a che punto il risultato somigli a un
+mondo interattivo, lo descrive la {doc}`sezione sul tempo reale
 </GenerazioneVideo/generare-mentre-scorre>`.

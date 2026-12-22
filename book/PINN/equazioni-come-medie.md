@@ -79,9 +79,10 @@ il tempo, più si allontanano dal punto di partenza, e la media mescola le
 temperature iniziali di tratti sempre più larghi della sbarra: è il calore che
 si spande e attenua le differenze. Come aveva visto Einstein, la distanza
 raggiunta cresce come la radice quadrata del tempo. Più precisamente, il
-quadrato della distanza percorsa vale in media $2\alpha t$: cresce quindi in
-proporzione al tempo e alla diffusività $\alpha$, e in una sbarra che conduce
-bene il calore i camminatori arrivano lontano in poco tempo.
+quadrato della distanza dal punto di partenza vale in media $2\alpha t$: cresce
+quindi in proporzione al tempo e alla diffusività $\alpha$, e in una sbarra in
+cui il calore si diffonde in fretta i camminatori arrivano lontano in poco
+tempo.
 
 In un caso il calcolo si fa a mano: quando la temperatura iniziale è uguale al
 quadrato della posizione. Un camminatore partito da $x$ arriva nel punto $x$
@@ -91,18 +92,20 @@ del quadrato dello spostamento, cioè $x^2 + 2\alpha t$; il doppio prodotto si
 annulla, perché lo spostamento è positivo e negativo con la stessa probabilità.
 Partendo da $x = 0{,}3$ e con $2\alpha t = 0{,}5$, il valore esatto è
 $0{,}3^2 + 0{,}5 = 0{,}59$. All'inizio in $0{,}3$ c'erano soltanto $0{,}09$
-gradi: la temperatura è salita perché il calore è arrivato dai tratti più caldi
-ai lati. Con duecento camminatori la media vale $0{,}599$
-({numref}`fig-cammini-che-fanno-la-media`).
+gradi: la temperatura è salita perché dai tratti più caldi è arrivato più
+calore di quanto se ne sia andato verso quelli più freddi. Con duecento
+camminatori la media vale $0{,}599$ ({numref}`fig-cammini-che-fanno-la-media`).
 
 Il metodo si estende ad altre sbarre. Se la temperatura agli estremi è tenuta
 fissa, un camminatore che raggiunge un estremo si ferma lì e riporta la
-temperatura di quell'estremo. Se un tratto della sbarra assorbe calore,
-come un pezzo bagnato che l'acqua raffredda, ogni camminatore parte con un
-gettone che vale 1 e che perde valore per ogni istante trascorso in quel tratto.
-Chi non vi passa torna con il gettone intero, chi vi resta a lungo può tornare
-con mezzo gettone, e in quel caso la temperatura che riporta conta la metà
-nella media.
+temperatura di quell'estremo. Se un tratto della sbarra assorbe calore, come un
+pezzo bagnato che l'acqua raffredda, ogni camminatore parte con un gettone che
+vale 1 e che perde valore per ogni istante trascorso in quel tratto. Chi non vi
+passa torna con il gettone intero, chi vi resta a lungo può tornare con mezzo
+gettone, e in quel caso la temperatura che riporta conta la metà nella media.
+Se invece una resistenza scalda la sbarra dall'interno, sempre con la stessa
+forza, ogni camminatore raccoglie qualche grado lungo la strada e lo aggiunge
+alla temperatura che riporta.
 
 Il metodo non funziona, però, nelle sbarre in cui il calore prodotto dipende
 dalla temperatura in un modo che non è una proporzione fissa, come in una
@@ -135,7 +138,7 @@ per $0 \le s \le t$, ha differenziale $\mathrm{d}v_s = \big(\alpha\Delta u -
 Itô, $\tfrac12 \cdot 2\alpha\,\Delta u$, l'operatore
 dell'equazione), e il termine in $\mathrm{d}s$ si annulla perché $u$ risolve
 l'equazione. Resta un integrale stocastico, che è una martingala locale, e la
-crescita al più polinomiale di $u$, con le sue derivate, basta a farne una
+crescita al più polinomiale di $u$ basta a farne una
 martingala vera, per cui $\mathbb{E}[v_t] = v_0$, cioè
 $\mathbb{E}[\varphi(\mathbf{x} + \sqrt{2\alpha}\,\mathbf{W}_t)] = u(\mathbf{x},
 t)$.
@@ -143,10 +146,9 @@ t)$.
 L'estensione della formula a un'equazione con un potenziale porta il nome di
 Mark Kac, che la studiò nel 1949 per mezzo della trasformata di Laplace
 {cite}`kac1949distributions`. Kac si ispirava agli integrali sui cammini che
-Feynman aveva appena pubblicato {cite}`feynman1948spacetime` e che aveva
-sentito esporre a Cornell, dove insegnavano entrambi. Come la scrivono oggi i
-manuali, per
-$\partial_t u = \alpha\Delta u - V u$ la formula diventa
+Feynman aveva appena pubblicato {cite}`feynman1948spacetime` e che lui stesso
+aveva sentito esporre a Cornell, dove insegnavano entrambi. Come la scrivono
+oggi i manuali, per $\partial_t u = \alpha\Delta u - V u$ la formula diventa
 
 $$
 u(\mathbf{x}, t) = \mathbb{E}\Big[\varphi(\mathbf{X}_t)\,
@@ -154,24 +156,29 @@ u(\mathbf{x}, t) = \mathbb{E}\Big[\varphi(\mathbf{X}_t)\,
 \qquad \mathbf{X}_s = \mathbf{x} + \sqrt{2\alpha}\,\mathbf{W}_s .
 $$
 
-In generale, in presenza di una deriva e di una diffusione, al posto del moto
-browniano compare la soluzione di un'equazione differenziale stocastica, come
-le {doc}`SDE della diffusione </ModelliDiffusione/sde-e-ode>`. Allo stesso
-modo, al posto dell'operatore $\alpha\Delta$ compare il generatore
-infinitesimale del processo, cioè l'operatore che dà la derivata rispetto al
-tempo delle medie $\mathbb{E}[f(\mathbf{X}_t)]$. Con condizioni di Dirichlet
-sul bordo di un dominio, il cammino si arresta al tempo di uscita e riporta il
-valore assegnato sul bordo.
+In generale, in presenza di una deriva e di una diffusione che dipendono dal
+punto, al posto del moto browniano compare la soluzione di un'equazione
+differenziale stocastica, come le {doc}`SDE della
+diffusione </ModelliDiffusione/sde-e-ode>`. Allo stesso modo, al posto
+dell'operatore $\alpha\Delta$ compare il generatore infinitesimale del
+processo, cioè l'operatore che, applicato a $f$, dà la derivata rispetto al
+tempo della media $\mathbb{E}[f(\mathbf{X}_t)]$ all'istante iniziale. Con
+condizioni di Dirichlet sul bordo di un dominio, il cammino si arresta al tempo
+di uscita e riporta il valore assegnato sul bordo. Una sorgente $f(\mathbf{x})$
+che non dipende da $u$, sommata al secondo membro, aggiunge infine alla
+variabile di cui si prende la media il termine $\int_0^t
+f(\mathbf{X}_s)\,\exp\big(-\int_0^s
+V(\mathbf{X}_r)\,\mathrm{d}r\big)\,\mathrm{d}s$.
 
 Le due letture del fenomeno, attraverso la densità e attraverso le medie,
-corrispondono a due equazioni diverse, l'una duale dell'altra. La densità
-$p_t$ del processo obbedisce all'equazione di
-Fokker-Planck, l'equazione in avanti già scritta per le SDE della diffusione,
-che con deriva nulla e $g^2 = 2\alpha$ coincide con l'equazione del calore. La
-formula di Feynman-Kac risolve invece l'equazione all'indietro di Kolmogorov,
-che governa le medie. Per il calore le due equazioni coincidono perché il
-nucleo è simmetrico, $p_t(\mathbf{x}, \mathbf{y}) = p_t(\mathbf{y},
-\mathbf{x})$; con una deriva generica non coincidono.
+corrispondono a due equazioni diverse, l'una duale dell'altra. La densità $p_t$
+del processo obbedisce all'equazione di Fokker-Planck, l'equazione in avanti
+già scritta per le SDE della diffusione, che con deriva nulla e coefficiente di
+diffusione $g = \sqrt{2\alpha}$ coincide con l'equazione del calore. La formula
+di Feynman-Kac risolve invece l'equazione all'indietro di Kolmogorov, che
+governa le medie. Per il calore le due equazioni coincidono perché il nucleo è
+simmetrico, $p_t(\mathbf{x}, \mathbf{y}) = p_t(\mathbf{y}, \mathbf{x})$; con
+una deriva generica non coincidono.
 
 La rappresentazione vale per le equazioni *lineari* paraboliche e, usando i
 tempi di uscita, per quelle lineari ellittiche. Per le equazioni semilineari,
@@ -206,7 +213,7 @@ il suo teorema 8.2.1 {cite}`oksendal2003stochastic`.
 
 ```{figure} ../figures/cammini-che-fanno-la-media.svg
 :name: fig-cammini-che-fanno-la-media
-:alt: "Animazione in due pannelli. A sinistra, da un punto sull'asse verticale partono gruppi di venti cammini casuali teal che si aprono a ventaglio fino al tempo t, dove ciascuno lascia un punto. A destra una retta tratteggiata segna il valore esatto della soluzione, attorno a lei una fascia ocra si stringe man mano che i cammini aumentano, e una spezzata terracotta segue la media della condizione iniziale nei punti di arrivo: dopo 200 cammini sta dentro la fascia, vicino al valore esatto."
+:alt: "Animazione in due pannelli. A sinistra, da un punto sull'asse verticale partono gruppi di venti cammini casuali teal che si aprono a ventaglio fino al tempo t, dove ciascuno lascia un punto. A destra una retta tratteggiata segna il valore esatto della soluzione, attorno a essa una fascia ocra si stringe man mano che i cammini aumentano, e una spezzata terracotta segue la media della condizione iniziale nei punti di arrivo: dopo 200 cammini sta dentro la fascia, vicino al valore esatto."
 :width: 100%
 
 A sinistra, i cammini casuali che partono dal punto $x_0 = 0{,}3$, a gruppi di
@@ -291,12 +298,14 @@ esattamente in un solo passo. In generale, quando la deriva e la diffusione
 dipendono dal punto, il cammino si integra con passo $h$ usando lo schema di
 Eulero-Maruyama, che ha ordine debole uno {cite}`kloeden1992numerical`.
 L'errore ha allora una parte statistica, $\sigma/\sqrt{N}$, e una parte
-sistematica, $O(h)$, e ogni cammino richiede almeno $d\,t/h$ operazioni.
-Bilanciando le due parti ($N \sim \sigma^2\varepsilon^{-2}$,
-$h \sim \varepsilon$), il costo per una tolleranza $\varepsilon$ diventa
-$O(d\,\varepsilon^{-3})$. Il costo è maggiore che nel caso esatto, ma resta
-lineare in $d$, e l'esponente di $1/\varepsilon$ non dipende dalla dimensione.
-Rimane però il limite strutturale: la formula dà $u$ in un punto per volta.
+sistematica, $O(h)$, e ogni cammino richiede un numero di operazioni
+proporzionale a $d\,t/h$ se la diffusione è diagonale, a $d^2\,t/h$ se è una
+matrice piena. Bilanciando le due parti ($N \sim \sigma^2\varepsilon^{-2}$, $h
+\sim \varepsilon$), il costo per una tolleranza $\varepsilon$ diventa
+$O(d\,\varepsilon^{-3})$ nel primo caso. Il costo è maggiore che nel caso
+esatto, ma resta polinomiale in $d$, e l'esponente di $1/\varepsilon$ non
+dipende dalla dimensione. Rimane però il limite strutturale: la formula dà $u$
+in un punto per volta.
 
 `````
 
@@ -335,20 +344,22 @@ avrebbe un numero di nodi pari a un uno seguito da mille zeri. In questo
 esempio l'errore relativo (l'errore diviso per il valore esatto) addirittura
 diminuisce al crescere della dimensione. Il motivo è che la dispersione di
 $\varphi$ cresce come la radice di $d$, mentre il valore esatto cresce come
-$d$, e il loro rapporto diminuisce come $1/\sqrt{d}$. È una proprietà
-di $\varphi = \|\mathbf{x}\|^2$, non della formula, e con un'altra $\varphi$
-l'errore relativo potrebbe crescere.
+$d$, e il loro rapporto diminuisce come $1/\sqrt{d}$ (i quattro errori
+stampati, che vengono da una sola estrazione ciascuno, oscillano attorno a
+questo andamento). È una proprietà di $\varphi = \|\mathbf{x}\|^2$, non della
+formula, e con un'altra $\varphi$ l'errore relativo potrebbe crescere.
 
 La formula, però, dà la soluzione in *un* punto per volta: per conoscerla in
 un'intera regione bisognerebbe ripetere il calcolo in ogni punto, e con molti
-punti il costo torna a crescere.
+punti il costo tornerebbe a crescere.
 
 ## Una rete che impara tutte le medie insieme
 
 Il **metodo di Kolmogorov profondo** {cite}`beck2021solving` supera questo
 limite: fa imparare a una rete la soluzione su un'intera regione, cioè la
-funzione che a ogni punto $\mathbf{x}$ associa $u(\mathbf{x}, t)$. Anche
-questo metodo usa i cammini, ma non calcola mai una media.
+funzione che a ogni punto $\mathbf{x}$ associa $u(\mathbf{x}, t)$. Anche questo
+metodo usa i cammini, ma non calcola mai la media dei cammini che partono da
+uno stesso punto.
 
 `````{tab} Elementare
 
@@ -364,8 +375,8 @@ curva liscia, quindi una correzione fatta in un punto vale anche nei punti
 vicini; così, da tanti punti vicini, ciascuno con il suo camminatore, la rete
 raccoglie l'effetto di tanti camminatori diversi. Poiché la punizione è il
 quadrato della differenza, la risposta che le conviene dare in un punto è la
-media di tutti i numeri che quel punto potrebbe ricevere, come nella sezione
-su {doc}`da dove viene la perdita quadratica
+media di tutti i numeri che quel punto potrebbe ricevere, come si è visto nella
+sezione che spiega {doc}`da dove viene la perdita quadratica
 </RetiNeurali/da-dove-viene-la-loss>`. Quella media è proprio la temperatura
 cercata.
 
@@ -408,11 +419,10 @@ cento dimensioni ottengono un errore relativo $L^1$ dello $0{,}08\%$ dopo
 
 La varianza di $Y$ attorno a $u$ entra soltanto come rumore del gradiente.
 L'errore finale si compone dell'errore di approssimazione e di quello di
-ottimizzazione della rete, a cui si aggiunge l'errore di generalizzazione; qui
-quest'ultimo ha una forma particolare, perché ogni passo vede esempi nuovi
-invece di tornare su un campione fisso. La garanzia vale su $D$ e non fuori, e
-il metodo si applica alle stesse equazioni lineari della formula su cui si
-fonda.
+ottimizzazione della rete; un errore di generalizzazione distinto non c'è,
+perché ogni passo vede esempi nuovi invece di tornare su un campione fisso. La
+rete impara $u(\cdot, t)$ su $D$ e non fuori, e il metodo si applica alle
+stesse equazioni lineari della formula su cui si fonda.
 
 `````
 
@@ -509,11 +519,12 @@ Spiliopoulos provano il metodo su problemi fino a 200 dimensioni, fra cui le
 opzioni americane con frontiera libera.
 
 Il nome viene dal metodo di Galerkin, che proietta l'equazione su uno spazio di
-funzioni; qui lo spazio è quello delle reti, e il metodo non richiede una
-griglia. Il residuo si calcola con le derivate seconde della rete, che in
-dimensione $d$ aggiungono $d$ passaggi all'indietro per il laplaciano. Nei
-problemi ad alta dimensione gli autori approssimano le derivate seconde con un
-metodo Monte Carlo.
+funzioni; qui l'insieme delle reti, che non è uno spazio vettoriale, prende il
+posto di quello spazio, e invece di proiettare si minimizza il residuo, senza
+bisogno di una griglia. Il residuo si calcola con le derivate seconde della
+rete, che in dimensione $d$ aggiungono $d$ passaggi all'indietro per il
+laplaciano. Nei problemi ad alta dimensione gli autori approssimano le derivate
+seconde con un metodo Monte Carlo.
 
 `````
 
@@ -531,12 +542,12 @@ rete che lo controlla in punti sempre nuovi.
   un punto, dopo un certo tempo, è la media della temperatura iniziale nei
   punti in cui arrivano dei camminatori casuali partiti da lì.
 - La media si stima con tanti camminatori, come in un sondaggio, e in qualunque
-  dimensione l'errore diminuisce come uno diviso la radice del loro numero: in
-  mille dimensioni diecimila camminatori sbagliano di un millesimo, mentre una
-  griglia con dieci nodi per lato avrebbe un numero di nodi pari a un uno
-  seguito da mille zeri. Il sondaggio dà però la temperatura in un punto solo,
-  e se una corrente spinge i camminatori in modo diverso da un posto all'altro
-  va fatto a piccoli passi.
+  dimensione l'errore diminuisce come uno diviso la radice del loro numero:
+  nell'esempio in mille dimensioni diecimila camminatori sbagliano di un
+  millesimo del valore esatto, mentre una griglia con dieci nodi per lato
+  avrebbe un numero di nodi pari a un uno seguito da mille zeri. Il sondaggio
+  dà però la temperatura in un punto solo, e se una corrente spinge i
+  camminatori in modo diverso da un posto all'altro va fatto a piccoli passi.
 - Una rete impara la temperatura in tutta una regione con un solo camminatore
   per punto: poiché è punita con il quadrato della differenza, la risposta che
   le conviene dare è la media.
@@ -559,16 +570,18 @@ rete che lo controlla in punti sempre nuovi.
   $\exp(-\int_0^t V)$ di Kac.
 - L'errore della stima Monte Carlo scende come $\sigma/\sqrt{N}$: la dimensione
   entra in $\sigma$ e nel costo di ogni cammino, che è lineare in $d$, ma non
-  nell'esponente. Con lo schema di Eulero-Maruyama, per una SDE generica, il
-  costo per una tolleranza $\varepsilon$ è $O(d\,\varepsilon^{-3})$. Nei
-  metodi con una rete l'errore ha anche una parte di approssimazione e una di
-  ottimizzazione, e su queste la dimensione può tornare a pesare.
+  nell'esponente. Con lo schema di Eulero-Maruyama, per una SDE con diffusione
+  diagonale, il costo per una tolleranza $\varepsilon$ è
+  $O(d\,\varepsilon^{-3})$. Nei metodi con una rete l'errore ha anche una parte
+  di approssimazione e una di ottimizzazione, e su queste la dimensione può
+  tornare a pesare.
 - Metodo di Kolmogorov profondo: il minimo di
   $\mathbb{E}[(f(\boldsymbol{\xi}) - \varphi(\boldsymbol{\xi} + \sqrt{2\alpha t}\,\mathbf{Z}))^2]$
   è la media condizionata, cioè $u(\cdot, t)$ su $D$.
-- La rappresentazione vale per le equazioni lineari. Le semilineari si trattano
-  con le BSDE (metodo deep BSDE), le altre con il residuo, che il Deep Galerkin
-  Method stima su punti ricampionati a ogni passo.
+- La rappresentazione vale per le equazioni lineari paraboliche e, con i tempi
+  di uscita, ellittiche. Le semilineari si trattano con le BSDE (metodo deep
+  BSDE), le altre con il residuo, che il Deep Galerkin Method stima su punti
+  ricampionati a ogni passo.
 ```
 
 `````

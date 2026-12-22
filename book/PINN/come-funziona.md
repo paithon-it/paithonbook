@@ -17,19 +17,20 @@ milioni di volte.
 Autograd, però, non distingue i pesi dalle altre grandezze: deriva qualunque
 quantità del calcolo rispetto a qualunque tensore che vi compare, come la
 stessa sezione sui tensori ha mostrato calcolando la derivata prima e la
-seconda di $y = x^3$. Si può quindi porre una domanda diversa, e derivare
-rispetto all'ingresso della rete e non rispetto ai pesi.
+seconda di $y = x^3$. Si può quindi porre una domanda diversa, e derivare anche
+rispetto all'ingresso della rete, oltre che rispetto ai pesi.
 
 Consideriamo una rete che riceve un istante di tempo $t$ e restituisce un
 numero $u_\theta(t)$, ad esempio la posizione di un oggetto in quell'istante
-($\theta$ indica l'insieme di tutti i pesi della rete). Disegnata su un
-foglio, questa funzione è una curva. La derivata dell'uscita rispetto
-all'ingresso, $u_\theta'(t)$, è la pendenza della curva, cioè la rapidità con
-cui la curva sale o scende in quel punto. Derivando ancora si ottiene
-$u_\theta''(t)$, la **curvatura**, che misura quanto rapidamente cambia la
-pendenza, cioè quanto la curva si piega. Autograd calcola queste derivate in
-modo esatto, a meno degli errori di arrotondamento della macchina, e non come
-rapporto fra i valori in due istanti vicini, che è il modo in cui di solito
+($\theta$ indica l'insieme di tutti i pesi della rete). Disegnata su un foglio,
+questa funzione è una curva. La derivata dell'uscita rispetto all'ingresso,
+$u_\theta'(t)$, è la pendenza della curva, cioè la rapidità con cui la curva
+sale o scende in quel punto. Derivando ancora si ottiene $u_\theta''(t)$, detta
+per brevità **curvatura**, che misura quanto rapidamente cambia la pendenza,
+cioè quanto la curva si piega (in geometria la curvatura dipende anche dalla
+pendenza). Autograd calcola queste derivate in modo esatto, a meno degli errori
+di arrotondamento della macchina, e non dividendo la differenza fra i valori in
+due istanti vicini per il tempo che li separa, che è il modo in cui di solito
 si stima una pendenza.
 
 La rete diventa così una funzione di cui si conoscono, in ogni punto, il
@@ -40,25 +41,25 @@ termini matematici, deve essere derivabile due volte). Questa proprietà
 dipende dalla funzione di attivazione che la rete applica fra uno strato e
 l'altro, che andrà quindi scelta con cura prima di scrivere il codice.
 
-L'intero metodo delle PINN si basa sull'idea di calcolare le derivate
-rispetto all'ingresso invece che rispetto ai pesi. La tecnica di calcolo è
-quella di sempre; è nuovo l'uso che se ne fa, cioè imporre alla rete
-un'equazione.
+L'intero metodo delle PINN si basa sull'idea di calcolare le derivate rispetto
+all'ingresso oltre che rispetto ai pesi. La tecnica di calcolo è quella di
+sempre; è nuovo l'uso che se ne fa, cioè imporre alla rete un'equazione.
 
 ## Tre vincoli e una penalità
 
-Una PINN impone alla rete tre vincoli, due sulla partenza della curva e uno
-sulla legge da rispettare in ogni istante, e somma le loro violazioni in
-un'unica penalità da minimizzare.
+Per il moto di una molla, che ci farà da esempio, una PINN impone alla rete tre
+vincoli, due sulla partenza della curva e uno sulla legge da rispettare in ogni
+istante, e somma le loro violazioni in un'unica penalità da minimizzare.
 
 `````{tab} Elementare
 
-Uno studente riceve un compito insolito: disegnare su un foglio a quadretti
-la curva di una molla che oscilla, cioè di quanto il corpo appeso alla molla
-è spostato dalla posizione di riposo, istante per istante. Il tempo scorre
-verso destra; la riga di mezzo è la posizione di riposo, e un punto sopra
-quella riga vuol dire che il corpo è più in alto, uno sotto che è più in
-basso. Non c'è nessuna tabella di valori da copiare, ma soltanto tre vincoli:
+Uno studente riceve un compito insolito: disegnare su un foglio a quadretti la
+curva di una molla che oscilla, cioè la linea che mostra, istante per istante,
+di quanto il corpo appeso alla molla è spostato dalla posizione di riposo. Il
+tempo scorre verso destra; la riga di mezzo è la posizione di riposo, e un
+punto sopra quella riga vuol dire che il corpo è più in alto, uno sotto che è
+più in basso. Non c'è nessuna tabella di valori da copiare, ma soltanto tre
+vincoli:
 
 1. la curva deve partire dal punto giusto, perché la molla è stata tirata
    fino a una certa altezza;
@@ -89,10 +90,10 @@ Esiste però una scorciatoia: anche una riga piatta sulla posizione di riposo
 rispetta la regola, perché un corpo fermo al centro resta fermo, e un foglio
 con quella riga perde soltanto i punti della partenza. Per questo il
 professore, come si usa con questi compiti, fa pesare la partenza cento volte
-più delle altre voci. Questo peso maggiore, però, non basta sempre a tenere
-lo studente sulla strada giusta, perché può rispettare la partenza e poi,
-per sistemare il resto del foglio, scivolare subito verso la riga piatta,
-perdendo punti sulla regola soltanto nel breve tratto in cui la curva scende.
+più della regola. Questo peso maggiore, però, non basta sempre a tenere lo
+studente sulla strada giusta, perché può rispettare la partenza e poi, per
+sistemare il resto del foglio, scivolare subito verso la riga piatta, perdendo
+punti sulla regola soltanto nel breve tratto in cui la curva scende.
 
 Quel «dappertutto» va tenuto a mente, perché è la parola decisiva. La curva
 vera rispetta la regola in ogni singolo punto del foglio, mentre il professore
@@ -215,48 +216,49 @@ il rapporto fra le due medie ha mediana $2{,}4$, e in quattro semi su venti è
 addirittura rovesciato. Per una ODE del secondo ordine con due scalari imposti
 al tempo zero, parlare di «ordini di grandezza» sarebbe eccessivo.
 
-La seconda ragione è quella che conta di più in questo problema, e riguarda
-la direzione dei gradienti più che la loro ampiezza. Il residuo in un istante
-lontano dalla partenza, poniamo $t_j = 8$, non contiene alcuna
-informazione sulla partenza: lo annulla qualunque soluzione dell'equazione,
-compresa $u \equiv 0$, e il gradiente che ne deriva spinge la rete verso la
-soluzione più vicina, che all'inizializzazione è quasi sempre la curva piatta.
-L'informazione contenuta in $u(0)=1$ dovrebbe invece propagarsi in avanti
-attraverso il residuo, un tratto dopo l'altro, ma la discesa del gradiente non
-ha alcun motivo di rispettare quest'ordine. Wang, Sankaran e Perdikaris
-chiamano il fenomeno violazione della causalità, e lo correggono pesando il
-residuo di ogni istante con
-$w_j = \exp\!\big(-\varepsilon \sum_{t_k < t_j} r_\theta(t_k)^2\big)$. I pesi
-si calcolano a gradiente fermo, in PyTorch con `.detach()`, perché se il
-gradiente li attraversasse la discesa potrebbe spegnere il contributo di un
-istante facendo crescere i residui degli istanti precedenti. Con questi pesi
-un istante conta solo quando quelli che lo precedono sono già risolti
-{cite}`wang2024respecting`. Infittire i punti di collocazione non sposta
-l'equilibrio fra il termine di fisica e quello sulla partenza, perché
-entrambi i termini restano delle medie.
+La seconda ragione è quella che conta di più in questo problema, e riguarda la
+direzione dei gradienti più che la loro ampiezza. Il residuo in un istante
+lontano dalla partenza, poniamo $t_j = 8$, non contiene alcuna informazione
+sulla partenza: lo annulla qualunque soluzione dell'equazione, compresa $u
+\equiv 0$, e il gradiente che ne deriva spinge la rete verso la soluzione più
+vicina, che all'inizializzazione è quasi sempre la curva piatta. L'informazione
+contenuta in $u(0)=1$ dovrebbe invece propagarsi in avanti attraverso il
+residuo, un tratto dopo l'altro, ma la discesa del gradiente non ha alcun
+motivo di rispettare quest'ordine. Wang, Sankaran e Perdikaris chiamano il
+fenomeno violazione della causalità, e lo correggono pesando il residuo di ogni
+istante con $w_j = \exp\!\big(-\varepsilon \sum_{t_k < t_j}
+r_\theta(t_k)^2\big)$. I pesi si calcolano a gradiente fermo, in PyTorch con
+`.detach()`, perché se il gradiente li attraversasse la discesa potrebbe
+spegnere il contributo di un istante facendo crescere i residui degli istanti
+precedenti. Con questi pesi un istante conta solo quando quelli che lo
+precedono sono già risolti {cite}`wang2024respecting`. Infittire i punti di
+collocazione non sposta l'equilibrio fra il termine di fisica e quello sulla
+partenza, perché il primo è una media, che non cresce con il numero dei punti,
+e il secondo non ne dipende.
 
-Nel primo caso il rimedio è aumentare il peso del termine debole; nel secondo
-è cambiare l'ordine in cui la discesa soddisfa i vincoli, e un peso sulla
-sola partenza non basta a imporlo. In entrambi i casi l'iperparametro
-($\lambda_0$, oppure la $\varepsilon$ dei pesi causali) si sceglie a mano,
-per tentativi: è il primo dei limiti elencati nella sezione su {doc}`dove la
-fisica aiuta e dove no </PINN/applicazioni-limiti>`.
+Nel primo caso il rimedio è aumentare il peso del termine debole; nel secondo è
+cambiare l'ordine in cui la discesa soddisfa i vincoli, e un peso sulla sola
+partenza non basta a imporlo. In entrambi i casi l'iperparametro ($\lambda_0$,
+quando non lo si ristima durante l'addestramento, oppure la $\varepsilon$ dei
+pesi causali) si sceglie a mano, per tentativi: è il primo dei limiti elencati
+nella sezione su {doc}`dove la fisica aiuta e dove
+no </PINN/applicazioni-limiti>`.
 
-L'effetto del moltiplicatore, però, non è scontato: sull'oscillatore non
-è necessario per l'ancoraggio, perché con $\lambda_0 = 1$ la rete rispetta
-ugualmente le condizioni iniziali, e non assicura nemmeno il percorso giusto:
-sui dieci semi del confronto le corse che collassano sono cinque con
-$\lambda_0 = 1$ e cinque con $\lambda_0 = 100$. Fra le corse riuscite,
-inoltre, l'errore mediano è $7 \cdot 10^{-3}$ con 1 e $0{,}25$ con 100, come
-stampa il confronto fra semi. Su questo problema un peso grande sulla
-partenza peggiora la precisione senza ridurre i fallimenti: è una regola
-d'uso da verificare caso per caso, non una garanzia.
+L'effetto del moltiplicatore, però, non è scontato: sull'oscillatore un peso
+grande non è necessario per l'ancoraggio, perché con $\lambda_0 = 1$ la rete
+rispetta ugualmente le condizioni iniziali, e non assicura nemmeno il percorso
+giusto: sui dieci semi del confronto le corse che collassano sono cinque con
+$\lambda_0 = 1$ e cinque con $\lambda_0 = 100$. Fra le corse riuscite, inoltre,
+l'errore mediano è $7 \cdot 10^{-3}$ con 1 e $0{,}25$ con 100, come stampa il
+confronto fra semi. Su questo problema un peso grande sulla partenza peggiora
+la precisione senza ridurre i fallimenti: è una regola d'uso da verificare caso
+per caso, non una garanzia.
 
 `````
 
 ```{figure} ../figures/pinn-schema.svg
 :name: fig-pinn-schema
-:alt: "Schema del metodo PINN, da sinistra a destra. Le coordinate entrano in una rete neurale, che restituisce la curva candidata. Da lì partono due rami: in alto quello della fisica, dove si calcolano le pendenze della curva e si misura di quanto viola la regola; in basso quello delle condizioni di partenza, di quelle sui bordi e delle eventuali misure. I due rami si sommano in un punteggio unico, dal quale una freccia tratteggiata torna indietro fino ai pesi della rete."
+:alt: "Schema del metodo PINN, da sinistra a destra. Le coordinate entrano in una rete neurale, che restituisce la curva candidata. Da lì partono due rami: in alto quello della fisica, dove si calcolano le pendenze della curva e si misura di quanto la curva viola la regola; in basso quello delle condizioni di partenza, di quelle sui bordi e delle eventuali misure. I due rami si sommano in un punteggio unico, dal quale una freccia tratteggiata torna indietro fino ai pesi della rete."
 :width: 100%
 
 L'anatomia di una PINN, da sinistra a destra: le coordinate entrano nella
@@ -266,31 +268,32 @@ e delle eventuali misure (in basso); i due si sommano in un punteggio unico, e
 la correzione torna indietro fino ai pesi della rete.
 ```
 
-La {numref}`fig-pinn-schema` riassume il metodo. La rete $u_\theta$ riceve
-le coordinate e restituisce la soluzione candidata, da cui partono due rami.
-Nel ramo in alto autograd calcola le derivate della candidata rispetto
-all'ingresso, e con queste si misura di quanto la candidata viola
-l'equazione. Nel ramo in basso la candidata si confronta con le condizioni di
-partenza, con quelle al bordo ($u = g$, dove $g$ è il valore che la soluzione
-deve assumere sul bordo) e con le eventuali misure. I due contributi si
-sommano nella loss $\mathcal{L}$, che si minimizza rispetto ai pesi $\theta$.
-Nella figura compare un simbolo nuovo, la derivata parziale $\partial$, che
-serve quando la grandezza dipende da più variabili. La sbarra di
-ferro dell’{doc}`apertura del capitolo </PINN/overview>` ne è un esempio:
-la sua temperatura cambia sia lungo la sbarra sia nel tempo, e
-$\partial u / \partial t$ è la sua variazione nel tempo a posizione fissata.
+La {numref}`fig-pinn-schema` riassume il metodo. La rete $u_\theta$ riceve le
+coordinate e restituisce la soluzione candidata, da cui partono due rami. Nel
+ramo in alto autograd calcola le derivate della candidata rispetto
+all'ingresso, e con queste si misura di quanto la candidata viola l'equazione.
+Nel ramo in basso la candidata si confronta con le condizioni di partenza, con
+quelle al bordo ($u = g$, dove $g$ è il valore che la soluzione deve assumere
+sul bordo) e con le eventuali misure. I due contributi si sommano nella loss
+$\mathcal{L}$, che si minimizza rispetto ai pesi $\theta$. Nella figura compare
+un simbolo nuovo, la derivata parziale $\partial$, che serve quando la
+grandezza dipende da più variabili. È il caso della sbarra di ferro
+dell’{doc}`apertura del capitolo </PINN/overview>`: la sua temperatura cambia
+sia lungo la sbarra sia nel tempo, e $\partial u / \partial t$ è la sua
+variazione nel tempo a posizione fissata.
 
-Lo scarto fra i due membri dell'equazione, che il ramo in alto calcola in
-ogni punto, si chiama **residuo** (*residual*) e si indica con $r_\theta(t)$.
-Nel racconto del compito in classe corrisponde ai punti persi per una
-violazione della regola. La media dei suoi quadrati sui punti di collocazione
-è il termine di fisica della loss, $\mathcal{L}_{\text{fisica}}$
-(`loss_fisica` nel codice). Elevare al quadrato serve a due cose: a contare
-allo stesso modo una violazione verso l'alto e una verso il basso, e a dare
-più peso alle violazioni grandi. Ne segue che la loss di fisica cresce con il
-quadrato della violazione. Ad esempio, se il residuo vale 3 in un punto e 1 in
-un altro, i due punti contribuiscono con 9 e con 1, e una loss cento volte più
-alta corrisponde a una violazione dieci volte più grande.
+Lo scarto fra i due membri dell'equazione, che il ramo in alto calcola in ogni
+punto, si chiama **residuo** (*residual*) e si indica con $r_\theta(t)$. Nel
+racconto del compito in classe corrisponde alla misura di quanto la regola è
+violata in quel punto, da cui dipendono i punti persi. La media dei suoi
+quadrati sui punti di collocazione è il termine di fisica della loss,
+$\mathcal{L}_{\text{fisica}}$ (`loss_fisica` nel codice). Elevare al quadrato
+serve a due cose: a contare allo stesso modo una violazione verso l'alto e una
+verso il basso, e a dare più peso alle violazioni grandi. Ne segue che la loss
+di fisica cresce con il quadrato della violazione. Ad esempio, se il residuo
+vale 3 in un punto e 1 in un altro, i due punti contribuiscono con 9 e con 1, e
+una loss cento volte più alta corrisponde a violazioni in media (quadratica)
+dieci volte più grandi.
 
 La figura rappresenta il caso generale, quello di un'equazione con una
 coordinata di spazio e una di tempo; la molla che useremo come banco di prova
@@ -347,14 +350,13 @@ nell'istante iniziale: la posizione è 1 e la velocità è 0, quindi
 *accelerazione* $= -4 \cdot 1 - 0{,}4 \cdot 0 = -4$, e il corpo parte
 richiamato con decisione verso il centro.
 
-Chiunque abbia giocato con una molla sa che cosa succede: il corpo oscilla su
-e giù, e ogni oscillazione è più bassa della precedente, perché l'attrito
-sottrae energia a ogni passaggio. Con i nostri tre numeri un'oscillazione
-completa dura 3,16 secondi, e dopo 10 secondi l'ampiezza (l'altezza del
-rimbalzo, misurata dalla posizione di riposo) è scesa al 13,5% di quella di
-partenza. L'attrito è debole: se fosse dieci volte più forte i rimbalzi
-sparirebbero del tutto, e il corpo tornerebbe lentamente al centro per poi
-fermarsi.
+Chiunque abbia giocato con una molla sa che cosa succede: il corpo oscilla su e
+giù, e ogni oscillazione è più bassa della precedente, perché l'attrito sottrae
+energia a ogni passaggio. Con i nostri tre numeri un'oscillazione completa dura
+3,16 secondi, e dopo 10 secondi l'ampiezza (l'altezza del rimbalzo, misurata
+dalla posizione di riposo) è scesa al 13,5% di quella di partenza. L'attrito è
+debole: se fosse dieci volte più forte i rimbalzi sparirebbero del tutto, e il
+corpo tornerebbe al centro senza mai oltrepassarlo.
 
 Nessuno dei due valori viene da un laboratorio: entrambi si ricavano dai tre
 numeri della molla. La durata di un'oscillazione dipende dal rapporto fra la
@@ -412,7 +414,7 @@ PINN.
 
 ## La curva dev'essere liscia: perché tanh e non ReLU
 
-Prima di scrivere la rete bisogna fare una scelta che finora era sempre stata
+Prima di scrivere la rete bisogna fare una scelta che finora è sempre stata
 automatica. Una rete non è fatta solo di somme: fra uno strato e l'altro ogni
 numero passa attraverso una funzione non lineare, la **funzione di
 attivazione**, che stabilisce la forma delle curve che la rete sa disegnare. A
@@ -428,8 +430,8 @@ per il motivo che mostra la {numref}`fig-curva-liscia-e-spezzata`.
 
 Sopra, la stessa oscillazione disegnata da due reti diverse; sotto, la
 curvatura di ciascuna. Una rete di sole ReLU sa solo incollare tratti dritti,
-e un tratto dritto non piega: la riga in basso a sinistra resta appoggiata
-sullo zero, con un buco in ogni vertice. La tanh piega dappertutto, e la sua
+e un tratto dritto non si piega: la riga in basso a sinistra resta appoggiata
+sullo zero, con un buco in ogni vertice. La tanh si piega dappertutto, e la sua
 curvatura è a sua volta una curva.
 ```
 
@@ -484,12 +486,13 @@ cambiano le frequenze che la rete impara più rapidamente, un effetto che la
 sezione sui limiti sfrutta come rimedio.
 
 In generale la condizione dipende dall'ordine $p$ dell'equazione: il residuo
-contiene derivate della rete fino all'ordine $p$, e l'attivazione deve avere
-altrettante derivate continue. Con la ReLU, ad esempio, un'equazione del primo
-ordine si può ancora addestrare, perché la derivata della rete è costante a
-tratti e il residuo, pur discontinuo, ha un gradiente rispetto ai pesi che non
-si annulla. Dal secondo ordine in poi la derivata necessaria vale
-zero quasi ovunque, come nel caso della molla.
+contiene derivate della rete fino all'ordine $p$, e perché il residuo sia
+continuo l'attivazione deve avere altrettante derivate continue. Per addestrare
+la rete la condizione non è sempre necessaria: con la ReLU, ad esempio,
+un'equazione del primo ordine si può ancora addestrare, perché la derivata
+della rete è costante a tratti e il residuo, pur discontinuo, ha un gradiente
+rispetto ai pesi che non si annulla. Dal secondo ordine in poi la derivata
+necessaria vale zero quasi ovunque, come nel caso della molla.
 
 `````
 
@@ -534,13 +537,14 @@ strati nascosti da 32 unità e attivazione `tanh`, perché la funzione da
 rappresentare è una curva liscia in una dimensione. I commenti `shape` danno
 la forma dei tensori, in questo caso 200 righe per una colonna.
 
-Il nucleo del metodo sono due chiamate a `torch.autograd.grad`, con due
+Il nucleo del metodo sono le due chiamate a `torch.autograd.grad` che calcolano
+la derivata prima e la seconda (una terza dà la velocità di partenza), con due
 argomenti che il ciclo di addestramento ordinario non usa. Uno dei due,
-`create_graph`, è già comparso nella sezione sui tensori, per le
-derivate di ordine superiore, e nel meta-apprendimento, per la stessa
-ragione: mantenere derivabile la derivata appena calcolata. Il ciclo che
-contiene le due chiamate ripete trentamila volte la stessa iterazione di
-correzione, e ciascuna iterazione si chiama **epoca**:
+`create_graph`, è già comparso nella sezione sui tensori, per le derivate di
+ordine superiore, e nel meta-apprendimento, per la stessa ragione: mantenere
+derivabile la derivata appena calcolata. Il ciclo che contiene le due chiamate
+ripete trentamila volte la stessa iterazione di correzione, e ciascuna
+iterazione si chiama **epoca**:
 
 ```python
 for epoca in range(30_000):
@@ -571,12 +575,11 @@ for epoca in range(30_000):
               f" | di cui fisica {loss_fisica.item():.2e}")
 ```
 
-Il primo argomento nuovo è `torch.ones_like(u)`. Il tensore `u` è una
-colonna di 200 valori, uno per ogni punto di collocazione, e il vettore di
-uni chiede ad autograd la derivata di ciascuno, tutte e 200 in una sola
-chiamata[^vjp]. Poiché ogni $u_j$ dipende soltanto dal suo $t_j$, le
-derivate non si mescolano: nella colonna `u_t` la riga $j$ è
-$u_\theta'(t_j)$.
+Il primo argomento nuovo è `torch.ones_like(u)`. Il tensore `u` è una colonna
+di 200 valori, uno per ogni punto di collocazione, e il vettore di uni chiede
+ad autograd le derivate di tutti e 200 in una sola chiamata[^vjp]. Poiché ogni
+$u_j$ dipende soltanto dal suo $t_j$, le derivate non si mescolano: nella
+colonna `u_t` la riga $j$ è $u_\theta'(t_j)$.
 
 [^vjp]: Per la precisione, autograd calcola nativamente un
     prodotto vettore–jacobiana, $\mathbf{J}^\top \mathbf{v}$, dove
@@ -691,23 +694,23 @@ e le cinque righe in fondo sono misurate alla fine.
 
 La loss parte dall'ordine del centinaio e scende di circa quattro ordini di
 grandezza, cioè si divide per diecimila. Quel centinaio, però, viene quasi
-tutto dal termine sulla partenza: all'inizio la rete parte da un punto
-qualsiasi invece che da 1, e quell'errore, moltiplicato per 100, costituisce
-la maggior parte del valore, mentre la fisica vale appena 0,26. A cinquemila
-epoche la loss e la sua parte di fisica coincidono già: il termine sulla
-partenza si è annullato presto, e ricompare solo a tratti (a ventimila epoche
-vale un quarto della loss). Da lì in poi la loss è dovuta quasi tutta al
-termine di fisica, che in trentamila epoche si divide soltanto per una
-trentina, da 0,26 a 0,0078.
+tutto dal termine sulla partenza: all'inizio la curva della rete parte da un
+valore vicino a zero invece che da 1, e quell'errore, moltiplicato per 100,
+costituisce la maggior parte del valore, mentre la fisica vale appena 0,26. A
+cinquemila epoche la loss e la sua parte di fisica coincidono già: il termine
+sulla partenza è diventato presto piccolissimo, e torna a pesare solo a tratti
+(a ventimila epoche vale un quarto della loss). Da lì in poi la loss è dovuta
+quasi tutta al termine di fisica, che in trentamila epoche si divide soltanto
+per una trentina, da 0,26 a 0,0078.
 
 Le cinque righe finali dicono due cose diverse.
 
-La prima è che il metodo funziona. La rete non ha mai visto un solo valore
-della soluzione, ma soltanto la partenza e la legge, eppure produce una curva
-che oscilla con il periodo giusto e si smorza con il ritmo giusto. Nei primi
-cinque secondi lo scarto dalla formula esatta resta attorno ai sette
-centesimi dell'ampiezza iniziale, un risultato notevole per una curva
-ricostruita da una regola e da due numeri.
+La prima è che il metodo funziona. Della soluzione la rete ha visto soltanto la
+partenza; il resto lo ha ricavato dalla legge, eppure nella prima metà del
+tempo la sua curva oscilla con il periodo giusto e si smorza quasi con il ritmo
+giusto. Nei primi cinque secondi lo scarto dalla formula esatta arriva al
+massimo a circa sette centesimi dell'ampiezza iniziale, un risultato notevole
+per una curva ricostruita da una regola e da due numeri.
 
 La seconda è che [quella curva non è accurata quanto la loss di fisica
 lascerebbe credere]{.pt-matita}. Sui 200 punti in cui la regola è stata
@@ -717,13 +720,12 @@ soluzione vera, però, è $0{,}15$, cioè il 15% dello spostamento di partenza,
 e le due curve sovrapposte si distinguono benissimo.
 
 Quel 15% va giudicato con più severità, perché lo scarto non è distribuito in
-modo uniforme: nei primi cinque secondi resta attorno a 0,07, negli ultimi
-arriva a 0,15, e lì la rete comincia ad appiattirsi mentre la molla vera sta
+modo uniforme: nei primi cinque secondi arriva al massimo a circa 0,07, negli
+ultimi a 0,15, e lì la rete comincia ad appiattirsi mentre la molla vera sta
 ancora oscillando. Nella parte finale l'oscillazione vera si è ormai ridotta
-parecchio, e al decimo secondo è scesa al 13,5% dello spostamento di
-partenza. Uno scarto di 0,15, in un tratto in cui la molla vera si muove
-ormai così poco, indica che lì la rete ha di fatto smesso di seguire
-l'oscillazione.
+parecchio, e al decimo secondo è scesa al 13,5% dello spostamento di partenza.
+Uno scarto di 0,15, in un tratto in cui la molla vera si muove ormai così poco,
+indica che lì la rete ha di fatto smesso di seguire l'oscillazione.
 
 La loss di fisica sulla griglia fitta aggiunge un'altra informazione: sugli
 istanti che la rete non ha mai visto vale $3 \cdot 10^{-2}$, quattro volte
@@ -888,12 +890,12 @@ spostamento da cui il corpo era partito.
 | 27 500 | $5{,}46 \cdot 10^{-5}$ | 0,723 |
 
 Il nodo della questione sta nella seconda metà della tabella. Fra le 17 500 e
-le 27 500 epoche la loss di fisica si divide per seicento, da
-$3{,}3 \cdot 10^{-2}$ a $5 \cdot 10^{-5}$, e chi guardasse soltanto la loss
-direbbe che lì l'addestramento è migliorato decisamente. Nello stesso tratto
-l'errore vero peggiora, da 0,43 a 0,72, cioè da mezzo spostamento di
-partenza a quasi tutto. Le due colonne, che dovrebbero indicare la stessa
-tendenza, vanno in direzioni opposte.
+le 27 500 epoche la loss di fisica si divide per seicento, da $3{,}35 \cdot
+10^{-2}$ a $5{,}46 \cdot 10^{-5}$, e chi guardasse soltanto la loss direbbe che
+lì l'addestramento è migliorato decisamente. Nello stesso tratto l'errore vero
+peggiora, da 0,43 a 0,72, cioè da meno di mezzo spostamento di partenza a quasi
+tre quarti. Le due colonne, che dovrebbero indicare la stessa tendenza, vanno
+in direzioni opposte.
 
 Alla fine il programma confronta le due corse e misura la curva del seme 7 su
 una griglia fitta di ventimila istanti:
@@ -917,27 +919,26 @@ in poi, per tutti gli otto secondi che restano, sta a meno di $0{,}012$ dallo
 zero, mentre la molla vera in quel tratto compie ancora due oscillazioni e
 mezza.
 
-La curva attraversa lo zero una volta sola, contro le sei volte della
-soluzione vera, che lo attraversa a ogni mezza oscillazione (gli
-attraversamenti si contano nella colonna «zeri» del confronto fra dieci semi).
-Contarli è un modo rapido di vedere se una curva sta ancora oscillando,
-purché si guardi anche l'ampiezza: una curva che si limita a incresparsi
-attorno allo zero lo attraversa sei volte senza oscillare affatto. La
-nostra curva si è arresa alla riga dritta sullo zero, quella che rispetta la
-regola senza dire niente, e che prende il nome di **soluzione
-banale** (*trivial solution*).
+La curva attraversa lo zero una volta sola, contro le sei volte della soluzione
+vera, che lo attraversa a ogni mezza oscillazione (gli attraversamenti si
+contano nella colonna «zeri» della tabella delle sei corse). Contarli è un modo
+rapido di vedere se una curva sta ancora oscillando, purché si guardi anche
+l'ampiezza: una curva che si limita a incresparsi attorno allo zero lo
+attraversa sei volte senza oscillare affatto. La nostra curva si è arresa alla
+riga dritta sullo zero, quella che rispetta la regola senza dire niente, e che
+prende il nome di **soluzione banale** (*trivial solution*).
 
 Il confronto fra le due corse dice anche di più, e spiega perché la loss di
-fisica si misura in due posti invece che in uno. Sui duecento istanti in cui
-è stata controllata, la rete del seme 7 ha una loss di fisica più di dieci
-volte più bassa di quella del seme 42; sulla griglia fitta di istanti che non
-ha mai visto, la sua loss è decine di migliaia di volte più alta. Fra
-le due loss della stessa rete, quella misurata dove è stata controllata e
-quella misurata altrove, c'è un fattore di milioni: la stessa rete, nello
-stesso momento, riceve due giudizi opposti. (Sono rapporti fra medie di
-quadrati, e per risalire a quanto la regola è violata bisogna prendere la
-radice: un fattore di milioni fra le loss corrisponde a un fattore di
-migliaia fra le violazioni, che resta enorme.)[^risale]
+fisica si misura in due posti invece che in uno. Sui duecento istanti in cui è
+stata controllata, la rete del seme 7 ha una loss di fisica più di dieci volte
+più bassa di quella del seme 42; sulla griglia fitta di istanti che non ha mai
+visto, la sua loss è decine di migliaia di volte più alta. Fra le due loss
+della stessa rete, quella misurata dove è stata controllata e quella misurata
+altrove, c'è un fattore di milioni: la stessa rete, nello stesso momento,
+riceve due giudizi opposti. (Sono rapporti fra medie di quadrati, e per
+risalire a quanto la regola è violata bisogna prendere la radice: un fattore di
+milioni fra le loss corrisponde a un fattore di oltre mille fra le violazioni,
+che resta enorme.)[^risale]
 
 [^risale]: A 27 500 epoche la loss di fisica del seme 7 era
     $5{,}5 \cdot 10^{-5}$, alla fine è $4{,}8 \cdot 10^{-4}$: una discesa del
@@ -968,9 +969,10 @@ gli stessi, e lo studente ha finito per rispettare la regola *solo lì*.
 
 Guardiamo ora che cosa fa la curva fra un controllo e l'altro. Due punti di
 controllo cadono a 1,205 e a 1,415 secondi: fra loro passano due decimi di
-secondo, quattro volte la distanza media fra due punti del campione, che con
-duecento punti su dieci secondi è un ventesimo di secondo. Quei punti sono
-stati estratti a sorte, e il caso li ha lasciati radi in quel tratto.
+secondo, quattro volte la distanza media fra un punto del campione e il
+successivo, che con duecento punti su dieci secondi è un ventesimo di secondo.
+Quei punti sono stati estratti a sorte, e il caso li ha lasciati radi in quel
+tratto.
 
 La curva arriva in quel tratto scendendo, tocca il fondo a $-0{,}57$ e in quei
 due decimi di secondo risale di colpo fino a sfiorare lo zero, dove resta per
@@ -1007,44 +1009,44 @@ sparsi nel dominio, e nulla obbliga la rete a propagare in avanti nel tempo
 l'informazione della partenza.
 
 Il secondo è il campionamento finito, che conferma direttamente l'avvertenza
-fatta a proposito dell'unicità del minimizzatore: fra un punto di
-collocazione e il successivo la regolarità della rete non le impedisce affatto
-di oscillare. In questo caso la rete oscilla davvero: su una griglia di
-20 000 istanti il residuo puntuale $|r_\theta|$ raggiunge un massimo di
-$6{,}6 \cdot 10^2$ a $t = 1{,}263$, con un picco largo $0{,}02$ secondi a metà
-altezza. I due punti di collocazione fra cui cade il picco stanno a $1{,}205$
-e a $1{,}415$, a $0{,}21$ secondi l'uno dall'altro, cioè a quattro volte la
-distanza media fra due punti del campione. Il picco cade quindi nel vuoto fra
-quei due punti, e ne occupa un decimo.
+fatta a proposito dell'unicità del minimizzatore: fra un punto di collocazione
+e il successivo la regolarità della rete non le impedisce affatto di oscillare.
+In questo caso è successo davvero, e si vede nel residuo: su una griglia di 20
+000 istanti il residuo puntuale $|r_\theta|$ raggiunge un massimo di $6{,}6
+\cdot 10^2$ a $t = 1{,}263$, con un picco largo $0{,}02$ secondi a metà
+altezza. I due punti di collocazione fra cui cade il picco stanno a $1{,}205$ e
+a $1{,}415$, a $0{,}21$ secondi l'uno dall'altro, cioè a quattro volte la
+distanza media fra due punti consecutivi del campione. Il picco cade quindi nel
+vuoto fra quei due punti, e ne occupa un decimo.
 
 Il picco ha anche un effetto visibile sulla soluzione: dentro lo stesso
 intervallo $u_\theta$ tocca il fondo a $-0{,}565$ e risale a $-0{,}007$, un
-salto di $0{,}56$ compiuto interamente fra due istanti in cui la rete non
-viene interrogata. È lì che la rete abbandona la discesa e passa alla curva
-piatta che manterrà fino alla fine: per $t > 2$ resta entro
-$1{,}2 \cdot 10^{-2}$ dallo zero. Questa è la situazione descritta dalla stima
-con la funzione di Green: il picco pesa interamente nell'integrale di
-$|r_\theta|$, che controlla l'errore, e per niente nella media sui punti di
-collocazione, che è la quantità minimizzata. Una rete `tanh` con tre strati
-da 32 neuroni ha abbastanza capacità per produrre un picco stretto dove non
-viene interrogata, e duecento punti su dieci secondi non bastano a
-impedirglielo. La regolarità della rete è un argomento asintotico, non una
-garanzia a $N_c$ finito: assicura che il divario si chiude infittendo i punti,
+salto di $0{,}56$ compiuto interamente fra due istanti in cui la rete non viene
+interrogata. È lì che la rete abbandona la discesa e passa alla curva piatta
+che manterrà fino alla fine: per $t > 2$ resta entro $1{,}2 \cdot 10^{-2}$
+dallo zero. Questa è la situazione descritta dalla stima con la funzione di
+Green: il picco pesa interamente nell'integrale di $|r_\theta|$, che controlla
+l'errore, e per niente nella media sui punti di collocazione, che è la quantità
+minimizzata. Una rete `tanh` con tre strati da 32 neuroni ha abbastanza
+capacità per produrre un picco stretto dove non viene interrogata, e duecento
+punti su dieci secondi non bastano a impedirglielo. La regolarità della rete è
+un argomento asintotico, non una garanzia a $N_c$ finito: assicura che, se le
+derivate della rete restano limitate, il divario si chiude infittendo i punti,
 non che sia già chiuso.
 
 `````
 
 Il seme 7 non è l'unico a fallire. Ripetiamo lo stesso programma su altri
-quattro semi, 0, 1, 2 e 3, e ordiniamo le sei corse, compresi il 42 e il 7,
-dalla loss di fisica sui duecento punti più bassa alla più alta. Sei corse,
-di cui due scelte da noi, non sono però un campione: per averne uno, lo
+quattro semi, 0, 1, 2 e 3, e ordiniamo le sei corse, comprese quelle con i semi
+42 e 7, dalla loss di fisica sui duecento punti più bassa alla più alta. Sei
+corse, di cui due scelte da noi, non sono però un campione: per averne uno, lo
 stesso programma porta i semi a dieci (da 0 a 8, più il 42) e li addestra due
 volte, con il coefficiente $\lambda_0$ delle condizioni iniziali a 100 e a 1.
 In entrambi i casi conta le corse che collassano, cioè quelle con un errore
-maggiore di 0,45, la soglia che il primo addestramento usava per dichiarare
-una corsa collassata. Infine misura, sui semi da 0 a 19, il
-rapporto fra i gradienti dei due termini all'avvio. In tutto sono diciotto
-addestramenti in più, una ventina di minuti su CPU.
+maggiore di 0,45, la soglia che il primo addestramento usava per dichiarare una
+corsa collassata. Infine misura, sui semi da 0 a 19, il rapporto fra i
+gradienti dei due termini all'avvio. In tutto sono diciotto addestramenti in
+più, una ventina di minuti su CPU.
 
 ```{code-block} python
 :class: pt-lento
@@ -1151,15 +1153,14 @@ peso 100: collassano 5 corse su 10 (al 95%, fra 24% e 76%)
 rapporto fra i gradienti all'avvio: mediana 2.4, rovesciato in 4 semi su 20
 ```
 
-Le due corse con la loss di fisica più bassa in assoluto sono le due
-sbagliate, e sono anche quelle che restano più lontane dai sei
-attraversamenti dello zero della soluzione vera: ne fanno uno e quattro,
-contro i cinque o sei delle altre, e solo il seme 42 li fa tutti. Fra le altre
-quattro corse la loss di fisica torna a essere una guida sensata, perché chi
-ha la loss più bassa sbaglia meno. Questo rende la trappola ancora più
-insidiosa: la loss è informativa finché la rete sta risolvendo il problema
-giusto, e smette di esserlo quando servirebbe, cioè quando la rete ha
-smesso di risolverlo.
+Delle sei corse, le due con la loss di fisica più bassa sono le due sbagliate,
+e sono anche quelle che restano più lontane dai sei attraversamenti dello zero
+della soluzione vera: ne fanno uno e quattro, contro i cinque o sei delle
+altre, e solo il seme 42 li fa tutti. Fra le altre quattro corse la loss di
+fisica torna a essere una guida sensata, perché le corse con la loss più bassa
+sbagliano meno. Questo rende la trappola ancora più insidiosa: la loss è
+informativa finché la rete sta risolvendo il problema giusto, e smette di
+esserlo quando servirebbe, cioè quando la rete ha smesso di risolverlo.
 
 I dieci semi dicono quanto spesso succeda: con il coefficiente a 100
 collassano cinque corse su dieci, su un'equazione che si risolve a mano in
@@ -1168,14 +1169,14 @@ tre quarti secondo l'intervallo di Wilson al 95%, e fra un quinto e quattro
 quinti secondo l'intervallo esatto di Clopper e Pearson. Anche il limite
 inferiore, però, vuol dire che fallisce una corsa su cinque.
 
-Il coefficiente $\lambda_0$ non cambia il quadro. Con $\lambda_0 = 1$, sul
-seme 42, la loss di fisica scende a due centomillesimi, quattrocento volte
-meno che con 100, e verrebbe da concludere che il risultato è migliore.
-L'errore vero, invece, è $0{,}73$, quasi tutto lo spostamento di partenza.
-Anche questa rete rispetta la partenza ($u_\theta(0) = 0{,}9994$), ma ha
-azzerato il residuo dove veniva controllata e l'ha lasciato crescere altrove:
-sulla griglia fitta la sua loss di fisica vale $2{,}8$, più di centomila volte
-quella sui duecento punti.
+Cambiare il coefficiente $\lambda_0$ non basta a evitare la trappola. Con
+$\lambda_0 = 1$, sul seme 42, la loss di fisica scende a due centomillesimi,
+quattrocento volte meno che con 100, e verrebbe da concludere che il risultato
+è migliore. L'errore vero, invece, è $0{,}73$, quasi tre quarti dello
+spostamento di partenza. Anche questa rete rispetta la partenza ($u_\theta(0) =
+0{,}9994$), ma ha azzerato il residuo dove veniva controllata e l'ha lasciato
+crescere altrove: sulla griglia fitta la sua loss di fisica vale $2{,}8$, più
+di centomila volte quella sui duecento punti.
 
 Sui dieci semi le corse che collassano sono cinque sia con $\lambda_0 = 1$ sia
 con $\lambda_0 = 100$, e fra quelle riuscite l'errore mediano è di sette
@@ -1195,10 +1196,9 @@ confronto con la soluzione vera, che abbiamo potuto fare qui, nei casi reali
 non è possibile: se avessimo quella soluzione, non useremmo una PINN.
 
 La seconda è che un risultato ottenuto con un solo seme non è affidabile. Per
-lavorare seriamente con questi metodi bisogna almeno ripetere
-l'addestramento con qualche seme diverso e guardare quanto le risposte si
-somigliano: quando la risposta giusta non si conosce, è l'unico controllo
-possibile.
+lavorare seriamente con questi metodi bisogna almeno ripetere l'addestramento
+con qualche seme diverso e guardare quanto le risposte si somigliano: quando la
+risposta giusta non si conosce, è il primo controllo possibile.
 
 La terza viene dalle due loss affiancate: la loss di fisica va
 misurata anche dove la rete non è stata addestrata, su una griglia fitta o su
@@ -1277,19 +1277,17 @@ dalla legge.
 
 Il confronto con un integratore classico (Eulero, Runge–Kutta) è diverso:
 l'integratore discretizza il tempo con passo $h$, propaga la soluzione in
-sequenza e offre garanzie di convergenza con errore $O(h^p)$, sotto le
-consuete ipotesi di stabilità dello schema e di regolarità sufficiente della
-soluzione.
-[La PINN
-sostituisce la propagazione con un'ottimizzazione globale non
-convessa]{.pt-matita}, che non offre alcuna garanzia formale e su un problema
+sequenza e offre garanzie di convergenza con errore $O(h^p)$, sotto le consuete
+ipotesi di stabilità dello schema e di regolarità sufficiente della soluzione.
+[La PINN sostituisce la propagazione con un'ottimizzazione globale non
+convessa]{.pt-matita}, che non offre una garanzia paragonabile e su un problema
 standard come questo costa ordini di grandezza in più; in compenso la soluzione
 è *mesh-free* e continua, valutabile e derivabile in qualunque punto. Su
 quest'ultimo vantaggio, però, non conviene insistere troppo: gli integratori a
 passo adattivo offrono da decenni l’*output denso*, cioè un'interpolante di
 ordine appena inferiore a quello del metodo, valutabile in qualunque istante.
-Alla rete restano la derivabilità e il fatto che lo stesso impianto non cambia
-passando a più variabili o a un problema inverso.
+Alla rete restano la derivabilità a ogni ordine e il fatto che lo stesso
+impianto non cambia passando a più variabili o a un problema inverso.
 
 Quanto alla storia, l'idea non nasce nel 2019, e nemmeno nel 1998. La loss
 delle PINN nella forma scritta qui (un MLP che approssima la soluzione, il
@@ -1333,7 +1331,7 @@ mentre qui usiamo PyTorch {cite}`paszke2019pytorch`, con le due chiamate a
 
 `````
 
-## Il problema inverso, in tre righe di codice
+## Il problema inverso, in poche righe di codice
 
 Resta la variante promessa in apertura di capitolo, quella su cui le PINN
 hanno costruito il loro successo. Finora abbiamo percorso la strada in un
@@ -1342,13 +1340,14 @@ dalla curva osservata a una parte della legge, e per questo il problema si
 chiama **problema inverso** (*inverse problem*).
 
 La molla è chiusa dentro una scatola e non ne conosciamo la rigidezza $k$; in
-compenso un sensore ci fornisce 25 misure della posizione, equispaziate lungo
-i dieci secondi e affette, come ogni misura reale, da un rumore casuale di
+compenso un sensore ci fornisce 25 misure della posizione, equispaziate lungo i
+dieci secondi e affette, come ogni misura reale, da un rumore casuale di
 ampiezza tipica $0{,}05$, cioè un ventesimo dello spostamento iniziale. Il
-sensore in realtà non esiste: abbiamo generato noi le 25 misure, prendendo
-la formula esatta con $k = 4$ e aggiungendo il rumore, perché è l'unico modo
-di sapere, alla fine, se la stima è corretta. Nel codice cambiano soltanto tre
-cose:
+sensore in realtà non esiste: abbiamo generato noi le 25 misure, prendendo la
+formula esatta con $k = 4$ e aggiungendo il rumore, perché è l'unico modo di
+sapere, alla fine, se la stima è corretta. Nel codice cambia poco. Il parametro
+da stimare va creato e consegnato all'ottimizzatore, nel residuo prende il
+posto di $k$, e nella loss entra il termine dei dati:
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -1442,10 +1441,10 @@ valore vero $k = 4$, quello con cui avevamo generato le misure. Con il seme 42
 gaussiano di scarto tipico 0,05, estratto dopo i punti di collocazione;
 trentamila epoche) la stima si ferma a $3{,}95$, e per arrivarci la rete
 ricostruisce l'intera traiettoria: la rigidezza della molla, che nessuno ha
-misurato, si ottiene come sottoprodotto dello stesso addestramento. Con il
-seme 7, che cambia sia l'inizializzazione della rete sia il rumore delle
-misure, la stima si ferma a $3{,}76$: una sola corsa non basta a fare una
-misura, e nemmeno due.
+misurato, si ottiene come sottoprodotto dello stesso addestramento. Con il seme
+7, che cambia l'inizializzazione della rete, i punti di collocazione e il
+rumore delle misure, la stima si ferma a $3{,}76$: una sola corsa non basta a
+fare una misura, e nemmeno due.
 
 Il problema inverso mostra anche un fatto inatteso: la traiettoria
 ricostruita è più accurata di quella ottenuta conoscendo tutta la legge,
@@ -1516,19 +1515,20 @@ minimi quadrati sul modello della molla:
 Unire i puntini con una curva morbida lascia uno scarto massimo attorno a
 $0{,}11$, pari all'errore delle misure peggiori: chi si limita a questo ne
 ricopia anche gli errori, e non può diventare più preciso dei puntini che ha.
-La PINN, con $0{,}064$ e $0{,}067$, scende sotto l'errore delle misure che le
-sono state date, cioè sbaglia meno del sensore da cui ha imparato. Fra tutte le
-curve che passano vicino a quei venticinque punti, infatti, la legge mantiene
-soltanto quelle che una molla potrebbe percorrere, e scarta le altre, rumore
-compreso.
+La PINN, con $0{,}064$ e $0{,}067$, scende sotto l'errore massimo delle misure
+che le sono state date: nel punto in cui sbaglia di più, sbaglia meno di quanto
+sbagli il sensore nella sua misura peggiore. Fra tutte le curve che passano
+vicino a quei venticinque punti, infatti, la legge mantiene soltanto quelle che
+una molla potrebbe percorrere, e scarta le altre, rumore compreso.
 
 Il confronto che conta davvero, però, è il secondo. L'adattamento ai minimi
 quadrati del modello della molla, con le stesse tre incognite che la PINN di
 fatto ricava (la rigidezza, la posizione e la velocità di partenza), fa meglio
 sotto entrambi gli aspetti. Il suo scarto massimo mediano è la metà di quello
 della PINN, e in novanta estrazioni su cento resta sotto quello di entrambe le
-corse della PINN. Anche la rigidezza stimata, in novanta estrazioni su cento,
-cade fra $3{,}91$ e $4{,}09$, un intervallo da cui il $3{,}76$ del seme 7 resta
+corse della PINN (che sono due soltanto, contro cento estrazioni: il confronto
+è indicativo). Anche la rigidezza stimata, in novanta estrazioni su cento, cade
+fra $3{,}91$ e $4{,}09$, un intervallo da cui il $3{,}76$ del seme 7 resta
 fuori. Nemmeno questo metodo è infallibile, perché il problema non è convesso
 e, partendo da $k = 1$, ogni tanto si ferma su una frequenza sbagliata; ma su
 un problema con tre incognite e un solutore a disposizione rimane superiore
@@ -1562,12 +1562,12 @@ anche gli errori del sensore, gobba per gobba. Lo studente invece non li copia:
 una gobba che nessuna molla farebbe gli fa perdere punti sulla regola, e
 togliendola elimina anche buona parte dell'errore.
 
-In classe c'è però un terzo compagno, il più bravo. Sa già disegnare il moto
-di qualunque molla, purché gli si dica quanto è dura, da dove parte e con che
-velocità, e prova valori diversi per questi tre numeri finché il disegno passa
-vicino ai puntini. Fa meglio dello studente, anche se ogni tanto, partendo da
-una molla troppo morbida, si ferma su un'oscillazione sbagliata. Il suo
-metodo, però, funziona soltanto finché mancano pochi numeri e c'è già un
+In classe c'è però un terzo compagno, il più bravo. Sa già disegnare il moto di
+qualunque molla, purché gli si dica quanto è dura, da dove parte e con che
+velocità, e prova valori diversi per questi tre numeri finché il disegno non
+passa vicino ai puntini. Fa meglio dello studente, anche se ogni tanto,
+partendo da una molla troppo morbida, si ferma su un'oscillazione sbagliata. Il
+suo metodo, però, funziona soltanto finché mancano pochi numeri e c'è già un
 programma che sa disegnare il moto. Quando a mancare è una mappa intera, come
 la pressione in ogni punto di un'arteria, lo studente fa lo stesso lavoro di
 sempre, mentre il compagno bravo deve farsi scrivere un programma nuovo.
@@ -1591,8 +1591,8 @@ una molla ferma a riposo, il residuo si annullerebbe per ogni $k$.
 
 Il termine di fisica agisce come una proiezione dei dati sulla varietà a tre
 dimensioni delle soluzioni dell'equazione, parametrizzata da $(k, u_0, v_0)$.
-L'interpolante cubica, che ignora questa varietà, ha un errore dell'ordine del
-rumore, mentre la PINN scende al di sotto.
+L'interpolante cubica, che ignora questa varietà, ha uno scarto massimo vicino
+all'errore della misura peggiore, mentre la PINN scende al di sotto.
 
 Il termine di paragone corretto è però la stima parametrica,
 $\min_{k,u_0,v_0}\sum_i \big(u(t_i;\,k,u_0,v_0) - \tilde u_i\big)^2$, con $u$
@@ -1601,18 +1601,19 @@ a un metodo a regione di fiducia (`least_squares`). Sotto rumore gaussiano
 indipendente è lo stimatore di massima verosimiglianza, e su questi dati
 dimezza lo scarto della PINN e concentra $\hat k$ attorno a 4. Il suo punto
 debole è la non convessità in $k$, comune a ogni stima di una frequenza: la
-somma dei quadrati ha minimi locali a frequenze sbagliate, e partendo da
-$k = 1$ una piccola frazione delle corse vi si ferma. La PINN presenta lo
-stesso paesaggio in un'altra forma, la varianza fra semi ($3{,}95$ contro
-$3{,}76$). Il suo vantaggio è strutturale: quando l'incognita è un campo (una
-diffusività $\alpha(\mathbf{x})$, una sorgente), la stima parametrica diventa
-un problema vincolato da una PDE, che si risolve con il metodo dello stato
-aggiunto e un solutore scritto su misura {cite}`plessix2006adjoint`, mentre
-per la PINN il problema resta lo stesso, non vincolato.
+somma dei quadrati ha minimi locali a frequenze sbagliate, e partendo da $k =
+1$ una piccola frazione delle corse vi si ferma. La PINN risente della non
+convessità in un'altra forma, la varianza fra semi ($3{,}95$ contro $3{,}76$),
+a cui contribuisce anche il rumore diverso delle misure. Il suo vantaggio è
+strutturale: quando l'incognita è un campo (una diffusività
+$\alpha(\mathbf{x})$, una sorgente), la stima parametrica diventa un problema
+vincolato da una PDE, che si risolve con il metodo dello stato aggiunto e un
+solutore scritto su misura {cite}`plessix2006adjoint`, mentre per la PINN il
+problema resta lo stesso, non vincolato.
 
 `````
 
-Le modifiche al codice sono soltanto tre, ma aprono la strada a problemi molto
+Le modifiche al codice sono poche, ma aprono la strada a problemi molto
 diversi: quelli del medico legale che risale all'ora del decesso, del
 geofisico che deduce la struttura del sottosuolo dalle onde sismiche,
 dell'ingegnere che stima l'usura di un componente dai sensori. È la famiglia
@@ -1635,23 +1636,22 @@ necessariamente quello in cui sono il metodo migliore.
   sulla partenza, cioè sul punto e sulla pendenza da cui la curva parte; dove
   conta anche lo spazio, come nella sbarra che si scalda, si aggiunge il
   comportamento ai bordi. Di solito alla partenza si dà più peso, qui cento
-  volte quello delle altre voci. Su dieci corse, però, con il peso cento
-  e con il peso uno la rete sbaglia strada lo stesso numero di volte, cinque,
-  e fra le corse riuscite quelle con il peso uno arrivano molto più vicine
-  alla curva vera: quel peso si sceglie per tentativi, e non garantisce la
-  strada giusta.
-- La curva deve essere liscia: se è fatta di segmenti dritti attaccati uno
-  dopo l'altro, come quelli prodotti dalla ReLU, non ha curvatura da nessuna
-  parte, e il professore non vedrebbe più la parte più importante della
-  regola. Per questo qui si torna alla vecchia S centrata nello zero, la tanh.
+  volte quello dell'altra voce. Su dieci corse, però, con il peso cento e con
+  il peso uno la rete sbaglia strada lo stesso numero di volte, cinque, e fra
+  le corse riuscite quelle con il peso uno arrivano molto più vicine alla curva
+  vera: quel peso si sceglie per tentativi, e non garantisce la strada giusta.
+- La curva deve essere liscia: se è fatta di segmenti dritti attaccati uno dopo
+  l'altro, come quelli prodotti dalla ReLU, non ha curvatura da nessuna parte,
+  e il professore non vede più la parte più importante della regola. Per questo
+  qui si torna alla vecchia S centrata nello zero, la tanh.
 - Il meccanismo deve registrare anche i propri calcoli (`create_graph=True`),
   perché la pendenza appena calcolata serve altre due volte: per ricavarne la
   curvatura e per far arrivare la correzione fino ai pesi. Per questo un'epoca
   di addestramento di una PINN dura più di una normale.
-- Sulla molla con attrito (massa 1, attrito 0,4, rigidezza 4) la rete
-  ricostruisce l'oscillazione senza aver mai visto un solo valore della
-  soluzione oltre la partenza: un'oscillazione ogni 3,16 secondi, con
-  l'ampiezza scesa al 13,5% dopo 10 secondi. La precisione, però, non è
+- La molla con attrito (massa 1, attrito 0,4, rigidezza 4) compie
+  un'oscillazione ogni 3,16 secondi, e dopo 10 secondi la sua ampiezza è scesa
+  al 13,5%. La rete ne ricostruisce bene la prima metà senza aver mai visto un
+  solo valore della soluzione oltre la partenza. La precisione, però, non è
   quella che la loss lascerebbe credere. Lo scarto dalla curva vera arriva a
   0,15, cioè al 15% dello spostamento di partenza, e nella seconda metà
   dell'intervallo, lontano dall'unico ancoraggio, è più del doppio che nella
@@ -1686,9 +1686,9 @@ necessariamente quello in cui sono il metodo migliore.
 
 ```{admonition} Da ricordare
 :class: important
-- La differenziazione automatica, usata finora rispetto ai pesi e applicata
-  ora all'ingresso (con `create_graph=True` per poter derivare ancora),
-  rende la rete $u_\theta$ una funzione derivabile, alla quale si può imporre
+- La differenziazione automatica, usata finora rispetto ai pesi e applicata ora
+  all'ingresso (con `create_graph=True` per poter derivare ancora), calcola in
+  modo esatto le derivate della rete $u_\theta$, alla quale si può così imporre
   un'equazione differenziale.
 - La loss di una PINN somma la media dei quadrati dei residui sui punti di
   collocazione (il termine di fisica) e gli scarti sulle condizioni iniziali e
@@ -1696,28 +1696,28 @@ necessariamente quello in cui sono il metodo migliore.
   scegliere per tentativi: sull'oscillatore $\lambda_0 = 100$ non riduce le
   corse che collassano rispetto a $\lambda_0 = 1$, e peggiora la precisione.
   L'errore è controllato dall'integrale di $|r_\theta|$ su tutto il dominio,
-  che la loss stima soltanto sui punti di collocazione.
+  mentre la loss conosce il residuo soltanto nei punti di collocazione.
 - Si usa `tanh` e non ReLU: la ReLU ha derivata seconda nulla quasi ovunque e
-  renderebbe il residuo cieco al termine principale dell'equazione;
-  l'attivazione deve avere tante derivate continue quanto è l'ordine
-  dell'operatore.
+  renderebbe il residuo cieco al termine principale dell'equazione; in generale
+  basta che l'attivazione abbia tante derivate continue quante ne indica
+  l'ordine dell'operatore.
 - Il dettaglio pratico decisivo è `create_graph=True`, che mantiene
   derivabile la derivata, così da poter calcolare $u''$ e far passare
   `backward()` attraverso il residuo.
 - Sull'oscillatore smorzato ($m=1$, $c=0{,}4$, $k=4$) la PINN si avvicina alla
   soluzione analitica $u(t)=e^{-0{,}2t}(\cos\omega_d t +
   0{,}1005\,\sin\omega_d t)$, $\omega_d=\sqrt{3{,}96}$, senza aver visto un
-  solo dato oltre le condizioni iniziali. Lo scarto massimo, però, è di
+  solo dato oltre alle condizioni iniziali. Lo scarto massimo, però, è di
   $\approx 0{,}15$ e non di $10^{-3}$, ed è concentrato nella coda
   dell'intervallo.
 - Una loss di fisica piccola non implica una soluzione corretta. Su sei semi,
   le due corse con $\mathcal{L}_{\text{fisica}}$ più bassa sono quelle con
-  l'errore più grande: $u \equiv 0$ annulla il residuo dell'equazione
-  omogenea, e $\lambda_0=100$ rende quella scorciatoia meno attraente ma non
-  la vieta. Su dieci semi collassano cinque corse (al 95%, con l'intervallo di
-  Wilson, una frazione fra 0,24 e 0,76). In pratica servono più semi e la
-  loss di fisica misurata anche fuori dai punti di collocazione, e non ci si
-  deve mai fidare della sola loss.
+  l'errore più grande: $u \equiv 0$ annulla il residuo dell'equazione omogenea,
+  e $\lambda_0=100$ dà più peso alla partenza, che quella scorciatoia viola, ma
+  non basta a vietarla. Su dieci semi collassano cinque corse (al 95%, con
+  l'intervallo di Wilson, una frazione fra 0,24 e 0,76). In pratica servono più
+  semi e la loss di fisica misurata anche fuori dai punti di collocazione, e
+  non ci si deve mai fidare della sola loss.
 - L'idea risale al 1994 {cite}`dissanayake1994neural` (vincolo *soft*, cioè
   penalità nella loss), con antecedenti nel 1990 {cite}`lee1990neural`; il
   lavoro di Lagaris del 1998 {cite}`lagaris1998artificial` è la variante a

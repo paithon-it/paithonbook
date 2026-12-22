@@ -107,17 +107,17 @@ Consideriamo un predittore $g$ addestrato a minimizzare l'errore quadratico
 $\mathbb{E}\,\lVert \mathbf{y} - g(\mathbf{x}) \rVert^2$ su un futuro
 $\mathbf{y}$ intrinsecamente stocastico. L'ottimo è la {doc}`media
 condizionata </RetiNeurali/da-dove-viene-la-loss>` $g^*(\mathbf{x}) =
-\mathbb{E}[\mathbf{y} \mid \mathbf{x}]$. Quando la distribuzione ha molti
-modi distinti, la loro media è un'immagine sfocata che non corrisponde a
-*nessun* futuro reale, ed è per questo che la predizione video nello spazio
-dei pixel produce immagini fantasma, lattiginose. La proposta di
+\mathbb{E}[\mathbf{y} \mid \mathbf{x}]$. Quando la distribuzione ha molte mode
+distinte, la loro media è un'immagine sfocata che non corrisponde a *nessun*
+futuro reale, ed è per questo che la predizione video nello spazio dei pixel
+produce immagini fantasma, lattiginose. La proposta di LeCun
 {cite}`lecun2022path` è la JEPA (*Joint-Embedding Predictive Architecture*).
 Due encoder mappano il contesto e il target nello spazio delle
 rappresentazioni, $\mathbf{s}_x = f_\phi(\mathbf{x})$ e $\mathbf{s}_y =
-\bar{f}_{\bar{\phi}}(\mathbf{y})$; la barra indica che il secondo encoder è
-una copia del primo mantenuta in ritardo, per ragioni che il paragrafo sul
-ritorno del collasso chiarisce. Un predictor $g_\theta$ opera interamente in
-questo spazio:
+\bar{f}_{\bar{\phi}}(\mathbf{y})$; la barra indica che il secondo encoder è una
+copia del primo mantenuta in ritardo, per ragioni che il paragrafo sul ritorno
+del collasso chiarisce. Un predictor $g_\theta$ opera interamente in questo
+spazio:
 
 $$
 E(\mathbf{x}, \mathbf{y}, \mathbf{z}) = \big\lVert\, g_\theta(\mathbf{s}_x, \mathbf{z}) - \mathbf{s}_y \,\big\rVert_2^2,
@@ -165,17 +165,18 @@ tutto, è il collasso, e contro di esso serve una difesa.
 
 `````
 
-La {numref}`fig-jepa-architettura` mette a confronto i due approcci, uno
-sopra l'altro, e ne introduce i termini. Il contesto $\mathbf{x}$ è la parte
+La {numref}`fig-jepa-architettura` mette a confronto i due approcci, uno sopra
+l'altro, e ne introduce i termini. Il contesto $\mathbf{x}$ è la parte
 dell'input che il modello vede, il target $\mathbf{y}$ (il bersaglio) è la
-parte da prevedere. Un encoder ne produce le rappresentazioni, cioè i vettori
-$\mathbf{s}_x$ e $\mathbf{s}_y$, e il predictor stima $\mathbf{s}_y$ a
+parte da prevedere. Due encoder ne producono le rappresentazioni, cioè i
+vettori $\mathbf{s}_x$ e $\mathbf{s}_y$, e il predictor stima $\mathbf{s}_y$ a
 partire da $\mathbf{s}_x$. Un decoder, al contrario, ricostruirebbe l'input
-pixel per pixel. Riassunto, embedding, rappresentazione e «spazio delle idee»
-indicano la stessa cosa, detta in registri diversi. Anche *latente* ha spesso
-questo significato («spazio latente»), ma negli articoli indica pure la
-variabile $\mathbf{z}$ della JEPA, che non riassume niente di ciò che il
-modello ha visto: sceglie uno fra i futuri possibili.
+pixel per pixel. Riassunto, embedding e rappresentazione indicano la stessa
+cosa, detta in registri diversi, e lo «spazio delle idee» è lo spazio a cui
+questi vettori appartengono. Anche *latente* ha spesso questo significato
+(«spazio latente»), ma negli articoli indica pure la variabile $\mathbf{z}$
+della JEPA, che non riassume niente di ciò che il modello ha visto: sceglie uno
+fra i futuri possibili.
 
 ```{figure} ../figures/jepa-architettura.svg
 :name: fig-jepa-architettura
@@ -213,12 +214,12 @@ bersaglio è prodotto da un encoder i cui parametri dipendono dalla stessa
 loss; in un modello generativo, invece, il bersaglio è il dato stesso, che
 nessun addestramento può modificare.
 
-Nel documento del 2022 LeCun indica la famiglia di rimedi che preferisce,
-già incontrata fra i modelli a energia. Invece di costruire risposte
-sbagliate da penalizzare, si impedisce al modello di assegnare a tutti gli
-input lo stesso riassunto, ad esempio obbligandolo a tenerli diversi fra
-loro. Nei sistemi JEPA costruiti da Meta,
-però, la difesa effettiva è un'altra, più semplice e più sottile.
+Nel documento del 2022 LeCun indica la famiglia di rimedi che preferisce, già
+incontrata fra i modelli a energia. Invece di costruire risposte sbagliate da
+penalizzare, si impedisce al modello di assegnare a tutti gli input lo stesso
+riassunto, ad esempio obbligandolo a tenere quei riassunti diversi fra loro.
+Nei sistemi JEPA costruiti da Meta, però, la difesa effettiva è un'altra, più
+semplice e più sottile.
 
 Questa difesa ha tre componenti, che non hanno la stessa importanza
 ({numref}`fig-jepa-tre-pezzi`).
@@ -241,7 +242,7 @@ cosa c'è nella parte coperta. L'insegnante, che vede la foto intera, scrive
 la descrizione giusta, e il voto misura quanto le due descrizioni coincidono.
 Se allievo e insegnante potessero mettersi d'accordo, l'imbroglio sarebbe
 immediato: risponderebbero entrambi, sempre, «boh». Le descrizioni sarebbero
-identiche e i voti perfetti, senza che nessuno dei due abbia mai guardato la
+identiche e i voti perfetti, senza che nessuno dei due avesse mai guardato la
 foto.
 
 La prima accortezza è che le lamentele sul voto non raggiungano mai
@@ -252,12 +253,12 @@ Così l'insegnante non può accordarsi con l'allievo per facilitare il
 compito, e all'allievo non resta che inseguire le descrizioni
 dell'insegnante.
 
-La seconda accortezza riguarda l'allievo: la sua descrizione, prima di
-arrivare all'insegnante, passa per un traduttore che lavora soltanto per lui
-e che l'insegnante non ha, il *predictor*. Il traduttore rende diversi i due
-ruoli, e nei sistemi reali è importante quanto il silenzio dell'insegnante:
-se si toglie il traduttore, o si restituisce la voce all'insegnante,
-l'imbroglio ricomincia.
+La seconda accortezza riguarda l'allievo: la sua descrizione, prima di essere
+confrontata con quella dell'insegnante, passa per un traduttore che lavora
+soltanto per lui e che l'insegnante non ha, il *predictor*. Il traduttore rende
+diversi i due ruoli, e nei sistemi reali è importante quanto il silenzio
+dell'insegnante: se si toglie il traduttore, o si restituisce la voce
+all'insegnante, l'imbroglio ricomincia.
 
 La terza accortezza è usare come insegnante una **copia lenta
 dell'allievo**. Non è una seconda rete addestrata a parte, ma l'allievo
@@ -413,7 +414,7 @@ predetta e la rappresentazione bersaglio della singola patch $j$. Il
 confronto avviene quindi patch per patch, e non fra due riassunti dell'intero
 blocco. V-JEPA e V-JEPA 2 sostituiscono poi la norma $L_2$ al quadrato con la
 norma $L_1$, che gli autori trovano più stabile {cite}`bardes2024revisiting`;
-anche l'energia con cui V-JEPA 2 pianifica è calcolata in norma $L_1$.
+anche l'energia con cui V-JEPA 2-AC pianifica è calcolata in norma $L_1$.
 
 Un dettaglio dell'architettura è decisivo: l'encoder target elabora
 l'immagine intera, e i bersagli si ottengono mascherando la sua *uscita*, non
@@ -458,16 +459,16 @@ larghezza dell'immagine. Si copre una regione del video, un'operazione che si
 chiama **mascherare**, e se ne prevedono le rappresentazioni a partire dal
 resto.
 
-Un dettaglio mostra quanto i video pongano un problema diverso. Un video è
-una pila di fotogrammi, e fotogrammi vicini si somigliano quasi in tutto. Se
-la maschera coprisse zone diverse in fotogrammi diversi, il modello potrebbe
-barare, copiando dal fotogramma accanto la parte che nel suo manca. Per
-questo la maschera ha la forma di un **tubo**: all'interno di una stessa clip
-la regione coperta resta ferma e attraversa la pila da parte a parte, come un
-foro che buca tutte le carte di un mazzo nello stesso punto
+Un dettaglio mostra quanto i video pongano un problema diverso. Un video è una
+pila di fotogrammi, e fotogrammi vicini si somigliano quasi in tutto. Se la
+maschera coprisse zone diverse in fotogrammi diversi, il modello potrebbe
+barare, copiando dal fotogramma accanto la parte che manca in quello da
+completare. Per questo la maschera ha la forma di un **tubo**: all'interno di
+una stessa clip la regione coperta resta ferma e attraversa la pila da parte a
+parte, come un foro che buca tutte le carte di un mazzo nello stesso punto
 ({numref}`fig-maschera-a-tubo`). La posizione del foro si estrae a caso per
-ogni clip. La maschera è anche estesa: in media copre circa il 90% del video,
-e dalla piccola parte che resta visibile non si può ricostruire ciò che manca
+ogni clip. La maschera è anche estesa: in media copre circa il 90% del video, e
+dalla piccola parte che resta visibile non si può ricostruire ciò che manca
 prolungandone i bordi. Per indovinare il resto bisogna aver capito la scena.
 
 Queste due proprietà, la forma a tubo e l'estensione, non bastano però da
@@ -541,7 +542,7 @@ azioni (chi nuota, chi suona), e il 72,2% su Something-Something-v2, che
 richiede di capire il *movimento* («spingere qualcosa da sinistra a destra»)
 e non solo l'aspetto.
 
-La sonda del protocollo è un *attentive probe*, molto più complessa di una
+La sonda del protocollo è un *attentive probe*, molto più complesso di una
 testa lineare. È composta da uno strato di cross-attention con un token di
 query appreso, la cui uscita si somma al token di query attraverso una
 connessione residua e passa in un MLP a due strati, poi in una LayerNorm e
@@ -563,7 +564,7 @@ Ne segue una cautela nella lettura dei risultati, la stessa che la
 protocollo misura quanto le rappresentazioni congelate rendano estraibile
 l'informazione sul movimento, non quanto il modello la «capisca», e non
 distingue fra due ipotesi: che l'informazione fosse già presente nel
-backbone, oppure che l'abbia costruita la sonda. Più la sonda è capace, meno
+backbone, oppure che l'avesse costruita la sonda. Più la sonda è capace, meno
 il merito è attribuibile al solo backbone. Il confronto fra metodi resta
 valido finché la sonda è la stessa per tutti, e per questo il protocollo va
 dichiarato insieme al numero.
@@ -580,19 +581,19 @@ conseguenza. Sul banco di prova del movimento, quello dello «spingere da
 sinistra a destra», le risposte giuste passano da sette a quasi otto su dieci
 (77,3% su Something-Something-v2).
 
-Segue un esame più difficile, l'anticipazione: guardando una cucina ripresa
-in soggettiva, il modello deve indovinare che cosa farà la persona nel
-secondo successivo. Può proporre cinque risposte, e si conta
-quante volte quella giusta è fra le cinque; del punteggio si fa poi la media
-sui tipi di azione, così che le azioni rare pesino quanto quelle frequenti.
-Questa misura si chiama *recall@5*. V-JEPA 2 arriva a 39,7 su cento, mentre
-il miglior sistema precedente, otto volte più grande, si fermava a 27,6. È un
-progresso notevole su un compito che resta in gran parte irrisolto, e già
-questo è un buon motivo per diffidare di chi riassume risultati simili
-dicendo che il modello «ci riesce».
+Segue un esame più difficile, l'anticipazione: guardando una cucina ripresa in
+soggettiva, il modello deve indovinare che cosa farà la persona nel secondo
+successivo. Può proporre cinque risposte, e si conta quante volte quella giusta
+è fra le cinque; del punteggio si fa poi la media sui tipi di azione, così che
+le azioni rare pesino quanto quelle frequenti. Questa misura si chiama
+*recall@5*. V-JEPA 2 arriva a 39,7 su cento, mentre il miglior sistema
+precedente, otto volte più grande, si fermava a 27,6. È un progresso notevole
+in un compito che resta in gran parte irrisolto, e già questo è un buon motivo
+per diffidare di chi riassume risultati simili dicendo che il modello «ci
+riesce».
 
 La parte concettualmente nuova è **V-JEPA 2-AC** (*action-conditioned*,
-condizionato sulle azioni), la variante che arriva a controllare un robot
+condizionato alle azioni), la variante che arriva a controllare un robot
 reale. Il meccanismo è quello della JEPA generale, applicato a un braccio
 meccanico. Al robot si fornisce un’**immagine-obiettivo** (la tazza sopra il
 piatto), e [il modello immagina l'effetto di centinaia di comandi possibili e
@@ -612,7 +613,7 @@ dataset pubblico, cioè da una raccolta di dati preparata per addestrare
 modelli, che chiunque può scaricare. Le registrazioni riportano anche
 come si è mosso il braccio istante per istante, perché la macchina registra
 questa informazione mentre lavora. Nessuno ha annotato invece tutto il resto:
-quale compito si stesse svolgendo, se sia riuscito, se chi guidava il braccio
+quale compito si stesse svolgendo, se fosse riuscito, se chi guidava il braccio
 fosse bravo. Quei video sono descritti come «non etichettati» proprio per
 questo: manca il giudizio su che cosa si stesse facendo e su come sia andata,
 non l'informazione sui movimenti. La
@@ -642,7 +643,7 @@ dito. È un inizio notevole, ma il robot non è ancora un maggiordomo.
 
 `````{tab} Superiore
 
-Sopra l'encoder congelato si addestra un predictor condizionato sulle azioni,
+Sopra l'encoder congelato si addestra un predictor condizionato alle azioni,
 usando meno di 62 ore di video del dataset pubblico DROID. L'espressione «non
 etichettati» che l'articolo usa per questi video si fraintende facilmente,
 perché le azioni sono presenti e su di esse poggia tutta la variante AC. Il
@@ -665,15 +666,14 @@ $$
 \big\lVert\, g_\theta(\hat{\mathbf{a}}_{1:T};\, \mathbf{s}_k, \mathbf{e}_k) - \mathbf{s}_g \,\big\rVert_1,
 $$
 
-dove $g_\theta$ è il predictor condizionato sulle azioni, srotolato per $T$
+dove $g_\theta$ è il predictor condizionato alle azioni, srotolato per $T$
 passi. Si tratta di un'energia della coppia (azioni, obiettivo), minimizzata
-sulle azioni come la JEPA generale la minimizzava sulla variabile latente
-{cite}`assran2025vjepa`. Della sequenza ottima si esegue soltanto la prima
-azione, poi si osserva il nuovo stato e si ripianifica. Il compito non è
-espresso come una ricompensa, ma come un'immagine da raggiungere, e quindi
-sta dentro l'energia: è la stessa scelta che l’{doc}`inferenza attiva
-</WorldModels/inferenza-attiva>` compie mettendo le preferenze nei priori del
-modello.
+sulle azioni come la JEPA generale minimizzava la propria sulla variabile
+latente {cite}`assran2025vjepa`. Della sequenza ottima si esegue soltanto la
+prima azione, poi si osserva il nuovo stato e si ripianifica. Il compito non è
+espresso come una ricompensa, ma come un'immagine da raggiungere, e quindi sta
+dentro l'energia. L’{doc}`inferenza attiva </WorldModels/inferenza-attiva>` va
+oltre, e mette le preferenze nei priori del modello.
 
 L'ottimizzazione usa il *Cross-Entropy Method*: si campionano 800 soluzioni
 candidate da distribuzioni gaussiane, si tengono le dieci migliori, se ne
@@ -981,10 +981,11 @@ direzioni dello spazio. Questo collasso più sottile, e le misure capaci di
 rilevarlo, sono l'argomento della {doc}`sezione sul collasso e la sua misura
 </AutoSupervisione/collasso-e-misura>`.
 
-Rispetto ai sistemi reali, all'esperimento mancano un Vision Transformer al
-posto delle due piccole reti, l'indicazione di *dove* si trova ogni tessera da
-prevedere e la scala dei dati, milioni di immagini e di ore di video. La
-logica, però, è la stessa.
+Rispetto ai sistemi reali, all'esperimento mancano i Vision Transformer al
+posto delle due piccole reti (uno per l'encoder, uno più stretto per il
+predictor), l'indicazione di *dove* si trova ogni tessera da prevedere e la
+scala dei dati, milioni di immagini e di ore di video. La logica, però, è la
+stessa.
 
 `````{tab} Elementare
 
@@ -1014,7 +1015,7 @@ logica, però, è la stessa.
   ridisegnarli. Il metodo funziona e impara con molto meno calcolo dei
   metodi che ridisegnano, non perché ogni passo costi meno, ma perché ne
   servono molti meno.
-- Nei video la parte coperta diventa un tubo, ferma nello stesso punto per
+- Nei video la parte coperta diventa un tubo, fermo nello stesso punto per
   tutta la clip, così che il modello non possa copiare dal fotogramma
   accanto. L'ultima versione arriva a guidare un braccio robotico in due
   laboratori mai visti, con un'immagine dell'obiettivo al posto delle
@@ -1048,17 +1049,17 @@ logica, però, è la stessa.
   non il segnale, ma non lo garantisce.
 - Il pericolo è il consueto collasso (embedding costanti, energia bassa
   ovunque), e la difesa dei sistemi reali è l'asimmetria fra i due rami,
-  composta da tre componenti: EMA, stop-gradient e predictor su un solo
-  ramo. All'EMA si può rinunciare a certe condizioni: SimSiam la toglie senza
+  composta da tre componenti: EMA, stop-gradient e predictor su un solo ramo.
+  All'EMA si può rinunciare a certe condizioni: SimSiam la toglie senza
   collassare, perdendo qualche punto di accuratezza, mentre BYOL senza EMA
   collassa, a meno di accelerare il predictor. Stop-gradient e predictor sono
   invece necessari insieme: in SimSiam togliere l'uno o l'altro provoca il
   collasso {cite}`chen2021exploring,tian2021understanding`. Nella mini-JEPA a
-  decidere è lo stop-gradient (tolto insieme all'EMA, il sistema collassa),
-  mentre il ruolo del predictor non si vede. L'alternativa senza asimmetria è
-  la regolarizzazione esplicita sul modello di VICReg, che mantiene la
-  varianza di ogni componente sopra una soglia e penalizza le covarianze
-  fuori diagonale.
+  decidere è lo stop-gradient (se lo si toglie insieme all'EMA, il sistema
+  collassa), mentre il ruolo del predictor non si vede. L'alternativa senza
+  asimmetria è la regolarizzazione esplicita sul modello di VICReg, che
+  mantiene la varianza di ogni componente sopra una soglia e penalizza le
+  covarianze fuori diagonale.
 - I-JEPA {cite}`assran2023self` (CVPR 2023): un ViT predice, a partire dal
   contesto, le rappresentazioni di quattro blocchi mascherati, senza
   augmentation costruite a mano. Con l’1% delle etichette di ImageNet supera i
@@ -1067,17 +1068,17 @@ logica, però, è la stessa.
   iterazione più basso: il singolo passo è più pesante del 7%, ma i passi
   sono cinque volte meno, e il fattore dieci confronta due addestramenti
   completi, non due iterazioni.
-- V-JEPA {cite}`bardes2024revisiting` estende lo schema al video, con
-  maschere a blocchi contigui estesi su tutta la clip, che coprono in media
-  il 90%, e con una loss $L_1$. V-JEPA 2 {cite}`assran2025vjepa` scala a
-  oltre un milione di ore di video. Con meno di 62 ore di video DROID privi
-  di annotazioni su compito, ricompensa ed esito, ma con le azioni
+- V-JEPA {cite}`bardes2024revisiting` estende lo schema al video, con maschere
+  a blocchi contigui estesi su tutta la clip, che coprono in media il 90%, e
+  con una loss $L_1$. V-JEPA 2 {cite}`assran2025vjepa` scala a oltre un milione
+  di ore di video. La variante V-JEPA 2-AC, con meno di 62 ore di video DROID
+  privi di annotazioni su compito, ricompensa ed esito, ma con le azioni
   registrate, ottiene una pianificazione robotica zero-shot su bracci Franka,
   in due laboratori i cui ambienti non compaiono nei dati di addestramento.
-  Pianifica minimizzando sulle azioni la distanza $L_1$ fra la
-  rappresentazione predetta e quella dell'immagine-obiettivo: il successo va
-  dal 25% al 100% a seconda del compito, su venti prove per compito, con 16
-  secondi di calcolo per azione.
+  Pianifica minimizzando sulle azioni la distanza $L_1$ fra la rappresentazione
+  predetta e quella dell'immagine-obiettivo: il successo va dal 25% al 100% a
+  seconda del compito, su venti prove per compito, con 16 secondi di calcolo
+  per azione.
 - I risultati a rete congelata vanno letti insieme al protocollo. La sonda è
   un *attentive probe* (in V-JEPA 2, quattro blocchi transformer), quindi i
   risultati misurano quanto l'informazione sia estraibile, non quanto il

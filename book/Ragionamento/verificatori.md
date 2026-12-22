@@ -19,20 +19,20 @@ qualcuno, o qualcosa, sa fare il secondo lavoro.
 Questa asimmetria è già comparsa due volte. Nel
 {doc}`post-training </Transformers/post-training>` una persona giudica due
 poesie senza saperne scrivere una, e su questo si regge il modello di
-ricompensa; nel {doc}`cancello di verifica </IngegneriaLLM/loop-engineering>`
+ricompensa; dal {doc}`cancello di verifica </IngegneriaLLM/loop-engineering>`
 del ciclo di un agente passa soltanto il codice a cui i test danno il via
-libera. L’oggetto che controlla si chiama **verificatore**: una funzione
-$v(x, y)$ che riceve un problema $x$ e una risposta $y$, oppure l’inizio di una
+libera. L’oggetto che controlla si chiama **verificatore**: una funzione $v(x,
+y)$ che riceve un problema $x$ e una risposta $y$, oppure l’inizio di una
 risposta, e restituisce un punteggio, tanto più alto quanto più la risposta
 sembra corretta. Può essere un programma, come il confronto con un risultato
 noto o una batteria di test, oppure un modello addestrato, e in quel caso vale
-quanto ha imparato a distinguere il giusto dallo sbagliato. Nemmeno il programma
-è infallibile: la risposta va prima estratta dal testo e portata in una forma
-canonica, due passaggi che possono sbagliare (lo mostra la sezione sul
-{doc}`rinforzo con ricompense verificabili <rinforzo-verificabile>`), e i test
-controllano soltanto i casi che contengono. Rispetto al modello di ricompensa
-dell’RLHF cambia ciò che si misura: lì il gradimento di una persona, qui la
-correttezza.
+quanto ha imparato a distinguere il giusto dallo sbagliato. Nemmeno il
+programma è infallibile: la risposta va prima estratta dal testo e portata in
+una forma canonica, due passaggi che possono sbagliare (lo mostra la sezione
+sul {doc}`rinforzo con ricompense verificabili <rinforzo-verificabile>`), e i
+test controllano soltanto i casi che contengono. Rispetto al modello di
+ricompensa dell’RLHF cambia ciò che si misura: lì il gradimento di una persona,
+qui la correttezza.
 
 Un verificatore può scegliere fra più risposte già scritte, guidare una ricerca
 passo dopo passo o fare da ricompensa durante l’addestramento. La scelta fra
@@ -202,7 +202,7 @@ fatto, come per una poesia o per un riassunto: lì il verificatore è un modello
 che ha imparato a prevedere un giudizio, e può sbagliare. E può controllare
 meno di quanto si crede, perché il {doc}`cancello dei
 test </IngegneriaLLM/loop-engineering>` dice con certezza che un codice
-sbagliato lo è, ma non che un codice che passa i test sia giusto.
+bocciato è sbagliato, ma non che un codice promosso sia giusto.
 
 ## Scegliere fra N risposte: best-of-N e voto pesato
 
@@ -229,19 +229,19 @@ una sola e scrive 1,65.
 Se conti i fogli per risposta, vince 2,80 con quattro voti contro tre, e la
 maggioranza sbaglia, perché quattro amici sono inciampati nella stessa svista.
 Una nona persona, che non ha risolto niente, guarda i fogli e a ciascuno dà un
-voto da 0 a 1 secondo quanto il ragionamento le sembra corretto: 0,9, 0,8 e 0,9
-ai tre giusti, 0,3, 0,2, 0,4 e 0,1 a quelli senza penne, 0,2 all’ultimo. Con
-questi voti puoi scegliere in due modi. Puoi tenere il foglio col voto più
+voto da 0 a 1 a seconda di quanto il ragionamento le sembra corretto: 0,9, 0,8
+e 0,9 ai tre giusti, 0,3, 0,2, 0,4 e 0,1 a quelli senza penne, 0,2 all’ultimo.
+Con questi voti puoi scegliere in due modi. Puoi tenere il foglio col voto più
 alto, e ti ritrovi con uno che dice 0,50. Oppure puoi far contare tutti i
 fogli, ciascuno con un peso uguale al proprio voto: i tre giusti pesano 2,6 in
 tutto, i quattro senza penne 1,0, e vince ancora 0,50. Fra i due estremi c’è
 una scala. Se ogni decimo di voto in più raddoppia il peso, un foglio da 0,9
 pesa sessantaquattro volte uno da 0,3, e il foglio migliore decide quasi da
-solo: più il peso cresce in fretta con il voto, più si somiglia a «tieni il più
-alto»; se tutti pesano uguale, si torna a contare i fogli. Contare ha senso
-perché la risposta è un numero, e fogli diversi possono arrivare allo stesso: se
-agli amici avessi chiesto un tema, ogni foglio direbbe una cosa sua, contati
-pareggerebbero tutti a uno, e pesati vincerebbe il foglio col voto più alto.
+solo: più il peso cresce in fretta con il voto, più ci si avvicina a «tieni il
+più alto»; se tutti pesano uguale, si torna a contare i fogli. Contare ha senso
+perché la risposta è un numero, e fogli diversi possono arrivare allo stesso:
+se agli amici avessi chiesto un tema, ogni foglio direbbe una cosa sua, contati
+pareggerebbero tutti a uno, e pesandoli vincerebbe il foglio col voto più alto.
 
 I due modi si separano quando chi controlla viene ingannato. Se il foglio senza
 penne che aveva preso 0,3 ha un’aria così curata da meritarsi 0,95, il primo
@@ -358,14 +358,15 @@ soluzioni. Con cento soluzioni conviene far votare le prime tre-cinque, con 3200
 circa le prime trenta.
 
 Il verificatore più economico è il modello stesso, con la probabilità che
-assegna alla propria soluzione, presa come media delle log-probabilità dei
-token perché le soluzioni lunghe non partano svantaggiate. Gli autori della
-self-consistency la usano come peso nel voto e, su GSM8K con un modello da 540
-miliardi di parametri, ottengono il 74,1%, contro il 74,4% della maggioranza;
-con la probabilità dell’intera soluzione, senza la media, il voto scende al
-59,9%. Le soluzioni campionate sembrano al modello quasi ugualmente probabili,
-e gli autori ne concludono che il modello non è ben calibrato e distingue male
-le soluzioni giuste dalle sbagliate {cite}`wang2023selfconsistency`.
+assegna alla propria soluzione, presa come esponenziale della media delle
+log-probabilità dei token perché le soluzioni lunghe non partano svantaggiate.
+Gli autori della self-consistency la usano come peso nel voto e, su GSM8K con
+un modello da 540 miliardi di parametri, ottengono il 74,1%, contro il 74,4%
+della maggioranza; con la probabilità dell’intera soluzione, senza la media, il
+voto scende al 59,9%. Le soluzioni campionate sembrano al modello quasi
+ugualmente probabili, e gli autori ne concludono che il modello non è ben
+calibrato e distingue male le soluzioni giuste dalle sbagliate
+{cite}`wang2023selfconsistency`.
 
 ## Giudicare il risultato o giudicare i passaggi
 
@@ -526,7 +527,8 @@ I due insiemi di addestramento non sono alla pari: il verificatore sul
 risultato ha visto un ordine di grandezza di soluzioni in più, quello sui
 passaggi 800 000 etichette scritte da persone su 75 000 soluzioni a 12 000
 problemi. Gli autori ripetono per questo il confronto su scala ridotta, dove
-l’unica differenza è il tipo di supervisione.
+l’unica differenza è il tipo di supervisione, e il verificatore sui passaggi
+resta in vantaggio.
 
 ## Le etichette dei passaggi senza persone
 
@@ -567,8 +569,8 @@ fortunato a salvare una riga sbagliata. Con il secondo, la stima soft, il voto
 pratica i controllori addestrati con l’una o con l’altra conta vengono quasi
 uguali, e si usa volentieri la prima, che è più semplice. Anche qui il totale
 giusto esiste soltanto per i registri d’esercizio. [I voti raccolti sugli
-esercizi servono a insegnare a un controllore a darli da solo, righe che non ha
-mai visto, senza far ripartire nessuno]{.pt-matita}.
+esercizi servono a insegnare a un controllore a darli da solo, su righe che non
+ha mai visto, senza far ripartire nessuno]{.pt-matita}.
 
 `````
 
@@ -600,10 +602,11 @@ modello di linguaggio; i verificatori addestrati con l’uno o con l’altro
 stimatore non mostrano differenze sostanziali, e su 160 passaggi annotati a
 mano le etichette hard date con LLaMA2-70B come completatore concordano con
 quelle umane nell’86% dei casi già con $M = 4$. Etichettare una soluzione di
-$L$ passaggi richiede $M L$ completamenti, che scrivono in tutto
-$M L (L - 1)/2$ passaggi nuovi. Con le etichette si addestra il PRM con la
-stessa perdita binaria del verificatore sui passaggi, e il completatore serve
-solo in addestramento: la risposta di riferimento è nota soltanto per i
+$L$ passaggi richiede $M L$ completamenti, che scrivono in tutto $M L (L -
+1)/2$ passaggi nuovi (quelli che partono dall’ultimo passaggio non ne scrivono,
+perché resta da dare soltanto la risposta). Con le etichette si addestra il PRM
+con la stessa perdita binaria del verificatore sui passaggi, e il completatore
+serve solo in addestramento: la risposta di riferimento è nota soltanto per i
 problemi di esercizio, mentre in uso il verificatore sui passaggi dà i punteggi
 da solo.
 
@@ -760,12 +763,12 @@ tutti i problemi veri la penna non esiste.
 
 Sia $\xi \sim \mathcal{N}(0, 1)$ il rumore del verificatore. Il punteggio
 grezzo vale $s = \xi + \mu$ per una risposta giusta, $s = \xi$ per una
-sbagliata e $s = \xi + \delta$ per una sbagliata convincente, che è una quota
-$\psi$ delle sbagliate. Se $p$ è la probabilità di rispondere giusto, in $N$
-campioni le giuste sono circa $pN$ e le convincenti $\psi(1 - p)N$: con $N$
-piccolo questo numero atteso è sotto 1 e spesso non ne compare nessuna, con $N$
-grande ne compaiono sempre. Il massimo fra $pN$ gaussiane standard cresce come
-$\sqrt{2 \ln (pN)}$, quello fra le convincenti come
+sbagliata e $s = \xi + \delta$ per una sbagliata convincente; le convincenti
+sono una quota $\psi$ delle sbagliate. Se $p$ è la probabilità di rispondere
+giusto, in $N$ campioni le giuste sono circa $pN$ e le convincenti $\psi(1 -
+p)N$: con $N$ piccolo questo numero atteso è sotto 1 e spesso non ne compare
+nessuna, con $N$ grande ne compaiono sempre. Il massimo fra $pN$ gaussiane
+standard cresce come $\sqrt{2 \ln (pN)}$, quello fra le convincenti come
 $\sqrt{2 \ln (\psi(1 - p)N)}$, e la differenza fra le due radici tende a zero
 al crescere di $N$: a decidere è la differenza delle medie. A rumore
 indipendente, con $\psi > 0$ e $p < 1$ fissi, se $\delta > \mu$ la probabilità
@@ -776,23 +779,23 @@ Nel voto pesato, invece, con un punteggio $v_i$ limitato in $[0, 1]$ (nel
 programma $v_i = \sigma(s_i - \mu/2)$, la sigmoide del punteggio grezzo
 centrata a metà fra le medie delle sbagliate e delle giuste) un campione
 sbagliato aggiunge al più 1 al peso della propria risposta. Per la legge dei
-grandi numeri, con campioni indipendenti,
-$\frac{1}{N}\sum_i \mathbb{1}[a_i = a]\, v_i$ converge al valore atteso
-$\mathbb{E}\big[\mathbb{1}[a_i = a]\, v_i\big]$: vince la risposta che porta
-più punteggio atteso, e le code non decidono. Il limite resta quello del
-verificatore. Se una risposta sbagliata raccoglie più punteggio atteso di
-quella giusta, perché è molto più frequente, nessun $N$ cambia l’esito, e
-l’accuratezza si ferma sotto il pass@$N$ del verificatore esatto.
+grandi numeri, con campioni indipendenti, $\frac{1}{N}\sum_i \mathbb{1}[a_i =
+a]\, v_i$ converge al valore atteso $\mathbb{E}\big[\mathbb{1}[a_i = a]\,
+v_i\big]$: vince la risposta che porta più punteggio atteso, e le code non
+decidono. Il limite resta quello del verificatore. Se una risposta sbagliata
+raccoglie più punteggio atteso di quella giusta, perché è molto più frequente,
+nessun $N$ cambia l’esito di quel problema, e l’accuratezza media su molti
+problemi si ferma sotto il pass@$N$ del verificatore esatto.
 
 `````
 
 Il programma costruisce questo mondo: 2000 problemi, ciascuno con una
 probabilità di successo diversa, 1024 soluzioni per problema, un verificatore
 che alza il punteggio delle giuste di $\mu = 1$ e una quota $\psi = 2\%$ di
-sbagliate convincenti che lo alzano di $\delta = 3$. Nel codice sono `MU`,
-`SALTO` e `QUOTA`. Sono assunzioni scelte per mostrare il meccanismo, e non
-la misura di un verificatore vero. La simulazione confronta quattro regole al
-crescere di $N$, accanto al costo della scelta misurato con la divergenza di
+sbagliate convincenti, il cui punteggio sale di $\delta = 3$. Nel codice sono
+`MU`, `SALTO` e `QUOTA`. Sono assunzioni scelte per mostrare il meccanismo, e
+non la misura di un verificatore vero. La simulazione confronta quattro regole
+al crescere di $N$, accanto al costo della scelta misurato con la divergenza di
 Kullback-Leibler in nat (l’unità dei logaritmi naturali), e mette poi la
 formula di quel costo a confronto con il calcolo esatto su dieci e su 200 000
 esiti possibili.
@@ -868,7 +871,7 @@ risposta sola giusta: 0.399, sbagliate convincenti: 0.020
 ```
 
 Il best-of-N sale da 0,401 con una sola risposta a 0,571 con otto, poi scende, e
-a 1024 soluzioni vale 0,244, cioè meno di una risposta sola. La maggioranza si
+a 1024 soluzioni vale 0,244, cioè meno che con una risposta sola. La maggioranza si
 ferma poco sopra 0,51, e il voto pesato sale a 0,59 e ci resta. Con il
 verificatore esatto la quota arriva a 0,988: la distanza fra quella colonna e le
 altre è ciò che si perde non avendo un verificatore esatto.
@@ -903,25 +906,26 @@ Contro questo errore si somma invece di prendere il massimo, quando le risposte
 si possono confrontare e il verificatore non è abbastanza forte per il compito,
 e si ferma $N$ prima della gobba. Nella scelta fra $N$ risposte può aiutare
 anche un verificatore sui passaggi, che nel confronto di Lightman non cede. Si
-riaddestra il verificatore sui propri errori: Lightman e colleghi mostrano a chi
+riaddestra il verificatore sui suoi errori: Lightman e colleghi mostrano a chi
 etichetta le soluzioni sbagliate che il loro verificatore giudica convincenti.
 In un esperimento su scala ridotta, in cui le etichette le dà il loro
 verificatore più grande al posto delle persone, questa scelta rende i dati
 circa 2,6 volte più efficienti, cioè per la stessa accuratezza ne servono meno
 {cite}`lightman2023verify`. E dove un controllo esatto esiste, si usa quello.
 La ricetta di DeepSeek-R1 lo fa per il rinforzo: per DeepSeek-R1-Zero,
-addestrato sui compiti di ragionamento con il solo rinforzo, rinuncia ai
-modelli di ricompensa appresi, sul risultato o sui passaggi, perché li ritiene
-esposti al reward hacking (il modello addestrato impara a sfruttarne i difetti)
-nell’addestramento su larga scala, e perché riaddestrarli costa. Quanto al
-verificatore sui passaggi, gli autori lo dicono capace di riordinare bene le
-prime risposte, e gli trovano tre difficoltà: definire che cosa sia un
-passaggio; stabilire se un passaggio intermedio sia giusto, perché le etichette
-date da un modello possono non essere soddisfacenti e quelle date da persone
-non crescono con la scala; e il reward hacking, con il costo di riaddestrarlo
-{cite}`guo2025deepseek`. Come si costruiscono ricompense che non si lasciano
-ingannare, e che cosa succede quando il controllo è un programma, lo racconta la
-sezione sul {doc}`rinforzo con ricompense verificabili <rinforzo-verificabile>`.
+addestrato sui compiti di ragionamento con il solo rinforzo, gli autori
+rinunciano ai modelli di ricompensa appresi, sul risultato o sui passaggi,
+perché li ritengono esposti al reward hacking (il modello addestrato impara a
+sfruttarne i difetti) nell’addestramento su larga scala, e perché riaddestrarli
+costa. Quanto al verificatore sui passaggi, lo dicono capace di riordinare bene
+le $N$ risposte migliori, e gli trovano tre difficoltà: definire che cosa sia
+un passaggio; stabilire se un passaggio intermedio sia giusto, perché le
+etichette date da un modello possono non essere soddisfacenti e quelle date da
+persone non crescono con la scala; e il reward hacking, con il costo di
+riaddestrarlo {cite}`guo2025deepseek`. Come si costruiscono ricompense che non
+si lasciano ingannare, e che cosa succede quando il controllo è un programma,
+lo racconta la sezione sul {doc}`rinforzo con ricompense verificabili
+<rinforzo-verificabile>`.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
@@ -932,9 +936,9 @@ sezione sul {doc}`rinforzo con ricompense verificabili <rinforzo-verificabile>`.
   punteggio a una risposta, ed è esatto come la penna oppure appreso come
   un’occhiata.
 - Fra più risposte puoi tenere quella dal punteggio più alto (best-of-N) oppure
-  far votare tutte con un peso uguale al punteggio. Contare i fogli e tenere il
-  voto più alto sono i due estremi, e il voto pesato sta in mezzo; si possono
-  contare, però, solo risposte che coincidono, come i numeri.
+  farle votare tutte con un peso uguale al punteggio. Contare i fogli e tenere
+  il voto più alto sono i due estremi, e il voto pesato sta in mezzo; si
+  possono contare, però, solo risposte che coincidono, come i numeri.
 - Giudicare soltanto il risultato lascia passare le strade sbagliate che
   arrivano a un totale giusto; giudicare ogni riga le vede, ma costa uno
   scontrino per riga. I voti delle righe si possono avere senza persone, facendo
@@ -962,20 +966,20 @@ sezione sul {doc}`rinforzo con ricompense verificabili <rinforzo-verificabile>`.
   etichetta 1 anche a strade sbagliate; quello sui passaggi usa $c_k$ fino al
   primo errore e punteggio $\prod_k v_k$ (o $\min_k v_k$, che non penalizza la
   lunghezza). Le etichette senza persone sono stime Monte Carlo del valore
-  $V(x, u_{\le k})$ (soft) o la sua versione hard, distorta verso l’alto ma
+  $V(x, u_{\le k})$ (soft) o della sua versione hard, distorta verso l’alto ma
   usata in pratica con risultati simili, e misurano il potenziale di un
   passaggio e non la sua correttezza.
 - Il best-of-N costa al più $\log N - (N-1)/N$ nat, con uguaglianza per
   punteggi continui, e nell’esperimento di Gao il punteggio vero è una parabola
-  rovesciata in $\kappa = \sqrt{D_{\mathrm{KL}}}$. A rumore
-  indipendente, con $\psi > 0$, $p < 1$ e $\delta > \mu$, l’accuratezza del
-  best-of-N tende a 0; il voto pesato converge al punteggio atteso, le code non
-  decidono, e il limite resta quello del verificatore.
+  rovesciata in $\kappa = \sqrt{D_{\mathrm{KL}}}$. A rumore indipendente, con
+  $\psi > 0$, $p < 1$ e $\delta > \mu$, l’accuratezza del best-of-N tende a 0;
+  il voto pesato, al crescere di $N$, sceglie la risposta con più punteggio
+  atteso, le code non decidono, e il limite resta quello del verificatore.
 ```
 `````
 
-Fin qui il verificatore ha scelto fra risposte già scritte, e il suo errore si
-paga con il numero di risposte fra cui sceglie. Il passo successivo lo porta
-dentro la scrittura, a giudicare i passaggi mentre il modello li produce, e
-chiede di decidere dove conviene
-{doc}`spendere il calcolo <spendere-il-calcolo>`.
+Fin qui il verificatore ha scelto fra risposte già scritte, e il suo errore
+pesa tanto più quante più sono le risposte fra cui sceglie. Il passo successivo
+lo porta dentro la scrittura, a giudicare i passaggi mentre il modello li
+produce, e chiede di decidere dove conviene {doc}`spendere il calcolo
+<spendere-il-calcolo>`.

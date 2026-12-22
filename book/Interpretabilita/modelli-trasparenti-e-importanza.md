@@ -18,8 +18,8 @@ quella di tutti gli altri pazienti. L'asma, dunque, non offriva di per sé
 alcuna protezione: a proteggere era il percorso di cura in cui l'asma faceva
 entrare il paziente. Il modello aveva colto una correlazione vera nei dati, ma
 ne aveva tratto una conclusione che, usata per decidere quali pazienti mandare
-a casa, avrebbe provocato delle morti. Rich Caruana e colleghi hanno raccontato
-questa storia anni dopo {cite}`caruana2015intelligible`, ed è diventata il
+a casa, avrebbe provocato delle morti. Questa storia, raccontata anni dopo da
+Rich Caruana e colleghi {cite}`caruana2015intelligible`, è diventata il
 manifesto di un intero campo di ricerca: se non possiamo *guardare dentro* un
 modello, [non sappiamo su quali scorciatoie si basa, e non possiamo fidarcene
 quando dalle sue risposte dipendono decisioni importanti]{.pt-matita}.
@@ -53,18 +53,21 @@ modelli incontrati nella {doc}`sezione sull'apprendimento supervisionato
 quando la risposta è una quantità come un prezzo, e la regressione logistica,
 quando la risposta è un sì o un no. I numeri associati alle colonne si chiamano
 **pesi**, o **coefficienti** con il termine più usato in statistica, e una
-somma costruita in questo modo si dice pesata. I pesi costituiscono l'intero
-calcolo del modello: non c'è nessun altro passaggio nascosto.
+somma costruita in questo modo si dice pesata. I pesi, insieme a un eventuale
+valore di partenza, sono tutto ciò che il modello ha imparato: nella
+regressione logistica un ultimo passaggio, uguale per tutti i modelli di quel
+tipo, trasforma la somma in una probabilità, e di nascosto non c'è niente.
 
 ```{figure} ../figures/regressione-lineare.svg
 :name: fig-retta-residui
-:alt: "Una nube di punti attraversata da una retta. Ogni punto è un esempio: sull'asse orizzontale la caratteristica misurata, per esempio i metri quadri di una casa, sull'asse verticale la quantità da prevedere, il prezzo. Da ciascun punto scende o sale un segmento verticale fino alla retta, che misura di quanto il modello ha sbagliato su quell'esempio."
+:alt: "Una nube di punti attraversata da una retta. Ogni punto è un esempio: sull'asse orizzontale la caratteristica misurata, per esempio i metri quadri di una casa, sull'asse verticale la quantità da prevedere, il prezzo. Da ciascun punto un segmento verticale scende o sale fino alla retta, e la sua lunghezza misura di quanto il modello ha sbagliato su quell'esempio."
 :width: 84%
 
 La retta e i residui. Ogni punto è un esempio (una casa, con i suoi metri
 quadri e il suo prezzo), e il segmento verticale misura di quanto il modello
 sbaglia su quell'esempio: si chiama residuo. La retta scelta è quella che rende
-i residui complessivamente più piccoli, e nel grafico ciascuno resta visibile.
+più piccola la somma dei quadrati dei residui, e nel grafico ciascun residuo
+resta visibile.
 ```
 
 Il modello della {numref}`fig-retta-residui` ha una proprietà che un modello
@@ -76,11 +79,11 @@ regola e vedere quale parte del calcolo ha prodotto una certa risposta.
 
 Un modello è quindi trasparente quando una persona può leggere dall'inizio alla
 fine la procedura con cui calcola la risposta, e [questo vale finché il modello
-resta piccolo]{.pt-matita}: pochi coefficienti, oppure un albero poco
-profondo. Una somma con diecimila termini o un albero con trenta livelli di
-domande sono costruiti allo stesso modo, ma nessuno è più in grado di leggerli.
-La trasparenza, d'altra parte, non garantisce l'accuratezza: un modello si può
-leggere per intero e sbagliare comunque molte risposte.
+resta piccolo]{.pt-matita}: pochi coefficienti, oppure un albero poco profondo.
+Una somma con diecimila termini o un albero con trenta livelli di domande sono
+costruiti allo stesso modo, ma nessuno è più in grado di seguirli per intero.
+La trasparenza, d'altra parte, non garantisce l'accuratezza: un modello che si
+legge per intero può comunque sbagliare molte risposte.
 
 `````{tab} Elementare
 
@@ -121,7 +124,7 @@ sarebbe diversa.
 
 Lo stesso vale per la regressione logistica, che non risponde soltanto sì o no
 ma accompagna la risposta con una probabilità: dice ad esempio «questo cliente
-restituirà il prestito con probabilità del 65%». La somma delle voci non è
+restituirà il prestito con una probabilità del 65%». La somma delle voci non è
 ancora questa probabilità, perché un totale può risultare enorme o negativo,
 mentre una probabilità è compresa fra zero e uno; un ultimo passaggio
 trasforma il totale in un numero compreso in quell'intervallo. I pesi,
@@ -150,16 +153,17 @@ $p/(1-p)$, ed è quindi l’*odds ratio* fra il valore successivo all'incremento
 quello precedente.
 
 Questa lettura richiede due avvertenze. La prima è che i coefficienti sono
-confrontabili fra loro solo se le feature sono **standardizzate**, cioè
-portate sulla stessa scala: un $w_j$ grande può riflettere semplicemente
-un'unità di misura piccola. La seconda è che la clausola «a parità di tutte le
-altre» diventa fragile quando le feature sono correlate, e la sua fragilità si
-può misurare. Per i minimi quadrati con rumore omoschedastico di varianza
-$\sigma_\varepsilon^2$ (la varianza del rumore, da non confondere con la
-sigmoide $\sigma$ della regressione logistica) vale
+confrontabili fra loro solo se le feature sono **standardizzate**, cioè portate
+sulla stessa scala: un $w_j$ grande può riflettere semplicemente un'unità di
+misura grande (se una distanza è espressa in chilometri invece che in metri, il
+suo coefficiente è mille volte maggiore). La seconda è che la clausola «a
+parità di tutte le altre» diventa fragile quando le feature sono correlate, e
+la sua fragilità si può misurare. Per i minimi quadrati con rumore
+omoschedastico di varianza $\sigma_\varepsilon^2$ (la varianza del rumore, da
+non confondere con la sigmoide $\sigma$ della regressione logistica) vale
 $\operatorname{Var}(\hat{\mathbf{w}}) =
-\sigma_\varepsilon^2(\mathbf{X}^\top\mathbf{X})^{-1}$,
-e per la singola componente
+\sigma_\varepsilon^2(\mathbf{X}^\top\mathbf{X})^{-1}$, e per la singola
+componente
 
 $$
 \operatorname{Var}(\hat{w}_j) =
@@ -173,8 +177,9 @@ Ad esempio, con $R_j^2 = 0{,}99$ la varianza del coefficiente è cento volte
 quella che avrebbe con feature scorrelate; il segno stesso di $\hat{w}_j$ può
 allora cambiare da un campione all'altro, mentre la predizione resta stabile,
 perché i dati determinano bene la somma degli effetti ma non la loro
-ripartizione. Questo fenomeno, la multicollinearità, rende preziose le
-regolarizzazioni Ridge e Lasso della {doc}`sezione sull'overfitting
+ripartizione. È l'effetto della multicollinearità, cioè della dipendenza quasi
+lineare di una feature dalle altre, e rende preziose le regolarizzazioni Ridge
+e Lasso della {doc}`sezione sull'overfitting
 </MachineLearning/overfitting-validazione>`, che accettano una stima distorta
 in cambio di una varianza minore.
 
@@ -184,10 +189,10 @@ eseguirne a mente tutto il calcolo, *scomponibile* se ogni sua parte (un
 coefficiente, una soglia) ha un'interpretazione, e *algoritmicamente
 trasparente* se si capisce come l'addestramento giunge alla soluzione. Il primo
 livello dipende dalla dimensione del modello e non dalla sua famiglia: una
-regressione su migliaia di feature, una lista di regole troppo lunga per
-seguirla a mente o un albero profondo smettono di essere simulabili. Per
-questo Lipton nega che i modelli lineari, le regole e gli alberi siano
-interpretabili di per sé.
+regressione su migliaia di feature, una lista di regole troppo lunga per essere
+seguita a mente o un albero profondo smettono di essere simulabili. Per questo
+Lipton nega che i modelli lineari, le regole e gli alberi siano interpretabili
+di per sé.
 
 `````
 
@@ -212,20 +217,20 @@ per una.
 
 La {numref}`fig-albero-percorso` mostra una forma di trasparenza diversa da
 quella dei modelli lineari, e per certi aspetti più forte. Un modello lineare
-spiega attraverso i pesi, che valgono per tutti gli esempi insieme; un albero
-spiega *il singolo* esempio, con una catena di condizioni che si possono
-verificare una per una.
+spiega ogni esempio con tutti i pesi, che sono gli stessi per tutti; un albero
+spiega *il singolo* esempio con le sole condizioni che lo riguardano, che si
+possono verificare una per una.
 
 Fra i modelli trasparenti che calcolano una somma, anziché porre domande a cui
 si risponde sì o no, ci sono anche i **modelli additivi generalizzati**, che
 estendono la regressione lineare sostituendo a ogni peso una curva. I due
-aggettivi del nome descrivono il meccanismo: sono additivi perché la risposta
-resta una somma di contributi, uno per colonna, che non si mescolano fra loro;
-sono generalizzati perché lo stesso schema vale sia quando la risposta è una
-quantità sia quando è una probabilità. Si indicano quasi sempre con la sigla
-inglese **GAM** (*Generalized Additive Models*). Come si costruiscono, e che
-cosa succede quando l'ipotesi di additività è falsa, lo spiega la
-{doc}`sezione su spline e modelli additivi
+aggettivi del nome descrivono il meccanismo: i modelli sono additivi perché la
+risposta resta una somma di contributi, uno per colonna, che non si mescolano
+fra loro; sono generalizzati perché lo stesso schema vale sia quando la
+risposta è una quantità sia quando è una probabilità. Si indicano quasi sempre
+con la sigla inglese **GAM** (*Generalized Additive Models*). Come si
+costruiscono, e che cosa succede quando l'ipotesi di additività è falsa, lo
+spiega la {doc}`sezione su spline e modelli additivi
 </MachineLearning/curve-al-posto-di-rette>`; qui interessa l'altro aspetto:
 perché si possono leggere.
 
@@ -256,16 +261,16 @@ $$
 
 dove ogni $f_j$ è una funzione liscia stimata dai dati (con spline o smoother)
 e $g$ è la funzione di legame ereditata dai modelli lineari generalizzati:
-l'identità in regressione, il logit in classificazione. Alla funzione $g$ si
-deve l'aggettivo «generalizzato», perché rende il modello utilizzabile anche
-quando la risposta non è continua: senza di essa la somma additiva assumerebbe
-valori su tutta la retta reale anche quando la quantità da prevedere è una
-probabilità. Nel caso logit ogni $f_j$ si interpreta come contributo alle
-*log-odds*, come il termine $w_j x_j$ della regressione logistica, con la
-differenza che l'effetto di un'unità in più cambia lungo la scala di $x_j$
-anziché restare pari a $w_j$ {cite}`hastie1986generalized`. È l'additività a
-conservare la leggibilità: poiché il modello non contiene termini di
-interazione, ogni curva si può esaminare da sola.
+l'identità in regressione, il logit in classificazione. L'aggettivo
+«generalizzato» si deve alla funzione $g$, che rende il modello utilizzabile
+anche quando la risposta non è continua: senza di essa la predizione sarebbe la
+somma stessa, che può assumere qualunque valore reale, anche quando la quantità
+da prevedere è una probabilità. Nel caso logit ogni $f_j$ si interpreta come
+contributo alle *log-odds*, come il termine $w_j x_j$ della regressione
+logistica, con la differenza che l'effetto di un'unità in più cambia lungo la
+scala di $x_j$ anziché restare pari a $w_j$ {cite}`hastie1986generalized`. È
+l'additività a conservare la leggibilità: poiché il modello non contiene
+termini di interazione, ogni curva si può esaminare da sola.
 
 `````
 
@@ -278,10 +283,10 @@ Le regole di un sistema di questo tipo si possono anche ricavare dai dati.
 **RuleFit**, proposto da Jerome Friedman e Bogdan Popescu
 {cite}`friedman2008predictive`, parte da un insieme di alberi già addestrato,
 trasforma ogni percorso di ciascun albero in una regola del tipo «SE … E …», e
-affida a un Lasso la scelta delle poche regole che servono, insieme a un termine
-lineare per ogni colonna. Il Lasso è una regressione che penalizza ogni
-coefficiente diverso da zero, e per questo ne porta molti esattamente a zero: è
-la regolarizzazione L1 della {doc}`sezione sull'overfitting
+affida a un Lasso la scelta delle poche regole che servono, insieme a un
+termine lineare per ogni colonna. Il Lasso è una regressione che penalizza il
+valore assoluto di ogni coefficiente, e per questo ne porta molti esattamente a
+zero: è la regolarizzazione L1 della {doc}`sezione sull'overfitting
 </MachineLearning/overfitting-validazione>`.
 
 `````{tab} Elementare
@@ -289,13 +294,13 @@ la regolarizzazione L1 della {doc}`sezione sull'overfitting
 Una banca usa un modello composto da cinquanta alberi, che decide bene ma non
 si lascia leggere: ogni risposta è la somma di cinquanta percorsi, uno per
 albero, e nessuno riesce a seguirli tutti. Ogni strada che scende dalla cima di
-un albero fino a uno dei suoi bivi, però, corrisponde a una frase che si può
-leggere: «SE l'età è sopra 0,6 E il reddito è sotto 0,4». Qui età e reddito
-sono riportati su una scala da 0 a 1, dove 0 è il cliente più giovane (o più
-povero) e 1 il più anziano (o più ricco). Contano anche le strade che si
-fermano a metà, al primo o al secondo bivio: sono frasi più corte, che
-riguardano più clienti. Da cinquanta alberi si ottengono così centinaia di
-frasi, troppe perché qualcuno le legga tutte.
+un albero, però, corrisponde a una frase che si può leggere: «SE l'età è sopra
+0,6 E il reddito è sotto 0,4». Qui età e reddito sono riportati su una scala da
+0 a 1, dove 0 è il cliente più giovane (o più povero) e 1 il più anziano (o più
+ricco). Contano anche le strade che si fermano a metà, a uno dei bivi
+successivi al primo: sono frasi più corte, che riguardano più clienti. Da
+cinquanta alberi si ottengono così centinaia di frasi, troppe perché qualcuno
+le legga tutte.
 
 Si costruisce allora un modello a punti, la cui risposta è il totale dei punti
 (per la banca, quanto il cliente è rischioso). Per ogni frase vera per un
@@ -344,14 +349,15 @@ Il termine lineare $l_j$ della colonna $j$ (con $d$ il numero di colonne e
 $b_j$ il suo coefficiente; qui l'intercetta è $a_0$, mentre nel modello lineare
 e nel GAM era $b$) è la colonna *winsorizzata*, cioè con i valori oltre i
 quantili $\beta$ e $1-\beta$ ($\beta \approx 0{,}025$) riportati a quei
-quantili, e poi riscalata a
-$0{,}4\,l_j/\mathrm{sd}(l_j)$. Il valore $0{,}4$ è la deviazione standard media
-di una regola con supporto uniforme ($\mathbb{E}\sqrt{s(1-s)} = \pi/8$ per
-$s \sim U(0,1)$), e pone il termine lineare alla pari con un indicatore di
-fronte alla penalità. Le regole, invece, si lasciano di proposito come sono. Ne
-segue che, a parità di effetto sulle previsioni, una regola con supporto vicino
-a $0$ o a $1$, stimata su pochi esempi, subisce una penalità maggiore, perché le
-serve un coefficiente più grande.
+quantili. Nella stima con la penalità la colonna entra riscalata, come
+$0{,}4\,l_j/\mathrm{sd}(l_j)$, e il coefficiente $b_j$ si riporta poi all'unità
+di $l_j$. Il valore $0{,}4$ è la deviazione standard media di una regola con
+supporto uniforme ($\mathbb{E}\sqrt{s(1-s)} = \pi/8$ per $s \sim U(0,1)$), e
+pone il termine lineare alla pari con un indicatore di fronte alla penalità. Le
+regole, invece, si lasciano di proposito come sono. Ne segue che, a parità di
+effetto sulle previsioni, una regola con supporto vicino a $0$ o a $1$, stimata
+su pochi esempi, subisce una penalità maggiore, perché le serve un coefficiente
+più grande.
 
 L'insieme di alberi è generato con sottocampionamento e con un numero di foglie
 casuale per ciascun albero, da un procedimento che gli autori chiamano ISLE e
@@ -369,8 +375,8 @@ il coefficiente moltiplicato per la deviazione standard dell'indicatore;
 l'importanza di un termine lineare è $|b_j|$ moltiplicato per la deviazione
 standard di $l_j$.
 
-Le regole con due o più condizioni rappresentano le interazioni fra le colonne,
-e si leggono direttamente.
+Le regole con condizioni su due o più colonne rappresentano le interazioni fra
+le colonne, e si leggono direttamente.
 
 I limiti del metodo derivano dal Lasso e dalla base di funzioni. Il Lasso
 restringe i coefficienti verso lo zero e, fra regole quasi collineari (o fra un
@@ -382,11 +388,11 @@ molte regole, cioè una lista lunga.
 `````
 
 Il programma costruisce dei dati in cui la risposta è la somma di una regola a
-soglia fra due colonne, che quando è vera aggiunge $3$, di una terza colonna che
+soglia su due colonne, che quando è vera aggiunge $3$, di una terza colonna che
 contribuisce in proporzione, $2$ per unità, e di un rumore. Poi addestra un
-{doc}`gradient boosting </MachineLearning/alberi-ensemble>`, una sequenza
-di alberi costruiti uno dopo l'altro, ciascuno dei quali corregge gli errori
-dei precedenti. Gli alberi sono cinquanta, tutti di due livelli (il lavoro
+{doc}`gradient boosting </MachineLearning/alberi-ensemble>`, una sequenza di
+alberi costruiti uno dopo l'altro, ciascuno dei quali corregge gli errori dei
+precedenti. Gli alberi sono cinquanta, tutti di due livelli (il lavoro
 originale ne fa variare la grandezza). Dal boosting il programma estrae le
 regole e ne affida la scelta al Lasso. Infine confronta sui dati di prova tre
 modelli: la sola somma pesata delle colonne (la regressione lineare), il
@@ -498,20 +504,23 @@ l'arrotondamento non l'ha fusa con la prima. Il resto va ad altre regole quasi
 uguali, che ricevono quote più piccole, oppure si perde per effetto del Lasso
 stesso, che penalizza ogni punto e quindi ne assegna un po’ meno del giusto.
 
-Sull'anzianità si vede l'altro limite. Il suo termine lineare, cioè i punti
-per ogni unità di anzianità, vale $1{,}64$ contro i $2$ veri, e in questo caso
-la penalità del Lasso c'entra poco. Dieci piccole regole a soglia sulla sola
-anzianità aggiungono ciascuna un gradino, e gradini e termine lineare insieme
-fanno salire la previsione di $1{,}94$ per unità. Con un altro campione la
-ripartizione fra gradini e retta cambierebbe, e con essa il termine lineare.
+Sull'anzianità si vede l'altro limite. Il suo termine lineare, cioè i punti per
+ogni unità di anzianità, vale $1{,}64$ contro i $2$ veri, e in questo caso la
+penalità del Lasso c'entra poco. Dieci piccole regole a soglia sulla sola
+anzianità aggiungono ciascuna un gradino, e tutti i termini in cui compare
+l'anzianità, insieme, fanno salire la previsione di $1{,}94$ per unità. Con un
+altro campione la ripartizione fra gradini e retta cambierebbe, e con essa il
+termine lineare.
 
 RuleFit raggiunge il valore massimo che il rumore consente, lo stesso $R^2$
 della regola vera, e supera il boosting da cui nasce. Ci riesce perché i dati
 hanno la stessa forma del modello, una regola più una retta, mentre il boosting
-può soltanto imitare la retta con dei gradini. Sulle funzioni simulate del
+può soltanto imitare la retta con dei gradini. Conta anche la taratura, e
+parecchio: la penalità del Lasso è scelta con la validazione incrociata, mentre
+i parametri del boosting sono fissati a mano. Sulle funzioni simulate del
 lavoro originale RuleFit ha in media un vantaggio sugli insiemi di alberi,
 boosting compreso, ma piccolo. Il modello lineare si ferma a $0{,}47$, perché
-una regola a soglia fra due colonne non è una somma di rette.
+una regola a soglia su due colonne non è una somma di rette.
 
 Si sente spesso dire che la trasparenza si ottiene a scapito dell'accuratezza.
 In realtà dipende dai dati. Sulle tabelle le cui colonne hanno un significato,
@@ -563,16 +572,16 @@ utile restando ispezionabile.
 
 Il gradient boosting con centinaia di alberi non rientra in questa categoria: è
 anzi la scatola nera tipica dei dati tabellari. Diventa interpretabile se lo si
-costringe alla forma additiva, addestrando per boosting un albero minuscolo alla
-volta su una sola feature, a turno, e sommando gli alberi di ogni feature in una
-curva $f_j$. È il GA²M di Lou e colleghi {cite}`lou2013accurate`, che a
+costringe alla forma additiva, addestrando per boosting un albero minuscolo
+alla volta su una sola feature, a turno, e sommando gli alberi di ogni feature
+in una curva $f_j$. È il GA²M di Lou e colleghi {cite}`lou2013accurate`, che a
 $\sum_j f_j(x_j)$ aggiunge pochi termini a coppie $f_{jk}(x_j, x_k)$. Le coppie
 si scelgono fra tutte quelle possibili con una graduatoria rapida (FAST), che
 stima di quanto ciascuna, su una griglia grossolana, riduca l'errore residuo.
 La libreria InterpretML distribuisce il modello con il nome di *Explainable
-Boosting Machine* (EBM). Con un modello di questa famiglia Caruana e
-colleghi hanno riesaminato il caso della polmonite e dell'asma
-{cite}`caruana2015intelligible`: la curva dell'asma si poteva osservare
+Boosting Machine* (EBM). Con un modello di questa famiglia Caruana e colleghi
+hanno riesaminato il caso della polmonite e dell'asma
+{cite}`caruana2015intelligible`: il contributo dell'asma si poteva osservare
 direttamente, e correggere a mano.
 
 Ne discende una gerarchia metodologica: si preferisce un modello
@@ -648,21 +657,22 @@ qui viene il nome con cui il metodo compare nelle librerie: *permutation
 importance*.
 
 In un caso il calo va letto con attenzione: quando la tabella contiene due
-colonne gemelle, come il reddito dell'anno e lo stipendio del mese. Se ci sono
-tutte e due, rimescolare il reddito danneggia poco il modello, che legge
-l'altra colonna, e il calo resta piccolo. Questo numero basso è
-corretto se la domanda è di che cosa il modello abbia bisogno, perché gli basta
-una delle due colonne; inganna chi lo legge come la quantità di
-informazione che porta il reddito, che di informazione ne porta molta. È la
+colonne gemelle, come il reddito dell'anno e lo stipendio del mese. Se il
+modello ha diviso il peso fra le due, rimescolare il reddito lo danneggia poco,
+perché lo stipendio resta al suo posto, e il calo è piccolo; se si è appoggiato
+quasi soltanto al reddito, il calo del reddito resta grande, ed è quello dello
+stipendio a essere quasi nullo. Un numero basso è corretto se la domanda è
+quanto quel modello si appoggi alla colonna; inganna chi lo legge come la
+quantità di informazione che la colonna porta, che può essere molta. È la
 domanda se si voglia spiegare il modello o il mondo, che qui si ripresenta con
 un numero. Il rimedio è rimescolare le due gemelle insieme, con lo stesso
 mescolamento: il calo che ne risulta dice quanto valgono le due colonne prese
-insieme, comunque il modello si sia diviso il lavoro fra loro.
+insieme, comunque il modello abbia diviso il lavoro fra loro.
 
 Il difetto opposto nasce dal rimescolamento stesso, che crea clienti
 impossibili, come un ventenne con la pensione di un ex dirigente. Su persone di
-questo tipo, che non ha mai visto, il modello risponde a caso: il calo aumenta,
-e la colonna sembra contare più di quanto conti davvero.
+questo tipo, che non ha mai visto, il modello dà risposte inaffidabili: il calo
+può aumentare, e la colonna sembra allora contare più di quanto conti davvero.
 
 `````
 
@@ -673,7 +683,7 @@ $e_{\text{orig}} = \mathcal{L}(f, \mathcal{D})$ il suo errore (o l'opposto di
 uno *score*: MSE in regressione, $1-\text{acc}$ in classificazione) su un
 insieme di valutazione $\mathcal{D} = (\mathbf{X}, \mathbf{y})$. Per la
 feature $j$ si costruisce $\mathbf{X}_{\pi_j}$, una copia di $\mathbf{X}$ in
-cui i valori della sola colonna $j$ sono permutati casualmente lungo le righe:
+cui i valori della sola colonna $j$ sono permutati casualmente fra le righe:
 la permutazione rompe il legame tra $x_j$ e $y$, ma preserva la distribuzione
 marginale della feature. Si misura poi
 $e_{\pi_j} = \mathcal{L}(f, (\mathbf{X}_{\pi_j}, \mathbf{y}))$, e l'importanza
@@ -684,24 +694,25 @@ $$
 $$
 
 media su $R$ permutazioni indipendenti (in `scikit-learn`, il parametro
-`n_repeats`), che fornisce anche una deviazione standard. La misura è stata
-introdotta da Breiman con le foreste casuali {cite}`breiman2001random` e in
-seguito formalizzata da Fisher, Rudin e Dominici {cite}`fisher2019models` con
-il nome di *model reliance* (nella loro variante si usa il rapporto
+`n_repeats`), dalle quali si ricava anche una deviazione standard. La misura è
+stata introdotta da Breiman con le foreste casuali {cite}`breiman2001random` e
+in seguito formalizzata da Fisher, Rudin e Dominici {cite}`fisher2019models`
+con il nome di *model reliance* (nella loro variante si usa il rapporto
 $e_{\pi_j}/e_{\text{orig}}$ anziché la differenza). È model-agnostic: richiede
 soltanto il forward del modello e un insieme etichettato.
 
-Servono due accortezze. La prima è che la misura va calcolata su dati
-held-out: sul *training* indica quanto il modello si sia appoggiato a $x_j$ per
+Servono due accortezze. La prima è che la misura va calcolata su dati held-out:
+sul *training* indica quanto il modello si sia appoggiato a $x_j$ per
 memorizzare, non quanto quella feature aiuti a generalizzare. La seconda
 riguarda le feature correlate, che pongono due problemi distinti. Nel primo il
-modello recupera l'informazione dalla colonna gemella non permutata, e
-l'importanza, ripartita fra le due, risulta *sottostimata*. Nel secondo la
-permutazione crea combinazioni irrealistiche (un'altezza da adulto con un peso
-da bambino), sulle quali il modello viene interrogato fuori dal supporto dei
-dati; l'errore, così gonfiato, può *sovrastimare* l'importanza delle feature
-coinvolte {cite}`hooker2021unrestricted`. È la stessa patologia di
-estrapolazione che affligge il *Partial Dependence Plot* (PDP).
+modello ha ripartito il peso fra due colonne gemelle: quella non permutata
+conserva l'informazione, e l'importanza di ciascuna risulta *sottostimata*. Nel
+secondo la permutazione crea combinazioni irrealistiche (un'altezza da adulto
+con un peso da bambino), sulle quali il modello viene interrogato fuori dal
+supporto dei dati, cioè dalla regione che i dati coprono; l'errore, così
+gonfiato, può *sovrastimare* l'importanza delle feature coinvolte
+{cite}`hooker2021unrestricted`. È la stessa patologia di estrapolazione che
+affligge il *Partial Dependence Plot* (PDP).
 
 I due problemi non si possono correggere insieme. Permutare $x_j$ *dentro*
 gruppi di righe simili (la permutazione condizionata) elimina le combinazioni
@@ -745,12 +756,12 @@ classifica si ottiene sommandoli. In una foresta casuale, come quella sugli
 iris di {doc}`Aprire la scatola nera </Interpretabilita/overview>`, i meriti si
 sommano su tutti gli alberi, che sono centinaia e crescono ciascuno su un
 campione di righe estratto a caso (e, a seconda delle impostazioni, scegliendo
-ogni taglio fra un sottoinsieme di colonne estratto a caso). Questa misura si
-indica ovunque con la sigla inglese **MDI** (*mean decrease in impurity*, cioè
-diminuzione media dell'impurità), e `scikit-learn` la restituisce nell'attributo
-`feature_importances_`. Si ottiene in un istante, perché a modello addestrato
-non resta niente da calcolare, ma il risultato va letto con prudenza, per due
-ragioni.
+ogni taglio all'interno di un sottoinsieme di colonne estratto a caso). Questa
+misura si indica di solito con la sigla inglese **MDI** (*mean decrease in
+impurity*, cioè diminuzione media dell'impurità), e `scikit-learn` la
+restituisce nell'attributo `feature_importances_`. Si ottiene in un istante,
+perché a modello addestrato non resta niente da calcolare, ma il risultato va
+letto con prudenza, per due ragioni.
 
 `````{tab} Elementare
 
@@ -813,17 +824,17 @@ distorsione.
 
 La prima causa è combinatoria: il numero di split candidati cresce con il
 numero di valori distinti, e massimizzare la riduzione d'impurità su molti
-tagli equivale a un problema di confronti multipli (una feature puramente
-casuale ma continua ottiene, in valore atteso, un guadagno positivo per
-sovradattamento locale). La seconda causa è il campionamento bootstrap con
-reimmissione, che è il default di `RandomForestRegressor`: estrarre con
-ripetizione induce fra le feature e la risposta associazioni che nella
-popolazione non esistono, e l'effetto è tanto più marcato quanti più valori ha
-la feature. A queste due cause se ne aggiunge un'altra, indipendente da
-entrambe, che la stessa documentazione di `scikit-learn` ricorda:
-`feature_importances_` è calcolata sul *training set*, e quindi ogni colonna su
-cui gli alberi hanno tagliato accumula merito anche quando quel taglio era
-sovradattamento.
+tagli equivale a un problema di confronti multipli (anche una feature puramente
+casuale ottiene, in valore atteso, un guadagno positivo per sovradattamento
+locale, tanto più alto quanti più tagli ammette). La seconda causa è il
+campionamento bootstrap con reimmissione, che è il default di
+`RandomForestRegressor`: estrarre con ripetizione induce fra le feature e la
+risposta associazioni che nella popolazione non esistono, e l'effetto è tanto
+più marcato quanti più valori ha la feature. A queste due cause se ne aggiunge
+un'altra, indipendente da entrambe, che la stessa documentazione di
+`scikit-learn` ricorda: `feature_importances_` è calcolata sul *training set*,
+e quindi ogni colonna su cui gli alberi hanno tagliato accumula merito anche
+quando quel taglio era sovradattamento.
 
 Rispetto alla permutation importance, la MDI ha due svantaggi: è legata alla
 struttura interna del modello, e vale quindi solo per gli alberi, ed è misurata
@@ -881,10 +892,10 @@ non è lo stesso per tutti.
 Il PDP ha anche un secondo limite, più insidioso, per il quale serve uno
 strumento diverso. Assegnare a tutti la stessa età va bene finché l'età non è
 legata ad altre colonne; ma se due colonne variano sempre insieme, come
-l'altezza e il peso, cambiarne una sola crea persone che non esistono:
-qualcuno alto due metri e pesante cinquanta chili. Il modello non ha mai visto
-persone del genere, e risponde quindi a caso: la curva che si ottiene è la
-media di molte di queste risposte.
+l'altezza e il peso, cambiarne una sola crea persone che non esistono: qualcuno
+alto due metri e pesante cinquanta chili. Il modello non ha mai visto persone
+del genere, e le sue risposte sono inaffidabili: la curva che si ottiene è la
+media di molte risposte di questo tipo.
 
 Il rimedio si chiama **ALE** (*Accumulated Local Effects*, effetti
 locali accumulati), e il nome descrive il metodo. Non si interroga più tutta la
@@ -973,15 +984,15 @@ condizionato a «come si comporta la predizione lungo i dati reali».
 
 Torniamo alle due classifiche, per rimescolamento e da impurità, e
 confrontiamole su dati reali. PDP, ICE e ALE rispondevano alla domanda su come
-agisce una colonna; ora la domanda è di nuovo quanto conta, e si verifica
-quale dei due modi di misurarlo sia affidabile. Useremo un insieme di dati
-studiato da decenni, distribuito insieme alla libreria `scikit-learn` con il
-nome `diabetes`. È una tabella di 442 righe, una per paziente diabetico, con
-dieci colonne di misure cliniche: l'età, il sesso, l'indice di massa corporea
-(`bmi`), la pressione (`bp`) e sei valori del sangue, chiamati da `s1` a `s6`.
-In ogni riga la grandezza da prevedere è quanto la malattia sarà progredita
-dopo un anno. La colonna che la contiene si chiama **target**, e il modello non
-la riceve in ingresso.
+agisce una colonna; ora la domanda è di nuovo quanto conta, e si verifica quale
+dei due modi di misurarlo sia affidabile. Useremo un insieme di dati studiato
+da decenni, distribuito insieme alla libreria `scikit-learn` con il nome
+`diabetes`. È una tabella di 442 righe, una per paziente diabetico, con dieci
+colonne di misure cliniche: l'età, il sesso, l'indice di massa corporea
+(`bmi`), la pressione (`bp`) e sei valori del sangue, indicati con le sigle da
+`s1` a `s6`. In ogni riga la grandezza da prevedere è quanto la malattia sarà
+progredita dopo un anno. La colonna che la contiene si chiama **target**, e il
+modello non la riceve in ingresso.
 
 Dividiamo i 442 pazienti in due insiemi: un insieme di addestramento, circa il
 70% (309 righe), su cui il modello impara, e un insieme di prova, o *test*, con
@@ -1065,13 +1076,12 @@ tagli. Il merito totale è ripartito fra tutte le colonne come le fette di una
 torta: i dodici numeri sommano a 1, e si leggono perciò come frazioni del
 merito totale.
 
-Il terzo numero, nella colonna del rimescolamento, è il calo del primo, l’$R^2$,
-quando la colonna viene rimescolata. Le due colonne di numeri, dunque, non sono
-nella stessa unità di misura: la prima è una fetta di torta, la seconda è un
-danno misurato in $R^2$ perduto. Il «$\pm$» accanto al danno dice quanto questo
-varia fra un rimescolamento e l'altro dei dieci eseguiti (nella stampa del
-programma, dove i simboli matematici non si possono scrivere, il «più o meno»
-compare come `+/-`).
+Il terzo numero, nella colonna del rimescolamento, è il calo del primo,
+l’$R^2$, quando la colonna viene rimescolata. Le due colonne di numeri, dunque,
+non sono nella stessa unità di misura: la prima è una fetta di torta, la
+seconda è un danno misurato in $R^2$ perduto. Il «$\pm$» accanto al danno dice
+quanto questo varia fra un rimescolamento e l'altro dei dieci eseguiti (nella
+stampa del programma il «più o meno» compare come `+/-`).
 
 Letti i tre numeri, si vede che le due misure concordano sull'essenziale: `bmi`
 e `s5` (un valore del sangue legato ai grassi che vi circolano) sono le colonne
@@ -1084,10 +1094,11 @@ rimescolamento lievemente negativa (`s3`, `s4`, `s6` e il rumore binario):
 rimescolarle *migliora* di pochissimo le risposte. Non c'è nessun paradosso:
 sono numeri dell'ordine del centesimo, e quel poco dipende da quali 133 righe
 sono finite nell'insieme di prova, tanto che con un'altra estrazione lo stesso
-`s3` può risultare positivo. Questi valori vanno letti come «quella colonna non
-serviva». La misura da impurità non può dirlo, perché non scende mai sotto
+`s3` può risultare positivo. Questi valori vanno letti come «a questo modello
+quella colonna non serviva», magari perché un'altra porta la stessa
+informazione. La misura da impurità non può dirlo, perché non scende mai sotto
 zero: con i criteri che gli alberi usano nessun taglio può aumentare
-l'impurità, per cui ogni taglio attribuisce un merito positivo.
+l'impurità, per cui nessun taglio attribuisce un merito negativo.
 
 La seconda differenza è la distorsione, che qui diventa visibile. La colonna
 `rumore_cont` riceve un'importanza da impurità di $0{,}0467$, superiore a
@@ -1117,18 +1128,18 @@ servono le colonne inventate: di queste sappiamo in partenza che non valgono
 niente, e ogni merito che ricevono è perciò distorsione.
 
 Resta da spiegare perché `s3` e `s6` ricevano un'importanza da impurità non
-trascurabile (circa $0{,}05$), benché il rimescolamento le dichiari inutili. In
-questo caso i due difetti della misura agiscono insieme, dentro lo stesso
-numero. Il primo è la distorsione verso le colonne con molti valori distinti.
-Nelle 309 righe di addestramento `s3` e `s6` hanno 59 e 56 valori distinti,
-molti meno del rumore continuo ma moltissimi di più di `sex`, che ne ha due.
-Tante soglie fra cui scegliere bastano perché anche una colonna debole guadagni
-un po’ di merito. Il secondo è che i meriti sono attribuiti sulle stesse
-309 righe da cui gli alberi hanno imparato: su quelle righe un taglio su `s3`
-sembrava utile, mentre sulle 133 righe di prova non serve più. I due
+trascurabile (circa $0{,}05$), benché il rimescolamento assegni loro un valore
+quasi nullo. In questo caso i due difetti della misura agiscono insieme, dentro
+lo stesso numero. Il primo è la distorsione verso le colonne con molti valori
+distinti. Nelle 309 righe di addestramento `s3` e `s6` hanno 59 e 56 valori
+distinti, molti meno del rumore continuo ma moltissimi di più di `sex`, che ne
+ha due. Tante soglie fra cui scegliere bastano perché anche una colonna debole
+guadagni un po’ di merito. Il secondo è che i meriti sono attribuiti sulle
+stesse 309 righe da cui gli alberi hanno imparato: su quelle righe un taglio su
+`s3` sembrava utile, mentre sulle 133 righe di prova non serve più. I due
 meccanismi sono diversi, ma si sommano in un unico numero, che non dice quanto
-ne spetti a ciascuno; per questo la colonna dell'impurità non va letta come
-una classifica.
+ne spetti a ciascuno; per questo la colonna dell'impurità non va letta come una
+classifica.
 
 ## Spiegare con gli esempi: prototipi e critiche
 
@@ -1136,9 +1147,9 @@ Le spiegazioni basate sulle colonne dicono quali colonne contano e come
 agiscono. Un insieme di dati si può spiegare anche con degli esempi, come fa
 chi, per far capire che cosa contiene un archivio, ne mostra pochi pezzi scelti
 bene. Sono i **prototipi**, pochi casi che rappresentano bene l'insieme dei
-dati, accompagnati da qualche **critica**, i casi che i prototipi
+dati, accompagnati da alcune **critiche**, cioè i casi che i prototipi
 rappresentano male. Il metodo MMD-critic di Kim, Khanna e Koyejo
-{cite}`kim2016examples` sceglie gli uni e gli altri con la *maximum mean
+{cite}`kim2016examples` sceglie gli uni e le altre con la *maximum mean
 discrepancy* (MMD), un numero che misura quanto due raccolte di punti siano
 distribuite in modo diverso, e che vale zero quando sono distribuite allo
 stesso modo. È la stessa misura con cui il {doc}`monitoraggio della deriva
@@ -1255,8 +1266,8 @@ sua media sui prototipi è di nuovo $\mathrm{MMD}^2$. La $\mathrm{MMD}$ chiede
 ai prototipi di riprodurre le proporzioni dei dati, non di coprirne lo spazio.
 Un gruppo piccolo può quindi restare senza prototipi, perché ogni prototipo
 aggiunto dove la massa è grande abbassa $\mathrm{MMD}^2$ di più (un clustering
-che minimizza le distanze, come il $k$-means, assegnerebbe un centro anche al
-gruppo lontano), e in quel gruppo $\psi$ è positiva e grande.
+che minimizza le distanze, come il $k$-means, tende ad assegnare un centro
+anche a un gruppo lontano), e in quel gruppo $\psi$ è positiva e grande.
 
 Il lavoro originale sceglie un insieme di critiche $C$ che massimizza
 $\sum_{\mathbf{x} \in C} |\psi(\mathbf{x})|$ più il log-determinante del nucleo
@@ -1362,13 +1373,13 @@ cosa.
 
 Il metodo originale ottiene critiche diverse con un termine in più, il
 log-determinante del nucleo sulle critiche scelte, che vale zero quando le
-critiche sono lontanissime fra loro e scende sotto zero quanto più si
-somigliano. Si somma alla testimone senza un peso, e su questi dati è il
-log-determinante a decidere la scelta: sulle tre critiche vicine vale
-$-12{,}44$, mentre la testimone varia di qualche centesimo. Così la prima
-critica resta nel gruppo raro, la seconda cade in un punto in cui la testimone
-è negativa, cioè dove i prototipi promettono più punti di quanti ce ne siano, e
-la terza cade in un gruppo grande.
+critiche sono lontanissime fra loro e scende tanto più sotto zero quanto più si
+somigliano. Si somma al valore assoluto della testimone, senza un peso, e su
+questi dati è il log-determinante a decidere la scelta: sulle tre critiche
+vicine vale $-12{,}44$, mentre la testimone varia di qualche centesimo. Così la
+prima critica resta nel gruppo raro, la seconda cade in un punto in cui la
+testimone è negativa, cioè dove i prototipi promettono più punti di quanti ce
+ne siano, e la terza cade in un gruppo grande.
 
 Prototipi e critiche, insieme, forniscono un riassunto fedele di un insieme di
 dati: i primi mostrano che cosa c'è di tipico, le seconde i casi che i
@@ -1393,12 +1404,13 @@ legame che l'importanza non stabilisce.
 Nella storia degli asmatici, ad esempio, l'asma risultava importante, e chi
 avesse letto quel numero come una causa avrebbe concluso che l'asma protegge i
 malati di polmonite. La causa vera erano le cure intensive, e l'asma era
-soltanto la colonna che, nei dati, compariva insieme a quelle cure. [Il modello
-ha visto quali cose vanno insieme, non che cosa provoca che cosa]{.pt-matita},
-e le due cose sono diverse ogni volta che fra loro c'è un fattore che nella
-tabella non compare. Confondere «colonna importante per il modello» con «causa
-del fenomeno» è l'errore che trasforma uno strumento pensato per trovare i
-difetti in una fonte di decisioni sbagliate.
+soltanto la condizione che portava i pazienti verso quelle cure, di cui la
+tabella non diceva niente. [Il modello ha visto quali cose vanno insieme, non
+che cosa provoca che cosa]{.pt-matita}, e le due cose possono essere diverse
+ogni volta che in mezzo c'è un fattore che nella tabella non compare.
+Confondere «colonna importante per il modello» con «causa del fenomeno» è
+l'errore che trasforma uno strumento pensato per trovare i difetti in una fonte
+di decisioni sbagliate.
 
 `````{tab} Elementare
 
@@ -1416,15 +1428,16 @@ difetti in una fonte di decisioni sbagliate.
   dati organizzati in tabelle spesso non vale affatto.
 - L’importanza per rimescolamento (Breiman, 2001; in inglese *permutation
   importance*) rimescola i valori di una sola colonna e misura quanto peggiora
-  il modello: se, rimescolando il reddito, le risposte giuste scendono dal
-  $90\%$ al $72\%$, quella colonna vale 18 punti. Funziona con qualunque
+  il modello: se, una volta rimescolato il reddito, le risposte giuste scendono
+  dal $90\%$ al $72\%$, quella colonna vale 18 punti. Funziona con qualunque
   modello, va misurata su dati che il modello non ha visto durante
   l'addestramento e va ripetuta più volte, facendo la media. Vale finché le
-  colonne non contengono la stessa informazione: se una colonna ha una
-  gemella, il modello legge quella, e il calo resta piccolo anche per una
-  colonna che conta molto (in questo caso le gemelle si rimescolano insieme).
-  Vale poi solo finché il rimescolamento non crea clienti impossibili: su
-  quelli il modello risponde a caso, e il calo si gonfia.
+  colonne non contengono la stessa informazione: se una colonna ha una gemella
+  e il modello si appoggia a tutte e due, il calo resta piccolo anche per una
+  colonna che porta molta informazione (in questo caso le gemelle si
+  rimescolano insieme). Vale poi solo finché il rimescolamento non crea clienti
+  impossibili: su quelli le risposte sono inaffidabili, e il calo può
+  gonfiarsi.
 - L'importanza da impurità degli alberi (l'impurità misura quanto sono
   mescolate le risposte dentro un gruppo, e l'albero taglia per ottenere gruppi
   più omogenei) si ottiene dall'addestramento senza calcoli aggiuntivi, ma è
@@ -1438,7 +1451,7 @@ difetti in una fonte di decisioni sbagliate.
 - Sapere quanto una colonna conta non dice come agisce. Il PDP assegna a tutti
   lo stesso valore («e se aveste tutti quarant'anni?») e fa la media delle
   risposte; l’ICE disegna una curva per ogni esempio, e mostra i casi in cui
-  l'effetto è opposto da una persona all'altra e la media lo nasconde. Quando
+  l'effetto si inverte da una persona all'altra e la media lo nasconde. Quando
   due colonne variano sempre insieme (l'altezza e il peso), il PDP interroga il
   modello su persone che non esistono, e la curva inganna; l’ALE confronta
   soltanto valori vicini, e solo fra le persone che hanno quei valori.
@@ -1475,11 +1488,11 @@ difetti in una fonte di decisioni sbagliate.
   supporto lo sovrastima.
 - L'importanza da impurità (MDI) degli alberi non richiede calcoli aggiuntivi,
   ma è distorta {cite}`strobl2007bias`: gonfia le feature continue e ad alta
-  cardinalità (per effetto del numero di split candidati *e* del bootstrap con
-  reimmissione), e si misura sul training. È preferibile la permutazione,
-  calcolata su un hold-out indipendente: due colonne di puro rumore, una
-  continua e una binaria, ricevono una MDI in rapporto di sette a uno e una
-  permutation importance nulla entrambe.
+  cardinalità (per effetto del numero di split candidati *e* del bootstrap), e
+  si misura sul training. È preferibile la permutazione, calcolata su un
+  hold-out indipendente: due colonne di puro rumore, una continua e una
+  binaria, ricevono due valori di MDI in rapporto di sette a uno, mentre la
+  *permutation importance* è quasi nulla per entrambe.
 - Il PDP mostra l'effetto marginale *medio* di una feature, l'ICE una curva
   per istanza, che rivela le interazioni nascoste dalla media del PDP; con
   feature correlate il PDP estrapola e inganna. In questo caso è preferibile

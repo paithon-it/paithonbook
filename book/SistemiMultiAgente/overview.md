@@ -55,17 +55,17 @@ cui due occhi ricavano la profondità. Prima, però, bisogna capire quale puntin
 di una foto e quale puntino dell'altra siano lo stesso uccello, quando i
 puntini sono migliaia e si somigliano tutti. Era questo il problema che fino ad
 allora aveva reso lo spettacolo impossibile da misurare, e la terza postazione
-serve a risolverlo.
+serviva a risolverlo.
 
 Fra le due postazioni lontane l'algoritmo riusciva ad abbinare un uccello su
-cinque, troppo pochi; fra due postazioni vicine, che vedono quasi la stessa
-scena, ne abbinava nove su dieci. Due macchine vicine, d'altra parte, sono come
-due occhi quasi sovrapposti, e misurano la profondità con poca precisione: per
-misurarla bene serve la coppia lontana. La terza postazione permette di avere
-entrambe le cose. Gli abbinamenti si fanno fra le due vicine, dove sono facili,
-e la geometria delle tre viste li trasferisce sulla coppia lontana. Vennero
-così ricostruiti in tre dimensioni dieci stormi, ciascuno ripreso per qualche
-secondo; il più numeroso arrivava a 2600 individui.
+cinque, troppo poco; fra due postazioni vicine, che vedono quasi la stessa
+scena, ne abbinava nove su dieci. Due postazioni vicine, d'altra parte, sono
+come due occhi quasi sovrapposti, e misurano la profondità con poca precisione:
+per misurarla bene serve la coppia lontana. La terza postazione permette di
+avere entrambe le cose. Gli abbinamenti si fanno fra le due vicine, dove sono
+facili, e la geometria delle tre viste li trasferisce sulla coppia lontana.
+Vennero così ricostruiti in tre dimensioni dieci stormi, ciascuno ripreso per
+qualche secondo; il più numeroso arrivava a 2600 individui.
 
 Il risultato fu pubblicato nel 2008 su *PNAS*, la rivista dell'Accademia delle
 scienze statunitense {cite}`ballerini2008interaction`, e cambiò il modo di
@@ -91,8 +91,8 @@ più vicino) e non la distanza in metri che lo separa dallo storno.
 Vent'anni prima Craig Reynolds aveva mostrato che tre regole locali (stare
 distanti, allinearsi, restare uniti) bastavano a far volare uno stormo
 credibile in computer grafica. Reynolds chiamò i suoi uccelli simulati
-**boids** {cite}`reynolds1987flocks`, da *bird-oid*, «simile a uccello». Le sue
-erano regole metriche, mentre in natura, come mostrano i dati di Roma, gli
+**boids** {cite}`reynolds1987flocks`, da *bird-oid*, «simile a un uccello». Le
+sue erano regole metriche, mentre in natura, come mostrano i dati di Roma, gli
 storni ne seguono una diversa. Fra poco al posto degli uccelli ci saranno
 programmi che si scambiano messaggi, e la domanda resterà la stessa: quanto del
 comportamento di un gruppo dipende dal modo in cui ciascuno guarda gli altri.
@@ -180,9 +180,10 @@ La verifica empirica sfrutta questa differenza. I dieci stormi hanno
 rarefazioni molto diverse: la distanza media dal primo vicino, $r_1$, va da
 $0{,}68$ a $1{,}51$ m. Al crescere di $r_1$ il raggio di interazione $r_c$
 cresce in modo netto ($R^2 = 0{,}78$), mentre il numero di vicini interagenti
-non mostra alcuna correlazione con la rarefazione ($n_c^{-1/3}$ contro $r_1$:
-$R^2 = 0{,}00021$). Il raggio segue quindi la densità e il grado no: in media
-$n_c = 6{,}5 \pm 0{,}9$ (errore standard) {cite}`ballerini2008interaction`.
+non mostra alcuna correlazione con la rarefazione. Con un raggio fisso,
+$n_c^{-1/3}$ crescerebbe in proporzione a $r_1$; i dati danno invece $R^2 =
+0{,}00021$. Il raggio segue quindi la densità e il grado no: in media $n_c =
+6{,}5 \pm 0{,}9$ (errore standard) {cite}`ballerini2008interaction`.
 
 Nel linguaggio dei grafi, quello dei {doc}`dati a grafo
 </GraphNeuralNetwork/dati-a-grafo>`, la regola metrica costruisce un grafo a
@@ -192,7 +193,7 @@ uscenti. In questo grafo il grado uscente è costante per costruzione. Il grado
 entrante non lo è, perché la scelta non è necessariamente ricambiata e
 l'interazione fra storni non è simmetrica: uno storno può guardarne un altro
 senza che questo debba guardare lui. Il grafo, inoltre, non cambia affatto se
-tutte le distanze vengono riscalate.
+tutte le distanze vengono riscalate dello stesso fattore.
 
 `````
 
@@ -399,8 +400,8 @@ cui scendere. Si può sperare invece in un **equilibrio**, cioè nella
 situazione in cui a nessuna delle due conviene più cambiare strategia finché
 l'altra mantiene la sua, perché cambiando non guadagnerebbe niente. Un
 equilibrio non è per forza un buon risultato: può essere la situazione in cui
-tutti stanno peggio di come starebbero se si fidassero l'uno dell'altro, e in
-cui nessuno ci guadagna a muoversi per primo.
+tutti stanno peggio di come starebbero se si fidassero gli uni degli altri, e
+in cui nessuno ci guadagna a muoversi per primo.
 
 Un sistema multi-agente allarga questa partita: i giocatori possono essere
 dieci, e non sono per forza avversari. Imparare diventa anche più difficile:
@@ -497,7 +498,7 @@ vicini.
   multi-agente, il metodo in cui gli agenti si allenano vedendo tutto e poi
   giocano vedendo ciascuno solo la propria parte (l'addestramento centralizzato
   con esecuzione decentralizzata) e il *self-play* incontrato con AlphaGo.
-- Oltre gli agenti linguistici ci sono poi sciami e simulazioni: regole locali
+- Oltre agli agenti linguistici ci sono poi sciami e simulazioni: regole locali
   elementari che risolvono problemi globali (colonie di formiche, sciami di
   particelle) e società simulate, in cui l'oggetto di studio è il collettivo
   stesso.
@@ -513,8 +514,8 @@ vicini.
 - È questa regola a tenere unito lo stormo quando si dirada. Con una regola
   metrica i compagni che restano dentro il raggio diminuiscono man mano che lo
   stormo si dirada. Con la regola topologica, che conta i vicini invece di
-  misurarne la distanza, sette restano sette, e sono gli stessi sette: in uno
-  spazio doppio si trovano soltanto un quarto più lontano. Le regole metriche,
+  misurarne la distanza, sette restano sette, e sono gli stessi sette: in un
+  volume doppio si trovano soltanto un quarto più lontano. Le regole metriche,
   come quella dei boids {cite}`reynolds1987flocks`, tengono unito lo stormo
   molto meno.
 - La tesi del capitolo: a parità di individui, è la regola di interazione a

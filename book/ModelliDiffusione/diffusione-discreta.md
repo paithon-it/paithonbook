@@ -87,7 +87,7 @@ ciascuna scelta di $\mathbf{Q}_t$ corrisponde una famiglia di processi:
   testo, D3PM (il lavoro di Austin e colleghi) prova invece la vicinanza nello
   spazio degli embedding (*nearest neighbor*): il risultato è appena migliore
   di quello uniforme su text8 e peggiore su LM1B. In quest'ultimo caso la
-  perplessità vale $149{,}5$ contro i $137{,}9$ della transizione uniforme,
+  perplessità vale $149{,}5$ contro il $137{,}9$ della transizione uniforme,
   mentre con la transizione assorbente scende a $76{,}9$.
 - **assorbente**: con probabilità $\beta_t$ il simbolo diventa il simbolo
   speciale $\texttt{[MASK]}$, da cui non si esce più. La distribuzione
@@ -96,7 +96,7 @@ ciascuna scelta di $\mathbf{Q}_t$ corrisponde una famiglia di processi:
 Si è imposta la terza variante, quella assorbente, per una ragione strutturale:
 [lo stato $\mathbf{x}_t$ dichiara quali posizioni sono state
 corrotte]{.pt-matita}.
-Ne segue che il posteriore $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$ è
+Ne segue che la posteriore $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$ è
 una delta su tutte le posizioni non mascherate, che restano fisse, e che il
 modello deve imparare soltanto le posizioni mascherate. Con la transizione
 uniforme, invece, nessuna posizione è al sicuro: il modello deve inferire anche
@@ -299,9 +299,9 @@ delle otto combinazioni. La simulazione infatti le trova tutte e otto, con la
 stessa frequenza, fra $0{,}123$ e $0{,}129$, e metà delle parole generate non
 appartiene al linguaggio: il modello ha dimenticato la regola. Eppure non ha
 sbagliato nessun calcolo, perché ogni singola probabilità era giusta; ha
-sbagliato a usarle tutte insieme. Una volta scritti due bit, il terzo non è
-più al cinquanta e cinquanta, perché la regola lo decide; riempiendo tutto in
-un colpo solo, questo cambiamento non fa in tempo ad avvenire.
+sbagliato a usarle tutte insieme. Una volta scritti due bit, il terzo non è più
+al cinquanta e cinquanta, perché la regola lo decide; se si riempie tutto in un
+colpo solo, questo cambiamento non fa in tempo ad avvenire.
 
 Con due passi il problema sparisce. Le prime due caselle si
 possono scoprire insieme, perché due bit senza il terzo non dicono niente l'uno
@@ -465,11 +465,12 @@ token, in media una ventina di token per passaggio: segue quindi la via a
 blocchi, e non la diffusione sull'intera sequenza.
 
 Il limite deriva dalla fattorizzazione, e non dalla diffusione in sé. Un passo
-parallelo esatto richiederebbe di campionare dalla distribuzione congiunta delle
-posizioni scoperte, e non si conosce un modo di farlo a costo lineare. Le
-tecniche che riducono il divario (la scoperta adattiva guidata dall'entropia,
-la correzione delle posizioni già scritte, i gruppi piccoli nei punti critici)
-agiscono tutte sull'errore di fattorizzazione.
+parallelo esatto richiederebbe di campionare dalla distribuzione congiunta
+delle posizioni da scoprire, e non si conosce un modo generale di farlo con una
+sola valutazione della rete. Le tecniche che riducono il divario (la scoperta
+adattiva guidata dall'entropia, la correzione delle posizioni già scritte, i
+gruppi piccoli nei punti critici) agiscono tutte sull'errore di
+fattorizzazione.
 
 Il caso continuo e quello discreto obbediscono allo stesso principio, se si
 guarda a come la probabilità si sposta fra gli stati: il rapporto fra
@@ -529,14 +530,14 @@ continuo si azzera soltanto con passi infinitamente piccoli.
   volta, e in qualunque ordine. Il costo è preciso e si misura: scoprire più
   posizioni insieme equivale a trattarle come indipendenti, e dove non lo sono
   escono parole che violano la regola. Sul linguaggio a tre bit un passo solo
-  produce metà parole sbagliate; due passi non ne producono nessuna. Il
-  risparmio non è completo: a ogni passo si rilegge da capo la frase
-  intera, quindi il metodo conviene solo se i passi sono molti meno delle
-  parole. Per questo i modelli più recenti scrivono a blocchi.
+  produce metà delle parole sbagliate; due passi non ne producono nessuna. Il
+  risparmio non è completo: a ogni passo si rilegge da capo la frase intera,
+  quindi il metodo conviene solo se i passi sono molti meno delle parole. Per
+  questo i modelli più recenti scrivono a blocchi.
 - Il numero di passi necessari dipende meno dalla lunghezza del testo che da
   quanto le parti si condizionano a vicenda, e per questo in pratica si
   scoprono per prime le posizioni su cui il modello è più sicuro, come nel
-  sudoku si comincia dalla casella più vincolata.
+  sudoku, dove si comincia dalla casella più vincolata.
 - Questa famiglia ha già un vantaggio chiaro nei compiti di riempimento:
   completare un buco in mezzo a un file, rispettare vincoli su posizioni
   sparse, generare molecole o sequenze con parti fissate. Sulla scrittura di
@@ -549,10 +550,12 @@ continuo si azzera soltanto con passi infinitamente piccoli.
 ```{admonition} Da ricordare
 :class: important
 - Il processo in avanti è una catena di Markov sul vocabolario con matrice
-  $\mathbf{Q}_t$. La variante assorbente (verso $\texttt{[MASK]}$) si è
-  imposta perché lo stato dichiara dove è avvenuta la corruzione, e il
-  posteriore si fattorizza sulle sole posizioni mascherate. Il nucleo è
-  indipendente per posizione, quindi il campionamento è *simulation-free*.
+  $\mathbf{Q}_t$. La variante assorbente (verso $\texttt{[MASK]}$) si è imposta
+  perché lo stato dichiara dove è avvenuta la corruzione, e la posteriore si
+  fattorizza sulle sole posizioni mascherate. Il nucleo è indipendente per
+  posizione e ha una forma chiusa a ogni istante, quindi in addestramento
+  $\mathbf{x}_t$ si estrae in un colpo solo, senza simulare la catena
+  (*simulation-free*).
 - Il limite variazionale si riduce a una cross-entropia sulle posizioni
   mascherate, pesata da $-\alpha_t'/(1-\alpha_t)$, che è positivo perché il
   programma di mascheramento decresce; non compaiono né il punteggio né una KL
@@ -563,10 +566,10 @@ continuo si azzera soltanto con passi infinitamente piccoli.
   le posizioni sono condizionatamente indipendenti. La quantità che misura
   l'errore è la multi-informazione del gruppo, non le informazioni mutue a
   coppie. Sul linguaggio di parità le informazioni mutue a coppie sono tutte
-  nulle, eppure un passo solo dà $0{,}499$ di parole valide e otto stati
-  invece di quattro; due passi (prima una coppia, poi il bit restante) danno la
-  distribuzione esatta. La strategia pratica è scoprire per prime le posizioni
-  a entropia minima.
+  nulle, eppure un passo solo dà una frazione di parole valide pari a $0{,}499$
+  e otto stati invece di quattro; due passi (prima una coppia, poi il bit
+  restante) danno la distribuzione esatta. La strategia pratica è scoprire per
+  prime le posizioni a entropia minima.
 - Quanto ai costi, la cache si riusa solo nelle varianti a blocchi (la
   diffusione su tutta la sequenza ricalcola a ogni passo l'intera sequenza), e
   la verosimiglianza è disponibile solo come limite. Quanto ai guadagni, il

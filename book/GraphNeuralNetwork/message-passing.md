@@ -47,9 +47,9 @@ riassume e aggiorna il proprio stato]{.pt-matita}. La
 Un passo di message passing su un nodo $v$. I messaggi dei vicini, cioè i loro
 vettori, si aggregano in un unico riassunto che non dipende dall'ordine in cui
 arrivano; poi l'aggiornamento combina questo riassunto con lo stato che il nodo
-aveva già. In basso: impilando due strati, la parte di grafo da cui un nodo
-riceve informazione (il suo campo recettivo) si estende dai vicini diretti ai
-vicini dei vicini.
+aveva già. In basso: se si impilano due strati, la parte di grafo da cui un
+nodo riceve informazione (il suo campo recettivo) si estende dai vicini diretti
+ai vicini dei vicini.
 ```
 
 `````{tab} Elementare
@@ -66,7 +66,7 @@ di numeri, e questi bigliettini sono i *messaggi*. Poi riassume ciò che ha
 ricevuto. Siccome i bigliettini sono file di numeri, il riassunto si fa casella
 per casella: gli anni con gli anni, gli sport con gli sport. Il riassunto non
 deve dipendere dall'ordine in cui arrivano i bigliettini, perché fra amici non
-c'è un primo e un ultimo. La somma rispetta questa condizione: se cambi
+c'è né un primo né un ultimo. La somma rispetta questa condizione: se cambi
 l'ordine degli addendi, il totale resta lo stesso. Vanno bene anche la media e
 il massimo, cioè il più grande dei numeri arrivati in quella casella. Infine il
 nodo aggiorna la propria scheda, combinando il riassunto degli amici con la
@@ -77,7 +77,7 @@ può cominciare un altro. Il meccanismo è identico per ogni persona della rete,
 e nessuno segue una regola speciale. Succede lo stesso nella convoluzione delle
 immagini, dove un unico piccolo filtro scorre su tutti i pixel; la differenza è
 che qui i vicini sono gli amici sul grafo, che possono essere due o dieci, e
-non i quattro pixel accanto.
+non i pixel accanto, che sono sempre nello stesso numero.
 
 Se la domanda riguarda la comitiva intera e non la singola persona, alla fine
 dei giri si combinano le schede di tutti, anche questa volta in un modo che non
@@ -120,19 +120,19 @@ solo, anch'esso di lunghezza $F_m$: per questo il grado, che cambia da nodo a
 nodo, non altera le dimensioni. (Attenzione al simbolo: qui $\bigoplus$ indica
 l'aggregazione, mentre nel resto del libro $\oplus$ indica la concatenazione,
 che in questo capitolo si scrive $\|$.) Per un compito che riguarda l'intero
-grafo, dopo $K$ passi si applica una funzione di lettura ($\mathrm{READOUT}$),
-anch'essa invariante alla permutazione, $\hat{y}_G = R\big(\{\!\{\,
-\mathbf{h}_v^{(K)} : v \in V \,\}\!\}\big)$.
+grafo, dopo $K$ passi si applica una funzione di lettura $R$ (in inglese
+$\mathrm{READOUT}$), anch'essa invariante alla permutazione, $\hat{y}_G =
+R\big(\{\!\{\, \mathbf{h}_v^{(K)} : v \in V \,\}\!\}\big)$.
 
 L'invarianza di $\bigoplus$, insieme al fatto che $M_k$ e $U_k$ sono le stesse
 per ogni nodo, garantisce l’equivarianza alla permutazione: rinumerare i nodi
-non cambia i messaggi, perché una somma non ha un primo addendo. La forma
-astratta è la stessa dello schema
-$\mathrm{AGGREGATE}$/$\mathrm{UPDATE}$ presentato nell'introduzione (prima si
-aggrega dai vicini, poi si aggiorna), ma qui è scritta esplicitamente nelle sue
-tre componenti: la funzione messaggio $M_k$ e l'aggiornamento $U_k$, che si
-apprendono, e l'aggregazione $\bigoplus$, che è fissata (somma, media o
-massimo).
+non cambia il valore che ciascuno riceve, perché l'aggregazione non dipende
+dall'ordine dei vicini; cambia soltanto la riga in cui lo si scrive. La forma
+astratta è la stessa dello schema $\mathrm{AGGREGATE}$/$\mathrm{UPDATE}$
+presentato nell'introduzione (prima si aggrega dai vicini, poi si aggiorna), ma
+qui è scritta esplicitamente nelle sue tre componenti: la funzione messaggio
+$M_k$ e l'aggiornamento $U_k$, che si apprendono, e l'aggregazione $\bigoplus$,
+che è fissata (somma, media o massimo).
 
 `````
 
@@ -205,9 +205,9 @@ sulla catena di quattro nodi, e subito dopo scoprirai perché sono fatti così.
   schema generale: la lettera resta così disponibile per i polinomi della
   lettura spettrale.
 - $\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}$ è la matrice di adiacenza con
-  i cappi (*self-loop*): sommando la matrice identità $\mathbf{I}$, ogni nodo
-  entra fra i propri vicini, e nell'aggregazione tiene conto anche della
-  propria feature.
+  i cappi (*self-loop*): con l'aggiunta della matrice identità $\mathbf{I}$,
+  ogni nodo entra fra i propri vicini, e nell'aggregazione tiene conto anche
+  della propria feature.
 - $\tilde{\mathbf{D}}$ è la matrice diagonale dei gradi di
   $\tilde{\mathbf{A}}$, cioè $\tilde{D}_{ii} = \sum_j \tilde{A}_{ij}$: il
   numero di vicini del nodo $i$, più uno per il cappio.
@@ -335,9 +335,10 @@ dove l'esponente $-1/2$ è soltanto un modo di scrivere «uno diviso la radice
 quadrata»: $2^{-1/2} = 1/\sqrt{2} \approx 0{,}707$. I quattro numeri sono
 fattori di riduzione, uno per nodo, tanto più piccoli quanti più vicini ha il
 nodo, e il peso di un arco è il prodotto dei fattori delle sue due estremità.
-Si ottiene $0{,}707 \cdot 0{,}707 = 0{,}5$ sul cappio di un nodo di bordo,
-$0{,}707 \cdot 0{,}577 \approx 0{,}408$ fra un nodo di bordo e uno interno,
-$0{,}577 \cdot 0{,}577 \approx 0{,}333$ fra due nodi interni.
+Si ottiene $0{,}707 \cdot 0{,}707 \approx 0{,}5$ sul cappio di un nodo di
+bordo, $0{,}707 \cdot 0{,}577 \approx 0{,}408$ fra un nodo di bordo e uno
+interno, $0{,}577 \cdot 0{,}577 \approx 0{,}333$ fra due nodi interni e sui
+loro cappi.
 
 La tabella dei pesi così ottenuta si chiama **adiacenza normalizzata** e si
 indica con $\hat{\mathbf{A}}$, la $\mathbf{A}$ col cappello. Normalizzare vuol
@@ -379,12 +380,12 @@ arrotondati della matrice, $0{,}333$ e $0{,}408$, ottiene ultime cifre diverse
 alcun errore.
 
 Il risultato è $\mathbf{H}' \approx (1{,}316,\, 2{,}075,\, 3{,}300,\,
-3{,}225)^\top$, e mostra con chiarezza l'effetto della GCN: [i quattro valori
-si avvicinano fra loro]{.pt-matita}. Prima andavano da $1$ a $4$, con tre punti
-di distanza fra il più basso e il più alto; ora vanno da $1{,}32$ a $3{,}30$,
-con meno di due punti. Il nodo 1, che valeva $1$, sale a $1{,}316$ perché il
-vicino 2 lo tira verso l'alto; il nodo 4, che valeva $4$, scende a $3{,}225$
-perché il vicino 3 lo tira verso il basso.
+3{,}225)^\top$, e mostra con chiarezza l'effetto della GCN: [i quattro valori,
+nel complesso, si avvicinano fra loro]{.pt-matita}. Prima andavano da $1$ a
+$4$, con tre punti di distanza fra il più basso e il più alto; ora vanno da
+$1{,}32$ a $3{,}30$, con meno di due punti. Il nodo 1, che valeva $1$, sale a
+$1{,}316$ perché il vicino 2 lo tira verso l'alto; il nodo 4, che valeva $4$,
+scende a $3{,}225$ perché il vicino 3 lo tira verso il basso.
 
 I due nodi interni, invece, salgono tutti e due, e questo smentisce un'idea che
 viene spontanea, cioè che il passo calcoli la media dei vicini. Se così fosse,
@@ -400,7 +401,7 @@ quattro numeri.
 ### Perché normalizzare così
 
 Nel calcolo appena svolto ogni collegamento aveva un proprio peso, sempre
-minore di uno, perché i valori sono stati divisi per una quantità legata ai
+minore di uno, perché i valori erano stati divisi per una quantità legata ai
 gradi. Perché non sommare semplicemente i messaggi dei vicini?
 
 `````{tab} Elementare
@@ -408,14 +409,15 @@ gradi. Perché non sommare semplicemente i messaggi dei vicini?
 Prova a fare il riassunto con la sola somma, senza dividere niente. Un nodo con
 dieci amici riceve dieci bigliettini e li somma, ottenendo un numero molto
 grande; un nodo con due amici ottiene invece un numero piccolo. Dopo qualche
-giro i nodi più popolari hanno valori enormi e quelli isolati valori minuscoli,
-soltanto perché hanno più o meno collegamenti, e non perché contino di più. La
-rete finirebbe così per confondere l'essere importante con l'avere tanti amici.
+giro i nodi più popolari hanno valori enormi e quelli con pochi amici valori
+molto più piccoli, soltanto perché hanno più o meno collegamenti, e non perché
+contino di più. La rete finirebbe così per confondere l'essere importante con
+l'avere tanti amici.
 
 Dividendo, invece, i valori tornano tutti più o meno sulla stessa scala: che i
 bigliettini ricevuti siano dieci o due, conta soprattutto il loro contenuto. Il
 «più o meno» è necessario, perché nella catena di poco fa i pesi del nodo 3
-sommano $1{,}07$ e non $1$, e infatti il suo valore è salito.
+sommano a $1{,}07$ e non a $1$, e infatti il suo valore è salito.
 
 La divisione si può fare in due modi. Nel primo chi ascolta divide per il
 numero delle voci che sente, cioè ne fa la media. Nel secondo il peso di ogni
@@ -473,32 +475,33 @@ scala stabile, però, non equivale a un'informazione conservata, perché tutto
 ciò che non giace lungo l'autovettore dominante svanisce comunque.
 
 La forma simmetrica si distingue per la simmetria stessa: $\hat{\mathbf{A}}$ è
-autoaggiunta, quindi ha autovalori reali e una base ortonormale di
-autovettori, mentre $\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$ non è
-simmetrica e i suoi autovettori non sono ortogonali. [È questa proprietà, e non
-il controllo delle scale, a rendere agevole la lettura spettrale che
+autoaggiunta, quindi ha autovalori reali e una base ortonormale di autovettori,
+mentre $\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$ in generale non è
+simmetrica, e i suoi autovettori non sono ortogonali. [È questa proprietà, e
+non il controllo delle scale, a rendere agevole la lettura spettrale che
 segue]{.pt-matita}. Scomporre un segnale sui nodi nelle sue «frequenze» con
 $\mathbf{U}^\top$, moltiplicarle una per una e ricomporre con $\mathbf{U}$
 presuppone infatti una base ortonormale. La matrice $\hat{\mathbf{A}}$ ne ha
-una nel prodotto scalare ordinario; $\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$,
-che le è simile, ne ha una solo nel prodotto pesato
-$\mathbf{x}^\top\tilde{\mathbf{D}}\mathbf{y}$, in cui la stessa lettura
-andrebbe rifatta.
+una nel prodotto scalare ordinario;
+$\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$, che le è simile, ne ha una solo
+nel prodotto pesato $\mathbf{x}^\top\tilde{\mathbf{D}}\mathbf{y}$, in cui la
+stessa lettura andrebbe rifatta.
 
-La stessa proprietà spiega perché la derivazione spettrale parte dal
-laplaciano simmetrico, da cui la forma simmetrica discende. La GCN nasce come
+La stessa proprietà spiega perché la derivazione spettrale parte dal laplaciano
+simmetrico, da cui la forma simmetrica discende. La GCN nasce come
 approssimazione al primo ordine di una convoluzione definita nel dominio
 spettrale del grafo, cioè dei filtri polinomiali di Čebyšëv di Defferrard,
 Bresson e Vandergheynst {cite}`defferrard2016convolutional`. Se si tronca quel
-polinomio al primo grado e si legano i due coefficienti rimasti, si ottiene
-$\mathbf{I}_N + \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$, che il
-*renormalization trick* sostituisce con $\hat{\mathbf{A}}$. La normalizzazione
-simmetrica emerge così dai calcoli, una volta scelto il laplaciano simmetrico;
-partendo da $\mathbf{I}_N - \mathbf{D}^{-1}\mathbf{A}$, gli stessi passi
-darebbero $\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$. Rispetto al modello
-originale di Scarselli e colleghi {cite}`scarselli2009graph`, che iterava fino a
-un punto fisso, la GCN usa un numero piccolo di strati e si addestra come
-qualunque rete profonda.
+polinomio al primo grado, si approssima con $2$ l'autovalore più grande del
+laplaciano ($\lambda_{\max} \approx 2$) e si legano i due coefficienti rimasti,
+si ottiene $\mathbf{I}_N + \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$, che
+il *renormalization trick* sostituisce con $\hat{\mathbf{A}}$. La
+normalizzazione simmetrica emerge così dai calcoli, una volta scelto il
+laplaciano simmetrico; partendo da $\mathbf{I}_N - \mathbf{D}^{-1}\mathbf{A}$,
+gli stessi passi darebbero $\tilde{\mathbf{D}}^{-1}\tilde{\mathbf{A}}$.
+Rispetto al modello originale di Scarselli e colleghi
+{cite}`scarselli2009graph`, che iterava fino a un punto fisso, la GCN usa un
+numero piccolo di strati e si addestra come qualunque rete profonda.
 
 `````
 
@@ -517,12 +520,12 @@ l'immagine elimina le frequenze alte e conserva quelle basse.
 
 Anche su un grafo la parola frequenza ha un senso preciso, a patto di cambiare
 ciò che si osserva: al posto del punto accanto ci sono i vicini sul grafo. Una
-configurazione di numeri sui nodi è a bassa frequenza se nodi collegati portano
-valori simili, ad alta frequenza se il valore cambia bruscamente lungo ogni
-arco. La configurazione più liscia ha quasi lo stesso valore su ogni nodo
+configurazione di numeri sui nodi è a bassa frequenza se i nodi collegati
+portano valori simili, ad alta frequenza se il valore cambia bruscamente lungo
+ogni arco. La configurazione più liscia ha quasi lo stesso valore su ogni nodo
 (quasi, perché il valore è un po’ più alto dove i vicini sono di più); la più
 irregolare somiglia a una scacchiera, con ogni nodo di segno opposto ai suoi
-vicini.
+vicini, per quanto la forma del grafo lo permette.
 
 Queste configurazioni, ordinate dalla più liscia alla più irregolare, si
 chiamano **autovettori del laplaciano** del grafo. Torneranno nella sezione sui
@@ -589,12 +592,12 @@ $\lambda$ piccolo il rapporto $x_u/\sqrt{d_u}$ varia poco fra nodi collegati,
 mentre in un autovettore con $\lambda$ grande tende ad alternarsi.
 
 Su un autovettore di norma unitaria questa quantità *è* l'autovalore stesso,
-perché coincide con il **quoziente di Rayleigh**
-$R(\mathbf{x}) = \mathbf{x}^\top \mathbf{L} \mathbf{x} / \mathbf{x}^\top
-\mathbf{x}$. La forma quadratica e il quoziente sono due oggetti distinti, ma su
-$\lVert \mathbf{x} \rVert = 1$ dicono la stessa cosa; ed è il quoziente che,
-con il principio di minimax, caratterizza gli autovalori come minimi della
-variazione.
+perché coincide con il **quoziente di Rayleigh** $R(\mathbf{x}) =
+\mathbf{x}^\top \mathbf{L} \mathbf{x} / \mathbf{x}^\top \mathbf{x}$. La forma
+quadratica e il quoziente sono due oggetti distinti, ma su $\lVert \mathbf{x}
+\rVert = 1$ dicono la stessa cosa; ed è il quoziente che caratterizza gli
+autovalori: ciascuno è il suo valore minimo fra i vettori ortogonali agli
+autovettori precedenti (è la forma ricorsiva del principio di minimax).
 
 Su un ciclo, o su una griglia con i bordi periodici, gli autovettori del
 laplaciano sono seni e coseni, e questa costruzione si riduce alla trasformata
@@ -674,12 +677,15 @@ $\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}_N$ e $\tilde{\mathbf{D}}$ è la
 matrice dei gradi di $\tilde{\mathbf{A}}$. Questa è la formula della GCN.
 
 I cappi, d'altra parte, non servono solo a riscalare. Rendono il grafo non
-bipartito e allontanano da $-1$ il fondo dello spettro (su una catena di otto
-nodi il minimo passa da $-1$ a $-0{,}30$, su un ciclo di otto nodi da $-1$ a
-$-0{,}33$), cioè smorzano la componente a frequenza più alta
-{cite}`wu2019simplifying`. È già il filtro passa-basso che, applicato molte
-volte, schiaccia i nodi gli uni sugli altri, e compare in un passaggio che
-sembrava servire soltanto a tenere sotto controllo i valori numerici.
+bipartito e, rispetto alla stessa matrice calcolata senza,
+$\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$, allontanano da $-1$ il fondo
+dello spettro (su una catena di otto nodi il minimo passa da $-1$ a $-0{,}30$,
+su un ciclo di otto nodi da $-1$ a $-0{,}33$), cioè smorzano la componente a
+frequenza più alta {cite}`wu2019simplifying`. $\hat{\mathbf{A}}$ è quindi un
+filtro passa-basso, ed è quello che, applicato molte volte, schiaccia i nodi
+gli uni sugli altri. Lo era già $\mathbf{I}_N +
+\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$: il *renormalization trick*
+conserva questo carattere e riporta gli autovalori entro $1$.
 
 `````
 
@@ -734,14 +740,15 @@ venti.
 `````{tab} Superiore
 
 Siano $\lambda_i(\hat{\mathbf{A}})$ gli autovalori dell'operatore appena
-ottenuto: stanno in $[-1, 1]$, il più grande vale $1$, e il suo autovettore è
-$\tilde{\mathbf{D}}^{1/2}\mathbf{1}$, cioè il vettore delle radici dei gradi. A
-meno di $\mathbf{W}$ e della non linearità, uno strato GCN è la moltiplicazione
-per $\hat{\mathbf{A}}$, e $K$ strati sono $\hat{\mathbf{A}}^K$, che eleva alla
-$K$ gli autovalori di $\hat{\mathbf{A}}$. Le componenti relative agli
-autovalori di modulo minore di $1$ svaniscono, e dopo un numero di strati
-abbastanza grande sopravvive solo la componente lungo l'autovettore dominante,
-che è la stessa per tutti i nodi a meno della radice del loro grado.
+ottenuto: stanno in $(-1, 1]$ (il $-1$ lo escludono i cappi), il più grande
+vale $1$, e il suo autovettore è $\tilde{\mathbf{D}}^{1/2}\mathbf{1}$, cioè il
+vettore delle radici dei gradi. A meno di $\mathbf{W}$ e della non linearità,
+uno strato GCN è la moltiplicazione per $\hat{\mathbf{A}}$, e $K$ strati sono
+$\hat{\mathbf{A}}^K$, che eleva alla $K$ gli autovalori di $\hat{\mathbf{A}}$.
+Le componenti relative agli autovalori di modulo minore di $1$ svaniscono, e
+dopo un numero di strati abbastanza grande sopravvive solo la componente lungo
+l'autovettore dominante, che è la stessa per tutti i nodi a meno della radice
+del loro grado.
 
 (Il risultato vale su un grafo **connesso**. Se le componenti connesse sono più
 d'una, l'autovalore $1$ ha molteplicità pari al loro numero, e il collasso
@@ -887,28 +894,30 @@ recettivo che nelle CNN cresce con la profondità.
 Ne seguono due indicazioni pratiche. La prima è che la profondità va scelta in
 base alla distanza, in salti, dell'informazione che serve: sui grafi di
 citazioni come Cora bastano due o tre strati, mentre sui compiti in cui
-l'informazione sta lontana non bastano, ed è il problema dell'over-squashing.
-La seconda è che andare più in profondità senza accorgimenti peggiora i
-risultati, per due cause che si sommano e non sono facili da separare.
-Applicando molte volte $\hat{\mathbf{A}}$, le rappresentazioni dei nodi di una
-componente connessa si avvicinano a vettori che dipendono soltanto dal grado
-(l’*oversmoothing*), e una pila profonda è di per sé difficile da addestrare.
-Kipf e Welling, nell'appendice del loro lavoro dedicata alla profondità,
-ottengono il risultato migliore con due o tre strati e osservano che senza
-connessioni residue l'addestramento diventa difficile oltre i sette strati
-{cite}`kipf2017semi`.
+l'informazione sta lontana non bastano (è l’*under-reaching*), e aggiungerne
+espone all'over-squashing, di cui parla la {doc}`sezione su GraphSAGE, GAT e le
+applicazioni </GraphNeuralNetwork/architetture-applicazioni>`. La seconda è che
+andare più in profondità senza accorgimenti peggiora i risultati, per due cause
+che si sommano e non sono facili da separare. Quando si applica molte volte
+$\hat{\mathbf{A}}$, le rappresentazioni dei nodi di una componente connessa si
+avvicinano a vettori che dipendono soltanto dal grado (l’*oversmoothing*), e
+una pila profonda è di per sé difficile da addestrare. Kipf e Welling,
+nell'appendice del loro lavoro dedicata alla profondità, ottengono il risultato
+migliore con due o tre strati e osservano che senza connessioni residue
+l'addestramento diventa difficile oltre i sette strati {cite}`kipf2017semi`.
 
 `````
 
 ```{figure} ../figures/message-passing.gif
 :name: fig-message-passing-animato
-:alt: Animazione di un grafo con un nodo centrale v, quattro vicini diretti e quattro nodi a due salti. Alla prima iterazione i messaggi viaggiano dai vicini diretti verso v; alla seconda partono prima dai nodi esterni verso i vicini, poi di nuovo verso v.
+:alt: Animazione di un grafo con un nodo centrale v, quattro vicini diretti e quattro nodi a due salti. Alla prima iterazione i messaggi viaggiano nello stesso momento dai vicini diretti verso v e dai nodi esterni verso i vicini; alla seconda viaggiano di nuovo dai vicini verso v, con il colore dei nodi esterni, di cui ora portano anche l'informazione.
 :width: 90%
 
 Il campo recettivo che si allarga. All'iterazione $k=1$ a $v$ arrivano solo i
-messaggi dei vicini diretti; all'iterazione $k=2$ partono messaggi anche dai
-nodi a due salti, che passano *per* i vicini e arrivano anch'essi al nodo
-centrale.
+messaggi dei vicini diretti, e nello stesso momento ai vicini arrivano quelli
+dei nodi a due salti; all'iterazione $k=2$ i vicini mandano a $v$ un nuovo
+messaggio, che contiene ormai anche ciò che hanno ricevuto. Sono disegnati
+soltanto i messaggi che vanno verso il centro.
 ```
 
 La {numref}`fig-message-passing-animato` mostra perché la profondità va scelta
@@ -922,8 +931,9 @@ lunga, l'oversmoothing.
 Definito lo schema, addestrare una GCN non richiede strumenti nuovi: si misura
 quanto la rete sbaglia, si calcola in quale direzione spostare i pesi per
 sbagliare meno e li si sposta di un passo in quella direzione. Sono la *loss*,
-il *gradiente* e la *backpropagation* della {doc}`sezione omonima
-</RetiNeurali/backpropagation>`, e l'unica cosa che cambia è la forma dei dati.
+il *gradiente*, calcolato con la *backpropagation* della {doc}`sezione
+omonima </RetiNeurali/backpropagation>`, e la discesa del gradiente; l'unica
+cosa che cambia è la forma dei dati.
 
 Il banco di prova classico è **Cora**, un grafo di articoli scientifici. I nodi
 sono circa 2700 articoli e gli archi sono le citazioni: c'è un arco ogni volta
@@ -950,8 +960,9 @@ cui conosciamo la risposta; per rispondere su quei 140, però, ha dovuto far
 circolare l'informazione su tutto il grafo. [Correggendosi sui 140, quindi, la
 rete migliora la fila di numeri di tutti gli articoli]{.pt-matita}: anche
 quella degli altri, più di duemilacinquecento, per i quali non le abbiamo mai
-detto se aveva ragione. Un apprendimento che parte da poche risposte e da molta
-struttura si chiama **semi-supervisionato**.
+detto se aveva ragione. Un apprendimento che parte da pochi esempi con la
+risposta e da molti senza, qui legati fra loro dal grafo, si chiama
+**semi-supervisionato**.
 
 `````
 
@@ -975,8 +986,8 @@ $$
 \hat{\mathbf{y}}_{v} = \mathrm{softmax}(\mathbf{z}_v),
 $$
 
-dove $y_{vc}$ è l'etichetta one-hot del nodo $v$ per la classe $c$ e $C$ è il
-numero di classi. Si noti che $\mathbf{z}_v$ dipende, tramite
+dove $y_{vc}$ è la componente $c$ dell'etichetta one-hot del nodo $v$ e $C$ è
+il numero di classi. Si noti che $\mathbf{z}_v$ dipende, tramite
 $\hat{\mathbf{A}}$, dalle feature dell'intero vicinato a due salti: [il
 gradiente di $\mathcal{L}$ fluisce quindi all'indietro anche attraverso i nodi
 non etichettati]{.pt-matita}, che partecipano all'addestramento pur senza
@@ -1034,8 +1045,8 @@ differiscono appena fra le due comunità, e cinque etichette note per comunità.
 
 Lo stesso addestramento si esegue due volte, una con $\hat{\mathbf{A}}$ e una
 con la matrice identità al suo posto, cioè con ogni nodo che ascolta soltanto
-sé stesso: è la stessa rete, privata del grafo. L'esperimento si ripete con tre
-semi, perché il grafo, le feature e i pesi iniziali sono casuali, e da
+sé stesso: è la stessa architettura, privata del grafo. L'esperimento si ripete
+con tre semi, perché il grafo, le feature e i pesi iniziali sono casuali, e da
 un'estrazione sola non si capirebbe se l'ordine fra le due reti resta lo
 stesso.
 
@@ -1093,14 +1104,15 @@ aggiungono il dropout e regolarizzano soltanto il primo strato; in questo
 esempio il dropout non serve, e la regolarizzazione vale per entrambi gli
 strati.
 
-In pratica lo strato non si scrive a mano: la libreria **PyTorch
-Geometric** offre `GCNConv`, che aggiunge i cappi e applica la normalizzazione
-simmetrica durante il calcolo. Al posto della matrice $\hat{\mathbf{A}}$
-intera, lo strato riceve il grafo in un formato compatto, `edge_index`, che
-contiene soltanto l'elenco degli archi ed è di forma `(2, num_archi)`. Sui
-grafi grandi è la strada praticabile, perché la $\hat{\mathbf{A}}$ densa non
-entrerebbe in memoria; una matrice sparsa andrebbe altrettanto bene, e
-`edge_index` è proprio l'elenco delle sue posizioni non nulle:
+In pratica lo strato non si scrive a mano: la libreria **PyTorch Geometric**
+offre `GCNConv`, che aggiunge i cappi e applica la normalizzazione simmetrica
+durante il calcolo. Al posto della matrice $\hat{\mathbf{A}}$ intera, lo strato
+riceve il grafo in un formato compatto, `edge_index`, che contiene soltanto
+l'elenco degli archi ed è di forma `(2, num_archi)` (un collegamento senza
+verso vi compare due volte, una per direzione). Sui grafi grandi è la strada
+praticabile, perché la $\hat{\mathbf{A}}$ densa non entrerebbe in memoria; una
+matrice sparsa andrebbe altrettanto bene, e `edge_index` è proprio l'elenco
+delle sue posizioni non nulle, tolti i cappi, che lo strato aggiunge da sé:
 
 ```python
 from torch_geometric.nn import GCNConv
@@ -1109,11 +1121,12 @@ conv = GCNConv(in_channels=1433, out_channels=16)
 # forward: conv(x, edge_index), con x di forma (N, 1433)
 ```
 
-La GCN, però, tratta tutti gli archi allo stesso modo: ogni collegamento porta
-un solo peso, fissato dai gradi, e una sola matrice di pesi vale per tutti. La
-scelta è corretta quando gli archi esprimono tutti la stessa relazione (cita,
-è amico di, è legato a), ma non lo è più quando su ciascun arco è scritto un
-verbo diverso, ed è da qui che comincia la {doc}`sezione sui knowledge graph
+La GCN, però, tratta tutti gli archi come se fossero dello stesso tipo: ogni
+collegamento porta un solo peso, fissato dai gradi, e una sola matrice di pesi
+vale per tutti. La scelta è corretta quando gli archi esprimono tutti la stessa
+relazione (cita, è amico di, è legato a), ma non lo è più quando su ciascun
+arco è scritto un verbo diverso, ed è da qui che comincia la {doc}`sezione sui
+knowledge graph
 </GraphNeuralNetwork/knowledge-graph>`. Restano poi due domande che la
 GCN lascia aperte: che cosa fare se i vicini sono troppi per esaminarli tutti,
 e come tener conto del fatto che alcuni contano più di altri. Le affronta la
@@ -1137,10 +1150,10 @@ attenzione.
   numeri che la rete impara, e un ritocco finale non lineare.
 - I bigliettini non si sommano semplicemente ma si pesano, perché chi ha tanti
   vicini non deve coprire la voce degli altri. Il peso di ogni collegamento si
-  spartisce fra chi parla e chi ascolta, secondo quanti vicini ha ciascuno dei
-  due, e la divisione serve anche a tenere i valori sulla stessa scala, giro
-  dopo giro.
-- Anche su un grafo si può parlare di frequenze: la frequenza è bassa se nodi
+  spartisce fra chi parla e chi ascolta, a seconda di quanti vicini ha ciascuno
+  dei due, e la divisione serve anche a tenere i valori sulla stessa scala,
+  giro dopo giro.
+- Anche su un grafo si può parlare di frequenze: la frequenza è bassa se i nodi
   collegati portano valori simili, alta se il valore cambia bruscamente lungo
   ogni collegamento. Un giro di GCN è un filtro che attenua le frequenze alte,
   cioè smussa le differenze fra vicini, e la sua formula è ciò che resta di un
@@ -1168,9 +1181,9 @@ attenzione.
 
 ```{admonition} Da ricordare
 :class: important
-- Il message passing aggiorna ogni nodo in tre passaggi ripetuti a ogni
-  strato: calcola i messaggi dei vicini, li aggrega con una funzione
-  invariante all'ordine (somma, media, max) e aggiorna lo stato del nodo. È il
+- Il message passing aggiorna ogni nodo in tre passaggi ripetuti a ogni strato:
+  calcola i messaggi dei vicini, li aggrega con una funzione invariante
+  rispetto all'ordine (somma, media, max) e aggiorna lo stato del nodo. È il
   quadro generale delle MPNN {cite}`gilmer2017neural`.
 - La GCN {cite}`kipf2017semi` è l'istanza più usata:
   $\mathbf{H}^{(l+1)} = \sigma(\hat{\mathbf{A}}\,\mathbf{H}^{(l)}\,\mathbf{W}^{(l)})$
@@ -1184,23 +1197,23 @@ attenzione.
   la forma simmetrica perché $\hat{\mathbf{A}}$ è autoaggiunta, quindi ha
   autovettori ortonormali, e ciò rende diretta la lettura spettrale da cui la
   formula discende (filtri di Čebyšëv, {cite}`defferrard2016convolutional`).
-- Sul grafo le frequenze hanno un senso preciso: un segnale è a bassa
-  frequenza se nodi collegati portano valori simili, e gli autovalori del
-  laplaciano misurano la frequenza. Una convoluzione spettrale con un
-  moltiplicatore per frequenza richiede $O(N^3)$ operazioni per la
-  diagonalizzazione e $O(N^2)$ per ogni filtraggio, con $O(N)$ parametri
-  legati a quel grafo. Troncarla a un polinomio di Čebyšëv di grado $K$ ne
-  riduce il costo a $O(K|E|)$ e la rende $K$-localizzata; il caso $K=1$ con
-  $\lambda_{\max}\approx 2$ è la GCN.
+- Sul grafo le frequenze hanno un senso preciso: un segnale è a bassa frequenza
+  se i nodi collegati portano valori simili, e gli autovalori del laplaciano
+  misurano la frequenza. Una convoluzione spettrale con un moltiplicatore per
+  frequenza richiede $O(N^3)$ operazioni per la diagonalizzazione e $O(N^2)$
+  per ogni filtraggio, con $O(N)$ parametri legati a quel grafo. Troncarla a un
+  polinomio di Čebyšëv di grado $K$ ne riduce il costo a $O(K|E|)$ e la rende
+  $K$-localizzata; il caso $K=1$ con $\lambda_{\max}\approx 2$, un solo
+  parametro per canale e il *renormalization trick* è la GCN.
 - Impilare $K$ strati dà a ogni nodo un campo recettivo a $K$ salti, analogo a
   quello che nelle CNN cresce con la profondità. Uno strato GCN è anche un
-  filtro passa-basso, e applicarlo molte volte lascia sopravvivere solo la
-  componente lungo l'autovettore dominante di $\hat{\mathbf{A}}$: è
-  l’*oversmoothing*, che per l'operatore lineare è una conseguenza algebrica e
-  per la rete intera, con i pesi e le non linearità, un teorema che vale sotto
-  le sue condizioni. Lo misura l'energia di Dirichlet normalizzata, che tende
-  a zero. Il calo di accuratezza in profondità ha però anche un'altra causa,
-  la difficoltà di addestrare una pila alta.
+  filtro passa-basso, e su un grafo connesso applicarlo molte volte lascia
+  sopravvivere solo la componente lungo l'autovettore dominante di
+  $\hat{\mathbf{A}}$: è l’*oversmoothing*, che per l'operatore lineare è una
+  conseguenza algebrica e per la rete intera, con i pesi e le non linearità, un
+  teorema che vale sotto le sue condizioni. Lo misura l'energia di Dirichlet
+  normalizzata, che tende a zero. Il calo di accuratezza in profondità ha però
+  anche un'altra causa, la difficoltà di addestrare una pila alta.
 - L'addestramento tipico è la classificazione semi-supervisionata dei nodi
   (Cora): la cross-entropia si calcola sui soli nodi etichettati, ma i
   gradienti fluiscono su tutto il grafo, e l'ottimizzazione è la consueta

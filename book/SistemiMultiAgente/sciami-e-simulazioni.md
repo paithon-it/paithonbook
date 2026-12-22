@@ -62,7 +62,7 @@ per scegliere la strada, l'altra per rinforzarla.
 
 Due strade portano allo stesso cibo, e una è lunga il doppio dell'altra; le
 formiche camminano tutte alla stessa velocità. All'inizio nessuna sa niente, e
-si dividono a caso: metà prende una strada, metà l'altra.
+le formiche si dividono a caso: metà prende una strada, metà l'altra.
 
 Adesso guarda l'orologio. Se il giro sulla strada corta dura dieci minuti e
 quello sulla strada lunga venti, in un'ora una formica percorre la strada corta
@@ -111,13 +111,13 @@ $$
 
 dove $\tau_{ij}$ è la quantità di feromone sull'arco $(i,j)$ ed $\eta_{ij}$ è
 la **visibilità** (*visibility*), cioè l'inverso della lunghezza dell'arco
-($\eta_{ij} =
-1/d_{ij}$ nel commesso viaggiatore, e senza alcun legame con il tasso di
-apprendimento $\eta$ della discesa del gradiente). L'insieme
-$\mathcal{A}_k$ contiene i nodi che la formica $k$ non ha ancora visitato: una
-lista di nodi proibiti le impedisce di tornare dove è già passata, e garantisce
-così che il giro sia ammissibile. Infine gli esponenti $\alpha, \beta \ge 0$
-stabiliscono il peso relativo dei due termini.
+($\eta_{ij} = 1/d_{ij}$ nel commesso viaggiatore, e senza alcun legame con il
+tasso di apprendimento $\eta$ della discesa del gradiente). L'insieme
+$\mathcal{A}_k$ contiene i nodi che la formica $k$ non ha ancora visitato;
+quelli già visitati stanno in una lista di nodi proibiti, che le impedisce di
+tornare dove è già passata e garantisce così che il giro sia ammissibile.
+Infine gli esponenti $\alpha, \beta \ge 0$ stabiliscono il peso relativo dei
+due termini.
 
 La regola di scelta realizza quindi un compromesso fra l'esperienza collettiva
 ($\tau$, che dice quante formiche sono passate per quell'arco e con quale
@@ -184,7 +184,7 @@ mano che il feromone si deposita.
 Sei iterazioni della colonia sulle due strade: lo spessore di ciascuna è il
 feromone che ci si è accumulato sopra. Si parte in parità, cinquanta e
 cinquanta, e si finisce con l'ottantadue per cento delle formiche sulla strada
-corta. I numeri non sono disegnati a occhio, ma calcolati dalla figura con le
+corta. I numeri non sono disegnati a occhio, ma calcolati per la figura con le
 sole due regole del modello: si sceglie la strada in proporzione al feromone
 che vi si trova, e si lascia feromone in proporzione a quanto è stato buono il
 giro. Il modello della figura non ha evaporazione: il feromone si accumula
@@ -290,9 +290,9 @@ $$
 cioè una somma delle qualità recenti di quell'arco, con pesi che decadono
 esponenzialmente. Si tratta di una media mobile esponenziale moltiplicata per
 $1/\rho$, che è la somma dei pesi, e per questo il punto fisso vale
-$\Delta/\rho$ e non $\Delta$. Il primo addendo è la traccia iniziale, una
-costante piccola e positiva, uguale su tutti gli archi, il cui contributo si
-spegne da sé nei primi cicli.
+$\Delta/\rho$ e non $\Delta$. Il primo addendo viene dalla traccia iniziale,
+piccola, positiva e uguale su tutti gli archi, il cui contributo si spegne da
+sé nei primi cicli.
 
 Ne seguono due conseguenze quantitative. La prima è che la traccia non
 diverge: se un arco riceve un deposito costante $\Delta$ a ogni ciclo, la
@@ -302,9 +302,9 @@ la somma dei pesi è $1/\rho$, la quantità $1/\rho$ è l'orizzonte di memoria
 in cicli.
 
 Nei due casi estremi il comportamento degenera. Con $\rho$ vicino a zero [la
-colonia ricorda tutto e si fossilizza sul primo ottimo locale]{.pt-matita};
-con $\rho$ vicino a uno dimentica a ogni ciclo, e le formiche tornano a
-comportarsi in modo goloso e indipendente l'una dall'altra.
+colonia ricorda tutto e si fossilizza sul primo ottimo locale]{.pt-matita}; con
+$\rho$ vicino a uno ricorda soltanto l'ultimo ciclo, e ricomincia ogni volta
+quasi da capo.
 
 Il valore che gli autori trovano migliore per questa variante sta a metà,
 $\rho = 0{,}5$, cioè un orizzonte di due cicli; è anche l'unico valore che
@@ -388,7 +388,8 @@ stanno accanto, la notizia passerebbe di bocca in bocca e arriverebbe più
 tardi.) A ogni passo ciascuno si sposta un po’ verso il proprio ricordo e un
 po’ verso quello del gruppo, e quanto sia grande quel «po’» lo decide il caso:
 a volte il richiamo lo porta appena oltre il punto, a volte lo lascia a mezza
-strada, e in media lo porta a tre quarti della strada.
+strada, e in media, con le regolazioni che si usano di solito, lo porta a tre
+quarti della strada.
 
 Infine ciascuno prosegue in parte nella direzione in cui stava già andando,
 perché ha una sua velocità e non si ferma di colpo.
@@ -399,8 +400,9 @@ sul punto migliore conosciuto, insieme a tutti gli altri: più gli si avvicina,
 più il richiamo si accorcia, finché non lo muove più. Poiché però arriva in
 movimento, supera il punto, va a guardare un po’ più in là, e ogni tanto scopre
 che più in là si scende ancora. Gli autori hanno provato a togliere questa
-inerzia, e il metodo ha smesso di trovare i punti più bassi: quelli buoni,
-infatti, non stanno dove il gruppo sta già puntando, ma appena oltre.
+inerzia, e il metodo ha smesso di trovare i punti più bassi: senza quella
+spinta il gruppo finisce per fermarsi dove sta già puntando, e se appena oltre
+si scende ancora è più difficile che qualcuno lo scopra.
 
 `````
 
@@ -420,15 +422,16 @@ $$
 \mathbf{x}_i \;\leftarrow\; \mathbf{x}_i + \mathbf{v}_i,
 $$
 
-dove $\mathbf{p}_i$ è la posizione migliore visitata dalla particella $i$ (il
-termine *cognitivo*), $\mathbf{g}$ è la migliore visitata dall'intero sciame
-(il termine *sociale*), $\mathbf{r}_1$ e $\mathbf{r}_2$ sono vettori di numeri
-casuali uniformi in $[0,1]$, estratti di nuovo a ogni passo, $\odot$ è il
-prodotto componente per componente, e $c_1$, $c_2$ e l’**inerzia** $w$
-(*inertia weight*) sono scalari che regolano l'intensità delle tre spinte. I
-tre addendi rappresentano, nell'ordine, la direzione in cui la particella si
-stava già muovendo, l'attrazione verso la sua posizione migliore e
-l'attrazione verso la posizione migliore dello sciame.
+dove $\mathbf{p}_i$ è la posizione migliore visitata dalla particella $i$
+(l'addendo che la contiene è il termine *cognitivo*), $\mathbf{g}$ è la
+migliore visitata dall'intero sciame (il suo addendo è il termine *sociale*),
+$\mathbf{r}_1$ e $\mathbf{r}_2$ sono vettori di numeri casuali uniformi in
+$[0,1]$, estratti di nuovo a ogni passo, $\odot$ è il prodotto componente per
+componente, e $c_1$, $c_2$ e l’**inerzia** $w$ (*inertia weight*) sono scalari
+che regolano l'intensità delle tre spinte. I tre addendi rappresentano,
+nell'ordine, la direzione in cui la particella si stava già muovendo,
+l'attrazione verso la sua posizione migliore e l'attrazione verso la posizione
+migliore dello sciame.
 
 Due precisazioni riguardano la storia dei coefficienti. Nella formulazione del
 1995 il peso $w$ non compare: la velocità precedente entra con coefficiente
@@ -458,12 +461,12 @@ $$
 l'aggiornamento $\mathbf{v}_i \leftarrow \chi\,[\mathbf{v}_i + c_1\mathbf{r}_1
 \odot (\mathbf{p}_i - \mathbf{x}_i) + c_2\mathbf{r}_2 \odot (\mathbf{g} -
 \mathbf{x}_i)]$ mantiene limitate le traiettorie e le fa convergere, nel
-modello semplificato che l'analisi studia (attrattori fermi, nessuna
-componente casuale), a un punto compreso fra $\mathbf{p}_i$ e $\mathbf{g}$,
-che non è necessariamente un ottimo. Con $\varphi = 4{,}1$ si ottiene
-$\chi \approx 0{,}7298$, cioè $w \approx 0{,}73$ e
-$c_1 = c_2 = 2{,}05\,\chi \approx 1{,}50$; con $w = 1$ e senza costrizione,
-invece, le velocità crescono senza limite.
+modello semplificato che l'analisi studia (attrattori fermi, nessuna componente
+casuale), a un punto compreso fra $\mathbf{p}_i$ e $\mathbf{g}$, che non è
+necessariamente un ottimo. Con $\varphi = 4{,}1$ si ottiene $\chi \approx
+0{,}7298$, cioè, nella forma con l'inerzia, $w \approx 0{,}73$ e due
+coefficienti pari a $2{,}05\,\chi \approx 1{,}50$; con $w = 1$ e senza
+costrizione, invece, le velocità crescono senza limite.
 
 Il termine sociale, infine, dipende dalla topologia del vicinato, cioè da
 quali particelle ciascuna ascolta. Se $\mathbf{g}$ è unico per tutto lo sciame,
@@ -557,11 +560,11 @@ $1{*}{*}0{*}$).
 
 Siano $m(H,t)$ il numero di individui della generazione $t$ che appartengono
 allo schema, $f(H)$ la loro fitness media, $\bar{f}$ la fitness media della
-popolazione, $\delta(H)$ la distanza fra la prima e l'ultima posizione
-fissata, $o(H)$ il numero di posizioni fissate, $\ell$ la lunghezza del
-genotipo, e infine $p_c$ e $p_m$ le probabilità di incrocio e di mutazione.
-Allora, con una selezione proporzionale alla fitness (supposta positiva), vale
-la disuguaglianza:
+popolazione, $\delta(H)$ la distanza fra la prima e l'ultima posizione fissata,
+$o(H)$ il numero di posizioni fissate, $\ell$ la lunghezza del genotipo, e
+infine $p_c$ e $p_m$ le probabilità di incrocio e di mutazione. Allora, con una
+selezione proporzionale alla fitness (supposta positiva) e un crossover a un
+punto, vale la disuguaglianza:
 
 $$
 \mathbb{E}\big[m(H, t+1)\big] \;\ge\; m(H, t)\,\frac{f(H)}{\bar{f}}
@@ -696,8 +699,9 @@ learning, nasce da una ricerca automatica multi-obiettivo guidata dal
 reinforcement learning, e non dall'evoluzione.
 
 Sulla strada dell'evoluzione l'esempio tipico è AmoebaNet
-{cite}`real2019regularized`, in cui le architetture mutano e le migliori
-sopravvivono, con una selezione a torneo che scarta anche le più vecchie.
+{cite}`real2019regularized`, in cui a ogni passo si estrae a sorte un gruppo di
+architetture e la migliore del gruppo (è la selezione a torneo) genera una
+copia mutata; dalla popolazione si scarta poi la più vecchia, anche se è buona.
 L'algoritmo non usa l'incrocio, e la scelta è coerente con l'ipotesi su cui
 l'incrocio si fonda, cioè che una buona soluzione sia fatta di buoni pezzi
 separabili: in un'architettura i pezzi non sono separabili, perché un blocco
@@ -856,13 +860,14 @@ meno uno e zero, il cui fondo vale uno invece di zero. Nel punto trovato la
 funzione vale poco meno di due, perché lo sciame non è ancora arrivato nemmeno
 in fondo a quella fossetta.
 
-Un metodo che segue la pendenza, partendo da lì, scivolerebbe in fondo a
-quella fossetta e ci resterebbe per sempre, perché dal fondo tutte le direzioni
-salgono. [Lo sciame ne esce entro la ventesima iterazione, e ne esce
-senza alcuna informazione sulla pendenza]{.pt-matita}: una particella si era
-semplicemente spinta oltre il punto migliore conosciuto, e oltre quel punto si
-scendeva. Dalla ventesima iterazione in poi il gruppo si limita a rifinire un
-valore già piccolissimo.
+Un metodo che segue la pendenza, partendo da lì, scivolerebbe in fondo a quella
+fossetta e ci resterebbe per sempre, perché dal fondo tutte le direzioni
+salgono. [Lo sciame ne esce entro la ventesima iterazione, e ne esce senza
+alcuna informazione sulla pendenza]{.pt-matita}: una particella che si trovava
+altrove, richiamata verso il punto migliore conosciuto, si è fermata prima di
+raggiungerlo, nella fossetta centrale, e lì ha trovato un valore più basso.
+Dalla ventesima iterazione in poi il gruppo si limita a rifinire un valore già
+piccolissimo.
 
 Il costo si conta in valutazioni della funzione. A ogni iterazione lo sciame
 valuta la funzione nei trenta punti in cui si trovano le sue particelle; le
@@ -1277,14 +1282,14 @@ gruppi {cite}`santurkar2023whose`.
 Il fatto che tredici agenti su venticinque abbiano saputo della festa riguarda
 la simulazione, e non è una stima di come si diffonde un invito in un paese.
 
-Ne discende una regola d'uso precisa. Come **generatore di ipotesi** queste
+Ne discende una regola d'uso precisa. Come **generatori di ipotesi** queste
 simulazioni sono legittime e utili: fanno emergere dinamiche a cui non si era
 pensato, permettono di provare a costo quasi nullo interfacce e scenari prima
 di coinvolgere delle persone, e sono un banco di prova per le architetture di
 agenti, che è il loro contributo principale. Come **prova** del comportamento
-di una popolazione non bastano, e nessuna quantità di trascrizioni
-convincenti le avvicina a una prova, perché ciò che le rende convincenti non è
-ciò che le renderebbe affidabili.
+di una popolazione non bastano, e nessuna quantità di trascrizioni convincenti
+le avvicina a una prova, perché ciò che le rende convincenti non è ciò che le
+renderebbe affidabili.
 
 Un agente simulato ha un valore predittivo, che si può misurare, in un caso
 diverso: quando è costruito a partire dai dati di persone reali e confrontato
@@ -1355,11 +1360,11 @@ dopo.
   scrive un altro, chi ha messo lì una certa cosa, e che cosa fa dimenticare
   allo spazio comune ciò che non serve più.
 - Nello sciame di particelle {cite}`kennedy1995particle`, nato togliendo pezzi
-  a una simulazione di stormo {cite}`reynolds1987flocks`, ciascuno cerca il
+  a una simulazione di stormo {cite}`reynolds1987flocks`, ciascuna cerca il
   punto più basso di una valle nella nebbia spostandosi un po’ verso il proprio
   ricordo, un po’ verso il punto migliore trovato dal gruppo e un po’ nella
-  direzione in cui stava già andando. È quest'ultima spinta a fargli superare
-  il punto migliore conosciuto e guardare appena più in là: senza di essa, il
+  direzione in cui stava già andando. È quest'ultima spinta a farle superare il
+  punto migliore conosciuto e guardare appena più in là: senza di essa, il
   metodo smette di trovare i punti più bassi.
 - Gli algoritmi genetici {cite}`holland1975adaptation` cambiano verbo: gli
   individui non si spostano, si riproducono (selezione, incrocio, mutazione, e
@@ -1400,7 +1405,7 @@ dopo.
   e tornano nella memoria. Quegli agenti, però, producono comportamenti
   credibili (*believable*), e questo è in buona parte ciò che un modello di
   linguaggio sa fare per costruzione, non una scoperta sul comportamento umano.
-  Le simulazioni valgono come generatore di ipotesi, ma come prova sulle
+  Le simulazioni valgono come generatori di ipotesi, ma come prova sulle
   persone non bastano: sono convincenti proprio perché il modello è addestrato
   a produrre testo umano verosimile. Un valore predittivo lo hanno soltanto
   agenti costruiti sui dati di persone reali e controllati su risposte che non
@@ -1467,7 +1472,7 @@ dopo.
   vicinato ad anello invece del migliore globale lo sciame scende a 191 su 300
   nello stesso numero di iterazioni. In alta dimensione il rapporto si
   rovescia: per i metodi senza derivate il costo cresce con $d$
-  {cite}`nesterov2017random`, e non sono un'alternativa generale.
+  {cite}`nesterov2017random`, e questi metodi non sono un'alternativa generale.
 - Nelle società simulate {cite}`park2023generative` la parte da capire è il
   recupero a tre termini (recenza, importanza, pertinenza), normalizzati e
   sommati con pesi uguali: senza normalizzazione il termine con l'escursione
@@ -1476,12 +1481,12 @@ dopo.
   orari fissi, e rientrano nella memoria. Gli agenti, però, producono
   comportamenti credibili (*believable*), una qualità che la loro valutazione
   misura e che viene in buona parte dal modello di linguaggio: non è una
-  scoperta sul comportamento umano. Queste simulazioni sono legittime
-  come generatore di ipotesi e insufficienti come prova sul comportamento di
-  una popolazione. Il valore predittivo si misura solo su agenti costruiti
-  dai dati di persone reali e convalidati su risposte non viste (83-86% della
-  coerenza test-retest delle persone stesse {cite}`park2026grounded`), e le
-  opinioni dei modelli restano disallineate da quelle di molti gruppi
+  scoperta sul comportamento umano. Queste simulazioni sono legittime come
+  generatori di ipotesi e insufficienti come prova sul comportamento di una
+  popolazione. Il valore predittivo si misura solo su agenti costruiti a
+  partire dai dati di persone reali e convalidati su risposte non viste (83-86%
+  della coerenza test-retest delle persone stesse {cite}`park2026grounded`), e
+  le opinioni dei modelli restano disallineate da quelle di molti gruppi
   demografici {cite}`santurkar2023whose`.
 ```
 

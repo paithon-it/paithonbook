@@ -440,7 +440,7 @@ def costruisci() -> Figura:
         larghezza=LARG, altezza=ALT,
         alt=f"Una vetrina di {N} libri in colonna, dal posto 1 al posto {N}. "
             f"I quattro che il cliente ha comprato ({', '.join(LETTERE[i] for i in sorted(COMPRATI))}) "
-            f"partono sparsi, {'uno' if in_fondo == 1 else PAROLE[in_fondo]} di loro "
+            f"partono sparsi, {'uno' if in_fondo == 1 else PAROLE[in_fondo]} dei quali "
             "nella metà bassa. "
             "A ogni confronto si pesca una "
             "coppia formata da un libro comprato e da uno ignorato: se il "

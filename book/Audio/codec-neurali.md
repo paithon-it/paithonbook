@@ -91,10 +91,11 @@ lista è la stessa per tutti e non cambia mai: è l'MP3.
 
 Il secondo modo è imparare *facendo*, un viaggio dopo l'altro. Chiudi la
 valigia, all'arrivo la riapri e guardi che cosa si è sgualcito, e la volta
-successiva sistemi meglio quelle cose. Dopo mille viaggi hai un metodo
-tuo, adatto al tuo bagaglio, che nessuno ti ha dettato. Il codec neurale fa la
-valigia in questo secondo modo: nessuno gli dice *che cosa* togliere, e lo
-scopre cercando di far tornare a casa la valigia il più intatta possibile.
+successiva sistemi meglio quelle cose. Dopo mille viaggi hai un metodo tuo,
+adatto al tuo bagaglio, che nessuno ti ha dettato. Il codec neurale fa la
+valigia in questo secondo modo: nessuno gli dice *che cosa* togliere, ed è lui
+a scoprirlo, cercando di far tornare a casa la valigia il più intatta
+possibile.
 
 A giudicare il risultato, però, non sei soltanto tu. A casa c'è una persona che
 non sa se durante il viaggio hai disfatto e rifatto la valigia, o se è arrivata
@@ -128,11 +129,11 @@ $D$ ricostruisce $\hat{\mathbf{x}} = D(\mathbf{Z})$ con le convoluzioni
 trasposte corrispondenti.
 
 L'obiettivo di addestramento combina errori calcolati sulla forma d'onda e
-sullo spettro con un discriminatore in stile GAN, cioè una seconda rete che
-giudica l'audio ricostruito. Grazie al discriminatore, $\hat{\mathbf{x}}$ non
-deve soltanto minimizzare l'errore medio, ma anche suonare realistico. In
-EnCodec {cite}`defossez2023high` la
-perdita complessiva di encoder, quantizzatore e decoder è
+sullo spettro con il giudizio di un discriminatore in stile GAN, cioè di una
+seconda rete che valuta l'audio ricostruito. Grazie al discriminatore,
+$\hat{\mathbf{x}}$ non deve soltanto minimizzare l'errore medio, ma anche
+suonare realistico. In EnCodec {cite}`defossez2023high` la perdita complessiva
+di encoder, quantizzatore e decoder è
 
 $$
 \mathcal{L}_G = \lambda_t\,\ell_t + \lambda_s\,\ell_s + \lambda_g\,\ell_g
@@ -386,15 +387,15 @@ k_i^\star = \arg\min_{k} \big\lVert \mathbf{r}_{i-1} - \mathbf{e}_k^{(i)} \big\r
 \mathbf{r}_i = \mathbf{r}_{i-1} - \mathbf{e}_{k_i^\star}^{(i)}.
 $$
 
-La ricostruzione finale è la somma dei prototipi scelti,
-$q(\mathbf{z}) = \sum_{i=1}^{N} \mathbf{e}_{k_i^\star}^{(i)}$, e il token di
-quel frame diventa la tupla di indici $(k_1^\star, \dots, k_N^\star)$: la
+La ricostruzione finale è la somma dei prototipi scelti, $q(\mathbf{z}) =
+\sum_{i=1}^{N} \mathbf{e}_{k_i^\star}^{(i)}$, e a quel frame corrisponde la
+tupla di $N$ indici $(k_1^\star, \dots, k_N^\star)$, un token per stadio: la
 cascata produce quindi $N$ flussi paralleli di interi. Il fatto che ogni stadio
 quantizzi il residuo del precedente non basta, da solo, a garantire un
 miglioramento. L'errore non può crescere con $N$ se ogni codebook contiene il
 vettore nullo, perché scegliere il vettore nullo equivale a non correggere; per
 questo motivo il secondo codebook dell'esempio in NumPy lo include. In pratica,
-con codebook appresi sui dati, l'errore decresce a ogni stadio.
+con codebook appresi dai dati, l'errore decresce a ogni stadio.
 
 Il vantaggio rispetto al codebook unico si può quantificare: la cascata
 rappresenta $K^N$ combinazioni di prototipi (con $K = 1024$ e $N = 8$ sono
@@ -465,8 +466,8 @@ suono è diviso in brevi intervalli consecutivi, detti **frame**, ciascuno della
 durata di una decina di millesimi di secondo. Lungo la profondità, a ogni frame
 non corrisponde un solo token ma la pila di token prodotta dalla cascata, uno
 per codebook. La {numref}`fig-audio-codec-rvq` mostra la seconda dimensione,
-che è quella nuova: un frame solo, la pila di token che ne esce, l'encoder che
-la produce e il decoder che la rilegge.
+che è quella nuova: un frame solo, l'encoder che lo comprime, la cascata che ne
+ricava la pila di token e il decoder che la rilegge.
 
 Con i valori che EnCodec usa per l'audio campionato 24.000 volte al secondo, 75
 frame per ogni secondo di audio e 8 token per ogni frame danno 600 simboli al
@@ -644,9 +645,9 @@ giusto nemmeno per l'addestramento, perché non tiene conto di come l'orecchio
 percepisce il suono; i codec veri usano invece perdite calcolate sullo
 spettrogramma, insieme al discriminatore, e queste premiano ciò che *suona*
 bene. Si tratta però di obiettivi di addestramento: indicano al modello in
-quale direzione migliorare, ma non dicono a noi quale qualità ha raggiunto. Un
-discriminatore che giudica buono il generatore con cui è stato addestrato non
-fornisce un verdetto indipendente.
+quale direzione migliorare, ma non dicono a noi quale qualità abbia raggiunto.
+Un discriminatore che giudica buono il generatore con cui è stato addestrato
+non fornisce un verdetto indipendente.
 
 Misurare la qualità è un problema diverso, e ancora aperto. Esistono indici che
 una macchina calcola automaticamente, e si distinguono per ciò che confrontano.
@@ -771,8 +772,8 @@ va letto come un indizio, non come la misura della qualità.
 `````
 
 Il codec fornisce quindi due cose. La prima è una griglia di indici, con un
-frame ogni 13 millesimi di secondo (75 al secondo) e, per ogni frame, un indice
-per ciascun codebook della cascata; la seconda è un decoder capace di
-trasformare in suono qualunque griglia di questo tipo. Su quella griglia si può
-addestrare un modello di linguaggio, ed è il tema di {doc}`Generare suono e
-musica </Audio/generazione-audio>`.
+frame ogni 13 millesimi di secondo (75 al secondo, in EnCodec a 24 kHz) e, per
+ogni frame, un indice per ciascun codebook della cascata; la seconda è un
+decoder capace di trasformare in suono qualunque griglia di questo tipo. Su
+quella griglia si può addestrare un modello di linguaggio, ed è il tema di
+{doc}`Generare suono e musica </Audio/generazione-audio>`.

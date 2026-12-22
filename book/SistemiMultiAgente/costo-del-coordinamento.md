@@ -81,7 +81,7 @@ quelli che parleranno dopo.
 Facciamo il conto con otto interventi in tutto. I messaggi letti sono uno più
 due più tre, e così via fino a otto, e il modo rapido di sommarli è accoppiare
 il primo con l'ultimo: uno più otto fa nove, due più sette fa nove, e così via.
-Le coppie che fanno nove sono quattro, quindi in tutto 36. Con trentadue
+Le coppie che fanno nove sono quattro, quindi la somma è 36. Con trentadue
 interventi le coppie diventano sedici, ciascuna vale trentatré, e il totale è
 528.
 
@@ -93,14 +93,14 @@ interventi raddoppiano, i messaggi da leggere si quadruplicano.
 
 Nel conto completo il moltiplicatore scende da quindici a dieci, perché c'è
 anche un cartello da leggere. In cima alla chat è appeso il regolamento, che
-dice chi fa che cosa: ciascuno lo rilegge a ogni turno, ma il regolamento non si
-allunga mai. Quando a una parte che cresce si somma una parte fissa, il totale
-cresce, in proporzione, più lentamente della sola parte che cresce. Supponiamo
-che il cartello sia lungo quanto quattro messaggi. Con otto interventi si legge
-otto volte il cartello, cioè 32 messaggi, che sommati ai 36 di prima fanno 68.
-Con trentadue interventi il cartello si legge trentadue volte, cioè 128
-messaggi, che sommati ai 528 fanno 656. Il rapporto fra 656 e 68 è quasi dieci,
-ed è il numero da ricordare.
+dice chi fa che cosa: ciascuno lo rilegge a ogni turno, ma il regolamento non
+si allunga mai. Quando a una parte che cresce in fretta se ne somma una che
+cresce più piano, il totale cresce, in proporzione, meno della prima.
+Supponiamo che il cartello sia lungo quanto quattro messaggi. Con otto
+interventi si legge otto volte il cartello, cioè 32 messaggi, che sommati ai 36
+di prima fanno 68. Con trentadue interventi il cartello si legge trentadue
+volte, cioè 128 messaggi, che sommati ai 528 fanno 656. Il rapporto fra 656 e
+68 è quasi dieci, ed è il numero da ricordare.
 
 `````
 
@@ -150,8 +150,8 @@ riguarda la fatturazione. I fornitori riusano i calcoli già eseguiti su un
 prefisso visto in precedenza e lo fatturano con uno sconto: è il *prompt
 caching* della {doc}`sezione sul contesto
 </IngegneriaLLM/context-engineering>`. In una trascrizione condivisa quasi
-tutto il prefisso di ogni richiesta è già passato dallo stesso agente al turno
-precedente, e a prezzo pieno restano soprattutto i messaggi arrivati nel
+tutto il prefisso di ogni richiesta è già passato dallo stesso agente al suo
+turno precedente, e a prezzo pieno restano soprattutto i messaggi arrivati nel
 frattempo. Lo sconto abbassa però la costante, non l'esponente, come per
 l'agente singolo del {doc}`conto di un compito </Harness/il-conto>`: i token
 letti restano $O(\bar{m}\,T^2)$, e non cambiano né la larghezza della finestra
@@ -185,13 +185,14 @@ turni.
 
 Questa riduzione, però, non viene da una maggiore efficienza: dentro
 un'iterazione nessun agente legge gli interventi degli altri. Nel regime a
-turni chi parla per $t$-esimo ha già davanti i $t-1$ interventi dell'iterazione
-in corso; nel *broadcast* tutti leggono la stessa trascrizione, ferma
-all'iterazione precedente. I token che mancano dal totale corrispondono a
-informazione che manca a chi lavora. In compenso il *broadcast* ha una latenza
-bassa, $R$ iterazioni invece di $NR$ turni, perché gli interventi di
-un'iterazione si producono in parallelo; lo svantaggio è un'iterazione di
-ritardo nel reagire a ciò che un altro agente ha appena detto.
+turni chi parla al turno $t$ ha già davanti tutti i $t-1$ interventi
+precedenti, compresi quelli dell'iterazione in corso; nel *broadcast* tutti
+leggono la stessa trascrizione, ferma all'iterazione precedente. I token che
+mancano dal totale corrispondono a informazione che manca a chi lavora. In
+compenso il *broadcast* ha una latenza bassa, $R$ iterazioni invece di $NR$
+turni, perché gli interventi di un'iterazione si producono in parallelo; lo
+svantaggio è un'iterazione di ritardo nel reagire a ciò che un altro agente ha
+appena detto.
 
 `````
 
@@ -293,10 +294,11 @@ tre quarti: poco più di due volte, non quattro.
 Con otto persone la scrittura scende a poco meno di un'ora, e il lavoro dura
 tre ore e cinquantadue minuti e mezzo: si va poco più di due volte e mezzo più
 veloci. Le quattro persone assunte in più hanno aggiunto appena mezza volta
-alla velocità, mentre le prime quattro ne avevano aggiunta una intera. Per
-quante persone si assumano, le tre ore di scaletta e di rilettura restano: il
-rapporto non si chiude in meno di tre ore, cioè non si va più di tre volte
-e un terzo più veloci, nemmeno con un milione di persone.
+alla velocità, mentre le prime tre, affiancate a chi lavorava da solo, ne
+avevano aggiunta una intera. Per quante persone si assumano, le tre ore di
+scaletta e di rilettura restano: il rapporto non si chiude in meno di tre ore,
+cioè non si va più di tre volte e un terzo più veloci, nemmeno con un milione
+di persone.
 
 In realtà quel tetto non si raggiunge, perché finora si è supposto che chi si
 aggiunge non pesi su chi c'era già. Invece ogni nuovo arrivato va messo al
@@ -327,7 +329,7 @@ S(N) \;=\; \frac{1}{\,s + \dfrac{1-s}{N}\,},
 $$
 
 dove $S(N)$ è il rapporto fra il tempo impiegato da un esecutore e quello
-impiegato da $N$ esecutori. Il limite è la legge di Amdahl
+impiegato da $N$ esecutori. La formula è la legge di Amdahl
 {cite}`amdahl1967validity`, la stessa del {doc}`capitolo sulle GPU
 </GPU/overview>`, dove è scritta in funzione della frazione parallela
 $p = 1-s$ invece che di quella seriale. Il tetto vale $1/s$ e non dipende da
@@ -343,8 +345,8 @@ il tetto ne servirebbero infiniti. Questa curva è un limite superiore
 ottimistico, perché assume che il coordinamento non costi nulla, mentre il
 calcolo dei token ha appena mostrato il contrario. Aggiungiamo allora una
 **penale di coordinamento** lineare, cioè un tempo $\kappa(N-1)$ che cresce in
-proporzione agli agenti aggiunti, perché ciascuno di essi rallenta tutti gli
-altri. Il tempo diventa
+proporzione agli agenti aggiunti, perché si suppone che tenere al corrente
+ciascuno di essi costi alla squadra sempre lo stesso tempo. Il tempo diventa
 $s + (1-s)/N + \kappa(N-1)$, e la curva non si limita ad appiattirsi ma torna a
 scendere; il numero ottimo di agenti si trova annullando la derivata,
 
@@ -370,10 +372,11 @@ calcolo dei token, il massimo si sposta ancora più a sinistra.
 `````
 
 La conseguenza pratica è una sola: [si aggiungono agenti finché la parte
-divisibile del lavoro lo giustifica, e poi ci si ferma]{.pt-matita}. Non serve
-chiedersi se un altro agente aiuterebbe, perché la risposta è quasi sempre sì,
-anche se di pochissimo: bisogna chiedersi quanto vale l’*ultimo* agente
-aggiunto, rispetto a quello che costa.
+divisibile del lavoro lo giustifica, e poi ci si ferma]{.pt-matita}. Non basta
+chiedersi se un altro agente avrebbe qualcosa da fare, perché la risposta è
+quasi sempre sì: bisogna chiedersi quanto vale l’*ultimo* agente aggiunto,
+rispetto a quello che costa. Oltre un certo numero, infatti, ogni agente in più
+rallenta la squadra.
 
 Applicati alla stessa squadra, i due risultati si possono affiancare. Con la
 stessa frazione seriale di prima, tre parti su dieci del lavoro, passare da
@@ -472,11 +475,11 @@ $$
 In altri termini, dieci passi portano l'affidabilità dal $95\%$ di partenza al
 $60\%$, e venti a poco più di un terzo, cioè a un sistema che fallisce due
 volte su tre. Invertendo la formula, per garantire $p^{20} \ge 0{,}90$
-servirebbe $p \ge 0{,}90^{1/20} \approx 0{,}9947$, cioè poco più di cinque
-errori ogni mille passi. Un requisito del genere si può garantire su operazioni
-semplici e ben specificate, ma difficilmente sui passi di un compito aperto, in
-cui ogni passo è una decisione. Questa, più che l'incapacità dei singoli
-agenti, è la ragione strutturale per cui le pipeline lunghe falliscono:
+servirebbe $p \ge 0{,}90^{1/20} \approx 0{,}9947$, cioè al massimo poco più di
+cinque errori ogni mille passi. Un requisito del genere si può garantire su
+operazioni semplici e ben specificate, ma difficilmente sui passi di un compito
+aperto, in cui ogni passo è una decisione. Questa, più che l'incapacità dei
+singoli agenti, è la ragione strutturale per cui le pipeline lunghe falliscono:
 l'affidabilità non si somma, si moltiplica.
 
 La stessa formula indica però anche un rimedio che non richiede di cambiare
@@ -503,7 +506,7 @@ affidabile, e il fallimento segnalato, che invece si può recuperare.
 Con $p = 0{,}95$, un verificatore che intercetta l’$80\%$ degli errori e
 rifacimenti sempre riusciti, si ottiene $p' = 0{,}99$, e su venti passi
 $0{,}99^{20} = 0{,}818$ invece di $0{,}358$. Le catene che falliscono passano
-da due su tre a una su cinque, senza cambiare il modello ma soltanto i
+da due su tre a una su cinque, cambiando non il modello, ma soltanto i
 controlli che lo circondano. Se però il rifacimento riesce soltanto sei volte
 su dieci, cioè $q = 0{,}6$, si ha $p' = 0{,}974$ e $p'^{20} = 0{,}59$: il
 verificatore recupera ancora molto, ma circa la metà del salto promesso dalla
@@ -516,14 +519,15 @@ sia la qualità dei passi. Eppure lo stesso valore $r =
 1$ si ottiene anche con il controllo degenere che rifiuta tutto, e che non
 verifica niente.
 
-Alla formula manca il tasso di falso allarme,
-$P(\text{rifiuto} \mid \text{passo corretto})$. Sotto l'ipotesi appena
-dichiarata, che il passo intercettato venga rifatto, ogni falso allarme è un
-passo rifatto inutilmente, ed è questo numero, non $r$, a dire quanto costano i
-controlli. Un verificatore si valuta quindi con due numeri. I cataloghi dei
-fallimenti reali ne guardano per lo più uno solo, quello del critico che approva
-troppo; il critico che boccia troppo è altrettanto reale, ma nel calcolo non
-compare mai.
+Alla formula manca il tasso di falso allarme, $P(\text{rifiuto} \mid
+\text{passo corretto})$. Sotto l'ipotesi appena dichiarata, che il passo
+intercettato venga rifatto, ogni falso allarme è un passo rifatto inutilmente,
+che si aggiunge ai rifacimenti dovuti agli errori intercettati, in media
+$(1-p)\,r$ per passo: senza il tasso di falso allarme non si sa quanto costano
+i controlli. Un verificatore si valuta quindi con due numeri. I cataloghi dei
+fallimenti reali ne guardano per lo più uno solo, quello del critico che
+approva troppo; il critico che boccia troppo è altrettanto reale, ma nel
+calcolo non compare mai.
 
 La seconda avvertenza è che il calcolo presuppone un controllo indipendente da
 chi produce, e su questo punto un autocontrollo non vale nulla. La terza è che
@@ -588,17 +592,17 @@ questo serve separare chi produce da chi controlla (nel loop engineering,
 
 Rileggere il proprio tema serve meno che farlo rileggere a un compagno. Quando
 ti rileggi, gli errori che non hai visto mentre scrivevi continui a non
-vederli, perché sono proprio quelli su cui, scrivendo, avevi già deciso che
+vederli, perché sono proprio le cose che, scrivendo, avevi già deciso che
 andavano bene. Un compagno che non sa che cosa avevi in testa, invece, li vede.
 
 Mettiamo dei numeri, scelti per fissare le idee e non misurati sul campo.
 Supponiamo che chi lavora sbagli cinque volte su cento. Se poi si rilegge da
 solo, si accorge dell'errore una volta su dieci: nove errori su dieci gli
-sfuggono e arrivano in fondo, e dei cinque su cento ne restano quattro e
-mezzo. Se invece a rileggere è un altro, che parte dal risultato e non conosce
-il ragionamento che c'è dietro, gli errori che sfuggono sono tre su dieci invece
+sfuggono e arrivano in fondo, e dei cinque su cento ne restano quattro e mezzo.
+Se invece a rileggere è un altro, che parte dal risultato e non conosce il
+ragionamento che c'è dietro, gli errori che sfuggono sono tre su dieci invece
 di nove: in fondo ne arriva uno e mezzo su cento, cioè tre volte meno. Chi
-scrive è lo stesso e ugualmente bravo, e anche il numero dei controlli è lo
+scrive è lo stesso ed è ugualmente bravo, e anche il numero dei controlli è lo
 stesso: cambia soltanto chi controlla.
 
 Il vantaggio, più che dall'avere due teste, viene dal fatto che [chi controlla
@@ -693,12 +697,12 @@ massima scende da $18.000$ a $6.000$ token, cioè diventa tre volte più
 stretta, e questo attenua l'effetto *lost in the middle* senza però
 eliminarlo, perché lo si osserva anche su contesti di poche migliaia di token.
 
-In generale è la topologia a determinare l'esponente: la stessa squadra di
-quattro agenti ha un costo $O(N^2R^2)$ se tutti leggono tutto, e $O(NR^2)$ se
-ciascuno legge solo il proprio contesto. La differenza dipende da chi parla con
-chi, e non dal modello. Lo svantaggio è che gli agenti sanno meno l'uno
-dell'altro, e le informazioni che devono attraversare il confine vanno scelte a
-mano: è il compromesso che la sezione sulle topologie tratta per esteso.
+In generale è la topologia a determinare l'esponente: la stessa squadra di $N$
+agenti ha un costo $O(N^2R^2)$ se tutti leggono tutto, e $O(NR^2)$ se ciascuno
+legge solo il proprio contesto. La differenza dipende da chi parla con chi, e
+non dal modello. Lo svantaggio è che gli agenti sanno meno l'uno dell'altro, e
+le informazioni che devono attraversare il confine vanno scelte a mano: è il
+compromesso che la sezione sulle topologie tratta per esteso.
 
 `````
 
@@ -715,10 +719,11 @@ Il lavoro si è svolto in due fasi. Nella prima, sei esperti hanno letto
 centocinquanta trascrizioni prodotte con cinque framework diffusi, cioè cinque
 delle librerie con cui queste squadre si costruiscono, e ne hanno ricavato un
 catalogo dei modi di fallire. Hanno poi misurato se il catalogo veniva
-applicato allo stesso modo da persone diverse: su quindici trascrizioni tre di
-loro, lavorando ciascuno in modo indipendente, davano quasi sempre lo stesso
-giudizio. L'indice di accordo che si usa in questi casi, il kappa di Cohen,
-vale 0,88, dove 1 indica l'accordo perfetto e 0 l'accordo che si otterrebbe
+applicato allo stesso modo da persone diverse: tre di loro hanno classificato
+in modo indipendente quindici trascrizioni, cinque per volta, correggendo il
+catalogo finché non si sono trovati quasi sempre d'accordo. L'indice di accordo
+che si usa in questi casi, il kappa di Cohen, nelle ultime tornate vale in
+media 0,88, dove 1 indica l'accordo perfetto e 0 l'accordo che si otterrebbe
 per caso.
 
 Nella seconda fase il catalogo è stato affidato a un modello di linguaggio,

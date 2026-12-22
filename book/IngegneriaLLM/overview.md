@@ -38,8 +38,7 @@ stretto, è il messaggio che si scrive al modello, cioè la richiesta vera e
 propria; tutto il testo che il programma costruisce intorno alla richiesta è il
 *contesto*. Nell'uso corrente, e nei nomi che compaiono nel codice, la parola
 «prompt» indica spesso tutto il testo che arriva al modello. Qui invece i due
-oggetti restano distinti, e fuori dal codice «prompt» ha sempre il senso
-stretto.
+oggetti restano distinti, e fuori dal codice «prompt» ha di norma il senso stretto.
 
 Si pensi a un assistente che risponde ai clienti di un negozio. La frase «il
 mio ordine non è arrivato» è il prompt, mentre il contesto è fatto delle
@@ -55,9 +54,10 @@ leggere in una volta sola. La richiesta deve starci dentro insieme a tutto ciò
 che vogliamo che il modello sappia prima di rispondere, e quando la finestra è
 piena qualcosa va tolto per fare posto. Il limite è fisso, stabilito da chi ha
 costruito il modello, e per questo riempire bene la finestra è un lavoro a sé.
-Il «passo successivo» di cui parla Karpathy è la richiesta seguente, in un
-lavoro che si svolge in più riprese. In altri termini, il context engineering
-consiste nel *riempire bene una finestra*, e nel rifarlo a ogni passo.
+Il «passo successivo» di cui parla Karpathy è la chiamata seguente al modello,
+in un lavoro che si svolge in più riprese. In altri termini, il context
+engineering consiste nel *riempire bene una finestra*, e nel rifarlo a ogni
+passo.
 
 Karpathy aveva preparato il terreno anni prima, quando aveva parlato di
 **Software 2.0**, una numerazione che presuppone un Software 1.0, cioè il
@@ -254,9 +254,9 @@ processo intorno alle chiamate. Al suo interno c'è il ciclo dell'agente,
 *osserva → ragiona → agisci*, che a ogni iterazione riempie di nuovo la
 finestra e la ripulisce; intorno al ciclo c'è il programma che decide quando
 farlo partire. È questo programma a stabilire quali informazioni portare da
-un'iterazione all'altra, dove conservarle quando la finestra è piena, come
-validare il risultato e quando fermarsi. Progettare questo processo è il
-compito più difficile dei tre.
+un'iterazione all'altra, dove conservarle nel frattempo, come validare il
+risultato e quando fermarsi. Progettare questo processo è il compito più
+difficile dei tre.
 
 `````{tab} Elementare
 
@@ -282,14 +282,13 @@ La domanda sta dentro il tavolo apparecchiato, e il tavolo dentro la serata:
 
 L'annidamento dei tre livelli va inteso in senso letterale. Il prompt, cioè la
 stringa d'istruzione, è una delle componenti del contesto $C$, la parte
-testuale del payload composto prima della chiamata:
-$C = [\,\text{system}, \text{esempi},
-\text{memoria}, \text{documenti}, \text{strumenti}, \text{prompt}\,]$, dove
-$\text{system}$ indica le istruzioni di fondo, quelle che fissano il ruolo. Il
-contesto, a sua volta, è ciò che il loop produce e consuma a ogni iterazione.
-Siano $C_t$ il contesto al passo $t$, $M_t$ la memoria esterna e $o_t$
-l'osservazione di ritorno (l'output del modello su $C_t$, il risultato di uno
-strumento); il ciclo è allora
+testuale del payload composto prima della chiamata: $C = [\,\text{system},
+\text{esempi}, \text{memoria}, \text{documenti}, \text{strumenti},
+\text{prompt}\,]$, dove $\text{system}$ indica le istruzioni di fondo, quelle
+che fissano il ruolo. Il contesto, a sua volta, è ciò che il loop produce e
+consuma a ogni iterazione. Siano $C_t$ il contesto al passo $t$, $M_t$ la
+memoria esterna e $o_t$ l'osservazione di ritorno (l'output del modello su
+$C_t$ o il risultato di uno strumento); il ciclo è allora
 
 $$
 \left(C_{t+1},\; M_{t+1}\right) = g\!\left(C_t,\; M_t,\; o_t\right),
@@ -315,9 +314,9 @@ Il nome *engineering*, ingegneria, non serve a dare importanza all'attività.
 Serve a prendere le distanze dal modo in cui la si trattava agli inizi, cioè
 come una stregoneria: la ricerca della formula segreta, della parola che
 «sblocca» il modello. Chiamarla ingegneria vuol dire ammettere tre cose poco
-romantiche ma vere: ogni intervento possibile ha un costo, diverso dall'uno
-all'altro; i risultati si misurano, invece di giudicarli a occhio; e di ogni
-modifica si tiene traccia, come si fa con il codice.
+romantiche ma vere: ogni intervento possibile ha il suo costo; i risultati si
+misurano, invece di giudicarli a occhio; e di ogni modifica si tiene traccia,
+come si fa con il codice.
 
 Quando un modello non risponde come vorremmo, abbiamo davanti tre strade, di
 costo crescente: riscrivere il messaggio; recuperare i documenti che mancano
@@ -339,8 +338,8 @@ dopo viene «cosa manca davvero».
 L'ordine delle domande nella {numref}`fig-quale-leva` riflette già il modo di
 ragionare di un ingegnere. [Si comincia dalla strada che costa meno e si sale
 solo se serve]{.pt-matita}. Il fine-tuning, infatti, è più caro del prompt ma
-non più avanzato: richiede esempi raccolti a mano e macchine su cui
-addestrare, e va rifatto ogni volta che si cambia modello. Per questo va
+non più avanzato: richiede esempi raccolti a mano e macchine per
+l'addestramento, e va rifatto ogni volta che si cambia modello. Per questo va
 giustificato da qualcosa che il prompt non poteva dare.
 
 Quando il prompt non basta, per scegliere fra le altre due strade bisogna
@@ -389,7 +388,7 @@ qualità» in astratto, ma la qualità *sotto vincolo di budget*. La seconda
 proprietà è la misura: una versione del prompt o della politica di contesto si
 valuta su una batteria di casi e, prima di sostituire la precedente, si
 confronta con essa sugli stessi casi. La terza è il versionamento: *il prompt è
-codice*, va messo sotto controllo di versione e trattato come un artefatto del
+codice*, va messo sotto controllo di versione e trattato come una parte del
 software, tema ripreso nel {doc}`capitolo su MLOps </MLOps/overview>`.
 
 Si tratta di un'ingegneria giovane, fondata oggi più su euristiche che su

@@ -41,16 +41,16 @@ soltanto le ultime cinque.
 Gli autori hanno confrontato diverse configurazioni a parità di modello (GPT-4
 Turbo) e sulle stesse trecento segnalazioni, un sottoinsieme chiamato SWE-bench
 Lite. SWE-agent ne risolveva il 18,0%, un agente che disponeva della sola shell
-l’11,0%. Togliendo a SWE-agent soltanto il comando di modifica, la quota
-scendeva al 10,3%, quasi la stessa della sola shell (31 segnalazioni risolte
-contro 33).
+l’11,0%. Quando a SWE-agent si toglieva soltanto il comando di modifica, la
+quota scendeva al 10,3%, quasi la stessa della sola shell (31 segnalazioni
+risolte contro 33).
 
 Questi numeri vanno letti con cautela, perché ogni configurazione ridotta è
-stata provata una volta sola, mentre quella completa, provata sei volte, ha dato
-risultati compresi fra il 17,33% e il 18,67%: una differenza di pochi punti può
-quindi dipendere dal caso. È la stessa cautela che l’{doc}`anatomia
-dell'harness <overview>` raccomanda a chi toglie un componente alla volta per
-misurarne il peso.
+stata provata una volta sola, mentre quella completa, provata sei volte, ha
+dato risultati compresi fra il 17,33% e il 18,67%: una differenza di un punto o
+poco più può quindi dipendere dal caso. È la stessa cautela che
+l’{doc}`anatomia dell'harness <overview>` raccomanda a chi toglie un componente
+alla volta per misurarne il peso.
 
 In tutte le prove il modello era lo stesso, con gli stessi pesi, cioè gli
 stessi numeri appresi durante l'addestramento. Cambiavano i comandi, le loro
@@ -317,10 +317,10 @@ calcolo del {doc}`passaggio di consegne <passaggio-di-consegne>`, con i singoli
 termini scritti per esteso. Il catalogo costa $\mathrm{tok}(\mathcal{T})$ token
 a ogni passo, che gli strumenti vengano usati o no. La cache del prefisso ne
 riduce il costo, ma non libera spazio nella finestra e non elimina la
-confusione che Breunig osserva al crescere del numero $|\mathcal{T}|$ degli
-strumenti. Un'osservazione costa la sua lunghezza moltiplicata per il
-numero di passi che restano, $(T - i)\,\mathrm{tok}(o_{k,i})$, e quindi costa
-di più quando arriva presto.
+confusione che Drew Breunig osserva al crescere del numero $|\mathcal{T}|$
+degli strumenti {cite}`breunig2025contexts`. Un'osservazione costa la sua
+lunghezza moltiplicata per il numero di passi che restano, $(T -
+i)\,\mathrm{tok}(o_{k,i})$, e quindi costa di più quando arriva presto.
 
 Questo costo si può ridurre in due modi. Un'uscita limitata in tutto a
 $\mathrm{tok}_{\max}$ token, che riporta il numero degli elementi omessi e un
@@ -410,11 +410,11 @@ quale file e in quale riga il programma si è fermato.
 
 Anche per la ricerca la forma dell'interfaccia conta. Gli autori di SWE-agent
 hanno provato una ricerca costruita come quelle dei programmi pensati per le
-persone, che mostra un risultato alla volta. Lasciando invariato tutto il resto
-di SWE-agent, questa ricerca ha dato un risultato peggiore della semplice
-ricerca della shell, il 12,0% contro il 15,7%: davanti a molti risultati,
-infatti, l'agente li esaminava tutti, uno per uno, finché non esauriva il budget
-a disposizione o lo spazio nel contesto {cite}`yang2024sweagent`.
+persone, che mostra un risultato alla volta. A parità di tutto il resto, in
+SWE-agent questa ricerca ha dato un risultato peggiore della semplice ricerca
+della shell, il 12,0% contro il 15,7%: davanti a molti risultati, infatti,
+l'agente li esaminava tutti, uno per uno, finché non esauriva il budget a
+disposizione o lo spazio nel contesto {cite}`yang2024sweagent`.
 
 Una volta trovata la riga, bisogna modificarla, e [il formato della modifica
 determina due grandezze che variano in senso opposto]{.pt-matita}: quante righe
@@ -719,16 +719,16 @@ un errore di copiatura che non ha mai fatto.
 
 Sia $f$ il file letto, di $n_f$ righe, e sia $f'$ il file al momento della
 modifica. La modifica è composta da blocchi di righe contigue: il blocco $i$ ha
-$m_i^-$ righe tolte e $m_i^+$ righe aggiunte, e le righe cambiate sono $m$ in
-tutto. I formati differiscono per il numero di righe che il modello scrive e per
-la condizione su $f'$ sotto la quale la modifica si applica:
+$m_i^-$ righe tolte e $m_i^+$ righe aggiunte, e $m = \sum_i m_i^-$ è il totale
+delle righe tolte. I formati differiscono per il numero di righe che il modello
+scrive e per la condizione su $f'$ sotto la quale la modifica si applica:
 
 ```{table}
 :widths: 22 30 24 24
 
 | formato | righe scritte | si applica se | altrimenti |
 |---|---|---|---|
-| riscrittura intera | $n_f$ | sempre | nessun rifiuto; le righe ricopiate possono cambiare |
+| riscrittura intera | $n_f + \sum_i (m_i^+ - m_i^-)$ | sempre | nessun rifiuto; le righe ricopiate possono cambiare |
 | diff unificato | $\sum_i (m_i^- + m_i^+ + 2n_c + 1) + 2$ | contesto e righe tolte combaciano in $f'$, anche spostati | rifiuto, o blocco applicato altrove da un applicatore tollerante |
 | cerca e sostituisci | $\sum_i \big(2\,\lvert \mathrm{anc}_i \rvert - m_i^- + m_i^+\big)$ | $\#_{f'}(\mathrm{anc}_i) = 1$ per ogni ancora | rifiuto |
 | operazione sull'albero | $O(1)$ | linguaggio e operazione coperti | non esprimibile |
@@ -779,15 +779,16 @@ ferma questi conflitti solo se tutto avviene nello stesso file; in generale,
 individuarli è compito del collaudo.
 
 Registrare come letta la propria scrittura ha due conseguenze negative. Se la
-modifica viene ritentata dopo un esito perso, non trova più l'ancora, e il
-rifiuto, che pure lascia l'ambiente com'era, manda il modello a cercare un
-errore che non ha commesso. Se invece il sostituto contiene l'ancora, come
-quando si inserisce una riga dopo di essa, la modifica ritentata si applica una
-seconda volta, e lo strumento non è idempotente.
+modifica viene ritentata dopo un esito perso, lo strumento non trova più
+l'ancora, e il rifiuto, che pure lascia l'ambiente com'era, manda il modello a
+cercare un errore che non ha commesso. Se invece il sostituto contiene
+l'ancora, come quando si inserisce una riga dopo di essa, la modifica ritentata
+si applica una seconda volta, e lo strumento non è idempotente.
 
 Quando lo strumento ammette una corrispondenza approssimata, che ignora spazi e
-rientri, deve accettarla solo se il pezzo trovato è l'unico entro una soglia
-stretta.
+rientri o tollera qualche carattere diverso, deve accettarla solo se il pezzo
+trovato è l'unico che corrisponde e, nel secondo caso, se la differenza resta
+entro una soglia stretta.
 
 `````
 
@@ -808,9 +809,9 @@ tutto ciò che può fare la shell, anche per sbaglio]{.pt-matita}.
 Philipp Schmid, che periodicamente ricostruisce da capo un harness per vedere
 quali parti si possono eliminare, nel settembre 2026 ha raccontato di averlo
 ridotto alla shell e a un visualizzatore di immagini. Sugli stessi compiti di
-programmazione, i risultati erano pari o migliori di quelli di una
-configurazione con strumenti separati per leggere, scrivere, modificare e
-cercare i file {cite}`schmid2026bash`. Si tratta dell'osservazione di un
+programmazione, i risultati erano pari a quelli di una configurazione con
+strumenti separati per leggere, scrivere, modificare e cercare i file, o
+migliori {cite}`schmid2026bash`. Si tratta dell'osservazione di un
 professionista, non accompagnata da numeri. Lo stesso Schmid, pochi mesi prima,
 consigliava di partire da strumenti dedicati, e nelle prove di SWE-agent con
 GPT-4 Turbo un agente con la sola shell risolveva l’11,0% delle segnalazioni,
@@ -850,7 +851,7 @@ sola lettura per uno strumento che accede a un database, e nessun diritto di
 spedire o cancellare per uno strumento che riassume la posta.
 
 La {doc}`sezione sulla sicurezza dei modelli di linguaggio
-</AIResponsabile/sicurezza-llm>`, nel capitolo sull'AI responsabile, tratterà
+</AIResponsabile/sicurezza-llm>`, nel capitolo sull'AI responsabile, spiegherà
 che cosa succede quando nello stesso sistema convivono dati privati, testo
 scritto da estranei e un canale verso l'esterno.
 
@@ -954,11 +955,12 @@ come «non scrive fuori dalla cartella del progetto» e «non apre connessioni»
 riguardano ciò che il programma fa durante l'esecuzione, e nessun procedimento
 è in grado di deciderle per ogni programma. Lo mostra lo stesso argomento del
 {doc}`teorema di Rice </Introduzione/calcolabile>`, per riduzione dal problema
-della fermata: un programma che apre una connessione solo dopo aver simulato una
-macchina qualunque la apre se e solo se quella macchina si arresta. Un filtro
-sul testo del comando è quindi o permissivo, e lascia passare un `rm`
+della fermata: un programma che apre una connessione solo dopo aver simulato
+una macchina qualunque la apre se e solo se quella macchina si arresta. Un
+filtro sul testo del comando è quindi o permissivo, e lascia passare un `rm`
 costruito in una variabile o un programma scritto su file ed eseguito in
-seguito, oppure eccessivo, e rifiuta comandi innocui.
+seguito, oppure eccessivo, e rifiuta comandi innocui; può essere anche tutte e
+due le cose.
 
 Il recinto sposta la garanzia dal giudizio sul programma al confinamento dei
 suoi effetti. Scriviamo l'ambiente come
@@ -973,16 +975,17 @@ $$
 \big\{\, E' \;:\; E'^{\,\text{fuori}} = E^{\text{fuori}} \,\big\}
 $$
 
-qualunque sia il programma. Una chiamata che interroga l'esterno, anche solo per
-leggere, è un'uscita, perché la sua richiesta raggiunge qualcuno. Una chiamata
-di questo tipo, allora, o passa da un'approvazione oppure resta automatica, e
-in questo caso sta fuori dalla garanzia: l'OWASP, fra i suoi scenari, descrive
-un agente autorizzato a lanciare `ping` senza approvazione, che viene indotto a
-portare fuori dei dati attraverso le interrogazioni al DNS. L'approvazione
-conviene dove $c_{\text{rev}} < p_{\text{err}}\, c_{\text{err}}$, con
-$c_{\text{rev}}$ il costo della revisione, $c_{\text{err}}$ il costo di un
-errore lasciato passare e $p_{\text{err}}$ la frequenza con cui la revisione lo
-ferma (la condizione del loop engineering).
+qualunque sia il programma. Una chiamata che interroga l'esterno, anche solo
+per leggere, è un'uscita, perché la sua richiesta raggiunge qualcuno. Una
+chiamata di questo tipo, allora, o passa da un'approvazione oppure resta
+automatica, e in questo caso sta fuori dalla garanzia: l'OWASP, fra i suoi
+scenari, descrive un agente autorizzato a lanciare `ping` senza approvazione,
+che viene indotto a portare fuori dei dati attraverso le interrogazioni al DNS.
+L'approvazione conviene dove $c_{\text{rev}} < p_{\text{err}}\,
+c_{\text{err}}$, con $c_{\text{rev}}$ il costo della revisione,
+$c_{\text{err}}$ il costo di un errore lasciato passare e $p_{\text{err}}$ la
+quota di chiamate in cui la revisione ne ferma uno (la condizione del loop
+engineering).
 
 La garanzia ha però dei limiti. È una garanzia d'integrità, non di
 riservatezza: ciò che il recinto contiene si può leggere,
@@ -1053,13 +1056,13 @@ strumenti che si decide fin dove può arrivare un errore.
 - Idempotenza, $\mathrm{eff}(\mathrm{eff}(E, a), a) = \mathrm{eff}(E, a)$: rende
   sicuri i tentativi ripetuti, ma vale per esecuzioni consecutive, e
   un'assegnazione ripetuta cancella una scrittura intermedia.
-- Formati di modifica: da $n_f$ righe scritte a $O(1)$, ciascuno con la propria
-  condizione su $f'$; il diff tollera lo spostamento, ma non il contesto
-  cambiato. Il confronto e scambio sull'impronta registrata per sessione
-  stabilisce su quale versione si applica la modifica, l'unicità dell'ancora
-  dove, ed è un'operazione indivisibile soltanto fra scrittori che cooperano;
-  registrare come letta la propria scrittura fa perdere l'idempotenza, se il
-  sostituto contiene l'ancora.
+- Formati di modifica: dall'intero file a $O(1)$ righe scritte, ciascuno con la
+  propria condizione su $f'$; il diff tollera lo spostamento, ma non il
+  contesto cambiato. Il confronto e scambio sull'impronta registrata per
+  sessione stabilisce su quale versione si applica la modifica, l'unicità
+  dell'ancora dove, ed è un'operazione indivisibile soltanto fra scrittori che
+  cooperano; registrare come letta la propria scrittura fa perdere
+  l'idempotenza, se il sostituto contiene l'ancora.
 - Senza approvazione l'agente raggiunge $\mathcal{R}_{\text{auto}}(E)$, con la
   sua chiusura in più passi, qualunque sia il modello, e i permessi si associano
   agli strumenti {cite}`owasp2025agentic`. Una regola sul comportamento di un

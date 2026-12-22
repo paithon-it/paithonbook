@@ -101,7 +101,7 @@ Nella misura in cui la rete approssima quel marginale, il primo addendo stima il
 priore linguistico e il secondo la **mutua informazione puntuale** (*pointwise
 mutual information*) fra il token e l'immagine, dato il prefisso. Per
 predittori ottimi, la riduzione della perdita che si ottiene condizionando
-sull'immagine coincide con la mutua informazione condizionata
+all'immagine coincide con la mutua informazione condizionata
 $\mathcal{I}(Y_t; E(\mathbf{I}) \mid Y_{<t})$, dove le maiuscole indicano i
 token considerati come variabili aleatorie. Ne segue che, [dove la didascalia è
 già prevedibile dal solo testo, questa quantità è piccola]{.pt-matita}, e con

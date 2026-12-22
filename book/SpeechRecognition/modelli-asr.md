@@ -13,7 +13,7 @@ Sedicimila campioni al secondo sono la frequenza abituale per la voce, e
 la sezione {doc}`Dal suono alle feature
 </Audio/dal-suono-alle-feature>` la ricava dal teorema di Nyquist: bastano per
 registrare tutte le frequenze che servono per capire una persona che parla,
-mentre per la musica ne occorrono quasi il triplo.
+mentre per la musica ne occorre quasi il triplo.
 
 Il riconoscimento vocale automatico (*Automatic Speech Recognition*, ASR) ha
 il compito di trasformare questa sequenza di campioni in una sequenza di
@@ -294,7 +294,7 @@ che arriva in fondo è un allineamento, e la somma di tutti si fa riempiendo
 le caselle una volta sola invece di seguire i cammini uno per uno.
 ```
 
-Alla CTC non importa da dove provengano le distribuzioni che somma, e per
+Alla CTC non importa da dove provengano le distribuzioni su cui lavora, e per
 questo la si applica spesso sopra reti addestrate per altri scopi.
 Ne sono un esempio wav2vec 2.0 e HuBERT, i modelli di
 {doc}`Imparare dal suono senza etichette
@@ -341,7 +341,7 @@ probabilità di ciascuno è il prodotto dei suoi due voti:
 Il percorso più probabile è `∅ ∅`, con il 36%, e non scrive niente. La lettera
 «A», però, esce da tre percorsi diversi, che insieme fanno 24 + 24 + 16 = 64%,
 quasi il doppio. [Prendendo il percorso migliore avremmo trascritto il
-silenzio; sommando i percorsi come fa la CTC, la risposta è «A»]{.pt-matita}.
+silenzio; sommando i percorsi, come fa la CTC, otteniamo «A»]{.pt-matita}.
 
 Lo stesso accade anche fuori dagli esempi costruiti ad arte. Quando una
 trascrizione è sostenuta da molti percorsi mediocri e un'altra da un solo
@@ -393,16 +393,15 @@ fascio sui prefissi, che ne mantiene aperti $k$ e scarta gli altri.
 
 La ricerca a fascio (*beam search*) è già comparsa in {doc}`Da frase a frase:
 tradurre con le reti </NaturalLanguageProcessing/seq2seq-traduzione>`: invece
-di decidere subito, si mantengono aperte le $k$ ipotesi più promettenti e si
-avanza di qualche passo prima di scegliere. Nella CTC l'idea è la stessa, ma
-con una differenza che nasce dal problema degli allineamenti, perché qui molti
-percorsi diversi danno la stessa parola. Nella traduzione le ipotesi sono in
-competizione: due strade diverse corrispondono a due frasi diverse, e alla
-fine ne resta una sola. Nella CTC, invece, due percorsi che dopo il
-collasso danno lo stesso testo sono la stessa ipotesi, e i loro punteggi
-vanno sommati invece di essere messi in concorrenza. Una ricerca a fascio che
-non ne tiene conto può scartare la trascrizione giusta, come fa il percorso
-migliore.
+di decidere subito, a ogni passo si tengono le $k$ ipotesi più promettenti, e
+si sceglie soltanto alla fine. Nella CTC l'idea è la stessa, ma con una
+differenza che nasce dal problema degli allineamenti, perché qui molti percorsi
+diversi danno la stessa parola. Nella traduzione le ipotesi sono in
+competizione: due strade diverse corrispondono a due frasi diverse, e alla fine
+ne resta una sola. Nella CTC, invece, due percorsi che dopo il collasso danno
+lo stesso testo sono la stessa ipotesi, e i loro punteggi vanno sommati invece
+di essere messi in concorrenza. Una ricerca a fascio che non ne tiene conto può
+scartare la trascrizione giusta, come fa il percorso migliore.
 
 Il caso dei due frame si può riprodurre in poche righe di codice, che
 elencano i quattro percorsi e sommano le probabilità di quelli che danno lo
@@ -488,10 +487,10 @@ lo stesso: scrive un carattere, torna a guardare la porzione di audio più
 utile in quel momento, e scrive il carattere successivo.
 
 L'interprete non riparte da zero a ogni parola, ma tiene il filo di quelle
-appena dette: dopo «i bambini» dirà «giocano», non «gioca». Allo stesso modo,
-rileggendo ciò che ha già scritto, il modello impara da solo, senza che
-nessuno glielo insegni, come continuano le frasi della lingua, e se ne serve
-quando il suono è confuso.
+appena dette: dopo «i bambini» dirà «giocano», non «gioca». Allo stesso modo il
+modello rilegge ciò che ha già scritto. Durante l'addestramento ha imparato da
+solo, senza che nessuno glielo insegnasse, come continuano le frasi della
+lingua, e se ne serve quando il suono è confuso.
 
 L'interprete ha però due limiti. Il primo è che, per cominciare, deve aver
 ascoltato la frase fino in fondo: un modello di questo tipo non può scrivere
@@ -519,7 +518,7 @@ nella produzione del token $i$-esimo, e $T_{\text{enc}} \le T$ è il numero di
 stati dell'encoder. L'encoder, infatti, di solito sottocampiona l'asse
 temporale (in LAS di un fattore 8), proprio per rendere trattabile
 l'attenzione su sequenze lunghe. A differenza della CTC, il decoder condiziona
-ogni token su quelli già emessi: modella cioè le dipendenze del testo in
+ogni token a quelli già emessi: modella cioè le dipendenze del testo in
 uscita, e per questo contiene un modello di linguaggio implicito.
 
 Il punto debole di questi modelli non è la lentezza della generazione
@@ -635,12 +634,12 @@ tutto.
 
 `````{tab} Superiore
 
-Il trasduttore accoppia tre reti: un *encoder* (o *transcription network*),
-che produce $\mathbf{h}_t$ dai frame acustici; una *prediction network*, che
-produce $\mathbf{g}_u$ dai soli token già emessi $y_{<u}$; e una piccola
-*joint network*, che fonde le due rappresentazioni e le proietta sul
-vocabolario esteso con il vuoto (dove il vuoto non separa più simboli uguali,
-ma significa «passa al frame successivo»):
+Il trasduttore accoppia tre reti: un *encoder* (o *transcription network*), che
+produce $\mathbf{h}_t$ dai frame acustici; una *prediction network*, che
+produce $\mathbf{g}_u$ dai soli token già emessi $y_{\le u}$, cioè i primi $u$;
+e una piccola *joint network*, che fonde le due rappresentazioni e le proietta
+sul vocabolario esteso con il vuoto (dove il vuoto non separa più simboli
+uguali, ma significa «passa al frame successivo»):
 
 $$
 p(s \mid t, u) =
@@ -694,7 +693,7 @@ attorno a un allineamento stimato.
 
 Da questa struttura seguono due conseguenze. La prima è che la *prediction
 network* è a tutti gli effetti un modello di linguaggio interno, condizionato
-sui token già emessi: il trasduttore modella cioè le dipendenze fra le uscite
+ai token già emessi: il trasduttore modella cioè le dipendenze fra le uscite
 che la CTC non ha modo di rappresentare. La seconda è che, con un encoder
 causale, $\mathbf{h}_t$ dipende solo dai frame fino a $t$, quindi la
 decodifica procede in sincronia con i frame e non ha bisogno della fine
@@ -714,8 +713,8 @@ l'auto-attenzione, che collega posizioni lontane, è affiancata da un modulo
 convolutivo, che coglie le regolarità locali come il passaggio da un fonema al
 successivo. I due moduli sono racchiusi fra due reti feed-forward, ciascuna con
 il proprio contributo dimezzato nella connessione residua (struttura
-«macaron»). Nella versione più grande, con $118{,}8$ milioni di parametri e un
-decoder LSTM a trasduttore, il Conformer ottiene su LibriSpeech un tasso di
+«macaron»). Nella versione più grande, con $118{,}8$ milioni di parametri e una
+*prediction network* LSTM, il Conformer ottiene su LibriSpeech un tasso di
 errore sulle parole (WER) di $2{,}1\%$ sul parlato pulito e di $4{,}3\%$ sul
 parlato più difficile senza modello di linguaggio, e rispettivamente di
 $1{,}9\%$ e $3{,}9\%$ con un modello di linguaggio esterno.
@@ -806,13 +805,14 @@ Con lo stesso modello Whisper trascrive, traduce verso l'inglese e riconosce la
 lingua. A stabilire quale dei tre compiti svolgere sono alcune istruzioni
 inserite nel decoder sotto forma di simboli che non si pronunciano, chiamati
 *token* speciali: uno indica in che lingua si sta parlando, un altro se il
-compito è trascrivere o tradurre. La sequenza che il decoder scrive è
+compito è trascrivere o tradurre. La sequenza del decoder è
 `<|startoftranscript|> <|it|> <|transcribe|> <|notimestamps|>`, poi il testo,
-poi `<|endoftext|>`, e ogni elemento è una predizione come le altre. In
-particolare, è il modello stesso a predire il token della lingua. Il token
-`<|nospeech|>` indica che nella finestra non parla nessuno. Se servono i
-tempi, al posto di `<|notimestamps|>` il modello scrive token temporali,
-quantizzati a $20$ ms, prima e dopo ogni frase.
+poi `<|endoftext|>`. In addestramento il modello impara a predire anche i token
+speciali; quando lo si usa, invece, il compito e la scelta sui tempi gli si
+danno in ingresso, e la lingua si può indicare oppure lasciar riconoscere al
+modello. Il token `<|nospeech|>` indica che nella finestra non parla nessuno.
+Se servono i tempi, al posto di `<|notimestamps|>` il modello scrive token
+temporali, quantizzati a $20$ ms, prima e dopo ogni frase.
 
 L'addestramento chiede soltanto di prevedere il token successivo, con la
 stessa entropia incrociata dei modelli di linguaggio, senza CTC e senza un
@@ -1035,14 +1035,13 @@ print(round(wer("il gatto nero salta sul muro",
 0.333
 ```
 
-Il WER è comodo, ma fragile. Confronta le
-parole come stringhe di caratteri, quindi «9:30» contro «nove e trenta», una
-maiuscola o una virgola valgono un errore ciascuna anche quando la
-trascrizione è giusta. Per questo ogni confronto presuppone una
-normalizzazione del testo, applicata sia al riferimento sia all'ipotesi e
-identica per tutti i sistemi: è la normalizzazione della
-{doc}`sintesi vocale </SpeechRecognition/sintesi-vocale>` percorsa al
-contrario.
+Il WER è comodo, ma fragile. Confronta le parole come stringhe di caratteri,
+quindi «9:30» contro «nove e trenta» vale tre errori, e una maiuscola o una
+virgola ne valgono uno ciascuna, anche quando la trascrizione è giusta. Per
+questo ogni confronto presuppone una normalizzazione del testo, applicata sia
+al riferimento sia all'ipotesi e identica per tutti i sistemi: è la
+normalizzazione della {doc}`sintesi vocale </SpeechRecognition/sintesi-vocale>`
+percorsa al contrario.
 
 Gli autori di Whisper hanno scritto un normalizzatore apposta, e su alcune
 raccolte la sola normalizzazione abbassa il WER fino alla metà, quasi sempre a

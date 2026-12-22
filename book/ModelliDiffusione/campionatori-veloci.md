@@ -56,9 +56,14 @@ anticipo: sono i colpi di remo.
 Un metodo che tratta i due termini allo stesso modo, come quello di Eulero,
 spreca passi per ricalcolare qualcosa che è già noto. [Un metodo che li separa,
 invece, dedica tutti i suoi passi al termine che conta]{.pt-matita}. Il
-guadagno è grande perché in queste equazioni il termine noto cambia molto in
-fretta: all'inizio del ritorno il fattore di scala varia di ordini di
-grandezza, e un metodo che lo segue a piccoli passi deve farne moltissimi.
+guadagno è grande per due ragioni. La prima è che lungo il ritorno il fattore
+di scala cambia di ordini di grandezza, e un metodo che lo segue a piccoli
+passi accumula un errore che il calcolo esatto evita. La seconda è che verso la
+fine la correzione della rete diventa molto sensibile, perché quando il rumore
+rimasto è poco basta uno scostamento minuscolo dello stato per cambiarla di
+molto. Anche l'intensità di quella correzione dipende dallo schedule: il metodo
+che separa i due termini la calcola in anticipo, quello di Eulero no, e in quel
+tratto dovrebbe fare passi cortissimi.
 
 `````
 
@@ -110,13 +115,14 @@ $\boldsymbol{\epsilon}_\theta \approx (\mathbf{x} -
 \alpha_t\mathbf{x}_0)/\sigma_t$, la sua derivata rispetto a $\mathbf{x}$ vale
 circa $g^2(t)/(2\sigma_t^2)$, che sul banco di prova passa da $10$ a $t = 1$ a
 circa $545$ a $t = 10^{-3}$. Il cambio di variabile verso il log-rapporto
-segnale-rumore $\lambda$ neutralizza questa rigidità: il fattore $1/\sigma_t$
-diventa il peso $e^{-\lambda}$, che si integra in forma chiusa, e resta da
-approssimare la sola $\hat{\boldsymbol{\epsilon}}_\theta(\lambda)$, che in
-$\lambda$ varia lentamente. Eulero a passi uniformi in $t$ non ha nessuno dei
-due accorgimenti: non integra in forma chiusa il peso e non lavora nella
-variabile in cui la rete varia lentamente. Per questo si comporta peggio di
-quanto prometterebbe il suo ordine nominale.
+segnale-rumore $\lambda$ neutralizza questa rigidità: il coefficiente davanti
+alla rete, che contiene $1/\sigma_t$, diventa il peso $e^{-\lambda}$, che si
+integra in forma chiusa, e resta da approssimare la sola
+$\hat{\boldsymbol{\epsilon}}_\theta(\lambda)$, che in $\lambda$ varia
+lentamente. Eulero a passi uniformi in $t$ non ha nessuno dei due accorgimenti:
+non integra in forma chiusa il peso e non lavora nella variabile in cui la rete
+varia lentamente. Per questo si comporta peggio di quanto prometterebbe il suo
+ordine nominale.
 
 `````
 
@@ -166,11 +172,11 @@ $t = t_\lambda(\lambda)$. Il rapporto che compare nella definizione è quello
 fra le ampiezze; di conseguenza $\lambda_t$ è la metà del logaritmo del
 rapporto segnale-rumore $\mathrm{SNR}(t) = \alpha_t^2/\sigma_t^2$ della
 sezione sul limite continuo, e infatti DPM-Solver lo chiama *half-logSNR*. Chi
-definisce il log-SNR sul rapporto fra le potenze trova $2\lambda_t$ dove qui
-compare $\lambda_t$.
+definisce il log-SNR in base al rapporto fra le potenze trova $2\lambda_t$ dove
+qui compare $\lambda_t$.
 
-Con il cambio di variabile nell'integrale, e usando le identità
-$\mathrm{d}\lambda = -\tfrac{g^2}{2\sigma_t^2}\mathrm{d}t$, valide per gli
+Con il cambio di variabile nell'integrale, e usando l'identità
+$\mathrm{d}\lambda = -\tfrac{g^2}{2\sigma_t^2}\mathrm{d}t$, valida per gli
 schedule affini, la soluzione esatta assume la forma
 
 $$
@@ -191,12 +197,12 @@ $\int e^{-\lambda}\lambda^k\,\mathrm{d}\lambda$, che hanno una primitiva
 elementare, per cui non occorre alcuna quadratura numerica.
 
 La seconda riguarda la griglia dei passi. [Distribuire i passi uniformemente in
-$\lambda$ invece che in $t$ li concentra dove $\hat{\boldsymbol{\epsilon}}$
-varia di più]{.pt-matita}, e su schedule come quello lineare di DDPM la
-differenza fra le due griglie, a parità di valutazioni, è sostanziale. Il verso
-della differenza dipende però dal metodo e dallo schedule del rumore, come
-mostra il banco di prova. Per questo motivo nei campionatori delle librerie la
-griglia è un parametro separato dal metodo.
+$\lambda$ invece che in $t$ li concentra dove il termine della rete è più
+ripido]{.pt-matita}, e su schedule come quello lineare di DDPM la differenza
+fra le due griglie, a parità di valutazioni, è sostanziale. Il verso della
+differenza dipende però dal metodo e dallo schedule del rumore, come mostra il
+banco di prova. Per questo motivo nei campionatori delle librerie la griglia è
+un parametro separato dal metodo.
 
 La parametrizzazione che le librerie hanno adottato più di tutte è quella di
 Karras e colleghi {cite}`karras2022elucidating`. Si scrive il dato rumoroso come
@@ -276,11 +282,11 @@ $$
 Le due scritture sono equivalenti, e la seconda è quella con cui DDIM viene
 presentato di solito: si stima il dato pulito e lo si riporta al livello di
 rumore successivo. L'errore locale è $O(h^2)$ e quello globale $O(h)$: [DDIM è
-un metodo del primo ordine e un integratore esponenziale, non l'Eulero sul
-tempo della PF-ODE]{.pt-matita}. La differenza fra i due si misura sul banco di
-prova, e risulta grande. Nelle variabili di Karras e colleghi, cioè
-$\mathbf{x}/\alpha_t$ con $\sigma_t/\alpha_t$ come tempo, lo stesso passo
-coincide invece con un passo di Eulero.
+un metodo del primo ordine e un integratore esponenziale, non il metodo di
+Eulero applicato alla PF-ODE nel tempo $t$]{.pt-matita}. La differenza fra i
+due si misura sul banco di prova, e risulta grande. Nelle variabili di Karras e
+colleghi, cioè $\mathbf{x}/\alpha_t$ con $\sigma_t/\alpha_t$ come tempo, lo
+stesso passo coincide invece con un passo di Eulero.
 
 Il metodo del secondo ordine, DPM-Solver-2, valuta la rete anche in un punto
 intermedio $s_1$, scelto in modo che $\lambda_{s_1} = \lambda_s + r_1 h$:
@@ -314,7 +320,7 @@ Per verificare che queste tre scelte convengano davvero (risolvere in forma
 chiusa la parte lineare, distribuire i passi secondo il rapporto
 segnale-rumore, usare un ordine più alto) si usa lo stesso banco di prova della
 {doc}`sezione sul limite continuo </ModelliDiffusione/sde-e-ode>`: una
-distribuzione con due sole modalità, un punteggio esatto calcolato con una
+distribuzione con due sole mode, un punteggio esatto calcolato con una
 formula, nessuna rete addestrata. In questo modo i metodi si confrontano fra
 loro senza che la qualità del modello influisca sul risultato.
 
@@ -457,13 +463,13 @@ diventa quasi quattro volte più piccolo, mentre quello di DDIM cresce. Gli
 scarti sono quelli stampati dal codice della sezione.
 ```
 
-Resta da tradurre gli scarti in valutazioni della rete, perché è il loro
-numero a determinare il costo reale di un campione. Per raggiungere lo
-scarto che DDIM ottiene con trentadue valutazioni, a Eulero ne servono più di
-centoventotto, mentre a DPM-Solver del secondo ordine ne basta una ventina: la
-stima si ricava interpolando fra le righe della tabella da sedici e da
-trentadue valutazioni. Con le stesse trentadue valutazioni, poi, DPM-Solver è
-già tre volte più preciso di DDIM.
+Resta da tradurre gli scarti in valutazioni della rete, perché è il loro numero
+a determinare il costo reale di un campione. Per raggiungere lo scarto che DDIM
+ottiene con trentadue valutazioni, a Eulero ne servono più di centoventotto,
+mentre a DPM-Solver del secondo ordine ne basta una ventina: la stima si ricava
+interpolando fra le righe della tabella con sedici e con trentadue valutazioni.
+Con le stesse trentadue valutazioni, poi, DPM-Solver è già tre volte più
+preciso di DDIM.
 
 ## Quando l'ordine alto smette di aiutare
 
@@ -497,8 +503,8 @@ ottenute, prevede come la risposta cambierà lungo il passo (questa operazione
 si chiama estrapolazione); su una grandezza così amplificata la previsione
 diventa imprecisa, e il passo devia dalla traiettoria. Il rimedio è cambiare la
 grandezza su cui si fa la previsione. Invece del disturbo si prevede la stima
-dell'immagine pulita, che resta di grandezza normale molto più a lungo e,
-quando esce dai limiti dell'immagine, vi si può riportare dentro. È la modifica
+dell'immagine pulita: con la guida forte anche questa esce dai limiti, ma i
+limiti di un'immagine sono noti, e vi si può riportare dentro. È la modifica
 che porta da DPM-Solver a DPM-Solver++, con i suoi due «più», ed è pensata per
 la generazione con la guida, che in pratica usano tutti.
 
@@ -536,14 +542,17 @@ numero, da non confondere con il peso $w(t)$ della loss). La norma di
 $\tilde{\boldsymbol{\epsilon}}$ cresce linearmente in $w$, e con la norma
 cresce anche la sua derivata in $\lambda$. DPM-Solver++ {cite}`lu2022dpmpp`
 risolve il problema con due modifiche. La prima riscrive l'integrale nella
-parametrizzazione $\hat{\mathbf{x}}_0$, che a guida alta esce dall'intervallo
-dei dati molto meno del rumore predetto; quel che ne esce si riporta dentro con
-una soglia dinamica. La seconda adotta uno schema multipasso invece che a passo
-singolo, cioè uno schema che riusa le valutazioni precedenti, come i metodi di
-Adams: a parità di ordine compie una sola valutazione nuova per passo: al
-secondo ordine, la metà di quelle di un metodo a passo singolo. Nella
-parametrizzazione sul dato, con $\hat{\mathbf{x}}_0$ al posto di
-$\boldsymbol{\epsilon}_\theta$, il passo del primo ordine è
+parametrizzazione $\hat{\mathbf{x}}_0$: a guida alta anche il dato predetto
+esce dall'intervallo dei dati, ma nei modelli che lavorano sui pixel
+quell'intervallo è noto, e una soglia dinamica ve lo riporta, cosa che con il
+rumore predetto non si può fare direttamente. Nei modelli latenti, i cui valori
+non hanno limiti fissati, la soglia non si applica. La seconda adotta uno
+schema multipasso invece che a passo singolo, cioè uno schema che riusa le
+valutazioni precedenti, come i metodi di Adams: a parità di ordine compie una
+sola valutazione nuova per passo: al secondo ordine, la metà di quelle di un
+metodo a passo singolo. Nella parametrizzazione sul dato, con
+$\hat{\mathbf{x}}_0$ al posto di $\boldsymbol{\epsilon}_\theta$, il passo del
+primo ordine è
 
 $$
 \mathbf{x}_t = \frac{\sigma_t}{\sigma_s}\,\mathbf{x}_s
@@ -577,7 +586,7 @@ salti.
 ## In pratica: quale campionatore
 
 ```python
-# la stessa qualita' con quattro budget di valutazioni della rete
+# lo scarto dal riferimento con quattro budget di valutazioni della rete
 for N in (8, 16, 32, 64):
     print(N, f"{misure[N][1]:.1e}", f"{misure[N][2]:.1e}",
           "primo ordine" if misure[N][1] < misure[N][2] else "secondo ordine")
@@ -644,18 +653,18 @@ rumore.
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- La PF-ODE è semilineare: la parte $f(t)\mathbf{x}$ ha soluzione esatta
-  per fattore integrante, e l'intero errore di discretizzazione sta
-  nell'integrale che contiene
-  $\boldsymbol{\epsilon}_\theta$. Un metodo che sfrutta questa separazione è
-  un integratore esponenziale, una famiglia nata per i problemi stiff.
-- Nel tempo $\lambda_t=\log(\alpha_t/\sigma_t)$ la soluzione è
-  $\mathbf{x}_t = \frac{\alpha_t}{\alpha_s}\mathbf{x}_s -
+- La PF-ODE è semilineare: la parte $f(t)\mathbf{x}$ ha soluzione esatta per
+  fattore integrante, e l'intero errore di discretizzazione sta nell'integrale
+  che contiene $\boldsymbol{\epsilon}_\theta$. I metodi che sfruttano questa
+  separazione sono gli integratori esponenziali, una famiglia nata per i
+  problemi stiff.
+- Nel tempo $\lambda_t=\log(\alpha_t/\sigma_t)$ la soluzione è $\mathbf{x}_t =
+  \frac{\alpha_t}{\alpha_s}\mathbf{x}_s -
   \alpha_t\int_{\lambda_s}^{\lambda_t}e^{-\lambda}
   \hat{\boldsymbol{\epsilon}}_\theta\,\mathrm{d}\lambda$: l'integrale è pesato
   esponenzialmente, quindi lo si approssima con uno sviluppo di Taylor in
-  $\lambda$, i cui coefficienti $\int e^{-\lambda}\lambda^k$ sono in
-  forma chiusa.
+  $\lambda$, i cui coefficienti $\int e^{-\lambda}\lambda^k\,\mathrm{d}\lambda$
+  sono in forma chiusa.
 - Troncando lo sviluppo all'ordine zero si ritrova DDIM,
   $\mathbf{x}_t=\frac{\alpha_t}{\alpha_s}\mathbf{x}_s-\sigma_t(e^h-1)
   \boldsymbol{\epsilon}_\theta$, che è quindi un integratore esponenziale del

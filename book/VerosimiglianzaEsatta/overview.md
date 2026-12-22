@@ -20,7 +20,7 @@ descrizione: "Che cosa vuol dire calcolare la probabilità esatta di un dato, ch
 
 Il generatore di volti del {doc}`capitolo sulle GAN </GAN/overview>` produce
 senza sosta ritratti di persone che non esistono. Proviamo a fargli una domanda
-diversa da tutte quelle che gli abbiamo fatto finora. Non gli chiediamo più
+diversa da tutte quelle che gli abbiamo fatte finora. Non gli chiediamo più
 «fammi un volto», ma «prendi *questa* fotografia, esaminala e dimmi quanto è
 probabile che una fotografia come questa provenga dal mondo di immagini che hai
 imparato a imitare».
@@ -38,13 +38,13 @@ pratica non ottimizza neppure quello, ma una sua versione ripesata, che produce
 campioni migliori e non è più un limite.
 
 La terza risposta viene da una famiglia di modelli in cui quel numero è esatto
-per costruzione, e la rete lo calcola con un solo passaggio. Il numero serve a
-tre scopi: comprimere i dati senza perdita, scegliere l'ipotesi più probabile
-fra diverse alternative (ad esempio la trascrizione più plausibile di una
-frase registrata) e accorgersi che un dato non somiglia a quelli su cui il
-modello è stato addestrato. Per questi scopi la famiglia è rimasta in uso anche
-negli anni in cui la diffusione la superava nettamente nella qualità delle
-immagini generate.
+per costruzione, e la rete lo calcola di solito con un solo passaggio. Il
+numero serve a tre scopi: comprimere i dati senza perdita, scegliere l'ipotesi
+più probabile fra diverse alternative (ad esempio la trascrizione più
+plausibile di una frase registrata) e accorgersi che un dato non somiglia a
+quelli su cui il modello è stato addestrato. Per questi scopi la famiglia è
+rimasta in uso anche negli anni in cui la diffusione la superava nettamente
+nella qualità delle immagini generate.
 
 ## La parola, prima della mappa
 
@@ -122,13 +122,14 @@ di due dati è più plausibile, ma non per dire quanto è probabile ciascuno.
 
 I modelli di diffusione, infine, si addestrano su una versione ripesata dello
 stesso tipo di limite. Nella loro formulazione continua il valore esatto si può
-ottenere {cite}`song2021score`, ma richiede di risolvere un'equazione
-differenziale e di stimare per campionamento un termine troppo oneroso da
-calcolare per intero: è un lavoro che nessuno esegue per ogni immagine.
+ottenere {cite}`song2021score`, ma per ottenerlo occorre risolvere un'equazione
+differenziale e stimare per campionamento un termine troppo oneroso da
+calcolare per intero: è un lavoro che si fa per confrontare i modelli sui dati
+di prova, non ogni volta che serve giudicare un'immagine.
 
 La terza risposta è che il modello conosce quel numero esattamente: restituisce
-$\log p(\mathbf{x})$, il logaritmo della probabilità del dato, con un solo
-passaggio. Si lavora con il logaritmo perché la probabilità di un'immagine
+$\log p(\mathbf{x})$, il logaritmo della probabilità del dato, di solito con un
+solo passaggio. Si lavora con il logaritmo perché la probabilità di un'immagine
 intera è un numero con migliaia di zeri dopo la virgola: il logaritmo lo rende
 maneggevole, e inoltre trasforma i prodotti di probabilità in somme.
 
@@ -179,8 +180,8 @@ non per l'immagine.
 - C'è una domanda a cui il generatore di volti delle GAN non sa rispondere:
   «questa fotografia, quanto è probabile?». Ha imparato a produrre immagini,
   non a giudicarle.
-- I modelli si dispongono secondo ciò che sanno dire di quel numero. Le GAN
-  non ne sanno dire niente. I modelli latenti e quelli a diffusione danno un
+- I modelli si dispongono secondo ciò che sanno dire di quel numero. Le GAN non
+  ne sanno dire niente. I modelli latenti e quelli a diffusione sanno dare un
   valore prudente, che sta di sicuro sotto quello vero, senza dire di quanto;
   nel caso della diffusione il valore vero si può anche ottenere, ma con un
   secondo lavoro, lungo e separato. I modelli a energia sanno fare soltanto un
@@ -207,17 +208,15 @@ non per l'immagine.
 
 ```{admonition} Da ricordare
 :class: important
-- Asse di classificazione: il rapporto del modello con $p(\mathbf{x})$.
-  Densità implicita (GAN: campionamento sì, valutazione no; con un latente
-  di dimensione minore del dato la distribuzione sta su una varietà e una
-  densità rispetto al volume non esiste); densità
-  esplicita approssimata (VAE: ELBO, cioè limite inferiore; EBM:
-  $-E_\theta(\mathbf{x})$ a meno di una costante di normalizzazione ignota;
-  diffusione: limite
-  variazionale, ottimizzato in versione ripesata, con il valore esatto
-  ottenibile via probability-flow ODE
-  {cite}`song2021score` a costo non trascurabile); densità esplicita
-  trattabile (autoregressivi e flussi).
+- Asse di classificazione: il rapporto del modello con $p(\mathbf{x})$. Densità
+  implicita (GAN: campionamento sì, valutazione no; con un latente di
+  dimensione minore del dato la distribuzione sta su una varietà e una densità
+  rispetto al volume non esiste); densità esplicita approssimata (VAE: ELBO,
+  cioè limite inferiore; EBM: $-E_\theta(\mathbf{x})$ è il logaritmo della
+  densità, a meno della costante di normalizzazione, che è ignota; diffusione:
+  limite variazionale, ottimizzato in versione ripesata, con il valore esatto
+  ottenibile via probability-flow ODE {cite}`song2021score` a costo non
+  trascurabile); densità esplicita trattabile (autoregressivi e flussi).
 - Autoregressivi: $\log p(\mathbf{x}) = \sum_i \log p(x_i \mid
   \mathbf{x}_{<i})$, ogni fattore una distribuzione normalizzata (una softmax
   su 256 livelli, o una miscela di logistiche discretizzate). Valutazione in un

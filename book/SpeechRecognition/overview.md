@@ -21,11 +21,12 @@ descrizione: "Come una macchina trascrive il parlato: perché è un problema
 Nel 1952, nei laboratori della Bell Telephone, un apparecchio ingombrante
 imparò a riconoscere le cifre da zero a nove pronunciate ad alta voce. Era
 fatto di valvole e relè, i componenti dell'elettronica di allora: le valvole
-erano bulbi di vetro incandescenti, i relè interruttori che scattano da soli.
-Lo chiamarono poi **Audrey**, e aveva un limite quasi comico: funzionava con la
-voce di una sola persona, che poteva parlare a velocità normale ma doveva
-separare nettamente ogni cifra dalla successiva con una pausa. Se due cifre
-erano pronunciate di seguito, senza pausa, Audrey non le riconosceva più.
+erano bulbi di vetro con dentro un filamento incandescente, i relè interruttori
+comandati da un segnale elettrico. Lo chiamarono poi **Audrey**, e aveva un
+limite quasi comico: funzionava con la voce di una sola persona, che poteva
+parlare a velocità normale ma doveva separare nettamente ogni cifra dalla
+successiva con una pausa. Se due cifre erano pronunciate di seguito, senza
+pausa, Audrey non le riconosceva più.
 
 Settant'anni dopo diciamo al telefono "metti la sveglia alle sette" mentre
 carichiamo la lavastoviglie, e in una frazione di secondo la frase diventa
@@ -123,10 +124,11 @@ distinti.
 Una parte del sistema giudica *quanto questo suono somiglia alla parola
 «cane»*. Un'altra parte, che ha letto una quantità enorme di testo italiano,
 giudica *quanto è plausibile la frase «il cane abbaia» rispetto a «il cane
-abbaglia»*. La trascrizione finale è quella che convince entrambe le parti: se
-una delle due la boccia, la si scarta, per quanto l'altra la lodi. Per questo il
-contesto permette di distinguere gli omofoni: il suono da solo non basta, e
-serve sapere quali frasi hanno senso.
+abbaglia»*. La trascrizione finale è quella che convince di più le due parti
+insieme: se una delle due la trova quasi impossibile, difficilmente basta che
+l'altra la lodi. Per questo il contesto permette di distinguere parole che
+suonano quasi uguali, e anche gli omofoni, che suonano proprio uguali: il suono
+da solo non basta, e serve sapere quali frasi hanno senso.
 
 `````
 

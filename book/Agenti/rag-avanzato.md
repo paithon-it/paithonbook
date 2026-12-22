@@ -229,7 +229,7 @@ $$
 $$
 
 dove $q$ è la domanda, le $\tilde{d}_i$ sono $M$ risposte ipotetiche
-campionate in modo indipendente dal modello condizionato sulla domanda, $E_p$ è
+campionate in modo indipendente dal modello condizionato alla domanda, $E_p$ è
 l'encoder dei passaggi e $\mathbf{v}_{\text{ricerca}}$ è il vettore con cui si
 interroga l'indice. L'encoder dei passaggi è lo stesso che ha indicizzato
 l'archivio, e qui codifica anche la query, trattata come un documento in più.

@@ -66,7 +66,7 @@ dimensione che il calcolo in token non misura: il tempo.
 
 ## Il conto come prodotto
 
-La spesa in token di un compito si può scrivere come un prodotto,
+La spesa per i token di un compito si può scrivere come un prodotto,
 
 $$
 c \;=\; \text{richieste} \times \frac{\text{passi}}{\text{richiesta}}
@@ -79,10 +79,10 @@ al modello e l'esecuzione di ciò che il modello chiede). I rapporti sono medie
 calcolate fra totali, come il numero totale dei passi diviso per quello delle
 richieste: nel prodotto i totali intermedi si semplificano, e il risultato è
 esattamente la spesa. Ad esempio, tre richieste da dieci passi ciascuna, con
-ventimila token letti a ogni passo, danno seicentomila token. I fattori non
-sono indipendenti, perché raggruppare più letture in un passo riduce il numero
-dei passi ma allunga ciascuno di essi. Ciascun fattore, tuttavia, indica una
-leva su cui agire.
+ventimila token letti a ogni passo, danno seicentomila token letti, da
+moltiplicare per il loro prezzo medio. I fattori non sono indipendenti, perché
+raggruppare più letture in un passo riduce il numero dei passi ma allunga
+ciascuno di essi. Ciascun fattore, tuttavia, indica una leva su cui agire.
 
 Il numero delle richieste pesa più di quanto sembri, perché dentro una sessione
 ogni richiesta rilegge tutte quelle precedenti. L'utente torna con una nuova
@@ -476,7 +476,8 @@ passo, ma un suo passo sbagliato può renderne necessari molti altri in seguito.
 
 Il risparmio netto è il risparmio lordo meno il contro-costo, e i due vanno
 misurati sugli stessi compiti, sulle traiettorie intere: se si misura soltanto
-il passo su cui la leva agisce, il risparmio lordo risulta sempre positivo.
+il passo su cui la leva agisce, si vede solo il risparmio lordo, e la leva
+sembra convenire sempre.
 
 Anche il costo per compito risolto $c(H)/s(H)$, la grandezza con cui si fa il
 bilancio, va calcolato con cura. Al numeratore va la spesa di tutti i
@@ -551,8 +552,9 @@ Per saperlo servono più compiti, e per capire dove B perde bisogna esaminare i
 dodici compiti uno per uno. Se sono quelli in cui il modello economico ha
 sbagliato un passo da cui dipendeva il resto, il risparmio di B deriva in parte
 dall'aver rinunciato a quei compiti. In definitiva, la domanda giusta riguarda
-i successi netti: A spende 66 in più per sei successi netti, cioè 11 per
-ciascuno, e conviene se un compito riuscito vale più di 11.
+i successi netti: se la differenza fosse confermata, A spenderebbe 66 in più
+per sei successi netti, cioè 11 per ciascuno, e converrebbe se un compito
+riuscito valesse più di 11.
 
 ## Chi chiamare, e quando smettere
 
@@ -582,9 +584,9 @@ punto in poi cambia tutto il resto.
 
 Ashritha Gonuguntla ha biforcato esecuzioni reali di un agente su SWE-bench
 Verified, facendole proseguire una volta con l'altro modello e una volta con lo
-stesso. Con il cambio di modello l'agente eseguiva in modo diverso la maggior
-parte delle mosse successive, e un valutatore che ricostruiva l'esito dalle
-tracce registrate ha sbagliato proprio gli esiti decisivi
+stesso. Con il cambio di modello l'agente ha eseguito in modo diverso la
+maggior parte delle mosse successive, e un valutatore che ricostruiva l'esito
+dalle tracce registrate ha sbagliato proprio gli esiti decisivi
 {cite}`gonuguntla2026replay`. Lo studio è piccolo, e l'autrice ne rivendica
 soltanto la conclusione: riprodurre l'esecuzione dalle tracce registrate
 (*replay*) porta a valutazioni sbagliate. Il meccanismo, però, vale anche senza
@@ -659,9 +661,10 @@ avrebbe fatto un taglio un poco storto, la quarta avrebbe dovuto essere
 adattata, la dima avrebbe respinto la quinta, e la giornata sarebbe finita più
 tardi o con un mobile diverso. Sui fogli, dopo la terza lavorazione, ci sono le
 mosse del maestro su un taglio dritto, che con l'apprendista nessuno avrebbe
-fatto. L'unica prova affidabile è far lavorare davvero l'apprendista, su mobili
-veri e per giornate intere, e confrontare le sue giornate con quelle del
-maestro sugli stessi ordini.
+fatto. L'unica prova affidabile è far lavorare davvero la bottega con quella
+regola, su mobili veri e per giornate intere: l'apprendista al banco, il
+maestro chiamato quando la regola lo dice. Poi si confrontano quelle giornate
+con quelle del maestro da solo, sugli stessi ordini.
 
 Un pomeriggio una cassettiera non riesce: da dieci lavorazioni nessun cassetto
 nuovo passa la dima, e ricompare sempre la stessa crepa. Il capobottega ferma
@@ -877,12 +880,12 @@ In serie il lavoro dura 25 secondi e richiede quattro chiamate al modello.
 Raggruppando le letture dura 11 secondi e ne richiede due: quando le letture
 non dipendono l'una dall'altra, questa è la strada giusta.
 
-La speculazione, invece, lascia il lavoro in serie e ne recupera una parte del
+La speculazione, invece, lascia il lavoro in serie e recupera una parte del
 tempo: 19 secondi, con le stesse quattro chiamate, tre previsioni in più e una
 lettura scartata. Se le previsioni sono giuste una volta su quattro, il passo
 medio scende da 7 a 6,25 secondi; se sono sempre giuste, arriva a 4, la durata
-del pensiero. Indovinando soltanto l'azione successiva non si scende
-oltre, perché la lettura si sovrappone al pensiero, ma il pensiero resta. La
+del pensiero. Indovinando soltanto l'azione successiva non si scende oltre,
+perché la lettura si sovrappone al pensiero, ma il pensiero resta. La
 {numref}`fig-harness-cammino-critico` mostra le tre corsie mentre avanzano.
 
 ```{figure} ../figures/harness-cammino-critico.svg
@@ -907,8 +910,8 @@ scrive i tre biglietti in una volta sola, il capobottega li porta allo
 sportello insieme, dietro lo sportello le tre ricerche si fanno nello stesso
 momento, e l'artigiano aspetta soltanto quanto dura la più lunga.
 
-[La giornata dura quanto la fila più lunga di cose che devono aspettarsi l'una
-con l'altra]{.pt-matita}: la vernice deve aspettare che la colla asciughi, e
+[La giornata dura quanto la fila più lunga di cose che devono aspettarsi l'un
+l'altra]{.pt-matita}: la vernice deve aspettare che la colla asciughi, e
 nessuna mano in più la fa asciugare prima; le tre gambe, invece, si possono
 carteggiare insieme.
 
@@ -1086,12 +1089,13 @@ costano, conta quanto si aspetta.
 - Un lavoro si ferma quando passa la dima, quando non avanza, quando ripete lo
   stesso errore o quando ha speso quanto previsto, e sul registro si scrive il
   punto a cui è arrivato. Chi decide senza guardare il legno fa mobili
-  peggiori; chi ha più tempo per pensare, e poi guarda il legno, ci cade meno
+  peggiori; chi ha più tempo per pensare, e poi guarda il legno, sbaglia meno
   spesso.
-- La giornata dura quanto la fila più lunga di cose che si aspettano l'una con
+- La giornata dura quanto la fila più lunga di cose che si aspettano l'un
   l'altra, e le cose indipendenti si chiedono insieme. Indovinare il biglietto
   successivo fa risparmiare al più metà di un passo e si fa solo con richieste
-  che si possono annullare; velocità e spesa si scrivono in due colonne.
+  che non cambiano niente o che si possono annullare; velocità e spesa si
+  scrivono in due colonne.
 ```
 
 `````
@@ -1126,12 +1130,12 @@ costano, conta quanto si aspetta.
   L'overthinking, ragionare invece di agire e osservare, va con meno successo,
   e più ragionamento concesso lo riduce {cite}`cuadron2025overthinking`.
 - Se si aspettano i risultati, il tempo è il cammino critico. La speculazione
-  dà $\mathbb{E}[\ell_{\text{passo}}] = \ell_{\text{m}} + \ell_{\text{s}} -
-  q \min(\ell_{\text{s}}, \ell_{\text{m}} - \ell_{\text{p}})$, al più metà
-  passo indovinando la sola azione dopo, costa $c_{\text{p}} + (1-q)
-  (c_{\text{s}} + c_{\text{r}})$ e chiede azioni senza effetti o reversibili
-  {cite}`ye2026speculative`, perché l'idempotenza non basta; latenza e costo si
-  riportano separati.
+  dà $\mathbb{E}[\ell_{\text{passo}}] = \ell_{\text{m}} + \ell_{\text{s}} - q
+  \min(\ell_{\text{s}}, \ell_{\text{m}} - \ell_{\text{p}})$, con un risparmio
+  di al più metà passo se si indovina la sola azione successiva, costa
+  $c_{\text{p}} + (1-q) (c_{\text{s}} + c_{\text{r}})$ e chiede azioni senza
+  effetti o reversibili {cite}`ye2026speculative`, perché l'idempotenza non
+  basta; latenza e costo si riportano separati.
 ```
 
 `````

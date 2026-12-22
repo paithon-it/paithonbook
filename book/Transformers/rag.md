@@ -185,7 +185,7 @@ ordinamento migliore.
 ## Quando le parole non bastano: cercare per significato
 
 L'indice invertito ha un limite intrinseco: cerca parole, e non significati.
-Fra le insidie della lingua, discusse nel {doc}`capitolo sul NLP
+Fra le insidie della lingua, discusse nel {doc}`capitolo sull'NLP
 </NaturalLanguageProcessing/overview>`, ci sono i sinonimi. Ad esempio «auto»,
 «macchina» e «vettura» indicano lo stesso oggetto, ma per un indice invertito
 sono tre chiavi diverse: la query «manutenzione della vettura» non troverà mai
@@ -352,8 +352,8 @@ proposti dal retriever.
 Cercare non basta, perché il *retriever*, il componente che esegue la ricerca,
 restituisce passaggi e non risposte.
 Il compito di trasformare un testo trovato in una risposta alla domanda si
-chiama **question answering** (in sigla, QA), ed è uno dei problemi classici del
-NLP. Ha avuto perfino un momento di notorietà televisiva: nel febbraio 2011
+chiama **question answering** (in sigla, QA), ed è uno dei problemi classici
+dell'NLP. Ha avuto perfino un momento di notorietà televisiva: nel febbraio 2011
 Watson di IBM, un sistema costruito sulla ricerca e sull'analisi della domanda,
 sconfisse i campioni umani del quiz *Jeopardy!*.
 
@@ -767,7 +767,7 @@ si tengono i primi $k$ passaggi e si costruisce il prompt.
   efficace sui sinonimi («auto»/«vettura») e meno su sigle, nomi esatti e
   domini lontani da quello di addestramento {cite}`thakur2021beir`; i sistemi
   ibridi e il reranking con cross-encoder attenuano queste debolezze.
-- Il question answering, già presente fra i compiti del capitolo sul NLP, è
+- Il question answering, già presente fra i compiti del capitolo sull'NLP, è
   estrattivo (si individua lo span, come in SQuAD {cite}`rajpurkar2016squad`) o
   generativo (si scrive la risposta).
 - La RAG {cite}`lewis2020retrieval` collega in sequenza recupero e

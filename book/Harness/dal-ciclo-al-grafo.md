@@ -68,9 +68,9 @@ codice e ciò che decide il modello]{.pt-matita}.
 In bottega certi lavori seguono sempre la stessa strada: si taglia, si fora, si
 incolla, si vernicia, e fra un banco e l'altro qualcuno controlla che il pezzo
 sia a posto prima di passarlo avanti. Altri lavori non hanno una strada fissa.
-Un restauro, ad esempio, comincia smontando il mobile, e solo dopo si sa che
-cosa c'è da fare: per questo è l'artigiano a decidere, un passo alla volta. La
-strada del primo lavoro è scritta sul tabellone appeso al muro; quella del
+In un restauro, ad esempio, si comincia smontando il mobile, e solo dopo si sa
+che cosa c'è da fare: per questo è l'artigiano a decidere, un passo alla volta.
+La strada del primo lavoro è scritta sul tabellone appeso al muro; quella del
 secondo la sceglie chi lavora. Una strada scritta si può provare in anticipo,
 banco per banco, e si sa quanto costa al massimo; una strada scelta si scopre
 soltanto percorrendola.
@@ -115,11 +115,11 @@ nell'agente, che scrive «fermati».
 La differenza fra i due casi ha conseguenze quantificabili. In un workflow
 aciclico, o con cicli che hanno un tetto, i percorsi possibili si possono
 elencare, anche se il loro numero cresce in modo esponenziale con gli archi
-condizionali. Ne segue che è possibile provarli uno per uno, e che il numero
-di chiamate al modello è limitato, a patto che i nodi non contengano a loro
-volta un agente. In un agente l'unico limite è il tetto ai
-passi del ciclo, e i percorsi fino al tetto non si possono elencare. In
-entrambi i casi i nodi che chiamano un modello sono aleatori, quindi
+condizionali. Ne segue che è possibile provarli uno per uno, e che il numero di
+chiamate al modello è limitato, a patto che i nodi non contengano a loro volta
+un agente. In un agente l'unico limite è il tetto ai passi del ciclo, e i
+percorsi fino al tetto non si possono elencare, perché le azioni sono testo
+libero. In entrambi i casi i nodi che chiamano un modello sono aleatori, quindi
 l'affidabilità si stima campionando.
 
 Per una catena di passi vale il calcolo del {doc}`loop engineering
@@ -419,28 +419,30 @@ in memoria, come quello del motore, sparisce insieme al processo.
 
 Una semantica **esattamente una volta** (*exactly-once*) per gli effetti
 esterni richiede qualcosa in più da parte di chi li riceve. Si possono usare
-nodi idempotenti, tali che eseguirli due volte equivalga a eseguirli una: è la
-proprietà che si chiede agli {doc}`strumenti <gli-strumenti>`. In alternativa
-si ricorre a una chiave d'idempotenza derivata dal filo e dal passo: il
-servizio esterno la usa per riconoscere la ripetizione e la conserva per un
-tempo limitato, quindi una ripresa molto tardiva può arrivare quando la chiave
-non c'è più. Infine si può scrivere nello stato, prima dell'effetto,
+nodi idempotenti, tali che eseguirli due volte equivalga a eseguirli una volta
+sola: è la proprietà che si chiede agli {doc}`strumenti <gli-strumenti>`. In
+alternativa si ricorre a una chiave d'idempotenza derivata dal filo e dal
+passo: il servizio esterno la usa per riconoscere la ripetizione e la conserva
+per un tempo limitato, quindi una ripresa molto tardiva può arrivare quando la
+chiave non c'è più. Infine si può scrivere nello stato, prima dell'effetto,
 un'intenzione con un identificativo, che alla ripresa si confronta con lo stato
 del servizio esterno. Osserviamo che l'intenzione da sola dice soltanto che
 l'effetto forse c'è stato.
 
 Resta poi il problema dell'ambiente: il nodo che lavora sui file modifica il
 disco, che il punto salvato non contiene. Alla ripresa lo stato è quello di
-prima, mentre i file non lo sono. È un'altra ragione per riportare i
-file al commit dell'ultimo punto salvato, come nel passaggio di consegne.
+prima, mentre i file no. È un'altra ragione per riportare i file al commit
+dell'ultimo punto salvato, come nel passaggio di consegne.
 
 La terminazione di un grafo con cicli si garantisce con una variante, cioè una
-quantità intera, limitata dal basso, che decresce a ogni iterazione e che i
-nodi non possono scrivere. Nel motore la variante è
-$\text{TETTO} - \text{tentativi}$, come il tetto del ciclo nel loop
-engineering. La variante non copre le riprese: un guasto che si ripete sempre
-fa ripartire il filo senza che la variante scenda, quindi serve un tetto anche
-ai tentativi per nodo.
+quantità intera, limitata dal basso, che decresce a ogni iterazione. Nel motore
+la variante è $\text{TETTO} - \text{tentativi}$, come il tetto del ciclo nel
+loop engineering. A farla scendere è però il nodo `costruisci`, che a ogni
+passaggio aggiunge uno al contatore: se smettesse di farlo, il ciclo non
+avrebbe più un limite. In un harness vero conviene quindi che a contare sia il
+motore, e che i nodi non possano scrivere quel campo. La variante non copre le
+riprese: un guasto che si ripete sempre fa ripartire il filo senza che la
+variante scenda, quindi serve un tetto anche ai tentativi per nodo.
 
 Un nodo irreversibile si comporta come un nodo il cui ingresso arriva
 dall'esterno: il grafo scrive il punto salvato, si ferma, e riprende quando
@@ -520,10 +522,10 @@ alla ripresa.
   si scrive in modo durevole e sincrono; la semantica esattamente una volta
   richiede nodi idempotenti, una chiave d'idempotenza o un'intenzione
   confrontata con lo stato del servizio esterno.
-- La terminazione si garantisce con una variante che i nodi non possono
-  scrivere, più un tetto alle riprese; i nodi irreversibili aspettano
-  un'approvazione legata a quel nodo, da collocare dove $c_{\text{rev}} <
-  p_{\text{err}}\, c_{\text{err}}$.
+- La terminazione si garantisce con una variante, che conviene far aggiornare
+  al motore e non ai nodi, più un tetto alle riprese; i nodi irreversibili
+  aspettano un'approvazione legata a quel nodo, da collocare dove
+  $c_{\text{rev}} < p_{\text{err}}\, c_{\text{err}}$.
 - Un nodo di verifica con un contesto proprio non eredita la cronologia di chi
   ha costruito; restano le convinzioni che passano dai pesi, dall'artefatto e
   dal contratto.

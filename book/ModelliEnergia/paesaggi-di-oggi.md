@@ -121,12 +121,14 @@ $\nabla_{\mathbf{x}} E = \sum_k \nabla_{\mathbf{x}} E_k$.
 
 `````
 
-[Generare, completare, segnalare e combinare si riducono dunque a una sola
-operazione, la discesa verso il basso nel paesaggio]{.pt-matita}. Non si cerca
-il punto più basso di tutti, che darebbe sempre la stessa risposta: si
+[Generare, completare e combinare si riducono dunque a una sola operazione, la
+discesa verso il basso nel paesaggio]{.pt-matita}; per segnalare ciò che è
+fuori posto, invece, si legge l'altezza del punto. Quando si scende, non si
+cerca il punto più basso di tutti, che darebbe sempre la stessa risposta: si
 scende aggiungendo rumore a ogni passo, come nella via del campionamento, e
 partendo da punti diversi, così che ogni volta si arriva in una valle diversa.
-Da un compito all'altro cambia soltanto il vincolo sotto cui avviene la discesa.
+Da un compito all'altro cambia soltanto il vincolo sotto cui avviene la
+discesa.
 
 Nel 2020 Will Grathwohl e colleghi prendono alla lettera un'interpretazione
 già contenuta nella {doc}`cornice di LeCun
@@ -139,8 +141,8 @@ immagini, e questa densità si può addestrare insieme al classificatore
 `````{tab} Elementare
 
 Una rete che classifica immagini produce, per ogni immagine, alcuni numeri, uno
-per classe, tanto più alto quanto più la rete ritiene probabile quella classe.
-Di solito la *softmax* li trasforma in percentuali che sommano a cento,
+per classe, ciascuno tanto più alto quanto più la rete ritiene probabile quella
+classe. Di solito la *softmax* li trasforma in percentuali che sommano a cento,
 accentuando il più alto; poi si legge la classe vincente e il resto si scarta.
 
 Così si scarta più di quanto sembri. Le percentuali dipendono soltanto
@@ -158,9 +160,9 @@ pesa: il risultato è 8,55.
 Il calcolo si può rifare con una calcolatrice scientifica. Per ogni punteggio
 diverso dal più alto si eleva $e$ alla sua distanza da quest'ultimo, presa con
 il segno meno; poi si sommano i risultati, si aggiunge 1 e si prende il
-logaritmo del totale. Con 8, 2, 1 la somma è $e^{-6} + e^{-7} \approx 0{,}003$,
-e il logaritmo di 1,003 è 0,003; con 8, 7, 7 la somma è
-$e^{-1} + e^{-1} \approx 0{,}74$, e il logaritmo di 1,74 è 0,55. Il punteggio
+logaritmo naturale del totale (il tasto «ln»). Con 8, 2, 1 la somma è $e^{-6} +
+e^{-7} \approx 0{,}003$, e il logaritmo di 1,003 è 0,003; con 8, 7, 7 la somma
+è $e^{-1} + e^{-1} \approx 0{,}74$, e il logaritmo di 1,74 è 0,55. Il punteggio
 corretto misura quanto forte «grida» l'immagine: tre voci che gridano insieme
 fanno più chiasso di una sola.
 
@@ -177,10 +179,11 @@ non grida sta in cima.
 
 Al grido non si può chiedere, invece, quanto sia probabile l'immagine.
 Confrontare il grido di due immagini si può sempre; una probabilità vera
-richiede la pioggia raccolta da tutto il paesaggio. Se il paesaggio,
-allontanandosi, continua a scendere senza mai toccare un fondo, quella pioggia è
-infinita, e una percentuale di un totale infinito non ha senso. E nessuno
-garantisce che il paesaggio di una rete qualunque non sia di questo tipo.
+richiede la pioggia raccolta da tutto il paesaggio. Se il paesaggio, man mano
+che ci si allontana, continua a scendere senza mai toccare un fondo, quella
+pioggia è infinita, e una percentuale di un totale infinito non ha senso. E
+nessuno garantisce che il paesaggio di una rete qualunque non sia di questo
+tipo.
 
 Grathwohl e colleghi addestrano la stessa rete a fare bene tutte e due le cose:
 riconoscere la classe e, insieme, dare energia bassa alle immagini plausibili.
@@ -412,7 +415,7 @@ E(\mathbf{s}) = -\sum_{\mu=1}^{M} F\big(\boldsymbol{\xi}^\mu \cdot \mathbf{s}\bi
 $$
 
 Con $F(x) = x^2/(2N)$ e stati in $\{-1, +1\}^N$ si ritrova la rete del 1982,
-nella forma di Hebb e a meno della costante $M/2$. Con $F(x) = x^n$ si ottiene
+nella forma di Hebb, a meno della costante $M/2$. Con $F(x) = x^n$ si ottiene
 la memoria densa di Krotov e Hopfield, la cui capienza cresce come $N^{n-1}$
 {cite}`krotov2016dense`; con $F(x) = e^x$ quella di Demircigil e colleghi, che
 memorizza $M = e^{\alpha N}$ ricordi per ogni $\alpha < \tfrac{1}{2}\ln 2$
@@ -452,12 +455,12 @@ metastabili di ampiezza media.
 
 Chi ha seguito le conferenze di Yann LeCun degli ultimi anni (ad esempio il
 keynote di AAAI del febbraio 2024) conosce la sua diapositiva delle
-raccomandazioni. Elenca quattro cose da abbandonare, «almeno in parte, o da
-ridurre al minimo», per arrivare a un'intelligenza artificiale di livello umano,
-e per ciascuna propone un'alternativa. L'argomentazione completa sta nel
-documento programmatico del 2022 {cite}`lecun2022path`. Le quattro rinunce sono
-la mappa del programma di ricerca di cui i modelli a energia fanno parte, e tre
-di esse riguardano argomenti già incontrati.
+raccomandazioni. La diapositiva elenca quattro cose da abbandonare, «almeno in
+parte, o da ridurre al minimo», per arrivare a un'intelligenza artificiale di
+livello umano, e per ciascuna propone un'alternativa. L'argomentazione completa
+sta nel documento programmatico del 2022 {cite}`lecun2022path`. Le quattro
+rinunce sono la mappa del programma di ricerca di cui i modelli a energia fanno
+parte, e tre di esse riguardano argomenti già incontrati.
 
 ```{figure} ../figures/quattro-rinunce.svg
 :name: fig-quattro-rinunce
@@ -488,7 +491,7 @@ l'energia. Il suo argomento tecnico è il più solido dei quattro, ma vale sotto
 una condizione. Per un'energia scelta senza vincoli sull'architettura, misurare
 il paesaggio intero, cioè calcolare la funzione di partizione che trasforma le
 altezze in probabilità, è fuori portata, e moltissimi compiti non l'hanno mai
-richiesto. Esistono modelli che la calcolano esattamente, accettando dei
+richiesta. Esistono modelli che la calcolano esattamente, accettando dei
 vincoli sulla forma della rete: i modelli di linguaggio autoregressivi, ad
 esempio, sono modelli probabilistici e funzionano benissimo.
 
@@ -531,8 +534,8 @@ generativi ha prodotto i generatori di immagini a diffusione e i modelli
 linguistici che hanno cambiato il dibattito pubblico.
 
 L'argomento di LeCun riconosce che quei sistemi funzionano. Sostiene però che
-predire ogni pixel costringe la rete a impiegare i suoi neuroni e il suo
-addestramento su dettagli che nessuno potrebbe indovinare, come la forma esatta
+predire ogni pixel costringe la rete a dedicare i suoi neuroni e il suo
+addestramento a dettagli che nessuno potrebbe indovinare, come la forma esatta
 di una foglia mossa dal vento. Per prevedere il mondo, secondo LeCun, conviene
 prevedere non i pixel ma il *riassunto* che la rete se ne costruisce. [È una
 previsione sul futuro della ricerca, e come ogni previsione va tenuta distinta
@@ -546,16 +549,16 @@ non come una profezia.
 :class: important
 - Un paesaggio si può scavare anche su immagini vere, e allora un solo modello
   svolge quattro compiti: genera immagini, completa un'immagine a cui manca una
-  parte, segnala ciò che è fuori posto e combina concetti. I quattro compiti
-  sono la stessa operazione: scendere verso il basso, con vincoli diversi, con
-  un po’ di rumore e da partenze diverse, così che ogni volta si finisce in una
-  valle diversa.
+  parte, segnala ciò che è fuori posto e combina concetti. Per segnalare si
+  legge l'altezza di un punto; gli altri tre compiti sono la stessa operazione:
+  scendere verso il basso, con vincoli diversi, con un po’ di rumore e da
+  partenze diverse, così che ogni volta si finisce in una valle diversa.
 - Un classificatore è già un modello a energia senza saperlo. Dal più alto dei
   punteggi che assegna alle classi, corretto un poco verso l'alto quando anche
-  gli altri gli stanno vicino, si ricava quanto l'immagine è plausibile, e non a
-  quale classe appartiene. Se lo si addestra a fare bene anche questo, diventa
-  più prudente: dice quando è incerto, riconosce le cose mai viste ed è più
-  difficile da ingannare, ma l'addestramento diventa fragile.
+  gli altri gli stanno vicino, si ricava quanto l'immagine sia plausibile, e
+  non a quale classe appartenga. Se lo si addestra a fare bene anche questo,
+  diventa più prudente: dice quando è incerto, riconosce le cose mai viste ed è
+  più difficile da ingannare, ma l'addestramento diventa fragile.
 - I modelli di diffusione sono modelli a energia che non lo dichiarano.
   Imparano la pendenza di un paesaggio per ogni grado di sporco, e generano
   un'immagine scendendo, scossi dal rumore, lungo questa successione di
@@ -567,9 +570,9 @@ non come una profezia.
   Transformer: la domanda posta alla memoria corrisponde a ciò che
   nell'attenzione decide a quali parole guardare. Guardando con questa lente
   dentro un modello di linguaggio vero si ha una sorpresa: nei primi strati
-  quasi nessuna testa richiama un ricordo solo, ma fa la media di moltissimi;
-  più avanti la media si restringe, e solo a metà della rete qualche testa
-  arriva vicino a un ricordo singolo.
+  quasi nessuna testa richiama un ricordo solo: quasi tutte fanno la media di
+  moltissimi; più avanti la media si restringe, e solo a metà della rete
+  qualche testa arriva vicino a un ricordo singolo.
 - Le quattro rinunce proposte da Yann LeCun: abbandonare i modelli che
   ricostruiscono il dato pezzo per pezzo (meglio reti che si limitano a
   confrontare due riassunti, invece di ridisegnare ogni pixel); abbandonare le
@@ -590,14 +593,14 @@ non come una profezia.
 - Gli EBM sulle immagini {cite}`xie2016theory,du2019implicit` addestrano una
   rete come $E_\theta$, con campioni negativi ottenuti da una discesa rumorosa
   affine alla dinamica di Langevin (rumore scelto indipendentemente dal passo,
-  catene corte) e un serbatoio persistente. Un solo modello genera, completa,
-  rileva anomalie e compone concetti, perché sommare energie equivale a
-  moltiplicare densità (un prodotto di esperti).
-- JEM {cite}`grathwohl2020your`: i logit di un classificatore definiscono
-  anche una densità sugli ingressi, con
-  $E_\theta(\mathbf{x}) = -\operatorname{logsumexp}_y f_\theta(\mathbf{x})[y]$,
-  che esiste se l'integrale di $e^{-E_\theta}$ converge. Addestrare la densità
-  insieme al classificatore migliora calibrazione, rilevamento dei dati fuori
+  catene corte) e un serbatoio persistente. Un solo modello genera, completa e
+  rileva anomalie; può anche comporre concetti, perché sommare energie equivale
+  a moltiplicare densità (un prodotto di esperti).
+- JEM {cite}`grathwohl2020your`: i logit di un classificatore definiscono anche
+  una densità sugli ingressi, con $E_\theta(\mathbf{x}) =
+  -\operatorname{logsumexp}_y f_\theta(\mathbf{x})[y]$; la densità esiste se
+  l'integrale di $e^{-E_\theta}$ converge. Addestrare la densità insieme al
+  classificatore migliora calibrazione, rilevamento dei dati fuori
   distribuzione e robustezza, ma rende l'addestramento fragile.
 - I modelli di diffusione sono modelli a energia che non lo dichiarano: si
   addestrano con una loss di denoising score matching (riponderata per livello

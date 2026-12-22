@@ -14,7 +14,7 @@
   prefers-reduced-motion) vede la figura conclusa.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 406"
-     role="img" aria-label="Le ultime dieci righe di training e la prima di test, una per riga. Ogni riga ha a sinistra la finestra di 7 giorni che legge, fino al proprio giorno compreso, e a destra il bersaglio, 7 giorni dopo. Una linea verticale segna il confine, subito dopo l'ultimo giorno che la riga di test conosce. Le 6 righe più vicine al confine hanno il bersaglio oltre il confine e sono barrate: sono quelle da togliere, una meno dei giorni d'anticipo. La riga di test legge 4 giorni che sono bersagli di righe tenute, e non è una fuga.">
+     role="img" aria-label="Le ultime dieci righe di training e la prima di test, una per riga. Ogni riga ha a sinistra la finestra di 7 giorni che legge, fino al proprio giorno compreso, e a destra il bersaglio, 7 giorni dopo. Una linea verticale segna il confine, subito dopo l'ultimo giorno che la riga di test conosce. Le 6 righe più vicine al confine hanno il bersaglio oltre il confine e sono barrate: sono quelle da togliere, una in meno dei giorni d'anticipo. La riga di test legge 4 giorni che sono bersagli di righe tenute, e non è una fuga.">
   <style>
     svg  { --d: 8.0s; }
     .ax  { stroke:#34302A; stroke-width:2; fill:none; }

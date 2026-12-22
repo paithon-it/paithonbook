@@ -10,7 +10,7 @@
   impronta: "cee57962f377"
   postilla: "Ritardo di Eulero: soprattutto la griglia, da scegliere secondo metodo e rumore"
 - inizio: "Resta da tradurre gli scarti in"
-  impronta: "300f9aa54963"
+  impronta: "41e0e10b30f8"
   postilla: "Allo scarto di DDIM a 32 valutazioni: Eulero oltre 128, DPM-Solver una ventina"
 - inizio: "Nel lavoro di DPM-Solver, ad esempio,"
   impronta: "1ca7901adcfd"

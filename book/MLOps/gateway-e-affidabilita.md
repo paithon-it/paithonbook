@@ -112,10 +112,10 @@ della risposta, e al termine restituisce $N_{\text{max}} - N_{\text{out}}$.
 
 La restituzione indebolisce la garanzia. Il limite $b + r\,\Delta t$ vale sui
 prelievi netti, cioè al netto di quanto restituito. Il costo reale delle
-richieste ammesse nell'intervallo può superarlo di un termine pari agli avanzi
-delle prenotazioni ancora aperte all'inizio dell'intervallo, perché questi
-avanzi, appena restituiti, possono rientrare sotto forma di altre richieste. Il
-tasso medio resta comunque limitato da $r$.
+richieste ammesse nell'intervallo può superarlo al massimo di un termine pari
+agli avanzi delle prenotazioni ancora aperte all'inizio dell'intervallo, perché
+questi avanzi, appena restituiti, possono rientrare sotto forma di altre
+richieste. Il tasso medio resta comunque limitato da $r$.
 
 Il prelievo del maggiorante ha poi due conseguenze. La prima è una
 sottoutilizzazione pari ai token riservati e non usati, tanto più grande quanto
@@ -132,14 +132,14 @@ capacità condivisa si ripartisce in proporzione a quanto ciascuno chiede, e
 quindi favorisce chi chiede di più: un cliente in errore che invia richieste
 senza sosta degrada il servizio di tutti gli altri.
 
-Limitare il tasso, però, non basta, perché con un LLM una richiesta lunga occupa
-il server molto più a lungo di una breve. Si aggiunge allora un limite
+Limitare il tasso, però, non basta, perché con un LLM una richiesta lunga
+occupa il server molto più a lungo di una breve. Si aggiunge allora un limite
 $L_{\max}$ sul numero di richieste in volo, cioè ammesse e non ancora concluse.
-Per la legge di Little, la stessa che in
-{doc}`Quante repliche accendere </MLOps/capacita-e-costo>` fornisce il valore
-bersaglio dell'autoscaler, il tasso medio ammesso è $L_{\max}/W$, dove $W$ è la
-permanenza media di una richiesta. Quando il server rallenta, $W$ cresce e il
-limite ammette meno richieste. Le richieste oltre il limite vengono respinte
+Per la legge di Little, la stessa che in {doc}`Quante repliche
+accendere </MLOps/capacita-e-costo>` fornisce il valore bersaglio
+dell'autoscaler, il tasso medio ammesso è al massimo $L_{\max}/W$, dove $W$ è
+la permanenza media di una richiesta. Quando il server rallenta, $W$ cresce e
+il limite ammette meno richieste. Le richieste oltre il limite vengono respinte
 subito invece di essere accodate (**load shedding**), così che la coda non
 cresca nel momento in cui la capacità manca.
 
@@ -214,9 +214,10 @@ con $p$ piccolo e indipendente dal carico, il ritentativo ha un costo
 trascurabile e recupera quasi tutte le richieste. In un guasto da sovraccarico,
 invece, $p$ dipende dal carico stesso: più tentativi allungano la coda, una
 coda più lunga fa scadere più tentativi, e i tentativi scaduti ne generano
-altri. Si tratta di una retroazione positiva, che con $k = 3$ moltiplica per
-quattro il carico nel momento in cui la capacità manca, e che può mantenere il
-sistema in sovraccarico anche dopo che la causa scatenante è scomparsa.
+altri. Si tratta di una retroazione positiva, che con $k = 3$ può arrivare a
+quadruplicare il carico nel momento in cui la capacità manca, e che può
+mantenere il sistema in sovraccarico anche dopo che la causa scatenante è
+scomparsa.
 
 Questo fenomeno prende il nome di **guasto metastabile**
 {cite}`bronson2021metastable`: allo stesso carico nominale il sistema ha due
@@ -251,12 +252,12 @@ destinazione e per cliente, perché un budget unico permetterebbe a un solo
 cliente in errore di consumarlo tutto.
 
 La terza difesa è il **circuit breaker** {cite}`nygard2007release`, che osserva
-il tasso di errore verso una destinazione. Quando il tasso supera una soglia, il
-circuit breaker passa allo stato *aperto* e fa fallire subito ogni chiamata
-senza inoltrarla; dopo un intervallo ne lascia passare una sola (stato
-*semiaperto*), e torna *chiuso* se questa va a buon fine. In questo modo toglie
-carico a chi è già in difficoltà, e restituisce l'errore nel giro di
-millisecondi invece che allo scadere di un timeout.
+il tasso di errore delle chiamate verso una destinazione. Quando il tasso
+supera una soglia, il circuit breaker passa allo stato *aperto* e fa fallire
+subito ogni chiamata senza inoltrarla; dopo un intervallo ne lascia passare una
+sola (stato *semiaperto*), e torna *chiuso* se questa va a buon fine. In questo
+modo toglie carico a chi è già in difficoltà, e restituisce l'errore nel giro
+di millisecondi invece che allo scadere di un timeout.
 
 L'ultima difesa sta dal lato del server. Se ogni richiesta porta con sé la
 propria scadenza, e il server scarta senza eseguirle quelle già scadute (la
@@ -398,13 +399,13 @@ ritentativi (38,4 risposte utili al secondo fra trenta e novanta secondi dopo il
 guasto, contro 80,3), perché anche i ritentativi permessi aggiungono lavoro.
 
 D'altra parte, il vantaggio di ritentare almeno un poco si vede quando un
-tentativo fallisce per caso e non per sovraccarico, un evento che la simulazione
-non prevede: in quel caso il secondo tentativo va quasi sempre a buon fine,
-mentre senza ritentativi la risposta andrebbe persa. Nella simulazione mancano
-anche l'attesa crescente fra un tentativo e il successivo e il rifiuto immediato
-delle chiamate verso un modello in difficoltà; entrambi cambierebbero questi
-risultati, il primo distribuendo i ritentativi nel tempo, il secondo
-eliminandoli del tutto.
+tentativo fallisce per caso e non per sovraccarico, un evento che la
+simulazione non prevede: in quel caso il secondo tentativo va quasi sempre a
+buon fine, mentre senza ritentativi la risposta andrebbe persa. Nella
+simulazione mancano anche l'attesa crescente fra un tentativo e il successivo e
+il rifiuto immediato delle chiamate verso un modello in difficoltà; entrambi
+cambierebbero questi risultati, la prima distribuendo i ritentativi nel tempo,
+il secondo fermandoli quasi tutti prima che raggiungano il modello.
 
 La politica migliore è scartare i tentativi scaduti. Il modello non dedica
 nemmeno un istante a chi non aspetta più, i ritentativi trovano la fila corta, e
@@ -464,7 +465,7 @@ paziente sarà curato, ma non allo stesso modo. Se nessuno ha mai provato a
 trasferirvi un paziente, il giorno in cui serve si scopre che il numero di
 telefono del reparto era sbagliato. Inoltre l'altro ospedale, che di colpo
 riceve anche i pazienti del primo, rischia di chiudere a sua volta. E se i due
-ospedali dipendevano dallo stesso centralino, quando il centralino si ferma si
+ospedali dipendono dallo stesso centralino, quando il centralino si ferma si
 fermano entrambi.
 
 `````
@@ -513,11 +514,11 @@ che inviare tutte le richieste al secondo modello se $c_1 + (1-u_1)c_2 < c_2$,
 cioè se $u_1 > c_1/c_2$.
 
 Il **fallback** risponde a un problema di disponibilità, e non di difficoltà. È
-una lista ordinata di destinazioni equivalenti, che si percorre quando la prima
-fallisce o supera il timeout; di solito ogni destinazione sta dietro un circuit
-breaker, così che una destinazione con il circuito aperto venga saltata senza
-attenderne la scadenza. Tre avvertenze distinguono il fallback da un ritentativo
-qualsiasi.
+una lista ordinata di destinazioni in grado di svolgere lo stesso compito, che
+si percorre quando la prima fallisce o supera il timeout; di solito ogni
+destinazione sta dietro un circuit breaker, così che una destinazione con il
+circuito aperto venga saltata senza attenderne la scadenza. Tre avvertenze
+distinguono il fallback da un ritentativo qualsiasi.
 
 La prima è che due modelli non sono intercambiabili: il tokenizzatore, la
 lunghezza massima del contesto, il formato delle chiamate agli strumenti e il
@@ -526,7 +527,7 @@ ripiego va valutato con lo stesso protocollo del modello primario (la
 valutazione descritta in {doc}`LLMOps </MLOps/llmops>`). La seconda è che il
 ripiego scarica sulla riserva il traffico del primario nel momento stesso in cui
 il primario cade, e una riserva dimensionata per il suo traffico normale cade a
-sua volta: è la stessa amplificazione dei ritentativi, a un livello più alto. La
+sua volta: il guasto locale si propaga, come fra le centrali di AT&T. La
 terza è che le destinazioni devono guastarsi in modo indipendente, senza
 condividere la regione di calcolo, il fornitore o qualunque dipendenza comune
 che le farebbe cadere insieme.
@@ -544,13 +545,13 @@ il suo percorso cronometrato tratto per tratto.
 
 `````{tab} Elementare
 
-Un pacco spedito ieri non è ancora arrivato. Il tempo medio di consegna del
-corriere, due giorni, non dice niente su questo pacco in particolare; il
-tracciamento sì. Ogni volta che il pacco passa da un luogo qualcuno lo
-scansiona, e il sito del corriere mostra l'elenco delle scansioni con l'ora:
-ritirato alle nove, al centro di smistamento alle undici, al deposito della
-città alle sei di sera, e da lì nessuna scansione per ventiquattr'ore. [Il
-ritardo ha un luogo preciso, il deposito]{.pt-matita}.
+Un pacco spedito quattro giorni fa non è ancora arrivato. Il tempo medio di
+consegna del corriere, due giorni, non dice niente su questo pacco in
+particolare; il tracciamento sì. Ogni volta che il pacco passa da un luogo
+qualcuno lo scansiona, e il sito del corriere mostra l'elenco delle scansioni
+con l'ora: ritirato alle nove, al centro di smistamento alle undici, al
+deposito della città alle sei di sera, e da lì nessuna scansione per tre
+giorni. [Il ritardo ha un luogo preciso, il deposito]{.pt-matita}.
 
 Con la risposta di un modello si fa lo stesso. Ogni tratto del percorso registra
 quando comincia e quando finisce: il passaggio dal gateway, l'attesa imposta dal
@@ -571,10 +572,11 @@ Tracciare tutto rallenterebbe il servizio e riempirebbe i dischi, per cui si
 traccia solo una parte dei pacchi. Chi decide quali pacchi seguire al momento
 della partenza, prima di sapere come andrà la consegna, perde quasi sempre i
 pochi pacchi in ritardo. Chi decide a consegna finita, invece, può conservare
-sempre i pacchi lenti o finiti male, che sono quelli da cui si impara qualcosa.
-Il contenuto del pacco, infine, non si fotografa: il testo delle domande e delle
-risposte può contenere i dati personali di chi scrive, e si registra solo dove
-le regole lo consentono.
+sempre i pacchi lenti o finiti male, che sono quelli da cui si impara qualcosa;
+deve però annotare le scansioni di tutti, e risparmia soltanto lo spazio sui
+dischi. Il contenuto del pacco, infine, non si fotografa: il testo delle
+domande e delle risposte può contenere i dati personali di chi scrive, e si
+registra solo dove le regole lo consentono.
 
 `````
 
@@ -605,11 +607,12 @@ in autonomia, cioè il TTFT lato server. Il TPOT, infine, è la durata dello spa
 di decode divisa per $N_{\text{out}} - 1$. [La p99 aggregata indica che uno dei
 termini è cresciuto, mentre la traccia indica quale]{.pt-matita}.
 
-Il campionamento in testa (*head-based*) si decide all'ingresso, con probabilità
-fissa come in Dapper: è economico, ma perde quasi tutte le richieste rare. Il
-campionamento in coda (*tail-based*), deciso a traccia completa, trattiene tutte
-le richieste lente e tutte quelle in errore, con l'onere di tenere in memoria
-gli span finché la richiesta non è conclusa.
+Il campionamento in testa (*head-based*) si decide all'ingresso, con
+probabilità fissa come in Dapper: è economico, ma perde quasi tutte le
+richieste rare. Il campionamento in coda (*tail-based*), deciso a traccia
+completa, trattiene tutte le richieste lente e tutte quelle in errore, con
+l'onere di registrare ogni richiesta e di tenerne in memoria gli span finché la
+richiesta non è conclusa.
 
 Gli attributi propri di un LLM sono il modello e la sua versione,
 $N_{\text{in}}$ e $N_{\text{out}}$, i token trovati nella cache del prefisso,
@@ -671,19 +674,19 @@ l'esito è quello di sempre: la quota di richieste servite bene.
 
 L’**ingegneria del caos** (*chaos engineering*) {cite}`basiri2016chaos` tratta
 la resilienza come un'ipotesi da falsificare con esperimenti controllati, e
-riassume il suo metodo in quattro principi, formulati sull'esperienza di
-Netflix. Il primo è definire uno *stato stazionario*, cioè un'uscita misurabile
-del sistema che indica il funzionamento normale (a Netflix gli avvii di
-streaming al secondo; per un servizio di modelli il goodput, o la conformità
-agli SLO su TTFT e ITL), e ipotizzare che resti tale sia nel gruppo di controllo
-sia in quello sperimentale. Il secondo è introdurre variabili che riproducono
-eventi reali: la caduta di una replica, la latenza di una dipendenza, risposte
-429 o 5xx da un fornitore, la revoca di un'istanza prerilasciabile, la perdita
-di una zona. [Il terzo è eseguire gli esperimenti in produzione, perché solo lì
-il carico ha la sua distribuzione vera]{.pt-matita}. Il quarto è automatizzarli
-perché vengano eseguiti con continuità, dato che il sistema cambia e la
-fiducia acquisita ieri invecchia. L'ipotesi è falsificata se lo stato
-stazionario differisce fra i due gruppi.
+riassume il suo metodo in quattro principi, formulati a partire dall'esperienza
+di Netflix. Il primo è definire uno *stato stazionario*, cioè un'uscita
+misurabile del sistema che indica il funzionamento normale (a Netflix gli avvii
+di streaming al secondo; per un servizio di modelli il goodput, o la conformità
+agli SLO su TTFT e ITL), e ipotizzare che resti tale sia nel gruppo di
+controllo sia in quello sperimentale. Il secondo è introdurre variabili che
+riproducono eventi reali: la caduta di una replica, la latenza di una
+dipendenza, risposte 429 o 5xx da un fornitore, la revoca di un'istanza
+prerilasciabile, la perdita di una zona. [Il terzo è eseguire gli esperimenti
+in produzione, perché solo lì il carico ha la sua distribuzione
+vera]{.pt-matita}. Il quarto è automatizzarli perché vengano eseguiti con
+continuità, dato che il sistema cambia e la fiducia acquisita ieri invecchia.
+L'ipotesi è falsificata se lo stato stazionario differisce fra i due gruppi.
 
 Per contenere il rischio, l'articolo limita l'esperimento a una piccola
 percentuale degli utenti. La pratica successiva ne ha fatto un principio a sé,
@@ -691,7 +694,7 @@ il *raggio d'impatto* minimo (*blast radius*), accompagnato da un arresto
 automatico legato allo stato stazionario.
 
 Per un servizio che usa modelli, gli esperimenti più utili sono quelli sui
-percorsi di recupero, perché il traffico normale non li esercita mai. Si
+percorsi di recupero, perché il traffico normale li esercita di rado. Si
 verifica che il circuit breaker si apra sopra la soglia, che il ripiego sostenga
 il traffico del primario oltre a quello che già serve, che il budget dei
 ritentativi regga quando il primario restituisce solo errori, e che la revoca di
@@ -753,34 +756,35 @@ caso di guasto.
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- Il token bucket di capienza $b$ e ricarica $r$ ammette al più
-  $b + r\,\Delta t$ di prelievi netti in ogni intervallo $\Delta t$. Per un LLM
-  il costo è $N_{\text{in}} + N_{\text{out}}$: si preleva il maggiorante
-  $N_{\text{in}} + N_{\text{max}}$ e si restituisce l'avanzo, e sul costo reale
-  il limite si allarga degli avanzi delle prenotazioni aperte. I secchi per
-  cliente e per modello, su richieste e su token, garantiscono l'isolamento; un
-  limite $L_{\max}$ sulle richieste in volo ammette in media $L_{\max}/W$
+- Il token bucket di capienza $b$ e ricarica $r$ ammette al più $b + r\,\Delta
+  t$ di prelievi netti in ogni intervallo $\Delta t$. Per un LLM il costo è
+  $N_{\text{in}} + N_{\text{out}}$: si preleva il maggiorante $N_{\text{in}} +
+  N_{\text{max}}$ e si restituisce l'avanzo, e sul costo reale il limite si
+  allarga degli avanzi delle prenotazioni aperte. I secchi per cliente e per
+  modello, su richieste e su token, garantiscono l'isolamento; un limite
+  $L_{\max}$ sulle richieste in volo ammette in media al massimo $L_{\max}/W$
   richieste al secondo, e si stringe quando il server rallenta.
-- Con probabilità di fallimento $p$ e $k$ ritentativi, i tentativi per richiesta
-  sono $A = (1-p^{k+1})/(1-p)$, che tende a $k+1$ nel sovraccarico: la
-  retroazione può rendere il guasto metastabile {cite}`bronson2021metastable`.
-  Le difese sono il backoff esponenziale con jitter, il budget di ritentativi
-  ($A \le 1{,}1$ in media con il 10%), il circuit breaker
-  {cite}`nygard2007release` e la propagazione della scadenza. Il timeout di un
-  modello generativo si fissa sul TTFT e sulla pausa fra token.
-- Il router sceglie il modello prima di interrogarlo {cite}`ong2025routellm`; la
-  cascata interroga i modelli in ordine e accetta una risposta attraverso un
-  valutatore {cite}`chen2024frugalgpt`, con
-  $\mathbb{E}[C] = c_1 + (1-u_1)c_2 + \cdots$. Il fallback risponde alla
-  disponibilità: va valutato come il primario, dimensionato per il traffico che
-  eredita e indipendente nei guasti.
+- Con probabilità di fallimento $p$, uguale e indipendente per ogni tentativo,
+  e $k$ ritentativi, i tentativi per richiesta sono $A = (1-p^{k+1})/(1-p)$,
+  che tende a $k+1$ nel sovraccarico: la retroazione può rendere il guasto
+  metastabile {cite}`bronson2021metastable`. Le difese sono il backoff
+  esponenziale con jitter, il budget di ritentativi ($A \le 1{,}1$ in media con
+  il 10%), il circuit breaker {cite}`nygard2007release` e la propagazione della
+  scadenza. Il timeout di un modello generativo si fissa sul TTFT e sulla pausa
+  fra token.
+- Il router sceglie il modello prima di interrogarlo {cite}`ong2025routellm`;
+  la cascata interroga i modelli in ordine e accetta una risposta in base al
+  giudizio di un valutatore {cite}`chen2024frugalgpt`, con $\mathbb{E}[C] =
+  c_1 + (1-u_1)c_2 + \cdots$. Il fallback risponde alla disponibilità: va
+  valutato come il primario, dimensionato per il traffico che eredita e
+  indipendente nei guasti.
 - La traccia distribuita {cite}`sigelman2010dapper` scompone il TTFT nelle
   attese che lo compongono; per un LLM gli span riportano modello, versione,
   token, token trovati in cache e provenienza da ripiego o ritentativo.
-- L'ingegneria del caos {cite}`basiri2016chaos` falsifica un'ipotesi sullo stato
-  stazionario (goodput, conformità agli SLO) introducendo eventi reali in
-  produzione, su una piccola parte degli utenti e in modo continuo; è più utile
-  sui percorsi di recupero, che il traffico normale non esercita.
+- L'ingegneria del caos {cite}`basiri2016chaos` falsifica un'ipotesi sullo
+  stato stazionario (goodput, conformità agli SLO) riproducendo in produzione
+  guasti reali, su una piccola parte degli utenti e in modo continuo; è più
+  utile sui percorsi di recupero, che il traffico normale esercita di rado.
 ```
 `````
 

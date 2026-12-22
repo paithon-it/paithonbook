@@ -390,7 +390,7 @@ singolo valore anomalo entra nella somma con il suo quadrato e sposta la stima.
 Il rimedio è cambiare famiglia: la scelta usuale è la distribuzione di Laplace,
 che dà l'errore assoluto e stima la mediana invece della media. Se la
 distribuzione condizionata è multimodale, nessuna scelta di $\mu$ risolve il
-problema, e occorre una famiglia di uscita con più modi, come una
+problema, e occorre una famiglia di uscita con più mode, come una
 {doc}`mistura di gaussiane </MachineLearning/riduzione-clustering>`. Se infine
 la varianza
 cambia con l'ingresso, il rimedio è la regressione eteroschedastica, che la

@@ -71,7 +71,7 @@ distribuzione dei risultati, comunque, si può misurare.
 `````{tab} Superiore
 
 Consideriamo il teorema di Bayes, $p(\mathbf{x}\mid c)\propto
-p(\mathbf{x})\,p(c\mid \mathbf{x})$. Prendendo il gradiente del logaritmo
+p(\mathbf{x})\,p(c\mid \mathbf{x})$. Se si prende il gradiente del logaritmo
 rispetto a $\mathbf{x}$, la costante di normalizzazione sparisce, e si ottiene
 
 $$
@@ -94,10 +94,10 @@ $$
 - s\,\sigma_t\,\nabla_{\mathbf{x}}\log p_\psi(c\mid\mathbf{x}_t,t),
 $$
 
-dove $s$ è il peso della guida e il fattore $\sigma_t$ converte fra il
-punteggio e la predizione del rumore. L'addestramento sui dati rumorosi è il
-limite pratico del metodo, ed è richiesto perché un classificatore ordinario,
-davanti a un ingresso rumoroso, cioè fuori dalla distribuzione su cui è stato
+dove $s$ è il peso della guida e il fattore $\sigma_t$ converte il punteggio
+nella predizione del rumore. L'addestramento sui dati rumorosi è il limite
+pratico del metodo, ed è richiesto perché un classificatore ordinario, davanti
+a un ingresso rumoroso, cioè fuori dalla distribuzione su cui è stato
 addestrato, ha gradienti privi di significato.
 
 **Classifier-free guidance** {cite}`ho2022classifier`. La stessa riga di
@@ -143,8 +143,8 @@ distribuzione finale. Applicata invece a ogni istante lungo la traiettoria, la
 guida non produce quella distribuzione, perché la composizione di punteggi
 inclinati a tempi diversi non è il punteggio dell'inclinata al tempo finale
 {cite}`du2023reduce`. Bradley e Nakkiran {cite}`bradley2024classifier` lo
-dimostrano per i due campionatori in uso, DDPM e DDIM, e la differenza si può
-misurare.
+dimostrano per due campionatori molto usati, DDPM e DDIM, e la differenza si
+può misurare.
 
 `````
 
@@ -238,10 +238,10 @@ colori più saturi del vero e contrasti più duri. Nel banco di prova i numeri
 prendono il posto dei pixel, e uscire dalla zona dei dati corrisponde a usare
 colori più accesi di quelli che si trovano nelle foto vere. Il primo effetto,
 il restringimento, toglie invece varietà e rende le composizioni tutte uguali;
-insieme, i due prendono il nome di «sovracottura». A peso sette e mezzo, che è
-il valore predefinito di Stable Diffusion, i campioni non provengono dalla
-distribuzione dei dati con quell'etichetta: [provengono da una distribuzione
-larga la metà e centrata un'unità più in là]{.pt-matita}.
+insieme, i due prendono il nome di «sovracottura». Con il peso a sette e mezzo,
+che è il valore predefinito di Stable Diffusion, i campioni non provengono
+dalla distribuzione dei dati con quell'etichetta: [provengono da una
+distribuzione larga la metà e centrata un'unità più in là]{.pt-matita}.
 
 I rimedi in uso nascono tutti da questa diagnosi. Si può riscalare la spinta
 guidata, riportandone l'ampiezza a quella della sola bussola condizionata:
@@ -263,9 +263,9 @@ Per questo l'effetto misurato sul banco di prova si accetta di proposito.
 
 `````{tab} Superiore
 
-Nel confronto, la colonna di sinistra riporta media e deviazione standard dei
-campioni prodotti dal campionatore vero; quella di destra le stesse grandezze
-per la distribuzione inclinata $q_w \propto p\,p(c\mid
+Nel confronto, la prima delle due colonne di risultati riporta media e
+deviazione standard dei campioni prodotti dal campionatore vero; la seconda le
+stesse grandezze per la distribuzione inclinata $q_w \propto p\,p(c\mid
 \cdot)^w$, calcolate per quadratura su una griglia fitta.
 
 Per $w=1$ le due colonne coincidono, come devono, perché con peso unitario la
@@ -338,7 +338,7 @@ Lo svantaggio è che ogni passo della generazione diventa più lento. Per sapere
 in quale direzione ritoccare i pixel bisogna ripercorrere la rete all'indietro,
 quindi un passo guidato la attraversa due volte invece di una, all'andata e al
 ritorno. Poiché il modello non si sta addestrando, al ritorno si calcola
-soltanto la correzione dei pixel e non quelle dei pesi: per questo il ritorno
+soltanto la correzione dei pixel e non quella dei pesi: per questo il ritorno
 richiede tanto calcolo quanto l'andata, e un passo guidato dura quasi il
 doppio.
 
@@ -445,11 +445,11 @@ venire da un giudice automatico, addestrato a prevedere il gradimento umano,
 oppure da una misura oggettiva, come «quanto il testo descrive l'immagine».
 
 Il secondo approccio fa a meno del giudice. Si raccolgono coppie di immagini
-ottenute dalla stessa richiesta, ciascuna con l'indicazione di quale delle due
-piace di più, e si addestra il modello a rendere più probabile l'immagine
-preferita e meno probabile l'altra. In questo modo si evita il passaggio più
-fragile dell'intero procedimento, cioè addestrare un giudice che resti
-affidabile.
+ottenute dalla stessa richiesta, ogni coppia con l'indicazione di quale delle
+due immagini piace di più, e si addestra il modello a rendere più probabile
+l'immagine preferita e meno probabile l'altra. In questo modo si evita il
+passaggio più fragile dell'intero procedimento, cioè addestrare un giudice che
+resti affidabile.
 
 Questo secondo approccio regge grazie a un accorgimento. Non si guarda quanto
 il modello ritiene probabile l'immagine preferita, ma di quanto la ritiene più
@@ -494,21 +494,22 @@ riferimento, senza addestrare un modello di ricompensa. Nella versione per la
 diffusione la log-verosimiglianza, che è intrattabile, si sostituisce con il
 suo limite variazionale {cite}`wallace2024diffusion`. L'obiettivo che ne
 risulta si valuta su un singolo passo di rumore campionato, cioè senza
-percorrere la traiettoria. Il costo per coppia è quello di un addestramento
-ordinario, moltiplicato per le quattro valutazioni della rete necessarie: due
-modelli, quello corrente e quello di riferimento, ciascuno su due immagini.
+percorrere la traiettoria. Per ogni coppia servono quattro valutazioni della
+rete: due modelli, quello corrente e quello di riferimento, ciascuno su due
+immagini. Il passaggio all'indietro, però, si fa soltanto per il modello
+corrente, perché quello di riferimento resta fermo.
 
 Il fallimento tipico è il *reward hacking*. Il modello di ricompensa è una
 funzione appresa su una certa distribuzione di immagini, e [l'ottimizzazione
 porta le immagini generate fuori da quella distribuzione, dove la ricompensa è
 alta e la qualità no]{.pt-matita}. Nella seconda famiglia la ricompensa non è
-un modello a parte, ma resta implicita nel rapporto fra le verosimiglianze, e il
-difetto si sposta sulle preferenze raccolte invece di sparire. Le contromisure
-standard sono un termine di regolarizzazione verso il modello di partenza (una
-divergenza KL, con il suo coefficiente), il rimescolamento periodico dei dati
-di preferenza e l'interruzione anticipata guidata da una valutazione
-indipendente. Nessuna delle tre elimina il problema: tutte si limitano a
-rallentarlo.
+un modello a parte, ma resta implicita nel rapporto fra le verosimiglianze, e
+il difetto si sposta sulle preferenze raccolte invece di sparire. Le
+contromisure standard sono un termine di regolarizzazione verso il modello di
+partenza (una divergenza KL, con il suo coefficiente), la raccolta periodica di
+nuove preferenze sulle immagini del modello corrente e l'interruzione
+anticipata guidata da una valutazione indipendente. Nessuna delle tre elimina
+il problema: tutte si limitano a rallentarlo.
 
 `````
 
@@ -582,7 +583,8 @@ che lo facciano: $0{,}161$ più $0{,}530$ e così via dà un totale maggiore di
 $1{,}070$. Un campione spinto fuori strada in una finestra, infatti, nelle
 finestre successive incontra il punteggio condizionato non amplificato, che lo
 riporta in parte verso la distribuzione dei dati della classe; per questo le
-spinte delle varie finestre si compensano fra loro invece di accumularsi.
+spinte delle varie finestre si riassorbono in parte invece di accumularsi per
+intero.
 
 La misura ha però un limite: il banco non dice dove convenga accendere la guida
 nei modelli veri. Nella pratica, anzi, si fa l'opposto di quanto suggeriscono
@@ -608,10 +610,10 @@ si usa.
   modello conosce già la prima direzione; la seconda è tutto ciò che la
   richiesta aggiunge.
 - Quella riga giustifica la somma delle due bussole così come sono. Alzare il
-  peso della guida oltre l'uno spinge più in là di quanto il calcolo
-  autorizzi, con un effetto misurabile: sul banco di prova la distribuzione
-  si restringe alla metà, e il suo centro finisce nella coda, in una zona dove
-  si trovava un esempio su sessanta.
+  peso della guida oltre uno spinge più in là di quanto il calcolo autorizzi,
+  con un effetto misurabile: sul banco di prova la distribuzione si restringe
+  alla metà, e il suo centro finisce nella coda, in una zona dove si trovava un
+  esempio su sessanta.
 - La guida, però, non è un difetto da eliminare: senza di essa il modello
   segue la richiesta così poco che il risultato non serve a niente. Il suo
   effetto sulla distribuzione si accetta di proposito.

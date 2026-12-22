@@ -153,21 +153,21 @@ Nel mondo reale, però, lo stato non è osservabile. Si osservano pixel, suoni,
 letture di sensori: un'osservazione $\mathbf{x}_t$ ad alta dimensione e piena
 di dettagli irrilevanti. Per questo i world model moderni apprendono due
 oggetti distinti. Il primo è un codice compatto della singola osservazione,
-$\mathbf{z}_t = f_\phi(\mathbf{x}_t)$, dove $f_\phi$ è un encoder appreso; il
-secondo è una memoria $\mathbf{h}_t$ che riassume la storia precedente. La
-memoria serve perché un solo fotogramma non contiene, ad esempio, le velocità:
-è $\mathbf{h}_t$ a conservarle, ed è la memoria di cui parla la
-{doc}`sezione sui mondi in miniatura </WorldModels/mondi-in-miniatura>`.
+$\mathbf{z}_t$, che nel caso più semplice è l'uscita $f_\phi(\mathbf{x}_t)$ di
+un encoder appreso; il secondo è una memoria $\mathbf{h}_t$ che riassume la
+storia precedente. La memoria serve perché un solo fotogramma non contiene, ad
+esempio, le velocità: è $\mathbf{h}_t$ a conservarle, ed è la memoria di cui
+parla la {doc}`sezione sui mondi in
+miniatura </WorldModels/mondi-in-miniatura>`.
 
 Lo stato del modello è quindi la coppia $(\mathbf{z}_t, \mathbf{h}_t)$, e la
-dinamica si scrive
-$p_\theta(\mathbf{z}_{t+1} \mid \mathbf{z}_t, a_t, \mathbf{h}_t)$.
-Nell'RSSM (*recurrent state-space model*, il modello ricorrente a spazio di
-stati adottato dai Dreamer) i due oggetti mantengono gli stessi nomi:
-$\mathbf{h}_t$ è deterministico, mentre $\mathbf{z}_t$ è stocastico e
-condizionato su di esso. Quali informazioni debbano entrare in $\mathbf{z}_t$,
-e quali sia giusto lasciare fuori, è una delle domande centrali dell'intero
-campo.
+dinamica si scrive $p_\theta(\mathbf{z}_{t+1} \mid \mathbf{z}_t, a_t,
+\mathbf{h}_t)$. Nell'RSSM (*recurrent state-space model*, il modello ricorrente
+a spazio di stati adottato dai Dreamer) i due oggetti mantengono gli stessi
+nomi: $\mathbf{h}_t$ è deterministico, mentre $\mathbf{z}_t$ è stocastico,
+perché l'encoder ne dà una distribuzione, condizionata anche a $\mathbf{h}_t$.
+Quali informazioni debbano entrare in $\mathbf{z}_t$, e quali sia giusto
+lasciare fuori, è una delle domande centrali dell'intero campo.
 
 `````
 
@@ -247,8 +247,8 @@ sezione appena citata.
 C'è poi un problema più grave: una policy ottimizzata dentro il modello impara
 a sfruttarne i difetti (*model exploitation*) e ottiene ritorni immaginari, che
 nell'ambiente vero non si realizzano. Per questo gran parte della ricerca sui
-world model cerca un compromesso fra quanta fiducia concedere alle traiettorie
-immaginate e per quanti passi seguirle.
+world model studia quanta fiducia concedere alle traiettorie immaginate e per
+quanti passi seguirle.
 
 `````
 
@@ -300,11 +300,11 @@ modello del mondo]{.pt-matita}.
 `````{tab} Elementare
 
 L'accusa di LeCun è questa: un LLM scrive come chi detta una storia una parola
-alla volta, senza poter mai rileggere ciò che è già stato scritto. Ogni parola
-è una scommessa basata sulle precedenti. Se una scommessa introduce uno sbaglio
-(un personaggio che cambia nome, un bicchiere che cade verso l'alto), le parole
-successive costruiscono sopra lo sbaglio, e più la storia è lunga, più è
-probabile che deragli. Ammettiamo che vada storta una
+alla volta, senza poter mai tornare indietro a correggere ciò che è già stato
+scritto. Ogni parola è una scommessa basata sulle precedenti. Se una scommessa
+introduce uno sbaglio (un personaggio che cambia nome, un bicchiere che cade
+verso l'alto), le parole successive costruiscono sopra lo sbaglio, e più la
+storia è lunga, più è probabile che deragli. Ammettiamo che vada storta una
 parola su cento. Novantanove racconti su cento superano indenni la prima
 parola, novantanove su cento di quelli superano la seconda, e così via per
 cinquecento volte: dopo cinquecento parole, di cento racconti così ne resta in
@@ -319,12 +319,13 @@ Questa, però, è una *posizione* nel dibattito scientifico, non una verità
 assodata. Altri ricercatori rispondono che, per prevedere bene la parola
 successiva in tutti i testi del mondo, bisogna in qualche misura aver imparato
 molto del mondo che quei testi descrivono; e fanno notare che nel frattempo i
-modelli continuano a migliorare. Inoltre i modelli rileggono, in parte, ciò che
-hanno scritto: capita che si accorgano di uno sbaglio e lo correggano nella
-frase successiva, e in quel caso la catena non si spezza. La prova più netta
-che il dibattito abbia prodotto è un esperimento condotto su un gioco da
-tavolo, pensato per decidere la questione con i dati invece che con gli slogan
-e descritto nella {doc}`sezione sui simulatori e il dibattito
+modelli continuano a migliorare. Inoltre i modelli, prima di ogni parola,
+rileggono ciò che hanno scritto: non possono cancellarlo, ma capita che si
+accorgano di uno sbaglio e lo correggano nella frase successiva, e in quel caso
+la catena non si spezza. La prova più netta che il dibattito abbia prodotto è
+un esperimento condotto su un gioco da tavolo, pensato per decidere la
+questione con i dati invece che con gli slogan e descritto nella {doc}`sezione
+sui simulatori e il dibattito
 </WorldModels/simulatori-e-dibattito>`. Chi abbia ragione resta ancora da
 stabilire.
 
@@ -344,16 +345,17 @@ $0{,}99^{500} \approx 0{,}007$, meno dell’1%.
 
 Le obiezioni colpiscono proprio queste ipotesi. Gli errori non sono né
 indipendenti né irrecuperabili (empiricamente, i modelli si correggono), e
-nulla garantisce che $p$ resti costante al crescere della scala e
-dell'addestramento {cite}`kaplan2020scaling`. Esperimenti di sondaggio
-(*probing*) indicano inoltre che un GPT a 8 strati, addestrato soltanto su
-sequenze di mosse dell'Otello (20 milioni di partite sintetiche), sviluppa una
-rappresentazione interna dello stato della scacchiera, e che intervenire su di
-essa cambia le mosse proposte {cite}`li2023emergent`. Si tratta di un world
-model implicito, per quanto rudimentale, emerso dalla sola predizione del token
-successivo in un mondo di 64 caselle con regole fisse. Le misure e i limiti di
-questo risultato sono discussi nella {doc}`sezione sui simulatori e il
-dibattito </WorldModels/simulatori-e-dibattito>`.
+quindi $p$ non è la stessa in ogni punto della sequenza; inoltre nulla
+garantisce che sia un limite fisso, perché la loss per token cala al crescere
+della scala e dell'addestramento {cite}`kaplan2020scaling`. Esperimenti di
+sondaggio (*probing*) indicano inoltre che un GPT a 8 strati, addestrato
+soltanto su sequenze di mosse dell'Otello (20 milioni di partite sintetiche),
+sviluppa una rappresentazione interna dello stato della scacchiera, e che
+intervenire su di essa cambia le mosse proposte {cite}`li2023emergent`. Si
+tratta di un world model implicito, per quanto rudimentale, emerso dalla sola
+predizione del token successivo in un mondo di 64 caselle con regole fisse. Le
+misure e i limiti di questo risultato sono discussi nella {doc}`sezione sui
+simulatori e il dibattito </WorldModels/simulatori-e-dibattito>`.
 
 La proposta alternativa di LeCun {cite}`lecun2022path` consiste nel predire non
 nello spazio dei token o dei pixel, ma in uno spazio di rappresentazioni
@@ -396,8 +398,8 @@ architettura predittiva a rappresentazioni congiunte). In una JEPA un encoder
 riassume la parte osservata, un secondo encoder riassume la parte da prevedere,
 e un predittore stima il secondo riassunto a partire dal primo, nello stesso
 spazio. Le versioni principali sono tre: I-JEPA per le immagini, V-JEPA per i
-video e V-JEPA 2, che con lo stesso schema guida un braccio robotico. Una JEPA
-è un modello a energia nel senso del {doc}`capitolo dedicato
+video e V-JEPA 2, che in una variante condizionata alle azioni guida un braccio
+robotico. Una JEPA è un modello a energia nel senso del {doc}`capitolo dedicato
 </ModelliEnergia/overview>`, e ne eredita il pericolo principale, il collasso:
 le due reti possono accordarsi per assegnare a qualunque osservazione lo stesso
 riassunto. La {doc}`sezione sulle JEPA </WorldModels/jepa>` spiega come lo si
@@ -446,7 +448,8 @@ significa aver capito la fisica, o soltanto saperla imitare?
   sistema che immagini il mondo, e non soltanto il racconto del mondo. È una
   posizione autorevole dentro un dibattito aperto, non un verdetto. Altri
   ricercatori sostengono che quei modelli, per prevedere bene le parole, si
-  siano già costruiti dentro un modello del mondo, per quanto rudimentale.
+  siano già costruiti al loro interno un modello del mondo, per quanto
+  rudimentale.
 - La stessa proposta ridimensiona l'apprendimento per tentativi e premi: per
   LeCun è «la ciliegina sulla torta», e al suo posto va messa la pianificazione
   dentro un modello del mondo. Il motivo non è il disprezzo, ma la quantità di
@@ -469,12 +472,12 @@ significa aver capito la fisica, o soltanto saperla imitare?
   ridotta della realtà» risale a Kenneth Craik (1943).
 - Un metodo model-free prova le azioni nel mondo, uno model-based
   nell'immaginazione. Il secondo promette di ridurre le interazioni necessarie
-  (il DQN usa decine di milioni di fotogrammi per gioco, il collaudatore umano
-  con cui è confrontato circa due ore di pratica), ma introduce il *model bias*.
-  Con dinamica deterministica $L$-Lipschitz ed errore del modello al più
-  $\epsilon$ negli stati immaginati, lo scarto dopo $k$ passi è maggiorato da
-  $\epsilon \sum_{i<k} L^{i}$: la maggiorazione è esponenziale per $L > 1$ e
-  limitata da $\epsilon/(1-L)$ per $L < 1$.
+  (il DQN usa decine di milioni di fotogrammi per gioco, mentre al collaudatore
+  umano con cui è confrontato bastano circa due ore di pratica), ma introduce
+  il *model bias*. Con dinamica deterministica $L$-Lipschitz ed errore del
+  modello al più $\epsilon$ negli stati immaginati, lo scarto dopo $k$ passi è
+  maggiorato da $\epsilon \sum_{i<k} L^{i}$: la maggiorazione è esponenziale
+  per $L > 1$ e limitata da $\epsilon/(1-L)$ per $L < 1$.
 - Il senso comune è un repertorio di previsioni (la fisica intuitiva) che i
   bambini costruiscono osservando, senza etichette. È un apprendimento
   auto-supervisionato, in cui il bersaglio è il futuro stesso. Gli esperimenti

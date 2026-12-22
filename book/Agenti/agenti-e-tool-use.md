@@ -480,7 +480,7 @@ $\hat{a}_t \in \mathcal{T}$, il pensiero, non agisce sull'ambiente e non
 produce un'osservazione: aggiorna soltanto il contesto,
 $s_{t+1} = s_t \oplus \hat{a}_t$, a partire dal quale la policy sceglie
 l'azione successiva {cite}`yao2023react`. Il pensiero quindi conta anche se
-non cambia il mondo, perché cambia ciò su cui la policy si condiziona. Il
+non cambia il mondo, perché cambia ciò a cui la policy si condiziona. Il
 contesto dell'agente cresce così come una sequenza di terne:
 
 ```text

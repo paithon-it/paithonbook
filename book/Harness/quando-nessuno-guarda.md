@@ -182,11 +182,12 @@ che i campi seguono un formato fisso, che un agente può interrogare con la
 stessa facilità di una persona.
 
 Questo giornale, però, non vedrebbe il caso più insidioso: due codificatori
-diversi che producono vettori della stessa lunghezza. In quel caso
-nessun vettore viene scartato e i conteggi non si azzerano, ma la domanda viene
-confrontata con documenti codificati in un altro modo. Per scoprire il
-guasto, il giornale deve registrare anche quale versione del codificatore ha
-prodotto ciascun vettore.
+diversi che producono vettori della stessa lunghezza. In quel caso nessun
+vettore viene scartato e i conteggi non si azzerano, ma la domanda viene
+confrontata con documenti codificati in un altro modo. Per scoprire il guasto,
+la versione del codificatore va salvata nell'archivio accanto a ciascun
+vettore, e il giornale deve riportarla insieme a quella che ha codificato la
+domanda.
 
 `````{tab} Elementare
 
@@ -285,7 +286,8 @@ così permette di ripercorrere a posteriori che cosa il modello ha visto a ogni
 passo, purché registri il contesto effettivamente montato, cioè quello
 successivo a un'eventuale compattazione. Non permette però di riprodurre
 l'esecuzione (*replay*), perché $a \sim P_\theta$ è un campionamento, a meno di
-registrare anche le uscite del modello e di rieseguire soltanto il resto.
+riusare le uscite registrate del modello e di rieseguire soltanto il resto; e
+anche allora gli strumenti possono rispondere in un altro modo.
 
 Le metriche esposte all'agente trasformano un requisito di prestazione in un
 predicato, con una cautela. Una latenza è una variabile aleatoria, per cui il
@@ -411,12 +413,12 @@ a ondate, permanenza 10, con contagio: media 0,289, picco 0,347
 senza pulizia, dopo 600 sessioni: 1,000 e 1,000
 ```
 
-Con la copia in proporzione il disordine cresce all'incirca come la
-permanenza: quando la permanenza passa da cinque a dieci sessioni, il disordine
-sale da 0,091 a 0,167, quasi il doppio. Con il contagio cresce più in fretta
-che con la copia in proporzione, e a permanenza venti raggiunge 0,541, più
-della metà del codice, perché uno schema che resta più a lungo viene anche
-copiato più a lungo.
+Con la copia in proporzione il disordine cresce all'incirca come la permanenza:
+quando la permanenza passa da cinque a dieci sessioni, il disordine sale da
+0,091 a 0,167, quasi il doppio. Con il contagio cresce più in fretta che con la
+copia in proporzione, e a permanenza venti raggiunge 0,541, più della metà del
+codice, perché uno schema che resta più a lungo viene copiato più a lungo, e
+più spesso di quanto sia diffuso.
 
 A parità di permanenza la pulizia a ondate lascia in media quasi lo stesso
 disordine della pulizia continua, ma lo fa oscillare a dente di sega, con
@@ -516,13 +518,12 @@ $\varepsilon$. Con l'imitazione e senza pulizia la frazione tende a uno, perché
 lo schema copiato non si diluisce e ogni sessione ne aggiunge altro.
 
 Si noti però che la copia in proporzione non moltiplica le deviazioni: con
-$\varepsilon = 0$ un seme di deviazione resta com'è. Perché l'abitudine «si
-moltiplichi» serve una copia che amplifica, come
-$h(b) = b + \kappa\, b(1 - b)$ con $\kappa > 0$, in cui la scorciatoia viene
-copiata più spesso di quanto sia frequente. In questo caso, con
-$\varepsilon = 0$ e linearizzando in $b = 0$, si ottiene
-$b_{k+1} \approx (1 + \lambda\kappa - \gamma)\, b_k$, e il seme invade il
-codice se $\lambda\kappa > \gamma$.
+$\varepsilon = 0$ e senza pulizia un seme di deviazione resta com'è. Perché
+l'abitudine «si moltiplichi» serve una copia che amplifica, come $h(b) = b +
+\kappa\, b(1 - b)$ con $\kappa > 0$, in cui la scorciatoia viene copiata più
+spesso di quanto sia frequente. In questo caso, con $\varepsilon = 0$ e
+linearizzando in $b = 0$, si ottiene $b_{k+1} \approx (1 + \lambda\kappa -
+\gamma)\, b_k$, e il seme invade il codice se $\lambda\kappa > \gamma$.
 
 Per confrontare le due pulizie si usa la legge di Little: a regime la frazione
 media è il prodotto del tasso $A$ con cui nascono le deviazioni per la loro
@@ -539,16 +540,16 @@ $\bar{W} \approx P/\Gamma - P/2$, perché ogni deviazione aspetta in media
 mezzo periodo l'arrivo della prima ondata. Nel programma, che corregge alla
 fine del periodo, si ha $P/\Gamma - (P - 1)/2$.
 
-Con la copia in proporzione il tasso $A$ non dipende da quanto a lungo restano
-le deviazioni, e $\bar{b}$ cresce come $\bar{W}$ finché $b$ è piccolo. Con il
-contagio $A$ cresce con $b$, perché ogni sessione di permanenza è
-anche una sessione in cui la deviazione viene copiata, ma solo finché resta
-abbastanza codice sano da contagiare. Ne segue che, finché $b$ è piccolo,
-$\bar{b}$ cresce più in fretta di $\bar{W}$, e che per
-$\bar{W} > 1/(\lambda\kappa)$ il disordine invade il codice anche senza errori
-nuovi. A parità di $\bar{W}$ le
-due pulizie danno quasi la stessa media, esattamente la stessa nel caso
-lineare, ma le ondate producono un dente di sega, con picchi sopra la media.
+Con la copia in proporzione, finché $b$ è piccolo, il tasso $A$ quasi non
+dipende da quanto a lungo restano le deviazioni, e $\bar{b}$ cresce come
+$\bar{W}$. Con il contagio $A$ cresce con $b$, perché ogni sessione di
+permanenza è anche una sessione in cui la deviazione viene copiata, ma solo
+finché resta abbastanza codice sano da contagiare. Ne segue che, finché $b$ è
+piccolo, $\bar{b}$ cresce più in fretta di $\bar{W}$, e che per $\bar{W} >
+1/(\lambda\kappa)$ il disordine invade il codice anche senza errori nuovi. A
+parità di $\bar{W}$ le due pulizie danno quasi la stessa media, esattamente la
+stessa nel caso lineare, ma le ondate producono un dente di sega, con picchi
+sopra la media.
 
 Questa è la forma dell'interesse composto (*compound*) con cui Lopopolo
 descrive il debito tecnico: [a contare è la permanenza]{.pt-matita}. Una
@@ -630,11 +631,11 @@ token letti e scritti e i tempi di attesa degli strumenti. Da qui parte il
 - Il giornale dell'agente sta sul canale $(C_{k,t}, a_{k,t}, o_{k,t})$: se lo
   scrive l'harness è completo per costruzione, se è accodato si può
   ripercorrere, e si può riprodurre soltanto se registra anche le uscite del
-  modello.
+  modello, e se gli strumenti rispondono come allora.
 - Deriva: $b_{k+1} = (1 - \lambda) b_k + \lambda[h(b_k) + \varepsilon(1 -
   h(b_k))] - \gamma b_k$. Con copia proporzionale $b^{*} = \lambda\varepsilon /
-  (\lambda\varepsilon + \gamma)$ e $b \to 1$ senza pulizia; con contagio il
-  seme invade se $\lambda\kappa > \gamma$.
+  (\lambda\varepsilon + \gamma)$ e $b \to 1$ senza pulizia; con il contagio il
+  seme invade il codice se $\lambda\kappa > \gamma$.
 - Legge di Little, $\bar{b} = A(\bar{b})\,\bar{W}$: conta la permanenza, e con
   il contagio il disordine, finché è piccolo, cresce più in fretta della
   permanenza; a parità di permanenza le ondate danno quasi la stessa media

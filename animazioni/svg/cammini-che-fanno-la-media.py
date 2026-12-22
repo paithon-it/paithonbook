@@ -156,7 +156,7 @@ def costruisci() -> Figura:
         alt="Animazione in due pannelli. A sinistra, da un punto sull'asse verticale "
             "partono gruppi di venti cammini casuali teal che si aprono a ventaglio "
             "fino al tempo t, dove ciascuno lascia un punto. A destra una retta "
-            "tratteggiata segna il valore esatto della soluzione, attorno a lei una "
+            "tratteggiata segna il valore esatto della soluzione, attorno a essa una "
             "fascia ocra si stringe man mano che i cammini aumentano, e una "
             "spezzata terracotta segue la media della condizione iniziale nei punti "
             f"di arrivo: dopo {GRUPPI * VENTI} cammini sta dentro la fascia, vicino "

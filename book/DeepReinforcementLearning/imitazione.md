@@ -107,7 +107,7 @@ Nel post-addestramento dei modelli linguistici, la fase di *supervised
 fine-tuning* che precede l'RLHF è clonazione comportamentale su dimostrazioni
 scritte da persone. Infine, nella {doc}`sezione sull'RL offline
 <offline-rl>`, la componente supervisionata del Decision Transformer adotta la
-stessa formulazione, condizionata sul ritorno desiderato.
+stessa formulazione, condizionata al ritorno desiderato.
 
 Il problema sta tutto in un'ipotesi nascosta, la stessa di ogni apprendimento
 supervisionato: che i dati siano indipendenti e identicamente distribuiti

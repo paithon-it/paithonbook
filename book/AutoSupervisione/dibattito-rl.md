@@ -133,8 +133,9 @@ dell'episodio]{.pt-matita}.
 `````
 
 La {numref}`fig-credito-spalmato` mostra l'assegnazione del credito mentre
-avviene. Ferma, la scena sarebbe soltanto una fila di riquadri tutti uguali; in
-movimento si vede da dove viene quell'uguaglianza, che è proprio il problema.
+avviene. Ferma, la scena sarebbe soltanto una fila di riquadri riempiti tutti
+allo stesso modo; in movimento si vede da dove viene quell'uguaglianza, che è
+proprio il problema.
 
 ```{figure} ../figures/credito-spalmato.svg
 :name: fig-credito-spalmato
@@ -201,7 +202,7 @@ successiva, tutte le scelte che la compongono:
 Sull'assegnazione del credito è ancora più netto:
 
 > Dà quasi per scontato che ogni singolo pezzetto della soluzione che hai
-> prodotto e che è arrivato alla risposta giusta fosse la cosa corretta da
+> prodotto e che è arrivata alla risposta giusta fosse la cosa corretta da
 > fare, il che non è vero. Puoi essere finito in vicoli ciechi prima di
 > arrivare alla soluzione giusta. Ognuna di quelle cose sbagliate che hai
 > fatto, purché tu sia arrivato alla soluzione corretta, verrà rinforzata come
@@ -257,7 +258,7 @@ un'opinione, e la parte più interessante del lavoro è il modo in cui la misura
 
 Come si misura se un addestramento ha aggiunto capacità nuove o ha soltanto
 messo ordine in quelle che c'erano già? Gli autori usano un'idea semplice:
-invece di chiedere al modello una sola risposta, gliene chiedono molte alla
+invece di chiedere al modello una sola risposta, gliene chiedono molte per la
 stessa domanda, e controllano se almeno una è giusta.
 
 Se chiedi una sola risposta, vince il modello addestrato con il rinforzo, che
@@ -347,7 +348,7 @@ autorizza.
 L'impostazione corrente, però, appartiene a un momento preciso. Sei settimane
 dopo la prima versione, ProRL {cite}`liu2025prorl` risponde esplicitamente a
 Yue e colleghi, e attribuisce il loro risultato a due limiti di metodo: i
-problemi erano quasi solo di matematica, un ambito su cui i modelli sono spesso
+problemi erano quasi solo di matematica, un ambito in cui i modelli sono spesso
 già addestrati fin troppo, e gli addestramenti duravano poche centinaia di
 passi.
 
@@ -427,7 +428,7 @@ giudice che commenta le soluzioni parziali. Esiste però una risposta di tipo
 diverso, che invece di arricchire il premio cambia la quantità da ottimizzare.
 È l'unica obiezione di principio, mentre le altre risposte sono rimedi.
 
-Questa risposta viene da fuori dell'informatica. Nelle neuroscienze teoriche
+Questa risposta viene dall'esterno dell'informatica. Nelle neuroscienze teoriche
 esiste un quadro, l’inferenza attiva, che descrive percezione, pianificazione e
 azione come un unico problema di inferenza {cite}`parr2022active`. Al posto
 della ricompensa mette una grandezza da minimizzare, l’**energia libera
@@ -515,9 +516,9 @@ sezione sull'inferenza attiva </WorldModels/inferenza-attiva>`.
 Gli autori ne traggono una conseguenza diretta: non occorre bilanciare
 esplorazione e sfruttamento con un coefficiente scelto a mano. Poiché
 «l'utilità e il valore dell'informazione emergono come due componenti
-dell'energia libera attesa», entrambe «sono al servizio dell'ottimizzazione
-della stessa funzione» {cite}`parr2022active`: i due valori si misurano
-nella stessa unità, il nat.
+dell'energia libera attesa», entrambe le componenti «sono al servizio
+dell'ottimizzazione della stessa funzione» {cite}`parr2022active`: i due valori
+si misurano nella stessa unità, il nat.
 
 Il bilanciamento, però, non scompare: gli stessi autori scrivono che è il peso
 relativo dei due termini a decidere se il comportamento sia prevalentemente
@@ -622,7 +623,7 @@ model </WorldModels/overview>`.
   moltiplica $\nabla_\theta \log \pi_\theta(a_t \mid s_t)$ per ogni $t$ della
   traiettoria. La linea di base riduce la varianza, il critico stima il
   vantaggio azione per azione e lo sconto accorcia l'orizzonte di
-  attribuzione, ma nessuno dei tre crea informazione assente dal segnale.
+  attribuzione, ma nessuno dei tre crea informazione che nel segnale non c'è.
 - Karpathy {cite}`karpathy2025dwarkesh` parla di «sucking supervision through
   a straw», con i bit del ritorno finale diffusi «a tutta la traiettoria».
   Nella stessa risposta afferma però che tutto ciò che c'era prima del

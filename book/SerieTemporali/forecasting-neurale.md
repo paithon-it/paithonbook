@@ -10,29 +10,28 @@ Nella seconda metà degli anni Dieci, in Amazon si poneva un problema di scala
 molto grande: prevedere la domanda di *milioni* di prodotti, ciascuno con una
 storia di vendite spesso corta, spesso irregolare, a volte fatta di zeri
 interrotti da un picco. La soluzione classica sarebbe stata un modello ARIMA
-per ogni prodotto. Stimarne milioni, però, è impraticabile, e la maggior
-parte di quelle serie è così breve e rumorosa che un modello costruito su una
-sola di esse non riuscirebbe a riconoscervi alcuna regolarità. Nel 2017 un
-gruppo di ricercatori dell'azienda propose di guardare il problema da un'altra
+per ogni prodotto. Stimarne milioni, però, è impraticabile, e la maggior parte
+di quelle serie è così breve e rumorosa che un modello costruito su una sola di
+esse non riuscirebbe a riconoscervi alcuna regolarità. Nel 2017 un gruppo di
+ricercatori dell'azienda propose di guardare il problema da un'altra
 prospettiva {cite}`salinas2020deepar`: invece di un modello per ogni serie,
-addestrare *una sola rete su tutte le serie insieme*, in modo che la
-previsione di ciascuna sfrutti le regolarità osservate nelle altre. L'idea di
-condividere informazione fra le serie non era nuova, e gli autori citano chi
-li aveva preceduti; con quel lavoro, però, prende la forma che si sarebbe poi
+addestrare *una sola rete su tutte le serie insieme*, in modo che la previsione
+di ciascuna sfrutti le regolarità osservate nelle altre. L'idea di condividere
+informazione fra le serie non era nuova, e gli autori citano chi li aveva
+preceduti; con quel lavoro, però, l'idea prese la forma che si sarebbe poi
 imposta, il modello **globale**, da cui passa lo sviluppo successivo del
-forecasting neurale.
-(L'articolo circolò subito online, ma fu pubblicato su una rivista scientifica
-solo tre anni dopo, nel 2020.)
+forecasting neurale. (L'articolo circolò subito online, ma fu pubblicato su una
+rivista scientifica solo tre anni dopo, nel 2020.)
 
 Le sezioni sui {doc}`modelli classici </SerieTemporali/componenti-e-classici>`
 e sulla {doc}`validazione </SerieTemporali/validazione-e-feature>` hanno
 presentato gli strumenti classici (ARIMA, Holt-Winters) e hanno insistito su un
-punto scomodo: quei metodi, nati mezzo secolo fa, restano una linea di base
-difficilissima da battere. Passiamo ora alle reti neurali. Vedremo in quali
-casi convengono, come si sono evolute dalle reti ricorrenti alle convoluzioni
-causali fino ai Transformer, e quale direzione hanno preso oggi con i
-*foundation model*. Anche qui vale lo stesso avvertimento: passare al deep
-learning non migliora automaticamente la previsione.
+punto scomodo: quei metodi, nati più di mezzo secolo fa, restano una linea di
+base difficilissima da battere. Passiamo ora alle reti neurali. Vedremo in
+quali casi convengono, come si sono evolute dalle reti ricorrenti alle
+convoluzioni causali fino ai Transformer, e quale direzione hanno preso oggi
+con i *foundation model*. Anche qui vale lo stesso avvertimento: passare al
+deep learning non migliora automaticamente la previsione.
 
 ## Quando conviene il deep learning
 
@@ -82,10 +81,10 @@ annuale. Il terzo pezzo raccoglie gli effetti delle festività: salti
 improvvisi in date che si indicano a mano.
 
 Il programma più usato di questa famiglia si chiama **Prophet**, e lo hanno
-pubblicato nel 2018 due ricercatori di Facebook, Sean Taylor e Benjamin Letham
-{cite}`taylor2018forecasting`. Si è diffuso perché si adatta ai dati in
-pochissimo tempo, e perché ciascun pezzo si può mostrare anche a chi non lavora
-nel settore.
+descritto in un articolo del 2018 due ricercatori di Facebook, Sean Taylor e
+Benjamin Letham {cite}`taylor2018forecasting`. Si è diffuso perché si adatta ai
+dati in pochissimo tempo, e perché ciascun pezzo si può mostrare anche a chi
+non lavora nel settore.
 
 Rispetto alle altre due famiglie c'è una differenza di fondo, da cui derivano
 insieme il pregio e il limite di Prophet: il valore di domani non dipende da
@@ -119,24 +118,24 @@ $p_\theta(\mathbf{x}_{t+1:t+h}\mid \mathbf{x}_{1:t}, \mathbf{z})$ al posto di
 una stima puntuale. Si noti che l'articolo di DeepAR usa le lettere in modo
 opposto: là $z$ è la serie da prevedere e le covariate si chiamano $x$.
 
-Il modello globale ha però un limite strutturale. [Con poche serie, o con serie
+Il modello globale ha però un limite strutturale. [Quando le serie sono poche e
 corte, i dati non bastano a controllare la varianza di un modello ad alta
 capacità]{.pt-matita}, e i metodi statistici, robusti, parsimoniosi e
 interpretabili, restano competitivi, come mostrano le competizioni M raccontate
 in {doc}`Il futuro nei numeri </SerieTemporali/overview>`. Il modello globale,
 d'altra parte, non è una prerogativa delle reti: può essere globale anche un
-albero potenziato addestrato su feature ritardate e covariate, che è il tipo di
-modello che ha vinto la M5.
+insieme di alberi potenziati addestrato su feature ritardate e covariate, che è
+il tipo di modello che ha vinto la M5.
 
 Una rete è preferibile all'albero quando servono un'uscita probabilistica per
 costruzione, sequenze lunghe con una struttura da imparare, o molti ingressi di
 tipo diverso; negli altri casi l'albero globale è la linea di base da battere.
 
-Fra i metodi statistici e le reti si colloca una terza famiglia, che non è né
-un processo stocastico né una rete, e che su moltissimi problemi aziendali
-basta: i **modelli additivi decomponibili**, di cui Prophet
-{cite}`taylor2018forecasting` è il rappresentante più diffuso. In questi
-modelli la serie si scrive come
+Fra i metodi statistici e le reti si colloca una terza famiglia, che non
+descrive come ogni valore dipende dai precedenti e non è nemmeno una rete, e
+che su moltissimi problemi aziendali basta: i **modelli additivi
+decomponibili**, di cui Prophet {cite}`taylor2018forecasting` è il
+rappresentante più diffuso. In questi modelli la serie si scrive come
 
 $$
 y(t) = g(t) + s(t) + h(t) + \varepsilon_t ,
@@ -145,12 +144,13 @@ $$
 dove $g$ è una tendenza lineare a tratti. Questa è la forma di default; ne
 esiste anche una con una crescita che satura verso un tetto dichiarato. La
 lettera $g$ è quella dell'articolo originale, e non ha niente a che vedere con
-il $g_\theta$ di DeepAR. I punti di svolta della tendenza si scelgono in base
-ai dati fra molti candidati fissati in anticipo, venticinque per default,
-distribuiti nel primo 80% della storia. Sulle variazioni di pendenza si pone un
-prior di Laplace, cioè una regolarizzazione L1 che ne annulla la maggior parte;
-la sua scala (`changepoint_prior_scale`, $0{,}05$ per default) regola il
-compromesso fra una tendenza rigida e una che insegue il rumore.
+la $g_\theta$ che in DeepAR trasforma lo stato della rete nei parametri della
+distribuzione. I punti di svolta della tendenza si scelgono in base ai dati fra
+molti candidati fissati in anticipo, venticinque per default, distribuiti nel
+primo 80% della storia. Sulle variazioni di pendenza si pone un prior di
+Laplace, cioè una regolarizzazione L1 che ne annulla la maggior parte; la sua
+scala (`changepoint_prior_scale`, $0{,}05$ per default) regola il compromesso
+fra una tendenza rigida e una che insegue il rumore.
 
 Quanto agli altri termini, $s$ è una somma di serie di Fourier troncate a $K$
 armoniche, con le stesse colonne $\sin(2\pi kt/m)$ e $\cos(2\pi kt/m)$ della
@@ -161,24 +161,24 @@ dell'articolo, e qui $h(t)$ è una funzione del tempo, non l'orizzonte di
 previsione che $h$ indica altrove. Infine $\varepsilon_t$ è il residuo.
 
 Il modello è formulato in termini bayesiani, ma di norma la stima si limita al
-massimo a posteriori invece di campionare l'intera distribuzione. Anche gli
-intervalli di previsione non derivano da una formula chiusa: si ottengono
+massimo a posteriori invece di campionare l'intera distribuzione. Gli
+intervalli di previsione, poi, non derivano da una formula chiusa: si ottengono
 simulando nel futuro cambi di pendenza con la stessa frequenza e la stessa
 ampiezza di quelli osservati nel passato. È un'ipotesi forte, e gli autori la
 dichiarano come tale.
 
-Ciò che distingue questa famiglia dalle altre due, più della formula, è che
-$y$ è una regressione sul tempo e non sui valori passati: non c'è alcuno stato,
-né alcuna dipendenza fra $y(t)$ e $y(t-1)$. Il modello è dunque una curva
-interpolata, e non un processo stocastico. Da questa proprietà derivano sia il
-pregio sia il limite. Il pregio è che i dati mancanti non compromettono nulla,
-perché non c'è alcuna ricorsione da interrompere, e che la stima è veloce. Il
-limite è che il modello non sfrutta l'autocorrelazione a breve, da cui dipende
-la prevedibilità di una serie molto correlata: su serie di questo tipo un
-modello che la sfrutta, come un ARIMA, è avvantaggiato per costruzione. Hyndman
-e Athanasopoulos, che lo mettono alla prova su due esempi, osservano che
-raramente fornisce previsioni più accurate delle alternative
-{cite}`hyndman2021forecasting`.
+Ciò che distingue questa famiglia dalle altre due, più della formula, è che $y$
+è una regressione sul tempo e non sui valori passati: non c'è alcuno stato, né
+alcuna dipendenza fra $y(t)$ e $y(t-1)$. Il modello è dunque una curva adattata
+ai dati, a cui si somma il rumore, e non un processo in cui ogni valore dipende
+dai precedenti. Da questa proprietà derivano sia il pregio sia il limite. Il
+pregio è che i dati mancanti non compromettono nulla, perché non c'è alcuna
+ricorsione da interrompere, e che la stima è veloce. Il limite è che il modello
+non sfrutta l'autocorrelazione a breve, da cui dipende la prevedibilità di una
+serie molto correlata: su serie di questo tipo un modello che la sfrutta, come
+un ARIMA, è avvantaggiato per costruzione. Hyndman e Athanasopoulos, che lo
+mettono alla prova su due esempi, osservano che raramente fornisce previsioni
+più accurate delle alternative {cite}`hyndman2021forecasting`.
 
 Gli *outlier*, a differenza dei dati mancanti, influiscono sulla stima. La
 documentazione della libreria spiega che Prophet li assorbe con cambi di
@@ -218,17 +218,20 @@ passi </SerieTemporali/validazione-e-feature>`, in cui l'errore di ogni passo
 si trascina nei passi successivi.
 
 Nel secondo modo una prima rete legge tutta la storia e ne ricava un riassunto,
-e una seconda rete, partendo da quel riassunto, produce l'intera settimana
-futura in un colpo solo. È lo schema con cui si traduce una frase, e proprio
-da qui è nata, nel trattamento del linguaggio, l'idea di lasciare che il
-modello decida da sé a quali parti del passato dare più peso.
+e una seconda rete, partendo da quel riassunto, scrive la settimana futura un
+giorno alla volta, tenendo conto dei giorni che ha già scritto. Un errore sul
+lunedì pesa anche qui sul martedì, ma le due reti si addestrano insieme,
+sull'errore di tutta la settimana e non su quello del solo giorno dopo. È lo
+schema con cui si traduce una frase, una parola alla volta, e proprio da qui è
+nata, nel trattamento del linguaggio, l'idea di lasciare che il modello decida
+da sé a quali parti del passato dare più peso.
 
 Queste reti hanno però due difetti, che nel forecasting pesano più che altrove.
 Il primo è che la loro memoria si consuma: [più il passato è lontano, meno ne
 resta nel riassunto, e le LSTM attenuano il problema senza
 risolverlo]{.pt-matita}. Il secondo è che si addestrano un passo dopo l'altro,
 perché il giorno $t$ non si può calcolare finché non è terminato il calcolo del
-giorno $t-1$. Per questo il lavoro non si può distribuire fra le migliaia di
+giorno $t-1$. Per questo il lavoro si distribuisce male fra le migliaia di
 unità di calcolo di una GPU, e l'addestramento è lento.
 
 `````
@@ -245,11 +248,14 @@ ricorsivo, reinserendo come input le sue stesse stime, con l'accumulo
 dell'errore descritto per la strategia ricorsiva nella {doc}`sezione sulle
 previsioni a più passi </SerieTemporali/validazione-e-feature>`.
 
-Nella forma **seq-to-seq**, invece, una prima rete, l’*encoder*, condensa
-tutta la storia in pochi numeri, e una seconda rete, il *decoder*, genera a
-partire da essi l'intero orizzonte futuro in un solo passaggio, come in una
-traduzione si genera l'intera frase d'uscita. È lo schema da cui, nell'NLP, è
-nato il meccanismo di attenzione.
+Nella forma **seq-to-seq**, invece, una prima rete, l’*encoder*, condensa tutta
+la storia in pochi numeri, e una seconda rete, il *decoder*, genera a partire
+da essi l'orizzonte futuro un passo alla volta, reinserendo a ogni passo il
+valore appena prodotto, come in una traduzione si genera la frase d'uscita una
+parola alla volta. A differenza della forma precedente, le due reti si
+addestrano insieme, con una loss che somma gli errori su tutti i passi
+dell'orizzonte e non soltanto sul successivo; l'errore, però, si può accumulare
+anche qui. È lo schema da cui, nell'NLP, è nato il meccanismo di attenzione.
 
 I limiti sono però quelli discussi nella {doc}`sezione sui modelli di sequenza
 </NaturalLanguageProcessing/modelli-sequenza>`, e nel forecasting pesano ancora
@@ -298,7 +304,7 @@ accorgimenti insieme.
 
 ```{figure} ../figures/tcn-convoluzioni-causali.svg
 :name: fig-tcn-convoluzioni-causali
-:alt: Schema di una rete convoluzionale temporale con convoluzioni causali dilatate. In basso otto nodi di ingresso disposti lungo l'asse del tempo, dall'istante t meno sette all'istante t. Sopra, tre strati di nodi collegati da archi che saltano sempre all'indietro, verso il passato, con dilatazione crescente uno, due e quattro. Nessun arco punta verso il futuro. Il singolo nodo di uscita in alto a destra, evidenziato in terracotta, riceve informazione da tutti e otto gli ingressi: il campo recettivo, mostrato come cono ombreggiato, è pari a due elevato alla tre uguale otto istanti.
+:alt: Schema di una rete convoluzionale temporale con convoluzioni causali dilatate. In basso otto nodi di ingresso disposti lungo l'asse del tempo, dall'istante t meno sette all'istante t. Sopra, tre strati di nodi collegati da archi che saltano sempre all'indietro, verso il passato, con dilatazione crescente uno, due e quattro. Nessun arco punta verso il futuro. Il singolo nodo di uscita in alto a destra, evidenziato in terracotta, riceve informazione da tutti e otto gli ingressi: il campo recettivo, mostrato come cono ombreggiato, è pari a due elevato alla terza, cioè otto istanti.
 :width: 100%
 
 Una TCN con convoluzioni causali (nessun arco viene dal futuro) e dilatate (i
@@ -380,19 +386,19 @@ permette di addestrare pile profonde senza che il gradiente svanisca.
 L'aggettivo «residua» ha qui un senso diverso da quello dei residui statistici
 dei modelli classici. Non indica «ciò che avanza dopo aver tolto trend e
 stagione», ma una scorciatoia che porta l'ingresso oltre il blocco, così che al
-blocco resti da imparare soltanto la differenza. Rispetto a una RNN, in
-addestramento il calcolo è parallelizzabile lungo il tempo: la profondità
-sequenziale è quella della pila, $O(L)$, cioè $O(\log r)$ strati per un campo
-recettivo $r$ con dilatazioni esponenziali, contro gli $O(n)$ passi di una
-ricorrente su una sequenza lunga $n$. In generazione autoregressiva, invece,
-anche qui il passo $t$ deve attendere il passo $t-1$.
+blocco resti da imparare soltanto la differenza. A differenza di quanto accade
+in una RNN, in addestramento il calcolo è parallelizzabile lungo il tempo: la
+profondità sequenziale è quella della pila, $O(L)$, cioè $O(\log r)$ strati per
+un campo recettivo $r$ con dilatazioni esponenziali, contro gli $O(n)$ passi di
+una ricorrente su una sequenza lunga $n$. In generazione autoregressiva,
+invece, anche qui il passo $t$ deve attendere il passo $t-1$.
 
 Anche la TCN ha un punto di rottura, di natura diversa da quello delle RNN:
 [una ricorrente attenua progressivamente la memoria lontana, mentre una TCN la
 tronca di netto]{.pt-matita}. Per costruzione, nessuna informazione che si
-trovi oltre $r$ istanti raggiunge l'uscita. Di conseguenza allungare la
-finestra di ingresso oltre il campo recettivo non serve a nulla, e per guardare
-più indietro occorre aggiungere strati o allargare il filtro.
+trovi fuori dagli ultimi $r$ istanti raggiunge l'uscita. Di conseguenza
+allungare la finestra di ingresso oltre il campo recettivo non serve a nulla, e
+per guardare più indietro occorre aggiungere strati o allargare il filtro.
 
 `````
 
@@ -427,18 +433,19 @@ nel rendere questa probabilità la più alta possibile, su tutte le serie
 insieme.
 
 Prima di entrare nella rete, ogni serie passa dalla bilancia: la si divide per
-la propria media, e alla fine la previsione si moltiplica di nuovo per quella
+la sua media, e alla fine la previsione si moltiplica di nuovo per quella
 stessa media. Senza questo passaggio, il prodotto che vende trentamila pezzi al
 giorno coprirebbe quello che ne vende tre, e la rete imparerebbe soltanto dal
 più grande.
 
 Per prevedere una settimana intera, la rete «tira i dadi» molte volte: genera
-migliaia di storie possibili, e in ciascuna il valore appena estratto diventa
-il punto di partenza dell'estrazione successiva. Alla fine legge il ventaglio
-che ne risulta. Il valore centrale, con metà delle storie al di sotto e metà al
-di sopra, è la **mediana**, e fa da previsione. Se poi si scartano il 10% delle
-storie più basse e il 10% di quelle più alte, le storie che restano formano la
-**banda di incertezza**, entro cui cadono otto storie su dieci.
+centinaia o migliaia di storie possibili, e in ciascuna il valore appena
+estratto diventa il punto di partenza dell'estrazione successiva. Alla fine
+legge il ventaglio che ne risulta. Il valore centrale, con metà delle storie al
+di sotto e metà al di sopra, è la **mediana**, e fa da previsione. Se poi,
+giorno per giorno, si scarta il 10% di valori più bassi e il 10% di valori più
+alti, quelli che restano formano la **banda di incertezza**, entro cui in
+ciascun giorno cadono otto storie su dieci.
 
 Questo modo di procedere, in cui si estrae un valore e si riparte da quello, si
 chiama campionamento ancestrale, perché ogni valore estratto è l'antenato di
@@ -449,7 +456,7 @@ quelli che vengono dopo.
 `````{tab} Superiore
 
 A ogni passo la rete emette i parametri $\boldsymbol{\lambda}_t$ di una
-distribuzione di verosimiglianza $p(x_t \mid \boldsymbol{\lambda}_t)$: per
+distribuzione $p(x_t \mid \boldsymbol{\lambda}_t)$: per
 dati reali una gaussiana, e in tal caso
 $\boldsymbol{\lambda}_t=(\mu_t,\sigma_t)$; per conteggi non negativi, come le
 vendite, una **binomiale negativa**. Il simbolo $\boldsymbol{\lambda}_t$ è in
@@ -586,10 +593,10 @@ quasi ad arrestarsi determina la forma dell'intero ventaglio.
 
 Il ventaglio a sinistra e la sua larghezza a destra, per la stessa regola AR(1)
 del programma, con la banda calcolata invece che campionata: per questo i
-millesimi non coincidono con quelli stampati dal programma. La mediana rientra
-verso la media di lungo periodo e la banda si allarga, ma non all'infinito:
-quasi tutto l'allargamento avviene nei primi tre giorni, poi la larghezza si
-avvicina dal basso a un limite che non supera.
+valori differiscono, di qualche centesimo al massimo, da quelli stampati dal
+programma. La mediana rientra verso la media di lungo periodo e la banda si
+allarga, ma non all'infinito: quasi tutto l'allargamento avviene nei primi tre
+giorni, poi la larghezza si avvicina dal basso a un limite che non supera.
 ```
 
 Questo assestamento è l'altra faccia del rientro verso la media visto con i
@@ -597,12 +604,12 @@ modelli classici. Una serie che torna sempre verso il proprio valore centrale
 non può diventare imprevedibile senza limite, e la sua banda si stabilizza su
 quella di lungo periodo.
 
-Per le serie non stazionarie, che sono prive di un valore centrale,
+Per le serie prive di un valore centrale, come una passeggiata aleatoria,
 l'incertezza continua invece a crescere senza fermarsi. Al modello giocattolo
 manca poi l'incertezza sul modello stesso, perché la regola con cui prevediamo
 coincide per ipotesi con quella che genera la serie: l'abbiamo scritta noi in
-entrambi i ruoli. Su una serie reale nessuno conosce
-questa regola: va stimata dai dati, e la stima può risultare sbagliata.
+entrambi i ruoli. Su una serie reale nessuno conosce questa regola: va stimata
+dai dati, e la stima può risultare sbagliata.
 
 La regola del modello giocattolo è tanto semplice che i cinque
 intervalli si potrebbero calcolare anche con carta e penna, senza generare
@@ -734,11 +741,11 @@ confronti, scelta con cura, invece di calcolarli tutti. **Autoformer**
 {cite}`wu2021autoformer` pone una domanda diversa: invece di confrontare coppie
 di giorni, cerca le somiglianze della serie con sé stessa spostata all'indietro
 nel tempo, cioè l’autocorrelazione, da cui prende il nome. Per calcolarle tutte
-rapidamente usa la trasformata di Fourier, la stessa con cui la
-{doc}`sezione dal suono alle feature </Audio/dal-suono-alle-feature>`
-scomponeva un accordo nelle sue note, e da cui derivano anche il seno e il
-coseno dei termini stagionali. Fra un blocco e l'altro, poi, scompone la serie
-in tendenza e stagionalità.
+rapidamente usa la trasformata di Fourier, la stessa con cui la {doc}`sezione
+dal suono alle feature </Audio/dal-suono-alle-feature>` scomponeva un accordo
+nelle sue note, parente stretta della serie di Fourier da cui vengono il seno e
+il coseno dei termini stagionali. Fra un blocco e l'altro, poi, scompone la
+serie in tendenza e stagionalità.
 
 Nel 2022, però, un confronto con dei modelli lineari ridimensionò quei
 risultati.
@@ -781,29 +788,29 @@ resta invece utile quando le informazioni esterne sono molte e di tipi diversi:
 quelle che non cambiano mai, come la città del negozio; quelle già scritte nel
 calendario anche per i giorni da prevedere, come le feste; quelle che si
 conoscono soltanto per i giorni già passati, come il meteo misurato. È utile
-anche quando si vuole sapere su che cosa il modello si è basato, perché indica
-a quali informazioni e a quali giorni ha dato più peso, cosa che una retta non
-sa fare. Questa indicazione, però, è soltanto un indizio di dove il modello ha
-guardato, e non la prova di che cosa ha usato per decidere.
+anche quando si vuole sapere su che cosa il modello si è basato, perché indica,
+previsione per previsione, a quali informazioni e a quali giorni ha dato più
+peso, mentre un modello lineare ha pesi sempre uguali. Questa indicazione,
+però, è soltanto un indizio di dove il modello ha guardato, e non la prova di
+che cosa ha usato per decidere.
 
 `````
 
 `````{tab} Superiore
 
 Il costo quadratico $O(n^2)$ dell'attenzione piena sulle sequenze lunghe aveva
-motivato numerose architetture dedicate (Informer
-{cite}`zhou2021informer`, Autoformer {cite}`wu2021autoformer`, FEDformer
-{cite}`zhou2022fedformer`), che hanno tutte un costo inferiore al quadratico,
-anche se le ultime due dichiarano di perseguire l'accuratezza prima
-dell'efficienza. Zeng e colleghi {cite}`zeng2023transformers` proposero come
-termine di confronto una famiglia di modelli lineari, che nei lavori
-successivi compare con il nome LTSF-Linear. Il modello più semplice della
-famiglia è una singola mappa
-$\hat{\mathbf{x}}_{t+1:t+h} = \mathbf{W}\,\mathbf{x}_{t-w+1:t}$, dove $w$ è la
-lunghezza della finestra passata, $h$ l'orizzonte e $\mathbf{W}$ la matrice
-appresa; la variante DLinear decompone prima la serie in trend e stagionalità,
-e applica una mappa a ciascuna componente. Su nove dataset di forecasting a
-lungo orizzonte questa famiglia eguaglia o supera i Transformer dedicati.
+motivato numerose architetture dedicate (Informer {cite}`zhou2021informer`,
+Autoformer {cite}`wu2021autoformer`, FEDformer {cite}`zhou2022fedformer`), che
+hanno tutte un costo inferiore al quadratico, anche se le ultime due dichiarano
+di perseguire l'accuratezza prima dell'efficienza. Zeng e colleghi
+{cite}`zeng2023transformers` proposero come termine di confronto una famiglia
+di modelli lineari, che chiamarono LTSF-Linear. Il modello più semplice della
+famiglia è una singola mappa $\hat{\mathbf{x}}_{t+1:t+h} =
+\mathbf{W}\,\mathbf{x}_{t-w+1:t}$, dove $w$ è la lunghezza della finestra
+passata, $h$ l'orizzonte e $\mathbf{W}$ la matrice appresa; la variante DLinear
+decompone prima la serie in trend e stagionalità, e applica una mappa a
+ciascuna componente. Su nove dataset di forecasting a lungo orizzonte questa
+famiglia eguaglia o supera i Transformer dedicati.
 
 Il protocollo, descritto in appendice, cambia la lettura del confronto: nella
 tabella principale i modelli lineari ricevono una finestra passata di $336$
@@ -819,10 +826,11 @@ seconda riguarda tutta la famiglia.
 *La prima è il mescolamento dell'ingresso.* Se un modello usa l'ordine
 temporale, permutare a caso le posizioni della finestra passata deve
 peggiorarne le prestazioni. Sui tassi di cambio le prestazioni dei metodi
-basati su Transformer restano praticamente invariate: lo scostamento medio è
-dell'ordine di un decimo di punto percentuale, e per due dei tre è perfino un
-miglioramento. Lo stesso trattamento fa invece perdere il 27% al modello
-lineare: su quei dati è la retta a usare l'ordine temporale.
+basati su Transformer restano praticamente invariate: lo scostamento medio
+dell'errore quadratico (MSE) è dell'ordine di un decimo di punto percentuale, e
+per due dei tre è perfino un miglioramento. Lo stesso trattamento fa invece
+salire in media del 27% l'MSE del modello lineare: su quei dati è la retta a
+usare l'ordine temporale.
 
 Su ETTh1 il quadro è diverso. Il dataset raccoglie la temperatura dell'olio di
 un trasformatore elettrico (la macchina di una cabina elettrica, non
@@ -830,9 +838,10 @@ l'architettura) e sei misure di carico. Con il mescolamento peggiorano anche i
 due Transformer che introducono nel modello un *bias induttivo* proprio delle
 serie temporali: FEDformer del 73% e Autoformer del 57% (il modello lineare
 dell’81%). Informer, privo di questo bias, invece no: si ferma al 2%. Se ne
-ricava che un banco di prova su cui un modello non peggiora quando gli si
-distrugge l'ordine dell'ingresso non misura ciò che dichiara di misurare, e che
-i Transformer non sono ciechi al tempo per costruzione.
+ricava che, se un modello non peggiora quando gli si distrugge l'ordine
+dell'ingresso, su quei dati non stava usando l'ordine, qualunque sia il suo
+punteggio; e che un Transformer può imparare a usarlo, se l'architettura lo
+induce a farlo.
 
 *La seconda è la lunghezza della finestra passata.* Un modello che estrae
 relazioni temporali da una storia lunga deve migliorare quando ne riceve una
@@ -840,9 +849,10 @@ porzione più ampia. I Transformer, quando la finestra si allunga, restano
 invariati o peggiorano; i modelli lineari migliorano sulla maggior parte di
 quei dataset, ma non su tutti: sui tassi di cambio, riferiscono gli autori, la
 finestra lunga non aiuta nemmeno loro. Considerate insieme, [le due prove
-indicano che su quei banchi di prova l'attenzione non stava estraendo le
+indicano che su quei banchi di prova l'attenzione non sempre estraeva le
 relazioni temporali che dichiarava di estrarre]{.pt-matita}. Gli autori
-attribuiscono il fenomeno all'invarianza per permutazione dell'attenzione e al
+attribuiscono il fenomeno al fatto che l'attenzione, da sola, è equivariante
+alle permutazioni, cioè non distingue l'ordine dei suoi ingressi, e al
 sovradattamento al rumore, e ne concludono che l'efficacia dei Transformer su
 questo compito va messa in discussione.
 
@@ -868,17 +878,17 @@ attenzione sono un indizio suggestivo, non una spiegazione affidabile
 restano valide anche senza quei pesi.
 
 La classifica, del resto, è già cambiata. Nie e colleghi hanno risposto a Zeng
-sugli stessi banchi di prova e con la stessa finestra lunga. **PatchTST** divide
-la finestra passata in segmenti di $16$ istanti con passo $8$, e usa ciascun
-segmento come un token, alla maniera dei *patch* di un Vision Transformer;
-tratta poi ogni variabile come una serie a sé, con pesi condivisi (*channel
-independence*). Con token che contengono già una forma locale, e con una
-sequenza di token circa otto volte più corta, l'attenzione torna a trarre
+sugli stessi banchi di prova e con la stessa finestra lunga. **PatchTST**
+divide la finestra passata in segmenti di $16$ istanti con passo $8$, e usa
+ciascun segmento come un token, alla maniera dei *patch* di un Vision
+Transformer; tratta poi ogni variabile come una serie a sé, con pesi condivisi
+(*channel independence*). Con token che contengono già una forma locale, e con
+una sequenza di token circa otto volte più corta, l'attenzione torna a trarre
 vantaggio dalla finestra lunga, e il modello supera DLinear sulla maggior parte
 di quei dataset {cite}`nie2023time`. Le due prove di Zeng restano valide come
-metodo. Secondo Nie e colleghi, però, quelle prove colpivano insieme due
-scelte di progetto: un istante per token, e tutte le variabili mescolate nello
-stesso token. L'ablazione mostra che contano tutte e due, i segmenti e il
+metodo. Secondo Nie e colleghi, però, quelle prove colpivano insieme due scelte
+di progetto: un istante per token, e tutte le variabili mescolate nello stesso
+token. L'ablazione mostra che contano tutti e due i rimedi, i segmenti e il
 trattamento indipendente delle variabili.
 
 `````
@@ -1054,7 +1064,7 @@ dello scostamento possibile. L'ampiezza passa per una funzione che la mantiene
 positiva, come l'esponenziale o la softplus. Cambia anche l'obiettivo
 dell'addestramento: non più «avvicina la previsione al valore vero», ma «rendi
 il valore vero il più probabile possibile secondo il ventaglio che stai
-dichiarando». In termini tecnici, si sostituisce la MSE con la
+dichiarando». In termini tecnici, si sostituisce l'MSE con la
 log-verosimiglianza gaussiana cambiata di segno. La larghezza che la rete
 impara in questo modo va però controllata come ogni altra banda, con la
 copertura empirica della sezione sulla validazione, perché nulla garantisce che
@@ -1073,8 +1083,8 @@ classica.
   catena di diecimila negozi, non il negozio di quartiere), quando i legami non
   sono semplici proporzioni, quando ci sono cause esterne che aiutano a
   prevedere, e quando ti serve un ventaglio di valori invece di un numero solo.
-  Non servono tutte insieme, ma più ce ne sono, meglio è. Su poche serie corte
-  i metodi classici spesso restano i migliori.
+  Queste condizioni non servono tutte insieme, ma più ce ne sono, meglio è. Su
+  poche serie corte i metodi classici spesso restano i migliori.
 - Fra i metodi classici e le reti c'è una terza famiglia, che su moltissimi
   problemi aziendali basta. Prophet non cerca la regola con cui un giorno
   genera il successivo: prende il calendario e vi disegna sopra una curva fatta
@@ -1085,10 +1095,11 @@ classica.
   di ieri, trascura l'informazione più utile che ha, quella che un ARIMA invece
   usa.
 - Le reti ricorrenti leggono la serie un giorno alla volta e conservano una
-  memoria di ciò che hanno letto, ma sulle storie lunghe la perdono, e sono
-  lente da addestrare. Le TCN {cite}`bai2018empirical` rimediano a tutti e due
-  i difetti leggendo il diario a salti che raddoppiano: quattro strati vedono
-  sedici giorni, dieci ne vedono più di mille, e nessuno strato può guardare in
+  memoria di ciò che hanno letto, ma sulle storie lunghe quella memoria
+  sbiadisce, e le reti sono lente da addestrare. Le TCN
+  {cite}`bai2018empirical` rimediano a tutti e due i difetti leggendo il diario
+  a salti che raddoppiano: con finestre di due giorni, quattro strati ne vedono
+  sedici, dieci ne vedono più di mille, e nessuno strato può guardare in
   avanti. Oltre quei giorni, però, non vedono nulla, mentre una rete ricorrente
   lascia sbiadire il passato lontano senza cancellarlo.
 - DeepAR {cite}`salinas2020deepar` addestra una sola rete su tutte le serie
@@ -1139,13 +1150,13 @@ classica.
   per molte serie) che emette una distribuzione; la previsione multi-passo
   avviene per campionamento ancestrale. Per un processo lineare e gaussiano a
   parametri noti la banda segue la varianza dell'errore a $h$ passi,
-  $\sigma^2\sum_{j<h}\psi_j^2$. Se il processo non è stazionario, la banda si
-  allarga senza limite. Se lo è, tende dal basso alla larghezza di regime, pari
-  a $2 z_{1-\alpha/2}$ volte la deviazione standard del processo: l'AR(1) del
-  giocattolo non la raggiunge in nessun numero finito di passi, mentre un
-  MA($q$) la raggiunge al passo $q+1$, quando i $\psi_j$ si annullano. Nella
-  rete vera, che non è lineare, la banda si ricava soltanto dalle traiettorie
-  campionate.
+  $\sigma^2\sum_{j<h}\psi_j^2$. Se il processo ha una radice unitaria, la banda
+  si allarga senza limite. Se è stazionario, la banda tende dal basso alla
+  larghezza di regime, pari a $2 z_{1-\alpha/2}$ volte la deviazione standard
+  del processo: l'AR(1) del giocattolo non la raggiunge in nessun numero finito
+  di passi, mentre un MA($q$) la raggiunge al passo $q+1$, quando i $\psi_j$ si
+  annullano. Nella rete vera, che non è lineare, la banda si ricava soltanto
+  dalle traiettorie campionate.
 - N-BEATS {cite}`oreshkin2020nbeats` usa blocchi di soli MLP (percettroni
   multistrato: pile di strati densi) con doppio residuo
   backcast/forecast, ed è interpretabile quando la base è vincolata. Il suo
@@ -1153,19 +1164,20 @@ classica.
   non era necessario innestare componenti statistiche dentro la rete. Il
   risultato sulla M4 viene però da un insieme di 180 reti, e regge anche con
   18.
-- Sui Transformer per le serie occorre cautela. La famiglia LTSF-Linear di
-  Zeng e colleghi (il modello lineare semplice e la sua variante con
-  decomposizione, DLinear) li eguaglia o li supera su nove dataset
-  {cite}`zeng2023transformers`. Le due prove che spiegano il risultato, la
-  prima sul lineare semplice e la seconda su tutta la famiglia, indicano che su
-  quei banchi i Transformer non sempre sfruttavano l'ordine temporale: su una
-  serie il mescolamento dell'ingresso non li peggiora, e l'allungamento della
-  finestra non li migliora. Il TFT {cite}`lim2021temporal` resta utile per
-  covariate multiple e interpretabilità, purché i suoi pesi di attenzione si
-  leggano come indizio e non come prova {cite}`jain2019attention`. I
-  foundation model come Chronos {cite}`ansari2024chronos` promettono un
-  forecasting *zero-shot*, che va valutato soltanto sui dataset tenuti fuori
-  dall'addestramento: è un campo promettente ma giovane, ancora aperto.
+- Sui Transformer per le serie occorre cautela. La famiglia LTSF-Linear di Zeng
+  e colleghi (il modello lineare semplice e la sua variante con decomposizione,
+  DLinear) li eguaglia o li supera su nove dataset
+  {cite}`zeng2023transformers`, con una finestra passata più lunga della loro.
+  Le due prove che spiegano il risultato, la prima sul lineare semplice e la
+  seconda su tutta la famiglia, indicano che su quei banchi i Transformer non
+  sempre sfruttavano l'ordine temporale: su una serie il mescolamento
+  dell'ingresso non li peggiora, e l'allungamento della finestra non li
+  migliora. Il TFT {cite}`lim2021temporal` resta utile per covariate multiple e
+  interpretabilità, purché i suoi pesi di attenzione si leggano come indizio e
+  non come prova {cite}`jain2019attention`. I foundation model come Chronos
+  {cite}`ansari2024chronos` promettono un forecasting *zero-shot*, che va
+  valutato soltanto sui dataset tenuti fuori dall'addestramento: è un campo
+  promettente ma giovane, ancora aperto.
 ```
 
 `````

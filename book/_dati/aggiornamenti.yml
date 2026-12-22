@@ -51,6 +51,28 @@
 
 versioni:
 
+- versione: "1.19.1"
+  data: 2026-12-22
+  voci:
+
+  - tipo: corretto
+    testo: >
+      **Fatti, conti e attribuzioni corretti.** Nella seconda metà del libro, da
+      «Prompt, contesto e loop» ad «AI responsabile», sono corretti passaggi e
+      numeri, e sono ridimensionate le affermazioni più forti delle loro fonti.
+
+  - tipo: corretto
+    testo: >
+      **Italiano più preciso.** Negli stessi capitoli sono corrette le frasi
+      ambigue, le concordanze e le preposizioni; in tutto il libro alcuni
+      termini ricorrenti hanno una forma sola.
+
+  - tipo: corretto
+    pagina: GraphNeuralNetwork/message-passing.md
+    testo: >
+      **L'animazione del *message passing*.** A ogni iterazione tutti i nodi
+      ascoltano i vicini nello stesso istante, e i messaggi fanno un salto solo.
+
 - versione: "1.19.0"
   data: 2026-12-14
   voci:
@@ -1319,7 +1341,7 @@ versioni:
   - tipo: corretto
     pagina: Interpretabilita/attribuzione-e-meccanicistica.md
     testo: >
-      **Pesi di attenzione e controlli di sanità.** Chi li ha misurati scrive
+      **Pesi di attenzione e *sanity check*.** Chi li ha misurati scrive
       che si comportano meglio, non che siano assolti; il metodo detto fallire
       del tutto il controllo non lo fallisce nella versione corrente del lavoro.
 

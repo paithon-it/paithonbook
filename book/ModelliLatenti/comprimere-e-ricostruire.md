@@ -83,12 +83,12 @@ Quando il museo ha cominciato a far pagare l’inchiostro, l’archivista non c�
 ancora. Per ogni quadro il copista provava una scheda dopo l’altra, e teneva
 quella che gli bastava a ridipingerlo usando meno inchiostro. Dopo migliaia di
 pezzetti di fotografie di boschi e di prati, ogni riga della scheda finiva per
-descrivere un piccolo contorno inclinato, simile a quelli a cui
-rispondono le cellule della vista nel nostro cervello. Cercare la scheda quadro
-per quadro, però, è lento. Per questo si è aggiunto un archivista che indovina
-al primo colpo la scheda che la ricerca troverebbe, e alla fine la ricerca è
-sparita del tutto: è rimasto l’archivista che scrive da solo la scheda, e che
-paga l’inchiostro.
+descrivere un piccolo contorno inclinato, simile a quelli a cui rispondono le
+cellule della vista nel nostro cervello. Cercare la scheda quadro per quadro,
+però, era lento. Per questo si è aggiunto un archivista che indovina al primo
+colpo la scheda che la ricerca troverebbe, e alla fine la ricerca è sparita del
+tutto: è rimasto l’archivista che scrive da solo la scheda, e che paga
+l’inchiostro.
 
 Un altro modo di impedire la fotocopia è sporcare i quadri. Il museo mette
 qualche macchia su ogni quadro prima di consegnarlo all’archivista, e il copista
@@ -181,9 +181,9 @@ il suo minimo senza che la coppia abbia imparato niente.
 
 La strozzatura, però, non è l’unico vincolo possibile, e per questo non fa
 parte della definizione: altri vincoli rendono il problema non banale senza
-richiedere alcuna strozzatura. Lo *sparse autoencoder* chiede che in ogni codice
-si attivino pochissime componenti, e può averne anche più del dato di partenza;
-ritorna nel capitolo sull’{doc}`interpretabilità
+richiedere alcuna strozzatura. Lo *sparse autoencoder* chiede che in ogni
+codice si attivino pochissime componenti, e può averne anche più di quante ne
+abbia il dato di partenza; ritorna nel capitolo sull’{doc}`interpretabilità
 </Interpretabilita/attribuzione-e-meccanicistica>`. Il *denoising autoencoder*
 ricostruisce il dato a partire da una sua copia sporcata di rumore, e il
 capitolo sui {doc}`modelli a energia
@@ -203,7 +203,10 @@ processo che sporca il dato (rumore gaussiano, pixel azzerati)
 dello jacobiano dell’encoder, $\lambda\,\lVert \partial e_\phi(\mathbf{x}_i) /
 \partial \mathbf{x}_i \rVert_F^2$. In tutti e tre i casi l’identità smette di
 essere una soluzione: la sparsità e la contrazione la penalizzano, e con il
-rumore l’identità restituirebbe l’ingresso sporco.
+rumore l'identità restituirebbe l'ingresso sporco. Per la sparsità occorre
+anche un limite alla scala del decoder (se è lineare, alla norma delle sue
+colonne): altrimenti basta rimpicciolire il codice e ingrandire il decoder, e
+la penalità cala quanto si vuole senza che niente si spenga.
 
 La versione sparsa ha un antenato privo di encoder, la **codifica sparsa** di
 Olshausen e Field {cite}`olshausen1996emergence`. Il modello è formato da un
@@ -347,9 +350,9 @@ quadro ridipinto deve essere una miscela fissa dei numeri della scheda.
 In queste condizioni non resta niente da inventare, e la soluzione migliore è
 già nota: disporre i quadri su una mappa piatta, tesa lungo le poche direzioni
 in cui i quadri differiscono di più. È l’analisi delle componenti principali
-della sezione su riduzione e clustering. Su quella mappa, poi, i due
-possono tracciare gli assi come preferiscono, dritti o ruotati: la mappa resta
-la stessa, e restano uguali anche le copie.
+della sezione su riduzione e clustering. Su quella mappa, poi, i due possono
+tracciare gli assi come preferiscono, dritti, ruotati o anche inclinati fra
+loro: la mappa resta la stessa, e restano uguali anche le copie.
 
 A questa soluzione i due arrivano anche procedendo a tentoni, correggendo
 le miscele un poco alla volta. Per qualunque altra sistemazione esiste sempre
@@ -406,8 +409,8 @@ Della centratura si occupa il termine additivo, ed è per questo che le
 Si noti inoltre che la soluzione è unica soltanto a meno di un cambio di base
 nel latente. L’autoencoder lineare recupera cioè il *sottospazio* di massima
 varianza, ma non le singole direzioni principali né il loro ordinamento. Per
-ritrovare le direzioni serve un vincolo in più, l’ortonormalità delle direzioni
-e il loro ordinamento per varianza decrescente: la PCA lo impone,
+ritrovare le direzioni servono due vincoli in più, l'ortonormalità delle
+direzioni e il loro ordinamento per varianza decrescente: la PCA li impone,
 l’autoencoder no.
 
 La PCA si collega al modello lineare-gaussiano dell’apertura del capitolo,
@@ -528,9 +531,9 @@ La misura va letta con due riserve. La prima è che la formula è pensata per
 pixel tutti bianchi o tutti neri, e sui grigi intermedi non corrisponde più a
 una probabilità vera: i suoi nat servono come metro per confrontare due
 modelli, non come misura assoluta. La seconda è che le cifre su cui si misura
-l’errore sono le stesse su cui la rete si è addestrata, perché qui interessa il
-confronto fra due modelli e non quanto bene la rete si comporti su cifre mai
-viste.
+l’errore sono le stesse su cui la rete si è addestrata: il confronto dice
+quanto bene i due modelli prevedono queste cifre, non quanto bene si
+comporterebbero su cifre mai viste.
 
 Il valore 16,3, da solo, non direbbe niente, e per valutarlo serve un termine di
 paragone. Confrontarsi con chi tira a caso sarebbe troppo facile; il confronto
@@ -712,11 +715,11 @@ Le quattro immagini somigliano a cifre, ma non lo sono: la seconda e la quarta
 hanno tratti che si interrompono a metà, la prima è un anello troppo spesso, la
 terza è una forma piena, e nessuna delle quattro corrisponde a una cifra
 precisa. Più delle immagini conta però il numero, che mostra la causa e non
-soltanto il sintomo. I codici veri distano poco più di due unità l’uno
-dall’altro, mentre un codice campionato dista più di cinque dal codice vero più
-vicino. [Campionando in quello spazio si finisce, nella maggior parte dei casi,
-a più del doppio della distanza che separa due codici veri vicini]{.pt-matita},
-in una regione che il decoder non ha mai visto.
+soltanto il sintomo. Un codice vero dista di solito poco più di due unità dal
+suo vicino più prossimo, mentre un codice campionato dista più di cinque dal
+codice vero più vicino. [Campionando in quello spazio si finisce, nella maggior
+parte dei casi, a più del doppio della distanza che separa due codici veri
+vicini]{.pt-matita}, in una regione che il decoder non ha mai visto.
 
 Il risultato non dipende dalla semplicità del campionamento. Con una gaussiana a
 covarianza piena, che tiene conto anche di come le otto posizioni variano
@@ -776,10 +779,11 @@ dato contribuisce con un solo punto) e $p_{\text{dati}}$ è la distribuzione dei
 dati (in pratica quella empirica, che assegna peso $1/N$ a ciascun esempio di
 addestramento). L’aggregato è una misura concentrata sugli $N$ codici di quegli
 esempi. Campionarla è possibile, ma equivale a codificare un esempio scelto a
-caso, e restituisce quindi soltanto un codice già visto. Fra un codice e
-l’altro la sua forma non è vincolata da niente, e per questo da essa non si
-ottengono codici nuovi. Per generare serve invece una distribuzione da cui
-estrarre un $\mathbf{z}$ mai visto, che il decoder poi trasforma in un dato.
+caso, e restituisce quindi soltanto un codice già visto. Niente vincola il modo
+in cui i codici si dispongono, e fra un codice e l'altro la misura è nulla: per
+questo da essa non si ottengono codici nuovi. Per generare serve invece una
+distribuzione da cui estrarre un $\mathbf{z}$ mai visto, che il decoder poi
+trasforma in un dato.
 
 Nella sezione sull’ELBO lo stesso simbolo $q_\phi(\mathbf{z})$ tornerà con
 l’encoder diventato stocastico: le delta diventeranno gaussiane, e l’aggregato,
@@ -891,11 +895,12 @@ addestramento, per quanto lungo, glielo insegna.
 `````
 
 L’esperimento è riuscito, ma ha risposto a una domanda diversa da quella che ci
-eravamo posti. Ottimizzare la sola ricostruzione sperando di ottenere uno spazio
-latente ordinato significa scambiare la grandezza che si misura con quella che
-si desidera, ed è un errore che si ripresenta spesso, in forme diverse. La
-{doc}`sezione sull’ELBO </ModelliLatenti/il-salto-probabilistico>` lascia
-l’autoencoder com’è e corregge questo scambio.
+eravamo posti. Ottimizzare la sola ricostruzione sperando di ottenere uno
+spazio latente ordinato significa scambiare la grandezza che si misura con
+quella che si desidera, ed è un errore che si ripresenta spesso, in forme
+diverse. La {doc}`sezione sull’ELBO </ModelliLatenti/il-salto-probabilistico>`
+tiene la struttura dell'autoencoder, un encoder e un decoder, e corregge questo
+scambio.
 
 
 [^thread]: Il motivo è che le somme in virgola mobile non sono associative:

@@ -8,16 +8,17 @@ descrizione: "Come si scompone una serie temporale in trend e stagionalità e
 
 Nel 1970 George Box e Gwilym Jenkins pubblicarono, in appendice al loro libro,
 una tabella destinata a diventare il banco di prova di generazioni di
-statistici: il numero mensile di passeggeri delle linee aeree internazionali dal
-1949 al 1960 {cite}`box2015time`. In quella serie si riconoscono tre andamenti
-sovrapposti. Il primo è una crescita costante, dovuta all'espansione del
-trasporto aereo in quel decennio: ogni anno si volava più dell'anno precedente.
-Il secondo è un'oscillazione stagionale, con un picco ogni estate e un calo ogni
-inverno, regolare come le stagioni che la producono. Il terzo è una variazione
-irregolare, che nessuna regola spiega. Box e Jenkins notarono anche un dettaglio
-decisivo: l'ampiezza delle oscillazioni estive *cresceva* insieme al numero dei
-passeggeri. Ogni modello classico di serie temporale parte da qui, cioè dal
-separare questi tre andamenti prima di provare a prevederli.
+statistici: il numero mensile di passeggeri delle linee aeree internazionali
+dal 1949 al 1960 {cite}`box2015time`. In quella serie si riconoscono tre
+andamenti sovrapposti. Il primo è una crescita costante, dovuta all'espansione
+del trasporto aereo in quei dodici anni: ogni anno si volava più dell'anno
+precedente. Il secondo è un'oscillazione stagionale, con un picco ogni estate e
+un calo ogni inverno, regolare come le stagioni che la producono. Il terzo è
+una variazione irregolare, che nessuna regola spiega. Box e Jenkins notarono
+anche un dettaglio decisivo: l'ampiezza delle oscillazioni estive *cresceva*
+insieme al numero dei passeggeri. I modelli classici di serie temporale partono
+da qui, cioè dal separare questi tre andamenti, o dal togliere i primi due,
+prima di provare a prevedere.
 
 ## Scomporre una serie: trend, stagionalità, residuo
 
@@ -94,23 +95,26 @@ Nel modello additivo l'ampiezza della stagionalità è *costante* in valore
 assoluto: l'estate aggiunge sempre lo stesso numero di unità, qualunque sia il
 livello della serie. Nel modello moltiplicativo l'ampiezza è invece
 *proporzionale* al livello: l'estate aggiunge una percentuale, e quindi la sua
-oscillazione cresce insieme alla serie, come nel caso dei passeggeri delle linee
-aeree. Un modello moltiplicativo si linearizza passando al logaritmo, che lo
-riporta al caso additivo: $\log x_t = \log T_t + \log S_t + \log R_t$.
+oscillazione cresce insieme alla serie, come nel caso dei passeggeri delle
+linee aeree. Se i valori sono tutti positivi, un modello moltiplicativo si
+linearizza passando al logaritmo, che lo riporta al caso additivo: $\log x_t =
+\log T_t + \log S_t + \log R_t$.
 
 Il ritorno alla scala originale richiede attenzione, perché è il passo che si
 dimentica più spesso. Se si modella $\log x_t$ e poi si esponenzia la
-previsione, si ottiene la mediana di $x_{T+h}$ e non la media, perché
-l'esponenziale non commuta con il valore atteso: per una gaussiana
-$\mathbb{E}[e^X] = e^{\mu+\sigma^2/2}$. Con $\sigma = 0{,}3$ la previsione
-esponenziata sottostima la media del $4{,}4\%$, e il fattore di correzione vale
-$e^{\sigma^2/2}$. Esponenziare, però, non è sempre un errore: se l'obiettivo è
-la mediana, come accade quando si valuta con il MAE o con la *pinball loss* al
-quantile $0{,}5$ della
-{doc}`sezione su validazione e feature </SerieTemporali/validazione-e-feature>`,
-esponenziare è corretto. Se invece serve la media, perché si sommano le
-previsioni di più prodotti o perché si valuta con l'RMSE, la correzione va
-applicata {cite}`hyndman2021forecasting`.
+previsione, si ottiene la mediana di $x_{T+h}$ e non la media. Con errori
+simmetrici, infatti, la previsione sui logaritmi è insieme media e mediana;
+l'esponenziale, che è crescente, porta la mediana nella mediana, ma non commuta
+con il valore atteso: per una gaussiana di media $\mu$ e deviazione standard
+$\sigma$ $\mathbb{E}[e^X] = e^{\mu+\sigma^2/2}$. Con $\sigma = 0{,}3$ la
+previsione esponenziata sottostima la media del $4{,}4\%$, e il fattore di
+correzione vale $e^{\sigma^2/2}$. Esponenziare, però, non è sempre un errore:
+se l'obiettivo è la mediana, come accade quando si valuta con il MAE o con la
+*pinball loss* al quantile $0{,}5$ della {doc}`sezione su validazione e
+feature </SerieTemporali/validazione-e-feature>`, esponenziare è corretto. Se
+invece serve la media, perché si sommano le previsioni di più prodotti o perché
+si valuta con l'RMSE, la correzione va applicata
+{cite}`hyndman2021forecasting`.
 
 Nella decomposizione classica (*classical decomposition*) $T_t$ si stima con una
 **media mobile centrata**; quando $m$ è pari serve la media $2\times m$, che per
@@ -128,11 +132,12 @@ zero, e $R_t$ è il resto. Il metodo ha due limiti: il trend manca per $m/2$
 punti a ciascun estremo della serie, cioè nel tratto che servirebbe per
 prevedere, e la stagionalità è imposta identica ogni anno. STL (*Seasonal-Trend
 decomposition using Loess*) {cite}`cleveland1990stl` li supera entrambi. Il
-metodo alterna due regressioni locali: una sulle sottoserie formate dallo stesso
-mese dei diversi anni, che dà una stagionalità libera di evolvere lentamente, e
-una sulla serie destagionalizzata, che dà il trend. Un ciclo esterno assegna
-pesi bassi ai punti anomali, in modo che un picco isolato non deformi le
-componenti {cite}`hyndman2021forecasting`. La decomposizione STL è additiva,
+metodo alterna due regressioni locali: una sulle sottoserie formate dallo
+stesso mese dei diversi anni, che dà una stagionalità libera di evolvere
+lentamente, e una sulla serie destagionalizzata, che dà il trend. Nella
+versione robusta, che nelle librerie va di solito richiesta, un ciclo esterno
+assegna pesi bassi ai punti anomali, in modo che un picco isolato non deformi
+le componenti {cite}`hyndman2021forecasting`. La decomposizione STL è additiva,
 quindi una stagionalità moltiplicativa si decompone sul logaritmo.
 
 `````
@@ -213,16 +218,16 @@ estivo ($+35$) stimati sugli anni precedenti, il residuo di quel trimestre
 sarebbe $82 - (45 + 35) = 2$.
 
 [Le due forme sono in realtà la stessa scomposizione, misurata su due scale
-diverse]{.pt-matita}, e per passare dall'una all'altra basta cambiare unità di
-misura. Misurare in percentuali invece che in euro trasforma una moltiplicazione
-in una somma, ed è esattamente ciò che fa il logaritmo. In base dieci il
-logaritmo di 10 è 1, quello di 100 è 2, quello di 1000 è 3: ogni volta che il
-numero si moltiplica per dieci, il logaritmo aumenta di uno. Sulla scala dei
-logaritmi, quindi, la stagione della gelateria non moltiplica più per $1{,}78$,
-ma aggiunge sempre la stessa quantità. Box e Jenkins seguirono questa strada sui
-passeggeri aerei, e per la stessa ragione i modelli additivi trattano bene anche
-una stagione moltiplicativa, purché la serie venga prima portata sulla scala in
-cui quella stagione si somma.
+diverse]{.pt-matita}, e per passare dall'una all'altra basta cambiare scala: al
+posto delle vendite si prendono i loro logaritmi, che trasformano una
+moltiplicazione in una somma. In base dieci il logaritmo di 10 è 1, quello di
+100 è 2, quello di 1000 è 3: ogni volta che il numero si moltiplica per dieci,
+il logaritmo aumenta di uno. Sulla scala dei logaritmi, quindi, la stagione
+della gelateria non moltiplica più per $1{,}78$, ma aggiunge sempre la stessa
+quantità. Box e Jenkins seguirono questa strada per la serie dei passeggeri
+aerei, e per la stessa ragione i modelli additivi trattano bene anche una
+stagione moltiplicativa, purché la serie venga prima portata sulla scala in cui
+quella stagione si somma.
 
 ## Stazionarietà e differenziazione
 
@@ -242,16 +247,17 @@ tipo a gennaio e di un altro a luglio, la serie non segue una regola sola ma
 due. Un modello che ne stima una sola troverà allora una regola intermedia, che
 non vale né a gennaio né a luglio.
 
-Quasi tutti i modelli classici richiedono la stazionarietà, e la ragione sta nel
-modo in cui sono costruiti. Questi modelli stimano pochi parametri su tutta la
-serie (come la frazione con cui il valore di ieri pesa su quello di oggi, o
+Quasi tutti i modelli classici richiedono la stazionarietà, e la ragione sta
+nel modo in cui sono costruiti. Questi modelli stimano pochi parametri su tutta
+la serie (come la frazione con cui il valore di ieri pesa su quello di oggi, o
 l'ampiezza tipica delle scosse casuali) e poi li usano, invariati, per
 prevedere. Se la media, l'ampiezza delle oscillazioni o il legame fra un giorno
 e il successivo cambiano nel tempo, un solo insieme di parametri descrive bene
 un tratto della serie e male un altro. La stazionarietà è quindi la condizione
 che rende sensato stimare i parametri una volta sola. Per questo si toglie alla
-serie ciò che la rende non stazionaria, cioè la tendenza e la stagionalità, e si
-modella la parte che resta, che *oscilla sempre allo stesso modo*.
+serie ciò che la rende non stazionaria, di solito la tendenza e la
+stagionalità, e si modella la parte che resta, che *oscilla sempre allo stesso
+modo*.
 
 Lo strumento più noto è la **differenziazione**, che sostituisce ogni valore con
 la sua variazione rispetto al valore precedente:
@@ -265,11 +271,12 @@ il gradiente, che qui non ha alcun
 ruolo, nemmeno quando il simbolo porta un pedice, come nella differenza
 stagionale.
 
-Sulla serie $100, 110, 120, 130$, che cresce di $10$ a ogni passo, la serie
+Se la serie è $100, 110, 120, 130$, che cresce di $10$ a ogni passo, la serie
 differenziata è $10, 10, 10$: la crescita è scomparsa, e al suo posto resta una
-costante. Una serie così regolare mostra bene il meccanismo, ma soltanto quello.
-Le serie reali contengono anche delle scosse casuali, ed è il comportamento di
-queste scosse a decidere se differenziare sia la scelta giusta oppure no.
+costante. Una serie così regolare mostra bene il meccanismo, ma soltanto
+quello. Le serie reali contengono anche delle scosse casuali, ed è il
+comportamento di queste scosse a decidere se differenziare sia la scelta giusta
+oppure no.
 
 Una tendenza può essere di due tipi, e ciascuno richiede un trattamento diverso.
 Una tendenza è **deterministica** quando l'effetto di una scossa si riassorbe:
@@ -351,15 +358,16 @@ $$
 Della retta resta soltanto la pendenza $b$, che è costante (i $10$ dell'esempio
 precedente), e accanto a essa resta *la scossa di oggi meno quella di ieri*.
 
-Seguiamo una singola scossa, ad esempio quella di ieri. Nella differenza di ieri
-compariva con il segno più; nella differenza di oggi compare con il segno meno.
-La stessa scossa entra quindi in due giorni consecutivi, una volta con un segno
-e una volta con l'altro. Se la scossa di ieri è stata grande, ieri ha spinto la
-serie differenziata verso l'alto e oggi la spinge verso il basso. Lo stesso vale
-per ogni scossa, quindi nella serie differenziata a un valore alto segue
-regolarmente un valore basso. È una regolarità che nella serie di partenza non
-c'era, e che ha prodotto la differenziazione stessa. Un modello stimato sulla
-serie differenziata cercherà di spiegarla.
+Seguiamo una singola scossa, ad esempio quella di ieri. Nella differenza di
+ieri compariva con il segno più; nella differenza di oggi compare con il segno
+meno. La stessa scossa entra quindi in due giorni consecutivi, una volta con un
+segno e una volta con l'altro. Se la scossa di ieri è stata grande, e verso
+l'alto, ieri ha spinto in alto anche la serie differenziata, e oggi la spinge
+verso il basso. Lo stesso vale per ogni scossa, quindi nella serie
+differenziata a un valore alto tende a seguire un valore basso. È una
+regolarità che nella serie di partenza non c'era, e che ha prodotto la
+differenziazione stessa. Un modello stimato sulla serie differenziata cercherà
+di spiegarla.
 
 L'altro trattamento si chiama **detrendizzazione**: si stima la retta che segue
 la tendenza e di ogni punto si conserva soltanto lo scarto da quella retta. È
@@ -435,17 +443,17 @@ una parte, e il valore sale verso lo zero.
 In sintesi, [le due operazioni non sono intercambiabili: ciascuna sbaglia nel
 caso che l'altra risolve]{.pt-matita}.
 
-Per la stagionalità si usa la **differenziazione stagionale**
-$\nabla_m x_t = x_t - x_{t-m}$, dove $m$ è la lunghezza del ciclo (12 per dati
-mensili, 7 per dati giornalieri con un andamento settimanale). Questa operazione
-sottrae a ogni valore quello dello stesso periodo nel ciclo precedente, ad
-esempio a ogni mese lo stesso mese dell'anno prima. Prima di stimare il modello
-si differenzia quanto basta a rendere stazionaria la serie, e non di più.
-Differenziare una volta di troppo è un errore vero e proprio, e ha un nome:
+Per la stagionalità si usa la **differenziazione stagionale** $\nabla_m x_t =
+x_t - x_{t-m}$, dove $m$ è la lunghezza del ciclo (12 per dati mensili, 7 per
+dati giornalieri con un andamento settimanale). Questa operazione sottrae a
+ogni valore quello dello stesso periodo nel ciclo precedente, ad esempio a ogni
+mese lo stesso mese dell'anno prima. Prima di stimare il modello si differenzia
+quanto basta a rendere stazionaria la serie, e non di più. Differenziare una
+volta di troppo è un errore vero e proprio, e ha un nome:
 **sovradifferenziazione**. È lo stesso difetto della differenziazione applicata
-a una retta, e per la stessa ragione: quando non c'è più niente da togliere,
-sottrarre il valore del giorno prima non elimina alcuna tendenza, ma
-distribuisce soltanto ogni scossa su due giorni.
+a una retta: quando non c'è più niente da togliere, sottrarre il valore del
+giorno prima non elimina alcuna tendenza, ma distribuisce soltanto ogni scossa
+su due giorni.
 
 Resta una domanda pratica: come si vede quanta memoria è rimasta in una serie, e
 di che tipo? Lo mostrano due grafici a barre che chi analizza serie temporali
@@ -470,9 +478,11 @@ somiglia al nipote» e «il nonno somiglia al nipote, tenuto conto del padre».
 I due grafici si guardano insieme, perché nessuno dei due dice tutto, e insieme
 dicono una cosa in più: il punto in cui le barre crollano di colpo indica fin
 dove arriva la memoria. Crollare vuol dire rientrare nella fascia sottile
-attorno allo zero, dove cadono le barre di una serie senza memoria. Una sola
-barra che sporge, invece, non indica nulla, perché su venti barre è più
-probabile che almeno una sporga per caso che nessuna.
+attorno allo zero, dove cadono le barre di una serie senza memoria. Una barra
+isolata che sporge di poco, invece, non indica nulla, perché su venti barre è
+più probabile che almeno una sporga per caso che nessuna. Diverso è il caso in
+cui a sporgere, da sola ma di molto, è la prima barra: in una serie che dipende
+direttamente soltanto da ieri, la PACF è fatta così.
 
 La memoria può essere di due tipi. Il primo è la memoria dei valori: oggi fa
 caldo perché ieri faceva caldo, e il caldo torna lentamente verso il normale.
@@ -496,18 +506,19 @@ $$
 $$
 
 dove $\gamma(k)$ è l'autocovarianza; la successione $\{\rho_k\}$ è l'ACF. La
-PACF $\phi_{kk}$ è invece la correlazione fra $x_t$ e $x_{t-k}$ dopo aver
-rimosso la dipendenza lineare dai ritardi intermedi $x_{t-1},\dots,x_{t-k+1}$, e
-coincide con l'ultimo coefficiente della regressione di $x_t$ su quei $k$
-ritardi. Le due funzioni guidano l'identificazione di Box-Jenkins, perché hanno
-firme complementari: un processo AR($p$) ha la PACF che si annulla dopo il
-ritardo $p$ e l'ACF che decade gradualmente, mentre un processo MA($q$) ha l'ACF
-che si annulla dopo il ritardo $q$ e la PACF che decade. Il punto in cui le
-barre «cadono nel rumore» suggerisce quindi gli ordini $p$ e $q$ da provare
-{cite}`box2015time`. La regola vale però sui processi puri. Quando le due
-memorie convivono, cioè in un ARMA, nessuna delle due funzioni si annulla e la
-lettura dei grafici non permette di decidere; per questo nella pratica gli
-ordini si scelgono stimando una griglia di modelli, e non osservando un grafico.
+PACF $\phi_{kk}$ è invece la correlazione fra $x_t$ e $x_{t-k}$ una volta
+rimossa la dipendenza lineare dai ritardi intermedi $x_{t-1},\dots,x_{t-k+1}$,
+e coincide con l'ultimo coefficiente della regressione di $x_t$ sui primi $k$
+ritardi, da $x_{t-1}$ a $x_{t-k}$. Le due funzioni guidano l'identificazione di
+Box-Jenkins, perché hanno firme complementari: un processo AR($p$) ha la PACF
+che si annulla dopo il ritardo $p$ e l'ACF che decade gradualmente, mentre un
+processo MA($q$) ha l'ACF che si annulla dopo il ritardo $q$ e la PACF che
+decade. Il punto in cui le barre «cadono nel rumore» suggerisce quindi gli
+ordini $p$ e $q$ da provare {cite}`box2015time`. La regola vale però soltanto
+per i processi puri. Quando le due memorie convivono, cioè in un ARMA, nessuna
+delle due funzioni si annulla e la lettura dei grafici non permette di
+decidere; per questo nella pratica gli ordini si scelgono stimando una griglia
+di modelli, e non osservando un grafico.
 
 L'espressione «nel rumore» ha una definizione precisa: indica la banda
 $\pm z_{1-\alpha/2}/\sqrt{n}$, cioè $\pm 1{,}96/\sqrt{n}$ al 95%, in cui
@@ -521,27 +532,30 @@ larga; chi usa la banda stretta vede uscire barre che resterebbero dentro, e
 sovrastima l'ordine. La banda appropriata è quella di Bartlett, che le librerie
 mettono a disposizione.
 
-La banda è poi puntuale, cioè valida per un ritardo alla volta: su venti ritardi
-di rumore bianco puro, la probabilità che almeno una barra esca dalla banda per
-caso supera il 50%. Una singola barra fuori dalla banda non indica quindi nulla,
-ed è per questo che il test di Ljung-Box, che chiude la procedura di Box e
-Jenkins, valuta tutte le autocorrelazioni insieme invece che una alla volta.
+La banda è poi puntuale, cioè valida per un ritardo alla volta: su venti
+ritardi di rumore bianco puro, la probabilità che almeno una barra esca dalla
+banda per caso supera il 50%. Una singola barra appena fuori dalla banda, a un
+ritardo qualunque, non indica quindi nulla, ed è per questo che il test di
+Ljung-Box, che chiude la procedura di Box e Jenkins, valuta tutte le
+autocorrelazioni insieme invece che una alla volta.
 
 `````
 
-La {numref}`fig-acf-pacf-due-firme` mostra le due firme sui due casi da manuale.
+La {numref}`fig-acf-pacf-due-firme` mostra le due firme nei due casi da
+manuale.
 
 ```{figure} ../figures/acf-pacf-due-firme.svg
 :name: fig-acf-pacf-due-firme
 :alt: "Quattro grafici a barre, due righe per due colonne, con il ritardo in ascissa da uno a dodici e l’autocorrelazione in ordinata. Ogni pannello ha una fascia chiara attorno allo zero, dentro cui una barra non è distinguibile dal caso. Riga di sopra, una serie AR(1) di 400 giorni: nella sua ACF la prima barra vale 0,64 e le seguenti scendono gradualmente restando fuori dalla fascia per parecchi ritardi; nella sua PACF sporge la sola prima barra, 0,64, e tutte le altre stanno dentro la fascia. Riga di sotto, una serie MA(1): nella sua ACF sporge la prima barra, 0,42, e poi soltanto quella al ritardo 7, che vale 0,15 e sporge per puro caso; nella sua PACF le barre si alternano di segno e scendono gradualmente. Le due firme sono specularmente scambiate."
 :width: 100%
 
-Quattrocento giorni simulati con regole note, e le due firme scambiate: la serie
-che ricorda i valori passati ha la PACF che crolla subito, quella che ricorda le
-scosse passate ha l'ACF che crolla subito. Dentro la fascia chiara una barra non
-si distingue dal caso. In basso a sinistra una barra ne esce comunque, al
-settimo ritardo, dove la serie non ha niente da ricordare: per questo si guarda
-la forma dell'insieme e non la singola barra.
+Quattrocento giorni simulati con regole note, e le due firme scambiate: la
+serie che ricorda i valori passati ha la PACF che crolla subito, quella che
+ricorda le scosse passate ha l'ACF che crolla subito. Dentro la fascia chiara
+una barra non si distingue dal caso. In basso a sinistra una barra ne esce
+comunque, al settimo ritardo, dove la serie non ha niente da ricordare: per
+questo una barra isolata che esce di poco non basta, e si guarda la forma
+dell'insieme.
 ```
 
 ## Autoregressione: AR($p$)
@@ -607,12 +621,12 @@ scossa casuale. In simboli, $x_t = c + \phi\,x_{t-1} + \varepsilon_t$, dove $c$
 $c = 4$ e $\phi = 0{,}6$: del valore di ieri resta il 60%, e ogni giorno si
 aggiungono 4 unità.
 
-Dove arriva, col passare del tempo, una serie costruita così? Arriva a un valore
-che non cambia più, cioè al valore per cui «il 60% di sé stesso più 4»
-restituisce sé stesso. Indichiamo questo valore con $\mu$, la lettera con cui in
-statistica si indica una media. La condizione si scrive $\mu = 0{,}6\,\mu + 4$,
-cioè $0{,}4\,\mu = 4$, da cui $\mu = 10$. È la **media di lungo periodo**, che
-in generale vale $c/(1-\phi)$.
+Dove andrebbe, col passare del tempo, una serie costruita così, se le scosse
+cessassero? Si avvicinerebbe a un valore che non cambia più, cioè al valore per
+cui «il 60% di sé stesso più 4» restituisce quel valore. Indichiamo questo
+valore con $\mu$, la lettera con cui in statistica si indica una media. La
+condizione si scrive $\mu = 0{,}6\,\mu + 4$, cioè $0{,}4\,\mu = 4$, da cui $\mu
+= 10$. È la **media di lungo periodo**, che in generale vale $c/(1-\phi)$.
 
 Partiamo da un valore alto, $x_0 = 20$, e seguiamo soltanto la parte
 prevedibile, ponendo a zero il rumore ($\varepsilon_t = 0$):
@@ -625,30 +639,31 @@ x_3 &= 4 + 0{,}6 \cdot 13{,}6 = 12{,}16.
 \end{aligned}
 $$
 
-La serie scende $20 \to 16 \to 13{,}6 \to 12{,}16$, e a ogni passo si avvicina a
-$10$: è il **rientro verso la media** (in inglese *mean reversion*). Il rientro
-avviene finché la frazione $\phi$ è compresa fra $-1$ e $+1$, cioè finché
-$|\phi| < 1$ (le due barre verticali indicano il valore assoluto, il numero
-preso senza segno). [Se la frazione valesse esattamente $1$, ogni giorno
-ripartirebbe dal valore raggiunto il giorno prima, e la serie non tornerebbe mai
-indietro]{.pt-matita}: è la tendenza stocastica della passeggiata aleatoria.
-Oltre $1$ il comportamento cambia ancora e diventa esplosivo: ogni scossa viene
-amplificata a ogni passo, la serie diverge e nessuna differenziazione la riporta
-sotto controllo. Nella realtà il rumore disturba continuamente la discesa, ma la
-spinta di fondo resta sempre diretta verso $\mu$.
+La serie scende $20 \to 16 \to 13{,}6 \to 12{,}16$, e a ogni passo si avvicina
+a $10$: è il **rientro verso la media** (in inglese *mean reversion*). Il
+rientro avviene finché la frazione $\phi$ è compresa fra $-1$ e $+1$, cioè
+finché $|\phi| < 1$ (le due barre verticali indicano il valore assoluto, il
+numero preso senza segno). [Se la frazione valesse esattamente $1$, ogni giorno
+ripartirebbe dal valore raggiunto il giorno prima, e niente richiamerebbe la
+serie indietro]{.pt-matita}: è la tendenza stocastica della passeggiata
+aleatoria. Oltre $1$ il comportamento cambia ancora e diventa esplosivo: ogni
+scossa viene amplificata a ogni passo, la serie diverge e nessuna
+differenziazione la riporta sotto controllo. Nella realtà il rumore disturba
+continuamente la discesa, ma la spinta di fondo resta sempre diretta verso
+$\mu$.
 
 ## Da AR ad ARIMA: media mobile, integrazione, stagionalità
 
 L'AR descrive soltanto una parte della memoria di una serie. L'altra parte
-riguarda le scosse passate invece dei valori passati, ed è descritta dal modello
-a **media mobile**, in sigla MA. In questo campo, però, l'espressione «media
-mobile» indica due cose diverse. La prima, la più comune, è il modo più semplice
-di lisciare un grafico: si sostituisce ogni valore con la media dei valori
-vicini, in modo che le oscillazioni si attenuino e resti visibile l'andamento di
-fondo. È anche il modo più rapido per estrarre la tendenza di una serie, e per
-questo il nome ricorre spesso. La seconda è il modello MA, che fa una media
-delle scosse e non dei valori. Nel seguito «media mobile», senza altre
-precisazioni, indica il modello.
+riguarda le scosse passate invece dei valori passati, ed è descritta dal
+modello a **media mobile**, in sigla MA. In questo campo, però, l'espressione
+«media mobile» indica due cose diverse. La prima, la più comune, è il modo più
+semplice di lisciare un grafico: si sostituisce ogni valore con la media dei
+valori vicini, in modo che le oscillazioni si attenuino e resti visibile
+l'andamento di fondo. È anche il modo più rapido per estrarre la tendenza di
+una serie, e per questo il nome ricorre spesso. La seconda è il modello MA, che
+combina le scosse e non i valori, con pesi che non devono sommare a uno. Nel
+seguito «media mobile», senza altre precisazioni, indica il modello.
 
 `````{tab} Elementare
 
@@ -660,9 +675,9 @@ sorpresa di oggi, più l'eco delle sorprese degli ultimi giorni. Il peso dell'ec
 di ciascun giorno passato è un numero che si stima dai dati, e non una regola
 fissata in anticipo.
 
-Nessuno, però, misura le sorprese. Nel registro della gelateria ci sono soltanto
-gli incassi, e la sorpresa di ieri si ricostruisce a posteriori, come differenza
-fra l'incasso atteso e quello effettivo. Questa ricostruzione funziona finché
+Nessuno, però, misura le sorprese. Nel registro della gelateria ci sono
+soltanto gli incassi, e la sorpresa di ieri si ricostruisce a posteriori, come
+incasso effettivo meno incasso atteso. Questa ricostruzione funziona finché
 l'eco di una sorpresa pesa meno della sorpresa stessa. In quel caso un errore
 commesso nel ricostruire la sorpresa di un giorno conta meno il giorno dopo, e
 col passare dei giorni si spegne. Se invece l'eco pesa più della sorpresa, ogni
@@ -689,7 +704,7 @@ volta riparta da dati reali. Questo funziona per chi prevede la settimana giorno
 per giorno, mentre i giorni passano. Non serve invece a chi deve consegnare oggi
 la previsione di venerdì, perché l'incasso di mercoledì non è ancora noto.
 
-Le due memorie, quella dei valori (l'AR) e quella delle sorprese (il MA), si
+Le due memorie, quella dei valori (l'AR) e quella delle sorprese (l'MA), si
 possono usare insieme, e allora la linea piatta scompare. La memoria dei valori
 non si esaurisce di colpo ma si spegne lentamente, e la previsione si avvicina
 al giorno normale senza mai raggiungerlo.
@@ -727,7 +742,7 @@ dove $\varepsilon_{t-i}$ sono le scosse casuali dei passi precedenti e
 $\theta_1,\dots,\theta_q$ i loro pesi: una scossa di oggi continua a influire
 sulla serie per $q$ passi, e poi il suo effetto si esaurisce.
 
-Come per l'AR, anche per il MA esiste una condizione sui coefficienti, che però
+Come per l'AR, anche per l'MA esiste una condizione sui coefficienti, che però
 ha un'altra funzione. Si chiama **invertibilità** e richiede che le radici di
 $1 + \theta_1 z + \dots + \theta_q z^q$ stiano fuori dal cerchio unitario
 ($|\theta_1| < 1$ per l'MA(1)). Non serve a garantire la stazionarietà, che un
@@ -745,12 +760,13 @@ il $\theta$ stimato finisce a $-1$ o molto vicino, cioè sul bordo della regione
 di invertibilità.
 
 Le scosse passate si ricostruiscono per prevedere, e la previsione rivela un
-limite dell'MA($q$) che si incontra al primo utilizzo. La previsione a orizzonte
-$h$ è la migliore previsione lineare di $x_{T+h}$ dato tutto il passato fino
-all'ultimo istante osservato, che indichiamo con $T$; questo $T$ è un indice, e
-non va confuso con il trend-ciclo $T_t$ della decomposizione. Le scosse future
-non sono correlate con niente di ciò che si è osservato e contribuiscono con
-zero, mentre quelle già osservate restano. Ciò che rimane è
+limite dell'MA($q$) che si incontra al primo utilizzo. La previsione a
+orizzonte $h$ è la migliore previsione lineare di $x_{T+h}$ dato tutto il
+passato fino all'ultimo istante osservato, che indichiamo con $T$; questo $T$ è
+un indice, e non va confuso con il trend-ciclo $T_t$ della decomposizione. Le
+scosse future non sono correlate con niente di ciò che si è osservato e
+contribuiscono con zero, mentre quelle passate, che si ricostruiscono dai dati,
+restano. Ciò che rimane è
 
 $$
 \hat{x}_{T+h} = \mu + \sum_{i=h}^{q} \theta_i\, \varepsilon_{T+h-i} ,
@@ -758,7 +774,7 @@ $$
 
 dove $\mu$ è il livello medio attorno a cui la serie oscilla. La somma parte da
 $i = h$ perché solo per $i \geq h$ l'istante $T+h-i$ cade in $T$ o prima, cioè
-solo quelle scosse sono già state osservate; e termina in $i = q$ perché oltre
+solo quelle scosse sono già avvenute; e termina in $i = q$ perché oltre
 $q$ il modello non ha più pesi. Appena $h > q$ l'estremo inferiore supera quello
 superiore, la somma è vuota e la previsione vale $\mu$ per tutti gli orizzonti
 successivi. Si ottiene così una retta orizzontale, che coincide, a meno del modo
@@ -802,19 +818,19 @@ consiste nell'incorporare la differenziazione nel modello stesso, e il risultato
   modello.
 
 In pratica si differenzia la serie $d$ volte, si stima un ARMA($p,q$) sul
-risultato e lo si «reintegra», cioè si sommano le differenze all'indietro per
-tornare alla scala originale. La differenziazione è il trattamento adatto a una
-tendenza che varia a caso; se la tendenza è deterministica, cioè una retta nel
-tempo, si stima la retta (oppure si inserisce $t$ fra i regressori) e l'ARMA si
-stima sui residui. I parametri $(c, \phi_i, \theta_j, \sigma^2)$ si stimano per
-massima verosimiglianza gaussiana. Per un AR puro, condizionando sui primi $p$
-valori, la stima coincide con quella dei minimi quadrati, cioè con la
-regressione con cui si stima a mano un AR(1) nell'esempio in NumPy. Con una
-parte MA la verosimiglianza non è più quadratica nei $\theta_j$: si calcola con
-il filtro di Kalman dello stato nascosto, e va massimizzata per via numerica.
-L'ottimizzatore può fermarsi prima di raggiungere la convergenza, e l'AIC di una
-stima non giunta a convergenza non è confrontabile con quello degli altri
-modelli.
+risultato e lo si «reintegra», cioè si sommano le differenze a partire
+dall'ultimo valore osservato, per tornare alla scala originale. La
+differenziazione è il trattamento adatto a una tendenza che varia a caso; se la
+tendenza è deterministica, cioè una retta nel tempo, si stima la retta (oppure
+si inserisce $t$ fra i regressori) e l'ARMA si stima sui residui. I parametri
+$(c, \phi_i, \theta_j, \sigma^2)$ si stimano per massima verosimiglianza
+gaussiana. Per un AR puro, condizionando ai primi $p$ valori, la stima coincide
+con quella dei minimi quadrati, cioè con la regressione con cui si stima a mano
+un AR(1) nell'esempio in NumPy. Con una parte MA la verosimiglianza non è più
+quadratica nei $\theta_j$: si calcola con il filtro di Kalman dello stato
+nascosto, e va massimizzata per via numerica. L'ottimizzatore può fermarsi
+prima di raggiungere la convergenza, e l'AIC di una stima non giunta a
+convergenza non è confrontabile con quello degli altri modelli.
 
 Quando la serie ha una stagionalità marcata si aggiunge un secondo blocco di
 termini, che agiscono al ritardo stagionale $m$: è il
@@ -823,11 +839,11 @@ SARIMA($p,d,q$)($P,D,Q$)$_m$, dove le lettere maiuscole $P,D,Q$ sono gli ordini
 lunghezza del ciclo. Per una serie mensile con trend e stagionalità annuale il
 punto di partenza canonico ha un nome e una storia: è il
 SARIMA$(0,1,1)(0,1,1)_{12}$ sul logaritmo, che Box e Jenkins costruirono per i
-passeggeri aerei del 1949-60 e che da allora si chiama *modello airline*. Il
-modello combina quattro elementi già visti singolarmente: il logaritmo per le
-oscillazioni che crescono con il livello, la differenza fra un mese e il
-precedente per la tendenza di fondo, quella fra un mese e lo stesso mese
-dell'anno prima per il ciclo, e un solo termine di memoria delle scosse su
+passeggeri aerei degli anni 1949-60 e che da allora si chiama *modello
+airline*. Il modello combina quattro elementi già visti singolarmente: il
+logaritmo per le oscillazioni che crescono con il livello, la differenza fra un
+mese e il precedente per la tendenza di fondo, quella fra un mese e lo stesso
+mese dell'anno prima per il ciclo, e un solo termine di memoria delle scosse su
 ciascuna delle due scale. Conviene partire da questo modello e aggiungere
 termini solo se servono, piuttosto che partire da un modello completo e
 toglierne.
@@ -933,26 +949,28 @@ passi. La misura è l'errore quadratico medio (MSE), cioè la media dei quadrati
 degli errori: il quadrato tratta allo stesso modo gli errori per eccesso e per
 difetto, e pesa di più quelli grandi. Un valore più basso è migliore, e il
 numero ha senso solo nel confronto con un altro. Chiedere all'MA(2) tutti e
-quaranta i passi in una volta dà $2{,}45$; rispondere sempre il livello medio,
-cioè non usare affatto il modello, dà $2{,}49$. La differenza è minima, e la
-riga fra parentesi ne spiega l'origine: è dovuta ai due passi utili su quaranta,
-che a parametri noti valgono $0{,}045$. [Una previsione di quaranta passi
-ottenuta da un MA(2) coincide, per il novantacinque per cento, con la linea di
-base]{.pt-matita}. Chiedere i passi due alla volta, fornendo al modello i valori
-veri man mano che arrivano, cambia invece il risultato in modo netto: l'errore
-scende a $1{,}49$, due quinti in meno.
+quaranta i passi in una volta dà $2{,}45$; rispondere sempre con il livello
+medio, cioè non usare affatto il modello, dà $2{,}49$. La differenza è minima,
+e la riga fra parentesi ne spiega l'origine: è dovuta ai due passi utili su
+quaranta, che a parametri noti valgono $0{,}045$. [Una previsione di quaranta
+passi ottenuta da un MA(2) coincide, per il novantacinque per cento, con la
+linea di base]{.pt-matita}. Chiedere i passi due alla volta, fornendo al
+modello i valori veri man mano che arrivano, cambia invece il risultato in modo
+netto: l'errore scende a $1{,}49$, due quinti in meno.
 
 Il terzo gruppo dice se queste differenze sono reali o dovute al caso. Per ogni
-serie si sottrae l'errore della linea piatta da quello del modello, ottenendo lo
-scarto appaiato (un valore negativo vuol dire che il modello ha fatto meglio), e
-se ne calcola la media sulle dodici serie. Il numero dopo il `+/-` è l'errore
-standard di quella media, cioè di quanto la media varierebbe ripetendo la prova
-su altre dodici serie. Uno scarto è significativo solo se supera il suo margine.
-Lo scarto della previsione in una volta sola, $-0{,}04$ contro un margine di
+serie si sottrae l'errore della linea piatta da quello del modello, ottenendo
+lo scarto appaiato (un valore negativo vuol dire che il modello ha fatto
+meglio), e se ne calcola la media sulle dodici serie. Il numero dopo il `+/-` è
+l'errore standard di quella media, cioè una misura di quanto la media
+varierebbe ripetendo la prova su altre dodici serie. Di norma uno scarto si
+considera significativo solo se è grande almeno il doppio del suo margine. Lo
+scarto della previsione in una volta sola, $-0{,}04$ contro un margine di
 $0{,}01$, è piccolo ma sistematico, perché il modello fa meglio in dieci serie
-su dodici. Quello della previsione a due passi alla volta, $-0{,}99$ contro
-$0{,}18$, è grande e sistematico, perché il modello fa meglio in tutte e dodici.
-Nessuna delle due conclusioni si sarebbe potuta trarre guardando una sola serie.
+su dodici. Quello della previsione fatta due passi alla volta, $-0{,}99$ contro
+$0{,}18$, è grande e sistematico, perché il modello fa meglio in tutte e
+dodici. Nessuna delle due conclusioni si sarebbe potuta trarre guardando una
+sola serie.
 
 ## Scegliere l'ordine, e poi verificare i residui
 
@@ -988,18 +1006,19 @@ qualche secondo. Poi si sceglie con un criterio che tiene conto di due aspetti
 insieme: quanto bene il modello spiega i dati, e quanti parametri ha dovuto
 usare per riuscirci. Il secondo aspetto conta quanto il primo. Aggiungere
 parametri migliora sempre l'aderenza ai dati disponibili, quindi senza una
-penalità si finirebbe per scegliere ogni volta il modello più grande, che è il
-modo classico di imparare a memoria i dati invece della regola che li ha
+penalità si finirebbe per scegliere ogni volta il modello più grande, e questo
+è il modo classico di imparare a memoria i dati invece della regola che li ha
 prodotti.
 
-**Terza fase: esaminare gli errori.** Scelto il modello, il lavoro non è finito.
-Questa fase, che quasi tutti saltano, è l'unica che dice se il modello è
-*utile*. Un buon modello ha estratto dalla serie tutta la regolarità che
-conteneva, quindi ciò che resta, cioè la differenza fra valori previsti e
-osservati, deve essere indistinguibile dal caso. Se negli errori si vede ancora
-una regolarità, il modello l'ha lasciata sfuggire e va cambiato. Se non si vede
-nulla, il modello supera la prova, che però dice meno di quanto sembri: con
-questi dati non è emersa alcuna regolarità, ma ciò non esclude che ne esistano.
+**Terza fase: esaminare gli errori.** Scelto il modello, il lavoro non è
+finito. Questa fase, che quasi tutti saltano, è l'unica che dice se il modello
+è *adeguato*. Un modello adeguato ha estratto dalla serie tutta la regolarità
+che questa conteneva, quindi ciò che resta, cioè la differenza fra valori
+previsti e osservati, deve essere indistinguibile dal caso. Se negli errori si
+vede ancora una regolarità, il modello se l'è lasciata sfuggire e va cambiato.
+Se non si vede nulla, il modello supera la prova, che però dice meno di quanto
+sembri: con questi dati non è emersa alcuna regolarità, ma ciò non esclude che
+ne esistano.
 
 [Un modello sbagliato si riconosce dai suoi errori, non dalle sue
 previsioni]{.pt-matita}: le previsioni sembrano sempre plausibili, mentre gli
@@ -1025,7 +1044,7 @@ $\rho_1 = \theta/(1+\theta^2) = -0{,}5$ e varianza doppia. La
 sovradifferenziazione si riconosce anche dal $\theta$ stimato, che finisce sul
 bordo della regione di invertibilità.
 
-I test di stazionarietà sono due, e vanno usati insieme. L’**ADF**
+I test di stazionarietà più usati sono due, e vanno letti insieme. L’**ADF**
 (Dickey-Fuller aumentato) ha come ipotesi nulla «c'è una radice unitaria»,
 quindi un $p$-value basso indica una serie *stazionaria*. Deriva dal test di
 Dickey e Fuller del 1979 {cite}`dickey1979distribution`, che Said e Dickey
@@ -1037,9 +1056,11 @@ KPSS ha dunque lo stesso verso del test di Ljung-Box del passo 3 (si spera di
 non rifiutare), mentre l'ADF ha il verso contrario, e applicare a un test la
 regola dell'altro è l'errore più facile da commettere con questi strumenti.
 Usati in coppia, i due test danno quattro esiti e non due: concordi in un
-senso, concordi nell'altro, e i due casi di disaccordo. Questi ultimi sono i
-più informativi, perché indicano che con i dati disponibili la domanda non si
-può decidere, e conviene esaminare il grafico.
+senso, concordi nell'altro, e i due casi di disaccordo. Se nessuno dei due
+rifiuta, i dati disponibili non bastano a decidere; se rifiutano entrambi, la
+serie non è descritta bene da nessuna delle due ipotesi, come accade quando
+contiene un cambio di livello. In tutti e due i casi conviene esaminare il
+grafico.
 
 L'ADF stima con i minimi quadrati la regressione
 
@@ -1145,30 +1166,33 @@ sulla stessa scala, e la differenza fra i due è dominata dal cambio di
 variabile, non dal modello.
 
 Su una serie positiva il confronto diretto è dominato dal termine jacobiano
-$2\sum_t \log x_t$, che nasce dal cambio di variabile e va incluso nel confronto
-prima di sottrarre i due AIC. Per duecento punti che crescono in proporzione
-costante da un centinaio a circa settecento, il termine vale circa $2\,230$. Il
-calcolo è semplice, perché con una crescita in proporzione costante la media dei
-logaritmi è quella dei due estremi, e il termine vale quindi
-$2 \cdot 200 \cdot \tfrac12(\log 100 + \log 700)$. Il valore è più di mille
-volte la soglia delle due unità, e dipende soltanto dalla grandezza dei valori
-della serie, non dal loro andamento. Tolto quel termine, il vantaggio del
-logaritmo, se esiste, ha la grandezza di una normale differenza fra modelli: il
-confronto diretto misurava soprattutto l'unità di misura.
+$2\sum_t \log x_t$, che nasce dal cambio di variabile e va incluso nel
+confronto prima di sottrarre i due AIC. Per duecento punti che crescono in
+proporzione costante da un centinaio a circa settecento, il termine vale circa
+$2\,230$. Il calcolo è semplice, perché con una crescita in proporzione
+costante la media dei logaritmi è quella dei due estremi, e il termine vale
+quindi $2 \cdot 200 \cdot \tfrac12(\log 100 + \log 700)$. Il valore è più di
+mille volte la soglia delle due unità, e dipende soltanto da quanti sono e da
+quanto sono grandi i valori della serie, non dal loro ordine. Tolto quel
+termine, il vantaggio del logaritmo, se esiste, ha la grandezza di una normale
+differenza fra modelli: il confronto diretto misurava soprattutto l'unità di
+misura.
 
-**3. Verificare i residui.** [Se il modello ha colto la struttura della serie, i
-residui $\hat\varepsilon_t = x_t - \hat x_t$ devono essere rumore
+**3. Verificare i residui.** [Se il modello ha colto la struttura della serie,
+i residui $\hat\varepsilon_t = x_t - \hat x_t$ devono essere rumore
 bianco]{.pt-matita}, cioè avere media nulla, varianza costante e nessuna
-autocorrelazione. Per verificarlo si usano due strumenti, uno qualitativo e uno
-quantitativo.
+autocorrelazione. Si usano di solito due strumenti, che rispondono a due
+domande diverse.
 
-Il Q-Q plot confronta i quantili empirici dei residui con quelli di una
-distribuzione normale: se i punti stanno su una retta, la distribuzione dei
-residui è normale, come si assume. Il grafico è rapido da produrre, ma resta un
+Il Q-Q plot riguarda la forma della distribuzione, e non dice se i residui
+siano rumore bianco. Confronta i quantili empirici dei residui con quelli di
+una distribuzione normale: se i punti stanno su una retta, la distribuzione dei
+residui è vicina a una normale, come si assume quando si scrive la
+verosimiglianza gaussiana. Il grafico è rapido da produrre, ma resta un
 giudizio a occhio.
 
-Il test di Ljung-Box è quantitativo, e verifica congiuntamente le prime $\ell$
-autocorrelazioni dei residui:
+Il test di Ljung-Box riguarda invece la memoria rimasta, e verifica
+congiuntamente le prime $\ell$ autocorrelazioni dei residui:
 
 $$
 Q = n(n+2) \sum_{k=1}^{\ell} \frac{\hat\rho_k^2}{n-k},
@@ -1188,19 +1212,20 @@ $p+q$, altrimenti i gradi di libertà del test diventano nulli o negativi
 
 Il numero di gradi di libertà, però, cambia il risultato. Applicato ai residui
 di un ARMA stimato, il test va calcolato con $\ell - (p+q)$ gradi di libertà e
-non con $\ell$ {cite}`hyndman2021forecasting`. La ragione è che i parametri
-stimati sono stati scelti proprio per rendere i residui il più possibile privi
-di autocorrelazione, e l'assenza di autocorrelazione ottenuta in questo modo non
-può quindi contare come prova.
+non con $\ell$ {cite}`hyndman2021forecasting`. La ragione è che i coefficienti
+AR e MA sono stati adattati agli stessi dati, e quell'adattamento toglie ai
+residui una parte dell'autocorrelazione: ogni coefficiente stimato consuma un
+grado di libertà (la costante no), e di quella riduzione bisogna tenere conto.
 Omettere la correzione è la scorciatoia più diffusa in questa materia (le
 librerie la consentono, perché il parametro va passato esplicitamente), e
 produce sempre un risultato ottimistico: aumenta il $p$-value, cioè fa sembrare
-adeguati modelli che lo sono meno. Sull'ARMA scelto con seicento osservazioni le
-due letture danno $0{,}71$ senza correzione e $0{,}51$ con la correzione.
+i modelli più adeguati di quanto siano. Sull'ARMA scelto con seicento
+osservazioni le due letture danno $0{,}71$ senza correzione e $0{,}51$ con la
+correzione.
 
 Anche il verso del test richiede attenzione, perché è controintuitivo: qui si
 spera di non rifiutare l'ipotesi nulla. Un $p$-value alto significa «non c'è
-evidenza di struttura residua», cioè il modello è adeguato; un $p$-value basso
+evidenza di struttura residua», e il modello si può tenere; un $p$-value basso
 significa che una parte della struttura è rimasta fuori dal modello. È il verso
 opposto a quello dell'ADF del passo 1.
 
@@ -1234,10 +1259,11 @@ migliore possibile, perché indica che il modello ha estratto dalla serie tutta
 la regolarità che conteneva.
 
 La risposta del test è un numero fra $0$ e $1$, il $p$-value introdotto nella
-{doc}`sezione su probabilità e statistica </Matematica/probabilita-statistica>`:
-la probabilità che errori privi di qualunque regolarità ne mostrino per puro
-caso una almeno altrettanto marcata. Il valore va letto al contrario di quanto
-verrebbe naturale. Un valore alto indica che negli errori non c'è evidenza di
+{doc}`sezione su probabilità e
+statistica </Matematica/probabilita-statistica>`: la probabilità che errori
+privi di qualunque regolarità ne mostrino per puro caso una marcata almeno
+quanto quella osservata. Il valore va letto al contrario di quanto verrebbe
+naturale. Un valore alto indica che negli errori non c'è evidenza di
 regolarità, e il modello va bene finché non se ne trova uno migliore; un valore
 vicino a zero indica che una regolarità c'è, e che il modello l'ha lasciata
 fuori. Per convenzione la soglia usata è $0{,}05$.
@@ -1401,7 +1427,7 @@ ugualmente bene i due obiettivi non coincidono. Se l'obiettivo è identificare i
 modello vero, è più adatto il BIC, un criterio affine che penalizza i parametri
 tanto più severamente quante più osservazioni ci sono.
 
-Su tutti i semi e per entrambe le numerosità vale invece un'altra conclusione:
+Con tutti i semi e con entrambe le numerosità vale invece un'altra conclusione:
 il test di Ljung-Box sul modello scelto non rifiuta mai, e il $p$-value più
 basso nei quaranta esperimenti è $0{,}13$. Questo non prova che i modelli siano
 giusti. Con un test ben tarato e prove indipendenti, un minimo così alto si
@@ -1423,10 +1449,11 @@ scelto su quegli stessi giorni, otterremmo un valore migliore di quello reale,
 perché il modello è stato scelto conoscendo anche i giorni che avrebbero dovuto
 servire a valutarlo.
 
-Con l'AIC il danno è limitato, perché l'AIC non pretende di stimare quanto il
-modello sbaglierà su giorni nuovi: misura soltanto quanto il modello aderisce ai
-giorni già visti, penalità compresa. Il problema diventa grave quando la scelta
-si basa sull'errore misurato su un tratto di serie tenuto da parte, cioè nel
+Con l'AIC il danno è limitato, perché la penalità serve proprio a togliere, in
+media, il vantaggio che ogni modello ha sui giorni su cui è stato stimato; e
+l'AIC si usa per confrontare i modelli fra loro, non per dire di quanto
+sbaglierà quello scelto. Il problema diventa grave quando la scelta si basa
+sull'errore misurato su un tratto di serie tenuto da parte, cioè nel
 backtesting: in quel caso la scelta del modello va fatta all'interno di quel
 procedimento, e non prima.
 
@@ -1470,16 +1497,16 @@ indicare quanto le serie possono sbagliare *insieme*, ma non dà previsioni
 migliori; e i suoi parametri, il cui numero cresce con il quadrato del numero di
 serie, vanno stimati comunque.
 
-Per verificarlo esiste un test, proposto nel 1969 dall'economista Clive Granger,
-da cui prende il nome {cite}`granger1969investigating`. Il difetto
+Per verificarlo esiste un test, proposto nel 1969 dall'economista Clive
+Granger, da cui prende il nome {cite}`granger1969investigating`. Il difetto
 maggiore del test è il nome: si parla di «causalità di Granger», ma il test non
-dice affatto che una serie provoca l'altra. [Dice soltanto che il passato di una
-serie aiuta a prevedere l'altra]{.pt-matita}. Se le vendite di gelato e quelle
-di condizionatori salgono insieme d'estate, ciascuna delle due «prevede» molto
-bene l'altra, ma a farle salire entrambe è il caldo, che non è né l'una né
-l'altra. Il test fa un'affermazione sui dati, non sul mondo, e chi la usa come
-prova di un rapporto di causa commette un errore che ha prodotto mezzo secolo di
-equivoci.
+dice affatto che una serie provoca l'altra. [Dice soltanto che il passato di
+una serie aiuta a prevedere l'altra]{.pt-matita}. Se le vendite di gelato e
+quelle di condizionatori salgono insieme d'estate, il passato di ciascuna delle
+due serie può aiutare a «prevedere» l'altra, ma a farle salire entrambe è il
+caldo, che non è né l'una né l'altra. Il test fa un'affermazione sui dati, non
+sul mondo, e chi la usa come prova di un rapporto di causa commette un errore
+che ha prodotto mezzo secolo di equivoci.
 
 `````
 
@@ -1515,36 +1542,37 @@ $$
 \mathbf{A}_p \mathbf{x}_{t-p} + \boldsymbol{\varepsilon}_t ,
 $$
 
-dove le $\mathbf{A}_i$ sono matrici $N \times N$. La condizione di stazionarietà
-è l'analogo multivariato di quella dell'AR: le radici di
+dove le $\mathbf{A}_i$ sono matrici $N \times N$. La condizione di
+stazionarietà è l'analogo multivariato di quella dell'AR: le radici di
 $\det(\mathbf{I} - \mathbf{A}_1 z - \dots - \mathbf{A}_p z^p)$ devono stare
 fuori dal cerchio unitario. Il numero di parametri cresce come $pN^2$, a cui si
-aggiungono le $N$ intercette e gli $N(N+1)/2$ elementi della covarianza delle
-innovazioni; per questo il VAR è praticabile su poche serie e diventa
-rapidamente ingestibile su molte.
+aggiungono le $N$ intercette e gli $N(N+1)/2$ elementi distinti della
+covarianza delle innovazioni; per questo il VAR è praticabile su poche serie e
+diventa rapidamente ingestibile su molte.
 
 Il **test di causalità di Granger** verifica se i ritardi di una serie
-migliorano significativamente la previsione di un'altra rispetto ai soli ritardi
-di quest'ultima. È un test $F$ fra due regressioni annidate, con l'ipotesi nulla
-che i coefficienti aggiuntivi siano tutti nulli, e richiede serie stazionarie.
-Il verso è quello dell'ADF del passo 1, non quello del KPSS: si spera di
-rifiutare, perché un rifiuto indica che i ritardi dell'altra serie servono. Un
-$p$-value basso dice quindi «Granger-causa», mentre un $p$ alto dice che i
-ritardi incrociati non migliorano la previsione. Poiché il test è asimmetrico,
-va eseguito in entrambe le direzioni. Il verdetto dipende inoltre dalle altre
-variabili presenti nella regressione, perché una causalità di Granger fra due
-serie può scomparire appena se ne aggiunge una terza, come accade spesso sui
-dati reali; e dipende anche dal numero di ritardi scelto.
+migliorano significativamente la previsione di un'altra rispetto ai soli
+ritardi di quest'ultima. È un test $F$ fra due regressioni annidate, con
+l'ipotesi nulla che i coefficienti aggiuntivi siano tutti nulli, e richiede
+serie stazionarie. Il verso è quello dell'ADF del passo 1, non quello del KPSS:
+si spera di rifiutare, perché un rifiuto indica che i ritardi dell'altra serie
+servono. Un $p$-value basso dice quindi «Granger-causa», mentre un $p$ alto
+dice che non ci sono prove che i ritardi incrociati migliorino la previsione.
+Poiché il test è asimmetrico, va eseguito in entrambe le direzioni. Il verdetto
+dipende inoltre dalle altre variabili presenti nella regressione, perché una
+causalità di Granger fra due serie può scomparire appena se ne aggiunge una
+terza, come accade spesso con i dati reali; e dipende anche dal numero di
+ritardi scelto.
 
 Il test di Granger, però, *non* è un test di validità del VAR. Un VAR le cui
-matrici $\mathbf{A}_i$ risultano diagonali (o diagonali a blocchi) è un modello
-perfettamente specificato, che si riduce a tanti AR univariati. Rispetto alla
-stima separata di quegli AR, il VAR continua ad aggiungere qualcosa ogni volta
-che le innovazioni $\boldsymbol{\varepsilon}_t$ sono correlate nello stesso
-istante, sia per gli intervalli congiunti sia per le funzioni di risposta
-d'impulso. Il test di Granger è un test di esclusione su un blocco di
-coefficienti: risponde alla domanda «i ritardi incrociati servono?», non alla
-domanda «il VAR è lecito?».
+matrici $\mathbf{A}_i$ risultano diagonali è un modello perfettamente
+specificato, che si riduce a tanti AR univariati (a tanti VAR più piccoli, se
+le matrici sono diagonali a blocchi). Rispetto alla stima separata di quegli
+AR, il VAR continua ad aggiungere qualcosa ogni volta che le innovazioni
+$\boldsymbol{\varepsilon}_t$ sono correlate nello stesso istante, sia per gli
+intervalli congiunti sia per le funzioni di risposta all'impulso. Il test di
+Granger è un test di esclusione su un blocco di coefficienti: risponde alla
+domanda «i ritardi incrociati servono?», non alla domanda «il VAR è lecito?».
 
 Il nome trae in inganno, perché [la causalità di Granger non è
 causalità]{.pt-matita}: è **precedenza predittiva**, e soltanto questo. Due
@@ -1579,24 +1607,26 @@ sbiadisce sempre allo stesso ritmo]{.pt-matita}: nitido per ieri, sfocato per la
 settimana scorsa, quasi assente per un anno fa.
 
 Non serve conservare il registro di tutti i giorni passati: basta un solo
-numero, la stima di ieri, che ogni sera si sposta un poco verso il valore appena
-osservato. Di quanto si sposti lo decide una manopola. Se la manopola è girata
-tutta da un lato, il metodo insegue ogni oscillazione e dimentica in fretta; se
-è girata tutta dall'altro, il metodo cambia stima lentamente. Con la manopola a
-30 su 100, il giorno di oggi riceve un peso di 30, ieri il settanta per cento di
-quel peso, cioè 21, l'altro ieri quasi 15, e così via: ogni aggiornamento,
-infatti, conserva il settanta per cento della stima precedente.
+numero, la stima di ieri, che ogni sera si sposta un poco verso il valore
+appena osservato. Di quanto si sposti lo decide una manopola. Se la manopola è
+girata tutta da un lato, il metodo insegue ogni oscillazione e dimentica in
+fretta; più la si gira dall'altro, più lentamente il metodo cambia stima, fino
+a non cambiarla affatto. Con la manopola a 30 su 100, il giorno di oggi riceve
+un peso di 30, ieri il settanta per cento di quel peso, cioè 21, l'altro ieri
+quasi 15, e così via: ogni aggiornamento, infatti, conserva il settanta per
+cento della stima precedente.
 
 La versione di base tiene conto soltanto del livello, cioè di dove si trova la
 serie in questo momento. Se la serie sale con regolarità, serve anche una stima
 di *quanto* sale, e si aggiunge il trend. Se la serie ha un'oscillazione
-stagionale, si aggiunge anche quella. I gradini sono quindi tre: il livello, poi
-livello e trend, poi livello, trend e stagionalità. Con tutte e tre le
-componenti il metodo si chiama Holt-Winters, dal nome dei due studiosi che lo
-misero a punto fra il 1957 e il 1960: Charles Holt per il livello e la tendenza,
-Peter Winters per la stagione. Se la tendenza va prolungata molto in avanti, la
-si smorza, perché nessuna crescita dura per sempre, e una salita che si attenua
-gradualmente sbaglia meno di una che prosegue invariata per anni.
+stagionale, si aggiunge anche quella. I gradini sono quindi tre: il livello,
+poi livello e trend, poi livello, trend e stagionalità. Con tutte e tre le
+componenti il metodo si chiama Holt-Winters, dal nome di due studiosi: Charles
+Holt lo propose nel 1957, con la tendenza e con la stagione, e Peter Winters
+nel 1960 lo mise alla prova su serie reali. Se la tendenza va prolungata molto
+in avanti, la si smorza, perché nessuna crescita dura per sempre, e una salita
+che si attenua gradualmente sbaglia meno di una che prosegue invariata per
+anni.
 
 `````
 
@@ -1743,9 +1773,9 @@ sulla scheda si scrive quindi quarantuno virgola tre. Un numero con la virgola
 non può essere un conteggio di pezzi, ma è una stima legittima.
 
 Se i due margini sono dichiarati correttamente, quella proporzione è l'unica che
-rende l'errore più piccolo possibile nel lungo periodo. In una singola giornata
-spostarsi un po’ di più o un po’ di meno può dare per caso un risultato
-migliore, ma su mille giornate nessun'altra proporzione fa meglio.
+rende l'errore il più piccolo possibile nel lungo periodo. In una singola
+giornata spostarsi un po’ di più o un po’ di meno può dare per caso un
+risultato migliore, ma su mille giornate nessun'altra proporzione fa meglio.
 
 Dopo la stima c'è un secondo numero da aggiornare: il margine di errore di ciò
 che si è appena scritto. Dopo un conteggio si sa più di prima, quindi il margine
@@ -1757,11 +1787,11 @@ osserva la misura, correggi in proporzione alla fiducia che hai nei due numeri.
 Il procedimento si chiama filtro perché lascia passare l'informazione contenuta
 nella misura e trattiene il rumore.
 
-Su un articolo a bassa rotazione, di quelli che restano fermi sullo scaffale per
-mesi, il gestionale non ha movimenti da registrare, quindi la previsione è
+Su un articolo a bassa rotazione, di quelli che restano fermi sullo scaffale
+per mesi, il gestionale non ha movimenti da registrare, quindi la previsione è
 semplicemente «oggi come ieri». Se inoltre i due margini restano gli stessi
 giorno dopo giorno, il guadagno smette di cambiare e si stabilizza su un valore
-fisso. La regola diventa allora: la nuova stima è una piccola frazione del
+fisso. La regola diventa allora: la nuova stima è una frazione fissa del
 conteggio di oggi più la parte restante della stima di ieri. È esattamente il
 lisciamento esponenziale, e [la posizione della sua manopola dipende dal
 confronto fra quanto varia la grandezza che si vuole conoscere e quanto sbaglia
@@ -1790,24 +1820,24 @@ Tutto questo vale a due condizioni: che la previsione si faccia per somme (i
 pezzi di ieri più gli arrivi meno le uscite) e che gli errori siano distribuiti
 attorno allo zero, cioè siano tanto in eccesso quanto in difetto. Se qualcuno
 sottrae pezzi dal magazzino, gli errori vanno sempre nello stesso verso, e
-nessuna scelta del guadagno lo corregge: in quel caso è sbagliato il modello, ed
-è il modello che va cambiato.
+nessuna scelta del guadagno li corregge: in quel caso è sbagliato il modello,
+ed è il modello che va cambiato.
 
 C'è poi un secondo modo in cui il metodo fallisce. Il bancale di stamattina o è
 arrivato o non è arrivato, quindi i pezzi sono quaranta oppure cinquanta, e
 scrivere quarantacinque con un margine largo è una semplificazione ingannevole,
 perché quarantacinque non è mai stato un valore possibile. In questo caso serve
 uno strumento diverso: si tengono molte schede in parallelo, una per ogni
-ipotesi, e a ogni conteggio si dà più peso a quelle che avevano previsto meglio,
-eliminando le peggiori e duplicando le migliori. È il filtro a particelle, il
-cui limite è il numero di schede: ne servono tante di più quante più grandezze
-si seguono insieme.
+ipotesi, e a ogni conteggio si dà più peso a quelle che avevano previsto
+meglio, eliminando le peggiori e duplicando le migliori. È il filtro a
+particelle, il cui limite è il numero di schede: più grandezze si seguono
+insieme, più schede servono.
 
 `````
 
 `````{tab} Superiore
 
-Il modello a **livello locale** è il più semplice modello in spazio di stato che
+Il modello a **livello locale** è il più semplice modello a spazio di stato che
 abbia un'utilità pratica: uno stato scalare che segue una passeggiata aleatoria,
 e una misura rumorosa di quello stato,
 
@@ -1976,8 +2006,9 @@ for t in range(1, passi):
 print(round(np.abs(stima[100:] - ses[100:]).max(), 10),   # la distanza massima
       round((1 - alfa) ** 100, 10))                       # e 0,8 alla cento
 
-# quanto serve: errore quadratico medio contro il livello vero, e il valore
-# che la teoria prevede a regime, cioe' la radice di (1 - alfa) * v
+# quanto serve: radice dell'errore quadratico medio (RMSE) contro il livello
+# vero, e il valore che la teoria prevede a regime, cioe' la radice di
+# (1 - alfa) * v
 rmse = lambda a: float(np.sqrt(np.mean((a - livello) ** 2)))
 print(round(rmse(misura), 4), round(rmse(stima), 4),      # misura, filtro
       round(np.sqrt((1 - alfa) * v), 4))                  # e teoria a regime
@@ -2016,27 +2047,28 @@ $0{,}9752$ e quello del filtro $0{,}4171$, contro un valore teorico a regime di
 $0{,}4472$. L'errore del filtro è quindi meno della metà di quello della misura,
 senza che il filtro usi alcun dato futuro.
 
-Le ultime due righe mostrano i due modi di sbagliare le varianze. Dichiarando la
-varianza della misura venticinque volte più piccola del vero, l'errore sale a
-$0{,}6608$, perché il filtro insegue il rumore; dichiarandola venticinque volte
-più grande, sale a $0{,}6819$, perché il filtro smette di tenere conto della
-misura. Con un errore di venticinque volte i due casi quasi si equivalgono, e su
-un'altra serie il loro ordine si può invertire; in entrambi si perde quasi metà
-del miglioramento, ma si resta comunque sotto lo $0{,}9752$ della misura grezza.
-Con un errore di mille volte i due casi si separano: il filtro che ignora la
-misura supera l'errore della misura grezza ($1{,}1446$ contro $0{,}9752$),
-mentre l'altro resta appena sotto ($0{,}9551$). Il filtro che ignora la misura è
-anche il più insidioso dei due, perché produce una curva liscia e convincente
-che si allontana lentamente dalla realtà.
+Le ultime due righe mostrano i due modi di sbagliare le varianze. Dichiarando
+la varianza della misura venticinque volte più piccola del vero, l'errore sale
+a $0{,}6608$, perché il filtro insegue il rumore; dichiarandola venticinque
+volte più grande, sale a $0{,}6819$, perché il filtro tiene troppo poco conto
+della misura. Con un errore di venticinque volte i due casi quasi si
+equivalgono, e su un'altra serie il loro ordine si può invertire; in entrambi
+si perde quasi metà del miglioramento, ma si resta comunque sotto lo $0{,}9752$
+della misura grezza. Con un errore di mille volte i due casi si separano: il
+filtro che ignora la misura supera l'errore della misura grezza ($1{,}1446$
+contro $0{,}9752$), mentre l'altro resta appena sotto ($0{,}9551$). Il filtro
+che ignora la misura è anche il più insidioso dei due, perché produce una curva
+liscia e convincente che si allontana lentamente dalla realtà.
 
 Il filtro di Kalman ha un uso ben più ampio del lisciamento esponenziale, e per
 questo trova posto fra i modelli classici. Scritto in forma di spazio di stato,
-anche un ARIMA ha uno stato nascosto e una misura rumorosa. Il filtro scorre
-una volta i dati e calcola dalle innovazioni quanto il modello è in accordo con
-la serie osservata, cioè la sua verosimiglianza, e a partire da questa si
-cercano i coefficienti. È così che le librerie stimano un ARIMA. La forma a
-spazio di stato fornisce inoltre a questi modelli la forbice attorno alla
-previsione puntuale, con il filtro oppure, per i modelli ETS, senza.
+anche un ARIMA ha uno stato nascosto, che si conosce soltanto attraverso la
+serie osservata. Il filtro scorre una volta i dati e calcola dalle innovazioni
+quanto il modello è in accordo con la serie osservata, cioè la sua
+verosimiglianza, e a partire da questa si cercano i coefficienti. È così che le
+librerie stimano un ARIMA. La forma a spazio di stato fornisce inoltre a questi
+modelli la forbice attorno alla previsione puntuale, con il filtro oppure, per
+i modelli ETS, senza.
 
 ## Quando i classici bastano (o battono il deep learning)
 
@@ -2047,14 +2079,15 @@ i primi. Nella M4 del 2018 vinse un modello ibrido, che conservava una parte di
 quei metodi.
 
 La quinta edizione, la M5 del 2020, ha cambiato il quadro su un punto preciso.
-Le serie erano quarantaduemila: le vendite giornaliere dei negozi Walmart,
-organizzate a piramide: il singolo prodotto in un negozio, poi il reparto, il
-negozio, lo stato, e ogni livello è la somma di quelli sottostanti (per questo
-si parla di serie gerarchiche). Insieme alle vendite erano disponibili i prezzi
-e il calendario. I primi classificati usavano alberi potenziati, cioè gli
-ensemble di alberi decisionali della {doc}`sezione sui metodi
-ensemble </MachineLearning/alberi-ensemble>`. Ciascun modello era addestrato su
-tutte le serie insieme invece che su una alla volta (un cosiddetto modello
+Le serie erano quasi quarantatremila: le vendite giornaliere dei negozi
+Walmart, organizzate a piramide: il singolo prodotto in un negozio, poi il
+reparto, il negozio, lo stato, e ogni livello è la somma di quelli sottostanti
+(per questo si parla di serie gerarchiche). Insieme alle vendite erano
+disponibili i prezzi e il calendario. Quattro dei primi cinque classificati
+usavano alberi potenziati, cioè gli ensemble di alberi decisionali della
+{doc}`sezione sui metodi ensemble </MachineLearning/alberi-ensemble>`. Ciascun
+modello era addestrato su molte serie insieme, ad esempio tutte quelle di un
+negozio o di un reparto, invece che su una alla volta (un cosiddetto modello
 globale), e superava nettamente le linee di base statistiche
 {cite}`makridakis2022m5`. Quando le serie sono numerose, collegate fra loro e
 ricche di informazioni esterne, un modello globale può imparare ciò che un
@@ -2070,7 +2103,8 @@ anche quando la serie è corta o disturbata.
 La seconda ragione è la **frugalità di dati**. Gran parte delle serie reali (le
 vendite mensili di un prodotto, i pazienti di un reparto) ha poche decine o
 centinaia di osservazioni, troppo poche per addestrare una rete neurale, che
-richiede grandi quantità di dati, ma più che sufficienti per un ARIMA.
+richiede grandi quantità di dati, ma spesso sufficienti per un ARIMA di pochi
+parametri.
 
 La terza ragione è l’**interpretabilità**. La frazione con cui il passato pesa
 sul futuro, la componente stagionale, la forbice entro cui il modello dichiara
@@ -2188,27 +2222,29 @@ può fidare* di quella retta assume che i punti siano indipendenti, e dichiara
 quindi una precisione che non c'è.
 
 In questo caso, però, il problema non si presenta. In un AR(1) correttamente
-specificato, gli scarti fra il valore vero e quello previsto dalla retta *sono*
-le scosse casuali del modello, e le scosse casuali non sono legate fra loro. Il
-problema si presenterebbe se in quegli scarti restasse ancora una regolarità, ed
-è per questo che esaminarli è un passo da non saltare.
+specificato, gli scarti fra il valore osservato e quello previsto dalla retta
+vera *sono* le scosse casuali del modello, e quelli dalla retta stimata ne
+differiscono poco; e le scosse casuali non sono legate fra loro. Il problema si
+presenterebbe se in quegli scarti restasse ancora una regolarità, ed è per
+questo che esaminarli è un passo da non saltare.
 
 La seconda cautela riguarda la stima che, ripetuta ventimila volte, cade in
 media sotto il valore vero. La causa sta nel modo stesso in cui si fa il
 calcolo, e le ragioni sono due. La principale è che nessuno conosce il livello
 attorno a cui la serie oscilla, e lo si stima con la media degli stessi giorni.
 Se per caso in quei giorni la serie è stata quasi sempre sopra il livello vero,
-la media stimata è più alta del vero. Misurati rispetto a questa media, i
-giorni alti sembrano meno alti di quanto fossero, e gli scarti appaiono più
-corti di quelli veri. Una somiglianza misurata su scarti accorciati è più
-debole, e la retta viene un po’ più piatta di quella vera.
+la media stimata è più alta del vero. Misurati rispetto a questa media, che si
+è spostata dalla loro parte, i giorni non sembrano più stare a lungo dallo
+stesso lato: una parte della somiglianza fra un giorno e il successivo scompare
+insieme allo spostamento, e la retta viene un po’ più piatta di quella vera.
 
 C'è anche una ragione minore, che resterebbe pure se il livello fosse noto. Il
-valore di ieri, che usiamo come guida per prevedere quello di oggi, contiene già
-la scossa di ieri, quindi guida ed errore non sono indipendenti come una
-regressione ordinaria richiede. Con cinquecento osservazioni le due cause
-insieme producono un effetto trascurabile; con cinquanta tolgono un decimo al
-valore vero. Molte serie reali sono corte, e chi legge quel numero deve saperlo.
+valore di ieri, che usiamo come guida per prevedere quello di oggi, contiene
+già la scossa di ieri e quelle precedenti, quindi la guida è legata a una parte
+degli errori, mentre una regressione ordinaria la vuole indipendente da tutti.
+Con cinquecento osservazioni le due cause insieme producono un effetto
+trascurabile; con cinquanta tolgono un decimo al valore vero. Molte serie reali
+sono corte, e chi legge quel numero deve saperlo.
 
 `````
 
@@ -2224,16 +2260,16 @@ l'errore è rumore bianco per costruzione, mentre gli errori standard ordinari
 diventano inaffidabili quando l'errore ha una struttura.
 
 La seconda riguarda la natura della regressione. Regredire una serie su un suo
-valore ritardato non è del tutto una regressione ordinaria, perché il regressore
-non è indipendente dall'errore passato, cioè viene meno l'esogeneità stretta. La
-stima resta consistente, ma in campione finito è distorta verso lo zero, di
-circa $(1+3\phi)/n$ quando la media va stimata insieme a $\phi$. Di questa
-distorsione, circa $2\phi/n$ viene dalla dipendenza fra regressore ed errore, e
-resterebbe anche a media nota; il resto, $(1+\phi)/n$, viene dal dover stimare
-la media sugli stessi dati, e con $\phi = 0{,}6$ è la parte maggiore. Con
-cinquecento osservazioni la formula dà sei millesimi, con cinquanta sei
-centesimi, cioè il 10% del valore vero, e la prova ripetuta misura $-0{,}005$ e
-$-0{,}058$.
+valore ritardato non è del tutto una regressione ordinaria, perché il
+regressore non è indipendente dall'errore passato, cioè viene meno l'esogeneità
+stretta. La stima resta consistente, ma in campione finito è distorta verso il
+basso, di circa $(1+3\phi)/n$ quando la media va stimata insieme a $\phi$. Di
+questa distorsione, circa $2\phi/n$ viene dalla dipendenza fra regressore ed
+errore, e resterebbe anche a media nota; il resto, $(1+\phi)/n$, viene dal
+dover stimare la media sugli stessi dati, e con $\phi = 0{,}6$ è la parte
+maggiore. Con cinquecento osservazioni la formula dà sei millesimi, con
+cinquanta sei centesimi, cioè il 10% del valore vero, e la prova ripetuta
+misura $-0{,}005$ e $-0{,}058$.
 
 La distorsione resta inferiore all'errore standard, che con cinquanta
 osservazioni è circa il doppio ($0{,}12$). Ripetendo la misura, però, l'effetto
@@ -2245,12 +2281,14 @@ standard a quasi la metà.
 `````
 
 Gli strumenti classici sono ora completi: la decomposizione per capire una
-serie, ARIMA e Holt-Winters per prevederla, ACF e PACF per diagnosticarla. La
-{doc}`sezione su validazione e feature </SerieTemporali/validazione-e-feature>`
-affronta la domanda finora lasciata da parte, cioè come si valida un modello di
-serie temporale senza usare informazioni dal futuro, e poi come si trasformano
-le serie in colonne di una tabella, da fornire ai modelli tabellari già
-incontrati nel {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
+serie, ARIMA e Holt-Winters per prevederla, SARIMAX e VAR per le informazioni
+esterne e per più serie insieme, il filtro di Kalman per le misure rumorose,
+ACF e PACF per la diagnosi. La {doc}`sezione su validazione e
+feature </SerieTemporali/validazione-e-feature>` affronta la domanda finora
+lasciata da parte, cioè come si valida un modello di serie temporale senza
+usare informazioni dal futuro, e poi come si trasformano le serie in colonne di
+una tabella, da fornire ai modelli tabellari già incontrati nel {doc}`capitolo
+sul Machine Learning </MachineLearning/overview>`.
 
 `````{tab} Elementare
 
@@ -2285,7 +2323,7 @@ incontrati nel {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
   l’AIC, che tiene conto insieme di quanto il modello spiega e di quanti
   parametri usa, e che sotto le due unità di differenza non preferisce nessun
   modello. Poi si esaminano gli errori: se contengono ancora una regolarità, il
-  modello l'ha lasciata sfuggire.
+  modello se l'è lasciata sfuggire.
 - Le informazioni esterne entrano in un SARIMAX, purché se ne conosca il valore
   futuro; se più serie si influenzano a vicenda, si usa un VAR. La «causalità di
   Granger» dice che il passato di una serie aiuta a prevederne un'altra, non che
@@ -2299,8 +2337,9 @@ incontrati nel {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
   caso diventa il lisciamento esponenziale, di cui spiega la manopola. L'errore
   tipico è dichiarare lo strumento più o meno preciso di quanto sia, e lo si
   riconosce dalle sorprese, che con margini corretti hanno la grandezza
-  prevista. Il filtro funziona finché gli errori sono tanto in eccesso quanto in
-  difetto e le ipotesi plausibili non sono due, lontane fra loro.
+  prevista. Il filtro funziona finché la previsione si fa per somme, gli errori
+  sono tanto in eccesso quanto in difetto e le ipotesi plausibili non sono due,
+  lontane fra loro.
 - I modelli classici sono robusti, richiedono poche osservazioni e si possono
   spiegare a chi deve decidere: nelle competizioni M restano una linea di base
   molto difficile da battere, anche se nella M5, con serie numerose, collegate
@@ -2321,16 +2360,16 @@ incontrati nel {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
   al livello). La forma moltiplicativa si linearizza con il logaritmo, purché al
   ritorno si ricordi che esponenziare dà la mediana e non la media.
 - Quasi tutti i modelli classici richiedono la stazionarietà, e lo strumento
-  dipende dal tipo di non stazionarietà: si differenzia
-  ($\nabla x_t = x_t - x_{t-1}$) contro un trend stocastico e si detrendizza
-  contro un trend deterministico. Ciascuna operazione sbaglia nel caso che
-  l'altra risolve. Differenziare un trend deterministico sovradifferenzia e, con
-  rumore bianco attorno alla retta, produce $\rho_1 = -0{,}5$, varianza doppia e
-  $\theta$ sul bordo della regione di invertibilità; detrendizzare una radice
-  unitaria lascia la serie non stazionaria. La stazionarietà si verifica con ADF
-  e KPSS, che hanno ipotesi nulle opposte. ACF e PACF identificano gli ordini
-  sui processi puri: la PACF si annulla dopo il ritardo $p$ di un AR, l'ACF dopo
-  il ritardo $q$ di un MA, dove «annullarsi» vuol dire cadere entro
+  dipende dal tipo di non stazionarietà: si differenzia ($\nabla x_t = x_t -
+  x_{t-1}$) contro un trend stocastico e si detrendizza contro un trend
+  deterministico. Ciascuna operazione sbaglia nel caso che l'altra risolve.
+  Differenziare un trend deterministico è una differenziazione di troppo e, con
+  rumore bianco attorno alla retta, produce $\rho_1 = -0{,}5$, varianza doppia
+  e $\theta$ sul bordo della regione di invertibilità; detrendizzare una radice
+  unitaria lascia la serie non stazionaria. La stazionarietà si verifica con
+  ADF e KPSS, che hanno ipotesi nulle opposte. ACF e PACF identificano gli
+  ordini sui processi puri: la PACF si annulla dopo il ritardo $p$ di un AR,
+  l'ACF dopo il ritardo $q$ di un MA, dove «annullarsi» vuol dire cadere entro
   $\pm 1{,}96/\sqrt{n}$, una banda puntuale. Su un ARMA nessuna delle due si
   annulla, e gli ordini si scelgono con una griglia.
 - AR($p$) spiega il valore con i $p$ valori passati, MA($q$) con i $q$ errori
@@ -2339,22 +2378,23 @@ incontrati nel {doc}`capitolo sul Machine Learning </MachineLearning/overview>`.
   {cite}`box2015time`.
 - Un MA($q$) non prevede oltre $q$ passi: per $h > q$ la somma
   $\sum_{i=h}^{q}\theta_i\varepsilon_{T+h-i}$ è vuota e la previsione vale
-  $\mu$, cioè una retta orizzontale al livello medio. Il rimedio, chiedere al
-  più $q$ passi alla volta reinserendo le osservazioni vere, vale solo se i dati
-  arrivano prima della previsione successiva; altrimenti quell'orizzonte resta
-  scoperto. La regola riguarda l'MA puro: in un ARMA causale la parte
+  $\mu$, cioè è una retta orizzontale al livello medio. Il rimedio, chiedere al
+  più $q$ passi alla volta reinserendo le osservazioni vere, vale solo se i
+  dati arrivano prima della previsione successiva; altrimenti quell'orizzonte
+  resta scoperto. La regola riguarda l'MA puro: in un ARMA causale la parte
   autoregressiva fa convergere la previsione a $\mu$ in modo geometrico, senza
   linea piatta.
 - La procedura ha tre passi: rendere stazionaria la serie (fissando $d$),
-  scegliere $(p,q)$ minimizzando l’AIC $= 2k - 2\ln\hat L$ su una griglia (sotto
-  $\Delta = 2$ nessuna preferenza, e una stima non giunta a convergenza ha un
-  AIC inaffidabile), e verificare che i residui siano rumore bianco con il Q-Q
-  plot e con il test di Ljung-Box, calcolato con $\ell - (p+q)$ gradi di
-  libertà, perché omettere la correzione aumenta sempre il $p$-value. Nel test
-  di Ljung-Box si spera di non rifiutare, al contrario dell'ADF. L'AIC è una
+  scegliere $(p,q)$ minimizzando l’AIC $= 2k - 2\ln\hat L$ su una griglia
+  (sotto $\Delta = 2$ nessuna preferenza, e una stima non giunta a convergenza
+  ha un AIC inaffidabile), e verificare che i residui non siano autocorrelati,
+  con il test di Ljung-Box (calcolato con $\ell - (p+q)$ gradi di libertà,
+  perché omettere la correzione aumenta sempre il $p$-value), e che siano
+  normali, con il Q-Q plot. Nel test di Ljung-Box si spera di non rifiutare
+  l'ipotesi nulla, al contrario di quanto accade con l'ADF. L'AIC è una
   quantità relativa, confrontabile solo a parità di dati, ed è per questo che
   $d$ e le trasformazioni non entrano nella griglia.
-- SARIMAX aggiunge variabili esogene (una regressione il cui errore ha a sua
+- SARIMAX aggiunge variabili esogene (è una regressione il cui errore ha a sua
   volta una struttura temporale), ma richiede di conoscerne i valori futuri.
   VAR($p$) modella $N$ serie insieme, con $pN^2$ parametri: se i ritardi
   incrociati non aiutano, il modello resta lecito (e con innovazioni correlate

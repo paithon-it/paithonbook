@@ -43,10 +43,10 @@ risultato si estrae la risposta finale e la si paragona a quella nota, dove i
 problemi hanno una risposta sola e breve, come in matematica. Nei test unitari
 si esegue il codice scritto dal modello e si controlla che si comporti come i
 test pretendono. Nell’esecuzione di strumenti il programma è l’ambiente in cui
-il modello lavora, caso dei turni con strumenti. DeepSeek-R1-Zero usa le prime
+il modello lavora, come nei turni con strumenti. DeepSeek-R1-Zero usa le prime
 due, con in più una ricompensa sul formato che premia il ragionamento racchiuso
-fra due delimitatori, e non applica ai compiti di ragionamento nessun modello di
-ricompensa appreso: durante un addestramento lungo, osservano gli autori, la
+fra due delimitatori, e non applica ai compiti di ragionamento nessun modello
+di ricompensa appreso: durante un addestramento lungo, osservano gli autori, la
 policy impara a strappare a un modello appreso punteggi alti senza risolvere il
 compito, e riaddestrarlo costa {cite}`guo2025deepseek`.
 
@@ -66,16 +66,16 @@ siccome il controllore guarda solo la risposta, chi arriva al numero giusto per
 una strada sbagliata prende uno lo stesso.
 
 Le prove di programmazione si controllano con un esaminatore. Ti dà in mano una
-lista di numeri, tu gliela restituisci in ordine, e lui confronta con quella che
-si aspettava. Se ti fa due domande soltanto, lo studente che ha imparato a
-memoria le due risposte supera la prova come chi ha capito; lo supera anche chi,
-lavorando in fretta, butta via i numeri ripetuti, o chi invece di ricopiare la
-lista su un foglio suo riordina quella dell’esaminatore, che ne perde
-l’originale. Con otto domande (la lista vuota, i numeri ripetuti, la lista che
-deve tornare com’era) cadono quasi tutti. Il voto vale uno se superi tutte le
-domande e zero se ne sbagli una, anche una su otto: è il voto che dà un
-programma, e non lascia mezzi punti. [Il controllo vale quanto le domande che
-si fa]{.pt-matita}.
+lista di numeri, tu gliela restituisci in ordine, e lui la confronta con quella
+che si aspettava. Se ti fa due domande soltanto, lo studente che ha imparato a
+memoria le due risposte supera la prova come chi ha capito; lo supera anche
+chi, lavorando in fretta, butta via i numeri ripetuti, o chi invece di
+ricopiare la lista su un foglio suo riordina quella dell’esaminatore, che ne
+perde l’originale. Con otto domande (la lista vuota, i numeri ripetuti, la
+lista che deve tornare com’era) cadono quasi tutti. Il voto vale uno se superi
+tutte le domande e zero se ne sbagli una, anche una su otto: è il voto che dà
+un programma, e non lascia mezzi punti. [Il controllo vale quanto le domande
+che fa]{.pt-matita}.
 
 `````
 
@@ -192,7 +192,7 @@ ricompensa, e uno che si ricorregge in meglio la guadagna.
 
 Per i test unitari l’esempio ha un problema solo, scrivere una funzione che
 ordina una lista senza modificarla, e cinque soluzioni candidate. Due serie di
-test la giudicano: due test visibili, e otto che includono la lista vuota, i
+test le giudicano: due test visibili, e otto che includono la lista vuota, i
 numeri ripetuti e il controllo che l’originale resti com’era.
 
 ```python
@@ -315,13 +315,13 @@ insegna niente.
 Quanto spesso capita dipende da quanto il problema è alla sua portata. Su un
 problema che lo studente risolve una volta su due, gli otto fogli sono quasi
 sempre misti (99,2% dei casi); su uno che risolve una volta su dieci lo sono 57
-volte su cento, e su uno che risolve una volta su cento appena 8 volte su cento.
-Per questo chi prepara il tavolo di lavoro scarta i problemi dove i fogli
-verrebbero tutti uguali e ne cerca altri, finché ha davanti solo problemi in cui
-i fogli si distinguono, a prezzo di far scrivere fogli che poi butta. Il
-metodo non vede però dentro il foglio: il peso vale per tutte le righe, anche
-per le righe sbagliate di un foglio giusto. [Il gruppo insegna soltanto dove le
-risposte sono diverse]{.pt-matita}.
+volte su cento, e su uno che risolve una volta su cento appena 8 volte su
+cento. Per questo chi prepara il tavolo di lavoro scarta i problemi dove i
+fogli verrebbero tutti uguali e ne cerca altri, fino ad avere davanti solo
+problemi in cui i fogli si distinguono, a prezzo di far scrivere fogli che poi
+butta. Il metodo non vede però dentro il foglio: il peso vale per tutte le
+righe, anche per le righe sbagliate di un foglio giusto. [Il gruppo insegna
+soltanto dove le risposte sono diverse]{.pt-matita}.
 
 Il metro misura qualunque differenza fra i fogli, anche una che non riguarda il
 risultato. Se al voto si aggiunge un decimo di punto per la risposta scritta
@@ -381,9 +381,9 @@ $$
 
 e per ottenere un gruppo misto servono in media $G/s_G(p)$ risposte. Il
 **campionamento dinamico** di DAPO sovracampiona i problemi, scarta quelli con
-accuratezza 0 o 1 nel gruppo, e prosegue finché il lotto è pieno di gruppi misti
-{cite}`yu2025dapo`: paga il costo $G/s_G(p)$ in cambio di un lotto in cui ogni
-gruppo porta gradiente. Il segnale resta quello di un voto sul risultato:
+accuratezza 0 o 1 nel gruppo, e prosegue finché il lotto non è pieno di gruppi
+misti {cite}`yu2025dapo`: paga il costo $G/s_G(p)$ in cambio di un lotto in cui
+ogni gruppo porta gradiente. Il segnale resta quello di un voto sul risultato:
 $\hat{A}_{i,t} = \hat{A}_i$ per ogni $t$, quindi i token sbagliati di una
 risposta giusta vengono rinforzati come gli altri.
 
@@ -522,7 +522,7 @@ spostano con loro: un problema che tutte le risposte risolvono non insegna più
 niente.
 ```
 
-Le risposte generate per scartare un gruppo sono comunque pagate, e il filtro
+Le risposte dei gruppi scartati si pagano comunque, e il filtro
 scambia calcolo con segnale. Gli stessi autori osservano però che non rallenta
 necessariamente l’addestramento: in un sistema sincrono il tempo di generazione
 lo dettano le risposte più lunghe del lotto, e con il campionamento dinamico la
@@ -531,15 +531,15 @@ stessa accuratezza arriva in meno passi.
 ## Il voto diviso per le righe: le distorsioni di lunghezza
 
 Il GRPO assegna il vantaggio a una risposta intera, ma la perdita si calcola
-token per token, e resta da decidere come distribuirla. Nella forma per token
-di Shao e colleghi {cite}`shao2024deepseekmath` la perdita di ogni risposta si
-media sui suoi $T_i$ token, e poi sulle $G$ risposte. La sezione sul
-post-addestramento scrive l’obiettivo a livello di risposta, come l’articolo su
-R1, e lì la divisione per $T_i$ non compare. Liu e colleghi chiamano
-distorsioni questa divisione e quella per la dispersione $\sigma_G$ del
-vantaggio {cite}`liu2025understanding`, e propongono una variante che le toglie
-tutte e due, Dr. GRPO; gli autori di DAPO cambiano il modo in cui si media la
-perdita {cite}`yu2025dapo`.
+token per token, e resta da decidere come distribuire quel vantaggio fra i
+token. Nella forma per token di Shao e colleghi {cite}`shao2024deepseekmath` la
+perdita di ogni risposta si media sui suoi $T_i$ token, e poi sulle $G$
+risposte. La sezione sul post-addestramento scrive l’obiettivo a livello di
+risposta, come l’articolo su R1, e lì la divisione per $T_i$ non compare. Liu e
+colleghi chiamano distorsioni questa divisione e quella per la dispersione
+$\sigma_G$ del vantaggio {cite}`liu2025understanding`, e propongono una
+variante che le toglie tutte e due, Dr. GRPO; gli autori di DAPO cambiano il
+modo in cui si media la perdita {cite}`yu2025dapo`.
 
 `````{tab} Elementare
 
@@ -585,22 +585,22 @@ Nella forma per token, tralasciando il termine $-\beta D_{\mathrm{KL}}$, che
 Shao e colleghi mettono dentro la stessa media per $1/T_i$ e che Dr. GRPO e
 DAPO tolgono del tutto, l’obiettivo è
 $\mathbb{E}\big[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}\ell_{i,t}\big]$,
-con
-$\ell_{i,t} = \min\big(\lambda_{i,t}\hat{A}_i,\ \mathrm{clip}(\lambda_{i,t}, 1-\epsilon, 1+\epsilon)\hat{A}_i\big)$,
-dove $T_i$ è il numero di token di $y_i$ e
-$\lambda_{i,t} = \pi_\theta(y_{i,t} \mid x, y_{i,<t})/\pi_{\theta_{\text{old}}}(y_{i,t} \mid x, y_{i,<t})$
-è il rapporto di importanza del token $t$. Il peso del token $t$ di $y_i$ è
+con $\ell_{i,t} = \min\big(\lambda_{i,t}\hat{A}_i,\
+\mathrm{clip}(\lambda_{i,t}, 1-\epsilon, 1+\epsilon)\hat{A}_i\big)$, dove $T_i$
+è il numero di token di $y_i$ e $\lambda_{i,t} = \pi_\theta(y_{i,t} \mid x,
+y_{i,<t})/\pi_{\theta_{\text{old}}}(y_{i,t} \mid x, y_{i,<t})$ è il rapporto di
+importanza del token $t$. Il peso del token $t$ di $y_i$ è
 $\hat{A}_i/(G\,T_i)$, e il peso complessivo della risposta, sommato su $T_i$
 token, è $\hat{A}_i/G$ indipendente dalla lunghezza. Se $\hat{A}_i < 0$, un
 token di una risposta lunga è penalizzato meno di un token di una breve; se
 $\hat{A}_i > 0$, è premiato meno. Liu e colleghi lo chiamano distorsione di
 lunghezza, e osservano che molte implementazioni del PPO la contengono
 {cite}`liu2025understanding`. La seconda distorsione è la divisione per
-$\sigma_G$, che moltiplica la massa $\sum_i |\hat{A}_i|$ di un gruppo con
-$k = 1$ per $1/\sigma_G \approx 3{,}02$, e di uno con $k = 4$ per 2. Rispetto al
-vantaggio senza $\sigma_G$, i problemi quasi sempre risolti o quasi mai pesano
-1,51 volte di più di quelli equilibrati, anche se in massa assoluta restano
-sotto (5,29 contro 8,00).
+$\sigma_G$, che moltiplica la massa $\sum_i |\hat{A}_i|$ di un gruppo con una
+sola risposta giusta su otto per $1/\sigma_G \approx 3{,}02$, e di uno con
+quattro giuste su otto per 2. Per i problemi risolti quasi sempre o quasi mai
+l’ingrandimento è quindi 1,51 volte quello dei problemi equilibrati, anche se
+in massa assoluta i primi restano sotto (5,29 contro 8,00).
 
 Dr. GRPO toglie entrambe: usa $\hat{A}_i = r_i - \mu_G$ e divide per una
 costante, per esempio il budget di generazione, al posto di $T_i$. Con questa
@@ -611,17 +611,18 @@ del gruppo, $\frac{1}{\sum_j T_j}\sum_{i}\sum_{t}\ell_{i,t}$, che pesa ogni
 token allo stesso modo ed è pensato per le catene lunghe: le risposte lunghe e
 di cattiva qualità, osservano gli autori, sono penalizzate poco dalla media per
 risposta, e questo fa crescere entropia e lunghezza senza motivo
-{cite}`yu2025dapo`. Per le risposte troncate al massimo $L_{\max}$, DAPO
-sostituisce la penalità fissa con una graduale, che parte a
-$L_{\max} - L_{\text{cache}}$, scende linearmente fino a $-1$ e si somma alla
-ricompensa di correttezza, che in DAPO vale $\pm 1$ invece di $\{0, 1\}$ (con
-la standardizzazione la scala non conta, con $r_i - \mu_G$ sì): una soluzione
-corretta ma lunga non è più punita come una sbagliata. Che la distorsione
-spieghi da sola la lunghezza crescente di R1-Zero non è dimostrato: Liu e
-colleghi osservano che con GRPO la lunghezza continua a crescere anche quando
-la ricompensa rallenta, che con Dr. GRPO quella delle risposte sbagliate resta
-più bassa a parità di accuratezza, e scrivono che la crescita può essere
-attribuita *anche* a questa distorsione {cite}`liu2025understanding`.
+{cite}`yu2025dapo`. Al posto della penalità fissa per le risposte troncate al
+massimo $L_{\max}$, DAPO ne usa una graduale, che colpisce anche le risposte
+vicine al massimo. La penalità parte a $L_{\max} - L_{\text{cache}}$, scende
+linearmente fino a $-1$ e si somma alla ricompensa di correttezza, che in DAPO
+vale $\pm 1$ invece di $\{0, 1\}$ (con la standardizzazione la scala non conta,
+con $r_i - \mu_G$ sì): una soluzione corretta ma lunga non è più punita come
+una sbagliata. Che la distorsione spieghi da sola la lunghezza crescente di
+R1-Zero non è dimostrato: Liu e colleghi osservano che con GRPO la lunghezza
+continua a crescere anche quando la ricompensa rallenta, che con Dr. GRPO
+quella delle risposte sbagliate resta più bassa a parità di accuratezza, e
+scrivono che la crescita può essere attribuita *anche* a questa distorsione
+{cite}`liu2025understanding`.
 
 `````
 
@@ -738,23 +739,23 @@ primo lo usa nove volte su dieci e gli riesce otto volte su dieci. Il secondo
 gli riesce quasi sempre, 95 volte su cento, ma lo prova due volte su cento,
 perché la prima volta che l’ha tentato gli è andata male. Gli altri due
 riescono poco. Ogni volta che il primo metodo riesce, lo studente lo usa un po’
-di più. La spinta che un metodo riceve dipende da quanto bene riesce, ma anche
-da quanto lo si usa: uno usato due volte su cento riceve un cinquantesimo della
-spinta di uno usato sempre, anche se riesce meglio. Con otto fogli per volta il
-secondo metodo compare in un gruppo su sette circa (14,9%), e dopo trecento
-aggiornamenti in uno su ventitré circa (4,4%): il primo metodo cresce, il
-secondo si spegne, e lo studente resta fermo a otto fogli giusti su dieci,
-mentre ne avrebbe potuti fare quasi dieci su dieci.
+di più. La spinta che un metodo riceve dipende da quanto riesce meglio della
+media, ma anche da quanto lo si usa: il secondo, provato due volte su cento,
+riceve all'inizio un decimo della spinta del primo, anche se riesce meglio. Con
+otto fogli per volta il secondo metodo compare in un gruppo su sette circa
+(14,9%), e dopo trecento aggiornamenti in uno su ventitré circa (4,4%): il
+primo metodo cresce, il secondo si spegne, e lo studente resta fermo a otto
+fogli giusti su dieci, mentre ne avrebbe potuti fare quasi dieci su dieci.
 
 Passare da otto a trentadue fogli per gruppo non basta: il secondo metodo si
 vede un po’ più spesso, ma dopo gli stessi trecento aggiornamenti la scelta è
-ancora quella sbagliata. Aiuta lo studente che si impone di provare, ogni tanto,
-un metodo diverso dal solito. Un obbligo debole non basta; con un obbligo di
-media forza trova il secondo metodo nel 99% dei casi e riesce nove volte su
-dieci, mentre con un obbligo troppo forte prova un po’ di tutto e riesce
-soltanto otto volte e mezza su dieci. Un’altra correzione agisce sul
-correttore, che per tenere stabile l’addestramento lascia crescere un metodo, in
-un aggiornamento, al più di un quinto del suo peso: per un metodo usato una
+ancora quella sbagliata. Serve che lo studente si imponga di provare, ogni
+tanto, un metodo diverso dal solito. Un obbligo debole non basta; con un
+obbligo di media forza trova il secondo metodo nel 99% dei casi e riesce nove
+volte su dieci, mentre con un obbligo troppo forte prova un po’ di tutto e
+riesce soltanto otto volte e mezza su dieci. Un’altra correzione agisce sul
+correttore, che per tenere stabile l’addestramento lascia crescere un metodo,
+in un aggiornamento, al più di un quinto del suo peso: per un metodo usato una
 volta su cento sono 0,2 punti percentuali. Per uno usato nove volte su dieci il
 tetto sarebbe 18 punti, più dei dieci che gli mancano per arrivare a cento, e
 quindi non lo frena mai. Alzare il tetto a poco più di un quarto allarga il
@@ -782,25 +783,27 @@ $$
 e il GRPO ne stima una versione standardizzata con $G$ campioni. Una strategia
 migliore della media ($m_h > \bar{m}$) vede crescere il proprio parametro
 $\theta_h$, ma con una velocità proporzionale a $\pi_h$, e la sua probabilità
-può perfino calare, perché
-$\dot{\pi}_h = \pi_h\big(\dot{\theta}_h - \sum_{h'}\pi_{h'}\dot{\theta}_{h'}\big)$
-e la strategia dominante, con $\pi_{h'}$ grande, cresce più in fretta. Una
-strategia rara è quindi lenta proprio quando sarebbe la più utile, e la
-probabilità che un gruppo di $G$ risposte la contenga, $1 - (1 - \pi_h)^{G}$,
-è piccola e cala mentre la dominante si rafforza. Nella simulazione le
-strategie sono quattro, con
-$\boldsymbol{\pi} = (0{,}90;\ 0{,}02;\ 0{,}05;\ 0{,}03)$ e
-$\mathbf{m} = (0{,}80;\ 0{,}95;\ 0{,}30;\ 0{,}10)$: la migliore è la seconda,
-e compare in un gruppo da otto con probabilità $0{,}149$. L’entropia
-$H(\boldsymbol{\pi}) = -\sum_h \pi_h \log \pi_h$ parte da $0{,}428$ nat. Dopo
-300 passi con tasso di apprendimento $0{,}3$, su 400 policy indipendenti
-nessuna ha scelto la strategia migliore come dominante, l’entropia media è
-$0{,}079$ nat, l’accuratezza $0{,}797$ e la probabilità che un gruppo contenga
-la migliore è scesa a $0{,}044$, perché $\pi_2$ è calato. Aumentare $G$ a 32
-non cambia la scelta finale. Un termine di entropia $-c\,H(\boldsymbol{\pi})$
-nella perdita lo rimedia: con $c = 0{,}2$ il 99% delle policy trova la
-strategia migliore (accuratezza $0{,}913$), e con $c = 0{,}5$ l’esplorazione
-costa accuratezza ($0{,}863$).
+può perfino calare, perché $\dot{\pi}_h = \pi_h\big(\dot{\theta}_h -
+\sum_{h'}\pi_{h'}\dot{\theta}_{h'}\big)$ e la strategia dominante, con
+$\pi_{h'}$ grande, cresce più in fretta. Una strategia rara è quindi lenta
+proprio quando sarebbe la più utile, e la probabilità che un gruppo di $G$
+risposte la contenga, $1 - (1 - \pi_h)^{G}$, è piccola e cala mentre la
+dominante si rafforza. Nella simulazione le strategie sono quattro, con
+$\boldsymbol{\pi} = (0{,}90;\ 0{,}02;\ 0{,}05;\ 0{,}03)$ e $\mathbf{m} =
+(0{,}80;\ 0{,}95;\ 0{,}30;\ 0{,}10)$: la migliore è la seconda, e compare in un
+gruppo da otto con probabilità $0{,}149$. All'inizio $\bar{m} = 0{,}757$, e il
+gradiente rispetto al parametro della seconda, $0{,}02 \cdot (0{,}95 - 0{,}757)
+\approx 0{,}0039$, è un decimo di quello rispetto al parametro della prima,
+$0{,}90 \cdot (0{,}80 - 0{,}757) = 0{,}0387$. L’entropia $H(\boldsymbol{\pi}) =
+-\sum_h \pi_h \log \pi_h$ parte da $0{,}428$ nat. Dopo 300 passi con tasso di
+apprendimento $0{,}3$, su 400 policy indipendenti nessuna ha scelto la
+strategia migliore come dominante, l’entropia media è $0{,}079$ nat,
+l’accuratezza $0{,}797$ e la probabilità che un gruppo contenga la migliore è
+scesa a $0{,}044$, perché $\pi_2$ è calato. Aumentare $G$ a 32 non cambia la
+scelta finale. Un termine di entropia $-c\,H(\boldsymbol{\pi})$ nella perdita
+vi rimedia: con $c = 0{,}2$ il 99% delle policy trova la strategia migliore
+(accuratezza $0{,}913$), e con $c = 0{,}5$ l’esplorazione costa accuratezza
+($0{,}863$).
 
 Il rimedio di DAPO agisce sul taglio del PPO e non sull’entropia. Con vantaggio
 positivo il rapporto $\lambda_{i,t}$ è tagliato a $1 + \epsilon$, quindi un
@@ -830,11 +833,12 @@ il rimedio generico; non dice che Clip-Higher funzioni.
 
 `````
 
-La simulazione ripete l’addestramento su 400 policy indipendenti, campionate da
-un unico generatore con seme fisso, e riporta quale quota ha scelto la strategia
-migliore, l’accuratezza e l’entropia finali, e la probabilità che un gruppo
-contenga la strategia migliore. In coda tabula il margine che il taglio del PPO
-lascia a un token raro e a uno frequente.
+La simulazione ripete l’addestramento su 400 policy indipendenti, che partono
+uguali e si separano per le risposte estratte (il generatore è uno solo, con
+seme fisso), e riporta quale quota ha scelto la strategia migliore,
+l’accuratezza e l’entropia finali, e la probabilità che un gruppo contenga la
+strategia migliore. In coda tabula il margine che il taglio del PPO lascia a un
+token raro e a uno frequente.
 
 ```python
 import torch
@@ -940,7 +944,7 @@ finale equivale a quella nota e $-1$ altrimenti {cite}`feng2026retool`;
 Search-R1 con un motore di ricerca, con un confronto esatto sulla risposta
 {cite}`jin2025searchr1`. Il tema della sezione sugli {doc}`strumenti
 dell’agente </Agenti/agenti-e-tool-use>` diventa un problema di addestramento:
-quali token imparare.
+da quali token imparare.
 
 `````{tab} Elementare
 
@@ -956,15 +960,16 @@ scritto]{.pt-matita}.
 
 Su cinque fogli, tre danno la risposta giusta: quello che calcola bene al primo
 colpo, quello che scrive male un comando, legge l’errore della calcolatrice
-(«rang» non esiste) e rifà il calcolo, e quello che scrive direttamente 385,
-perché il risultato lo sapeva già. Gli altri due falliscono: uno sbaglia la
-formula e la calcolatrice, ubbidiente, gli dà 285, e l’altro risponde a
-occhio, 400. Ai tre giusti vanno +0,82 e ai due sbagliati −1,22. Lo studente
-che ha sbagliato e si è corretto prende lo stesso voto di quello che non ha
-sbagliato: l’errore a metà strada non conta, perché l’esame guarda la fine, ed
-è ciò che gli permette di imparare a provare, leggere l’errore e rimediare. Per
-la stessa ragione l’esame non distingue chi ha calcolato da chi ha stampato un
-numero imparato a memoria: prendono tutti e due +0,82.
+(«rang» non esiste) e rifà il calcolo, e quello che fa stampare alla
+calcolatrice direttamente 385, perché il risultato lo sapeva già. Gli altri due
+falliscono: uno sbaglia la formula e la calcolatrice, ubbidiente, gli dà 285, e
+l’altro risponde a occhio, 400. Ai tre giusti va +0,82 e ai due sbagliati
+−1,22. Lo studente che ha sbagliato e si è corretto prende lo stesso voto di
+quello che non ha sbagliato: l’errore a metà strada non conta, perché l’esame
+guarda la fine, ed è ciò che gli permette di imparare a provare, leggere
+l’errore e rimediare. Per la stessa ragione l’esame non distingue chi ha
+calcolato da chi ha stampato un numero imparato a memoria: prendono tutti e due
++0,82.
 
 `````
 
@@ -1008,7 +1013,7 @@ o una ricerca, e il tempo di una verifica entra nel conto dell’addestramento.
 
 `````
 
-La simulazione gira cinque conversazioni complete (i rollout, nel lessico del
+La simulazione esegue cinque conversazioni complete (i rollout, nel lessico del
 rinforzo) sullo stesso problema, la somma dei quadrati da 1 a 10, con un
 interprete Python vero come ambiente. I turni del modello sono scritti a mano,
 perché serve la forma della conversazione e non un modello che la produca.
@@ -1093,11 +1098,12 @@ stampa il numero noto       385              7         1           1      +0.82 
 Il secondo rollout legge l’errore dell’interprete (`NameError`), riscrive il
 comando e arriva a 385: 41 token del modello e 10 dell’ambiente, e un vantaggio
 di +0,82 uguale a quello del primo. Il quinto, che stampa il numero noto, ha lo
-stesso. Senza la maschera, che esclude dalla perdita i token dell’ambiente, nel
-secondo rollout i 10 token dell’interprete su 51 entrerebbero nella perdita
-come se li avesse scritti il modello; un interprete restituisce uscite brevi,
-mentre il passaggio di una ricerca può essere molto più lungo del testo che il
-modello ha scritto, e la quota di token estranei cresce.
+stesso vantaggio. Senza la maschera, che esclude dalla perdita i token
+dell’ambiente, nel secondo rollout i 10 token dell’interprete su 51
+entrerebbero nella perdita come se li avesse scritti il modello; un interprete
+restituisce uscite brevi, mentre il passaggio di una ricerca può essere molto
+più lungo del testo che il modello ha scritto, e la quota di token estranei
+cresce.
 
 ## Un dominio alla volta
 
@@ -1112,19 +1118,19 @@ delle istruzioni, sulla matematica, sul codice e sull’ingegneria del software
 contrappongono ai lavori che mescolano i domini in un addestramento unico, come
 R1 e Qwen3. Il loro punto di partenza è la verifica: quella a regole della
 matematica è più veloce di ordini di grandezza dell’esecuzione del codice, e
-con i domini separati il modello si aggiorna senza aspettare la più lenta. Fra
-i vantaggi del metodo rivendicano gli iperparametri e il curriculum di
-lunghezza propri di ogni dominio (il curriculum è un tetto alla lunghezza delle
-risposte che cresce durante l’addestramento), e un effetto del primo stadio: il
-rinforzo sulle preferenze migliora la qualità delle risposte, per esempio le
-rende meno prolisse, e con essa il ragionamento. E sostengono che l’RL resista
-alla {doc}`dimenticanza catastrofica </Transformers/multilingua>`, perché i
-dati sono generati dalla policy stessa: i comportamenti dei domini precedenti
-continuano a essere campionati finché restano utili, e nei loro dati gli stadi
-successivi raramente peggiorano i punteggi ottenuti prima. La dimenticanza può
-ricomparire, ammettono, quando la ricompensa di un nuovo dominio contrasta
-nettamente con quella del precedente, come ottimizzare le risposte concise e
-insieme il ragionamento dettagliato passo per passo.
+con i domini separati il modello si aggiorna senza aspettare la verifica più
+lenta. Fra i vantaggi del metodo rivendicano gli iperparametri e il curriculum
+di lunghezza propri di ogni dominio (il curriculum è un tetto alla lunghezza
+delle risposte che cresce durante l’addestramento), e un effetto del primo
+stadio: il rinforzo sulle preferenze migliora la qualità delle risposte, per
+esempio le rende meno prolisse, e con essa il ragionamento. E sostengono che
+l’RL resista alla {doc}`dimenticanza catastrofica </Transformers/multilingua>`,
+perché i dati sono generati dalla policy stessa: i comportamenti dei domini
+precedenti continuano a essere campionati finché restano utili, e nei loro dati
+gli stadi successivi raramente peggiorano i punteggi ottenuti prima. La
+dimenticanza può ricomparire, ammettono, quando la ricompensa di un nuovo
+dominio contrasta nettamente con quella del precedente, come quando si premiano
+prima le risposte concise e poi il ragionamento dettagliato passo per passo.
 
 Per chi scrive il programma di ricompensa conta il lato pratico: una ricompensa
 verificabile ha un costo di verifica, e un dominio il cui verificatore è lento
@@ -1136,7 +1142,7 @@ ritmo.
 :class: important
 - Una ricompensa verificabile è un controllo scritto come programma: legge la
   risposta, la confronta con la soluzione in fondo al libro o la mette alla
-  prova con delle domande, e dà uno o zero. Vale quanto le domande che si fa, e
+  prova con delle domande, e dà uno o zero. Vale quanto le domande che fa, e
   quanto sa riconoscere una stessa risposta scritta in modi diversi.
 - Lo studente che svolge otto volte lo stesso problema confronta ogni foglio
   con gli altri sette: i giusti pesano poco quando sono la regola e molto
@@ -1167,21 +1173,20 @@ ritmo.
   un programma: estrattore, normalizzazione, uguaglianza esatta per un
   risultato, prodotto di predicati per i test. Ogni pezzo può sbagliare; con
   test corretti lo 0 segnala un difetto reale, mentre l’1 dice soltanto che le
-  prove scritte passano, e l’addestramento la sfrutta dove è più debole.
+  prove scritte passano, e l’addestramento sfrutta la verifica dove è più debole.
 - Il GRPO usa $\hat{A}_i = (r_i - \mu_G)/\sigma_G$, con somma nulla; con $k$
   giuste su $G$ vale $\sqrt{(1-\hat{p})/\hat{p}}$ per le giuste e
   $-\sqrt{\hat{p}/(1-\hat{p})}$ per le sbagliate. Un gruppo uniforme ha
-  $\hat{A}_i = 0$ e un gruppo è misto con probabilità
-  $s_G(p) = 1 - p^G - (1-p)^G$. Il campionamento dinamico di DAPO scarta i
-  gruppi con accuratezza 0 o 1, a costo di $G/s_G(p)$ risposte per gruppo
-  misto. Con una ricompensa composta, un gruppo tutto giusto o tutto sbagliato
-  dà al formato vantaggi pieni, qualunque sia il suo peso.
+  $\hat{A}_i = 0$ e un gruppo è misto con probabilità $s_G(p) = 1 - p^G -
+  (1-p)^G$. Il campionamento dinamico di DAPO scarta i gruppi con accuratezza 0
+  o 1, a costo di $G/s_G(p)$ risposte per gruppo misto. Con una ricompensa
+  composta, un gruppo tutto giusto o tutto sbagliato dà al formato vantaggi
+  pieni, qualunque sia il suo peso, per effetto della divisione per $\sigma_G$.
 - Nella forma per token il peso di un token è $\hat{A}_i/(G\,T_i)$: la risposta
   sbagliata lunga è penalizzata meno, per token. Dr. GRPO toglie $1/T_i$ e
   $\sigma_G$; DAPO tiene $\sigma_G$, normalizza sul totale dei token e
-  sostituisce il taglio netto delle risposte troncate con una penalità
-  graduale. La lunghezza crescente di R1-Zero non si attribuisce a questa sola
-  distorsione.
+  sostituisce la penalità fissa delle risposte troncate con una graduale. La
+  lunghezza crescente di R1-Zero non si attribuisce a questa sola distorsione.
 - Il gradiente di una strategia rara è proporzionale alla sua probabilità
   ($\partial\bar{m}/\partial\theta_h = \pi_h(m_h - \bar{m})$), e la sua
   probabilità può calare anche se è la migliore: la policy si concentra sulla
@@ -1190,11 +1195,11 @@ ritmo.
   $\epsilon_{\text{basso}}$ DAPO lascia più margine ai token rari, mentre sui
   frequenti il taglio superiore non agisce comunque; la simulazione prova
   soltanto il bonus di entropia.
-- Con più turni e strumenti la perdita si somma sui token del modello e
-  maschera quelli dell’ambiente. Con il vantaggio del gruppo la ricompensa sul
-  risultato non penalizza l’errore corretto, e in nessun caso distingue calcolo
-  e risposta nota. L’RL a cascata addestra un dominio per volta, perché i
-  verificatori hanno velocità molto diverse.
+- Con più turni e strumenti la perdita si somma sui token del modello, mentre
+  quelli dell’ambiente si mascherano. Con il vantaggio del gruppo la ricompensa
+  sul risultato non penalizza l’errore corretto, e in nessun caso distingue
+  calcolo e risposta nota. L’RL a cascata addestra un dominio per volta, perché
+  i verificatori hanno velocità molto diverse.
 ```
 `````
 
@@ -1204,5 +1209,5 @@ rileggersi e a usare gli strumenti, e di allungare le catene finché conviene.
 Una catena più lunga costa più calcolo a ogni risposta, e quando smettere dentro
 un agente lo discute, più avanti, il {doc}`conto di un compito
 </Harness/il-conto>`. Resta aperta una domanda che la ricompensa sul risultato
-non tocca: se ciò che la catena scrive sia ciò che il modello fa, di cui si
-occupano le {doc}`catene fedeli </Ragionamento/catene-fedeli>`.
+non tocca: se ciò che la catena scrive sia ciò che il modello fa, tema di cui
+si occupano le {doc}`catene fedeli </Ragionamento/catene-fedeli>`.

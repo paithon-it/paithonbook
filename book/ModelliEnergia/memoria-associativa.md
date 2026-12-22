@@ -11,11 +11,11 @@ casella numerata, e per recuperarlo bisogna conoscere il numero esatto della
 casella. Se sbagli anche una sola cifra, ottieni un dato qualsiasi. La memoria
 umana funziona invece per contenuto. Bastano tre note stonate, fischiettate da
 un passante, per farti tornare in mente l'intera canzone; basta un profumo per
-restituirti una cucina di trent'anni fa, e mezza faccia intravista da un autobus
-per ricordare il nome e il cognome di una persona. In questi casi non forniamo
-un indirizzo ma un *frammento*, e il ricordo si completa da solo. Una memoria
-che funziona in questo modo si chiama **memoria associativa** (*associative
-memory*).
+restituirti una cucina di trent'anni fa, e mezza faccia intravista da un
+autobus per farti ricordare il nome e il cognome di una persona. In questi casi
+non forniamo un indirizzo ma un *frammento*, e il ricordo si completa da solo.
+Una memoria che funziona in questo modo si chiama **memoria associativa**
+(*associative memory*).
 
 Nel 1982 John Hopfield mostra come costruire una memoria associativa con
 neuroni artificiali {cite}`hopfield1982neural`. Hopfield era un fisico della
@@ -29,11 +29,10 @@ altri, Teuvo Kohonen {cite}`kohonen1972correlation`, Kaoru Nakano
 {cite}`nakano1972associatron`, James Anderson {cite}`anderson1972simple` e
 Shun-ichi Amari {cite}`amari1972learning`.[^little] Queste memorie si
 costruivano rafforzando il legame fra gli elementi che nei ricordi memorizzati
-vanno d'accordo.
-Hopfield vi aggiunge l’energia, e con essa la ricerca sul tema riprende slancio.
-L’energia è un unico numero associato a ogni configurazione della rete, e
-Hopfield dimostra che la regola con cui i neuroni cambiano stato, uno alla
-volta, non lo fa mai aumentare. Da quel momento [i ricordi sono minimi
+vanno d'accordo. Hopfield vi aggiunge l’energia, e con essa la ricerca sul tema
+riprende slancio. L’energia è un unico numero associato a ogni configurazione
+della rete, e Hopfield dimostra che la regola con cui i neuroni cambiano stato,
+uno alla volta, non la fa mai aumentare. Da quel momento [i ricordi sono minimi
 dell’energia, e ricordare è una discesa]{.pt-matita}.
 
 Il modello di Hopfield è costruito come lo costruirebbe un fisico. Si
@@ -93,10 +92,10 @@ Lo stato della rete in un dato momento è una pallina appoggiata in un punto di
 quel profilo. Dare alla rete un indizio, cioè un ricordo parziale o rovinato,
 significa posare la pallina in alto sul pendio, vicino a una valle ma non sul
 fondo. Da quel momento non c'è altro da fare: la pallina rotola e può soltanto
-scendere, finché si ferma nel punto più basso dei dintorni. Se l'indizio
-somigliava al ricordo B più che agli altri, il fondo più vicino è proprio quello
-della valle di B, e arrivarci *è* ricordare, con tutti i dettagli che l'indizio
-non conteneva.
+scendere, finché non si ferma nel punto più basso dei dintorni. Se l'indizio
+somigliava al ricordo B più che agli altri, il fondo più vicino è proprio
+quello della valle di B, e arrivarci *è* ricordare, con tutti i dettagli che
+l'indizio non conteneva.
 
 La melodia stonata del passante, ad esempio, ti posa sul fianco della valle
 della canzone giusta, e la discesa fa il resto: non devi *cercare* il ricordo,
@@ -105,8 +104,8 @@ perché ci *cadi dentro*.
 Restano due avvertenze, una sulla valle sbagliata e una sulla capienza. La
 prima è che la pallina scende nella valle più *vicina*, che non è
 necessariamente quella *giusta*. «Vicina», qui, vuol dire somigliante: due
-configurazioni sono vicine quando differiscono in pochi neuroni. Se l'indizio è
-troppo rovinato, somiglia più a un altro ricordo che a quello giusto, e la
+configurazioni sono vicine quando differiscono per pochi neuroni. Se l'indizio
+è troppo rovinato, somiglia più a un altro ricordo che a quello giusto, e la
 pallina scende nella valle sbagliata con la stessa naturalezza con cui
 scenderebbe in quella giusta.
 
@@ -323,7 +322,7 @@ una passata $O(N^2)$. La regola di Hebb conserva circa $0{,}138\,N$ ricordi da
 $N$ bit in $N(N-1)/2$ pesi, cioè poco più di un quarto di bit per peso.
 
 Anche sotto la soglia il paesaggio contiene minimi non richiesti. Ci sono
-anzitutto gli opposti $-\boldsymbol{\xi}^{\mu}$ di ogni pattern, profondi
+anzitutto gli opposti $-\boldsymbol{\xi}^{\mu}$ dei pattern, profondi
 quanto i pattern stessi perché $E(-\mathbf{s}) = E(\mathbf{s})$; e ci sono le
 **miscele spurie**. Con tre pattern le miscele sono le $2^3$ combinazioni
 $\operatorname{sign}(\pm\boldsymbol{\xi}^{1} \pm \boldsymbol{\xi}^{2} \pm
@@ -341,8 +340,8 @@ si ferma.
 
 Il codice costruisce una rete di venticinque neuroni, disposti in una griglia
 di cinque per cinque caselle, e le fa memorizzare tre lettere stilizzate: una
-T, una L e una X. La memorizzazione occupa una sola riga: a ogni coppia di
-caselle assegna un legame, tanto più forte quanto più spesso le due caselle,
+T, una L e una X. La memorizzazione occupa due righe: a ogni coppia di caselle
+il codice assegna un legame, tanto più forte quanto più spesso le due caselle,
 nelle tre lettere, vanno d'accordo. È la regola che scava le valli, e si chiama
 regola di Hebb dal nome del neuropsicologo Donald Hebb, che nel 1949 propose
 per le sinapsi del cervello questo principio: due cellule che si attivano
@@ -497,10 +496,11 @@ La stampa mostra lo stato iniziale e quello finale, ma nasconde la parte più
 interessante: i passi intermedi. La {numref}`fig-hopfield-ricorda` li mostra
 tutti, e mette accanto le due immagini che finora sono rimaste separate. A
 sinistra c'è la griglia di venticinque caselle, in cui a ogni *aggiornamento*
-una sola casella cambia colore; un aggiornamento è il passo in cui una casella
-guarda lo stato delle altre e decide se cambiare. A destra c'è la pallina, cioè
-l'energia. Le due immagini mostrano la stessa cosa da due punti di vista: ogni
-casella che cambia colore corrisponde a uno scalino che la pallina scende.
+cambia colore al più una casella; un aggiornamento è infatti il passo in cui
+una casella guarda lo stato delle altre e decide se cambiare. A destra c'è la
+pallina, cioè l'energia. Le due immagini mostrano la stessa cosa da due punti
+di vista: ogni casella che cambia colore corrisponde a uno scalino che la
+pallina scende.
 
 Nella figura si vede la proprietà che fa della rete una memoria:
 [l'energia non risale mai]{.pt-matita}. Scende quando una casella cambia stato,
@@ -516,10 +516,10 @@ fine nessun aggiornamento modifica più la griglia, e la rete si trova in un
 
 ```{figure} ../figures/hopfield-ricorda.svg
 :name: fig-hopfield-ricorda
-:alt: A sinistra una griglia di cinque per cinque neuroni: parte da una lettera T con sei pixel invertiti, e a ogni passo un solo neurone si capovolge finché la T è ricomposta. A destra l'energia della rete, che a ogni aggiornamento scende a scatti e non risale mai: da −2,08 dello stato corrotto a −11,20 del ricordo richiamato, in sei aggiornamenti. Arrivata in fondo, la rete si ferma da sola.
+:alt: A sinistra una griglia di cinque per cinque neuroni: parte da una lettera T con sei pixel invertiti, e a ogni passo un solo neurone si capovolge finché la T è ricomposta. A destra l'energia della rete, che a ogni cambiamento scende a scatti e non risale mai: dal −2,08 dello stato corrotto al −11,20 del ricordo richiamato, in sei cambiamenti. Arrivata in fondo, la rete si ferma da sola.
 :width: 92%
 
-Sei aggiornamenti, un neurone alla volta: la T corrotta si ricompone, e
+Sei cambiamenti, un neurone alla volta: la T corrotta si ricompone, e
 l'energia scende a ogni passo senza mai risalire, finché nessun neurone cambia
 più.
 ```
@@ -544,7 +544,7 @@ oscillare per sempre fra due stati. È ciò che accade a due persone che, per
 lasciarsi passare, si spostano entrambe dallo stesso lato, poi entrambe
 dall'altro, e così via.
 
-La stampa delle tre lettere viene da una sola estrazione casuale. Il numero
+La stampa delle tre lettere viene da una prova sola. Il numero
 $42$ è il seme del generatore di numeri pseudocasuali: fissa la sequenza delle
 estrazioni, cioè le sei caselle rovinate e l'ordine in cui le caselle vengono
 visitate, in modo che chi esegue il codice ottenga la stessa stampa. Con un
@@ -655,14 +655,14 @@ migliore: il richiamo riesce 27839 volte su 30000, quasi il 93%, più dell’88%
 ottenuto con tre ricordi presi a caso.
 
 Nelle prove restanti la rete si ferma altrove, e quasi nove fallimenti su dieci
-(l’87%) finiscono in una conca che nessuno ha memorizzato: una miscela delle tre
-lettere. In una miscela ogni casella prende il colore che ha nella maggioranza
-delle tre lettere, ciascuna presa diritta o con i colori rovesciati. Le
-combinazioni di questo tipo sono otto, e sono tutte conche
-vere: se la rete viene posta in una qualunque di esse, non si muove più. Il
-restante decimo dei fallimenti si divide in due parti: la più grande finisce
-nell'immagine capovolta di un'altra lettera, la più piccola in un'altra
-lettera.
+(l’87%) finiscono in una conca che nessuno ha memorizzato: una miscela delle
+tre lettere. In una miscela ogni casella prende il colore che ha nella
+maggioranza delle tre lettere, ciascuna presa diritta o con i colori
+rovesciati. Le combinazioni di questo tipo sono otto, e sono tutte conche vere:
+se la rete viene posta in una qualunque di esse, non si muove più. Il restante
+decimo dei fallimenti si divide in due parti: la più grande finisce in un'altra
+lettera capovolta, cioè con i colori scambiati, la più piccola in un'altra
+lettera diritta.
 
 Che compaiano lettere capovolte è inevitabile. Se si scambiano acceso e spento
 in tutte le caselle, le coppie di caselle che andavano d'accordo continuano ad

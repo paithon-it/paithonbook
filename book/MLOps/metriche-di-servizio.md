@@ -13,8 +13,9 @@ Engineering*. Nielsen le ha ricavate dal catalogo che Robert B. Miller,
 ricercatore dell'IBM di Poughkeepsie, aveva compilato venticinque anni prima,
 nel 1968, in un articolo intitolato *Response Time in Man-Computer
 Conversational Transactions*: un elenco dei tempi di risposta che una persona
-tollera quando dialoga con una macchina. Quei numeri valgono ancora dopo mezzo
-secolo, perché riguardano la persona che aspetta e non il computer che risponde.
+tollera quando dialoga con una macchina. Quei numeri valgono ancora dopo più di
+mezzo secolo, perché riguardano la persona che aspetta e non il computer che
+risponde.
 
 Le soglie di Miller, però, poggiano su un presupposto implicito, che con i
 modelli generativi cade: che la risposta arrivi tutta insieme, nell'istante in
@@ -28,10 +29,10 @@ consegna un pezzo alla volta, per alcuni secondi, e chi la riceve comincia a
 leggerla mentre arriva. Alla domanda «quanto ci mette?» non corrisponde più una
 risposta sola. Ne risentono tutte le tecniche descritte in
 {doc}`LLMOps </MLOps/llmops>` (il continuous batching, la PagedAttention, lo
-speculative decoding, la quantizzazione dei pesi), perché, misurate con il
-criterio sbagliato, se ne giudica male l'effetto. Per questo, prima di usarle
-per ottimizzare un sistema, bisogna stabilire che cosa voglia dire, per un
-servizio di questo tipo, *andare veloce*.
+speculative decoding, la quantizzazione dei pesi), perché, se le si misura con
+il criterio sbagliato, se ne giudica male l'effetto. Per questo, prima di
+usarle per ottimizzare un sistema, bisogna stabilire che cosa voglia dire, per
+un servizio di questo tipo, *andare veloce*.
 
 ## Scomporre la latenza
 
@@ -51,11 +52,12 @@ scritti. È la fase di **decode**, o decodifica, ed è la più lenta: la maggior
 parte del tempo serve a rileggere i pesi (i miliardi di numeri che costituiscono
 il modello) più che a calcolare.
 
-A ciascuna fase corrisponde una misura. Il **TTFT** (*time to first token*) è il
-tempo che il cliente aspetta fra l'invio della richiesta e l'arrivo del primo
-token, e dipende dal prefill e dall'eventuale fila di richieste davanti al
-modello. Il **TPOT** (*time per output token*) è il tempo medio che passa fra
-due token successivi della stessa risposta, e dipende dal decode.
+A ciascuna fase corrisponde una misura. Il **TTFT** (*time to first token*) è
+il tempo che il cliente aspetta fra l'invio della richiesta e l'arrivo del
+primo token, e dipende dal prefill, dall'eventuale fila di richieste davanti al
+modello e dai tempi della rete. Il **TPOT** (*time per output token*) è il
+tempo medio che passa fra due token successivi della stessa risposta, e dipende
+dal decode.
 
 `````{tab} Elementare
 
@@ -150,11 +152,11 @@ numero solo, i due sistemi sarebbero indistinguibili.
 
 Il secondo sistema offre per di più una velocità che chi legge non può
 sfruttare. Per capire perché, bisogna sapere a quante parole corrisponde un
-token. Il modello spezza le parole lunghe in due o tre pezzi, per cui un
-capoverso in italiano richiede fra uno e mezzo e due e mezzo token per parola, a
-seconda di come il modello è stato addestrato a dividerle. Un lettore adulto
-legge tre o quattro parole al secondo, e quindi consuma all'incirca 4,5-10 token
-al secondo. Un sistema che ne consegna 40 è
+token. Il tokenizzatore del modello spezza le parole lunghe in due o tre pezzi,
+per cui un capoverso in italiano richiede fra uno e mezzo e due e mezzo token
+per parola, a seconda dei testi su cui il tokenizzatore ha imparato a
+dividerle. Un lettore adulto legge tre o quattro parole al secondo, e quindi
+consuma all'incirca 4,5-10 token al secondo. Un sistema che ne consegna 40 è
 dunque da quattro a nove volte più veloce di chi legge, e un'ulteriore
 accelerazione non si nota: le parole erano già sullo schermo prima che l'occhio
 le raggiungesse.
@@ -163,8 +165,8 @@ Il TTFT, invece, resta percepibile, perché è un tempo in cui sullo schermo non
 succede niente, e le soglie di Nielsen dicono quanto pesa: soltanto sotto il
 decimo di secondo l'attesa passa inosservata, mentre oltre il secondo il filo
 del pensiero comincia a interrompersi. Ne discende un criterio di progetto:
-[oltre una certa soglia il TPOT smette di essere percepibile, mentre il TTFT
-continua a esserlo]{.pt-matita}.
+[sotto una certa soglia il TPOT smette di essere percepibile, mentre il TTFT
+continua a esserlo finché resta sopra il decimo di secondo]{.pt-matita}.
 
 Il criterio vale per un testo che una persona legge mentre arriva. Quando la
 risposta serve solo completa, conta la durata totale, e il TPOT torna a
@@ -253,10 +255,11 @@ classico **head-of-line blocking**, il blocco in testa alla fila: la coda della
 distribuzione dell'ITL si allunga e la p99 del TPOT peggiora, mentre la media
 resta accettabile {cite}`agrawal2024taming`.
 
-Dalle due intensità si ricavano anche dei limiti inferiori ai tempi. Un prefill
-di $L$ token non può durare meno del tempo richiesto dal suo calcolo, e un passo
-di decode con $b$ sequenze, ciascuna con un contesto di $n_{\text{ctx}}$ token,
-non può durare meno della lettura dei pesi e della cache:
+Dalle due intensità si ricavano anche dei limiti inferiori per i tempi. Un
+prefill di $L$ token non può durare meno del tempo richiesto dal suo calcolo, e
+un passo di decode con $b$ sequenze, ciascuna con un contesto di
+$n_{\text{ctx}}$ token, non può durare meno della lettura dei pesi e della
+cache:
 
 $$
 t_{\text{prefill}} \gtrsim \frac{2 N_p L}{\eta\, P_{\text{picco}}}, \qquad
@@ -265,16 +268,16 @@ $$
 
 dove $P_{\text{picco}}$ è il picco di calcolo della scheda, $\eta$ la frazione
 di quel picco che si riesce a ottenere, $M_w = 2N_p$ i byte dei pesi,
-$m_{\text{kv}}$ i byte di KV cache per token e $B_{\text{picco}}$ la banda della
-memoria; il secondo limite è anche un limite inferiore del TPOT. Con
-$N_p = 7\cdot10^9$, $P_{\text{picco}} = 10^{15}$ FLOP/s, $\eta = 0{,}5$ e
-$B_{\text{picco}} = 3$ TB/s, un prompt di 2.048 token richiede circa
-$2\cdot 7\cdot10^9 \cdot 2048 / (0{,}5\cdot10^{15}) \approx 57$ ms di prefill
-(con $\eta = 1$ il limite inferiore vero è la metà, 29 ms), mentre per un passo
-di decode di una sequenza sola, contando i soli pesi, il limite è di
-$14\cdot10^9 / (3\cdot10^{12}) \approx 4{,}7$ ms. La MBU, di cui tratta
-{doc}`Quante repliche accendere </MLOps/capacita-e-costo>`, indica quanto il
-TPOT misurato resti lontano da questo limite.
+$m_{\text{kv}}$ i byte di KV cache per token e $B_{\text{picco}}$ la banda
+della memoria; il secondo limite, se ogni passo produce un token per sequenza,
+è anche un limite inferiore del TPOT. Con $N_p = 7\cdot10^9$, $P_{\text{picco}}
+= 10^{15}$ FLOP/s, $\eta = 0{,}5$ e $B_{\text{picco}} = 3$ TB/s, un prompt di
+2.048 token richiede circa $2\cdot 7\cdot10^9 \cdot 2048 / (0{,}5\cdot10^{15})
+\approx 57$ ms di prefill (con $\eta = 1$ il limite inferiore vero è la metà,
+29 ms), mentre per un passo di decode di una sequenza sola, contando i soli
+pesi, il limite è di $14\cdot10^9 / (3\cdot10^{12}) \approx 4{,}7$ ms. L'MBU,
+di cui tratta {doc}`Quante repliche accendere </MLOps/capacita-e-costo>`,
+indica quanto il TPOT misurato resti lontano da questo limite.
 
 `````
 
@@ -313,16 +316,17 @@ sarebbe bastata una cassa sola.
 
 `````{tab} Superiore
 
-Il **chunked prefill** {cite}`agrawal2024taming` sostituisce lo scheduling per
-richiesta con uno scheduling a budget di token per iterazione. Un prefill lungo
-$L$ token è diviso in $\lceil L/c \rceil$ pezzi di dimensione $c$, e a ogni
-iterazione lo scheduler compone un batch con un pezzo di prefill e tutte le
-sequenze in decode pronte. L'idea nasce in Sarathi, che affianca ai *chunked
-prefill* delle decodifiche «a rimorchio» (*piggybacked*); Sarathi-Serve chiama
-*stall-free batching* lo scheduling che ne risulta, con il quale le generazioni
-in corso non vengono mai sospese. Il vantaggio è duplice: il decode non si ferma
-mai per più del tempo di un pezzo, e il pezzo di prefill riempie di lavoro
-compute-bound un'iterazione che altrimenti sarebbe stata memory-bound.
+Il **chunked prefill** {cite}`agrawal2024taming` assegna a ogni iterazione un
+budget di token, e lo riempie prima con il decode e poi con pezzi di prefill.
+Un prefill lungo $L$ token è diviso in $\lceil L/c \rceil$ pezzi di dimensione
+$c$, e a ogni iterazione lo scheduler compone un batch con un pezzo di prefill
+e tutte le sequenze in decode pronte. L'idea nasce in Sarathi, che affianca ai
+*chunked prefill* delle decodifiche «a rimorchio» (*piggybacked*);
+Sarathi-Serve chiama *stall-free batching* lo scheduling che ne risulta, con il
+quale le generazioni in corso non vengono mai sospese per far posto a un
+prefill intero. Il vantaggio è duplice: il decode non si ferma mai per più del
+tempo di un pezzo, e il pezzo di prefill riempie di lavoro compute-bound
+un'iterazione che altrimenti sarebbe stata memory-bound.
 
 La scelta del parametro $c$ è un compromesso esplicito fra le due metriche. Con
 $c$ grande il prefill finisce prima (TTFT più basso), ma si allunga lo stallo
@@ -335,15 +339,16 @@ un pezzo invece che quanto l'intero prompt, cioè quasi sedici volte meno.
 
 La **disaggregazione** {cite}`zhong2024distserve` segue la strada opposta:
 assegna prefill e decode a istanze distinte, ciascuna dimensionata e
-parallelizzata in base al proprio collo di bottiglia (al prefill servono calcolo
-e batch di token, al decode banda e batch di sequenze). In questo modo nessuna
-fase interferisce con l'altra, e i due obiettivi di servizio si regolano in modo
-indipendente. Lo svantaggio è il trasferimento della KV cache fra i due nodi,
-proporzionale alla lunghezza del prompt: su interconnessioni veloci (NVLink,
-InfiniBand) resta una frazione del tempo di prefill, su reti lente diventa il
-nuovo collo di bottiglia. Servono inoltre abbastanza richieste da tenere
-occupati due gruppi di GPU, perché sotto una certa scala due gruppi
-sottoutilizzati costano più di un gruppo solo, pienamente occupato.
+parallelizzata in base al proprio collo di bottiglia (al prefill servono
+calcolo e batch di token, al decode banda e batch di sequenze). In questo modo
+nessuna delle due fasi interferisce con l'altra, e i due obiettivi di servizio
+si regolano in modo indipendente. Lo svantaggio è il trasferimento della KV
+cache fra i due nodi, proporzionale alla lunghezza del prompt: su
+interconnessioni veloci (NVLink, InfiniBand) resta una frazione del tempo di
+prefill, su reti lente diventa il nuovo collo di bottiglia. Servono inoltre
+abbastanza richieste da tenere occupati due gruppi di GPU, perché sotto una
+certa scala due gruppi sottoutilizzati costano più di un gruppo solo,
+pienamente occupato.
 
 `````
 
@@ -362,7 +367,7 @@ Un ristorante sistema duecento coperti a sera, ma metà dei clienti aspetta
 quaranta minuti il primo piatto e se ne va prima del dolce. Quel ristorante, in
 realtà, non serve duecento coperti: ne serve bene cento e ne scontenta
 altrettanti. Se il proprietario guarda soltanto il numero dei coperti, i numeri
-sembrano dargli ragione, e continuerà a riempire la sala.
+sembrano dargli ragione, e lui continuerà a riempire la sala.
 
 Il throughput corrisponde al numero dei coperti: conta quante richieste il
 sistema ha servito in un secondo. Il goodput corrisponde al numero dei clienti
@@ -387,11 +392,11 @@ batch più grande fa quasi sempre salire il throughput, perché a ogni passo la
 GPU lavora per più clienti insieme; ma un passo con più clienti dura di più, e
 ciascun cliente lo aspetta per intero prima di ricevere la parola successiva.
 Se la fila si allunga, un batch grande la smaltisce, e conviene a tutti. Quando
-invece il servizio smaltisce già le richieste man mano che arrivano, allargare
-ancora il batch fa servire qualche cliente in più al secondo, ma allunga
-l'attesa di ciascuno, finché le promesse cominciano a non essere rispettate. Il
-throughput allora sale mentre il goodput crolla: si servono più persone, e se ne
-soddisfano meno.
+invece il servizio smaltisce già le richieste man mano che arrivano, un batch
+più grande, da solo, non fa servire più clienti al secondo: lo si riempie
+soltanto accettandone altri. Così però si allunga l'attesa di ciascuno, finché
+le promesse cominciano a non essere rispettate. Il throughput allora sale
+mentre il goodput crolla: si servono più persone, e se ne soddisfano meno.
 
 `````
 
@@ -450,11 +455,11 @@ seconda configurazione; [il goodput indica il contrario, ed è il goodput ad
 avere ragione]{.pt-matita}.
 
 Le due configurazioni sono simulate e non misurate su un sistema reale: servono
-a mostrare *che* throughput e goodput possono muoversi in direzioni opposte, non
-a stabilire di quanto si muovano su un modello particolare. Nella simulazione,
-per giunta, allargare il batch peggiora della stessa quantità l'attesa di tutte
-le richieste, mentre in un sistema reale penalizza molto di più quelle che si
-trovano in fondo alla fila.
+a mostrare *che* throughput e goodput possono muoversi in direzioni opposte,
+non a stabilire di quanto si muovano su un modello particolare. Nella
+simulazione, per giunta, allargare il batch peggiora della stessa quantità
+l'attesa di tutte le richieste, mentre in un sistema reale l'effetto cambia da
+una richiesta all'altra, secondo la fila che ciascuna trova.
 
 Per ogni richiesta si misura anche una grandezza che non è un tempo: il numero
 di token che la richiesta consuma, considerato come una spesa.
@@ -465,16 +470,16 @@ di token che la richiesta consuma, considerato come una spesa.
 :width: 96%
 
 Lo stesso modello consuma quantità di token molto diverse a seconda della forma
-della richiesta, e la riga da osservare è quella della conversazione. Un modello
-non ricorda nulla fra un turno e l'altro: per farlo rispondere gli si rimanda
-ogni volta l'intera conversazione precedente. Se ogni turno aggiunge 250 token
-in tutto (la domanda più la risposta), il modello ne legge 250 al primo turno,
-500 al secondo, 750 al terzo, e all'ottavo ne ha letti in tutto
-$250 \times (1 + 2 + \dots + 8) = 9.000$. È il caso peggiore, quello in cui il
-modello rilegge tutto da capo a ogni turno, e il riuso del prefisso permette di
-evitarlo. La scala è logaritmica, e ogni tacca in più moltiplica per dieci
-invece di aggiungere soltanto un po’: è l'unico modo di far stare quaranta e
-sessantatremila nello stesso disegno.
+della richiesta, e la riga da osservare è quella della conversazione. Un
+modello non ricorda nulla fra un turno e l'altro: per farlo rispondere gli si
+rimanda ogni volta l'intera conversazione precedente. Se ogni turno aggiunge
+250 token in tutto (la domanda più la risposta), il modello ne elabora, fra
+letti e scritti, 250 al primo turno, 500 al secondo, 750 al terzo, e all'ottavo
+ne ha elaborati in tutto $250 \times (1 + 2 + \dots + 8) = 9.000$. È il caso
+peggiore, quello in cui il modello rilegge tutto da capo a ogni turno, e il
+riuso del prefisso permette di evitarlo. La scala è logaritmica, e ogni tacca
+in più moltiplica per dieci invece di aggiungere soltanto un po’: è l'unico
+modo di far stare quaranta e sessantatremila nello stesso disegno.
 ```
 
 Il divario mostrato in {numref}`fig-costo-per-caso-uso` riguarda i token, non i
@@ -482,10 +487,10 @@ prezzi dei listini: il costo dipende da quanti token servono, cioè da quanto
 testo entra e quanto ne esce, e quindi dalla forma della richiesta. Per
 classificare una frase, ad esempio, si inviano poche parole e se ne riceve una;
 per riassumere un documento lungo se ne inviano migliaia; in una conversazione
-si rinviano tutte a ogni turno. I token che si pagano sono esattamente gli
-stessi che occupano la finestra di contesto del modello, riempiono la KV cache e
-allungano l'attesa: chi riesce a risparmiarne uno risparmia insieme denaro,
-memoria e tempo.
+si rinviano tutte a ogni turno. I token che si pagano a ogni turno sono gli
+stessi che in quel turno occupano la finestra di contesto del modello,
+riempiono la KV cache e allungano l'attesa: chi riesce a risparmiarne uno
+risparmia insieme denaro, memoria e tempo.
 
 ## Le medie mentono, e qui in tre modi
 
@@ -500,36 +505,36 @@ la fila d'attesa davanti al server (*queue*), che nell'italiano comune si chiama
 anch'essa coda e che qui si chiama sempre fila.
 
 Per un modello che genera testo la regola dei percentili conta ancora di più,
-per tre ragioni specifiche.
+per tre ragioni.
 
 La prima ragione è che i percentili vanno riportati separatamente per ciascuna
-delle due attese, e non sulla latenza totale. La coda del TTFT e quella del
+delle due attese, e non per la latenza totale. La coda del TTFT e quella del
 TPOT, infatti, si allungano per cause diverse: la prima per i prompt lunghi e
 per la fila all'ingresso, la seconda per i batch troppo grandi e per i prefill
 che si inseriscono fra un token e l'altro. Un numero solo mescola le due cause,
 e non indica a nessuno dove intervenire.
 
 La seconda ragione è che, quando una risposta è composta di più parti, le code
-delle parti si combinano fra loro, e il modo in cui si combinano dipende da come
-è fatto il sistema. Il caso più insidioso è quello in cui una risposta attende
-molte chiamate lanciate tutte insieme: venti frammenti di documento da
-recuperare in venti archivi diversi, oppure venti programmi esterni a cui il
-modello chiede un'informazione ciascuno (l'ora, un tasso di cambio, una tariffa)
-prima di poter rispondere. In questo caso non si attende la chiamata media: [si
-attende la più lenta di tutte, e una sola chiamata finita nella coda trascina
-con sé l'intera risposta]{.pt-matita}.
+delle parti si combinano fra loro, e il modo in cui si combinano dipende da
+come è fatto il sistema. Il caso più insidioso è quello in cui una risposta
+attende molte chiamate lanciate tutte insieme: venti frammenti di documento da
+recuperare in venti archivi diversi, oppure venti programmi esterni, a ciascuno
+dei quali il modello chiede un'informazione (l'ora, un tasso di cambio, una
+tariffa) prima di poter rispondere. In questo caso non si attende la chiamata
+media: [si attende la più lenta di tutte, e una sola chiamata finita nella coda
+trascina con sé l'intera risposta]{.pt-matita}.
 
-Supponiamo che ciascuna chiamata abbia l’$1\%$ di probabilità di essere lenta, e
-che le venti chiamate siano lente per ragioni indipendenti. La probabilità che
-almeno una sia lenta si ricava passando per l'evento contrario: si calcola la
-probabilità che vadano bene tutte e venti, pari al prodotto di venti fattori
-uguali a $0{,}99$, circa l’$82\%$, e la si sottrae da uno, ottenendo
-$1 - 0{,}99^{20} \approx 18\%$. La stima è per giunta ottimistica, perché
+Supponiamo che ciascuna chiamata abbia l’$1\%$ di probabilità di essere lenta,
+e che le venti chiamate siano lente per ragioni indipendenti. La probabilità
+che almeno una sia lenta si ricava passando per l'evento contrario: si calcola
+la probabilità che vadano bene tutte e venti, pari al prodotto di venti fattori
+uguali a $0{,}99$, circa l’$82\%$, e la si sottrae da uno, ottenendo $1 -
+0{,}99^{20} \approx 18\%$. La stima è per giunta ottimistica, perché
 quell’$1\%$ è misurato su una chiamata sola, mentre venti chiamate che gravano
 insieme sulla stessa scheda o sulla stessa rete si rallentano a vicenda, e la
 probabilità di partenza aumenta. Una p99 rassicurante sul singolo passo diventa
-così un utente scontento su cinque sull'intera interazione, come argomentano
-Dean e Barroso {cite}`dean2013tail`.
+così quasi un'interazione lenta su cinque, come argomentano Dean e Barroso
+{cite}`dean2013tail`.
 
 Lo stesso calcolo, rovesciato, serve a chi progetta il sistema. Perché venti
 chiamate parallele e indipendenti restino tutte sotto la soglia 99 volte su
@@ -597,17 +602,17 @@ punto in poi il copista deve ricominciare a scrivere.
 
 Riprendiamo la conversazione di {numref}`fig-costo-per-caso-uso`, con 250 token
 per turno (la domanda più la risposta), e allunghiamola a dieci turni: al primo
-turno il modello legge 250 token, al secondo 500, al terzo 750, e così via.
-Rileggere tutto ogni volta comporta $250 \times (1+2+\dots+10) = 13\,750$ token
-di lettura; riusando gli appunti, invece, il modello ne legge 250 per turno,
-cioè $250 \times 10 = 2\,500$ in tutto, cinque volte e mezzo di meno. Il
-risparmio riguarda il lavoro, e quindi l'attesa e la memoria; quanta parte ne
-arrivi sulla fattura lo decide chi vende il servizio.
+turno il modello elabora, fra letti e scritti, 250 token, al secondo 500, al
+terzo 750, e così via. Rileggere tutto ogni volta comporta $250 \times
+(1+2+\dots+10) = 13\,750$ token; riusando gli appunti, invece, il modello ne
+elabora 250 per turno, cioè $250 \times 10 = 2\,500$ in tutto, cinque volte e
+mezzo di meno. Il risparmio riguarda il lavoro, e quindi l'attesa e la memoria;
+quanta parte ne arrivi sulla fattura lo decide chi vende il servizio.
 
-Il riuso conviene tanto più quanto più la conversazione va avanti. Rileggendo da
-capo, infatti, ogni turno costa 250 token in più del turno precedente, mentre
-con il riuso ogni turno ne costa sempre 250: a venti turni il risparmio sale a
-dieci volte e mezzo.
+Il riuso conviene tanto più quanto più la conversazione va avanti. Se si
+rilegge da capo, infatti, ogni turno costa 250 token in più del turno
+precedente, mentre con il riuso ogni turno ne costa sempre 250: a venti turni
+il risparmio sale a dieci volte e mezzo.
 
 Lo scaffale delle copie pronte, però, ha una capienza limitata: quando si
 riempie, si buttano via i fascicoli che nessuno chiede da più tempo. Chi torna
@@ -617,15 +622,15 @@ dopo un'ora, quindi, trova il suo atto da ricopiare da capo.
 
 `````{tab} Superiore
 
-Nell'attenzione causale la coppia $(\mathbf{k}, \mathbf{v})$ della posizione $j$
-dipende solo dai token $1, \dots, j$. [Due richieste che condividono un prefisso
-hanno quindi, per quelle posizioni, la stessa KV cache in aritmetica
+Nell'attenzione causale la coppia $(\mathbf{k}, \mathbf{v})$ della posizione
+$j$ dipende solo dai token $1, \dots, j$. [Due richieste che condividono un
+prefisso hanno quindi, per quelle posizioni, la stessa KV cache in aritmetica
 esatta]{.pt-matita}, a parità di pesi, precisione, eventuale adattatore LoRA e
-codifica posizionale. Ricalcolata dentro un batch di forma diversa, la cache può
-differire nelle ultime cifre, per la stessa non associatività della somma che il
-batching dinamico già introduce; riusarla, quindi, non è meno esatto che
-ricalcolarla. La chiave del riuso è la sequenza esatta degli identificativi dei
-token, non la stringa di testo.
+codifica posizionale. Ricalcolata dentro un batch di forma diversa, la cache
+può differire nelle ultime cifre, per la stessa non associatività della somma i
+cui effetti emergono già con il batching dinamico; riusarla, quindi, non è meno
+esatto che ricalcolarla. La chiave del riuso è la sequenza esatta degli
+identificativi dei token, non la stringa di testo.
 
 Il meccanismo di riferimento è la **RadixAttention** di SGLang
 {cite}`zheng2024sglang`. La cache non è una tabella piatta, ma un **albero dei
@@ -658,15 +663,15 @@ un risparmio di un fattore $(n+1)/2$.
 
 Il riuso comporta però un rischio, che riguarda la sicurezza e non le
 prestazioni. Se la cache dei prefissi è condivisa fra clienti diversi, il
-comportamento del server rivela che cosa contiene, perché un prefisso già
-presente in cache ha un TTFT più basso. Chi attacca invia un testo scelto da lui
-e cronometra l'arrivo della prima parola: se arriva stranamente in fretta, sa
-che *qualcun altro* aveva già inviato quel testo. Si tratta di un **canale
+comportamento del server ne rivela il contenuto, perché un prefisso già
+presente in cache ha un TTFT più basso. Chi attacca invia un testo scelto da
+lui e cronometra l'arrivo della prima parola: se arriva stranamente in fretta,
+sa che *qualcun altro* ha già inviato quel testo. Si tratta di un **canale
 laterale** (*side channel*) basato sul tempo, cioè di un'informazione che
 trapela da un effetto collaterale del calcolo e non dalla risposta. Gu e
 colleghi lo hanno cercato, nell'autunno del 2024, presso diciassette fornitori
-di modelli via API, e in sette hanno trovato una cache condivisa fra tutti gli
-utenti {cite}`gu2025auditing`.
+di modelli via API, e presso sette di loro hanno trovato una cache condivisa
+fra tutti gli utenti {cite}`gu2025auditing`.
 
 Oltre al tempo, anche l'ordine delle risposte può rivelare il contenuto della
 cache. Uno scheduler che serve per prime le richieste con il prefisso più lungo
@@ -718,16 +723,16 @@ fascicolo, e quindi la lunghezza del fascicolo pesa allo stesso modo sui due
 piatti della bilancia: a decidere è quanto sono lente le scale rispetto alla
 mano del copista. Se per scendere ci vuole un minuto a pagina e per ricopiare
 due, conviene scendere, con dieci pagine come con cento. La bilancia si sposta
-solo con fascicoli lunghissimi, e sempre a favore delle scale, perché lì
-ricopiare una pagina diventa sempre più lungo: ogni riga nuova va confrontata
-con tutte quelle precedenti.
+con i fascicoli lunghissimi, e a favore delle scale, perché lì ricopiare una
+pagina diventa sempre più lungo: ogni riga nuova va confrontata con tutte
+quelle precedenti.
 
-Dal piano di sotto riprendere i fascicoli conviene quasi sempre; dalla cantina,
-a volte, si fa prima a ricopiarli. Conta anche il modo in cui si trasportano:
-dieci scatoloni pieni salgono le scale più in fretta di cento cartelline
-sciolte. In uno studio con molti copisti, infine, conviene affidare ogni atto
-nuovo al copista che ha già in archivio le premesse giuste, a meno che quel
-copista non sia sommerso di lavoro.
+Dal piano di sotto riprendere i fascicoli di solito conviene; quelli finiti in
+cantina, a volte, si fa prima a ricopiarli. Conta anche il modo in cui si
+trasportano: dieci scatoloni pieni salgono le scale più in fretta di cento
+cartelline sciolte. In uno studio con molti copisti, infine, conviene affidare
+ogni atto nuovo al copista che ha già in archivio le premesse giuste, a meno
+che quel copista non sia sommerso di lavoro.
 
 Lo stesso problema si presenta sul tavolo, durante il lavoro. Sul tavolo il
 copista non copia: scrive gli atti nuovi, una riga alla volta, e accanto a
@@ -779,17 +784,17 @@ t_{\text{swap}} \approx \frac{L\, m_{\text{kv}}}{B_{\text{host}}}, \qquad
 \frac{2 N_p B_{\text{host}}}{P_{\text{eff}}\, m_{\text{kv}}},
 $$
 
-dove $m_{\text{kv}}$ è il numero di byte di KV cache per token, $P_{\text{eff}}$
-il numero di FLOP al secondo che la scheda sostiene in prefill e
-$B_{\text{host}}$ la banda effettiva fra host e scheda. Le approssimazioni
-valgono sotto tre ipotesi. La prima è che il prefill sia compute-bound, cioè che
-$L$ superi il ginocchio del roofline (qualche centinaio di token): al di sotto,
-il ricalcolo costa almeno quanto la lettura dei pesi, e il rapporto torna a
-dipendere da $L$. La seconda è che il termine quadratico dell'attenzione resti
-minoritario rispetto a quello lineare. La terza è che si conti un solo
-attraversamento del PCIe, il rientro, supponendo che l'uscita al momento della
-sospensione si sovrapponga al calcolo; se non si sovrappone, $t_{\text{swap}}$
-raddoppia.
+dove $N_p$ è il numero di parametri del modello, $m_{\text{kv}}$ il numero di
+byte di KV cache per token, $P_{\text{eff}}$ il numero di FLOP al secondo che
+la scheda sostiene in prefill e $B_{\text{host}}$ la banda effettiva fra host e
+scheda. Le approssimazioni valgono sotto tre ipotesi. La prima è che il prefill
+sia compute-bound, cioè che $L$ superi il ginocchio del roofline (qualche
+centinaio di token): al di sotto, il ricalcolo costa almeno quanto la lettura
+dei pesi, e il rapporto torna a dipendere da $L$. La seconda è che il termine
+quadratico dell'attenzione resti minoritario rispetto a quello lineare. La
+terza è che si conti un solo attraversamento del PCIe, il rientro, supponendo
+che l'uscita al momento della sospensione si sovrapponga al calcolo; se non si
+sovrappone, $t_{\text{swap}}$ raddoppia.
 
 Con numeri tondi, $B_{\text{host}} = 25$ GB/s (un PCIe di quarta generazione) e
 $P_{\text{eff}} = 5 \cdot 10^{14}$ FLOP/s, un modello da $7 \cdot 10^9$
@@ -966,12 +971,12 @@ ma un successo apparente]{.pt-matita}.
 ```{admonition} Da ricordare
 :class: important
 - Per un modello che genera, la latenza non è un numero solo. Si scompone in
-  TTFT, l'attesa del primo token vista dal cliente, fatta di fila e prefill e
-  quindi crescente con la lunghezza del prompt, e in TPOT o ITL, la pausa fra
-  token successivi, dovuta alla fase di decode, che è memory-bound; le due parti
-  si ricompongono come $T = \text{TTFT} + (N_{\text{out}} - 1)\,\text{TPOT}$.
-  Per un testo letto in streaming la velocità percepita è $1/\text{TPOT}$; per
-  una risposta che si usa solo completa conta $T$.
+  TTFT, l'attesa del primo token vista dal cliente, fatta di fila, prefill e
+  rete, e quindi crescente con la lunghezza del prompt, e in TPOT o ITL, la
+  pausa fra token successivi, dovuta alla fase di decode, che è memory-bound;
+  le due parti si ricompongono come $T = \text{TTFT} + (N_{\text{out}} -
+  1)\,\text{TPOT}$. Per un testo letto in streaming la velocità percepita è
+  $1/\text{TPOT}$; per una risposta che si usa solo completa conta $T$.
 - Prefill e decode impegnano la GPU in modo opposto. L'intensità aritmetica è
   pari al numero di token elaborati insieme, per cui il prefill di un prompt di
   almeno qualche centinaio di token è compute-bound, mentre il decode è

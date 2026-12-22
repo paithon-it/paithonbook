@@ -35,7 +35,7 @@ quel tipo di giudice automatico con i mezzi di oggi.
 
 ## Dare un'etichetta a un testo
 
-La classificazione è il compito più diffuso del NLP, e si presenta in molte
+La classificazione è il compito più diffuso dell'NLP, e si presenta in molte
 forme. Un'email è spam o no? Una recensione è positiva o negativa? In che
 lingua è scritto un tweet? Un messaggio va allo sportello "reclami" o a quello
 "fatturazione"? Chi ha scritto un certo saggio? La struttura è sempre la
@@ -87,7 +87,7 @@ ma non sa in che ordine comparivano: per lui «Il gatto nero salta sul muro» e
 seconda ipotesi non riguarda soltanto Naive Bayes: vale per qualunque modello
 che legga un sacchetto di parole, ingenuo o no. Per decidere se una recensione
 è entusiasta si può fare a meno dell'ordine, ma per altri compiti no, ed è per
-questo che il NLP non si ferma ai sacchetti di parole.
+questo che l'NLP non si ferma ai sacchetti di parole.
 
 `````{tab} Elementare
 

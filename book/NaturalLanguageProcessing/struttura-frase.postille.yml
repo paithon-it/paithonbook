@@ -1,7 +1,7 @@
 # Le postille di questa pagina, una per capoverso del testo comune.
 # Ognuna vale finché la sua impronta combacia col testo del capoverso.
 - inizio: "Per descrivere la struttura di una"
-  impronta: "1500148ccae9"
+  impronta: "9ea3a9cbb6d1"
   postilla: "Dai costituenti alle dipendenze si passa con regole; il contrario non è univoco"
 - inizio: "Certe sequenze di parole si comportano"
   impronta: "0a55f9de395d"
@@ -40,7 +40,7 @@
   impronta: "6679720b01c6"
   postilla: "Con due complementi le analisi sono cinque; la grammatica non giudica il senso"
 - inizio: "A insegnare ai modelli quali sono"
-  impronta: "bbbaaeb7a158"
+  impronta: "6c6e8883b060"
   postilla: "Penn Treebank: per decenni il riferimento, circa un milione di parole con alberi"
 - inizio: "Il progetto Universal Dependencies ha esteso"
   impronta: "abff716afdfe"

@@ -112,18 +112,18 @@ quasi ogni mossa, e la pallina salta dappertutto. Nella {doc}`sezione sulle
 macchine di Boltzmann </ModelliEnergia/boltzmann>` la temperatura svolge anche
 un secondo compito: trasforma le altezze del paesaggio in probabilità.
 
-La mossa che accetta di risalire anticipa una distinzione che
-attraversa i modelli a energia, fra ottimizzare e campionare. Un classificatore
-o un regressore, ad esempio, *ottimizzano*: cercano la risposta migliore e si
+La mossa che accetta di risalire anticipa una distinzione che attraversa i
+modelli a energia, fra ottimizzare e campionare. Un classificatore o un
+regressore, ad esempio, *ottimizzano*: cercano la risposta migliore e si
 fermano lì, come fa la rete di Hopfield. Dalla macchina di Boltzmann in poi,
-invece, i modelli a energia *campionano*: producono una risposta alla volta,
-estratta in modo che a lungo andare le risposte buone escano spesso, quelle
-mediocri ogni tanto e quelle assurde quasi mai, ciascuna con la frequenza che
-il paesaggio prescrive. Per riuscirci devono accettare di peggiorare per un
-tratto, perché è l'unico modo di uscire da una valle e raggiungerne un'altra.
-Campionano anche i modelli autoregressivi, i flussi e i modelli di diffusione,
-e questi ultimi lo fanno con una dinamica simile a quella dei modelli a
-energia.
+invece, molti modelli a energia *campionano*: producono una risposta alla
+volta, estratta in modo che a lungo andare le risposte buone escano spesso,
+quelle mediocri ogni tanto e quelle assurde quasi mai, ciascuna con la
+frequenza che il paesaggio prescrive. Per riuscirci devono accettare di
+peggiorare per un tratto, perché è l'unico modo di uscire da una valle e
+raggiungerne un'altra. Campionano anche i modelli autoregressivi, i flussi e i
+modelli di diffusione, e questi ultimi lo fanno con una dinamica simile a
+quella dei modelli a energia.
 
 Un modello probabilistico assegna a ogni configurazione $\mathbf{x}$ una
 probabilità $p(\mathbf{x}) \ge 0$, e le probabilità di tutte le configurazioni
@@ -213,12 +213,12 @@ la struttura del modello lo permette: in una gaussiana; in un modello
 autoregressivo o in un flusso, che sono normalizzati per costruzione grazie ai
 vincoli sull'architettura imposti dalla verosimiglianza esatta; in una rete
 binaria abbastanza piccola da poterne sommare tutti i $2^N$ stati. Per
-un'energia scelta senza vincoli sull'architettura e definita su un $\mathbf{x}$
-ad alta dimensione, come un'immagine, la funzione di partizione è invece
-intrattabile, e in senso stretto l'espressione «modello a energia» designa
-proprio questo caso. Gran parte della letteratura sui modelli a energia studia
-ciò che si può fare senza $Z(\theta)$, e muove da un'osservazione tutt'altro
-che ovvia: moltissimi compiti non ne hanno mai avuto bisogno.
+un'energia scelta senza vincoli sull'architettura e definita su un vettore
+$\mathbf{x}$ ad alta dimensione, come un'immagine, la funzione di partizione è
+invece intrattabile, e in senso stretto l'espressione «modello a energia»
+designa proprio questo caso. Gran parte della letteratura sui modelli a energia
+studia ciò che si può fare senza $Z(\theta)$, e muove da un'osservazione
+tutt'altro che ovvia: moltissimi compiti non ne hanno mai avuto bisogno.
 
 `````
 
@@ -246,7 +246,7 @@ modello probabilistico, da sostituire con i modelli a energia. L'argomentazione
 completa sta nel suo documento programmatico del 2022 {cite}`lecun2022path`.
 
 Diffusione, JEPA, reti di Hopfield moderne e programma di LeCun sembrano
-quattro argomenti distinti, ma [hanno in comune un punteggio da minimizzare
+quattro argomenti distinti, ma [hanno in comune un'energia da minimizzare
 invece che da normalizzare]{.pt-matita}. Per la diffusione l'affermazione vale
 con una riserva, che la {doc}`sezione sulla funzione di partizione
 </ModelliEnergia/oltre-la-partizione>` rende precisa. La {doc}`sezione sui
@@ -267,10 +267,11 @@ intero, e questo è l'ostacolo contro cui urta gran parte dei modelli a energia.
 Questo calcolo ha un nome che spaventa più di quanto meriti, ed è la terza
 parola presa in prestito dalla fisica: **funzione di partizione**. Qui
 «partizione» non ha a che fare con la suddivisione di un insieme in parti né
-con le partizioni di un disco fisso: la funzione dice come il cento per cento si
-*ripartisce* fra tutte le configurazioni possibili. Si indica con la lettera
-$Z$, iniziale del tedesco *Zustandssumme*, «somma sugli stati», che è proprio
-ciò che la funzione calcola.
+con le partizioni di un disco fisso: la funzione dà il totale per cui si divide
+il peso di ogni configurazione, così che il cento per cento si *ripartisce* fra
+tutte quelle possibili. Si indica con la lettera $Z$, iniziale del tedesco
+*Zustandssumme*, «somma sugli stati», che è proprio ciò che la funzione
+calcola.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare

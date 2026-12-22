@@ -284,7 +284,7 @@ I modelli generativi di immagini impiegano il Transformer in due modi
 distinti. DALL·E {cite}`ramesh2021zero` è un Transformer autoregressivo da 12
 miliardi di parametri, che genera i token dell'immagine dopo quelli del testo.
 La diffusione latente di Stable Diffusion {cite}`rombach2022high`, invece, si
-condiziona sul testo codificato da un encoder Transformer, attraverso la
+condiziona al testo codificato da un encoder Transformer, attraverso la
 cross-attention. Infine, modelli come GPT-4 (2023) accettano in ingresso testo
 e immagini mescolati.
 `````

@@ -56,16 +56,21 @@ da sinistra a destra. Ogni puntino segna l'altezza dell'onda in un istante, e
 per decidere dove metterlo guardi indietro, ai puntini che hai già segnato, in
 modo che la curva resti coerente. Riguardarli tutti, uno per uno, a ogni
 puntino nuovo vorrebbe dire rileggere ogni volta migliaia di puntini. Allora
-guardi l'ultimo puntino, poi quello di due posti prima, poi quello di quattro,
-e a ogni sguardo la distanza raddoppia: con una decina di sguardi copri un
-tratto di mille puntini.
+prendi appunti. Accanto a ogni puntino ne scrivi uno che riassume quel puntino
+e quello prima. Poi ne scrivi un secondo, che mette insieme il primo appunto di
+quel puntino e il primo appunto di due posti prima, e così riassume quattro
+puntini; per il terzo guardi quattro posti prima, e i puntini riassunti sono
+otto. A ogni appunto la distanza raddoppia, e raddoppia anche il tratto
+riassunto: con una decina di appunti copri un tratto di mille puntini, e per
+scriverne uno bastano sempre due sguardi. Così, per decidere il puntino nuovo,
+basta leggere gli appunti dell'ultimo puntino segnato.
 
-Poi ricominci da vicino con un secondo giro di sguardi, che questa volta non
-si posano sui puntini. Durante il primo giro, infatti, hai lasciato accanto a
-ogni puntino un appunto che riassume i mille puntini visti da lì; gli sguardi
-del secondo giro cadono su questi appunti, e così vedono altri mille puntini
-più indietro. Ogni giro aggiunto allunga lo sguardo di altri mille puntini. In
-avanti, invece, non guardi mai, perché più avanti il foglio è ancora bianco.
+Poi ricominci da vicino con un secondo giro di appunti, che questa volta non
+parte dai puntini ma dagli ultimi appunti del primo giro. Ciascuno di quelli
+riassume già mille puntini, e così il secondo giro arriva ad altri mille
+puntini più indietro. Ogni giro aggiunto allunga lo sguardo di altri mille
+puntini. In avanti, invece, non guardi mai, perché più avanti il foglio è
+ancora bianco.
 
 WaveNet disegna sedicimila puntini al secondo, perché tante sono le misure al
 secondo con cui di solito si elabora la voce (i $16\,000$ della {doc}`sezione
@@ -302,7 +307,7 @@ logistiche discretizzata (una densità continua integrata su ciascun livello),
 che non richiede una classe per ogni livello. WaveRNN
 {cite}`kalchbrenner2018efficient` mantiene invece la softmax e la sdoppia: una
 sugli $8$ bit più significativi (la parte *grossolana*) e una sugli $8$ meno
-significativi (la parte *fine*), condizionata sulla prima. Al posto di una
+significativi (la parte *fine*), condizionata alla prima. Al posto di una
 distribuzione da $65\,536$ classi ne usa così due da $256$.
 
 `````
@@ -329,9 +334,10 @@ cinquantina per ogni secondo di musica, contro i 16.000 di WaveNet, cioè
 trecentoventi volte di meno.
 
 Questo rapporto non va preso alla lettera, perché un passo di Transformer
-richiede molto più calcolo di un passo di WaveNet, e il guadagno reale non è
-di trecentoventi volte. L'ordine di grandezza, però, resta quello, ed è la
-differenza fra una strada percorribile e una che non lo è.
+richiede molto più calcolo di un passo di WaveNet, e il guadagno reale non è di
+trecentoventi volte. A ridursi così tanto è però il numero dei passi da fare
+uno dopo l'altro, ed è questa la differenza fra una strada percorribile e una
+che non lo è.
 
 Una volta ridotto l'audio a token, la generazione cambia natura. Non serve più
 una rete progettata apposta per le onde: basta un Transformer che produca i
@@ -427,14 +433,14 @@ $$
 dove $\mathbf{s} = (s_1, s_2, \dots)$ sono i token semantici e
 $\mathbf{a} = (a_1, a_2, \dots)$ quelli acustici. Un primo Transformer genera
 l'intera sequenza semantica $\mathbf{s}$ (la struttura); un secondo genera la
-sequenza acustica $\mathbf{a}$ *condizionata* su $\mathbf{s}$ (il suono).
+sequenza acustica $\mathbf{a}$ *condizionata* a $\mathbf{s}$ (il suono).
 
 Più precisamente, nell'articolo la fase acustica è a sua volta divisa in due
 secondo i livelli della RVQ di SoundStream, che a $16$ kHz produce $50$ frame
 al secondo con dodici codebook da $1024$ voci. Uno stadio *grossolano* genera
 i primi quattro livelli ($2000$ bit/s). Uno stadio *fine* genera gli altri
-otto, che portano il totale a $6000$ bit/s. Lo stadio fine si condiziona sui
-token grossolani, non più sui semantici, e lavora su blocchi indipendenti di
+otto, che portano il totale a $6000$ bit/s. Lo stadio fine si condiziona ai
+token grossolani, non più ai semantici, e lavora su blocchi indipendenti di
 tre secondi. In tutto la cascata comprende quindi tre Transformer.
 
 Il segno $\approx$ si basa su due ipotesi, che l'articolo dichiara. Secondo la
@@ -538,19 +544,19 @@ codec gemello a 24 kHz).
 
 Un modello autoregressivo deve allora stabilire in quale ordine percorrere
 questa griglia tempo × codebook. Le due strade più ovvie si scartano per
-ragioni opposte. La linearizzazione completa
-($c_1^1, c_1^2, c_1^3, c_1^4, c_2^1, \dots$) è quella che nell'articolo ottiene
-i punteggi migliori, ma moltiplica per $N$ la lunghezza della sequenza, e con
-essa il costo quadratico dell'attenzione. La predizione totalmente parallela,
-che produce tutti gli $N$ token di un frame in un colpo, è veloce ma presuppone
-che i codebook siano indipendenti, il che è falso, perché il residuo dipende
-per costruzione da ciò che lo precede.
+ragioni opposte. La linearizzazione completa ($c_1^1, c_1^2, c_1^3, c_1^4,
+c_2^1, \dots$) è quella che nell'articolo ottiene i punteggi migliori, ma
+moltiplica per $N$ la lunghezza della sequenza, e quindi per $N^2$ il costo
+dell'attenzione, che è quadratico. La predizione totalmente parallela, che
+produce tutti gli $N$ token di un frame in un colpo, è veloce ma presuppone che
+i codebook siano indipendenti, il che è falso, perché il residuo dipende per
+costruzione da ciò che lo precede.
 
 MusicGen adotta invece un **pattern di interleaving** dei codebook, e in
 particolare uno schema a **ritardo** (*delay*) che sfasa i flussi di un passo
 l'uno rispetto all'altro: al tempo $t$ il modello predice
 $c_t^1, c_{t-1}^2, c_{t-2}^3, c_{t-3}^4$. In questo modo [ogni token può
-condizionarsi sui codebook di livello inferiore già emessi, e la sequenza
+condizionarsi ai codebook di livello inferiore già emessi, e la sequenza
 cresce solo di poche posizioni invece che di un fattore $N$]{.pt-matita}. Con
 $T$ frame i passi sono $T + N - 1$, invece degli $N T$ della linearizzazione:
 trenta secondi a $50$ Hz diventano $1500$ passi più tre.
@@ -696,9 +702,10 @@ di Oore i passi erano da $8$ ms, quindi gli avanzamenti erano $125$ e i simboli
 $413$ in tutto.
 
 Con questo alfabeto la polifonia non richiede strutture aggiuntive, perché
-eventi consecutivi senza `TIME_SHIFT` in mezzo sono simultanei; le durate sono
-esplicite; e l'espressività (la dinamica, i micro-ritardi dell'esecuzione)
-entra nello stesso alfabeto invece di richiedere un canale separato.
+eventi consecutivi senza `TIME_SHIFT` in mezzo sono simultanei; le durate si
+ricavano sommando i `TIME_SHIFT` fra il `NOTE_ON` e il `NOTE_OFF` di ogni nota;
+e l'espressività (la dinamica, i micro-ritardi dell'esecuzione) entra nello
+stesso alfabeto invece di richiedere un canale separato.
 
 Sulle esecuzioni pianistiche della Piano-e-Competition, un minuto di musica a
 risoluzione di $10$ ms richiede circa $2000$ eventi, contro i $6000$–$18\,000$
@@ -978,7 +985,7 @@ scritta.
 AudioLDM {cite}`liu2023audioldm` (2023) applica la diffusione al latente di uno
 spettrogramma mel, guidata da CLAP, un modello che rappresenta audio e testo
 nello stesso spazio. Stable Audio {cite}`evans2024fast` (2024) la applica
-invece al latente di un'onda, condizionandola anche sulla durata, e arriva a
+invece al latente di un'onda, condizionandola anche alla durata, e arriva a
 95 secondi di audio stereo a 44,1 kHz.
 
 Rispetto ai token, la questione del numero di passi si presenta rovesciata. Un
@@ -1028,17 +1035,18 @@ punti le regole sono in gran parte ancora da definire.
 ```{admonition} Da ricordare
 :class: important
 - WaveNet {cite}`oord2016wavenet` (2016) disegna l'onda un puntino alla volta,
-  come su carta millimetrata, guardando indietro a distanze che raddoppiano a
-  ogni sguardo. Il suono è ottimo, ma i puntini sono sedicimila al secondo e
-  vanno segnati uno dopo l'altro, quindi la generazione è lenta.
+  come su carta millimetrata, prendendo appunti accanto ai puntini: a ogni
+  appunto raddoppia la distanza a cui guarda indietro, e con essa il tratto
+  riassunto. Il suono è ottimo, ma i puntini sono sedicimila al secondo e vanno
+  segnati uno dopo l'altro, quindi la generazione è lenta.
 - Per scegliere ogni puntino fra sole $256$ possibilità (cioè in un byte),
-  WaveNet sposta le tacche del righello: fitte dove il suono è debole, più
-  rade dove è forte, così anche i sussurri vengono arrotondati con cura. Il
-  singolo errore più grande peggiora di cinque volte, eppure il suono
-  migliora, perché quell'errore cade dove c'è un colpo forte, che copre il
-  proprio difetto. Il vantaggio vale però per i suoni che alternano passaggi
-  forti e sommessi, a cominciare dal parlato: su un suono che non cala mai di
-  volume il righello a tacche uguali torna a essere il migliore.
+  WaveNet sposta le tacche del righello: fitte dove il suono è debole, più rade
+  dove è forte, così anche i sussurri vengono arrotondati con cura. Il singolo
+  errore più grande peggiora di cinque volte, eppure il suono migliora, perché
+  quell'errore cade dove c'è un colpo forte, che lo copre. Il vantaggio vale
+  però per i suoni che alternano passaggi forti e sommessi, a cominciare dal
+  parlato: su un suono che non cala mai di volume il righello a tacche uguali
+  torna a essere il migliore.
 - La svolta consiste nel generare token invece di disegnare puntini: un codec
   riassume il suono in poche centinaia di simboli al secondo, e un modello che
   predice il simbolo successivo, lo stesso che scrive testo, li produce in
@@ -1058,8 +1066,9 @@ punti le regole sono in gran parte ancora da definire.
   uguali, e obbliga a scegliere in anticipo quali durate esistono, perché per
   ammettere le terzine bisogna infittire la griglia per tutta la musica.
   Raccontare ciò che accade («parte il SOL», «finisce il SOL», «aspetta») non
-  ha nessuno dei due difetti, e si usa a patto di reintrodurre il battere, che
-  la griglia forniva fin dall'inizio.
+  ha nessuno dei due difetti, ma perde il battere, che la griglia forniva fin
+  dall'inizio: per la musica a ritmo regolare lo si rimette nella fila con
+  eventi apposta.
 - Il Music Transformer {cite}`huang2019music` porta nella musica l'attenzione
   che guarda *quanto indietro* si trova un simbolo invece del posto preciso
   che occupa, utile per i temi che ritornano dopo mezzo minuto. L'idea era già
@@ -1114,13 +1123,13 @@ punti le regole sono in gran parte ancora da definire.
   matrice) e fissa $\Delta t$ a priori. La codifica a eventi
   {cite}`oore2018time`, nella variante del Music Transformer
   {cite}`huang2019music`, la sostituisce con $388$ simboli ($128$ `NOTE_ON`,
-  $128$ `NOTE_OFF`, $100$ `TIME_SHIFT` a $10$ ms, $32$ `VELOCITY`): rende
-  esplicite polifonia e durate, ha una lunghezza proporzionale alla densità di
-  eventi e non rappresenta il metro, che REMI reintroduce fra gli eventi con
-  `Bar`/`Position`. Il Music Transformer {cite}`huang2019music` vi applica
-  l'attenzione relativa, con lo *skewing* che porta il termine intermedio da
-  $8{,}5$ GB a $4{,}2$ MB per strato ($L = 2048$, $D = 512$; per testa, da
-  $1{,}1$ GB a $0{,}52$ MB), e arriva a brani di un minuto.
+  $128$ `NOTE_OFF`, $100$ `TIME_SHIFT` a $10$ ms, $32$ `VELOCITY`): rappresenta
+  senza ambiguità polifonia e attacchi, ha una lunghezza proporzionale alla
+  densità di eventi e non rappresenta il metro, che REMI reintroduce fra gli
+  eventi con `Bar`/`Position`. Il Music Transformer {cite}`huang2019music` vi
+  applica l'attenzione relativa, con lo *skewing* che porta il termine
+  intermedio da $8{,}5$ GB a $4{,}2$ MB per strato ($L = 2048$, $D = 512$; per
+  testa, da $1{,}1$ GB a $0{,}52$ MB), e arriva a brani di un minuto.
 - Accanto alla via dei token c'è la diffusione, che parte da rumore puro e lo
   ripulisce un passo alla volta finché non ne esce un suono: prima come
   vocoder sull'onda (DiffWave, WaveGrad), poi per generare da un testo sul

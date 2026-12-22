@@ -215,8 +215,8 @@ più turni, chiamando strumenti, e chiude con l’addestramento un dominio alla
 volta, cioè su un tipo di compito per volta.
 
 La sezione sul {doc}`dosare il ragionamento
-</Ragionamento/dosare-il-ragionamento>` parte dal conto: ogni token si paga,
-anche quelli scritti dopo la prima risposta giusta. Misura quanti token
+</Ragionamento/dosare-il-ragionamento>` parte dal conto: tutti i token si
+pagano, anche quelli scritti dopo la prima risposta giusta. Misura quanti token
 servono e quanti se ne scrivono (lo scarto è il ragionare troppo, in inglese
 *overthinking*), e poi mette in fila tre rimedi: una ricompensa che premia la
 catena corta, la distillazione delle catene in un modello più piccolo, la dose
@@ -225,12 +225,12 @@ chiamate, di cache e di attesa, è il tema del {doc}`conto di un compito
 </Harness/il-conto>`, che il capitolo sull’harness affronterà; qui si resta sul
 modello.
 
-La sezione sulle {doc}`catene fedeli </Ragionamento/catene-fedeli>` rovescia
-la domanda. La catena si tratta di solito come il lavoro stesso del modello, ed
-è un testo. Ci si chiede allora se dica la causa della risposta, la fedeltà, e
-si prova a misurarlo cambiando la catena e guardando se la risposta la segue.
-Poi si discute che cosa si guadagna leggendola con un programma che la
-sorveglia e che cosa si rischia ottimizzando contro di lui, fino al
+La sezione sulle {doc}`catene fedeli </Ragionamento/catene-fedeli>` rovescia la
+domanda. La catena si tratta di solito come il lavoro stesso del modello, ed è
+un testo. Ci si chiede allora se sia fedele, cioè se dica la causa della
+risposta, e si prova a misurarlo cambiando la catena e guardando se la risposta
+la segue. Poi si discute che cosa si guadagna leggendola con un programma che
+la sorveglia e che cosa si rischia ottimizzando contro di lui, fino al
 ragionamento che non passa dalle parole e toglie la catena da leggere.
 
 ## Il verificatore imperfetto
@@ -249,29 +249,28 @@ sia ciò che si voleva.
 
 Il difetto prende una forma diversa a seconda di dove si cerca. Con i
 verificatori è il punteggio alto dato a una risposta sbagliata, che il
-best-of-N va a pescare proprio perché tiene il punteggio più alto. Nella ricerca
-ad albero è il passaggio sbagliato che inganna il verificatore e viene tenuto,
-e la selezione ricomincia a ogni iterazione. Nel rinforzo è la ricompensa che un
-programma assegna a chi lo aggira, come una soluzione che, invece di risolvere
-il compito, restituisce le uscite attese dai soli test che vede. Nel dosare il
-ragionamento è la penalità di lunghezza: se il premio per la brevità supera il
-compenso dell’arrivo, conviene non arrivare. Nelle catene è il programma che
-sorveglia il ragionamento. Messo dentro la ricompensa, insegna al modello a
-continuare ad aggirarla senza più scriverlo nella catena.
+best-of-N va a pescare proprio perché tiene il punteggio più alto. Nella
+ricerca ad albero è il passaggio sbagliato che inganna il verificatore e viene
+tenuto, e la selezione ricomincia a ogni iterazione. Nel rinforzo è la
+ricompensa che un programma assegna a chi lo aggira, come una soluzione che,
+invece di risolvere il compito, restituisce le uscite attese dai soli test che
+vede. Nel dosare il ragionamento è la penalità di lunghezza: se il premio per
+la brevità supera il compenso dell’arrivo, conviene non arrivare. Nelle catene
+è il programma che sorveglia il ragionamento. Messo dentro la ricompensa,
+insegna al modello a continuare a imbrogliare senza più scriverlo nella catena.
 
 `````{tab} Elementare
 
 La copia del banco, però, è fusa da un calco della serratura vera, e come ogni
 calco ha un po’ di gioco. Per questo il fabbro non si ferma al «gira»: sente
 quanto la chiave gira morbida, e consegna la più morbida. Le chiavi giuste
-girano bene, quelle sbagliate sforzano. Qualche chiave sbagliata, poche,
-combacia per caso con le imperfezioni del calco e gira ancora più morbida delle
-giuste. Con dieci chiavi sul banco è raro che una di queste capiti fra loro, e
-la più morbida è di solito una buona. Con diecimila ce ne sono di sicuro, e la
-più morbida è quasi sempre una di loro, che alla porta vera non apre. Più
-chiavi si provano, più la scelta va alla migliore per la copia e non per la
-porta, e il fabbro che conosce il gioco del calco si ferma a poche decine di
-chiavi.
+girano bene, quelle sbagliate sforzano. Alcune chiavi sbagliate, poche,
+combaciano per caso con le imperfezioni del calco e girano ancora più morbida
+delle giuste. Con dieci chiavi sul banco è raro che ci sia una di queste, e la
+più morbida è di solito una buona. Con diecimila ce ne sono di sicuro, e la più
+morbida è quasi sempre una di loro, che alla porta vera non apre. Più chiavi si
+provano, più la scelta va alla migliore per la copia e non per la porta, e il
+fabbro che conosce il gioco del calco si ferma a poche decine di chiavi.
 
 All’apprendista succede lo stesso, sera dopo sera. Se il maestro dice «gira»
 guardando la copia, l’apprendista affina il taglio sulla copia, imperfezioni
@@ -287,15 +286,15 @@ apre solo quella supera la prova e lascia la porta chiusa.
 
 Sia $v(x, y) = R(x, y) + e(x, y)$, con $e$ l’errore del verificatore. Per la
 scelta fra $N$ risposte conta la coda di $e$ sulle risposte sbagliate, non
-l’errore medio: il massimo di $N$ punteggi pesca nella coda, e la pesca va più a
-fondo al crescere di $N$ (il massimo di $N$ gaussiane standard cresce come
-$\sqrt{2 \ln N}$). Nel modello della sezione sui verificatori il rumore è
-gaussiano standard e indipendente da una risposta all’altra, e il punteggio
-medio vale $\mu$ per le giuste, 0 per le sbagliate e $\delta$ per le sbagliate
-convincenti, che sono una quota $\psi > 0$ delle sbagliate. La coda che conta è
-quella sottopopolazione. Anche con $\psi$ piccolo, cioè con un errore medio
-quasi nullo, se $\delta > \mu$ e $p < 1$ l’accuratezza del best-of-N tende a 0
-al crescere di $N$.
+l’errore medio: il massimo di $N$ punteggi pesca nella coda, e la pesca va più
+a fondo al crescere di $N$ (il massimo di $N$ gaussiane standard cresce come
+$\sqrt{2 \ln N}$). Nel modello della sezione sui verificatori il punteggio è
+una media più un rumore gaussiano standard, indipendente da una risposta
+all’altra, e la media vale $\mu$ per le giuste, 0 per le sbagliate e $\delta$
+per le sbagliate convincenti, che sono una quota $\psi > 0$ delle sbagliate. La
+coda che conta è quella sottopopolazione. Anche con $\psi$ piccolo, cioè con un
+errore medio quasi nullo, se $\delta > \mu$ e $p < 1$ l’accuratezza del
+best-of-N tende a 0 al crescere di $N$.
 
 La pressione si misura con la divergenza KL dal modello di partenza, in nat.
 Con $\kappa = \sqrt{D_{\mathrm{KL}}(\pi \,\|\, \pi_{\text{ref}})}$ Gao e

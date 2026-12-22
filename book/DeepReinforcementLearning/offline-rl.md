@@ -628,12 +628,12 @@ dove $\hat{R}_t$ è il **return-to-go**, cioè la somma delle ricompense da $t$
 in poi. Un Transformer causale in stile GPT (la stessa architettura ad
 auto-attenzione mascherata descritta nel {doc}`capitolo sui Transformer
 </Transformers/overview>`) predice in modo autoregressivo l'azione $a_t$,
-condizionando sui token precedenti: il ritorno desiderato, gli stati e le
+condizionandola ai token precedenti: il ritorno desiderato, gli stati e le
 azioni fino a $s_t$. L'addestramento è puramente supervisionato, e minimizza
 l'errore fra l'azione predetta e quella del dataset (la cross-entropy per
 azioni discrete, l'MSE per azioni continue). Si tratta di clonazione
 comportamentale, cioè di imitazione delle azioni osservate, con in più il
-condizionamento sul ritorno desiderato.
+condizionamento al ritorno desiderato.
 
 Non compaiono né l'equazione di Bellman, né il bootstrapping, né l'operatore
 $\max$, e quindi manca anche la sovrastima delle azioni OOD che affligge il
@@ -645,10 +645,10 @@ Durante l'esecuzione si fissa il return-to-go iniziale desiderato
 $\hat{R}_1$, si osserva lo stato e si genera l'azione; a ogni passo si
 sottrae dal return-to-go la ricompensa ottenuta, e si prosegue. Il metodo
 collega esplicitamente il reinforcement learning e la modellazione di
-sequenze (*sequence modeling*): si condiziona sul risultato voluto, anziché
+sequenze (*sequence modeling*): si condiziona al risultato voluto, anziché
 inseguire un valore stimato. Un confronto successivo suggerisce che il
 condizionamento conti più dell'architettura: sui compiti di locomozione
-simulata una semplice rete densa condizionata sul ritorno eguaglia il Decision
+simulata una semplice rete densa condizionata al ritorno eguaglia il Decision
 Transformer {cite}`emmons2022rvs`.
 
 `````
@@ -676,7 +676,7 @@ Insieme al Trajectory Transformer di Janner e colleghi, uscito il giorno dopo
 {cite}`janner2021offline`, il Decision Transformer ha comunque aperto una
 linea di ricerca feconda, secondo cui [una parte del reinforcement learning si
 può riformulare come apprendimento supervisionato di sequenze, condizionato
-sul risultato che si vuole]{.pt-matita}.
+al risultato che si vuole]{.pt-matita}.
 
 ## Un filo che torna: le preferenze dell'RLHF
 
@@ -765,10 +765,9 @@ che non abbiamo mai visto?
   un limite inferiore del valore negli stati del dataset, non punto per punto
   {cite}`kumar2020conservative`. IQL stima $V$ per regressione expectile e non
   interroga mai azioni fuori dai dati {cite}`kostrikov2022offline`.
-- Il Decision Transformer riformula l'RL come modellazione di sequenze:
-  condiziona sul *return-to-go* desiderato e predice l'azione con un
-  Transformer, con un addestramento puramente supervisionato
-  {cite}`chen2021decision`.
+- Il Decision Transformer riformula l'RL come modellazione di sequenze: un
+  Transformer predice l'azione condizionata al *return-to-go* desiderato, con
+  un addestramento puramente supervisionato {cite}`chen2021decision`.
 - Anche i dati di preferenza dell’RLHF formano un dataset, raccolto a tornate
   e fermo fra una tornata e l'altra: il modello di ricompensa viene
   interrogato fuori dal suo supporto e si lascia sfruttare

@@ -69,12 +69,11 @@ che richiederebbe {cite}`singer2023makeavideo`.
 
 Lo stesso modello si può addestrare anche su immagini singole. A questo scopo
 basta fissare all’identità la matrice di attenzione temporale, cioè la tabella
-che stabilisce quanto ogni token tiene conto degli altri. In questo modo ogni
+che stabilisce quanto ogni token tenga conto degli altri. In questo modo ogni
 fotogramma guarda soltanto sé stesso, nessuna informazione passa da un
-fotogramma all’altro, e le immagini possono entrare nell’addestramento
-insieme ai video. Come si addestrano
-insieme i due tipi di dati lo spiega la sezione su {doc}`come si insegna il
-movimento </GenerazioneVideo/addestrare-e-misurare>`.
+fotogramma all’altro, e le immagini possono entrare nell’addestramento insieme
+ai video. Come si addestrano insieme i due tipi di dati lo spiega la sezione su
+{doc}`come si insegna il movimento </GenerazioneVideo/addestrare-e-misurare>`.
 
 Make-A-Video applica la stessa operazione a un modello da testo a immagine, e
 fa in modo che all’inizio la parte aggiunta non abbia alcun effetto.
@@ -151,9 +150,9 @@ massimo modulo dell'uscita spaziale: 3.899
 
 Con la proiezione a zero lo scarto è esattamente nullo, e lo stesso vale con
 $\alpha = 1$. Con $\alpha = 0{,}5$, invece, lo strato temporale sposta l’uscita
-fino a 2,140, cioè più della metà del valore più grande contenuto nell’uscita
-spaziale (3,899). Nell’esempio lo strato ha pesi casuali al posto di quelli
-addestrati; nel modello vero è attraverso questo spostamento che
+fino a 2,140, cioè più della metà del valore più grande, in modulo, contenuto
+nell'uscita spaziale (3,899). Nell’esempio lo strato ha pesi casuali al posto
+di quelli addestrati; nel modello vero è attraverso questo spostamento che
 l’addestramento inserisce il movimento, partendo da un modello che sa già
 generare immagini.
 
@@ -288,11 +287,11 @@ $$
 
 mentre lo strato temporale applica la stessa formula a ogni sequenza
 $\mathbf{X}_{:,s} \in \mathbb{R}^{F' \times d}$, formata dai token che occupano
-il posto $s$ nei vari fotogrammi. In questo caso gli assi spaziali fanno da
-batch, e le posizioni lungo il tempo sono codificate in modo relativo. Ciascuno
-strato ha pesi propri, e le teste si omettono. In VDM le convoluzioni
-$3 \times 3$ della U-Net diventano $1 \times 3 \times 3$, cioè agiscono solo
-nello spazio {cite}`ho2022video`.
+il posto $s$ nei vari fotogrammi. In questo caso l'asse spaziale fa da batch, e
+le posizioni lungo il tempo sono codificate in modo relativo. Ciascuno strato
+ha pesi propri, e le teste si omettono. In VDM le convoluzioni $3 \times 3$
+della U-Net diventano $1 \times 3 \times 3$, cioè agiscono solo nello spazio
+{cite}`ho2022video`.
 
 Le coppie query-chiave sono $F'S^2$ nello strato spaziale e $SF'^2$ in quello
 temporale, contro le $(F'S)^2$ dell’attenzione piena. Il rapporto fra le
@@ -314,8 +313,8 @@ quello di immagini applicato a ogni fotogramma, per la stessa ragione per cui
 un blocco con l’adaLN-zero parte dall’identità. Nello stesso modello la
 convoluzione diventa pseudo-3D: una convoluzione 2D seguita da una 1D
 temporale, inizializzata all’identità. La coincidenza con il modello di
-immagini vale però soltanto al passo zero, perché in seguito $\mathbf{W}_O$
-si allontana da zero e
+immagini vale però soltanto al passo zero, perché in seguito $\mathbf{W}_O$ si
+allontana da zero, la convoluzione temporale si allontana dall'identità e
 Make-A-Video affina, insieme agli strati nuovi, anche quelli spaziali.
 
 Video LDM, invece, congela i parametri spaziali $\theta$ e fonde le due uscite
@@ -332,18 +331,18 @@ dello stesso modello di immagini.
 
 Il limite della fattorizzazione sta nel modo in cui accoppia i token: lo strato
 temporale mette in relazione soltanto token con lo stesso indice $s$. Se un
-oggetto passa dal posto $s$ al posto $s'$ fra il fotogramma $i$ e il
-fotogramma $i+1$, nessuno dei due strati, preso da solo, collega le sue due
-apparizioni. Il collegamento esiste soltanto dopo la coppia (spaziale,
-temporale), attraverso il token $(i, s')$, e arriva già mescolato, perché
-l’uscita spaziale di quel token combina i valori di tutti gli $S$ token del
-fotogramma $i$. Il calcolo sull’esempio piccolo lo conferma: dopo i due strati
-le coppie raggiunte sono 1296 su 1296, ma $q$ non raggiunge $x$ in nessuno dei
-due strati preso singolarmente. Nelle ablazioni di CogVideoX, sostituire
-l’attenzione piena con quella fattorizzata (2D+1D) produce video nettamente
-peggiori nelle prime fasi dell’addestramento, e lo rende instabile e incline
-a collassare. Gli autori suppongono che l’instabilità cresca con la
-dimensione del modello {cite}`yang2025cogvideox`.
+oggetto passa dal posto $s$ al posto $s'$ fra il fotogramma $i$ e il fotogramma
+$i+1$, nessuno dei due strati, preso da solo, collega le sue due apparizioni.
+Il collegamento esiste soltanto dopo la coppia (spaziale, temporale),
+attraverso il token $(i, s')$, e arriva già mescolato, perché l’uscita spaziale
+di quel token combina i valori di tutti gli $S$ token del fotogramma $i$. Il
+calcolo sull’esempio piccolo lo conferma: dopo i due strati le coppie raggiunte
+sono 1296 su 1296, ma $q$ non raggiunge $x$ in nessuno dei due strati preso
+singolarmente. Nelle ablazioni di CogVideoX, sostituire l’attenzione piena con
+quella fattorizzata (2D+1D) produce video nettamente peggiori nelle prime fasi
+dell’addestramento, e rende l'addestramento instabile e incline a collassare.
+Gli autori suppongono che l’instabilità cresca con la dimensione del modello
+{cite}`yang2025cogvideox`.
 
 `````
 
@@ -475,9 +474,10 @@ sono, più confronti servono.
 La RoPE ruota a coppie i canali di $\mathbf{q}$ e $\mathbf{k}$ di un angolo
 proporzionale alla posizione, e di conseguenza il punteggio fra due token
 dipende soltanto dalla loro differenza di posizione {cite}`su2024roformer`.
-Siano $(i_n, h_n, w_n)$ le tre coordinate del token $n$: il fotogramma, la
-riga (la posizione lungo l’altezza) e la colonna (la posizione lungo la
-larghezza). La matrice di rotazione relativa è allora diagonale a blocchi,
+Siano $(i_n, h_n, w_n)$ le tre coordinate del token $n$: il fotogramma, la riga
+(la posizione lungo l’altezza) e la colonna (la posizione lungo la larghezza).
+La matrice di rotazione relativa è allora diagonale a blocchi, e il punteggio
+fra il token $n$ che guarda e il token $m$ guardato vale
 
 $$
 \mathbf{q}_n^{\top}\,
@@ -498,13 +498,13 @@ Movie Gen segue l’altra strada: somma agli ingressi di ogni strato un
 embedding assoluto, dato dalla somma di tre vettori appresi, uno per
 coordinata, e non ruota $\mathbf{q}$ e $\mathbf{k}$.
 
-Con l’attenzione piena il token $q$ guarda direttamente $x$ in un solo strato,
-qualunque sia la loro distanza in fotogrammi, righe e colonne. Un’immagine
-corrisponde al caso $F' = 1$ ed è elaborata dagli stessi pesi, il che rende
-possibile l’addestramento congiunto di immagini e video. La sequenza unica,
-inoltre, consente di usare i kernel d’attenzione sviluppati per i modelli di
-linguaggio. Il costo aggiuntivo sta tutto nel termine $N^2$ dei punteggi, che
-nella versione fattorizzata era $F'S^2 + SF'^2$.
+Con l'attenzione piena il token $q$ dell'esempio guarda direttamente il token
+$x$ in un solo strato, qualunque sia la loro distanza in fotogrammi, righe e
+colonne. Un’immagine corrisponde al caso $F' = 1$ ed è elaborata dagli stessi
+pesi, il che rende possibile l’addestramento congiunto di immagini e video. La
+sequenza unica, inoltre, consente di usare i kernel d’attenzione sviluppati per
+i modelli di linguaggio. Il costo aggiuntivo sta tutto nel termine $N^2$ dei
+punteggi, che nella versione fattorizzata era $F'S^2 + SF'^2$.
 
 `````
 
@@ -523,9 +523,10 @@ $$
 
 dove $N$ è il numero di token, $d$ la larghezza del modello (il numero di
 valori che descrivono ogni token) e $d_{\text{ff}}$ la larghezza dello strato
-feed-forward. Il numeratore rappresenta il lavoro che cresce con il numero di
-coppie di token, cioè il calcolo dei punteggi e della loro media pesata. Il
-denominatore rappresenta il lavoro che ogni token svolge per conto suo, le
+feed-forward. Il rapporto è già semplificato, perché un fattore $2Nd$ è comune
+ai due costi. Il numeratore viene dal lavoro che cresce con il numero di coppie
+di token, cioè il calcolo dei punteggi e della media pesata dei valori. Il
+denominatore viene dal lavoro che ogni token svolge per conto suo, le
 proiezioni e il feed-forward. Con $d_{\text{ff}} = 4d$ si ritrova il rapporto
 $N/(6d)$ di DiT.
 
@@ -625,7 +626,7 @@ oppure cambiare il meccanismo di attenzione. HunyuanVideo 1.5 segue la prima
 strada con un’{doc}`attenzione sparsa </Transformers/confronti>`: divide i
 token in blocchi tridimensionali, e ogni blocco guarda solo alcuni degli altri,
 scelti in base alla vicinanza nello spazio e nel tempo e alla somiglianza fra
-query e chiavi. Secondo il report, su un video di 10 secondi in 720p la
+query e chiavi. Secondo il report, su un video di 10 secondi a 720p la
 generazione diventa così 1,87 volte più rapida rispetto all’attenzione piena
 calcolata con FlashAttention-3 {cite}`wu2025hunyuanvideo`. La seconda strada,
 un’attenzione il cui costo cresce linearmente con la lunghezza della sequenza,
@@ -645,7 +646,7 @@ larghezza del modello.
 Finché le tessere sono poche prevale il lavoro al banco, e le strette di mano
 contano poco. Con le 75.600 tessere di un clip di 81 fotogrammi a 1280×720,
 invece, le strette costano 3,14 volte il lavoro al banco, pari al 75,9% del
-lavoro di uno strato; con un milione di tessere ne costano 41,6 volte. Ciò che
+lavoro di uno strato; con un milione di tessere arrivano a 41,6 volte. Ciò che
 conta è il rapporto fra il numero di tessere e la grandezza del banco: un
 banco più grande riduce il peso delle strette, un tavolo più lungo lo aumenta.
 
@@ -673,19 +674,18 @@ $$
 $$
 
 e la quota dell’attenzione nello strato è $\rho/(1+\rho)$. Con le dimensioni di
-Wan 14B la quota vale 75,9% a $N = 75\,600$ e 97,7% a $N = 10^6$. Il report di
-Wan {cite}`wan2025wan` scrive il costo di uno strato come un termine in
-$N d^2$ più uno in $N^2 d$, con coefficiente 4 per il secondo nel passo in
+Wan 14B la quota vale il 75,9% a $N = 75\,600$ e il 97,7% a $N = 10^6$. Il
+report di Wan {cite}`wan2025wan` scrive il costo di uno strato come un termine
+in $N d^2$ più uno in $N^2 d$, con coefficiente 4 per il secondo nel passo in
 avanti e 8 in quello all’indietro. Poiché ogni moltiplicazione-somma vale due
-operazioni in virgola mobile, il termine del passo in avanti corrisponde
-al numeratore $2N^2 d$ di $\rho$. Il «fino al 95%» del tempo a
-$N = 10^6$ indicato dal report è una conferma dell’ordine di grandezza e non
-un’uguaglianza: il tempo dipende dall’efficienza dei kernel, che per
-l’attenzione è diversa da quella dei prodotti fra matrici dense. La formula
-vale per un blocco senza cross-attention. Con $N_{\text{testo}}$ token di
-testo in cross-attention il denominatore diventa
-$3d + d_{\text{ff}} + N_{\text{testo}}(1 + d/N)$, e per Wan $\rho$ scende a
-2,54.
+operazioni in virgola mobile, il termine del passo in avanti corrisponde al
+numeratore $2N^2 d$ di $\rho$. Il «fino al 95%» del tempo a $N = 10^6$ indicato
+dal report è una conferma dell’ordine di grandezza e non un’uguaglianza: il
+tempo dipende dall’efficienza dei kernel, che per l’attenzione è diversa da
+quella dei prodotti fra matrici dense. La formula vale per un blocco senza
+cross-attention. Con $N_{\text{testo}}$ token di testo in cross-attention il
+denominatore diventa $3d + d_{\text{ff}} + N_{\text{testo}}(1 + d/N)$, e per
+Wan $\rho$ scende a 2,54.
 
 La fattorizzazione sostituisce $N^2$ con $N(S + F')$ nel termine dei
 punteggi, che si riduce quindi di un fattore $F'S/(F'+S) \approx F'$ per
@@ -805,16 +805,16 @@ come un gruppo solo. In entrambe le fasi le parole guardano le tessere e ne
 vengono modificate: la parola «acquerello» si accorge di che cosa sta
 succedendo nel disegno.
 
-In entrambi i modi c’è anche una regia, come nella torre di DiT: una voce in
-auricolare che a ogni strato comunica a che punto della pulitura si è
+In entrambi i modi c’è anche una regia, come nella torre di DiT: una voce
+nell'auricolare che a ogni strato comunica a che punto della pulitura si è
 arrivati, cioè quanto rumore resta da togliere. Il messaggio viene tradotto
-nelle posizioni di sei manopole, tre per lo sguardo fra le
-tessere e tre per il lavoro al banco, che regolano con quanta forza arriva il
-materiale e quanta parte del lavoro nuovo si aggiunge. In un’organizzazione
-c’è un traduttore per ogni strato. In un’altra il traduttore è uno solo per
-tutti, e ogni strato si limita ad aggiungere la propria correzione a ciò che il
-traduttore consegna. La seconda organizzazione richiede molte meno persone, e
-conviene impiegare quelle risparmiate in strati aggiuntivi.
+nelle posizioni di sei manopole, tre per lo sguardo fra le tessere e tre per il
+lavoro al banco, che regolano con quanta forza arriva il materiale e quanta
+parte del lavoro nuovo si aggiunge. In un’organizzazione c’è un traduttore per
+ogni strato. In un’altra il traduttore è uno solo per tutti, e ogni strato si
+limita ad aggiungere la propria correzione a ciò che il traduttore consegna. La
+seconda organizzazione richiede molte meno persone, e conviene impiegare quelle
+risparmiate in strati aggiuntivi.
 
 `````
 
@@ -831,9 +831,9 @@ $$
 $$
 
 dove $\mathbf{c}$ resta lo stesso in tutti gli strati. L’informazione procede
-quindi in una sola direzione, e i punteggi sono $N \times N_{\text{testo}}$,
-cioè lineari in $N$. Wan codifica il testo in 512 token con umT5, un encoder
-multilingue e bidirezionale {cite}`wan2025wan`.
+quindi in una sola direzione, e il numero dei punteggi è $N \times
+N_{\text{testo}}$, cioè lineare in $N$. Wan codifica il testo in 512 token con
+umT5, un encoder multilingue e bidirezionale {cite}`wan2025wan`.
 
 Nel flusso doppio di HunyuanVideo ciascuna modalità ha proiezioni, modulazione
 e feed-forward propri; secondo il report, in questo modo ognuna impara la
@@ -853,43 +853,44 @@ viene aggiornato a ogni blocco. Nel flusso unico anche i pesi sono comuni a
 tutta la concatenazione $[\mathbf{X};\mathbf{c}]$. HunyuanVideo ha 20 blocchi a
 flusso doppio e 40 a flusso unico, larghezza 3072, feed-forward 12288 e 24
 teste da 128 canali {cite}`kong2024hunyuanvideo`. In entrambi i tipi di blocco
-i punteggi sono $(N + N_{\text{testo}})^2$, e con le dimensioni di Wan il testo
-aggiunge l’1,36% a $N^2$. CogVideoX concatena video e testo con pesi comuni fin
-dal primo blocco, e tiene distinte soltanto le layer norm adattive dei token
-visivi e di quelli testuali, perché i due spazi possono avere perfino scale
-numeriche diverse {cite}`yang2025cogvideox`.
+il numero dei punteggi è $(N + N_{\text{testo}})^2$, e con le dimensioni di Wan
+il testo aggiunge l’1,36% a $N^2$. CogVideoX concatena video e testo con pesi
+comuni fin dal primo blocco, e tiene distinte soltanto le layer norm adattive
+dei token visivi e di quelli testuali, perché i due spazi possono avere perfino
+scale numeriche diverse {cite}`yang2025cogvideox`.
 
 Anche la scelta dell’encoder del testo riguarda l’architettura. Wan ne usa uno
 bidirezionale; HunyuanVideo usa invece, al posto di T5, un modello linguistico
 multimodale decoder-only, e ne dichiara tre ragioni: l’allineamento fra
-immagine e testo che il modello acquisisce con l’addestramento sulle
-istruzioni visive, la capacità di descrivere i dettagli e quella di seguire
-istruzioni di sistema. Poiché l’attenzione di un decoder è causale, un
-raffinatore bidirezionale dei token ne compensa l’effetto. Il token finale di
-CLIP-Large entra invece nell’embedding del passo, come guida globale, e non
-nella sequenza {cite}`kong2024hunyuanvideo`. Movie Gen concatena i token di
-tre encoder: UL2, ByT5 (solo per il testo che deve comparire scritto nel
-video) e un MetaCLIP esteso a 256 token. Regola poi la durata premettendo al
-prompt la frequenza di campionamento del clip, per esempio «FPS-16»
-{cite}`polyak2024movie`.
+immagine e testo che il modello acquisisce con l’addestramento sulle istruzioni
+visive, la capacità di descrivere i dettagli e quella di seguire istruzioni di
+sistema. Poiché l’attenzione di un decoder è causale, un raffinatore
+bidirezionale dei token ne compensa l’effetto. Il token finale di un secondo
+encoder del testo, CLIP-Large, entra invece nell'embedding del passo, come
+guida globale, e non nella sequenza {cite}`kong2024hunyuanvideo`. Movie Gen
+concatena i token di tre encoder: UL2, ByT5 (solo per il testo che deve
+comparire scritto nel video) e un MetaCLIP esteso a 256 token. Regola poi la
+durata premettendo al prompt la frequenza di campionamento del clip, per
+esempio «FPS-16» {cite}`polyak2024movie`.
 
 Per il passo $t$, come in DiT, un MLP predice scala, spostamento e porta di
 ciascun sotto-strato, in tutto sei vettori di dimensione $d$. Un MLP per
 blocco, cioè uno strato lineare da $d$ a $6d$ in ciascuno degli $L$ blocchi,
 richiede $6Ld^2$ pesi: 0,22 miliardi in DiT-XL/2, quasi un terzo dei 675
 milioni della rete, 0,42 nel Wan da 1,3 miliardi e 6,29 in quello da 14. In Wan
-l’MLP è unico ($\mathrm{Linear}$ più SiLU), e ogni blocco somma alle sei uscite
-un proprio bias appreso di $6d$ numeri. Con la condivisione la modulazione
-richiede 14,4 milioni di pesi nel modello da 1,3 miliardi e 158,5 milioni in
-quello da 14, e secondo il report la condivisione toglie circa un quarto dei
-parametri.
+l'MLP è unico (una SiLU seguita da $\mathrm{Linear}$), e ogni blocco somma alle
+sei uscite un proprio bias appreso di $6d$ numeri. Con la condivisione la
+modulazione richiede 14,4 milioni di pesi nel modello da 1,3 miliardi e 158,5
+milioni in quello da 14, e secondo il report la condivisione toglie circa un
+quarto dei parametri: è la quota che si ricava per il modello da 1,3 miliardi,
+mentre per quello da 14 gli stessi conti danno circa il 30%.
 
 L’ablazione del report, condotta su un compito da testo a immagine, mostra che
 la modulazione per blocco porta il modello da 30 blocchi da 1,3 a 1,7 miliardi
 di parametri; la differenza è dell’ordine degli 0,42 miliardi della modulazione
 per blocco. A parità di parametri conviene impiegarli per aumentare la
 profondità. Con 1,5 miliardi di parametri, 35 blocchi a modulazione condivisa
-ottengono una perdita d’addestramento più bassa di 30 blocchi con la
+ottengono una perdita d'addestramento più bassa di quella di 30 blocchi con la
 modulazione condivisa solo nella prima metà, e il modello da 1,7 miliardi con
 un MLP per blocco non ottiene risultati migliori {cite}`wan2025wan`.
 
@@ -942,15 +943,14 @@ HunyuanVideo.
 
 ```{admonition} Da ricordare
 :class: important
-- L’attenzione fattorizzata {cite}`ho2022video` alterna uno strato spaziale
-  (su $S$ token, fotogramma per fotogramma) e uno temporale (su $F'$ token,
-  posto per posto), con $F'S^2 + SF'^2$ coppie invece di $(F'S)^2$. Se è
-  innestata in un modello di immagini con la proiezione d’uscita a zero,
-  all’inizio coincide con quel modello {cite}`singer2023makeavideo`. Con gli
-  strati spaziali congelati e la fusione
-  $\alpha\mathbf{z} + (1-\alpha)\mathbf{z}'$, il valore $\alpha = 1$
-  restituisce il modello di immagini in qualunque momento
-  {cite}`blattmann2023align`.
+- L’attenzione fattorizzata {cite}`ho2022video` alterna uno strato spaziale (su
+  $S$ token, fotogramma per fotogramma) e uno temporale (su $F'$ token, posto
+  per posto), con $F'S^2 + SF'^2$ coppie invece di $(F'S)^2$. Se è innestata in
+  un modello di immagini con la proiezione d’uscita a zero, all'inizio la rete
+  coincide con quel modello {cite}`singer2023makeavideo`. Con gli strati
+  spaziali congelati e la fusione $\alpha\mathbf{z} + (1-\alpha)\mathbf{z}'$,
+  il valore $\alpha = 1$ restituisce il modello di immagini in qualunque
+  momento {cite}`blattmann2023align`.
 - Il limite è l’accoppiamento per posto: due token di fotogrammi diversi e di
   posti diversi si raggiungono solo dopo la coppia di strati, attraverso un
   terzo token che li mescola al resto del fotogramma. Nelle ablazioni di
@@ -968,11 +968,12 @@ HunyuanVideo.
   circa $F'$ volte, ma le operazioni del blocco soltanto di 2,63 volte, perché
   il termine lineare resta e anzi cresce.
 - Il testo entra per cross-attention (Wan, Movie Gen), a senso unico e con un
-  costo lineare in $N$, oppure per un flusso doppio e poi unico
-  (HunyuanVideo), con l’attenzione congiunta fin dal primo blocco. Il passo
-  $t$ entra per modulazione: in Wan un MLP condiviso fra i blocchi, con un bias
-  diverso per ogni blocco, toglie circa un quarto dei parametri
-  {cite}`wan2025wan`.
+  costo lineare in $N$, oppure nella stessa sequenza del video, con
+  l'attenzione congiunta fin dal primo blocco: a flusso doppio e poi unico in
+  HunyuanVideo, con pesi comuni fin dall'inizio in CogVideoX. Il passo $t$
+  entra per modulazione: in Wan un MLP condiviso fra i blocchi, con un bias
+  diverso per ogni blocco, toglie circa un quarto dei parametri nel modello da
+  1,3 miliardi {cite}`wan2025wan`.
 ```
 
 `````

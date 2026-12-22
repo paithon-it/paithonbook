@@ -262,7 +262,7 @@ All'ottimo teorico si ha $p_G=p_{\text{dati}}$ e $D(\mathbf{x})=\tfrac{1}{2}$
 sul supporto dei dati: [il discriminatore non sa più decidere]{.pt-matita}. In
 pratica questo equilibrio è delicato, e le difficoltà ricorrenti sono due:
 l'instabilità dell'addestramento e il **mode collapse**, in cui il generatore
-copre soltanto pochi modi dei dati e, al limite, produce sempre la stessa
+copre soltanto poche mode dei dati e, al limite, produce sempre la stessa
 immagine. La sezione sull'addestramento avversario le riprende una per una.
 
 `````
@@ -297,7 +297,7 @@ entrambe ricavano dalla funzione di valore la propria loss, cioè la misura del
 proprio errore. La stessa sezione scrive riga per riga in PyTorch il ciclo di
 addestramento a turni, e ne discute le insidie: il duello che non si
 stabilizza e il *mode collapse*. In questo secondo caso il generatore copre
-soltanto pochi modi dei dati, cioè poche delle zone in cui i dati si
+soltanto poche mode dei dati, cioè poche delle zone in cui i dati si
 addensano, e al limite rifà all'infinito un solo campione capace di ingannare
 il discriminatore.
 

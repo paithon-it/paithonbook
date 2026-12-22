@@ -1,7 +1,7 @@
 # Le postille di questa pagina, una per capoverso del testo comune.
 # Ognuna vale finché la sua impronta combacia col testo del capoverso.
 - inizio: "Fra le due postazioni lontane l'algoritmo"
-  impronta: "9975ff9ec920"
+  impronta: "98346faa91a6"
   postilla: "Abbinare fra le vicine, poi trasferire alla coppia lontana: dieci stormi in 3D"
 - inizio: "Il risultato fu pubblicato nel 2008"
   impronta: "48956b103a05"
@@ -10,7 +10,7 @@
   impronta: "109dcf273c42"
   postilla: "Circa sei o sette vicini, a qualunque distanza: regola topologica, non metrica"
 - inizio: "Vent'anni prima Craig Reynolds aveva mostrato"
-  impronta: "2935c36694fc"
+  impronta: "a4943c03c827"
   postilla: "Boids metrici; fra programmi la domanda resta: come ciascuno guarda gli altri"
 - inizio: "Finché la densità dello stormo resta"
   impronta: "d67a704671e0"

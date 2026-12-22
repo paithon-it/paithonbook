@@ -186,7 +186,7 @@ stanno sono rare. Nel verso della generazione la macchina lavora all'inverso, e
 la regola si capovolge con lei: la densità si divide per lo stiramento, come sul
 tavolo allungato.
 
-Di quanto la macchina ha stirato lo spazio lo misura il determinante, già
+A misurare di quanto la macchina ha stirato lo spazio è il determinante, già
 incontrato nei {doc}`richiami di matematica
 </Matematica/determinante-e-volume>`: è il numero che indica di quante volte
 una trasformazione cambia l'area di un quadratino, o il volume di un cubetto.
@@ -288,10 +288,11 @@ $D_{\mathrm{KL}}(p_{\text{dati}}\,\|\,p_X)$, perché le due quantità
 differiscono per l'entropia dei dati, che non dipende dai parametri.
 
 Si noti che, con una base gaussiana standard, il latente è definito a meno di
-una rotazione: per $\mathbf{R}$ ortogonale, $\mathbf{R} f$ è un flusso con la
-stessa verosimiglianza, perché $p_Z$ è invariante per rotazioni e
-$\lvert\det\mathbf{R}\rvert = 1$. Si ritrova così la non identificabilità già
-incontrata nei {doc}`modelli latenti </ModelliLatenti/il-latente-che-si-usa>`.
+una rotazione o di una riflessione: per $\mathbf{R}$ ortogonale, $\mathbf{R} f$
+è un flusso con la stessa verosimiglianza, perché $p_Z$ dipende soltanto dalla
+distanza dall'origine e $\lvert\det\mathbf{R}\rvert = 1$. Si ritrova così la
+non identificabilità già incontrata nei {doc}`modelli
+latenti </ModelliLatenti/il-latente-che-si-usa>`.
 
 Dal cambio di variabile discendono due vincoli, entrambi gravosi. Il primo è
 che $f$ deve essere invertibile, e quindi in particolare $D_{\text{ingresso}} =
@@ -379,10 +380,10 @@ fare un miliardo di operazioni.
 
 `````{tab} Superiore
 
-Siano $\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$ la partizione delle
-coordinate e $\mathbf{s}, \mathbf{t}$ due reti qualsiasi che ricevono in
-ingresso $\mathbf{x}_a$, non necessariamente invertibili. Lo strato di
-accoppiamento e la sua jacobiana sono
+Sia $\mathbf{x} = (\mathbf{x}_a, \mathbf{x}_b)$ la partizione delle coordinate
+e siano $\mathbf{s}, \mathbf{t}$ due reti qualsiasi che ricevono in ingresso
+$\mathbf{x}_a$, non necessariamente invertibili. Lo strato di accoppiamento e
+la sua jacobiana sono
 
 $$
 \mathbf{z}_a = \mathbf{x}_a, \qquad
@@ -407,7 +408,7 @@ trasformazione diretta.
 RealNVP {cite}`dinh2017density` alterna partizioni a scacchiera e partizioni
 per canali. Inoltre, a ogni scala, fa uscire metà delle coordinate direttamente
 verso il latente, secondo un'architettura detta *multi-scala*, così che gli
-strati più profondi operano su tensori più piccoli.
+strati più profondi operino su tensori più piccoli.
 
 La scala $\exp(\mathbf{s})$ è sempre positiva, e quindi lo strato è sempre
 invertibile, ma non è limitata: su dati reali una $\mathbf{s}$ che cresce senza
@@ -687,10 +688,10 @@ fine, produce immagini che gli autori giudicano di qualità paragonabile a
 quella della diffusione.
 
 STARFlow {cite}`gu2025starflow` porta la stessa idea nel latente di un
-autoencoder. La generazione, però, torna sequenziale: uno strato
-autoregressivo si valuta in un passaggio ma si inverte una posizione alla
-volta. L'esattezza della verosimiglianza ha comunque un costo, che si manifesta
-nella profondità della rete o nel tempo di generazione più che nella
+autoencoder. In tutti e due i modelli, però, la generazione torna sequenziale:
+uno strato autoregressivo si valuta in un passaggio ma si inverte una posizione
+alla volta. L'esattezza della verosimiglianza ha comunque un costo, che si
+manifesta nella profondità della rete o nel tempo di generazione più che nella
 dimensione.
 
 `````{tab} Elementare
@@ -763,18 +764,18 @@ dimensione.
   con la parametrizzazione LU.
 - $f$ conserva la dimensione: su $512\times512\times3$ le dimensioni sono
   $786.432$ anche in uscita. Non è questo vincolo a separare i flussi dalla
-  diffusione, che conserva anch'essa la dimensione e lavora sulle $16.384$ del
-  latente di Stable Diffusion (il fattore 48) grazie all'autoencoder posto
-  davanti; lo stesso si fa con un flusso {cite}`gu2025starflow`, e la
-  verosimiglianza vale allora per il latente. Il limite strutturale è
-  l'espressività di ciascuno strato invertibile con un determinante trattabile,
-  che va compensata impilando molti strati: è la ragione per cui la famiglia è
-  rimasta a lungo marginale nella generazione di immagini. I flussi
-  autoregressivi a Transformer hanno colmato buona parte del divario (TarFlow
-  {cite}`zhai2025tarflow`, 2025: $2{,}99$ bit per dimensione su ImageNet
-  $64 \times 64$), a costo di un campionamento sequenziale. La famiglia resta in
-  uso nella stima di densità, nell'inferenza variazionale e come base teorica
-  dei metodi continui.
+  diffusione, che conserva anch'essa la dimensione e lavora sulle $16.384$
+  dimensioni del latente di Stable Diffusion (il fattore 48) grazie
+  all'autoencoder posto davanti; lo stesso si fa con un flusso
+  {cite}`gu2025starflow`, e la verosimiglianza vale allora per il latente. Il
+  limite strutturale è l'espressività di ciascuno strato invertibile con un
+  determinante trattabile, che va compensata impilando molti strati: è la
+  ragione per cui la famiglia è rimasta a lungo marginale nella generazione di
+  immagini. I flussi autoregressivi a Transformer hanno colmato buona parte del
+  divario (TarFlow {cite}`zhai2025tarflow`, 2025: $2{,}99$ bit per dimensione
+  su ImageNet $64 \times 64$), a costo di un campionamento sequenziale. La
+  famiglia resta in uso nella stima di densità, nell'inferenza variazionale e
+  come base teorica dei metodi continui.
 ```
 
 `````

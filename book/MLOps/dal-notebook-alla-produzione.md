@@ -6,23 +6,24 @@ descrizione: "Perché un modello nato in un notebook non è ancora un prodotto:
 ---
 # Dal notebook alla produzione
 
-Il notebook ha quarantasette celle. Le celle sono i blocchi in cui il
-programma è suddiviso, e si possono eseguire una alla volta, in qualunque
-ordine. Accanto a ciascuna, un numero fra parentesi quadre indica quando è
-stata eseguita l'ultima volta, e in questo notebook quei numeri raccontano una
-storia sconfortante: `[12]`, poi `[8]`, poi `[31]`, poi di nuovo `[9]`. Le
-celle sono state eseguite in ordine sparso, avanti e indietro, per giorni, e il
-risultato di ieri sera esiste soltanto nella memoria della sessione di lavoro,
-non nel file.
+Il notebook ha quarantasette celle. Le celle sono i blocchi in cui il programma
+è suddiviso, e si possono eseguire una alla volta, in qualunque ordine. Accanto
+a ciascuna, un numero fra parentesi quadre dice che posto occupa, nell'ordine
+delle esecuzioni, l'ultima volta in cui è stata eseguita (la dodicesima,
+l'ottava), e in questo notebook quei numeri raccontano una storia sconfortante:
+`[12]`, poi `[8]`, poi `[31]`, poi di nuovo `[9]`. Le celle sono state eseguite
+in ordine sparso, avanti e indietro, per giorni, e il risultato di ieri sera
+esiste soltanto nella memoria della sessione di lavoro, non nel file.
 
 Ieri sera il modello dava un'accuratezza del 94%, e l'autrice è andata a
 dormire soddisfatta. Stamattina una collega apre lo stesso file e preme
 *Restart & Run All*: il comando cancella quella memoria e riesegue tutte le
 celle dall'alto in basso, come farebbe una macchina che non sa nulla
-dell'ordine in cui sono state eseguite. Metà delle celle si interrompe con un
-errore. Una cerca un risultato calcolato in una cella che poi è stata
-cancellata, e che quindi non esiste più. Un'altra cerca un file in una
-cartella che esiste soltanto sul portatile dell'autrice.
+dell'ordine in cui sono state eseguite. Dopo poche celle il comando si ferma
+con un errore: una cella cerca un risultato calcolato in una cella che poi è
+stata cancellata, e che quindi non esiste più. La collega la ripara, riprova, e
+il comando si ferma di nuovo più in basso, dove un'altra cella cerca un file in
+una cartella che esiste soltanto sul portatile dell'autrice.
 
 La cella peggiore, però, è quella che non si interrompe affatto, perché nessun
 errore avverte che qualcosa non va. Divide gli esempi fra dati di
@@ -52,8 +53,8 @@ Un modello che «funziona» in un notebook ha risolto soltanto una piccola parte
 del problema. La parte più grande, quella che occupa per anni il lavoro di un
 team, comincia dopo. Il modello deve funzionare in modo affidabile, con una
 velocità sufficiente e per molti utenti; e deve essere possibile ottenere di
-nuovo esattamente lo stesso risultato fra sei mesi, quando nessuno ricorda più
-quali dati e quale versione del codice lo avevano prodotto.
+nuovo lo stesso risultato fra sei mesi, quando nessuno ricorderà più quali dati
+e quale versione del codice lo hanno prodotto.
 
 `````{tab} Elementare
 
@@ -120,7 +121,7 @@ Considerato da solo, questo tratto è una sequenza lineare di passaggi.
 
 Il percorso che una modifica compie prima di essere rilasciata. Qualcuno
 propone un cambiamento; una macchina verifica il codice, poi riaddestra il
-modello e ne misura le prestazioni su esempi che non ha mai visto.
+modello e ne misura le prestazioni su esempi mai usati per addestrarlo.
 Il cambiamento viene accettato e rilasciato solo se quella misura supera la
 soglia decisa in anticipo. Nella figura la misura è l’`F1`, uno dei modi di
 riassumere in un solo numero la qualità di un classificatore, presentato nel
@@ -132,7 +133,7 @@ controllo che può bloccare il rilascio.
 
 Lo stadio della valutazione, quello che {numref}`fig-cicd-ml` aggiunge alla
 catena del software tradizionale, distingue il rilascio di un modello da quello
-di un programma. Un programma guasto si ferma subito, con un errore. Un
+di un programma. Un programma guasto spesso si ferma, con un errore. Un
 modello difettoso, invece, restituisce comunque una predizione, e nessun errore
 segnala che è peggiore di quella della versione precedente. [Senza una soglia
 scritta in anticipo, non c'è un modo automatico di accorgersene]{.pt-matita}.
@@ -178,9 +179,9 @@ modello {cite}`huyen2022designing`.
 
 ## Riproducibilità: i tre artefatti da versionare
 
-[Saper ottenere di nuovo esattamente lo stesso risultato è la capacità su cui
-si fonda tutto il resto]{.pt-matita}. Se non sai riprodurre un modello, non
-puoi confrontarlo con un altro, non puoi correggerlo quando sbaglia e non puoi
+[Saper ottenere di nuovo lo stesso risultato è la capacità su cui si fonda
+tutto il resto]{.pt-matita}. Se non sai riprodurre un modello, non puoi
+confrontarlo con un altro, non puoi correggerlo quando sbaglia e non puoi
 tornare a quello buono quando il nuovo peggiora. Nel machine learning
 riprodurre un risultato è più difficile che nel software tradizionale, perché
 il risultato non dipende soltanto dal codice.
@@ -204,10 +205,10 @@ nella preparazione interviene il caso.
 Passando dalla cucina all'informatica, la ricetta è il programma, gli
 ingredienti sono i dati e la torta è il modello addestrato. Il forno è il
 computer con le sue librerie, cioè le raccolte di programmi già pronti che il
-nostro programma usa senza doverli riscrivere: una libreria fa i calcoli sui
-numeri, un'altra addestra le reti. E come accade con un forno vero, una
-libreria di un'altra marca, o della stessa marca ma di un altro anno, cuoce in
-modo un po’ diverso.
+nostro programma usa e che quindi non dobbiamo riscrivere: una libreria fa i
+calcoli sui numeri, un'altra addestra le reti. E come accade con un forno vero,
+una libreria di un'altra marca, o della stessa marca ma di un altro anno, cuoce
+in modo un po’ diverso.
 
 Oltre alla ricetta si conserva anche la torta, perché rifarla identica richiede
 ore di forno, e chi la deve mangiare non può aspettare tanto. Le cose da
@@ -254,13 +255,13 @@ conserva altrove.
 `````
 
 Fra gli elementi da cui dipende la riproducibilità, il seme casuale è il più
-facile da dimenticare e il più semplice da fissare. Il computer non lancia
-dadi veri: segue una lista di numeri preparata in anticipo, e il **seme**
-(*seed*) è il punto della lista da cui comincia. Fissare il seme vuol dire
-far uscire sempre gli stessi dadi. Nell'addestramento i dadi si lanciano
-almeno in tre momenti: quando i dati si dividono fra addestramento e prova,
-quando i pesi della rete ricevono i valori iniziali e quando gli esempi vengono
-mescolati, prima di essere forniti al modello un piccolo gruppo alla volta (i
+facile da dimenticare e il più semplice da fissare. Il computer non lancia dadi
+veri: segue una lista di numeri preparata in anticipo, e il **seme** (*seed*) è
+il punto della lista da cui comincia. Fissare il seme vuol dire far uscire
+sempre gli stessi dadi. Per arrivare a un modello i dadi si lanciano almeno in
+tre momenti: quando i dati si dividono fra addestramento e prova, quando i pesi
+della rete ricevono i valori iniziali e quando gli esempi vengono mescolati,
+prima di essere forniti al modello un piccolo gruppo alla volta (i
 *mini-batch*).
 
 ```python
@@ -286,9 +287,10 @@ def fissa_seed(seed: int = 42) -> None:
 ```
 
 Fissare il seme, però, è soltanto il primo passo. Restano da considerare le
-versioni delle librerie, che quando cambiano modificano anche i risultati, e
-un fatto sorprendente dell'aritmetica dei computer: sommando gli stessi numeri
-in un ordine diverso non si ottiene esattamente lo stesso totale.
+versioni delle librerie, che quando cambiano modificano anche i risultati, e un
+fatto sorprendente dell'aritmetica dei computer: sommando gli stessi numeri in
+un ordine diverso, o raggruppandoli in un altro modo, il totale può cambiare
+nelle ultime cifre.
 
 Sui numeri in *virgola mobile*, con cui il computer approssima i numeri reali
 (qui in doppia precisione secondo lo standard IEEE 754), l'addizione non è
@@ -296,13 +298,13 @@ associativa. Ad esempio, in Python `(0.1 + 0.2) + 0.3` dà `0.6000000000000001`,
 mentre `0.1 + (0.2 + 0.3)` dà `0.6` senza altre cifre: gli addendi sono gli
 stessi, ma il totale è diverso. Il motivo è che il risultato di ogni somma
 viene arrotondato alle 53 cifre binarie di precisione del formato, e un
-arrotondamento fatto prima o dopo non lascia lo stesso residuo.
+arrotondamento fatto prima o dopo può lasciare un residuo diverso.
 
 Inoltre l'ordine in cui una libreria combina milioni di numeri non è sempre lo
 stesso. Dipende da quanti esempi vengono elaborati insieme, da quale procedura
 interna la libreria sceglie per quella forma dei dati e da quanti processori si
-dividono il calcolo. Per questo le ultime cifre dei risultati variano da
-un'esecuzione all'altra. In produzione variano ancora di più, perché lì è il
+dividono il calcolo. Per questo le ultime cifre dei risultati possono variare
+da un'esecuzione all'altra. In produzione variano ancora di più, perché lì è il
 servizio a decidere, momento per momento, quanti esempi elaborare insieme: è il
 *batching dinamico* di {doc}`Servire un modello </MLOps/deployment-e-serving>`,
 che rinuncia per scelta a questa ripetibilità.
@@ -322,28 +324,28 @@ macchina sola: quel comando esclude i procedimenti non deterministici di
 *quel* computer, ma non fissa l'ordine in cui due processori diversi sommano
 gli stessi numeri.
 
-La seconda è la **riproducibilità statistica**: i numeri possono differire
-nell'ultima cifra, purché ogni metrica resti entro la variabilità che si
-osserva cambiando il seme e il confronto fra due modelli non si rovesci.
-Questa variabilità si misura: si ripete l'addestramento con alcuni semi
-diversi, se ne riportano la media e la deviazione standard, e due
-configurazioni si confrontano sugli stessi semi. È la promessa che serve quasi
-sempre, e per mantenerla bastano il seme, l'ambiente congelato e i dati
-versionati.
+La seconda è la **riproducibilità statistica**: i numeri possono differire in
+molte cifre, e non soltanto nell'ultima, purché ogni metrica resti entro la
+variabilità che si osserva cambiando il seme e il confronto fra due modelli non
+si rovesci. Questa variabilità si misura: si ripete l'addestramento con alcuni
+semi diversi, si riportano la media e la deviazione standard della metrica, e
+due configurazioni si confrontano sugli stessi semi. È la promessa che serve
+quasi sempre, e per mantenerla bastano il codice e i dati versionati,
+l'ambiente congelato e i semi registrati.
 
 Senza il seme si perdono la riproducibilità bit a bit e il confronto appaiato
 sugli stessi semi. Due esecuzioni dello stesso codice danno allora modelli
-diversi, e un confronto fatto su un'esecuzione sola non permette di
-distinguere la differenza fra le configurazioni dal rumore dell'estrazione
-casuale.
+diversi, e per distinguere la differenza fra le configurazioni dal rumore
+dell'estrazione casuale servono di solito più esecuzioni. Un'esecuzione sola
+per configurazione non basta nemmeno con il seme fissato.
 
 ## Tracciare gli esperimenti
 
 Durante l'esplorazione non si prova una configurazione sola: se ne provano
 decine, e poi centinaia. Si cambiano la velocità con cui il modello impara, la
-forma della rete, le informazioni che la rete riceve in ingresso: sono gli
-iperparametri, cioè le impostazioni che sceglie una persona e che il modello
-non impara da sé. Senza un registro, dopo una settimana nessuno ricorda più
+forma della rete (sono gli iperparametri, cioè le impostazioni che sceglie una
+persona e che il modello non impara da sé), e le informazioni che la rete
+riceve in ingresso. Senza un registro, dopo una settimana nessuno ricorda più
 *quale* combinazione aveva dato quel 94%.
 
 Il rimedio è annotare ogni prova: le impostazioni scelte prima di lanciarla e
@@ -361,7 +363,7 @@ si somigliano tutte.
 
 Per evitarlo basta un'abitudine, più che uno strumento: prima di lanciare una
 prova scrivi da qualche parte che cosa hai impostato, e a prova finita scrivi
-com'è andata. Quel «da qualche parte» deve essere un posto che resta anche
+com'è andata. Quel «da qualche parte» deve essere un posto che resti anche
 dopo la chiusura del programma, e non una cella del notebook.
 
 Serve poi un modo per dare a ogni combinazione un nome corto e sempre uguale,
@@ -372,14 +374,17 @@ Prima di inserirle, le impostazioni si dispongono in ordine alfabetico, così
 chi le ha scritte in un ordine e chi in un altro ottengono lo stesso codice.
 
 Per il resto, però, il tritatutto prende il testo così com'è scritto, senza
-interpretarlo. «5» e «5,0» dicono la stessa cosa (cinque
-passate sui dati di addestramento), eppure danno due codici diversi: i numeri
-vanno quindi scritti sempre allo stesso modo, altrimenti si rifà una prova
-credendo che sia nuova. Anche la brevità del codice ha un limite: su qualche
-migliaio di prove non capita praticamente mai che due codici siano uguali per
-caso, mentre su milioni di prove capita, e chi ne accumula tante usa un codice
-più lungo. Lo stesso strumento serve anche a mettere un cartellino a un intero
-archivio di dati.
+interpretarlo. «5» e «5,0» dicono la stessa cosa (cinque passate sui dati di
+addestramento), eppure danno due codici diversi: i numeri vanno quindi scritti
+sempre allo stesso modo, altrimenti si rifà una prova credendo che sia nuova.
+Anche la brevità del codice ha un limite: su qualche migliaio di prove non
+capita praticamente mai che due codici siano uguali per caso, mentre con
+parecchi milioni di prove comincia a capitare, e chi ne accumula tante usa un
+codice più lungo. Lo stesso strumento serve anche a mettere un cartellino a un
+intero archivio di dati, e quel cartellino, con la versione del programma, va
+inserito fra le impostazioni: altrimenti due prove con le stesse impostazioni e
+dati diversi ricevono lo stesso codice, e la seconda prende il posto della
+prima.
 
 `````
 
@@ -387,9 +392,12 @@ archivio di dati.
 
 Il meccanismo centrale è un’impronta della configurazione: si serializza il
 dizionario degli iperparametri in una forma canonica e se ne calcola un hash,
-così da riconoscere quando si sta ripetendo un esperimento già fatto.
-L'opzione `sort_keys=True` rende irrilevante l'ordine in cui le chiavi sono
-state scritte, come verifica l'esempio di codice.
+così da riconoscere quando si sta ripetendo una configurazione già provata.
+L'impronta copre soltanto gli iperparametri: perché due prove con dati o codice
+diversi non ricevano lo stesso identificativo, e la seconda non cancelli la
+prima dal registro, nel dizionario vanno messi anche la versione dei dati e
+quella del codice. L'opzione `sort_keys=True` rende irrilevante l'ordine in cui
+le chiavi sono state scritte, come verifica l'esempio di codice.
 
 Il codice, però, non mantiene la promessa più ampia («stessa configurazione,
 stesso identificativo»), perché la stabilità dell'impronta vale entro limiti
@@ -400,7 +408,7 @@ una lista si serializzano allo stesso modo, e quindi collidono; e un valore non
 serializzabile (un `torch.dtype`, una classe) solleva un'eccezione. In un
 sistema reale i valori si normalizzano prima di serializzarli. La sola
 stabilità rispetto all'ordine delle chiavi basta comunque a riconoscere il
-duplicato più frequente, cioè la stessa configurazione riscritta in un altro
+duplicato più semplice, cioè la stessa configurazione riscritta in un altro
 ordine.
 
 L'impronta ha poi un limite dovuto al troncamento: l'esempio conserva soltanto
@@ -420,7 +428,7 @@ import json
 
 
 def hash_config(iperparametri: dict) -> str:
-    """Impronta stabile della configurazione: stesso dict -> stesso hash."""
+    """Impronta della configurazione: stesso JSON canonico -> stesso hash."""
     # sort_keys rende irrilevante l'ordine con cui scriviamo le chiavi
     canonico = json.dumps(iperparametri, sort_keys=True).encode("utf-8")
     return hashlib.sha256(canonico).hexdigest()[:12]
@@ -456,7 +464,7 @@ Il registro dell'esempio è un semplice dizionario in memoria, che si salva su
 disco in un file di testo. [Il valore non sta nella tecnologia ma nella
 disciplina]{.pt-matita}: non lanciare *mai* un
 addestramento senza che iperparametri, semi e risultati vengano registrati
-in un posto che resta anche dopo la chiusura del notebook. È la differenza fra
+in un posto che resti anche dopo la chiusura del notebook. È la differenza fra
 un laboratorio che tiene i quaderni e uno che si affida alla memoria.
 
 ## Il debito tecnico del machine learning
@@ -559,15 +567,15 @@ qualcosa su cui le persone possono contare.
   l'esplorazione conta soltanto che venga buono, mentre in servizio deve
   venire identico la centesima volta, uscire in fretta e reggere il sabato
   sera.
-- Saper ottenere di nuovo esattamente lo stesso risultato è la capacità su cui
+- Saper ottenere di nuovo lo stesso risultato è la capacità su cui
   si fonda tutto il resto: se non sai rifare un modello, non puoi
   confrontarlo, né correggerlo, né tornare a quello buono quando il nuovo
   peggiora.
-- Le cose da conservare sono tre (il programma, i dati, il modello), e a
-  queste tre vanno aggiunte due condizioni: le librerie con cui si è cucinato
-  e il seme, cioè il punto da cui parte l'estrazione casuale. Fissare il seme
-  è il primo passo, ma da solo non basta: due esecuzioni possono ancora
-  differire nelle ultime cifre, e va bene così, purché le conclusioni non
+- Le cose da conservare sono tre (il programma, i dati, il modello), e a queste
+  tre vanno aggiunte due condizioni: le librerie con cui si è cucinato e il
+  seme, cioè il punto da cui parte l'estrazione casuale. Fissare il seme è il
+  primo passo, ma da solo non basta: due esecuzioni possono ancora differire,
+  nelle ultime cifre o anche di più, e va bene così, purché le conclusioni non
   cambino.
 - Di ogni prova si annotano le impostazioni prima di lanciarla e il risultato
   a prova finita, in un posto che resti anche dopo la chiusura del programma.
@@ -603,12 +611,12 @@ qualcosa su cui le persone possono contare.
 - L’experiment tracking registra iperparametri, metriche e artefatti di ogni
   run. Un'impronta della configurazione stabile rispetto all'ordine delle
   chiavi riconosce la stessa configurazione riscritta in un altro ordine, ma
-  non ogni duplicato (`epoche=5` ed `epoche=5.0` danno due impronte diverse);
-  e se è troncata a 48 bit smette di essere un identificativo sicuro verso i
-  milioni di run.
+  non ogni duplicato (`epoche=5` ed `epoche=5.0` danno due impronte diverse); e
+  se è troncata a 48 bit smette di essere un identificativo sicuro oltre
+  qualche milione di run.
 - Il ML accumula debito tecnico in fretta (glue code, pipeline jungle,
   dipendenze dai dati) {cite}`sculley2015hidden`; la maturità di un sistema si
-  misura con griglie di valutazione come la ML Test Score {cite}`breck2017ml`,
+  misura con griglie di valutazione come il ML Test Score {cite}`breck2017ml`,
   e l'intero ciclo si automatizza con la CD4ML {cite}`sato2019continuous`.
 ```
 `````

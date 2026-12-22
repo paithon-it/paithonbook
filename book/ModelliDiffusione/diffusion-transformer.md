@@ -13,8 +13,8 @@ segmentare cellule al microscopio, come ricordiamo dalla {doc}`sezione su
 detection e segmentazione </VisioneArtificiale/detection-segmentazione>`. Per
 anni nessuno l'ha sostituita. Le si sono aggiunti alcuni strati di attenzione e
 le si è fornito il numero del passo, ma la struttura è rimasta quella pensata
-per il microscopio: osserva l'immagine prima da lontano e poi da vicino, e
-unisce le due viste con collegamenti diretti.
+per il microscopio: osserva l'immagine sempre più da lontano, poi si riavvicina
+fino al dettaglio, e unisce le due fasi con collegamenti diretti.
 
 Le prime alternative si cercano nel 2022. A settembre Fan Bao e colleghi
 propongono U-ViT, un Transformer che riceve come token le porzioni
@@ -116,17 +116,17 @@ Il lato $p$ della patch è l'iperparametro che regola il calcolo: con $p = 2$ i
 token sono $N = 256$, con $p = 4$ sono 64, con $p = 8$ sono 16. [Dimezzare $p$
 quadruplica i token e, a parità di parametri, il costo di una
 passata]{.pt-matita}. Ad esempio, nell'articolo il modello di dimensione XL
-passa da 29,1 Gflops con $p = 4$ a 118,6 con $p = 2$, cioè di un fattore
+passa da 29,1 Gflops con $p = 4$ a 118,6 con $p = 2$, cioè cresce di un fattore
 $4{,}08$ e non di più. A queste lunghezze di sequenza, infatti, il termine
 quadratico dell'attenzione è presente ma piccolo. Per blocco pesa $2N^2 d$,
 contro i $12Nd^2$ delle proiezioni e dell'MLP, cioè in rapporto $N/(6d)$. Per
-DiT-XL/2, dove la larghezza è $d = 1152$, il termine quadratico vale
-$256/(6 \cdot 1152) \approx 3{,}7\%$ di quello lineare, e quindi il
-$3{,}6\%$ del totale. Il rapporto però cresce con il quadrato del lato
-dell'immagine. Alla stessa larghezza, con $512$ pixel $N$ sale a $1024$ e il
-termine quadratico al $15\%$ di quello lineare, mentre con $1024$ pixel arriva
-al $59\%$. A quel punto il termine quadratico diventa il vincolo: è lo stesso
-problema da cui era partito il {doc}`capitolo sull'attenzione lineare
+DiT-XL/2, dove la larghezza è $d = 1152$, il termine quadratico vale $256/(6
+\cdot 1152) \approx 3{,}7\%$ di quello lineare, e quindi il $3{,}6\%$ del
+totale. Il rapporto però cresce con il quadrato del lato dell'immagine. Alla
+stessa larghezza, con $512$ pixel $N$ sale a $1024$ e il termine quadratico al
+$15\%$ di quello lineare, mentre con $1024$ pixel arriva al $59\%$. A quel
+punto il termine quadratico diventa il vincolo: è lo stesso problema da cui era
+partito il {doc}`capitolo sull'attenzione lineare
 </AttenzioneLineare/overview>`. Dal lato della patch viene anche la
 nomenclatura dell'articolo: quattro dimensioni (DiT-S, B, L, XL) per tre lati
 della patch (/8, /4, /2), per un totale di dodici modelli, che sono quelli
@@ -249,13 +249,13 @@ nel generatore.
 
 Nelle ablazioni dell'articolo adaLN-zero supera sia i token in-context sia la
 cross-attention, e richiede meno calcolo di entrambi: $118{,}6$ Gflops contro i
-$119{,}4$ dell'in-context e i $137{,}6$ della cross-attention, che è un sedici
-per cento in più. In Gflops la modulazione aggiunge quindi quasi niente,
-perché è fatta di vettori e non di token che partecipano all'attenzione. In
-parametri, al contrario, il suo peso è considerevole: gli MLP di modulazione
-sono $226$ dei $675$ milioni di DiT-XL/2, cioè un terzo della rete. Le
-ablazioni, poi, confrontano i modelli a parità di passi di addestramento, non
-a parità di parametri.
+$119{,}4$ dell'in-context e i $137{,}6$ della cross-attention, cioè il sedici
+per cento in più. In Gflops la modulazione aggiunge quindi quasi niente, perché
+è fatta di vettori e non di token che partecipano all'attenzione. In parametri,
+al contrario, il suo peso è considerevole: gli MLP di modulazione sono $226$
+dei $675$ milioni di DiT-XL/2, cioè un terzo della rete. Le ablazioni, poi,
+confrontano i modelli a parità di passi di addestramento, non a parità di
+parametri.
 
 `````
 
@@ -311,8 +311,8 @@ con dati e calcolo, e a calcolo quasi pari il Transformer ottiene un FID
 migliore. Il lavoro non misura, però, se il vantaggio del Transformer cresca
 con la scala, perché traccia una curva di scala soltanto per i DiT. È la stessa
 vicenda già vista nel {doc}`capitolo sui Transformer
-</Transformers/overview>`, dove le reti di visione classiche avevano ceduto
-il passo ai Vision Transformer, e ora si ripete dentro la diffusione.
+</Transformers/overview>`, dove le reti di visione classiche avevano ceduto il
+passo ai Vision Transformer, e che ora si ripete dentro la diffusione.
 
 `````{tab} Elementare
 
@@ -381,15 +381,15 @@ l'articolo porta come esempio, DiT-S/2 contro DiT-B/4 ($68{,}40$ e
 $68{,}38$), è fra quelle che si equivalgono.
 
 Restano due delimitazioni che riguardano gli iperparametri. La prima è che
-l'esperimento non separa profondità e larghezza, perché le quattro
-dimensioni del modello le fissano insieme seguendo le configurazioni del
-Vision Transformer. Ciò che viene messo a confronto, quindi, è la dimensione
-del modello contro il lato della patch. La seconda è che profondità, larghezza
-e lato della patch non si equivalgono in memoria né in latenza. Ne segue che
-la regola si presta alla pianificazione meno di quanto prometta l'enunciato
-forte. Dentro la parte della famiglia in cui la regola vale, e soltanto lì, si
-sceglie l'iperparametro più conveniente per l'hardware disponibile, sapendo
-che a decidere la qualità sarà il totale dei Gflops.
+l'esperimento non separa profondità e larghezza, perché le quattro dimensioni
+del modello le fissano insieme seguendo le configurazioni del Vision
+Transformer. Ciò che viene messo a confronto, quindi, è la dimensione del
+modello con il lato della patch. La seconda è che profondità, larghezza e lato
+della patch non si equivalgono in memoria né in latenza. Ne segue che la regola
+si presta alla pianificazione meno di quanto prometta l'enunciato forte. Dentro
+la parte della famiglia in cui la regola vale, e soltanto lì, si sceglie
+l'iperparametro più conveniente per l'hardware disponibile, sapendo che a
+decidere la qualità sarà il totale dei Gflops.
 
 `````
 
@@ -516,25 +516,24 @@ lunghezza totale. La combinazione di pesi separati e attenzione comune
 distingue MM-DiT sia da un Transformer unico sui token concatenati, che
 tratterebbe testo e immagine come se avessero la stessa statistica, sia dalla
 cross-attention di Stable Diffusion, dove il flusso è unidirezionale e gli
-embedding del testo restano quelli fissati dall'encoder. Il condizionamento sul
-passo e su un riassunto globale della richiesta resta affidato ad adaLN, come
-nel DiT originale; cambia soltanto il ruolo del testo, che smette di essere
-condizionamento e diventa una delle due sequenze elaborate.
+embedding del testo restano quelli fissati dall'encoder. Il condizionamento al
+passo e a un riassunto globale della richiesta resta affidato ad adaLN, come
+nel DiT originale; cambia il ruolo del testo, che non è più soltanto
+condizionamento, ma una delle due sequenze elaborate.
 
 `````
 
-La seconda novità è la meno appariscente, e riguarda il VAE anziché la rete
-di diffusione: il latente passa da 4 a 16 canali, cioè da quattro a sedici
-numeri per ogni posizione della griglia. La modifica corregge direttamente il
-problema discusso a proposito di Stable Diffusion, cioè il limite massimo che
-il compressore impone alla qualità finale. A parità di fattore di
-compressione, infatti, più canali danno una ricostruzione nettamente migliore:
-nel lavoro di Esser e colleghi il FID di ricostruzione dell'autoencoder scende
-da $2{,}41$ con quattro canali a $1{,}06$ con sedici. È una delle ragioni per
-cui le scritte e i dettagli fini smettono di essere il difetto caratteristico
-della famiglia. Il VAE era stato presentato come un accorgimento per
-risparmiare calcolo; quei due numeri misurano quanto pesasse anche sulla
-qualità.
+La seconda novità è la meno appariscente, e riguarda il VAE anziché la rete di
+diffusione: il latente passa da 4 a 16 canali, cioè da quattro a sedici numeri
+per ogni posizione della griglia. La modifica corregge direttamente il problema
+discusso a proposito di Stable Diffusion, cioè il limite massimo che il
+compressore impone alla qualità finale. A parità di compressione spaziale,
+infatti, più canali danno una ricostruzione nettamente migliore: nel lavoro di
+Esser e colleghi il FID di ricostruzione dell'autoencoder scende da $2{,}41$
+con quattro canali a $1{,}06$ con sedici. È una delle ragioni per cui le
+scritte e i dettagli fini smettono di essere il difetto caratteristico della
+famiglia. Il VAE era stato presentato come un accorgimento per risparmiare
+calcolo; quei due numeri misurano quanto pesasse anche sulla qualità.
 
 La terza novità riguarda il modo stesso di passare dal rumore all'immagine.
 Stable Diffusion 3 abbandona la catena di rumore di DDPM per il **flusso
@@ -575,8 +574,9 @@ strada.
 Stable Diffusion 3 prende invece la strada del flusso rettificato, quella della
 {doc}`sezione sul flow matching </ModelliDiffusione/flow-matching>`: una linea
 dritta fra la scheda tutta rumore e la scheda dell'immagine finita. Alla rete
-si insegna una cosa sola: in ogni punto della linea, *in quale direzione si
-cammina*.
+si insegna una cosa sola: in ogni punto della linea, *in quale direzione si va
+verso il rumore* e con quale velocità. Per generare si cammina nella direzione
+opposta.
 
 Seguiamo un numero solo. Non è un pixel, perché qui i pixel non si toccano: è
 uno dei numeri di una casella della scheda, su un intervallo che per comodità
@@ -585,8 +585,9 @@ dell'immagine finita vale 0,8, e a metà strada vale la media, 0,5. Il valore,
 quindi, sale sempre, e la differenza fra i due estremi dice di quanto sale in
 tutto: $0{,}8 - 0{,}2 = 0{,}6$. Se decidiamo di percorrere la strada in dieci
 tappe, ogni tappa sale della stessa quantità, $0{,}6 : 10 = 0{,}06$. Quella
-salita, cioè la direzione in cui si cammina, è la stessa dall'inizio alla
-fine, perché la strada è dritta.
+salita, cioè la direzione in cui si cammina, è la stessa dall'inizio alla fine,
+perché la strada è dritta. La rete, che guarda verso il rumore, la indica al
+contrario, come una discesa di 0,6: per generare basta cambiare il segno.
 
 Su una strada così non serve fermarsi mille volte a ricontrollare la mappa, e
 nemmeno il centinaio di fermate delle scorciatoie: bastano poche decine di
@@ -606,8 +607,8 @@ e si ferma a qualche decina.
 Al posto dell'indice intero dei passi della catena si fissa un tempo continuo
 $t \in [0, 1]$, con il dato pulito a $t = 0$ e il rumore puro a $t = 1$,
 coerentemente con il verso adottato per la diffusione (Liu e colleghi usano il
-verso opposto, quindi leggendo il loro articolo la scala va rovesciata). Ogni
-dato si collega poi al rumore con un’interpolazione lineare:
+verso opposto, quindi chi legge il loro articolo deve rovesciare la scala).
+Ogni dato si collega poi al rumore con un’interpolazione lineare:
 
 $$
 \mathbf{x}_t = (1 - t)\,\mathbf{x}_0 + t\,\boldsymbol{\epsilon},
@@ -814,10 +815,10 @@ La U-Net è del 2015 ed era nata per le immagini al microscopio
 automatica {cite}`bahdanau2015neural` e diventa protagonista nel 2017
 {cite}`vaswani2017attention`. Le tessere vengono dal Vision Transformer del
 2021, nato per riconoscere il contenuto delle fotografie
-{cite}`dosovitskiy2021image`. Tre di questi mattoni non erano nati per
-generare immagini, e il quarto qui fa un altro lavoro. [Tutti e quattro sono
-stati ricombinati con pazienza da gruppi diversi, in anni
-diversi]{.pt-matita}.
+{cite}`dosovitskiy2021image`. Tre di questi mattoni non erano nati per generare
+immagini, e il quarto qui fa un altro lavoro. [Gruppi diversi, in anni diversi,
+li hanno ricombinati con pazienza]{.pt-matita}, e in DiT uno dei quattro, la
+U-Net, ha ceduto il posto al Transformer.
 
 `````{tab} Elementare
 
@@ -848,10 +849,10 @@ diversi]{.pt-matita}.
 - Stable Diffusion 3 introduce tre novità: mette testo e immagine allo stesso
   tavolo, invece di relegare il testo al ruolo di consulente; dà all'archivista
   quattro volte più spazio per le sue schede; sostituisce il sentiero tortuoso
-  con una linea dritta, che si percorre a grandi falcate e quindi in molti meno
-  passi. La linea, però, è dritta solo per modo di dire: le strade che la rete
-  impara sono la media di milioni di linee che si incrociano, e per questo
-  qualche fermata serve ancora.
+  con una linea dritta, che si percorre a grandi falcate e quindi in molti
+  passi di meno. La linea, però, è dritta solo per modo di dire: le strade che
+  la rete impara sono la media di milioni di linee che si incrociano, e per
+  questo qualche fermata serve ancora.
 - Addestrare questi modelli resta un lavoro da centri di calcolo; usarli,
   invece, è alla portata di molti. E la loro storia è fatta di mattoni
   ricombinati, non di rivoluzioni improvvise.
@@ -868,7 +869,7 @@ diversi]{.pt-matita}.
   {cite}`dosovitskiy2021image`, e l'attenzione prende il posto delle
   convoluzioni. Il VAE e la diffusione nel latente restano quelli di
   {cite}`rombach2022high`.
-- Il condizionamento sul passo $t$ e sulla classe entra attraverso adaLN-zero:
+- Il condizionamento al passo $t$ e alla classe entra attraverso adaLN-zero:
   scala, traslazione e gate della layer norm sono generati da un MLP del
   condizionamento, uno per blocco, con inizializzazione a zero; a fare del
   blocco l'identità è il gate.

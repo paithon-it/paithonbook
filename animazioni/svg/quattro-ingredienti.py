@@ -14,8 +14,8 @@ quattro ingredienti smettono di essere un elenco e diventano quattro posti:
 il rettangolo intero, il suo bordo di sotto, i suoi due fianchi, e il dentro.
 
 E si vede la cosa che l'elenco non dice: **in cima non si impone niente**. Le
-condizioni stanno sul bordo di sotto e sui fianchi, non sul lato finale; il
-tempo finale non e' un dato del problema, e' dove il conto arriva.
+condizioni stanno sul bordo di sotto e sui fianchi, non sul lato finale; la
+temperatura finale non e' un dato del problema: e' cio' che si cerca.
 
 Niente numeri: la figura non ne mostra nessuno, quindi non ce ne sono da
 calcolare. Quello che `verifica()` difende e' la geometria, che qui e' la
@@ -125,8 +125,8 @@ def costruisci() -> Figura:
     corpo.append(f'<text class="et" x="{(XS + XD) / 2:.1f}" y="{YA - 36:.1f}" '
                  f'text-anchor="middle">in cima non si impone niente</text>')
     corpo.append(f'<text class="ets" x="{(XS + XD) / 2:.1f}" y="{YA - 18:.1f}" '
-                 f'text-anchor="middle">il tempo finale non è un dato: '
-                 f'è dove il conto arriva</text>')
+                 f'text-anchor="middle">la temperatura finale non è un dato: '
+                 f'è ciò che si cerca</text>')
 
     corpo.append(f'<text class="etc" x="{XS - 14:.1f}" y="{YA + 46:.1f}" '
                  f'text-anchor="end">la fiamma</text>')
@@ -173,8 +173,8 @@ def costruisci() -> Figura:
             "mai appoggiate a un bordo, sono «la sorgente: che cosa la scalda "
             "da dentro, in ogni punto e in ogni istante». Il lato di sopra è "
             "l'unico lasciato con il tratto sottile del bordo, e sopra di lui "
-            "c'è scritto che lì non si impone niente, perché il tempo finale "
-            "non è un dato del problema ma il punto in cui il conto arriva.",
+            "c'è scritto che lì non si impone niente, perché la "
+            "temperatura finale non è un dato: è ciò che si cerca.",
         corpo="".join(corpo),
         stile=f"""    .dom  {{ fill:{TEAL}; fill-opacity:0.06; stroke:none; }}
     .nudo {{ stroke:{BORDER_STRONG}; stroke-width:1.4; stroke-dasharray:5 4; }}

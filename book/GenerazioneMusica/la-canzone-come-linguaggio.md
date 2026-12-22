@@ -24,15 +24,15 @@ qualche indicazione di stile, e deve ricavare da sé l'allineamento.
 
 Una delle strade possibili è quella dei token, già seguita da {doc}`AudioLM e
 da MusicGen
-</Audio/generazione-audio>`. Una rete come i {doc}`codec neurali
-</Audio/codec-neurali>` riduce il suono a una fila di token, cioè di numeri
-interi scelti da un elenco finito, uno o più per ogni breve tratto di suono,
-detto frame. Un modello di linguaggio scrive poi questi token uno dopo l'altro,
-come le parole di una frase. Su questa strada il problema dell'allineamento è
-stato affrontato in due modi. Jukebox {cite}`dhariwal2020jukebox` lascia che
-sia la rete a imparare l'allineamento, dentro una finestra di testo scelta con
-una stima approssimativa. YuE {cite}`yuan2025yue` lo scrive nella sequenza
-stessa, sezione per sezione, e in quella stessa sequenza intreccia la voce e
+</Audio/generazione-audio>`. I {doc}`codec neurali </Audio/codec-neurali>`
+riducono il suono a una fila di token, cioè di numeri interi scelti da un
+elenco finito, uno o più per ogni breve tratto di suono, detto frame. Un
+modello di linguaggio scrive poi questi token uno dopo l'altro, come le parole
+di una frase. Su questa strada il problema dell'allineamento è stato affrontato
+in due modi. Jukebox {cite}`dhariwal2020jukebox` lascia che sia la rete a
+imparare l'allineamento, dentro una finestra di testo scelta con una stima
+approssimativa. YuE {cite}`yuan2025yue` lo scrive nella sequenza stessa,
+sezione per sezione, e in quella stessa sequenza intreccia la voce e
 l'accompagnamento.
 
 ## Imparare l'allineamento: Jukebox
@@ -155,7 +155,7 @@ $\mathcal F$; una ripetizione scritta per esteso una volta sola, alla seconda
 esecuzione, può essere già uscita dalla finestra. In generazione la finestra
 avanza in modo lineare, e per l'hip-hop e il rap gli autori osservano una
 probabilità più bassa di ottenere un canto plausibile. Senza testo, nei
-modelli condizionati soltanto su artista e genere, la voce generata è fatta per
+modelli condizionati soltanto ad artista e genere, la voce generata è fatta per
 lo più di balbettio.
 
 `````
@@ -331,7 +331,7 @@ p\big(c^{\mathrm A}_i\mid c^{\mathrm V}_{\le i},c^{\mathrm A}_{<i}\big).
 $$
 
 La regola del prodotto vale per qualunque ordine delle variabili. YuE mette la
-voce per prima, per cui $c^{\mathrm A}_i$ è condizionato su $c^{\mathrm V}_i$ e
+voce per prima, per cui $c^{\mathrm A}_i$ è condizionato a $c^{\mathrm V}_i$ e
 non viceversa, e l'articolo non motiva questa scelta. Rispetto agli approcci che
 modellano le due tracce una dopo l'altra, o che modificano l'architettura,
 l'intreccio lascia intatto il modello di linguaggio e mantiene le tracce
@@ -402,11 +402,11 @@ l'accompagnamento. Al frame 2, il terzo, il token della voce vede i due token
 precedenti di ciascuna traccia; il token dell'accompagnamento vede in più il
 token della voce dello stesso frame.
 
-Il numero di bit misura quanta informazione il primo stadio ha a disposizione
-per descrivere la canzone. Il secondo stadio parte soltanto dal codebook 0,
-quindi la melodia, le parole e la struttura devono essere contenute in quei
-1.000 bit al secondo. Si tratta di un valore massimo nominale, perché il
-calcolo tratta ogni segno del codebook come se fosse ugualmente probabile. I
+Il numero di bit misura quanta informazione può contenere la descrizione della
+canzone che il primo stadio consegna. Il secondo stadio parte soltanto dal
+codebook 0, quindi la melodia, le parole e la struttura devono essere contenute
+in quei 1.000 bit al secondo. Si tratta di un valore massimo nominale, perché
+il calcolo tratta ogni segno del codebook come se fosse ugualmente probabile. I
 token semantici di AudioLM, cioè il livello della sua cascata che fissa la
 struttura, ne portano 250: il primo stadio di YuE ne ha quindi a disposizione
 quattro volte tanti.
@@ -469,13 +469,13 @@ solo testo in testa: l'ultimo token dista 18000 token dal testo
 testo di sezione: al più 1286 token di audio dal proprio testo
 ```
 
-Con due tracce, i 3.000 token a cui comincia il degrado corrispondono a 30
-secondi, e i 6.000 del fallimento a 60. Il rimedio di YuE, detto
-**condizionamento progressivo**, porta il testo vicino alla musica che lo canta.
-Un modello che riconosce la struttura dei brani divide la canzone in sezioni, in
-media 14, quasi tutte più brevi di 30 secondi e quindi sotto la soglia del
-degrado. Ogni sezione comincia con la sua etichetta e il suo testo, seguiti
-dall'audio.
+Con due tracce, i 3.000 token oltre i quali comincia il degrado corrispondono a
+30 secondi, e i 6.000 del fallimento a 60. Il rimedio di YuE, detto
+**condizionamento progressivo**, porta il testo vicino alla musica che lo
+canta. Un modello che riconosce la struttura dei brani divide la canzone in
+sezioni, in media 14, quasi tutte più brevi di 30 secondi e quindi sotto la
+soglia del degrado. Ogni sezione comincia con la sua etichetta e il suo testo,
+seguiti dall'audio.
 
 Nell'articolo il condizionamento progressivo si chiama CoT, da
 *Chain-of-Thought*. Il nome viene dalla
@@ -544,11 +544,11 @@ cresce con la posizione del token nella canzone. Nella RoPE, più precisamente,
 è il limite superiore del punteggio d'attenzione fra due token a diminuire al
 crescere della loro distanza {cite}`su2024roformer`. Nell'ablazione con un
 modello da 0,5 miliardi di parametri, però, nessuno dei rimedi diretti si
-avvicina al
-condizionamento progressivo: né la base della RoPE portata da 10.000 a 100.000,
-che rallenta le rotazioni e attenua il decadimento a parità di distanza, né un
-curriculum di durate crescenti (30, 60, 90 secondi e oltre). Fra 30 e 150
-secondi il loro WER resta nettamente più alto.
+avvicina al condizionamento progressivo: né la base della RoPE portata da
+10.000 a 100.000, che rallenta le rotazioni e attenua il decadimento a parità
+di distanza, né un curriculum di durate crescenti (30, 60, 90 secondi e oltre).
+Fra 30 e 150 secondi il WER ottenuto con questi due rimedi resta nettamente più
+alto.
 
 Da un esame manuale, gli autori attribuiscono i fallimenti del testo all'inizio
 e del curriculum soprattutto a lunghi preludi strumentali, che allontanano dal
@@ -724,11 +724,11 @@ davanti al proprio audio.
 - L'allineamento $\mathbf{a}$ fra testo e frame non è dato. Jukebox
   {cite}`dhariwal2020jukebox` passa a ogni segmento una finestra di caratteri
   $\boldsymbol{\ell}_{\mathcal F}$, scelta in base a una stima grossolana di
-  $\mathbf{a}$ (prima lineare, poi da un allineatore forzato); dentro la
-  finestra il modello recupera l'allineamento con un'attenzione
-  encoder-decoder, la cui mappa $\alpha_{i,j}$ corrisponde all'allineamento.
-  La finestra lineare sbaglia sui testi veloci, e senza testi la voce è per lo
-  più balbettio.
+  $\mathbf{a}$ (prima lineare, poi ricavata da un allineatore forzato); dentro
+  la finestra il modello recupera l'allineamento con un'attenzione
+  encoder-decoder, la cui mappa $\alpha_{i,j}$ corrisponde all'allineamento. La
+  finestra lineare sbaglia sui testi veloci, e senza testi la voce è per lo più
+  balbettio.
 - YuE {cite}`yuan2025yue` ha due stadi su X-Codec: il primo prevede i token
   del codebook 0 in due tracce intrecciate,
   $c^{\mathrm V}_0, c^{\mathrm A}_0, c^{\mathrm V}_1,\dots$, con

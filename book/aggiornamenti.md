@@ -35,6 +35,16 @@ che contiene sia sezioni nuove sia correzioni prende il numero della modifica
 maggiore, e ogni versione corrisponde a una pubblicazione: sotto ciascuna, il
 livello dice quale cifra è salita.
 
+(v1-19-1)=
+
+## 1.19.1 · 22 dicembre 2026
+
+### Patch
+
+- **Fatti, conti e attribuzioni corretti.** Nella seconda metà del libro, da «Prompt, contesto e loop» ad «AI responsabile», sono corretti passaggi e numeri, e sono ridimensionate le affermazioni più forti delle loro fonti.
+- **Italiano più preciso.** Negli stessi capitoli sono corrette le frasi ambigue, le concordanze e le preposizioni; in tutto il libro alcuni termini ricorrenti hanno una forma sola.
+- {doc}`Message passing </GraphNeuralNetwork/message-passing>` (Graph Neural Network). **L'animazione del *message passing*.** A ogni iterazione tutti i nodi ascoltano i vicini nello stesso istante, e i messaggi fanno un salto solo.
+
 (v1-19-0)=
 
 ## 1.19.0 · 14 dicembre 2026
@@ -482,7 +492,7 @@ livello dice quale cifra è salita.
 - {doc}`Auto-supervisione </AutoSupervisione/overview>`. **Riquadro finale dell'auto-supervisione.** I bit citati riguardano una finestra di parole e non mezza fotografia, grandezze che differiscono di un fattore quattro; il riquadro è riallineato al testo.
 - {doc}`Il dibattito sul rinforzo </AutoSupervisione/dibattito-rl>` (Auto-supervisione). **Passi sbagliati nella figura sul credito.** Il testo alternativo ne contava quattro, la figura ne mostra cinque; nella stessa sezione i passi di una prova riuscita ricevono lo stesso coefficiente, non la stessa spinta.
 - {doc}`Spiegazioni locali </Interpretabilita/spiegazioni-locali>` (Interpretabilità). **Controfattuali, Shapley e studio sulla fiducia.** La distanza controfattuale divide ogni caratteristica per la sua dispersione tipica; Shapley nel 1953 fissò tre requisiti e non quattro; gli studenti dell'esperimento sulla fiducia erano già laureati.
-- {doc}`Attribuzione e meccanicistica </Interpretabilita/attribuzione-e-meccanicistica>` (Interpretabilità). **Pesi di attenzione e controlli di sanità.** Chi li ha misurati scrive che si comportano meglio, non che siano assolti; il metodo detto fallire del tutto il controllo non lo fallisce nella versione corrente del lavoro.
+- {doc}`Attribuzione e meccanicistica </Interpretabilita/attribuzione-e-meccanicistica>` (Interpretabilità). **Pesi di attenzione e *sanity check*.** Chi li ha misurati scrive che si comportano meglio, non che siano assolti; il metodo detto fallire del tutto il controllo non lo fallisce nella versione corrente del lavoro.
 - {doc}`Interpretabilità </Interpretabilita/overview>`. **Mappa di salienza e livelli di valutazione.** Le macchie sulla fotografia del lupo non sono una mappa di salienza, che la sezione dedicata definisce altrimenti; i tre livelli di rigore sono elencati in ordine crescente.
 - {doc}`Modelli trasparenti </Interpretabilita/modelli-trasparenti-e-importanza>` (Interpretabilità). **Importanza per permutazione e valori negativi.** Quando rimescolare una colonna migliora le risposte, la causa è la scarsità dei dati e non il caso: il margine dichiarato misura la dispersione fra ripetizioni, non l'incertezza della media.
 - {doc}`Modelli trasparenti </Interpretabilita/modelli-trasparenti-e-importanza>` (Interpretabilità). **Ripartizione del merito fra due colonne.** Un'unica estrazione non regge una ripartizione in parti: su otto semi i valori si spostano troppo; restano i due meccanismi che nel numero si sommano.

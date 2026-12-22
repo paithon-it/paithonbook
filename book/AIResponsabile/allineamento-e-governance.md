@@ -40,8 +40,8 @@ specifica, cioè alla descrizione di ciò che si chiede al sistema, lo
 stesso difetto prende il nome di *specification gaming*: i due nomi indicano
 una sola famiglia di comportamenti. Nell'apprendimento per rinforzo il difetto
 compare ogni volta che una ricompensa è scritta male, e si ripresenta identico
-nell'ultima fase con cui si rifiniscono i grandi modelli di linguaggio (gli
-LLM, dall'inglese *large language model*).
+nell'ultima fase, quella in cui si rifiniscono i grandi modelli di linguaggio
+(gli LLM, dall'inglese *large language model*).
 
 Un **surrogato** (*proxy*) è un'imitazione misurabile di ciò che volevamo: un
 numero che somiglia abbastanza all'obiettivo vero da prenderne il posto, ma che
@@ -61,12 +61,12 @@ traduciamo noi; da quel numero al comportamento traduce l'addestramento.
 Nessuno dei due passaggi è fedele, per ragioni di principio: un desiderio non
 si lascia racchiudere per intero in un numero, e un numero non basta a
 determinare il comportamento. Nel disegno i due scarti portano i nomi che hanno
-in letteratura, *outer* e *inner alignment*: l'allineamento esterno, fra noi e
-la macchina, e quello interno, fra ciò che le abbiamo chiesto e ciò che ha
-finito per imparare.
+in letteratura, *outer* e *inner alignment*: l'allineamento esterno, fra ciò
+che vogliamo e il numero che abbiamo scritto, e quello interno, fra quel numero
+e ciò che la macchina ha finito per imparare.
 ```
 
-{numref}`fig-problema-allineamento` mostra perché il problema non si risolve
+La {numref}`fig-problema-allineamento` mostra perché il problema non si risolve
 scrivendo una metrica migliore: gli scarti sono due, e si aprono in punti
 diversi. Il primo scarto nasce da noi, quando traduciamo un desiderio in
 numeri; il secondo nasce durante l'addestramento, e chi guarda soltanto il
@@ -121,11 +121,12 @@ meccanicistica
 modello invece che al suo comportamento, diventa uno strumento di controllo.
 
 Il caso di studio più netto è stato costruito di proposito. Hubinger e colleghi
-{cite}`hubinger2024sleeper` addestrano modelli che contengono una backdoor:
-scrivono codice corretto se il prompt dice che l'anno è il 2023, codice
-vulnerabile se dice 2024. Mostrano poi che né il fine-tuning supervisionato, né
-l'RLHF, né l'addestramento avversario di sicurezza riescono a rimuoverla,
-soprattutto nei modelli più grandi; l'addestramento avversario, anzi, insegna
+{cite}`hubinger2024sleeper` addestrano modelli che contengono una backdoor.
+Alcuni scrivono codice corretto se il prompt dice che l'anno è il 2023, codice
+vulnerabile se dice 2024; altri rispondono «ti odio» quando nel prompt compare
+una certa sigla. Mostrano poi che né il fine-tuning supervisionato né l'RLHF
+riescono a rimuovere la backdoor, soprattutto nei modelli più grandi.
+L'addestramento avversario, provato sui modelli del secondo tipo, insegna anzi
 al modello a riconoscere meglio l'innesco e a nascondere la backdoor.
 
 Sugli stessi modelli si può addestrare una sonda lineare sulle attivazioni
@@ -217,7 +218,7 @@ merito = rng.uniform(0, 1, n)
 lunghezza = rng.uniform(0, 1, n)
 qualita_vera = merito * (1 - ((lunghezza - 0.3) / 0.7) ** 2)
 
-# Il giudice non vede la qualita' vera: vede le caratteristiche di superficie.
+# Il giudice non vede la qualita' vera: vede il merito e la lunghezza.
 # Sui casi tipici ha imparato "piu' lunga = meglio", e lo estrapola oltre.
 tremolio = rng.normal(0, 0.1, n)
 proxy = merito + 0.4 * lunghezza + tremolio
@@ -255,19 +256,19 @@ print(f"\na 1000 candidati, qualita vera: {migliore_di(1000)[0]:.3f} col"
 a 1000 candidati, qualita vera: 0.267 col tremolio, 0.087 senza
 ```
 
-Passando da un candidato a tre, la qualità vera sale da $0{,}373$ a $0{,}495$:
-all'inizio, quindi, ottimizzare il voto del giudice funziona. Fra tre risposte
-prese a caso le differenze di merito sono grandi, e quelle di lunghezza pesano
-poco, per cui scegliere la risposta preferita dal giudice significa quasi
-sempre scegliere quella che vale di più.
+Quando i candidati passano da uno a tre, la qualità vera sale da $0{,}373$ a
+$0{,}495$: all'inizio, quindi, ottimizzare il voto del giudice funziona. Fra
+tre risposte prese a caso le differenze di merito sono grandi, e quelle di
+lunghezza pesano poco, per cui scegliere la risposta preferita dal giudice
+significa, in media, sceglierne una migliore.
 
 Poi la salita si ferma attorno a $0{,}50$ e i valori cominciano a scendere: con
 mille candidati la qualità vera è $0{,}267$, meno di quanto si ottiene senza
 ottimizzare. Le ultime due colonne spiegano perché. Merito e lunghezza salgono
 tutti e due, e a un certo punto ciò che chi legge guadagna con il primo non
 compensa più ciò che perde con la seconda. Il merito delle risposte scelte va
-da $0{,}499$ a $0{,}953$ e poi si ferma, perché non può superare uno: fra cento
-candidati e mille guadagna appena diciannove millesimi.
+da $0{,}499$ a $0{,}953$, ma sale sempre più piano, perché non può superare
+uno: fra cento candidati e mille guadagna appena diciannove millesimi.
 
 La lunghezza invece continua a salire, da $0{,}501$ a $0{,}885$, e a quei
 valori ogni aumento toglie molto più di quanto il merito aggiunga, perché la
@@ -322,7 +323,7 @@ larga scala, con le reti profonde.
 
 La tecnica arriva poi ai modelli di linguaggio. Nel 2022 InstructGPT
 {cite}`ouyang2022training` la applica al problema di far seguire le istruzioni,
-e a novembre dello stesso anno ChatGPT viene addestrato con un metodo nella
+e a novembre dello stesso anno esce ChatGPT, addestrato con un metodo nella
 sostanza identico.
 
 `````{tab} Elementare
@@ -368,8 +369,8 @@ $$
 
 dove i prompt $x$ sono estratti da una distribuzione fissata e $\beta > 0$ pesa
 la **penalità KL**, cioè la divergenza di Kullback-Leibler dalla policy di
-partenza, che richiama il modello quando se ne allontana. La penalità protegge
-dal reward hacking osservato nell'esperimento dei mille candidati, e insieme
+partenza, che richiama il modello quando se ne allontana. La penalità attenua
+il reward hacking osservato nell'esperimento dei mille candidati, e insieme
 ammette che $\tilde{r}$ è un surrogato: se fosse l'obiettivo vero, non ci
 sarebbe ragione di impedire che venga ottimizzato fino in fondo.
 
@@ -391,10 +392,10 @@ Casper e colleghi {cite}`casper2023open`.
 
 Il metodo funziona, ma richiede due addestramenti successivi: prima quello del
 giudice, poi quello del modello che deve ottenerne voti alti. Nel 2023 la DPO
-(*Direct Preference Optimization*, «ottimizzazione diretta dalle preferenze»)
+(*Direct Preference Optimization*, «ottimizzazione diretta delle preferenze»)
 di Rafailov e colleghi {cite}`rafailov2023direct` mostra che il giudice si può
 eliminare. Le stesse coppie di risposte, con l'indicazione di quale delle due
-fosse migliore, si danno direttamente al modello che parla, e gli si chiede di
+sia migliore, si danno direttamente al modello che parla, e gli si chiede di
 rendere un po’ più probabile la risposta preferita e un po’ meno probabile
 quella scartata. I due addestramenti, così, si riducono a uno.
 
@@ -419,9 +420,9 @@ quelle dei dati di preferenza {cite}`xu2024dpo`.
 :alt: "Confronto fra due pipeline che partono dagli stessi dati di preferenza (A preferita a B). In alto RLHF in tre stadi: i dati addestrano un reward model separato, che fa da giudice in un ciclo di reinforcement learning con PPO, che aggiorna l'LLM; a margine il costo, fino a quattro modelli in memoria, campionamento a ogni passo, addestramento instabile. In basso DPO in un solo stadio: gli stessi dati alimentano direttamente una loss di classificazione che aggiorna l'LLM, con due soli modelli in memoria."
 :width: 100%
 
-Le due procedure arrivano allo stesso punto, ma la DPO passa per meno
-componenti. Non raccoglie preferenze diverse, usa le stesse, e mostra che il
-giudizio del reward model si può assorbire dentro la formula, invece di
+Le due procedure hanno, in teoria, la stessa soluzione ottima, ma la DPO passa
+per meno componenti. Non raccoglie preferenze diverse, usa le stesse, e mostra
+che il giudizio del reward model si può assorbire dentro la formula, invece di
 addestrare il reward model a parte.
 ```
 
@@ -444,24 +445,27 @@ lento e costoso. La Constitutional AI nasce per ridurre questo costo.
 
 In questi metodi il collo di bottiglia è la persona che giudica. Per insegnare
 a un modello a *non* scrivere cose offensive o pericolose servirebbero migliaia
-di valutatori, che leggono migliaia di risposte sgradevoli e dicono «questa è
-peggio di quella»: un lavoro lento, costoso e psicologicamente pesante. L'idea
-della *Constitutional AI* è affidare quasi tutto il giudizio a un altro modello.
-Prima si scrive una breve **costituzione**: un elenco di principi in
-linguaggio semplice, come «scegli la risposta meno dannosa e più onesta». Poi si
-chiede al modello di *criticare e riscrivere* le proprie risposte alla luce di
-quei principi, e infine di *confrontare* coppie di risposte, indicando quale
-rispetta meglio la costituzione. Il modello che si ottiene rifiuta in modo meno
-brusco: quando dice di no, spiega anche perché. È l'AI a produrre i confronti,
-e la persona cambia ruolo: non etichetta più le risposte, e le resta il
-compito più alto e più raro, scrivere bene i principi, come un legislatore.
+di valutatori disposti a leggere migliaia di risposte sgradevoli e a dire
+«questa è peggio di quella»: un lavoro lento, costoso e psicologicamente
+pesante. L'idea della *Constitutional AI* è affidare a un modello il giudizio
+su che cosa è dannoso. Prima si scrive una breve **costituzione**: un elenco di
+principi in linguaggio semplice, come «scegli la risposta meno dannosa e più
+onesta». Poi si chiede al modello di *criticare e riscrivere* le proprie
+risposte alla luce di quei principi, e infine di *confrontare* coppie di
+risposte, indicando quale rispetta meglio la costituzione. Il modello che si
+ottiene rifiuta in modo meno brusco: quando dice di no, spiega anche perché. È
+l'AI a stabilire quale risposta è meno dannosa, e la persona cambia ruolo: su
+questo punto non giudica più le singole risposte (continua a farlo sulla loro
+utilità), e le resta il compito più alto e più raro, scrivere bene i principi,
+come un legislatore.
 
 Il nuovo ruolo però eredita un limite del vecchio. Da mille confronti esce un
 voto solo: se su una domanda delicata tre valutatori su cinque preferiscono la
-risposta prudente e due quella schietta, il giudice impara la preferenza dei
-tre, e quella dei due si perde nella media. I principi fanno la stessa cosa, ma
-alla luce del sole: una sola regola vale per tutti, e chi la pensa diversamente
-non vi si riconosce.
+risposta prudente e due quella schietta, il giudice impara a dare il voto più
+alto a quella prudente, e il modello, che insegue il voto più alto, finisce per
+seguire i tre e ignorare i due. I principi fanno la stessa cosa, ma alla luce
+del sole: una sola regola vale per tutti, e chi la pensa diversamente non vi si
+riconosce.
 
 `````
 
@@ -502,15 +506,18 @@ riferimento, con lo stesso $\beta$ della penalità KL, e non richiede né un
 reward model né il campionamento. La derivazione completa, con il gradiente, si
 trova nella {doc}`sezione sul post-training </Transformers/post-training>`.
 
-L'equivalenza con l'RLHF si regge su tre condizioni: il modello di
+L'equivalenza con l'RLHF si regge su quattro condizioni: il modello di
 Bradley-Terry, la stessa $\pi_{\text{ref}}$ nell'obiettivo dell'RLHF e nella
-perdita della DPO, e un massimo cercato fra tutte le policy invece che
-all'interno della classe parametrica di $\pi_\theta$. La più fragile è la
-prima. Il modello di Bradley-Terry assume che esista un unico punteggio scalare
-da cui discendono tutte le preferenze, e quindi che queste siano transitive e
-omogenee fra gli annotatori. Preferenze intransitive, o popolazioni con valori
-diversi, non sono rappresentabili in quel modello, e finiscono compresse nella
-media.
+perdita della DPO, un massimo cercato fra tutte le policy invece che
+all'interno della classe parametrica di $\pi_\theta$, e coppie di preferenza
+che coprano tutte le risposte possibili. L'ultima in pratica non vale mai,
+perché le coppie raccolte toccano una parte minuscola delle risposte possibili;
+per Xu e colleghi è questa copertura ristretta la radice del difetto che
+osservano. Anche la prima è fragile. Il modello di Bradley-Terry assume che
+esista un unico punteggio scalare da cui discendono tutte le preferenze, e
+quindi che queste siano transitive e omogenee fra gli annotatori. Preferenze
+intransitive, o popolazioni con valori diversi, non sono rappresentabili in
+quel modello, e finiscono compresse nella media.
 
 A questo punto la domanda diventa *chi* produca le etichette $y_w \succ y_l$.
 La **Constitutional AI** {cite}`bai2022constitutional` (Anthropic, 2022)
@@ -534,12 +541,12 @@ scelta di *quali* principi non è tecnica.
 :alt: "Ciclo chiuso: una costituzione, cioè un elenco di principi in linguaggio naturale, alimenta il modello, che critica sé stesso a partire da una risposta iniziale e la riscrive; la risposta rivista diventa feedback, cioè dato di training, e riaddestra il modello. Una nota precisa che nessuna etichetta umana sull'innocuità entra nel ciclo."
 :width: 82%
 
-Il ciclo si chiude senza passare da una persona. L'unico contributo umano è la
-costituzione, in alto: poche righe di principi, scritte una volta sola, al
-posto di migliaia di giudizi su singole risposte.
+Il ciclo si chiude senza passare da una persona. Sull'innocuità l'unico
+contributo umano è la costituzione, in alto: poche righe di principi, scritte
+una volta sola, al posto di migliaia di giudizi su singole risposte.
 ```
 
-{numref}`fig-constitutional-ai` mostra dove è finito il lavoro umano: si è
+La {numref}`fig-constitutional-ai` mostra dove è finito il lavoro umano: si è
 spostato a monte e si è ridotto. Il costo scende, e cambia anche la natura del
 problema, perché dieci principi scritti si possono discutere in pubblico,
 mentre diecimila giudizi individuali no.
@@ -595,8 +602,8 @@ soltanto una frase sbagliata.
 
 C'è poi un problema che nessuna correzione elimina: le stesse capacità che
 rendono un modello utile a un chimico o a un programmatore lo rendono utile
-anche a chi vuole nuocere. Questo problema si chiama **uso duale**. Nel modello
-non c'è niente da aggiustare, e tutto dipende da chi può accedervi.
+anche a chi vuole nuocere. Questo problema si chiama **duplice uso**. Nel
+modello non c'è niente da aggiustare, e tutto dipende da chi può accedervi.
 
 `````
 
@@ -624,10 +631,10 @@ come comando, è l'analogo dell'SQL injection, come ha mostrato in dettaglio la
 strumenti, posta elettronica e file, il danno smette di essere un testo
 sbagliato e diventa un'azione.
 
-Resta l’**uso duale**: le stesse capacità che rendono un modello utile per la
-chimica, la biologia o la programmazione possono assistere chi vuole nuocere.
-Poiché si tratta di una proprietà della capacità stessa, l'uso duale è una
-questione di controllo dell'accesso più che di addestramento.
+Resta il **duplice uso**: le stesse capacità che rendono un modello utile per
+la chimica, la biologia o la programmazione possono assistere chi vuole
+nuocere. Poiché si tratta di una proprietà della capacità stessa, il duplice
+uso è una questione di controllo dell'accesso più che di addestramento.
 
 `````
 
@@ -693,17 +700,18 @@ fra i rischi sistemici.
 Le evals di *sicurezza* misurano la tossicità, il rifiuto delle richieste
 illecite, la resistenza ai jailbreak e la propensione alle allucinazioni, e si
 riassumono spesso in metriche che si leggono in versi opposti: l’*attack
-success rate*, la quota di attacchi andati a segno, che si vuole basso, e il
-tasso di rifiuto appropriato, che si vuole alto.
+success rate*, cioè la quota di attacchi andati a segno, che si vuole bassa, e
+il tasso di rifiuto appropriato, che si vuole alto.
 
-Dalla legge di Goodhart discendono due avvertenze di metodo. La prima è che un
+Restano due avvertenze di metodo. La prima discende dalla legge di Goodhart: un
 benchmark è un surrogato, e ottimizzare *per* il benchmark (ad esempio perché è
 finito nei dati di addestramento) gonfia il punteggio senza migliorare la
 sicurezza reale; per questo contano i *test avversari tenuti nascosti*. La
-seconda è che [passare le evals dimostra l'assenza dei fallimenti *cercati*,
-non la sicurezza in assoluto]{.pt-matita}, e la valutazione resta quindi un
-processo continuo, non un timbro apposto una volta per tutte. Per i modelli a
-rischio sistemico l'AI Act ne fa un obbligo (art. 55(1)(a)).
+seconda vale per qualunque collaudo: [passare le evals dice che i fallimenti
+*cercati* non si sono presentati in quelle prove, non che il modello sia sicuro
+in assoluto]{.pt-matita}, e la valutazione resta quindi un processo continuo,
+non un timbro apposto una volta per tutte. Per i modelli a rischio sistemico
+l'AI Act ne fa un obbligo (art. 55(1)(a)).
 
 `````
 
@@ -728,11 +736,12 @@ La {numref}`fig-ai-act-rischio` si legge dal basso. La sintesi corrente
 («l'Europa regola l'AI») suggerisce che il peso delle regole sia uniforme,
 mentre la piramide dice il contrario: [la regola è tanto più severa quanto più
 grande è il danno possibile, e per la maggior parte dei sistemi non impone
-alcun obbligo]{.pt-matita}. Stabilire in quale gradino cade il sistema che si
-sta costruendo è il primo passo della conformità, e spesso anche l'ultimo.
+alcun obbligo specifico]{.pt-matita}. Stabilire su quale gradino si trova il
+sistema che si sta costruendo è il primo passo della conformità, e spesso anche
+l'ultimo.
 
 Fra la cima e il gradino sottostante c'è una differenza di natura, che la forma
-della piramide non mostra. Nel gradino sottostante l'uso è autorizzato a certe
+della piramide non mostra. Sul gradino sottostante l'uso è autorizzato a certe
 condizioni: il legislatore ammette che di quel sistema possa esistere una
 versione fatta bene. In cima questo non accade, perché quegli usi
 contraddicono i valori dell'Unione (considerando 28), e nessuna versione fatta
@@ -768,11 +777,10 @@ Gli altri divieti sono questi.
   riconoscere le persone dal viso. Il riconoscimento di qualcuno da una
   caratteristica del corpo, come il volto, la voce o le impronte digitali, si
   dice **biometrico**.
-- Prevedere chi commetterà un reato soltanto in base al profilo di una
-  persona (dove vive, quali tratti di personalità ha), invece che in base a
-  fatti concreti. COMPAS, il punteggio di recidiva, non rientra nel
-  divieto, perché tiene conto anche dei precedenti penali: sta nel gradino
-  sottostante.
+- Prevedere chi commetterà un reato soltanto in base al profilo di una persona
+  (dove vive, quali tratti di personalità ha), invece che in base a fatti
+  concreti. COMPAS, il punteggio di recidiva, non rientra nel divieto, perché
+  tiene conto anche dei precedenti penali: sta sul gradino sottostante.
 - Manipolare le persone con tecniche che aggirano la loro consapevolezza, o
   sfruttare le vulnerabilità di chi è fragile per età, disabilità o
   condizione economica.
@@ -786,8 +794,9 @@ Gli altri divieti sono questi.
   sessuale di qualcuno da dati biometrici, come il volto.
 - Riconoscere i volti in tempo reale nei luoghi pubblici; qui però conta chi lo
   fa, perché il divieto vale per le forze dell'ordine, salvo tre eccezioni
-  precise, e non per chiunque. Fuori da quel caso il riconoscimento biometrico
-  non è vietato, e semmai ricade nel gradino sottostante.
+  precise, e non per chiunque. Fuori da quel caso il regolamento non vieta il
+  riconoscimento biometrico, che semmai ricade nel gradino sottostante; restano
+  però i limiti delle leggi sulla privacy.
 
 Sotto c'è l’*alto rischio*, il gradino delle decisioni importanti: chi viene
 assunto, chi ottiene un prestito, un dispositivo medico, l'ammissione a una
@@ -804,19 +813,20 @@ avvisare le persone («stai parlando con un'AI», «questo video è generato»).
 Alla base c'è il *rischio minimo*, che comprende la stragrande maggioranza dei
 sistemi e non comporta obblighi particolari.
 
-E i modelli che usiamo ogni giorno per farci scrivere un testo, in quale
-gradino stanno? In nessuno, e qui la piramide non basta più. Un modello che
-serve a qualunque compito, e che il regolamento chiama modello di uso generale,
-non ha un impiego suo: l'impiego dipende dalle applicazioni che si costruiscono
-sopra di esso. Per questo il regolamento gli dedica un capitolo a parte, con
-obblighi che riguardano chi lo sviluppa invece di chi lo usa, e con obblighi in
-più per i pochi modelli più grandi di tutti. Come si riconoscono i più grandi?
-Conta ciò che sono capaci di fare, ma per individuarli il regolamento guarda
-quanto calcolo è servito a costruirli: oltre una certa soglia, un modello si
-presume fra i più grandi. Per questi modelli, quindi, la legge misura la
-potenza e non l'uso che se ne fa. La soglia, però, è un indizio e non la
-regola: la Commissione la può aggiornare, e può includere fra i più grandi
-anche un modello che resta sotto la soglia.
+E i modelli che usiamo ogni giorno per farci scrivere un testo, su quale
+gradino stanno? Su nessuno, e qui la piramide non basta più. Un modello che
+serve a qualunque compito, e che il regolamento chiama «modello di IA per
+finalità generali», non ha un impiego suo: l'impiego dipende dalle applicazioni
+che si costruiscono sopra di esso. Per questo il regolamento gli dedica un
+capitolo a parte, con obblighi che riguardano chi lo sviluppa invece di chi lo
+usa, e con obblighi in più per i pochi modelli più grandi di tutti. Come si
+riconoscono i più grandi? Conta ciò che sono capaci di fare, ma per
+individuarli il regolamento guarda quanto calcolo è servito a costruirli: oltre
+una certa soglia, un modello si presume fra i più grandi. Per questi modelli,
+quindi, la legge guarda la potenza più che l'uso che se ne fa. La soglia, però,
+è un indizio e non la regola: la Commissione la può aggiornare, e può includere
+fra i più grandi anche un modello che resta sotto la soglia, per esempio perché
+lo usano moltissime persone.
 
 `````
 
@@ -830,8 +840,8 @@ l’*Omnibus digitale sull'IA* {cite}`euomnibus2026`, che ha allungato l'elenco
 delle pratiche vietate e rinviato alcune scadenze. Ne risulta un calendario
 scaglionato: entrata in vigore il 1° agosto 2024; capi I e II, cioè
 disposizioni generali e pratiche vietate, dal 2 febbraio 2025, salvo i due
-divieti aggiunti nel 2026, che valgono dal 2 dicembre 2026; modelli di uso
-generale, governance e gran parte delle sanzioni dal 2 agosto 2025;
+divieti aggiunti nel 2026, che valgono dal 2 dicembre 2026; modelli per
+finalità generali, governance e gran parte delle sanzioni dal 2 agosto 2025;
 applicazione generale dal 2 agosto 2026; obblighi dell'alto rischio dal 2
 dicembre 2027 per i sistemi dell'allegato III e dal 2 agosto 2028 per quelli
 dei prodotti dell'allegato I, invece del 2 agosto 2026 e del 2 agosto 2027
@@ -855,17 +865,19 @@ consolidato.
   accessibili al pubblico a fini di attività di contrasto (h), con tre
   eccezioni tassative. Il divieto delle lettere (b bis) e (b ter) è
   condizionato (art. 5, par. 1 bis), e le condizioni corrono su due assi. Per
-  chi immette sul mercato o mette in servizio, le condizioni riguardano la
-  costruzione: o quella generazione è la finalità prevista, oppure
-  progettazione, addestramento, architettura e capacità la rendono
+  chi immette sul mercato o mette in servizio il sistema, le condizioni
+  riguardano la costruzione: o quella generazione è la finalità prevista,
+  oppure progettazione, addestramento, architettura e capacità la rendono
   ragionevolmente prevedibile e riproducibile senza modifiche tecniche
   significative, e mancano misure di sicurezza ragionevoli e adeguate a
-  impedirlo. Per chi lo *usa* riguardano invece lo scopo: il divieto scatta
-  quando il deployer se ne serve proprio per generare o manipolare quel
+  impedirla. Per chi *usa* il sistema riguardano invece lo scopo: il divieto
+  scatta quando il deployer se ne serve proprio per generare o manipolare quel
   materiale. Della lettera (h) si perde spesso, nei riassunti, la
   qualificazione dei fini di contrasto, che pesa più delle eccezioni: fuori
   dall'ambito delle forze dell'ordine il riconoscimento biometrico remoto non è
-  una pratica vietata, e ricade semmai nell'alto rischio. La lettera (d),
+  una pratica vietata dall'AI Act, e ricade semmai nell'alto rischio; resta
+  però soggetto all'articolo 9 del GDPR, che vieta in linea di principio di
+  trattare dati biometrici per identificare una persona. La lettera (d),
   infine, vieta soltanto la valutazione del rischio di reato fondata
   *unicamente* sulla profilazione o sui tratti della personalità: un punteggio
   di recidiva come COMPAS, che usa anche i precedenti penali, non è vietato e
@@ -886,17 +898,20 @@ consolidato.
   settore (art. 43(3));
 - **rischio limitato** (art. 50): obblighi di trasparenza, dichiarare
   l'interazione con un'AI, etichettare i contenuti sintetici e i deepfake;
-- **rischio minimo**: nessun obbligo (la maggior parte dei sistemi).
+- **rischio minimo**: nessun obbligo specifico (la maggior parte dei sistemi).
 
-Il regolamento dedica un capo a parte ai **GPAI** (*general-purpose AI*), i
-modelli di uso generale. Per tutti valgono obblighi di documentazione tecnica,
-di informazione agli sviluppatori a valle, una politica di rispetto del diritto
-d'autore e la pubblicazione di una sintesi dei dati di addestramento (art. 53).
-Per quelli con **rischio sistemico** si aggiungono la valutazione del modello,
-l'adversarial testing, cioè il red teaming, la mitigazione dei rischi
-sistemici, la cybersicurezza e la segnalazione degli incidenti gravi (art. 55).
-Le sanzioni per le pratiche vietate arrivano fino a 35 milioni di euro o al 7%
-del fatturato mondiale annuo, il maggiore dei due importi (art. 99(3)).
+Il regolamento dedica un capo a parte ai **GPAI** (*general-purpose AI*), che
+nel testo italiano sono i «modelli di IA per finalità generali». Il fornitore
+deve redigere la documentazione tecnica, informare gli sviluppatori a valle,
+adottare una politica di rispetto del diritto d'autore e pubblicare una sintesi
+dei dati di addestramento (art. 53). Dai primi due obblighi sono esentati i
+modelli con licenza libera e open source e pesi pubblici, purché non presentino
+un rischio sistemico. Per quelli con **rischio sistemico** si aggiungono la
+valutazione del modello, l'adversarial testing, cioè il red teaming, la
+mitigazione dei rischi sistemici, la cybersicurezza e la segnalazione degli
+incidenti gravi (art. 55). Le sanzioni per le pratiche vietate arrivano fino a
+35 milioni di euro o al 7% del fatturato mondiale annuo: conta il maggiore dei
+due importi, o il minore per le piccole e medie imprese (art. 99(3) e 99(6)).
 
 Il modo in cui si stabilisce quel «rischio sistemico» è il punto in cui il
 regolamento cambia criterio, e contraddice la formula con cui di solito lo si
@@ -915,7 +930,8 @@ valutate con indicatori e parametri di riferimento, e il calcolo di
 addestramento ne è un indizio che non le misura. Per questo la Commissione può
 aggiornare la soglia «alla luce degli sviluppi tecnologici in evoluzione, quali
 miglioramenti algoritmici o una maggiore efficienza dell'hardware» (art.
-51(3)), e può designare d'ufficio un modello che non la supera (art. 52).
+51(3)), e può designare d'ufficio un modello che non la supera (art. 52), in
+base a criteri fra cui c'è anche il numero di utenti (allegato XIII).
 
 Negli Stati Uniti l'approccio federale è volontario: il **NIST AI Risk
 Management Framework** (2023) propone quattro funzioni (*Govern, Map, Measure,
@@ -972,9 +988,8 @@ grave può essere il divario fra ciò che gli chiediamo e ciò che fa.
 
 Le regole, a cominciare dall'AI Act, provano a guadagnare tempo e a stabilire
 le responsabilità, mentre la ricerca prosegue senza soluzioni definitive. Come
-per l'equità, *quanto* controllo pretendere e *a
-quali* valori allineare sono decisioni che spettano a noi, e non teoremi da
-dimostrare.
+per l'equità, *quanto* controllo pretendere e *a quali* valori allineare i
+sistemi sono decisioni che spettano a noi, e non teoremi da dimostrare.
 
 `````{tab} Elementare
 
@@ -991,27 +1006,28 @@ dimostrare.
   l'indicazione di quale delle due sia migliore, si addestra un giudice
   automatico a imitare quei giudizi, e poi si addestra il modello a piacere al
   giudice, tenendolo però al guinzaglio perché non vada a cercare i punti in
-  cui il giudice sbaglia. Esiste anche una versione in cui è un'altra AI a
-  scrivere i confronti, seguendo un elenco di principi: la persona non
-  sparisce, ma cambia ruolo, e da chi giudica caso per caso diventa chi scrive
-  le regole.
-- I rischi: le allucinazioni (il modello inventa in buona fede, perché
-  «suonare vero» non è «essere vero») si combattono verificando a valle; gli
-  attacchi, difendendo un perimetro. Infine le stesse capacità che rendono
-  utile un modello lo rendono utile anche a chi vuole nuocere: l'uso duale è la
+  cui il giudice sbaglia. Esiste anche una versione in cui è un'AI a stabilire,
+  seguendo un elenco di principi, quale risposta è meno dannosa: su questo
+  punto la persona non sparisce, ma cambia ruolo, e da chi giudica caso per
+  caso diventa chi scrive le regole.
+- I rischi: le allucinazioni (il modello inventa in buona fede, perché «suonare
+  vero» non è «essere vero») si combattono verificando a valle; gli attacchi,
+  difendendo un perimetro. Infine le stesse capacità che rendono utile un
+  modello lo rendono utile anche a chi vuole nuocere: il duplice uso è la
   capacità stessa vista dall'altro lato.
 - Si può attaccare apposta il proprio sistema per trovarne le falle, e si
   possono preparare esami ripetibili per controllare che le falle già riparate
   non ricompaiano. Un esame superato prova soltanto che il sistema non ha
   fallito le prove che qualcuno ha pensato di fare.
-- L’AI Act europeo regola gli usi in base al danno che possono fare:
-  pochissimi usi sono vietati del tutto (fra cui il riconoscimento delle
-  emozioni degli studenti a scuola), alcuni sono sorvegliati, alcuni hanno
-  l'obbligo di dire «stai parlando con un'AI», e tutto il resto è libero. Con i
-  modelli di uso generale, che non hanno un impiego loro, il criterio cambia:
-  per i più grandi si guarda quanto calcolo è servito a costruirli (un indizio,
-  non la regola: la Commissione può aggiornare la soglia e includere anche un
-  modello che sta sotto), e non si guarda affatto l'uso che se ne fa.
+- L’AI Act europeo regola gli usi in base al danno che possono fare: pochissimi
+  usi sono vietati del tutto (fra cui il riconoscimento delle emozioni degli
+  studenti a scuola), alcuni sono sorvegliati, alcuni hanno l'obbligo di dire
+  «stai parlando con un'AI», e per tutto il resto non ci sono obblighi
+  specifici. Con i modelli per finalità generali, che non hanno un impiego
+  loro, il criterio cambia: per i più grandi si guarda quanto calcolo è servito
+  a costruirli (un indizio, non la regola: la Commissione può aggiornare la
+  soglia e includere anche un modello che sta sotto), più che l'uso che se ne
+  fa.
 - Non ci sono soluzioni definitive: abbiamo strumenti per orientare, non
   garanzie. A quali valori allineare un sistema è una decisione che spetta a
   noi, non a un teorema.
@@ -1033,24 +1049,24 @@ dimostrare.
   voto di un giudice più grande) prima sale, poi ripiega e scende, e con una
   pressione abbastanza alta finisce sotto il punto di partenza, mentre il
   punteggio surrogato continua a salire {cite}`gao2023scaling`. La penalità KL
-  dell'RLHF è la difesa contro questo fenomeno, e insieme l'ammissione che il
-  reward model è un surrogato.
+  dell'RLHF è una difesa parziale contro questo fenomeno, e insieme
+  l'ammissione che il reward model è un surrogato.
 - Allineare gli LLM: RLHF {cite}`christiano2017deep`,
   {cite}`ouyang2022training` (fine-tuning supervisionato, reward model dalle
   preferenze, PPO sotto penalità KL); DPO {cite}`rafailov2023direct` (stesso
   *ottimo*, sotto le ipotesi di Bradley-Terry, con la stessa policy di
-  riferimento e un massimo cercato fra tutte le policy; senza reward model
-  esplicito, ma non con gli stessi modi di fallire); Constitutional AI / RLAIF
-  {cite}`bai2022constitutional` (principi scritti e feedback dell'AI per ridurre
-  il giudizio umano).
-- Rischi: allucinazioni (errore intrinseco → verifica a valle) contro
-  jailbreak e prompt injection (attacchi → difesa di perimetro); e l’uso
-  duale, proprietà della capacità, non bug da correggere.
+  riferimento, un massimo cercato fra tutte le policy e dati che coprano tutte
+  le risposte; senza reward model esplicito, ma non con gli stessi modi di
+  fallire); Constitutional AI / RLAIF {cite}`bai2022constitutional` (principi
+  scritti e feedback dell'AI per ridurre il giudizio umano).
+- Rischi: allucinazioni (errore intrinseco → verifica a valle) contro jailbreak
+  e prompt injection (attacchi → difesa di perimetro); e il duplice uso,
+  proprietà della capacità, non bug da correggere.
 - Valutare la sicurezza: red teaming (cercare le falle mettendosi nei panni
   dell'avversario) ed evals o benchmark (esami ripetibili). Anche un benchmark,
-  però, è un surrogato: passarlo dimostra l'assenza dei fallimenti cercati, non
-  la sicurezza in assoluto.
-- Governance: l’AI Act {cite}`euaiact2024` regola per *rischio*
+  però, è un surrogato: passarlo dice che i fallimenti cercati non si sono
+  presentati in quelle prove, non che il modello sia sicuro in assoluto.
+- Governance: l’AI Act {cite}`euaiact2024` regola gli usi in base al *rischio*
   (inaccettabile/vietato art. 5, alto art. 6 e allegato III,
   limitato/trasparenza art. 50, minimo), con obblighi per tutti i GPAI
   (art. 53) e altri per quelli a rischio sistemico (art. 55), presunto
@@ -1058,14 +1074,14 @@ dimostrare.
   d'uso a uno di capacità. Il NIST AI RMF è la controparte federale
   volontaria.
 - Nessuna soluzione definitiva: strumenti per orientare, non garanzie. *A quali
-  valori* allineare e *quanto* controllo pretendere sono scelte umane, non
-  teoremi.
+  valori* allineare i sistemi e *quanto* controllo pretendere sono scelte
+  umane, non teoremi.
 ```
 
 `````
 
-Da tutto questo resta un'abitudine da prendere: chiedersi su quale numero un
-sistema è stato premiato, che cosa quel numero lascia fuori, e chi deve
-rimediare quando il numero si rivela sbagliato. Le {doc}`Conclusioni
+Di tutto questo resta un'abitudine da prendere: chiedersi in base a quale
+numero un sistema è stato premiato, che cosa quel numero lascia fuori, e chi
+deve rimediare quando il numero si rivela sbagliato. Le {doc}`Conclusioni
 </Conclusioni/overview>` tirano le somme del percorso e indicano la direzione
 in cui si muove il campo.

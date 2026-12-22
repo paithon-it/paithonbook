@@ -76,12 +76,15 @@ passi sono numeri scelti per il disegno).
 ```
 
 Resta da stabilire in quale istante cade ciascuna sillaba del testo. Nella
-generazione a token è la sequenza dei passi a conservare questa informazione;
-in un latente rielaborato tutto insieme non c'è una sequenza di passi che la
-conservi. DiffRhythm e ACE-Step v1 risolvono il problema in modo
-diverso: DiffRhythm chiede questa informazione all'utente, frase per frase,
-mentre ACE-Step v1 la fa imparare alla rete con una cross-attention, che
-durante l'addestramento è sostenuta da un allineamento delle rappresentazioni.
+generazione a token aiuta l'ordine dei passi: quando scrive un token, il
+modello ha già davanti ciò che ha cantato fin lì, e nel testo può cercare le
+parole che vengono dopo. Anche i frame del latente sono in ordine di tempo, ma
+la diffusione li rielabora tutti insieme: non c'è un punto a cui il canto sia
+arrivato, e la posizione di ogni sillaba va ricavata per un'altra via.
+DiffRhythm e ACE-Step v1 risolvono il problema in modo diverso: DiffRhythm
+chiede questa informazione all'utente, frase per frase, mentre ACE-Step v1 la
+fa imparare alla rete con una cross-attention, che durante l'addestramento è
+sostenuta da un allineamento delle rappresentazioni.
 
 ## Il latente: comprimere la canzone e poi rifarla
 
@@ -91,20 +94,21 @@ informazioni che guidano la generazione, arrivano da tre encoder, reti che
 trasformano ciascuna il proprio ingresso in una sequenza di vettori: uno per la
 descrizione dello stile (tag separati da virgole, come «pop, voce femminile»,
 oppure una didascalia in prosa), uno per il testo della canzone e uno per una
-voce di riferimento. Le tre sequenze si concatenano lungo il tempo, e il
-{doc}`transformer di diffusione </ModelliDiffusione/diffusion-transformer>`
-(DiT) le legge con la cross-attention, un’{doc}`attenzione
+voce di riferimento, che si riduce a un vettore solo. Le tre uscite si mettono
+in fila, una dopo l'altra, e il {doc}`transformer di
+diffusione </ModelliDiffusione/diffusion-transformer>` (DiT) le legge con la
+cross-attention, un’{doc}`attenzione
 </Transformers/attenzione>` in cui il latente pone le domande e le condizioni
 forniscono le risposte ({numref}`fig-musica-ace-step`).
 
 ```{figure} ../figures/musica-ace-step.svg
 :name: fig-musica-ace-step
-:alt: "Schema di ACE-Step v1. In alto a sinistra tre encoder: il testo della canzone, con un encoder che si addestra; lo stile, descritto a parole con tag o con una frase, con un encoder congelato; e, facoltativa, una voce da imitare di dieci secondi, ridotta a un solo vettore. Le tre uscite si mettono in fila nel tempo, nell'ordine voce, stile, testo, e il DiT le legge in ogni blocco con la cross-attention. Al centro un latente rumoroso di 8 canali per 16 righe per n frame entra nel DiT, 24 blocchi in cui ogni frame guarda tutti gli altri con un'attenzione lineare, legge le condizioni con la cross-attention e viene rielaborato da solo da una rete feed-forward; in ogni blocco entra anche il passo t della diffusione. Il DiT rifà tutto il latente a ogni passo, per 27 o 60 passi, e produce un latente pulito, che il decoder dell'autoencoder riporta al mel-spettrogramma a 128 bande e un vocoder all'onda a 44,1 kHz. In basso a sinistra, in tratteggio e solo in addestramento, lo stato dell'ottavo blocco del DiT passa per una proiezione e un'interpolazione nel tempo ed è confrontato con le rappresentazioni di due encoder calcolate sulla canzone pulita, MERT per la musica e mHuBERT per il parlato: è l'allineamento REPA."
+:alt: "Schema di ACE-Step v1. In alto a sinistra tre encoder: il testo della canzone, con un encoder che si addestra; lo stile, descritto a parole con tag o con una frase, con un encoder congelato; e, facoltativa, una voce da imitare di dieci secondi, ridotta a un solo vettore. Le tre uscite si mettono in fila, nell'ordine voce, stile, testo, e il DiT le legge in ogni blocco con la cross-attention. Al centro un latente rumoroso di 8 canali per 16 righe per n frame entra nel DiT, 24 blocchi in cui ogni frame guarda tutti gli altri con un'attenzione lineare, legge le condizioni con la cross-attention e viene rielaborato da solo da una rete feed-forward; in ogni blocco entra anche il passo t della diffusione. Il DiT rifà tutto il latente a ogni passo, per 27 o 60 passi, e produce un latente pulito, che il decoder dell'autoencoder riporta al mel-spettrogramma a 128 bande e un vocoder all'onda a 44,1 kHz. In basso a sinistra, in tratteggio e solo in addestramento, lo stato dell'ottavo blocco del DiT passa per una proiezione e un'interpolazione nel tempo ed è confrontato con le rappresentazioni di due encoder calcolate sulla canzone pulita, MERT per la musica e mHuBERT per il parlato: è l'allineamento REPA."
 :width: 100%
 
-ACE-Step v1: tre encoder in fila nel tempo, il DiT che rifà il latente a ogni
-passo, il decoder del Music-DCAE e il vocoder. In tratteggio l'allineamento con
-MERT e mHuBERT, che esiste solo in addestramento.
+ACE-Step v1: tre encoder, con le uscite messe in fila, il DiT che rifà il
+latente a ogni passo, il decoder del Music-DCAE e il vocoder. In tratteggio
+l'allineamento con MERT e mHuBERT, che esiste solo in addestramento.
 ```
 
 Una canzone stereo di $D$ secondi, campionata a $f_s = 44{,}1$ kHz, è fatta di
@@ -161,7 +165,7 @@ latente come una sequenza di 2584 token, uno per frame.
 
 Una canzone di quattro minuti si può guardare come una fotografia del suono, il
 mel: il tempo scorre in orizzontale, e in verticale si legge quanto forte suona
-ogni altezza, dalle più gravi alle più acute. Una canzone stereo ha due
+ogni altezza, dalla più grave alla più acuta. Una canzone stereo ha due
 fotografie, una per orecchio. Sono molto lunghe, anche se contengono già
 quattro volte meno numeri della registrazione. La diffusione, però, parte da
 una nebbia e la toglie un poco alla volta. Il restauratore che fa questo
@@ -244,14 +248,14 @@ fattore 16, dovuto all'autoencoder.
 
 Nella ricostruzione il confronto fra le due rappresentazioni non favorisce il
 mel: il report ammette che il Music-DCAE non supera il limite di ricostruzione
-dei VAE monodimensionali (Tabella 1). La scelta del mel si fonda quindi non su
-una misura, ma su un'osservazione degli autori: con varianti monodimensionali
-simili a quelle di Stable Audio e di DiffRhythm, le voci generate presentavano
-artefatti persistenti ad alta frequenza, che gli autori stessi attribuiscono,
-senza esserne certi, a un'integrazione poco riuscita con la loro procedura di
-addestramento. [La qualità dell'audio è limitata da due scelte a monte, il mel
-e il vocoder]{.pt-matita}, e questo è il primo dei limiti che il report
-dichiara.
+dei VAE monodimensionali (Tabella 1 del report). La scelta del mel si fonda
+quindi non su una misura, ma su un'osservazione degli autori: con varianti
+monodimensionali simili a quelle di Stable Audio e di DiffRhythm, le voci
+generate presentavano artefatti persistenti ad alta frequenza, che gli autori
+stessi attribuiscono, senza esserne certi, a un'integrazione poco riuscita con
+la loro procedura di addestramento. [La qualità dell'audio è limitata da due
+scelte a monte, il mel e il vocoder]{.pt-matita}, e questo è il primo dei
+limiti che il report dichiara.
 
 `````
 
@@ -264,20 +268,20 @@ diversi. Fra i frame usa un’{doc}`attenzione lineare
 </AttenzioneLineare/dalla-softmax-alla-ricorrenza>`, che invece di confrontare
 i frame a due a due li riassume in una tabella di dimensione fissa; il suo
 costo cresce quindi con la durata della canzone, e non con il quadrato della
-durata. Verso le condizioni usa la cross-attention ordinaria, con la softmax.
+durata. Per le condizioni usa la cross-attention ordinaria, con la softmax.
 Il blocco del DiT viene da Sana {cite}`xie2024sana`, un transformer di
 diffusione nato per le immagini ad alta risoluzione.
 
 DiffRhythm ha un DiT più piccolo (sedici strati di larghezza 2048 con trentadue
 teste, per 1,1 miliardi di parametri) e non usa la cross-attention
 {cite}`ning2025diffrhythm`. Lo stile e il passo temporale vengono sommati in un
-unico vettore globale, che si concatena lungo i canali con i fonemi del testo e
-con il latente rumoroso; il DiT legge poi il tutto come un solo ingresso. Gli
-autori dichiarano di non aver ottenuto un canto intelligibile né con la
-cross-attention, né con la concatenazione diretta usata dai sistemi di sintesi
-vocale che citano. In questi sistemi il testo intero sta all'inizio, allungato
-con simboli di riempimento fino alla lunghezza del latente, senza alcuna
-indicazione di tempo.
+unico vettore globale, che si ripete su ogni frame e si concatena lungo i
+canali con i fonemi del testo e con il latente rumoroso; il DiT legge poi il
+tutto come un solo ingresso. Gli autori dichiarano di non aver ottenuto un
+canto intelligibile né con la cross-attention, né con la concatenazione diretta
+usata dai sistemi di sintesi vocale che citano. In questi sistemi il testo
+intero sta all'inizio, allungato con simboli di riempimento fino alla lunghezza
+del latente, senza alcuna indicazione di tempo.
 
 Il rimedio adottato conserva la stessa concatenazione lungo i canali e cambia
 soltanto la posizione dei fonemi, che vengono collocati nel tempo. Per ogni
@@ -300,14 +304,14 @@ sui frame.
 
 Una frase di venti fonemi, ad esempio, occupa venti frame, circa un secondo, a
 partire dal suo inizio, e i frame che restano fino alla frase successiva
-contengono il riempimento: la durata dei singoli fonemi non è scritta da nessuna
-parte. Durante la generazione servono perciò i tempi d'inizio delle frasi, come
-in un testo sincronizzato per il karaoke. Senza questo allineamento
+contengono il riempimento: la durata dei singoli fonemi non è scritta da
+nessuna parte. Durante la generazione servono perciò i tempi d'inizio delle
+frasi, come in un testo sincronizzato per il karaoke. Senza questo allineamento
 l'intelligibilità crolla e peggiora anche la qualità del suono, mentre la
-struttura musicale di base si conserva (Tabella 2). La formula non dice che
-cosa succeda quando una frase ha più fonemi dei frame che mancano all'inizio
-della successiva; nel codice pubblicato, in quel caso, la frase successiva
-slitta in avanti fino alla fine della precedente.
+struttura musicale di base si conserva (Tabella 2 dell'articolo). La formula
+non dice che cosa succeda quando una frase ha più fonemi dei frame che mancano
+all'inizio della successiva; nel codice pubblicato, in quel caso, la frase
+successiva slitta in avanti fino alla fine della precedente.
 
 ACE-Step v1 non riceve i tempi delle frasi: la cross-attention di ogni blocco
 consulta l'intera sequenza delle condizioni, e la rete deve scoprire da sé in
@@ -455,15 +459,15 @@ stato ha dimensione $d_k \times d_k$ per testa, qualunque sia $n$: è il
 
 La ReLU agisce dopo la rotazione, e non commuta con essa. Siano $\mathbf{q}$ e
 $\mathbf{k}$ la query e la chiave prima della RoPE e $\mathbf{R}_i$ la
-rotazione della posizione $i$: il peso
-$\phi(\mathbf{R}_i\mathbf{q})^\top \phi(\mathbf{R}_j\mathbf{k})$ non si riduce
-a $\mathbf{q}^\top \mathbf{R}_{j-i}\,\mathbf{k}$, e dipende dalle due posizioni
-separatamente. La proprietà per cui, con la RoPE, l'attenzione vede soltanto la
-distanza fra due posizioni vale per il prodotto scalare delle due rotazioni, e
-qui viene meno; l'informazione sulla posizione arriva comunque ai pesi. Due
-token bastano a verificare entrambe le affermazioni: che la lettura di
-$\mathbf{S}$ e $\mathbf{z}$ dia la media pesata calcolata a coppie, e che con
-la ReLU dopo la rotazione il peso cambi con la posizione, a distanza fissa.
+rotazione della posizione $i$: il peso $\phi(\mathbf{R}_i\mathbf{q})^\top
+\phi(\mathbf{R}_j\mathbf{k})$ non si riduce a $\mathbf{q}^\top
+\mathbf{R}_{j-i}\,\mathbf{k}$, e dipende dalle due posizioni separatamente. La
+proprietà per cui, con la RoPE, l'attenzione vede soltanto la distanza fra due
+posizioni vale per il prodotto scalare dei due vettori ruotati, e qui viene
+meno; l'informazione sulla posizione arriva comunque ai pesi. Due token bastano
+a verificare entrambe le affermazioni: che la lettura di $\mathbf{S}$ e
+$\mathbf{z}$ dia la media pesata calcolata a coppie, e che con la ReLU dopo la
+rotazione il peso cambi con la posizione, a distanza fissa.
 
 ```python
 import numpy as np
@@ -515,22 +519,23 @@ posizioni   senza ReLU   ReLU dopo la rotazione
 
 La lettura dello stato coincide con la media pesata calcolata a coppie, i cui
 pesi $\phi(\mathbf{q})^\top \phi(\mathbf{k}_j)$ sono stampati accanto. A
-distanza fissa, tre frame, il prodotto scalare delle due rotazioni vale 1,0021
-in ogni posizione, mentre con la ReLU applicata dopo la rotazione il peso passa
-da 1,5249 a 2,0940 e poi a 0,3297.
+distanza fissa, tre frame, il prodotto scalare dei due vettori ruotati vale
+1,0021 in ogni posizione, mentre con la ReLU applicata dopo la rotazione il
+peso passa da 1,5249 a 2,0940 e poi a 0,3297.
 
 La cross-attention resta softmax, nella forma
 $\operatorname{softmax}(\mathbf{Q}\mathbf{K}_c^\top /
 \sqrt{d_k})\,\mathbf{V}_c$ con chiavi e valori proiettati dalla matrice delle
 condizioni $\mathbf{C} = \mathbf{C}_{\text{parl}} \oplus
-\mathbf{C}_{\text{tag}} \oplus \mathbf{C}_{\text{testo}}$, che concatena nel
-tempo le tre sequenze e ha $n_c$ righe, una per token (il parlante ne occupa
-una). Il suo costo è $O(n\, n_c\, d_k)$: lineare in $n$ a $n_c$ fisso, ma non
-trascurabile. Finché il testo è più corto del latente, la cross-attention costa
-meno dell'auto-attenzione softmax che la versione lineare ha sostituito (0,20
-volte a 512 token), mentre al limite massimo dichiarato per l'addestramento
-(4096 token di testo più 256 di tag e il token del parlante) ne costa 1,68
-volte. Il calcolo è fatto sul limite massimo, non su una canzone vera.
+\mathbf{C}_{\text{tag}} \oplus \mathbf{C}_{\text{testo}}$, che concatena le tre
+sequenze una dopo l'altra e ha $n_c$ righe, una per token (il parlante ne
+occupa una). Il suo costo è $O(n\, n_c\, d_k)$: lineare in $n$ a $n_c$ fisso,
+ma non trascurabile. Finché il testo è più corto del latente, la
+cross-attention costa meno dell'auto-attenzione softmax che la versione lineare
+ha sostituito (0,20 volte a 512 token), mentre al limite massimo dichiarato per
+l'addestramento (4096 token di testo più 256 di tag e il token del parlante) ne
+costa 1,68 volte. Il calcolo è fatto sul limite massimo, non su una canzone
+vera.
 
 L'encoder dello stile è umT5 {cite}`chung2023unimax`, congelato, e produce
 vettori di 768 dimensioni; il report scrive mT5-base, ma il riferimento che
@@ -554,10 +559,10 @@ accompagna i pesi pubblicati di ACE-Step v1, la *model card*, dichiara la
 velocità delle due impostazioni da 27 e 60 passi su tre schede grafiche,
 misurata in secondi di canzone prodotti per ogni secondo di calcolo: una
 velocità di 12, ad esempio, vuol dire dodici secondi di canzone in un secondo.
-Se tutto il tempo dipendesse dai passi, la velocità a 27 passi sarebbe
-$60/27 \approx 2{,}22$ volte quella a 60. Scrivendo il tempo come
-somma di una parte fissa e di una parte proporzionale ai passi, le due velocità
-dichiarate bastano a determinare le due parti.
+Se tutto il tempo dipendesse dai passi, la velocità a 27 passi sarebbe $60/27
+\approx 2{,}22$ volte quella a 60. Se si scrive il tempo come somma di una
+parte fissa e di una parte proporzionale ai passi, le due velocità dichiarate
+bastano a determinare le due parti.
 
 ```python
 # Velocita' dichiarate nella model card di ACE-Step v1: secondi di audio
@@ -797,11 +802,12 @@ non si recupera.
 
 ## Modificare senza rigenerare: variazioni, repaint, FlowEdit
 
-Un modello di {doc}`flow matching </ModelliDiffusione/flow-matching>`
-trasforma il rumore nella canzone seguendo, passo dopo passo, la direzione che
-la rete indica in ogni punto, cioè la velocità $\mathbf{v}_\theta$: in termini
-tecnici, integra un'equazione differenziale. Il procedimento offre quindi tre
-punti in cui intervenire: il rumore di partenza, il latente a ogni passo e la
+Un modello di {doc}`flow matching </ModelliDiffusione/flow-matching>` trasforma
+il rumore nella canzone percorrendo al contrario, passo dopo passo, la
+direzione che la rete indica in ogni punto, cioè la velocità
+$\mathbf{v}_\theta$, che punta verso il rumore: in termini tecnici, integra
+all'indietro un'equazione differenziale. Il procedimento offre quindi tre punti
+in cui intervenire: il rumore di partenza, il latente a ogni passo e la
 velocità stessa. ACE-Step v1 ne ricava tre funzioni di modifica
 {cite}`gong2025acestep`. Le **variazioni** cambiano il rumore di partenza; il
 **repaint** impone a ogni passo la parte di canzone che si vuole conservare; la
@@ -817,15 +823,15 @@ partenza con un'altra, regolando la miscela con una manopola che compie un
 quarto di giro: a un estremo c'è soltanto la nebbia vecchia, all'altro soltanto
 quella nuova. La miscela, però, non si fa nel modo più ovvio. A metà corsa
 verrebbe da versare metà dell'una e metà dell'altra; ma le due nebbie sono
-indipendenti, e dove una si addensa l'altra spesso si dirada. Mescolate a metà,
-i loro grumi si compensano in parte, e la nebbia diventa più rada di entrambe,
-diversa da tutte quelle che il restauratore ha visto mentre imparava. La
-manopola, invece, prende un po’ di più di ciascuna: a metà corsa sette decimi
-dell'una e sette decimi dell'altra, quanto basta perché la nebbia resti spessa
-come prima. Nello spessore, infatti, contano i quadrati delle parti: sette
-decimi per sette decimi fa quarantanove centesimi, e due volte quarantanove
-centesimi fa quasi uno. Girando la manopola cambia così soltanto quanto la
-nebbia nuova somiglia alla vecchia.
+indipendenti, e dove una si addensa l'altra spesso si dirada. Se le si mescola
+a metà, i loro grumi si compensano in parte, e la nebbia diventa più rada di
+entrambe, diversa da tutte quelle che il restauratore ha visto mentre imparava.
+La manopola, invece, prende un po’ di più di ciascuna: a metà corsa sette
+decimi dell'una e sette decimi dell'altra, quanto basta perché la nebbia resti
+spessa come prima. Nello spessore, infatti, contano i quadrati delle parti:
+sette decimi per sette decimi fa quarantanove centesimi, e due volte
+quarantanove centesimi fa quasi uno. Girando la manopola cambia così soltanto
+quanto la nebbia nuova somiglia alla vecchia.
 
 Per rifare un solo pezzo, segni sulla canzone il tratto da rifare e tieni da
 parte l'originale. Poi annebbi tutta la canzone, tanto più quanto più vuoi
@@ -934,9 +940,9 @@ $\mathbf{x}^{\text{src}}_t = (1-t)\,\mathbf{x}^{\text{src}}_0 +
 t\,\boldsymbol{\epsilon}$, al livello di rumore di quel passo: con $\eta = 1$
 riparte dal rumore puro, con $\eta$ piccolo da un originale con poco rumore. A
 ogni passo, dopo il passo di Eulero, il latente fuori dalla maschera si
-sostituisce con $\mathbf{x}^{\text{src}}_t$ al livello di rumore corrente,
-sempre con lo stesso $\boldsymbol{\epsilon}$; dentro la maschera la rete
-genera, vedendo il contesto. A $t = 0$, fuori dalla maschera, resta
+sostituisce con $\mathbf{x}^{\text{src}}_t$ al livello di rumore a cui il passo
+è arrivato, sempre con lo stesso $\boldsymbol{\epsilon}$; dentro la maschera la
+rete genera, vedendo il contesto. A $t = 0$, fuori dalla maschera, resta
 l'originale.
 
 Questo non è l'inpainting {doc}`per guida </ModelliDiffusione/guida>`: in
@@ -948,11 +954,11 @@ passo e che qui resta fisso. Lo stesso lavoro ne ha descritto il difetto sulle
 immagini: la parte nota si rimette senza tener conto di quella generata, e il
 bordo non si armonizza mai del tutto, perché a ogni passo il problema si
 ripresenta. Per attenuarlo, RePaint riporta più volte il campione indietro, con
-rumore nuovo, e lo rigenera prima di avanzare; la pipeline di ACE-Step
-non lo fa. L’**extend** è lo stesso meccanismo, con la maschera oltre i bordi
-del brano. Né il repaint né l'extend sono addestrati con maschere (il report,
-sotto il nome «extend», raggruppa la continuazione e l'inpainting, e scrive che
-nessuna delle due è integrata nativamente nell'addestramento), e la model card
+rumore nuovo, e lo rigenera prima di avanzare; la pipeline di ACE-Step non lo
+fa. L’**extend** è lo stesso meccanismo, con la maschera oltre i bordi del
+brano. Né il repaint né l'extend sono addestrati con maschere (il report, sotto
+il nome «extend», raggruppa la continuazione e l'inpainting, e scrive che
+nessuno dei due è integrato nativamente nell'addestramento), e la model card
 segnala transizioni innaturali nelle giunzioni di entrambi.
 
 **FlowEdit.** Senza invertire il campionamento, cioè senza cercare il rumore da
@@ -1013,14 +1019,14 @@ da una lingua all'altra.
   lavagna i dettagli si impastano. Il testo sta su un leggio, che ogni
   musicista legge per intero.
 - Due ascoltatori esperti, uno di musica e uno di parole, secondo gli autori
-  mantengono il restauratore attento al testo; li si chiama soltanto durante
-  l'addestramento.
+  mantengono il restauratore attento alla musica e al testo; li si chiama
+  soltanto durante l'addestramento.
 - Si può variare la canzone (mescolando la nebbia di partenza con un'altra,
   senza farla diradare), rifarne un pezzo (rimettendo a ogni passo, fuori dal
-  tratto da rifare, l'originale annebbiato) e cambiare una parola (spostando
-  la copia soltanto dove il testo nuovo richiede una direzione diversa dal
-  vecchio). Il restauratore non si è mai esercitato con una parte imposta, e
-  per questo le giunzioni possono sentirsi.
+  tratto da rifare, l'originale annebbiato) e cambiare una parola (spostando la
+  copia soltanto dove il testo nuovo richiede una direzione diversa da quella
+  del vecchio). Il restauratore non si è mai esercitato con una parte imposta,
+  e per questo le giunzioni possono sentirsi.
 ```
 `````
 
@@ -1030,7 +1036,7 @@ da una lingua all'altra.
 - Il latente ha 330.750 valori per quattro minuti, sia per il mel compresso di
   ACE-Step v1 ($8 \times 16 \times n$, $r \approx 10{,}77$ Hz) sia per il VAE
   sull'onda di DiffRhythm ($64 \times n$, $r \approx 21{,}5$ Hz). Il passaggio
-  dal mel è un limite dichiarato dagli autori.
+  per il mel è un limite dichiarato dagli autori.
 - L'auto-attenzione di ACE-Step v1 è lineare, con $\phi = \max(0, \cdot)$
   applicata dopo la RoPE (che così non produce più pesi dipendenti dalla sola
   distanza) e costo $O(n\,d_k^2)$; la cross-attention verso le condizioni

@@ -2,7 +2,7 @@
 
 Il tempo è il contenuto: a ogni iterazione il campo recettivo si allarga di
 un salto.
-Dopo k iterazioni il nodo ha visto tutto ciò che dista k archi.
+Dopo k iterazioni il nodo ha visto tutti i nodi entro k archi.
 
     python3 .claude/skills/anima-manim/driver.py render animazioni/message-passing.py
 """
@@ -49,12 +49,16 @@ class MessagePassing(ScenaPaithon):
             scala=0.8,
         )
         piede = VGroup(k, eq).arrange(RIGHT, buff=0.7)
-        self.centra(VGroup(VGroup(grafo, eti_v), piede).arrange(DOWN, buff=0.4))
+        # un poco sopra il centro: sotto la formula deve stare la didascalia
+        self.centra(VGroup(VGroup(grafo, eti_v), piede).arrange(DOWN, buff=0.25)
+                    ).shift(UP * 0.2)
 
-        def onda(coppie, colore):
-            """Un messaggio per arco: parte dal primo nodo e arriva al secondo."""
+        def onda(*gruppi):
+            """Un messaggio per arco, tutti nello stesso istante: ogni gruppo è
+            (coppie, colore), e il messaggio va dal primo nodo al secondo."""
             punti, moti = VGroup(), []
-            for u, w in coppie:
+            messaggi = [(u, w, c) for coppie, c in gruppi for u, w in coppie]
+            for u, w, colore in messaggi:
                 # il percorso si ricostruisce dai centri: così il verso è sempre
                 # quello del messaggio, non quello in cui è nato l'arco
                 perc = Line(nodi[u].get_center(), nodi[w].get_center(), buff=r + 0.02)
@@ -69,22 +73,28 @@ class MessagePassing(ScenaPaithon):
                   FadeIn(eti_v), FadeIn(k), run_time=RAPIDO)
         self.play(entra(eq), run_time=NORMALE)
 
-        # --- k = 1: arrivano i vicini diretti ------------------------------
+        # --- k = 1: ogni nodo ascolta i suoi vicini, tutti insieme: v riceve
+        # dal primo anello, e nello stesso istante il primo anello dal secondo
         self.play(Transform(k, self.etichetta("k = 1", scala=T_CORPO, colore=PRIMARIO).move_to(k)),
                   *[nodi[x].animate.set_stroke(SECONDARIO, width=3.5) for x in ANELLO_1],
+                  *[nodi[x].animate.set_stroke(TERZIARIO, width=3.5)
+                    for x in ANELLO_2],
                   run_time=RAPIDO)
-        onda([(x, "v") for x in ANELLO_1], SECONDARIO)
+        onda(([(x, "v") for x in ANELLO_1], SECONDARIO),
+             ([("e", "a"), ("e", "c"), ("f", "b"), ("f", "d"),
+               ("g", "a"), ("g", "b"), ("h", "c"), ("h", "d")], TERZIARIO))
         self.play(evidenzia(nodi["v"], scala=1.3), run_time=RAPIDO)
 
-        # --- k = 2: i vicini dei vicini, attraverso i vicini ---------------
+        # --- k = 2: un solo salto anche qui, ma i vicini portano ormai a v ciò
+        # che hanno ricevuto dal secondo anello
         self.play(Transform(k, self.etichetta("k = 2", scala=T_CORPO, colore=PRIMARIO).move_to(k)),
-                  *[nodi[x].animate.set_stroke(TERZIARIO, width=3.5) for x in ANELLO_2],
+                  *[nodi[x].animate.set_fill(TERZIARIO, opacity=0.35)
+                    for x in ANELLO_1],
                   run_time=RAPIDO)
-        onda([("e", "a"), ("e", "c"), ("f", "b"), ("f", "d"),
-              ("g", "a"), ("g", "b"), ("h", "c"), ("h", "d")], TERZIARIO)
-        onda([(x, "v") for x in ANELLO_1], TERZIARIO)
+        onda(([(x, "v") for x in ANELLO_1], TERZIARIO))
         self.play(evidenzia(nodi["v"], scala=1.3), run_time=RAPIDO)
 
-        self.play(entra(self.didascalia("dopo k iterazioni, v ha visto tutto ciò che dista k archi")),
+        self.play(entra(self.didascalia(
+                      "dopo k iterazioni, v ha visto tutti i nodi entro k archi")),
                   run_time=RAPIDO)
         self.chiusura()

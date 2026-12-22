@@ -23,7 +23,7 @@ Noi compiamo questa scelta in una frazione di secondo. Una macchina, invece,
 deve compierla *esplicitamente*, cioè scrivere accanto a ogni parola
 un'etichetta che ne indica il ruolo. È il compito chiamato **part-of-speech
 tagging** (POS, etichettatura delle parti del discorso), uno dei più antichi
-del NLP.
+dell'NLP.
 
 Un compito affine è il **riconoscimento di entità nominate**, che tutti
 indicano con la sigla inglese **NER**, da *named entity recognition*, e che
@@ -270,7 +270,7 @@ annotata soltanto l'entità più esterna.
 ## Gli HMM: stati nascosti e osservazioni
 
 Come si insegna a una macchina a etichettare? La risposta classica, al centro
-della stagione statistica del NLP, è un modello dal nome che intimidisce e
+della stagione statistica dell'NLP, è un modello dal nome che intimidisce e
 dall'idea semplice: l’**Hidden Markov Model** (HMM, modello di Markov
 nascosto). Il nome si spiega una parola alla volta. *Markov* è il matematico
 russo che nella {doc}`sezione sui modelli n-gram <modelli-ngram>` contava le

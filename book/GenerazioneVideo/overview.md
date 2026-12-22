@@ -19,7 +19,7 @@ descrizione: "Come si genera un video: la taglia di un clip, perché non basta
 ```
 
 Una mattina di giugno del 1878, nella tenuta di Palo Alto, in California, il
-fotografo Eadweard Muybridge ha allineato dodici fotocamere dentro un capanno
+fotografo Eadweard Muybridge allinea dodici fotocamere dentro un capanno
 imbiancato a calce, a bordo pista. Dall’altra parte c’è un fondale bianco
 inclinato, e attraverso la pista corrono dodici fili, uno per ogni fotocamera.
 Arriva un trottatore che tira un calesse leggero a due ruote, il sulky: quando
@@ -74,12 +74,12 @@ in tempo reale, fino a produrre mondi in cui si può giocare; infine il
 Per una rete neurale un video è un tensore, cioè una tabella di numeri con più
 indici. Il video contiene $F$ fotogrammi (*frame*), campionati a una frequenza
 fissa che si misura in fotogrammi al secondo (*fps*), e la sua durata è $F$
-divisa per questa frequenza. Ogni fotogramma è una griglia di $H \times W$
-pixel, e ogni pixel ha tre canali di colore. In simboli si scrive
-$\mathbf{V} \in \mathbb{R}^{F \times H \times W \times 3}$, che si legge
-«$\mathbf{V}$ è fatto di numeri reali disposti lungo quattro assi, lunghi
-$F$, $H$, $W$ e 3». Il fotogramma $m$ è la fetta $\mathbf{V}_m$ del tensore,
-di forma $H \times W \times 3$, e un’immagine è il caso particolare $F = 1$. La
+diviso per questa frequenza. Ogni fotogramma è una griglia di $H \times W$
+pixel, e ogni pixel ha tre canali di colore. In simboli si scrive $\mathbf{V}
+\in \mathbb{R}^{F \times H \times W \times 3}$, che si legge «$\mathbf{V}$ è
+fatto di numeri reali disposti lungo quattro assi, lunghi $F$, $H$, $W$ e 3».
+Il fotogramma $m$ è la fetta $\mathbf{V}_m$ del tensore, di forma $H \times W
+\times 3$, e un’immagine è il caso particolare $F = 1$. La
 {numref}`fig-video-pila-di-fotogrammi` mostra questa struttura.
 
 ```{figure} ../figures/video-pila-di-fotogrammi.svg
@@ -135,10 +135,10 @@ modello più grande descritto nel report su Sora è in grado di generare
 
 Anche altri modelli pubblicati lavorano su quantità di questo ordine: l’uscita
 finale di Imagen Video, 128 fotogrammi di 1280×768, contiene circa 126 milioni
-di pixel {cite}`ho2022imagen`. I video reali hanno centinaia o migliaia di
-fotogrammi, e per limitare il calcolo uno dei primi modelli di diffusione per
-video si addestrava su una piccola parte di ciascun video, per esempio 16
-fotogrammi alla volta {cite}`ho2022video`.
+di pixel, cioè circa 377 milioni di valori {cite}`ho2022imagen`. I video reali
+hanno centinaia o migliaia di fotogrammi, e per limitare il calcolo uno dei
+primi modelli di diffusione per video si addestrava su una piccola parte di
+ciascun video, per esempio 16 fotogrammi alla volta {cite}`ho2022video`.
 
 Per ridurre la quantità di valori, Sora comprime il tensore in un latente, che
 poi divide in tessere estese anche nel tempo: ciascuna tessera copre una
@@ -435,8 +435,8 @@ lo sfarfallio. Nel quaderno fatto bene non è zero, perché la palla si muove, m
 Nella pratica i disegnatori evitano questo difetto con il tavolo luminoso, un
 vetro illuminato da sotto: la pagina nuova si disegna sopra la precedente, che
 si vede in trasparenza. Al disegnatore velocissimo si insegna lo stesso gesto,
-senza fargli disimparare a disegnare, e così ogni pagina si disegna con le
-vicine in trasparenza invece che a occhi chiusi.
+senza fargli disimparare a disegnare, e così disegna ogni pagina con le vicine
+in trasparenza invece che a occhi chiusi.
 
 Come in {doc}`Stable Diffusion </ModelliDiffusione/stable-diffusion>`, il
 disegnatore lavora su una scheda compatta, e la pagina finita la ridipinge un

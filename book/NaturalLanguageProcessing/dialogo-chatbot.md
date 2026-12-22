@@ -18,7 +18,7 @@ il programma: per quelle persone registrarle voleva dire spiarle, e ciò
 che avevano scritto era privato.
 
 Sessant'anni dopo, milioni di persone conversano ogni giorno con le macchine, e
-tuttavia il dialogo resta un compito che il NLP non ha ancora risolto. Una
+tuttavia il dialogo resta un compito che l'NLP non ha ancora risolto. Una
 conversazione è più di una sequenza di frasi, e i sistemi costruiti per
 sostenerla appartengono a tre famiglie, che la affrontano in modi molto
 diversi. Valutarli è difficile, perché a una battuta non corrisponde una sola

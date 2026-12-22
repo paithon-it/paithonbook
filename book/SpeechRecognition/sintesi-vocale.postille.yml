@@ -25,7 +25,7 @@
   impronta: "3e17f47e14f3"
   postilla: "Parametrica statistica: parametri acustici per fonema, resi da un vocoder"
 - inizio: "Le reti neurali entrano nella sintesi"
-  impronta: "bdf6477dc7f5"
+  impronta: "1bca456b3a14"
   postilla: "WaveNet, 2016: qualità nuova ma lenta; poi lo schema a due stadi"
 - inizio: "Delle quattro tappe della {numref}`fig-tts-pipeline`, le"
   impronta: "f9c4cd87ac25"

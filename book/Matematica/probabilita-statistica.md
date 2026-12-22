@@ -1549,14 +1549,14 @@ Le strutture da tenere distinte sono queste:
 - confondente: $Z \to X$ e $Z \to Y$ producono correlazione fra $X$ e $Y$
   senza alcun legame causale diretto (il caldo);
 - catena: $X \to Z \to Y$, causalità reale ma mediata;
-- collider: $X \to Z \leftarrow Y$, dove condizionare su $Z$ *crea*
+- collider: $X \to Z \leftarrow Y$, dove condizionare a $Z$ *crea*
   correlazione fra $X$ e $Y$ che non esisteva. È il meccanismo dietro molti
   paradossi di selezione del campione.
 
 Dai soli dati osservativi la catena e il confondente sono indistinguibili,
 perché entrambi rendono $X$ e $Y$ dipendenti, ed entrambi le rendono
 indipendenti dato $Z$. Il collider lascia invece un'impronta propria: $X$ e $Y$
-sono indipendenti finché non si condiziona su $Z$. Per questo gli algoritmi di
+sono indipendenti finché non si condiziona a $Z$. Per questo gli algoritmi di
 scoperta causale riescono a orientare dai dati questa struttura a v, sotto
 l'ipotesi di **fedeltà** (*faithfulness*), secondo cui ogni indipendenza
 osservata deriva dal grafo. Per stabilire il verso di una catena, o per

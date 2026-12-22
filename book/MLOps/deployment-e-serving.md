@@ -89,8 +89,9 @@ conflitto, e ogni regime ne ottimizza una sacrificando l'altra.
 - **Online (sincrono)**: chi invia la richiesta resta in attesa della risposta,
   e il tempo concesso, il budget di latenza, è stretto (spesso decine di
   millisecondi). Il throughput si ottiene con la concorrenza, servendo più
-  richieste contemporaneamente, non con batch grandi. Caso d'uso: la
-  raccomandazione calcolata nel momento in cui l'utente fa clic.
+  richieste contemporaneamente, eventualmente riunite in piccoli gruppi formati
+  al volo, non con batch grandi. Caso d'uso: la raccomandazione calcolata nel
+  momento in cui l'utente fa clic.
 - **Streaming (event-driven)**: il modello elabora un flusso continuo di eventi,
   spesso raggruppati in finestre temporali scorrevoli, e produce i risultati man
   mano che gli eventi arrivano. Caso d'uso: rilevare le frodi sulle transazioni
@@ -135,9 +136,9 @@ L'indirizzo, però, non basta. Dietro lo sportello serve un computer su cui il
 modello giri, e il software deve essere lo stesso su ogni computer che lo
 ospita, altrimenti si ricade nel «sul mio computer funzionava». La soluzione
 standard è chiudere il modello in una scatola che contiene anche tutto ciò che
-gli serve per funzionare: il sistema, l'interprete Python, la versione esatta di
-ogni libreria e spesso i pesi. Una volta sigillata la scatola, il software al
-suo interno è lo stesso su qualunque computer.
+gli serve per funzionare: il sistema, l'interprete Python, la versione esatta
+di ogni libreria e, volendo, i pesi. Una volta sigillata la scatola, il
+software al suo interno è lo stesso su qualunque computer.
 
 Restano fuori due cose, che la scatola prende in prestito dal computer che la
 ospita: il nucleo del sistema operativo e l'hardware. Ad esempio, una scatola
@@ -211,9 +212,10 @@ avvia allo stesso modo su qualunque host con la stessa architettura di CPU.
 
 Il container condivide però il kernel dell'host, e per la GPU usa il driver
 dell'host: l'immagine contiene le librerie CUDA ma non il driver, che deve
-essere compatibile con esse. Ciò che si versiona e si distribuisce è il
-container; l'orchestrazione di più container (l'aumento delle repliche quando il
-carico cresce) è il livello successivo, e spetta all'infrastruttura.
+essere compatibile con esse. Ciò che si versiona e si distribuisce è
+l'immagine, da cui ogni host avvia i propri container; l'orchestrazione di più
+container (l'aumento delle repliche quando il carico cresce) è il livello
+successivo, e spetta all'infrastruttura.
 
 `````
 
@@ -338,10 +340,11 @@ disattiva i gradienti ma non le statistiche. Il modello in memoria cambia così 
 ogni richiesta, e non è più quello che è stato validato.
 
 La seconda riga, `torch.no_grad()`, disattiva la costruzione del grafo delle
-operazioni che l’*autograd* userebbe per la retropropagazione. In inferenza quel
-grafo non serve, e costruirlo richiederebbe memoria e tempo a ogni richiesta.
-`torch.inference_mode()` va oltre nella stessa direzione, perché disattiva anche
-il version counter dei tensori.
+operazioni che l’*autograd* userebbe per la retropropagazione. In inferenza
+quel grafo non serve, e costruirlo richiederebbe memoria e tempo a ogni
+richiesta. `torch.inference_mode()` va oltre nella stessa direzione, perché
+disattiva anche il version counter dei tensori; in cambio, i tensori creati in
+questo modo non si possono poi usare in un calcolo di cui servano i gradienti.
 
 Il resto del codice è il modello del capitolo PyTorch, usato per rispondere
 invece che per imparare: il `forward` restituisce i *logit* grezzi, e la
@@ -370,13 +373,14 @@ più; in cambio, nello stesso secondo, il sistema serve molte più richieste.
 
 Il batching dinamico ha anche un effetto che le misure dei tempi non mostrano.
 Il modo in cui una libreria somma i numeri dipende dalla forma dei dati che
-riceve, e qui la forma dipende da quante richieste capitano nello stesso gruppo.
-Di conseguenza due richieste identiche, finite in gruppi diversi, possono dare
-risultati che differiscono nelle ultime cifre {cite}`he2025nondeterminism`. È la
-ripetibilità bit a bit a cui il servizio rinuncia, come avvertiva
-{doc}`Dal notebook alla produzione </MLOps/dal-notebook-alla-produzione>`. Nei
-modelli che generano testo, poi, il gruppo si ricompone a ogni token, invece di
-chiudersi e riaprirsi a ogni richiesta: si tratta del *continuous batching* di
+riceve, e qui la forma dipende da quante richieste capitano nello stesso
+gruppo. Di conseguenza due richieste identiche, finite in gruppi diversi,
+possono dare risultati che differiscono nelle ultime cifre
+{cite}`he2025nondeterminism`. È la ripetibilità bit a bit a cui il servizio
+rinuncia, come avvertiva {doc}`Dal notebook alla
+produzione </MLOps/dal-notebook-alla-produzione>`. Nei modelli che generano
+testo, poi, il gruppo si ricompone a ogni token, invece di restare lo stesso
+fino all'ultima parola di tutti: si tratta del *continuous batching* di
 {doc}`LLMOps </MLOps/llmops>`.
 
 La seconda leva consiste nel ridurre la precisione dei numeri, cioè nello
@@ -393,7 +397,7 @@ Il guadagno dipende dalla dimensione dei gruppi. Con gruppi piccoli il collo di
 bottiglia è proprio il trasferimento dei byte, e dimezzarli dimezza quasi il
 tempo; con gruppi grandi il limite diventa il calcolo, e il guadagno si riduce.
 
-In cambio si perde qualche cifra dopo la virgola, e con `float16` anche una
+In cambio si perde qualche cifra significativa, e con `float16` anche una
 parte dell'intervallo: il numero più grande che si può scrivere è $65\,504$.
 Dove i valori lo superano si usa il `bfloat16` del capitolo PyTorch, che
 conserva l'intervallo dei trentadue bit e rinuncia a qualche cifra in più.
@@ -458,13 +462,14 @@ un gradino, e $z$, lo *zero-point*, è il livello che rappresenta lo zero. Mostr
 poi che l'errore è limitato a mezzo passo, e spiega perché il passo sia
 determinato dagli elementi più estremi fra quelli che condividono la scala.
 
-Da quella sezione si danno per acquisite due conseguenze: la granularità della
+Di quella sezione si danno per acquisite due conseguenze: la granularità della
 scala è la leva più economica, e nei modelli linguistici poche componenti
 anomale determinano la scala per tutte le altre. Qui interessa la parte che
 riguarda il servizio, cioè che cosa si scrive e che cosa si misura.
 
-In PyTorch la quantizzazione dinamica post-training si scrive in una riga, e
-l'esportazione verso un runtime dedicato, indipendente da Python, in un'altra:
+In PyTorch la quantizzazione dinamica post-training si scrive in poche righe, e
+in altrettante l'esportazione verso un runtime dedicato, indipendente da
+Python:
 
 ```{code-block} python
 :class: pt-non-eseguibile
@@ -509,9 +514,9 @@ per impostazione predefinita) e gli affida la cattura del grafo.
 
 Ne segue, in pratica, che la traduzione in ONNX si trova in un pacchetto
 separato, `onnxscript`, che `torch` non installa. In un ambiente appena
-preparato quella riga solleva un `ModuleNotFoundError`, e il rimedio è
-installare il pacchetto (`pip install onnxscript`), non tornare al vecchio
-esportatore.
+preparato la chiamata a `torch.onnx.export` solleva un `ModuleNotFoundError`, e
+il rimedio è installare il pacchetto (`pip install onnxscript`), non tornare al
+vecchio esportatore.
 
 Vale infine la stessa regola della precisione mista: [la quantizzazione va
 sempre misurata su un insieme di validazione]{.pt-matita}, perché il calo di
@@ -591,20 +596,21 @@ batching dinamico è spesso l'unica configurazione stabile.
 
 `````{tab} Elementare
 
-Torniamo al forno del panificio, questa volta di giorno, con il negozio aperto e
-la fila di clienti davanti al bancone. Di notte nessuno aspettava il pane; ora,
-invece, l'attesa è il problema principale.
-Un'infornata da una sola pagnotta richiede mezz'ora, quindi il forno ne sforna
-due all'ora; un'infornata da cento richiede quaranta minuti, un po’ di più, ma
-consegna centocinquanta pagnotte all'ora. I clienti che entrano nel negozio sono
-sessanta all'ora.
+Torniamo al forno del panificio, questa volta di giorno, con il negozio aperto
+e la fila di clienti davanti al bancone. Di notte nessuno aspettava il pane;
+ora, invece, l'attesa è il problema principale. Un'infornata da una sola
+pagnotta richiede mezz'ora, quindi il forno ne sforna due all'ora; un'infornata
+da cento richiede quaranta minuti, un po’ di più, ma consegna centocinquanta
+pagnotte all'ora. I clienti che entrano nel negozio sono sessanta all'ora, e
+ciascuno compra una pagnotta.
 
 Con infornate da una pagnotta la fila non smette mai di allungarsi: ogni ora
 entrano sessanta persone e ne escono due, quindi nel negozio se ne accumulano
-cinquantotto in più, e chi arriva alle undici aspetta più di chi è arrivato alle
-dieci, senza fine. Con infornate da cento, che producono centocinquanta pagnotte
-all'ora contro sessanta clienti, la fila si smaltisce e nessuno aspetta più di
-due infornate. La singola infornata è più lenta, eppure tutti aspettano meno.
+cinquantotto in più, e chi arriva alle undici aspetta più di chi è arrivato
+alle dieci, senza fine. Con infornate da cento, che producono centocinquanta
+pagnotte all'ora contro sessanta clienti, la fila si smaltisce e nessuno
+aspetta più di due infornate. La singola infornata è più lenta, eppure, passati
+i primi clienti, tutti aspettano meno.
 
 In sintesi, finché il forno non riesce a stare al passo con i clienti,
 ingrandire l'infornata migliora tutto. Quando il forno sta al passo, ingrandirla
@@ -660,8 +666,8 @@ p95.
 La latenza si descrive con i suoi percentili, non con la media. La p50 (la
 mediana) è il tempo entro cui risponde metà delle richieste; la p95 e la p99
 sono i tempi entro cui ne risponde rispettivamente il 95% e il 99%. A governare
-l'esperienza reale sotto carico è la *coda* della distribuzione (la p99, la
-p99.9): in un sistema che compone più servizi, infatti, anche una piccola
+l'esperienza reale sotto carico è la *coda* della distribuzione (la p99 o la
+p99,9): in un sistema che compone più servizi, infatti, anche una piccola
 frazione di richieste lente si propaga e degrada l'insieme.
 
 Una richiesta che attraversa più chiamate è lenta se almeno una di esse è lenta.
@@ -698,16 +704,17 @@ parametro $\mu-\lambda$, quindi $W = 1/(\mu-\lambda)$ e $p_{99} = \ln(100)\,W
 \approx 4{,}6\,W$, risultato che vale solo se $\rho = \lambda/\mu < 1$. Con
 $\mu = 100$ richieste al secondo, $W$ vale 20 ms per $\lambda=50$, 100 ms per
 $\lambda=90$ e un secondo per $\lambda=99$. La latenza, dunque, cresce
-lentamente finché il carico è basso, esplode in prossimità di $\rho=1$, e oltre
-quel valore non esiste più.
+lentamente finché il carico è basso, esplode in prossimità di $\rho=1$, e da
+quel valore in poi non si assesta più: la fila cresce finché dura il carico.
 
 Il batching cambia il modello di coda, perché il server lavora a gruppi (è una
 coda a servizio di gruppo), e produce due effetti opposti. Da un lato alza la
 capacità, cioè $\mu$, e allontana così il punto di saturazione; dall'altro fa
-aspettare ogni richiesta finché il suo gruppo non è pieno, e poi per tutta la
-durata dell'elaborazione del gruppo. Finché la capacità non copre il carico
-prevale il primo effetto, e un gruppo più grande migliora entrambe le grandezze;
-oltre quel punto prevale il secondo, e batch più grandi alzano il throughput ma
+aspettare ogni richiesta finché il suo gruppo non si chiude (perché è pieno, o
+perché è passato il tempo massimo di raccolta), e poi per tutta la durata
+dell'elaborazione del gruppo. Finché la capacità non copre il carico prevale il
+primo effetto, e un gruppo più grande migliora entrambe le grandezze; oltre
+quel punto prevale il secondo, e batch più grandi alzano il throughput ma
 allungano la p99 (sono le tre situazioni della curva).
 
 Il terzo numero è economico: il **costo per richiesta**, che spesso è il vero
@@ -715,10 +722,11 @@ vincolo del progetto. Con il batching una richiesta non occupa l'hardware da
 sola, quindi il suo costo è il prezzo orario diviso per il numero di richieste
 servite in un'ora: $c = \text{prezzo orario}/(3600\,X)$, dove $X$ è il
 throughput in richieste al secondo. Moltiplicare il prezzo per il tempo di
-calcolo della singola richiesta sovrastimerebbe il costo di un fattore pari alla
-dimensione del gruppo, ed è per questo che il batching abbassa il costo. Un
-modello che rispetta lo SLO, ma costa dieci volte più del dovuto per ogni
-richiesta, non si può mettere in produzione {cite}`huyen2022designing`.
+calcolo della singola richiesta sovrastimerebbe il costo di un fattore pari
+alla dimensione del gruppo (a gruppi pieni e server sempre occupato), ed è per
+questo che il batching abbassa il costo. Un modello che rispetta lo SLO, ma
+costa dieci volte più del dovuto per ogni richiesta, non si può mettere in
+produzione {cite}`huyen2022designing`.
 
 `````
 
@@ -739,8 +747,8 @@ minatori portavano sottoterra perché avvertiva il gas prima di loro.
 
 Il terzo passo è un esperimento. Un test *A/B* assegna gli utenti a caso alle
 due versioni, nelle proporzioni scelte, e confronta una metrica fissata in
-anticipo. Shadow e canary stabiliscono se la versione nuova si può servire senza
-danni; il test A/B stabilisce se è migliore.
+anticipo. Shadow e canary stabiliscono anzitutto se la versione nuova si può
+servire senza danni; il test A/B stabilisce se è migliore.
 
 Le tre pratiche tornano in
 {doc}`Sorvegliare un modello vivo </MLOps/monitoring-e-drift>`, che mostra a
@@ -770,12 +778,12 @@ MLOps chiede a ogni tappa: misurare prima di fidarsi.
   senza togliere un pixel). Il modello diventa quattro volte più leggero e
   appena meno preciso, e la perdita va misurata ogni volta.
 - Servire a gruppi rende più lenta ogni singola risposta, ma finché il servizio
-  non sta al passo con le richieste fa aspettare tutti di meno, come il forno
-  che con l'infornata grande smaltisce la fila.
-- Non si promette il tempo medio di risposta, che quasi nessuno vive davvero, ma
-  il caso quasi peggiore: «il 95% entro dieci minuti». Quel numero si chiama
-  percentile, e il cliente scontento è quello del piccolo gruppo lento, non il
-  cliente medio.
+  non sta al passo con le richieste, passati i primi arrivati, fa aspettare
+  tutti di meno, come il forno che con l'infornata grande smaltisce la fila.
+- Non si promette il tempo medio di risposta, che quasi nessuno vive davvero,
+  ma il caso quasi peggiore: «il 95% entro dieci minuti». Quel tempo, dieci
+  minuti, si chiama percentile (qui il novantacinquesimo), e il cliente
+  scontento è quello del piccolo gruppo lento, non il cliente medio.
 - Una versione nuova si attiva per gradi, non per tutti in una volta: prima
   funziona in ombra, senza che le sue risposte arrivino a nessuno; poi la si fa
   provare a pochi utenti. Per sapere se è migliore si dividono gli utenti in
@@ -788,14 +796,14 @@ MLOps chiede a ogni tappa: misurare prima di fidarsi.
 ```{admonition} Da ricordare
 :class: important
 - Per un modello in produzione si sceglie anzitutto il regime di inferenza:
-  *batch* (in blocco, offline, massimizza il throughput), *online* (sincrono,
-  con un budget di latenza stretto) o *streaming* (flusso continuo di eventi)
-  {cite}`huyen2022designing`.
+  *batch* (in blocco, offline, per massimizzare il throughput), *online*
+  (sincrono, con un budget di latenza stretto) o *streaming* (flusso continuo
+  di eventi) {cite}`huyen2022designing`.
 - Nel serving online il modello sta dietro un endpoint, gestito da un model
-  server che carica i pesi una volta sola. Il container Docker congela
-  l'ambiente e lo rende riproducibile {cite}`kreuzberger2023machine` sugli host
-  con la stessa architettura di CPU, mentre il kernel e il driver della GPU
-  restano quelli dell'host.
+  server che carica i pesi una volta sola. L'immagine Docker congela l'ambiente
+  e lo rende riproducibile {cite}`kreuzberger2023machine` sugli host con la
+  stessa architettura di CPU, mentre il kernel e il driver della GPU restano
+  quelli dell'host.
 - Lo scheletro corretto di un servizio d'inferenza in PyTorch comprende
   `load_state_dict` all'avvio, `model.eval()` (per il *dropout* e per la
   *BatchNorm*, che in modalità di addestramento aggiornerebbe le sue medie con i

@@ -61,7 +61,7 @@ subito dopo il 3: la sua previsione del 3 marzo sembrerà straordinaria, ma
 soltanto perché conosceva già i giorni che venivano dopo.
 
 Nella realtà le cose vanno diversamente: quando prevedi il meteo di domani,
-conosci soltanto *ieri e i giorni prima*. [Non puoi esercitarti sui risultati
+conosci soltanto *oggi e i giorni prima*. [Non puoi esercitarti sui risultati
 di domani per indovinare domani]{.pt-matita}. Mescolare i dati di una serie
 temporale viola questa regola, perché mette futuro e passato nello stesso
 mucchio, e ti dà un modello che sulla carta va benissimo e nella realtà
@@ -163,11 +163,11 @@ quel training, e il modello scelto si valuta sul blocco di test che segue. È la
 versione temporale della *nested cross-validation* della {doc}`sezione sugli
 iperparametri </MachineLearning/iperparametri>`, di cui condivide il costo: il
 numero di stime è il prodotto fra il numero di origini, quello dei tagli
-interni e quello dei candidati. Per questo in pratica si riduce la griglia, o
-si ripete la scelta soltanto ogni $s$ origini. Scegliere gli iperparametri
-sull'intera serie e poi misurare l'errore sulla stessa serie è la forma di
-leakage che la sezione sui modelli classici ha anticipato a proposito degli
-ordini $p$ e $q$.
+interni e quello dei candidati, più una stima finale per ogni origine. Per
+questo in pratica si riduce la griglia, o si ripete la scelta soltanto ogni $s$
+origini. Scegliere gli iperparametri sull'intera serie e poi misurare l'errore
+sulla stessa serie è la forma di leakage che la sezione sui modelli classici ha
+anticipato a proposito degli ordini $p$ e $q$.
 
 `````
 
@@ -211,17 +211,18 @@ perché l'errore grande di quel giorno non è compensato dai tre giorni senza
 errore.
 
 Entrambe le misure, però, dipendono dall'unità di misura della serie: un MAE di
-500 è ottimo per il PIL e disastroso per la temperatura. Per confrontare serie
-diverse servono quindi misure che non dipendano dall'unità.
+500 è ottimo per un PIL espresso in milioni di euro e disastroso per la
+temperatura. Per confrontare serie diverse servono quindi misure che non
+dipendano dall'unità.
 
 `````{tab} Elementare
 
 Il primo tentativo è misurare l'errore in percentuale: sbagliare di 500 su 50
-000 è l’1%, su 500 è il 100%. Questa misura è la **MAPE**,
-l'errore percentuale medio. È facile da spiegare, ma ha tre difetti seri, e il
-primo si vede sulla temperatura: una percentuale ha senso solo se lo zero della
-scala è uno zero vero, e nei gradi Celsius non lo è, per cui lo stesso errore
-di un grado vale il 5% a venti gradi e il 50% a due.
+000 è l’1%, su 500 è il 100%. Questa misura è la **MAPE**, l'errore percentuale
+assoluto medio. È facile da spiegare, ma ha tre difetti seri, e il primo si
+vede sulla temperatura: una percentuale ha senso solo se lo zero della scala è
+uno zero vero, e nei gradi Celsius non lo è, per cui lo stesso errore di un
+grado vale il 5% a venti gradi e il 50% a due.
 
 Gli altri due difetti riguardano la formula. Il secondo è la divisione per
 zero: se il valore vero è zero (un giorno senza vendite), la metrica non è
@@ -229,13 +230,13 @@ definita. Il terzo è l'asimmetria: prevedere troppo alto e prevedere troppo
 basso non pesano allo stesso modo. Se il valore vero è 100 e prevedi 0, hai
 sbagliato del 100%, il massimo possibile per difetto, perché sotto lo zero non
 si va; se prevedi 1000, hai sbagliato del 900%, e per eccesso non c'è alcun
-limite. Gli errori per eccesso pesano quindi di più, e alla lunga la metrica
-favorisce i modelli che prevedono valori troppo bassi.
+limite. Gli errori per eccesso possono quindi pesare molto di più, e alla lunga
+la metrica favorisce i modelli che prevedono valori troppo bassi.
 
 Il metodo che funziona è un altro: invece di considerare l'errore in sé, si
 guarda quante volte è più grande dell'errore di qualcuno che non fa niente di
 intelligente. Se il tuo modello sbaglia in media di 4 gradi e chi si limita a
-copiare il valore del giorno prima ne sbaglia 8, il tuo numero è
+copiare il valore del giorno prima sbaglia di 8, il tuo numero è
 $4/8 = 0{,}5$. Questa misura è la **MASE**, sigla inglese per «errore assoluto
 medio scalato», e *scalato* vuol dire questo: diviso per l'errore di
 qualcun altro, che fa da metro. Se viene 1 sbagli quanto lui, se viene $0{,}5$
@@ -264,8 +265,8 @@ percorsa comprende sempre molti giorni, e il metro si annulla solo se tutta la
 storia è identica. Sui giorni di prova, invece, se gli si chiede una previsione
 sola, chi copia fa un errore solo, magari zero, e per zero non si può dividere.
 Poiché le due prove sono così diverse, sbagliare quanto chi copia non vuol dire
-pareggiare con lui: su dodici giorni avanti è un ottimo risultato, su un giorno
-solo sarebbe mediocre.
+pareggiare con lui: su dodici giorni avanti, dove prevedere è di solito più
+difficile, è un ottimo risultato; su un giorno solo sarebbe mediocre.
 
 `````
 
@@ -280,7 +281,7 @@ $$
 \text{RMSE} = \sqrt{\frac{1}{h}\sum_{t=1}^{h}\bigl(y_t-\hat{y}_t\bigr)^2}.
 $$
 
-L'errore percentuale medio e la sua versione detta «simmetrica» sono
+L'errore percentuale assoluto medio e la sua versione detta «simmetrica» sono
 
 $$
 \text{MAPE} = \frac{100}{h}\sum_{t=1}^{h}\frac{\lvert y_t-\hat{y}_t\rvert}{\lvert y_t\rvert},
@@ -345,9 +346,10 @@ ciclo precedente. [Il denominatore è quindi un fattore di scala, che serve a
 togliere l'unità di misura della serie, e non un avversario da
 battere]{.pt-matita}. Un modello con MASE $0{,}9$ su un orizzonte di dodici
 passi non ha battuto nessuno alla pari: ha sbagliato il 90% di quanto sbaglia
-il naive a un passo, un risultato che su dodici passi è ottimo e su un passo
-sarebbe mediocre. Per un confronto diretto, il naive va valutato sullo stesso
-test e sullo stesso orizzonte, come si fa con le linee di base ingenue.
+il naive a un passo, un risultato che su dodici passi, se l'errore del naive
+cresce con l'orizzonte, è ottimo e su un passo sarebbe mediocre. Per un
+confronto diretto, il naive va valutato sullo stesso test e sullo stesso
+orizzonte, come si fa con le linee di base ingenue.
 
 Su più serie, infine, serve una regola di aggregazione. La competizione M4
 usava l'OWA (*overall weighted average*), definita come la media di sMAPE e
@@ -373,8 +375,9 @@ Qui $\tau$ è il livello del quantile (per esempio $0{,}9$ per il novantesimo
 percentile). La formula penalizza in modo asimmetrico i casi in cui il valore
 vero sta sopra la previsione e quelli in cui sta sotto, e questa asimmetria
 spinge $\hat{y}_\tau$ verso il vero quantile $\tau$-esimo della distribuzione.
-Mediata su più livelli, la pinball loss approssima un punteggio proprio per
-l'intera previsione probabilistica {cite}`hyndman2021forecasting`.
+Mediata su livelli sempre più fitti, la pinball loss tende, a meno di un
+fattore due, a un punteggio proprio per l'intera previsione probabilistica, il
+CRPS (*Continuous Ranked Probability Score*) {cite}`hyndman2021forecasting`.
 
 In molte formulazioni i due rami sono moltiplicati per un fattore due, che
 nella definizione data qui manca: ometterlo è soltanto una convenzione. Hyndman
@@ -390,8 +393,8 @@ complessivo. Non misura però la calibrazione da sola: premia insieme la
 calibrazione (la banda contiene la quota di casi che dichiara) e la **finezza**
 (*sharpness*: la banda è stretta), e non sa dire quale delle due manchi. Lo
 mostra un calcolo su una gaussiana vera: tre previsori indovinano tutti la
-mediana e sbagliano soltanto la larghezza, e la perdita è mediata sui nove
-decili.
+mediana e dichiarano larghezze diverse, delle quali una sola è giusta, e la
+perdita è mediata sui nove decili.
 
 ```python
 import numpy as np
@@ -435,7 +438,7 @@ larghezza dichiarata   pinball (nove decili)   banda «all'80%»
 
 Il punteggio ordina i tre previsori, e il minimo spetta al modello calibrato,
 come ci si aspetta da un punteggio proprio. Non dice però che chi dichiara metà
-della larghezza vera sta sottostimando l'incertezza, e che chi la dichiara
+della larghezza vera sta sottostimando l'incertezza, né che chi la dichiara
 doppia sta rinunciando senza motivo alla finezza.
 
 Il principio di riferimento, formulato da Gneiting, Balabdaoui e Raftery
@@ -453,7 +456,7 @@ un passo alla volta.
 
 ```{figure} ../figures/mase-non-e-un-duello.svg
 :name: fig-mase-non-duello
-:alt: "Schema di che cosa mette a confronto la MASE. Una linea del tempo è divisa da una riga verticale tratteggiata: a sinistra la storia su cui il modello si è addestrato, a destra il blocco di prova. Sopra, il modello: una sola freccia lunga parte dalla riga e attraversa tutto il blocco di prova, dodici passi in un colpo solo, e i suoi errori formano il numeratore. Sotto, chi copia: una fila fitta di frecce cortissime, una per ogni giorno della storia già percorsa, tutte a sinistra della riga: sono 18, contro i dodici passi del modello, e i loro errori formano il denominatore. I due non corrono né sullo stesso tratto né sullo stesso orizzonte, e chi copia ne percorre molti di più."
+:alt: "Schema di che cosa mette a confronto la MASE. Una linea del tempo è divisa da una riga verticale tratteggiata: a sinistra la storia su cui il modello si è addestrato, a destra il blocco di prova. Sopra, il modello: una sola freccia lunga parte dalla riga e attraversa tutto il blocco di prova, dodici passi in un colpo solo, e i suoi errori formano il numeratore. Sotto, chi copia: una fila fitta di frecce cortissime, una per ogni giorno della storia già percorsa, tutte a sinistra della riga: sono 18, contro i dodici passi del modello, e i loro errori formano il denominatore. I due non corrono né sullo stesso tratto né sullo stesso orizzonte, e chi copia compie molti più passi."
 :width: 92%
 
 Che cosa mette a confronto la MASE. Sopra il numeratore: gli errori del
@@ -546,7 +549,8 @@ quello da prevedere, che non è ancora accaduto.
 Le quattro linee di base sulla stessa serie. A sinistra i tre anni osservati, a
 destra i quindici mesi previsti da ciascuna. Nessuna delle quattro usa i dati
 in modo più elaborato di così, e per questo superarle tutte e quattro è il
-minimo che si chieda a un modello.
+minimo che si chieda a un modello, a meno che la serie non sia una passeggiata
+aleatoria, sulla quale chi copia l'ultimo valore non si può battere.
 ```
 
 Valutare le linee di base accanto al modello che si sviluppa è il modo più
@@ -571,34 +575,34 @@ della validazione.
 
 Una forbice esprime una promessa precisa, che si può controllare. Quando un
 modello dice «fra 22 e 26, all’80%», afferma che, se la stessa previsione si
-ripetesse mille volte, il valore vero cadrebbe al suo interno ottocento volte.
-Questa promessa è il risultato di un calcolo, e il calcolo si basa su alcune
-ipotesi. Due di esse si possono esaminare da vicino con un
-esperimento: che i parametri siano noti anziché stimati, e che gli scarti
-seguano la gaussiana della {doc}`sezione su probabilità e statistica
+ripetesse mille volte, il valore vero cadrebbe al suo interno circa ottocento
+volte. Questa promessa è il risultato di un calcolo, e il calcolo si basa su
+alcune ipotesi. Due di esse si possono esaminare da vicino con un esperimento:
+che i parametri siano noti anziché stimati, e che gli scarti seguano la
+gaussiana della {doc}`sezione su probabilità e statistica
 </Matematica/probabilita-statistica>`. Nessuna delle due ipotesi è vera, e gli
 errori che producono non vanno nello stesso verso.
 
 `````{tab} Elementare
 
-Comincia dalla prima ipotesi. Per dire «fra 22 e 26» il modello usa due numeri
-suoi: quanto il valore di ieri pesa su quello di oggi, e quanto di solito le
-giornate si discostano dalla previsione. Quei due numeri non glieli ha dati
-nessuno: li ha ricavati dalla stessa storia che sta guardando, e avrebbe potuto
-ricavarli un po’ diversi. Eppure il calcolo della forbice li tratta come se
-fossero esatti. È un'incertezza reale, che nessuno considera, e per questo la
-forbice esce più stretta del dovuto: sempre, e tanto più quanto più la storia è
-corta e quanto più in là si guarda.
+Comincia dalla prima ipotesi. Per dire «fra 22 e 26» il modello usa alcuni
+numeri suoi, ad esempio quanto il valore di ieri pesa su quello di oggi e
+quanto di solito le giornate si discostano dalla previsione. Quei numeri non
+glieli ha dati nessuno: li ha ricavati dalla stessa storia che sta guardando, e
+avrebbe potuto ricavarli un po’ diversi. Eppure il calcolo della forbice li
+tratta come se fossero esatti. È un'incertezza reale, che nessuno considera, e
+per questo la forbice esce in media più stretta del dovuto, tanto più quanto
+più la storia è corta e quanto più in là si guarda.
 
 La seconda ipotesi è più curiosa, perché il suo errore non va sempre nello
-stesso verso.
-Prendi due fenomeni che nel complesso si agitano allo stesso modo, ma uno dei
-due ogni tanto fa un salto enorme. Nel bilancio dell'agitazione quei pochi salti
-enormi pesano moltissimo, per la stessa ragione vista con l'RMSE: il bilancio
-somma i quadrati, e il quadrato di otto è sessantaquattro. Siccome il bilancio
-totale deve restare lo stesso, tutti gli altri giorni devono essere più
-tranquilli. Così i valori si addensano attorno al centro, qualcuno finisce
-lontanissimo, e a diradarsi sono i valori intermedi.
+stesso verso. Prendi due fenomeni che nel complesso si agitano allo stesso
+modo, ma uno dei quali ogni tanto fa un salto enorme. Nel bilancio
+dell'agitazione quei pochi salti enormi pesano moltissimo, per la stessa
+ragione vista con l'RMSE: il bilancio somma i quadrati, e il quadrato di otto è
+sessantaquattro. Siccome il bilancio totale deve restare lo stesso, tutti gli
+altri giorni devono essere più tranquilli. Così i valori si addensano attorno
+al centro, qualcuno finisce lontanissimo, e a diradarsi sono i valori
+intermedi.
 
 Adesso conta quanti valori cadono dentro la forbice: il risultato è il
 contrario di quello che ci si aspetterebbe. Con il fenomeno tranquillo, una
@@ -615,9 +619,9 @@ forbice, il secondo la allarga, e quale dei due prevalga dipende da quanto è
 corta la storia, da quanto in là si guarda e da quanto sono rari e grandi i
 salti. Chi promette di coprire quasi tutto ha invece contro tutti e due gli
 errori. Ci sono poi errori che un esperimento costruito su una regola fissata
-in partenza non può riprodurre: il modello scelto in modo sbagliato e il
-futuro che cambia regole. Questi agiscono in un verso solo, e per questo sulle
-serie vere le forbici escono di solito troppo strette.
+in partenza non può riprodurre: il modello scelto in modo sbagliato e il futuro
+che cambia regole. Questi agiscono quasi sempre nello stesso verso, e per
+questo sulle serie vere le forbici escono di solito troppo strette.
 
 `````
 
@@ -629,8 +633,8 @@ $\phi$ e $\sigma$. L'incertezza della stima non entra quindi nella varianza di
 previsione, che è più piccola di quella corretta, e la copertura effettiva è
 inferiore al livello dichiarato {cite}`hyndman2021forecasting`. L'errore ha un
 verso solo, e la perdita di copertura cresce al diminuire della lunghezza della
-storia e al crescere dell'orizzonte, perché l'errore sui parametri si accumula
-a ogni passo.
+storia, perché i parametri si stimano peggio, e al crescere dell'orizzonte,
+perché l'errore sui parametri si accumula a ogni passo.
 
 La seconda ipotesi è che i residui siano gaussiani. I residui delle serie vere
 sono invece di solito **leptocurtici** (*leptokurtic*): a parità di varianza
@@ -647,12 +651,13 @@ Considerate insieme, le due ipotesi non determinano il segno dell'errore
 complessivo. Sulle bande di uso quotidiano agiscono in versi opposti e prevale
 quella con l'effetto maggiore, che dipende dalla lunghezza della storia,
 dall'orizzonte e dalla pesantezza delle code; sulle bande molto larghe i due
-effetti si sommano, e la sottostima è più grave. Per la stessa ragione non basta
-allargare la banda di un fattore fisso: la correzione ripara il livello su cui
-è stata tarata e sposta l'errore su tutti gli altri. La sottostima che si
-osserva di solito sulle serie vere deriva da altre due ipotesi, che nessun
+effetti si sommano, e la sottostima è più grave. Per la stessa ragione non
+basta allargare la banda di un fattore fisso: la correzione ripara il livello
+su cui è stata tarata e sposta l'errore su tutti gli altri. La sottostima che
+si osserva di solito sulle serie vere deriva da altre due ipotesi, che nessun
 esperimento con la regola nota può violare: che il modello sia quello giusto e
-che il futuro segua le regole del passato. Queste agiscono in un verso solo.
+che il futuro segua le regole del passato. Queste agiscono quasi sempre nello
+stesso verso.
 
 `````
 
@@ -669,12 +674,13 @@ livello dichiarato.
 
 L'esperimento usa la stessa serie della sezione sui modelli classici, in cui il
 valore di domani è il 60% di quello di oggi più quattro, più una scossa
-casuale. I due parametri del modello (il 60% e il quattro) si stimano dalla
-storia con la retta dei minimi quadrati, come in quella sezione, e la prova si
-ripete ventimila volte. Le scosse sono gaussiane, oppure a code pesanti: in
-questo secondo caso sono una $t$ di Student a quattro gradi di libertà
-riscalata alla stessa varianza, cioè con la stessa agitazione media ma con
-salti rari e grandi. La banda si valuta a due livelli, all’80% e al 99%.
+casuale. I parametri del modello (il 60%, il quattro e l'ampiezza delle scosse)
+si stimano dalla storia con la retta dei minimi quadrati, come in quella
+sezione, e la prova si ripete ventimila volte. Le scosse sono gaussiane, oppure
+a code pesanti: in questo secondo caso seguono una $t$ di Student a quattro
+gradi di libertà riscalata alla stessa varianza, cioè con la stessa agitazione
+media ma con salti rari e grandi. La banda si valuta a due livelli, all’80% e
+al 99%.
 
 ```python
 import numpy as np
@@ -703,7 +709,7 @@ def copertura(n_storia, orizzonte, stima, code=False, livello=0.80,
     for _ in range(orizzonte):
         vero = c + phi * vero + scosse()
 
-    if stima:      # i due numeri si ricavano dalla storia, come nella realtà
+    if stima:      # i tre numeri si ricavano dalla storia, come nella realtà
         x, b = y[:, :-1], y[:, 1:]
         mx, mb = x.mean(1, keepdims=True), b.mean(1, keepdims=True)
         p = ((x - mx) * (b - mb)).sum(1) / ((x - mx) ** 2).sum(1)
@@ -759,21 +765,21 @@ code pesanti, banda gaussiana di livello 99%: copre 97.8%
 Su ventimila prove il margine d'errore di questi numeri è di circa mezzo punto
 all’80% e di un decimo di punto al 99%, quindi contano solo gli scarti più
 grandi. Le prime cinque righe hanno scosse gaussiane, e isolano la prima
-ipotesi. Se i due parametri sono «regalati» al modello già
-esatti, la banda all’80% copre l’80%, anche a cinque passi: la promessa è
-mantenuta. Se invece il modello li deve stimare dalla storia, la copertura
-diminuisce, e diminuisce tanto più quanto più l'orizzonte si allunga e la
-storia si accorcia: $77{,}7\%$ con trenta osservazioni a un passo, $73{,}8\%$ a
-cinque passi, quasi l’80% con cento osservazioni.
+ipotesi. Se i parametri sono «regalati» al modello già esatti, la banda all’80%
+copre l’80%, anche a cinque passi: la promessa è mantenuta. Se invece il
+modello li deve stimare dalla storia, la copertura diminuisce, e diminuisce
+tanto più quanto più l'orizzonte si allunga e la storia si accorcia: $77{,}7\%$
+con trenta osservazioni a un passo, $73{,}8\%$ a cinque passi, quasi l’80% con
+cento osservazioni.
 
 Le altre quattro righe hanno scosse a code pesanti. Con i parametri regalati
 agisce soltanto la seconda ipotesi: la banda all’80% copre l’$85{,}8\%$ e
-quella al 99% il $98{,}0\%$, come prevede il calcolo esatto delle ultime due
-righe. Con i parametri stimati agiscono entrambe le ipotesi, e il verso
-dell'errore dipende dai numeri: con trenta osservazioni a un passo i due
-effetti quasi si compensano ($81{,}1\%$), con cento la banda all’80% copre più
-di quanto promette ($83{,}8\%$), a cinque passi meno ($75{,}5\%$). La banda al
-99%, invece, resta sotto il livello dichiarato in tutte le righe con i
+quella al 99% il $98{,}0\%$, valori vicini a quelli che il calcolo esatto dà
+nelle ultime due righe. Con i parametri stimati agiscono entrambe le ipotesi, e
+il verso dell'errore dipende dai numeri: con trenta osservazioni a un passo i
+due effetti quasi si compensano ($81{,}1\%$), con cento la banda all’80% copre
+più di quanto promette ($83{,}8\%$), a cinque passi meno ($75{,}5\%$). La banda
+al 99%, invece, resta sotto il livello dichiarato in tutte le righe con i
 parametri stimati, fino al $95{,}3\%$: a quel livello le due ipotesi spingono
 nella stessa direzione. Contare la copertura in questo modo è la diagnostica
 più semplice della previsione probabilistica, e si aggiunge con poche righe al
@@ -802,9 +808,9 @@ note. Nella riga metti un riassunto del passato recente e una domanda sola:
 quanto venderò fra una settimana? Il riassunto è fatto di quattro tipi di
 mattoni.
 
-I **lag**, o ritardi: i valori di oggi, di ieri, di una settimana fa.
-Sono la memoria grezza della serie, e spesso «quanto ho venduto oggi» è già
-un'ottima indicazione su domani.
+I **lag**, o ritardi: i valori di oggi, di ieri, di una settimana fa. Sono la
+memoria grezza della serie, e spesso «quanto ho venduto oggi» è già un'ottima
+indicazione su quanto venderai nei giorni seguenti.
 
 Le **finestre mobili**: la media e la deviazione degli ultimi 7 o 30 giorni.
 La media coglie il livello recente e attenua il rumore; la deviazione
@@ -835,10 +841,10 @@ successivo. Fra le righe di allenamento, quella del lunedì precedente chiede le
 vendite di questo lunedì: la sera della previsione sono già note, e la riga
 resta. Le sei righe successive, da martedì a domenica, chiedono invece le
 vendite di giorni che quella sera non sono ancora arrivati: sono risposte che
-nel momento della previsione nessuno conosce, e per questo si eliminano. [Le
-righe eliminate sono una in meno dei giorni d'anticipo: sei con una settimana,
-nessuna se si prevede soltanto il giorno dopo]{.pt-matita}. Si perdono così
-pochi esempi, ma il confine fra allenamento e prova resta pulito.
+nel momento della previsione nessuno conosce, e per questo le sei righe si
+eliminano. [Le righe eliminate sono una in meno dei giorni d'anticipo: sei con
+una settimana, nessuna se si prevede soltanto il giorno dopo]{.pt-matita}. Si
+perdono così pochi esempi, ma il confine fra allenamento e prova resta pulito.
 L'operazione si chiama **purga**, e il nome viene dalla finanza. La riga del
 lunedì sera, invece, può guardare indietro ai giorni di allenamento per
 calcolare le sue medie senza alcun problema, perché quei giorni sono già
@@ -887,15 +893,15 @@ finanza.
 
 Il numero di righe da eliminare discende dalla regola stessa. La prima riga di
 test, all'istante $t_0$, usa osservazioni fino a $y_{t_0}$, che è quanto il
-previsore sa quando emette la previsione. Una riga di training
-all'istante $t < t_0$ è lecita se il suo bersaglio era già noto in quel
-momento, cioè se $t + h \le t_0$; ne segue che [le righe da eliminare in fondo
-al training sono $h-1$]{.pt-matita}, da $t_0-h+1$ a $t_0-1$: nessuna per
-$h=1$, sei con un orizzonte di una settimana. In `scikit-learn` è il parametro
-`gap` di `TimeSeriesSplit`, da porre a $h-1$. Il numero dipende dall'ultimo
-valore che la riga legge: con la convenzione, anch'essa diffusa, in cui la riga
-$t$ legge fino a $y_{t-1}$, le righe da eliminare diventano $h$, e chi cambia
-convenzione deve rifare il calcolo.
+previsore sa quando emette la previsione. Una riga di training all'istante $t <
+t_0$ è lecita se il suo bersaglio era già noto in quel momento, cioè se $t + h
+\le t_0$; ne segue che [le righe da eliminare in fondo al training sono
+$h-1$]{.pt-matita}, da $t_0-h+1$ a $t_0-1$: nessuna per $h=1$, sei con un
+orizzonte di una settimana. In `scikit-learn` questo numero corrisponde al
+parametro `gap` di `TimeSeriesSplit`, da porre uguale a $h-1$. Il numero
+dipende dall'ultimo valore che la riga legge: con la convenzione, anch'essa
+diffusa, in cui la riga $t$ legge fino a $y_{t-1}$, le righe da eliminare
+diventano $h$, e chi cambia convenzione deve rifare il calcolo.
 
 Ritardi e finestre mobili non aumentano il numero di righe da eliminare. Che
 una riga di training abbia per bersaglio un valore che la prima riga di test
@@ -906,7 +912,11 @@ scarterebbe dati leciti e renderebbe la stima pessimista invece che corretta. È
 anche il criterio di López de Prado, per il quale l'etichetta di una riga
 occupa l'intervallo che va dall'istante della riga al suo bersaglio: si purgano
 le righe di training il cui intervallo si sovrappone a quello di una riga di
-test.
+test. Nella funzione che nel suo libro applica questa definizione
+(`getTrainTimes`), però, gli estremi degli intervalli sono compresi: anche la
+riga $t_0-h$, il cui bersaglio cade proprio in $t_0$, risulta sovrapposta, e le
+righe eliminate diventano $h$, una più del necessario. La classe `PurgedKFold`
+dello stesso capitolo, invece, quella riga la mantiene, e ne elimina $h-1$.
 
 L'effetto di mantenere le righe da purgare dipende dalla lunghezza del
 training: sei righe sono una frazione trascurabile di un training di qualche
@@ -933,7 +943,7 @@ guarda.
 
 ```{figure} ../figures/purga-al-confine.svg
 :name: fig-purga-al-confine
-:alt: "Le ultime dieci righe di training e la prima di test, una per riga. Ogni riga ha a sinistra la finestra di 7 giorni che legge, fino al proprio giorno compreso, e a destra il bersaglio, 7 giorni dopo. Una linea verticale segna il confine, subito dopo l'ultimo giorno che la riga di test conosce. Le 6 righe più vicine al confine hanno il bersaglio oltre il confine e sono barrate: sono quelle da togliere, una meno dei giorni d'anticipo. La riga di test legge 4 giorni che sono bersagli di righe tenute, e non è una fuga."
+:alt: "Le ultime dieci righe di training e la prima di test, una per riga. Ogni riga ha a sinistra la finestra di 7 giorni che legge, fino al proprio giorno compreso, e a destra il bersaglio, 7 giorni dopo. Una linea verticale segna il confine, subito dopo l'ultimo giorno che la riga di test conosce. Le 6 righe più vicine al confine hanno il bersaglio oltre il confine e sono barrate: sono quelle da togliere, una in meno dei giorni d'anticipo. La riga di test legge 4 giorni che sono bersagli di righe tenute, e non è una fuga."
 :width: 100%
 
 Le ultime dieci righe di training e la prima di test, con un orizzonte di una
@@ -964,9 +974,9 @@ accanto all'altra, possono descrivere andamenti che non stanno insieme.
 
 La strategia **multi-output** usa un unico modello che produce in una volta
 sola tutti i trenta giorni futuri, invece che uno alla volta. Poiché le
-previsioni escono insieme, il modello può legare un
-giorno all'altro: è la soluzione naturale per le reti neurali, che possono
-avere molte uscite.
+previsioni escono insieme da un modello solo, i giorni vicini ricevono di
+solito valori che vanno d'accordo: è la soluzione naturale per le reti neurali,
+che possono avere molte uscite.
 
 `````
 
@@ -978,7 +988,7 @@ le seguenti:
 
 - Ricorsiva (o *iterata*): si stima un solo modello a un passo,
   $\hat{y}_{t+1}=f(y_t, y_{t-1}, \dots)$, e lo si applica in cascata,
-  reinserendo come input le proprie previsioni,
+  reinserendo come input le sue previsioni,
   $\hat{y}_{t+2}=f(\hat{y}_{t+1}, y_t, \dots)$. Se il modello a un passo è
   approssimato, il suo errore si riapplica a ogni passo; se è lineare e ben
   specificato, la ricorsione fornisce la previsione ottima.
@@ -987,9 +997,11 @@ le seguenti:
   specificazione viene ereditato, ma i modelli da stimare sono $h$, la varianza
   è maggiore e non c'è alcuna coerenza imposta fra i passi.
 - Multi-output (MIMO): si stima un'unica funzione a valori vettoriali,
-  $(\hat{y}_{t+1}, \dots, \hat{y}_{t+h}) = f(y_t, y_{t-1}, \dots)$, che modella
-  congiuntamente le dipendenze fra gli orizzonti (è la forma tipica delle reti
-  neurali, con $h$ neuroni in uscita).
+  $(\hat{y}_{t+1}, \dots, \hat{y}_{t+h}) = f(y_t, y_{t-1}, \dots)$, che prevede
+  tutti gli orizzonti insieme e condivide fra loro i parametri (è la forma
+  tipica delle reti neurali, con $h$ neuroni in uscita). Se la loss somma
+  soltanto gli errori dei singoli orizzonti, però, le dipendenze fra l'uno e
+  l'altro non vengono modellate.
 
 La crescita dell'incertezza con l'orizzonte riguarda tutte e tre le strategie:
 fra $t$ e $t+h$ cadono $h$ innovazioni ancora da osservare.
@@ -1090,10 +1102,11 @@ stagionale, e un modello che non lo supera non serve.
 La scelta della scala cambia il verdetto. Si incontra spesso la scorciatoia di
 mettere al denominatore il naive a un passo invece che a sette: con questa
 scala gli stessi due predittori ottengono $0{,}343$ e $1{,}643$, e il primo
-sembrerebbe molto bravo. Eppure non ha previsto meglio di prima: è cambiata
-soltanto la scala di riferimento. In questo stanno il pregio della MASE e
-insieme la sua unica insidia: [un numero senza unità di misura dice subito se
-un modello fa meglio di una previsione ingenua, purché si dichiari quale
+sembrerebbe molto bravo. Eppure non ha previsto meglio di prima, e il rapporto
+fra i due è rimasto lo stesso: è cambiata soltanto la scala di riferimento, e
+con essa la posizione rispetto a uno. In questo stanno il pregio della MASE e
+insieme la sua insidia maggiore: [un numero senza unità di misura dice subito
+se un modello fa meglio di una previsione ingenua, purché si dichiari quale
 previsione ingenua si è usata]{.pt-matita}.
 
 `````{tab} Elementare
@@ -1107,24 +1120,25 @@ previsione ingenua si è usata]{.pt-matita}.
   Ogni dato su cui ci si allena deve venire prima, nel tempo, di ogni dato su
   cui si verifica.
 - Si valuta provando all'indietro (*backtesting*): ci si colloca in un giorno
-  del passato, si prevede il seguito, lo si confronta con ciò che è accaduto, e
-  poi si sposta quel giorno in avanti e si ripete. Il tratto su cui ci si
-  allena può allungarsi ogni volta (finestra espansa) o mantenere la stessa
-  lunghezza e spostarsi in avanti (finestra scorrevole), come nella
+  del passato, si prevede il seguito, si confronta la previsione con ciò che è
+  accaduto, e poi si sposta quel giorno in avanti e si ripete. Il tratto su cui
+  ci si allena può allungarsi ogni volta (finestra espansa) o mantenere la
+  stessa lunghezza e spostarsi in avanti (finestra scorrevole), come nella
   {numref}`fig-walk-forward-validazione`. Anche le manopole del modello si
   regolano a ogni prova, guardando solo il prima.
-- Le misure d'errore che dipendono dall'unità della serie (500 è ottimo per il
-  PIL e disastroso per la temperatura) non si possono confrontare fra serie
-  diverse. La percentuale elimina l'unità di misura, ma ha difetti propri, a
-  cominciare dalle scale in cui lo zero non è uno zero vero. La misura che
-  funziona è la MASE: dice quanto sbagli rispetto a chi si limita a copiare, e
-  se viene 1 sbagli quanto lui, se viene $0{,}5$ la metà. Non è però una gara
-  alla pari, perché chi copia corre a un passo solo e sulla strada già
-  percorsa: sbagliare quanto lui su dodici giorni avanti è un risultato molto
-  migliore che sbagliare quanto lui su domani. Va dichiarato quale modo di
-  copiare si è messo al denominatore, perché su una serie con un ciclo
-  settimanale il paragone giusto è con chi copia la settimana precedente, e
-  cambiando paragone cambia il verdetto.
+- Le misure d'errore che dipendono dall'unità della serie (500 è ottimo per un
+  PIL in milioni di euro e disastroso per la temperatura) non si possono
+  confrontare fra serie diverse. La percentuale elimina l'unità di misura, ma
+  ha difetti propri, a cominciare dalle scale in cui lo zero non è uno zero
+  vero. La misura che funziona è la MASE: dice quanto sbagli rispetto a chi si
+  limita a copiare, e se viene 1 sbagli quanto lui, se viene $0{,}5$ la metà.
+  Non è però una gara alla pari, perché chi copia corre a un passo solo (di un
+  giorno o di un ciclo) e sulla strada già percorsa: sbagliare quanto lui a
+  dodici giorni di distanza è un risultato molto migliore che sbagliare quanto
+  lui sul giorno dopo. Va dichiarato quale modo di copiare si è messo al
+  denominatore, perché su una serie con un ciclo settimanale il paragone giusto
+  è con chi copia la settimana precedente, e cambiando paragone cambia il
+  verdetto.
 - Il modello deve sempre battere le linee di base: chi risponde sempre con la
   media, chi copia l'ultimo valore, chi copia il ciclo precedente, chi prolunga
   la retta fra il primo e l'ultimo punto. Se non le supera, non serve.
@@ -1135,7 +1149,8 @@ previsione ingenua si è usata]{.pt-matita}.
   venga dal futuro, nemmeno indirettamente. Al confine fra i giorni di
   allenamento e quelli di prova, però, la regola si viola da sola, perché le
   ultime righe di allenamento chiedono il valore di giorni che cadono già oltre
-  il confine. Si eliminano, una in meno dei giorni d'anticipo: è la purga.
+  il confine. Queste righe si eliminano, e sono una in meno dei giorni
+  d'anticipo: è la purga.
 - Per prevedere molti giorni ci sono tre modi: un giorno alla volta, usando
   come dato la propria previsione (ricorsivo: economico, ma l'errore si
   trascina); un modello per ciascun giorno futuro (diretto: robusto, ma i
@@ -1147,9 +1162,9 @@ previsione ingenua si è usata]{.pt-matita}.
   non va sempre in quel verso: con salti rari e grandi, una forbice stretta può
   coprire più di quanto promette, e una larghissima copre sempre meno. Lo si
   controlla contando quante volte il valore vero cade dentro la forbice, e qui,
-  a differenza delle altre misure, non si cerca né il valore più alto né il più
-  basso: deve venire quello promesso, perché una forbice larga il doppio copre
-  quasi sempre e non dice più niente.
+  a differenza di quanto accade con le altre misure, non si cerca né il valore
+  più alto né il più basso: deve venire quello promesso, perché una forbice
+  larga il doppio copre quasi sempre e non dice più niente.
 ```
 
 `````
@@ -1187,13 +1202,13 @@ previsione ingenua si è usata]{.pt-matita}.
   supera, non serve.
 - Il feature engineering temporale (lag, finestre mobili, calendario, termini
   di Fourier) riduce il forecasting a un problema supervisionato tabellare. Non
-  deve mai usare informazione dal futuro, nemmeno nelle statistiche con cui si
-  scalano le colonne.
+  deve mai usare informazione proveniente dal futuro, nemmeno nelle statistiche
+  con cui si scalano le colonne.
 - Per la previsione a più passi si sceglie fra la strategia ricorsiva
-  (economica e ottima se il modello a un passo è ben specificato, ma se non lo è
-  il suo errore si riapplica a ogni passo), quella diretta (un modello per
-  orizzonte, più varianza) e quella multi-output (un solo modello per tutti i
-  passi).
+  (economica, e ottima se il modello a un passo è lineare e ben specificato, ma
+  se non è ben specificato il suo errore si riapplica a ogni passo), quella
+  diretta (un modello per orizzonte, più varianza) e quella multi-output (un
+  solo modello per tutti i passi).
 - Le bande di previsione sono di solito troppo strette, perché il loro calcolo
   tratta come certi i parametri stimati, il modello scelto e la persistenza
   delle regolarità {cite}`hyndman2021forecasting`. La normalità degli scarti è
@@ -1201,9 +1216,9 @@ previsione ingenua si è usata]{.pt-matita}.
   code pesanti una banda nominale all’80% copre di più, una al 99% di meno. Se
   si considera anche la stima dei parametri, sulle bande strette il segno
   dell'errore dipende da storia, orizzonte e code, mentre sulle bande larghe le
-  due sottostime si sommano. Su un AR(1) gaussiano con trenta osservazioni e
-  parametri stimati ai minimi quadrati, un intervallo nominale all’80% copre il
-  77,7% a un passo e il 73,8% a cinque.
+  due sottostime si sommano. Su un AR(1) gaussiano con coefficiente $0{,}6$,
+  trenta osservazioni e parametri stimati ai minimi quadrati, un intervallo
+  nominale all’80% copre il 77,7% a un passo e il 73,8% a cinque.
 ```
 
 `````

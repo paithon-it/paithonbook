@@ -254,12 +254,12 @@ filtro dei permessi: è la stessa distribuzione del modello, condizionata da ci�
 che $H$ le sottopone.
 
 Alla fine della sessione lo stato si aggiorna con le modifiche $D_k$ che
-superano la verifica: $M_{k+1} = \mathrm{scrivi}(M_k,
-D_k)$ con $V(D_k) = 1$. La verifica $V$ può essere un predicato deterministico,
-come una suite di test o un controllo dei tipi, oppure un giudice che è a sua
-volta una chiamata a un modello. Nel secondo caso il giudice sbaglia nei due
-versi, approvando modifiche errate e respingendo modifiche corrette, e la sua
-precisione va misurata come quella di qualunque classificatore.
+superano la verifica: $M_{k+1} = \mathrm{scrivi}(M_k, D_k)$ con $V(D_k) = 1$.
+La verifica $V$ può essere un predicato deterministico, come una suite di test
+o un controllo dei tipi, oppure un giudice che è a sua volta una chiamata a un
+modello. Nel secondo caso il giudice sbaglia nei due versi, approvando
+modifiche errate e respingendo modifiche corrette, e i suoi errori vanno
+misurati, nell'uno e nell'altro verso, come quelli di qualunque classificatore.
 
 Il contesto $C$ si perde alla fine della sessione, mentre $I$, $\mathcal{T}$,
 $V$, $M$ e la procedura che ricostruisce l'ambiente sopravvivono. Nei {doc}`tre
@@ -361,10 +361,10 @@ togliendo un componente e osservando che cosa succede.
 Quando un pezzo esce storto, tu, che sei il proprietario della bottega, non
 cominci cambiando artigiano: prima ti chiedi che cosa mancasse. Le istruzioni
 del cartello erano poco chiare? Mancava lo scalpello giusto? Il banco ballava?
-Nessuno aveva scritto da nessuna parte che quel legno si scheggia? Nessuno ha
-provato il pezzo sulla dima? Ripari la cosa che mancava e fai rifare il pezzo.
-Cambi artigiano soltanto quando hai riparato tutto e il pezzo continua a uscire
-storto.
+Nessuno aveva scritto sul registro che quel pezzo era rimasto a metà? Nessuno
+ha provato il pezzo sulla dima? Ripari la cosa che mancava e fai rifare il
+pezzo. Cambi artigiano soltanto quando hai riparato tutto e il pezzo continua a
+uscire storto.
 
 C'è poi la domanda opposta: la prova sulla dima serve ancora, o è soltanto
 tempo perso? Per saperlo, per due settimane salti la prova su metà dei lavori,
@@ -377,9 +377,9 @@ ne servono centinaia.
 La seconda trappola si presenta quando i controlli sono due: la dima al banco e
 un'occhiata del capobottega prima della consegna. Se li togli uno alla volta
 non vedi nessuna differenza, perché ogni volta l'altro controllo ferma i pezzi
-storti; se li togli insieme, i pezzi storti escono. Provandoli uno alla volta
-concluderesti che nessuno dei due serve, cioè la cosa sbagliata. Se i
-controlli si coprono a vicenda, ne tieni uno solo, il meno costoso.
+storti; se li togli insieme, i pezzi storti escono. Togliendoli soltanto uno
+alla volta concluderesti che nessuno dei due serve, cioè la cosa sbagliata. Se
+i controlli si coprono a vicenda, ne tieni uno solo, il meno costoso.
 
 L'ultima trappola riguarda il tipo di lavoro: se in quelle due settimane sono
 arrivati solo lavori facili, la dima non aveva niente da fermare, e non sai che
@@ -391,9 +391,8 @@ giorno; e l'artigiano lo segue alla lettera, comprese le righe che non servono,
 perdendo altro tempo per fare quello che dicono. Se togli metà delle righe e i
 pezzi escono uguali, in quella bottega quelle righe erano soltanto un costo.
 Chiediti però perché non servivano: se ripetevano ciò che è già scritto nel
-manuale chiuso nel cassetto, in una bottega senza quel manuale sarebbero
-servite. E quando assumi artigiani più bravi, tutte queste prove si rifanno da
-capo.
+manuale che sta sul banco, in una bottega senza quel manuale sarebbero servite.
+E quando assumi artigiani più bravi, tutte queste prove si rifanno da capo.
 
 `````
 
@@ -418,16 +417,17 @@ cautele ne limitano la portata.
   proporzioni. Su campioni indipendenti la varianza della differenza è la somma
   delle due varianze. A varianze uguali, quindi, l'ampiezza dell'intervallo
   cresce di un fattore $\sqrt{2}$ rispetto a quella del tasso singolo stimato
-  con lo stesso numero di esecuzioni. Per ottenere lo stesso margine, il
-  numero di esecuzioni di ciascuna configurazione raddoppia rispetto a quello
-  che serve per il tasso singolo, che la
-  {doc}`valutazione degli agenti </Agenti/architetture-e-valutazione>`
-  dimensiona con l'intervallo di Wilson. Sulla stessa batteria, però, il
-  confronto è appaiato, e va trattato come tale: con il test di McNemar sui
-  compiti discordanti, o con un bootstrap per compito. Infine, se la stima deve
-  valere per la distribuzione da cui provengono i compiti, e non per la sola
-  batteria fissata, le esecuzioni ripetute dello stesso compito sono correlate:
-  la numerosità che conta è allora $|\mathcal{B}|$, e non $n\,|\mathcal{B}|$.
+  con lo stesso numero di esecuzioni. Per ottenere lo stesso margine, il numero
+  di esecuzioni di ciascuna configurazione raddoppia rispetto a quello che
+  serve per il tasso singolo, che la {doc}`valutazione degli
+  agenti </Agenti/architetture-e-valutazione>` dimensiona con l'intervallo di
+  Wilson. Sulla stessa batteria, però, il confronto è appaiato, e va trattato
+  come tale: con il test di McNemar sui compiti discordanti, se ogni compito si
+  esegue una volta sola, o con un bootstrap per compito, se le esecuzioni sono
+  più d'una. Infine, se la stima deve valere per la distribuzione da cui
+  provengono i compiti, e non per la sola batteria fissata, le esecuzioni
+  ripetute dello stesso compito sono correlate: la numerosità che conta è
+  allora $|\mathcal{B}|$, e non $n\,|\mathcal{B}|$.
 - *Interazioni.* Il valore marginale $\Delta s$ non è additivo. Se due
   componenti $h_1, h_2$ intercettano lo stesso difetto, si ha $\Delta s_{h_1}
   \approx \Delta s_{h_2} \approx 0$, mentre la differenza $s(\theta, H) -
@@ -466,12 +466,12 @@ per problema risolto sale in tutti e tre i casi.
 
 Lo stesso lavoro, però, mostra perché le cautele dell'ablazione servono. Quando
 dal repository si toglie ogni altra documentazione, i file generati da un
-modello migliorano il successo in media di $2{,}7$ punti: erano ridondanti con
-la documentazione già presente, cioè il loro effetto quasi nullo era dovuto a
-un'interazione, e non al fatto che fossero inutili. Inoltre l'effetto dei file
-scritti dagli sviluppatori cambia segno da un modello all'altro, da circa $-3$
-a circa $+8$ punti. Il valore $\Delta s_h$ è dunque funzione di $\theta$, e a
-ogni cambio di modello la misura va rifatta.
+modello migliorano il successo in media di $2{,}7$ punti: erano ridondanti
+rispetto alla documentazione già presente, cioè il loro effetto quasi nullo era
+dovuto a un'interazione, e non al fatto che fossero inutili. Inoltre l'effetto
+dei file scritti dagli sviluppatori cambia segno da un modello all'altro, da
+circa $-3$ a circa $+8$ punti. Il valore $\Delta s_h$ è dunque funzione di
+$\theta$, e a ogni cambio di modello la misura va rifatta.
 
 Quanto all'efficienza, un'altra misura trova invece che il file di contesto
 riduce i tempi; la {doc}`sezione sul repository come memoria
@@ -486,10 +486,10 @@ interessanti di un harness non si restringe, ma si sposta
 
 Detto così, l'harness potrebbe sembrare un altro nome del ciclo, e in parte lo
 è: il ciclo del loop engineering conservava già una memoria esterna e
-verificava il lavoro finito. L'harness engineering sposta l'attenzione
-dal ciclo agli oggetti su cui il ciclo opera, cioè le istruzioni, lo stato, la
-verifica e l'ambiente, e li tratta come componenti da progettare e da misurare
-uno per uno.
+verificava il lavoro finito. L'harness engineering sposta l'attenzione dal
+ciclo agli oggetti su cui il ciclo opera, cioè le istruzioni, gli strumenti,
+l'ambiente, lo stato e la verifica, e li tratta come componenti da progettare e
+da misurare uno per uno.
 
 Il ciclo e questi oggetti, tuttavia, si guastano in modi diversi. Un ciclo con
 un buon controllo finale e un limite ai tentativi, se viene lanciato in un
@@ -528,8 +528,8 @@ esplorazione, e ogni volta consuma di nuovo gli stessi token.
 ```{admonition} Da ricordare
 :class: important
 - Un sistema ad agente è una coppia $(\theta, H)$, dove l'harness $H$ è tutto
-  ciò che non è pesi: istruzioni, catalogo con i permessi, procedura che
-  ricostruisce l'ambiente, stato persistente, verifica e il ciclo che calcola
+  ciò che sta fuori dai pesi: istruzioni, catalogo con i permessi, procedura
+  che ricostruisce l'ambiente, stato persistente, verifica e ciclo che calcola
   $g$ su due scale, il passo e la sessione. Il contesto si perde alla fine
   della sessione; il resto sopravvive, ed è da lì che riparte la sessione
   successiva.
@@ -547,11 +547,12 @@ esplorazione, e ogni volta consuma di nuovo gli stessi token.
   interazioni fra componenti ridondanti, della copertura della batteria e
   dell'adattamento alla batteria stessa. Misura un valore marginale, non il
   collo di bottiglia.
-- Il bilancio si fa sul costo per compito risolto. I file di contesto non
-  hanno cambiato in modo significativo il successo e hanno alzato il costo, in
-  media, fra il 19% e il 23%; quelli scritti da un modello erano però
-  ridondanti con la documentazione esistente, e l'effetto dei file cambia segno
-  da un modello all'altro {cite}`gloaguen2026agentsmd`.
+- Il bilancio si fa sul costo per compito risolto. I file di contesto non hanno
+  cambiato in modo significativo il successo e hanno alzato il costo in media
+  del 19%, se scritti dagli sviluppatori, e del 20% e del 23% nei due insiemi
+  di prova, se scritti da un modello; questi ultimi erano però ridondanti
+  rispetto alla documentazione esistente, e l'effetto dei file cambia segno da
+  un modello all'altro {cite}`gloaguen2026agentsmd`.
 ```
 
 `````

@@ -36,10 +36,11 @@ degli esempi ha l'etichetta sbagliata {cite}`northcutt2021pervasive`.
 Se è così, [i dati non possono restare un allegato del codice]{.pt-matita}:
 vanno trattati come il codice, cioè versionati, testati e sorvegliati con la
 stessa disciplina. Nella sezione {doc}`Dal notebook alla produzione
-</MLOps/dal-notebook-alla-produzione>` si è visto che per riprodurre un modello
-servono tre artefatti: il codice, i dati e il modello. Dei tre, i dati sono il
-più grande e il più trascurato, e arrivano al modello attraverso
-un'infrastruttura propria, la *pipeline* dei dati {cite}`huyen2022designing`.
+</MLOps/dal-notebook-alla-produzione>` si è visto che per ritrovare un
+risultato gli artefatti da conservare sono tre: il codice, i dati e il modello.
+Dei tre, i dati sono il più grande e il più trascurato, e arrivano al modello
+attraverso un'infrastruttura propria, la *pipeline* dei dati
+{cite}`huyen2022designing`.
 
 ## Versionare i dati
 
@@ -163,15 +164,15 @@ una trasformazione, e va conservata insieme al modello.
 
 Il latte che arriva in bottiglia ha attraversato una filiera: la cisterna lo
 raccoglie dalle stalle, il laboratorio ne analizza un campione, la
-pastorizzazione lo mantiene alla temperatura giusta per il tempo giusto, e
-solo alla fine il latte viene imbottigliato. Nessuno di questi passaggi si può
+pastorizzazione lo mantiene alla temperatura giusta per il tempo giusto, e solo
+alla fine il latte viene imbottigliato. Nessuno di questi passaggi si può
 saltare, e il loro ordine non si può cambiare. Se il campione si analizzasse
 alla fine, ci si accorgerebbe di un carico avariato quando è già nelle
 bottiglie di tutti; analizzato all'inizio, invece, quel carico si scarta prima
-che entri nella filiera. Una pipeline di dati funziona allo stesso modo: è una
-serie di passaggi collegati, ognuno con il suo compito e il suo controllo, che
-trasformano il dato grezzo in dato pronto senza che qualcuno debba
-intervenire a mano ogni volta.
+che vada avanti nella filiera. Una pipeline di dati funziona allo stesso modo:
+è una serie di passaggi collegati, ognuno con il suo compito e il suo
+controllo, che trasformano il dato grezzo in dato pronto senza che qualcuno
+debba intervenire a mano ogni volta.
 
 Ciascun passaggio si svolge in un reparto, e a far partire i reparti non è una
 persona che ricorda l'ordine a memoria, ma un quadro comandi. Il quadro sa che
@@ -255,16 +256,17 @@ servono sono sparse dentro ogni scheda. Con l'archivio per colonna, invece, i
 tre elenchi che ti servono sono già raccolti ciascuno in un punto: li prendi,
 e il resto non lo tocchi nemmeno.
 
-Ogni elenco, inoltre, è diviso in cassetti, e fuori da ogni cassetto è scritto
-il valore più piccolo e il più grande che contiene. Chi cerca le spese sopra i
-mille euro salta senza aprirli i cassetti che arrivano al massimo a cento.
+Ogni elenco, inoltre, è diviso in cassetti, e fuori da ogni cassetto sono
+scritti il valore più piccolo e il più grande che contiene. Chi cerca le spese
+sopra i mille euro salta senza aprirli i cassetti che arrivano al massimo a
+cento.
 
 Tenere vicini i valori della stessa natura fa risparmiare anche spazio. Nella
-colonna delle città ci sono migliaia di «Milano» uno dopo l'altro: allora
-«Milano» si scrive una volta sola, e ogni volta che ricompare si scrive al suo
-posto un numerino che rimanda a quella prima scrittura. Nella scheda per
-riga, invece, ogni valore è circondato da valori di natura diversa, e non ci
-sono ripetizioni da riconoscere.
+colonna delle città «Milano» compare migliaia di volte: allora «Milano» si
+scrive una volta sola, e ogni volta che ricompare si scrive al suo posto un
+numerino che rimanda a quella prima scrittura. Nella scheda per riga, invece,
+ogni valore è circondato da valori di natura diversa, e non ci sono ripetizioni
+da riconoscere.
 
 Questo risparmio, però, vale solo per i valori che si ripetono. Nella colonna
 degli orari, che crescono di pochi secondi alla volta, due orari uguali non
@@ -283,7 +285,8 @@ C'è infine **Arrow**, che non riguarda il disco ma la memoria, cioè il tavolo
 su cui i dati vengono disposti mentre ci si lavora. In memoria ogni programma
 dispone i dati a modo suo, e per passare una tabella a un altro programma
 bisogna riscriverla tutta. Arrow è un accordo per disporli tutti nello stesso
-modo, e così il passaggio non costa più niente.
+modo, e così, quando i due programmi stanno sullo stesso computer, il passaggio
+non costa quasi più niente.
 
 `````
 
@@ -301,15 +304,15 @@ colonne di tabelle che ne hanno molte, è il vantaggio che pesa di più.
 
 Il secondo effetto è la **compressione**. All'interno di una colonna i valori
 sono omogenei per tipo, e spesso anche per contenuto, e questo consente
-codifiche specializzate prima ancora della compressione generica: il
-dizionario per le categorie a bassa cardinalità, il run-length per i valori
-ripetuti, la delta per i timestamp. Rispetto al CSV equivalente il file
-diventa alcune volte più piccolo, e il fattore dipende soprattutto dalla
-codifica a dizionario. Per misurarlo si confrontano il CSV e il Parquet di
-tabelle di duecentomila righe, scritti con le impostazioni di serie di Pandas e
-PyArrow; queste non usano la *delta encoding* (memorizzare la differenza fra
-un valore e il precedente), che va richiesta esplicitamente, colonna per
-colonna.
+codifiche specializzate prima ancora della compressione generica: il dizionario
+per le categorie a bassa cardinalità, il run-length per i valori ripetuti, la
+delta per i timestamp. Rispetto al CSV equivalente il file diventa alcune volte
+più piccolo, e con le impostazioni di serie il fattore dipende soprattutto
+dalla codifica a dizionario. Per misurarlo si confrontano il CSV e il Parquet
+di tabelle di duecentomila righe, scritti con le impostazioni di serie di
+Pandas e PyArrow; queste non usano la *delta encoding* (memorizzare la
+differenza fra un valore e il precedente), che va richiesta esplicitamente,
+colonna per colonna.
 
 ```python
 import io
@@ -397,23 +400,23 @@ nulli), e quindi un filtro come `data > 2026-01-01` può saltare interi blocchi
 senza decomprimerli.
 
 A questi tre effetti si aggiunge uno schema con i tipi, che il CSV per sua
-natura non ha. Un CSV è testo, e ogni programma che lo legge deve ricostruire
-i tipi per euristica: da qui nasce un'intera classe di bug silenziosi, come
+natura non ha. Un CSV è testo, e ogni programma che lo legge deve ricostruire i
+tipi per via euristica: da qui nasce un'intera classe di bug silenziosi, come
 l'identificativo con gli zeri iniziali letto come intero, la data interpretata
-secondo la convenzione locale, il campo vuoto che diventa `NaN` oppure la
-stringa `"NA"` a seconda del programma.
+secondo la convenzione locale, la stringa `"NA"` (la sigla della Namibia, ad
+esempio) letta come valore mancante.
 
-**Apache Arrow** risolve un problema diverso dai precedenti: è una specifica
-di rappresentazione in memoria, colonnare e indipendente dal
-linguaggio. Il suo vantaggio è che elimina la serializzazione ai confini: due
-processi, o due librerie scritte in linguaggi diversi, che usano entrambi
-Arrow si scambiano una tabella senza copiarla né convertirla. Per questo lo
-stesso formato si trova alla base di motori che non si somigliano affatto, e
-anche del tipo stringa di Pandas. Dalla versione 3.0 le colonne di testo di
-Pandas hanno un tipo dedicato, `str`, che si appoggia ad Arrow quando PyArrow
-è installato. A differenza del vecchio `object` di NumPy, che accetta
-qualunque oggetto Python, il nuovo tipo contiene soltanto stringhe, ed è
-ormai il tipo predefinito per il testo, non un'opzione da attivare.
+**Apache Arrow** risolve un problema diverso dai precedenti: è una specifica di
+rappresentazione in memoria, colonnare e indipendente dal linguaggio. Il suo
+vantaggio è che elimina la serializzazione ai confini: due processi, o due
+librerie scritte in linguaggi diversi, che usano entrambi Arrow si scambiano
+una tabella senza convertirla e, se condividono la memoria, anche senza
+copiarla. Per questo lo stesso formato si trova alla base di motori che non si
+somigliano affatto, e anche del tipo stringa di Pandas. Dalla versione 3.0 le
+colonne di testo di Pandas hanno un tipo dedicato, `str`, che si appoggia ad
+Arrow quando PyArrow è installato. A differenza del vecchio `object` di NumPy,
+che accetta qualunque oggetto Python, il nuovo tipo contiene soltanto stringhe,
+ed è ormai il tipo predefinito per il testo, non un'opzione da attivare.
 
 In pratica, si usa il CSV per scambiare dati con una persona, Parquet per tutto
 il resto, e Arrow quando una tabella attraversa un confine fra processi o fra
@@ -454,15 +457,15 @@ aspetta non ha il tempo di scendere in cantina. La ricetta però è una sola, e
 con la stessa ricetta si riempiono i barattoli della cantina e quello del
 banco.
 
-Il barattolo, inoltre, va preso dal giorno giusto. Per rifare il piatto di un
-martedì di tre mesi fa serve il soffritto di quel martedì: chi usa quello di
-oggi ottiene un piatto migliore di quello uscito allora, perché ci ha messo
-dentro qualcosa che quel giorno non c'era ancora. Assaggia, conclude che la
-ricetta è ottima, e quando il piatto va in servizio scopre che non lo è. Il
-giorno che conta, poi, è quello in cui il barattolo è arrivato sul banco, e
-non quello scritto sull'etichetta: un soffritto cotto il lunedì sera porta la
-data del lunedì, ma arriva sul banco il martedì sera, e quindi non si può
-usare per rifare il pranzo del martedì.
+Il barattolo, inoltre, dev'essere quello del giorno giusto. Per rifare il
+piatto di un martedì di tre mesi fa serve il soffritto di quel martedì: chi usa
+quello di oggi ottiene un piatto migliore di quello uscito allora, perché ci ha
+messo dentro qualcosa che quel giorno non c'era ancora. Assaggia, conclude che
+la ricetta è ottima, e quando il piatto va in servizio scopre che non lo è. Il
+giorno che conta, poi, è quello in cui il barattolo è arrivato sul banco, e non
+quello scritto sull'etichetta: un soffritto cotto il lunedì sera porta la data
+del lunedì, ma arriva sul banco il martedì sera, e quindi non si può usare per
+rifare il pranzo del martedì.
 
 Infine, come il soffritto della dispensa serve a tutti i cuochi, una feature
 preparata bene viene riusata da dieci modelli diversi, e si prepara una volta
@@ -472,22 +475,23 @@ sola.
 
 `````{tab} Superiore
 
-Un feature store ha tipicamente due componenti. L’**offline store** conserva
-lo storico completo delle feature ed è ottimizzato per letture di grandi
-volumi: è la sorgente da cui si costruiscono i dataset di addestramento.
-L’**online store** conserva invece l'ultimo valore di ogni feature ed è
-ottimizzato per letture a bassissima latenza: è il componente che il servizio
-interroga quando deve rispondere in millisecondi. Entrambi sono alimentati
-dalla stessa *definizione*, e questa condivisione elimina alla radice le
-incoerenze tra addestramento e produzione.
+Un feature store ha tipicamente due componenti. L’**offline store** conserva lo
+storico completo delle feature ed è ottimizzato per letture di grandi volumi: è
+la sorgente da cui si costruiscono i dataset di addestramento. L’**online
+store** conserva invece l'ultimo valore di ogni feature ed è ottimizzato per
+letture a bassissima latenza: è il componente che il servizio interroga quando
+deve rispondere in millisecondi. Entrambi sono alimentati dalla stessa
+*definizione*, e questa condivisione elimina alla radice le incoerenze nel
+calcolo delle feature tra addestramento e produzione. Le statistiche con cui il
+modello le normalizza, invece, vanno conservate insieme al modello.
 
 Il requisito tecnico più insidioso che un feature store deve soddisfare è la
-**point-in-time correctness**. Quando si costruisce un esempio di
-addestramento etichettato al tempo $t$, le sue feature vanno calcolate usando
-soltanto i dati disponibili *prima* di $t$. Un valore aggregato che include
-informazione successiva a $t$ dà al modello una conoscenza del futuro che in
-produzione non avrà mai: è una forma di *data leakage* temporale, che gonfia
-le metriche in laboratorio e le fa crollare sul campo.
+**point-in-time correctness**. Quando si costruisce un esempio di addestramento
+etichettato al tempo $t$, le sue feature vanno calcolate usando soltanto i dati
+già disponibili al tempo $t$. Un valore aggregato che include informazione
+successiva a $t$ dà al modello una conoscenza del futuro che in produzione non
+avrà mai: è una forma di *data leakage* temporale, che gonfia le metriche in
+laboratorio e le fa crollare sul campo.
 
 Formalmente si tratta di un *as-of join*. Per un esempio dell'entità $e$
 etichettato all'istante $t$, il valore di ogni feature $f$ è l'ultimo
@@ -533,21 +537,22 @@ sembrano plausibili, e il risultato è semplicemente sbagliato.
 
 L'esempio classico è la normalizzazione, l'operazione con cui si porta ogni
 variabile su una scala confrontabile prima di darla al modello. Invece del
-valore grezzo, il modello riceve di quanto quel valore sta sopra o sotto la
-media degli altri valori, e quel «di quanto» si misura in scarti tipici, cioè
-in quanto i valori si allontanano di solito dalla media. In questo modo un
-importo in euro e un'età in anni diventano paragonabili. La media e lo scarto
-tipico si calcolano una volta sola, sui dati di addestramento, e poi si
-congelano: fanno parte del modello quanto i pesi.
+valore grezzo, il modello riceve un numero che dice di quanto quel valore sta
+sopra o sotto la media degli altri valori, e quel «di quanto» si misura in
+scarti tipici, cioè in quanto i valori si allontanano di solito dalla media. In
+questo modo un importo in euro e un'età in anni diventano paragonabili. La
+media e lo scarto tipico si calcolano una volta sola, sui dati di
+addestramento, e poi si congelano: fanno parte del modello quanto i pesi.
 
 In produzione, per una svista, qualcuno ricalcola media e scarto tipico sul
 *singolo lotto* appena arrivato, e da quel momento la bilancia mente. In
 addestramento «alto» voleva dire «più alto della media di tutti». Se però la
 media si ricalcola sul piccolo gruppo appena arrivato, e quel gruppo contiene
-soltanto importi alti, nessun importo sembra più fuori dal comune rispetto a
-quella media: tutti appaiono normali. Così il modello smette di sospettare
-proprio del lotto più sospetto che abbia mai ricevuto. Fra il programma
-corretto e quello bacato la differenza è una riga sola.
+soltanto importi alti, gli importi, nel loro insieme, non sembrano più fuori
+dal comune rispetto a quella media: il gruppo appare normale. Così il modello
+smette di sospettare di buona parte del lotto più sospetto che abbia mai
+ricevuto. Fra il programma corretto e quello bacato la differenza è una riga
+sola.
 
 `````
 
@@ -557,12 +562,13 @@ Sia $x$ una feature e $z = (x - \mu)/\sigma$ la sua versione standardizzata,
 dove $\mu$ e $\sigma$ sono la media e la deviazione standard. La regola
 vincolante è che $\mu$ e $\sigma$ siano statistiche dell'insieme di
 addestramento, stimate una volta e poi *congelate*: fanno parte del modello
-tanto quanto i pesi. Usarle in addestramento e ricalcolarle in produzione su
-un altro campione viola l'ipotesi sotto cui il modello è stato ottimizzato. La
+tanto quanto i pesi. Usarle in addestramento e ricalcolarle in produzione su un
+altro campione viola l'ipotesi sotto cui il modello è stato ottimizzato. La
 versione corretta applica le $\mu,\sigma$ dell'addestramento; quella errata
 ricalcola $\mu_{\text{batch}},\sigma_{\text{batch}}$ sul lotto corrente, e ne
 azzera di fatto la media. Un lotto anomalo, composto tutto di importi alti,
-viene così ricondotto a zero, e il modello non lo riconosce più come anomalo.
+viene così ricondotto a zero, e il modello non riesce più a riconoscerlo come
+anomalo nel suo insieme.
 
 `````
 
@@ -631,7 +637,8 @@ diciannove. Sulle singole transazioni la differenza fra le due risposte arriva
 a $0{,}79$, e nessun errore o avviso segnala che le predizioni sono sbagliate.
 Per questo la definizione di una feature deve stare in *un posto solo*,
 condiviso fra addestramento e servizio, e questo è il compito del feature
-store.
+store; la media e la deviazione standard dell'addestramento, da parte loro, si
+congelano e viaggiano con il modello.
 
 ## Validare i dati in ingresso
 
@@ -640,24 +647,23 @@ famiglia di problemi nasce invece prima, nel dato grezzo stesso: un campo che
 cambia unità di misura, una colonna che all'improvviso si riempie di valori
 nulli, un codice prodotto mai comparso prima. Nel software tradizionale un
 ingresso malformato fa fallire il programma, e l'errore si nota subito. Un
-modello, invece, restituisce *sempre* un numero: anche se riceve dati privi di
-senso, produce comunque una predizione dall'aria rispettabile. Per questo i
-dati in ingresso vanno validati esplicitamente, prima che arrivino al
-modello.
+modello, invece, restituisce quasi sempre un numero: anche se riceve dati privi
+di senso, purché della forma giusta, produce comunque una predizione dall'aria
+rispettabile. Per questo i dati in ingresso vanno validati esplicitamente,
+prima che arrivino al modello.
 
 `````{tab} Elementare
 
 Al ricevimento merci di un supermercato qualcuno controlla ogni bancale: è il
 prodotto giusto? La quantità è quella dell'ordine? Ci sono confezioni rotte o
 scadute? Il bancale che non supera il controllo non entra. La validazione dei
-dati fa lo stesso, e verifica quattro cose. La prima è lo schema: ci sono
-tutte le colonne attese, e ciascuna è del tipo giusto (un'età è un numero, non
-la parola «trenta»)? La seconda è l'intervallo: i valori sono plausibili
-(un'età tra 0 e 120, un importo non negativo)? La terza sono i valori
-mancanti: quante caselle sono vuote, e quante se ne possono tollerare? La
-quarta sono le distribuzioni: i numeri di oggi somigliano a quelli di ieri,
-nel valore tipico e nel modo in cui si spargono intorno a esso, e le categorie
-arrivano nelle stesse proporzioni?
+dati fa lo stesso, e verifica quattro cose. La prima è lo schema: ci sono tutte
+le colonne attese, e ciascuna è del tipo giusto (un'età è un numero, non la
+parola «trenta»)? La seconda è l'intervallo: i valori sono plausibili (un'età
+tra 0 e 120, un importo non negativo)? La terza sono i valori mancanti: quali
+caselle sono vuote, e quali possono esserlo? La quarta sono le distribuzioni: i
+numeri di oggi somigliano a quelli di ieri, nel valore tipico e nel modo in cui
+si spargono intorno a esso, e le categorie arrivano nelle stesse proporzioni?
 
 Schema, intervallo e caselle vuote si controllano su ogni singola scheda (in
 gergo un *record*), e costano pochissimo. Le distribuzioni, invece,
@@ -668,18 +674,18 @@ non ha una media.
 
 `````{tab} Superiore
 
-La validazione dei dati è una delle quattro aree della ML Test Score
+La validazione dei dati rientra in una delle quattro aree del ML Test Score
 {cite}`breck2017ml`, la griglia di valutazione che misura la maturità di un
-sistema di ML: comprende test sullo schema delle feature, sui loro intervalli e
-sul fatto che ogni feature apporti valore. I controlli si collocano su due
-livelli. Quelli puntuali (tipo, obbligatorietà, intervallo, assenza di `NaN`)
-si applicano a ogni record isolato, sono economici e sono quelli che il codice
-mette in pratica. I controlli distribuzionali (la media di una feature si è
-spostata? la proporzione di una categoria è raddoppiata?) richiedono invece di
-confrontare un lotto con una *baseline* di riferimento, e a quel punto la
-validazione statica sfuma nel monitoraggio del *dataset shift*
-{cite}`quinonero2009dataset`. Del dataset shift abbiamo dato l'inquadramento
-statistico in {doc}`Quando i dati cambiano
+sistema di ML: è l'area su feature e dati, che comprende test sullo schema
+delle feature, sui loro intervalli e sul fatto che ogni feature apporti valore.
+I controlli si collocano su due livelli. Quelli puntuali (tipo, obbligatorietà,
+intervallo, assenza di `NaN`) si applicano a ogni record isolato, sono
+economici e sono quelli che il codice mette in pratica. I controlli
+distribuzionali (la media di una feature si è spostata? la proporzione di una
+categoria è raddoppiata?) richiedono invece di confrontare un lotto con una
+*baseline* di riferimento, e a quel punto la validazione statica sfuma nel
+monitoraggio del *dataset shift* {cite}`quinonero2009dataset`. Del dataset
+shift abbiamo dato l'inquadramento statistico in {doc}`Quando i dati cambiano
 </MachineLearning/dati-che-cambiano>`; il suo lato operativo, cioè sorvegliare
 le distribuzioni nel tempo e decidere quando riaddestrare, si trova in
 {doc}`Sorvegliare un modello vivo </MLOps/monitoring-e-drift>`. Il codice resta
@@ -750,28 +756,29 @@ record 5: OK
 record 6: importo: tipo int, atteso float
 ```
 
-Il validatore è breve, ma è il controllo d'ingresso del sistema: ogni
-record che arriva viene accettato o respinto secondo regole esplicite, e i
-record respinti vengono annotati in un registro invece di entrare nel modello
-senza che nessuno se ne accorga.
+Il validatore è breve, ma è il controllo d'ingresso del sistema: ogni record
+che arriva viene accettato o respinto secondo regole esplicite, e i record
+respinti vengono segnalati, con il motivo, invece di entrare nel modello senza
+che nessuno se ne accorga.
 
-Questo controllo, però, ha due falle, e le mostrano i record 5 e 6
-dell'uscita. La prima riguarda il record 5. In Python i valori vero e falso
-sono in realtà dei numeri: vero vale uno e falso vale zero. Ne segue che
-un'età scritta come «vero» supera entrambi i controlli sull'età: quello sul
-tipo, perché vero *è* un numero intero, e quello sull'intervallo, perché uno
-sta fra zero e centoventi. Il validatore dichiara corretto il record, che
-invece non lo è affatto. Il caso si presenta ogni volta che una colonna di sì
-e no viene letta come vero e falso da un programma e come zero e uno da un
-altro: è la classe di guasti silenziosi che un CSV senza tipi dichiarati
-produce di continuo.
+Questo controllo, però, ha due falle, e le mostrano i record 5 e 6 dell'uscita.
+La prima riguarda il record 5. In Python i valori vero e falso sono in realtà
+dei numeri: vero vale uno e falso vale zero. Ne segue che un'età scritta come
+«vero» supera entrambi i controlli sull'età: quello sul tipo, perché vero *è*
+un numero intero, e quello sull'intervallo, perché uno sta fra zero e
+centoventi. Il validatore dichiara corretto il record, che invece non lo è
+affatto. Il caso si presenta, ad esempio, quando due colonne vengono scambiate,
+e una colonna di sì e no, letta come vero e falso, finisce al posto dell'età: è
+il genere di guasto silenzioso che un CSV, senza tipi dichiarati, lascia
+passare.
 
 La seconda falla, nel record 6, è il rovescio della prima: un importo di 250
 euro scritto senza decimali è un dato valido, ma il validatore lo respinge,
 perché `250` è un intero e lo schema richiede un numero con la virgola. Le due
 correzioni vanno quindi in direzioni opposte. Per l'età serve il tipo *esatto*
-(`type(valore) is int`), che esclude il booleano; per l'importo serve un tipo
-più ampio, che accetti interi e decimali ed escluda soltanto i booleani.
+(`type(valore) is int`), che esclude il booleano (gli interi di NumPy, che già
+`isinstance` respinge, vanno prima convertiti); per l'importo serve un tipo più
+ampio, che accetti interi e decimali ed escluda soltanto i booleani.
 
 In un sistema reale questo schema si arricchisce: soglie sul numero di valori
 mancanti tollerati, controlli di coerenza fra un campo e l'altro, il
@@ -800,12 +807,12 @@ l'accensione a freddo. Ogni prova è pensata apposta per verificare una sola
 capacità.
 
 Con un modello che legge le recensioni di un ristorante si fa lo stesso, con
-tre tipi di prova. La prima controlla il minimo indispensabile: frasi
+tre tipi di prova. Il primo controlla il minimo indispensabile: frasi
 semplicissime di cui si conosce la risposta, come «il servizio non era buono»,
-che deve essere giudicata negativa. Con la seconda si verifica l'indifferenza:
+che deve essere giudicata negativa. Con il secondo si verifica l'indifferenza:
 si modifica un dettaglio che non deve contare, come la città, e la risposta
-deve restare la stessa. La terza riguarda la direzione: si aggiunge una
-lamentela a una lode, e il giudizio non deve salire.
+deve restare la stessa. Il terzo riguarda la direzione in cui si sposta il
+giudizio: si aggiunge una lamentela a una lode, e il giudizio non deve salire.
 
 Le frasi non si scrivono a mano una per una. Si prepara un modulo con degli
 spazi vuoti («il ___ non era ___») e lo si riempie con elenchi di parole, così
@@ -820,9 +827,9 @@ correttamente tutte le recensioni del suo archivio e sbagliare ogni negazione,
 se nell'archivio le negazioni non c'erano: il voto medio misura il modello
 sugli esempi che somigliano a quelli già visti, mentre le prove lo misurano
 sulle capacità che si decide di verificare. Chi collauda in questo modo trova
-di più: in un esperimento con persone pratiche del campo, chi disponeva delle
-prove e dei moduli ha scritto più del doppio dei test, e trovato quasi il
-triplo dei difetti, rispetto a chi lavorava senza.
+di più: in un esperimento con persone pratiche del campo, chi disponeva
+dell'elenco delle capacità da verificare e dei moduli ha scritto più del doppio
+dei test, e trovato quasi il triplo dei difetti, rispetto a chi lavorava senza.
 
 I limiti sono gli stessi dell'officina. Le prove trovano soltanto i difetti
 che qualcuno ha pensato di cercare. Il numero di prove fallite non dice quante
@@ -863,8 +870,8 @@ accuratezze oltre il 90% sul loro insieme di prova.
 
 In uno studio con diciotto partecipanti (otto dall'industria, dieci
 dall'università), ciascuno aveva due ore per collaudare un modello affinato a
-riconoscere le domande duplicate (il compito QQP). Chi disponeva delle
-capacità e dei template ha scritto più del doppio dei test di chi
+riconoscere le domande duplicate (il compito QQP). Chi disponeva dell'elenco
+delle capacità e dei template ha scritto più del doppio dei test di chi
 lavorava senza (13,5 contro 5,8 in media) e ha trovato quasi il triplo dei
 difetti da correggere (6,2 contro 2,2). Il conteggio considera soltanto i
 difetti a cui i partecipanti stessi attribuivano una gravità di almeno 3 su 5.
@@ -900,7 +907,7 @@ def frase(cosa, aggettivo, luogo):
     return f"a {luogo} {cosa} era {aggettivo}"
 
 def campione(k):
-    """Recensioni come quelle che arrivano davvero: nessuna con una negazione."""
+    """Recensioni costruite a tavolino: nessuna con una negazione."""
     testi, etichette = [], []
     for _ in range(k):
         buona = rng.random() < 0.5
@@ -923,7 +930,7 @@ print(f"negazioni classificate negative: {(prevedi(negate) == 0).mean():.2f}")
 base = [frase(c, a, "Milano") for c in cose for a in positivi + negativi]
 altre = [frase(c, a, "Bari") for c in cose for a in positivi + negativi]
 print(f"stessa risposta cambiando città: {(prevedi(base) == prevedi(altre)).mean():.2f}")
-# 3) aspettativa direzionale: una lamentela in più deve abbassare il giudizio
+# 3) aspettativa direzionale: una lamentela in più non deve alzare il giudizio
 p = lambda testi: modello.predict_proba(vett.transform(testi))[:, 1]
 lodi = [frase(c, a, "Torino") for c in cose for a in positivi]
 con_lamentela = [t + ", ma il conto era " + n for t, n in zip(lodi, negativi * 6)]
@@ -977,19 +984,19 @@ il secondo dice dove il modello si rompe]{.pt-matita}.
   rimedio è definire l'informazione in un posto solo (la dispensa comune, il
   *feature store*) e prenderla da lì in tutti e due i momenti.
 - I dati che arrivano si controllano alla porta, come la merce al ricevimento
-  di un supermercato: ci sono tutte le colonne? i valori sono plausibili?
-  quante caselle sono vuote? I dati che non superano il controllo finiscono in
-  un registro invece che dentro il modello. Il controllo va scritto con cura:
-  chiedere «è un numero?» lascia passare anche un «vero», che in Python è a
-  tutti gli effetti un numero, e chiedere «è un numero con la virgola?»
-  respinge un importo tondo perfettamente valido.
+  di un supermercato: ci sono tutte le colonne? i valori sono plausibili? quali
+  caselle sono vuote? I dati che non superano il controllo vengono segnalati,
+  con il motivo, invece di finire dentro il modello. Il controllo va scritto
+  con cura: chiedere «è un numero?» lascia passare anche un «vero», che in
+  Python è a tutti gli effetti un numero, e chiedere «è un numero con la
+  virgola?» respinge un importo tondo perfettamente valido.
 - Anche il modello va collaudato, e il voto medio sugli esempi messi da parte
   non basta. Si preparano prove che verificano ciascuna una sola capacità (una
-  negazione deve essere giudicata negativa, cambiare città non deve contare,
+  lode negata deve essere giudicata negativa, cambiare città non deve contare,
   una lamentela non deve far salire il giudizio), e così si trovano i difetti
   che il voto medio nasconde. Si trovano però soltanto quelli che qualcuno ha
-  pensato di cercare, e una prova superata non dimostra che il modello abbia
-  la capacità.
+  pensato di cercare, e una prova superata non dimostra che il modello abbia la
+  capacità.
 ```
 `````
 
@@ -1014,12 +1021,13 @@ il secondo dice dove il modello si rompe]{.pt-matita}.
 - Conta anche il formato in cui i dati restano fra uno stadio e l'altro. Un
   formato colonnare (Parquet) legge solo le colonne che servono e salta interi
   blocchi grazie alle statistiche; comprime meglio, perché i valori simili sono
-  vicini (su duecentomila righe, 16,6 volte su colonne categoriche, 2,1 su
-  numeri casuali, fra 2,4 e 3,2 su una tabella mista, e sotto il tre su istanti
-  ordinati finché non si chiede la *delta encoding*, che li porta fra 8,1 e
-  22,8 volte); e ha uno schema con i tipi, che al CSV manca. Arrow fa la stessa
-  cosa in memoria, e serve a passare una tabella fra processi o linguaggi senza
-  convertirla. CSV per una persona, Parquet per tutto il resto.
+  vicini (rispetto al CSV, su duecentomila righe, 16,6 volte su colonne
+  categoriche, 2,1 su numeri casuali, fra 2,4 e 3,2 su una tabella mista, e
+  sotto il tre su istanti ordinati finché non si chiede la *delta encoding*,
+  che porta il rapporto fra 8,1 e 22,8); e ha uno schema con i tipi, che al CSV
+  manca. Arrow è colonnare anch'esso, ma in memoria, e serve a passare una
+  tabella fra processi o linguaggi senza convertirla. CSV per una persona,
+  Parquet per tutto il resto.
 - Il feature store centralizza la definizione delle feature: un'unica
   definizione in addestramento (*offline*) e in produzione (*online*), il riuso
   tra modelli, la freschezza dei valori e la point-in-time correctness contro
@@ -1030,15 +1038,16 @@ il secondo dice dove il modello si rompe]{.pt-matita}.
   statistiche del batch invece che con quelle congelate dell'addestramento)
   falsa le predizioni senza sollevare alcun errore.
 - La validazione dei dati in ingresso (schema, tipi, intervalli, valori
-  mancanti, distribuzioni) è un'area della ML Test Score {cite}`breck2017ml`. I
-  controlli puntuali fermano il record malformato, mentre quelli
-  distribuzionali sfumano nel monitoraggio del *dataset shift*
+  mancanti, distribuzioni) rientra nell'area «feature e dati» del ML Test Score
+  {cite}`breck2017ml`. I controlli puntuali fermano il record malformato,
+  mentre quelli distribuzionali sfumano nel monitoraggio del *dataset shift*
   {cite}`quinonero2009dataset`. Il controllo di tipo richiede attenzione:
   `isinstance` accetta i sottotipi, e in Python `bool` è un `int`; d'altra
   parte un tipo troppo stretto (`float`) respinge un `int` valido.
-- Il collaudo comportamentale (CheckList {cite}`ribeiro2020beyond`) incrocia
-  le capacità con tre tipi di test (MFT, INV, DIR) generati da template: trova
-  i difetti che l'accuratezza su dati tenuti da parte non rivela, ma soltanto
-  sulle capacità che qualcuno ha pensato di verificare.
+- Il collaudo comportamentale (CheckList {cite}`ribeiro2020beyond`) incrocia le
+  capacità con tre tipi di test (MFT, INV, DIR), generati da template o, per
+  gli ultimi due, perturbando dati reali: trova i difetti che l'accuratezza su
+  dati tenuti da parte non rivela, ma soltanto sulle capacità che qualcuno ha
+  pensato di verificare.
 ```
 `````

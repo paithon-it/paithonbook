@@ -22,11 +22,11 @@ quella della memoria associativa. Le sue configurazioni sono trentatré milioni
 percorrerle tutte, valutare l'energia di ciascuna e sommare, un computer
 qualunque impiega meno di un minuto.
 
-Aggiungendone altri settantacinque, i neuroni diventano cento, e il numero delle
-loro configurazioni ha trentuno cifre ($2^{100} \approx 1{,}27 \times
+Se ne aggiungiamo altri settantacinque, i neuroni diventano cento, e il numero
+delle loro configurazioni ha trentuno cifre ($2^{100} \approx 1{,}27 \times
 10^{30}$). Anche supponendo che quel computer diventi mille volte più veloce,
-fino a valutare un miliardo di configurazioni al secondo, per percorrerle
-tutte servirebbero circa $4 \times 10^{13}$ anni, quasi tremila volte l'età
+fino a valutare un miliardo di configurazioni al secondo, per percorrerle tutte
+servirebbero circa $4 \times 10^{13}$ anni, quasi tremila volte l'età
 dell'universo.
 
 Eppure cento neuroni accesi o spenti bastano appena a descrivere un'immagine in
@@ -155,14 +155,15 @@ servono più punti di quanti ne servirebbero se fossero estratti in modo
 indipendente. Per questo, nella pratica, si fanno evolvere migliaia di catene
 in parallelo, ciascuna indipendente dalle altre.
 
-Quando gli stati non sono fatti di valori acceso e spento ma di numeri reali,
-come in un'immagine vera, dove ogni pixel può assumere qualunque sfumatura, la
-regola più usata porta il nome del fisico francese Paul Langevin. Langevin la
-scrisse nel 1908 per descrivere il moto browniano, il tremolio di un granello di
-polline sull'acqua sotto gli urti delle molecole {cite}`langevin1908theorie`.
-Secondo questa regola, a ogni passo si scende lungo la pendenza dell'energia e
-si aggiunge un po’ di rumore. Qui «rumore» non ha a che fare con i
-suoni: indica una perturbazione casuale, diversa a ogni passo.
+Quando gli stati non sono fatti di valori «acceso» e «spento» ma di numeri
+reali, come in un'immagine vera, dove ogni pixel può assumere qualunque
+sfumatura, la regola più usata porta il nome del fisico francese Paul Langevin.
+Langevin la scrisse nel 1908 per descrivere il moto browniano, il tremolio di
+un granello di polline sull'acqua sotto gli urti delle molecole
+{cite}`langevin1908theorie`. Secondo questa regola, a ogni passo si scende
+lungo la pendenza dell'energia e si aggiunge un po’ di rumore. Qui «rumore» non
+ha a che fare con i suoni: indica una perturbazione casuale, diversa a ogni
+passo.
 
 Nelle due vie che seguono la stessa parola cambia significato: nella seconda
 indica la perturbazione aggiunta di proposito a un dato vero, nella terza gli
@@ -736,10 +737,10 @@ volta finché lo smistamento riesce.
 Con la domanda sulle probabilità quel numero non si poteva lasciare libero: chi
 rispondeva poteva dichiarare ogni cosa sempre più probabile, e per smentirlo
 bisognava aver misurato la pioggia su tutto il continente. Quando invece deve
-smistare, un modello che si comporta così si tradisce subito, perché a forza
-di alzare le probabilità comincia a dichiarare veri anche gli esempi finti. E
+smistare, un modello che si comporta così si tradisce subito, perché a forza di
+alzare le probabilità comincia a dichiarare veri anche gli esempi finti. E
 quando lo smistamento riesce, quel numero coincide proprio con la misura del
-continente, che nessuno ha mai fatto.
+continente, che nessuno ha mai fatta.
 
 La riuscita del metodo, però, dipende dalla fabbrica degli esempi finti. Se la
 fabbrica produce macchie grigie e gli esempi veri sono fotografie, smistarli è
@@ -823,8 +824,10 @@ rumore per ogni dato e una softmax al posto della sigmoide, e la si ritrova
 nella sezione {doc}`Perché non collassa, e come si fa a saperlo
 </AutoSupervisione/collasso-e-misura>`.
 
-Il discriminatore delle GAN è affine a NCE: entrambi imparano un rapporto fra
-densità, non una densità. Il *negative sampling* di word2vec
+Il discriminatore delle GAN è affine a NCE: entrambi imparano a stimare il
+rapporto fra due densità. NCE, però, conosce la densità del rumore, e dal
+rapporto ricava quella dei dati; la GAN non conosce quella del generatore, e si
+ferma al rapporto. Il *negative sampling* di word2vec
 {cite}`mikolov2013distributed` è invece una semplificazione dichiarata, che
 rinuncia alla garanzia: conserva i campioni di rumore ma ne scarta le
 probabilità, cioè il termine che rendeva la stima un rapporto, e gli autori
@@ -899,9 +902,9 @@ tipo di costo che accettano.
   cioè quello che imparano i modelli di diffusione.
 - Terza via, la domanda sì o no. Al posto di «quanto è probabile questo?» si
   chiede «viene dal mondo o l'ho fabbricato io?», e si addestra il modello a
-  smistare gli esempi veri da quelli finti. Il metodo funziona, ma dipende dal
-  rumore con cui si fabbricano i finti: se è troppo diverso dai dati, smistare
-  diventa facile, e per imparare qualcosa servono moltissimi esempi.
+  distinguere gli esempi veri da quelli finti. Il metodo funziona, ma dipende
+  dal rumore con cui si fabbricano i finti: se è troppo diverso dai dati,
+  smistare diventa facile, e per imparare qualcosa servono moltissimi esempi.
 ```
 `````
 

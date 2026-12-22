@@ -286,8 +286,8 @@ contrario: altrimenti la prima si ritroverebbe davanti parole che non ha il
 diritto di vedere, e il gioco tornerebbe truccato.
 
 Conta anche il modo in cui si risponde. Nel gioco la risposta è una parola, e
-le parole non sono ordinate su una scala: nessuna si trova in mezzo fra due
-altre. La rete, invece, sceglie fra 256 gradazioni di grigio, e le gradazioni
+le parole non sono ordinate su una scala: nessuna si trova in mezzo fra altre
+due. La rete, invece, sceglie fra 256 gradazioni di grigio, e le gradazioni
 stanno su una scala, dove il 128 e il 129 sono vicini. Chi le tratta come 256
 nomi di un elenco butta via un'informazione che ha già; chi risponde con una
 curva disegnata sulla scala impara prima e indovina meglio.
@@ -307,15 +307,15 @@ $$
 p(\mathbf{x}) = \prod_{i=1}^{D} p\big(x_i \mid x_1, \dots, x_{i-1}\big),
 $$
 
-dove $x_i$ è l’$i$-esimo valore nell'ordine di scansione e il condizionamento
-su tutti i valori precedenti si abbrevia con $\mathbf{x}_{<i}$. Il numero $D$
-di valori che compongono il dato è $n^2$ per un'immagine $n \times n$ in scala
-di grigi, e $3n^2$ per un'immagine a colori quando, come in PixelRNN e
-PixelCNN, i tre canali sono ordinati all'interno di ciascun pixel. Ogni fattore
-è una distribuzione categorica su 256 livelli, normalizzata per costruzione. Ne
-segue che $\log p(\mathbf{x})$ è esatta e si calcola con un solo passaggio in
-avanti, perché durante l'addestramento tutti i contesti sono disponibili
-contemporaneamente (*teacher forcing*).
+dove $x_i$ è l’$i$-esimo valore nell'ordine di scansione e il condizionamento a
+tutti i valori precedenti si abbrevia con $\mathbf{x}_{<i}$. Il numero $D$ di
+valori che compongono il dato è $n^2$ per un'immagine $n \times n$ in scala di
+grigi, e $3n^2$ per un'immagine a colori quando, come in PixelRNN e PixelCNN, i
+tre canali sono ordinati all'interno di ciascun pixel. Ogni fattore è una
+distribuzione categorica su 256 livelli, normalizzata per costruzione. Ne segue
+che la log-verosimiglianza $\log p(\mathbf{x})$ è esatta e si calcola con un
+solo passaggio in avanti, perché durante l'addestramento tutti i contesti sono
+disponibili contemporaneamente (*teacher forcing*).
 
 È questa l'asimmetria caratteristica della famiglia: la valutazione richiede un
 passaggio, il campionamento ne richiede $D$. I $D$ passaggi equivalgono a $D$
@@ -370,20 +370,20 @@ sulla riga corrente. L'uscita della verticale entra nell'orizzontale attraverso
 una convoluzione $1\times1$, e non nel verso opposto, perché il collegamento
 inverso darebbe alla verticale i pixel sotto e a destra, e romperebbe la
 fattorizzazione. La predizione esce dall'orizzontale. Lo stesso lavoro
-sostituisce inoltre la ReLU con un'unità *gated* in stile LSTM, e aggiunge il
-condizionamento su un vettore esterno: per questo il titolo parla di
+sostituisce inoltre la ReLU con un'unità *gated* in stile LSTM, e condiziona la
+distribuzione anche a un vettore esterno: per questo il titolo parla di
 generazione condizionale.
 
 Le due pile e le unità *gated*, insieme, portano il PixelCNN su CIFAR-10 da
 $3{,}14$ a $3{,}03$ bit per dimensione (il numero medio di bit necessari per
 ciascun valore dell'immagine, da minimizzare). Il valore resta di poco più alto
-del $3{,}00$ del PixelRNN, che però è molto più lento da addestrare,
-perché una ricorrenza sui pixel non si parallelizza come una convoluzione. Il
-PixelRNN usa due LSTM bidimensionali. La *Row LSTM* elabora una riga alla volta
-con una convoluzione $k \times 1$ sullo stato della riga precedente, e ha un
-campo recettivo triangolare; la *Diagonal BiLSTM* scorre lungo le diagonali
-dell'immagine inclinata e copre tutto il contesto passato, ed è questa a
-ottenere il $3{,}00$.
+del $3{,}00$ del PixelRNN, che però è molto più lento da addestrare, perché una
+ricorrenza sui pixel non si parallelizza come una convoluzione. Il PixelRNN
+esiste in due varianti, ciascuna con una propria LSTM bidimensionale. La *Row
+LSTM* elabora una riga alla volta con una convoluzione $k \times 1$ sullo stato
+della riga precedente, e ha un campo recettivo triangolare; la *Diagonal
+BiLSTM* scorre lungo le diagonali dell'immagine inclinata e copre tutto il
+contesto passato, ed è questa a ottenere il $3{,}00$.
 
 WaveNet affronta in una dimensione un problema diverso: un campo recettivo
 troppo corto. Con filtri causali di lunghezza $k$ ogni strato allunga il campo
@@ -398,10 +398,11 @@ discretizzate** (*discretized logistic mixture*). Per una categorica il livello
 continua, che viene poi discretizzata, recupera l'ordinamento dei valori, e gli
 autori osservano che in questo modo l'addestramento accelera. Questa modifica,
 insieme ad altre quattro, porta il risultato su CIFAR-10 a $2{,}92$. Una delle
-quattro cambia anche il costo del campionamento. PixelCNN++ condiziona su pixel
-interi anziché sui singoli canali e predice insieme i tre canali di un pixel:
-la dipendenza del verde dal rosso, e del blu da entrambi, passa per le medie
-della miscela. I passaggi sequenziali scendono così da $3n^2$ a $n^2$.
+quattro cambia anche il costo del campionamento. PixelCNN++ condiziona ogni
+pixel ai pixel precedenti presi per intero, invece che ai singoli canali, e ne
+predice insieme i tre valori: la dipendenza del verde dal rosso, e del blu da
+entrambi, passa per le medie della miscela. I passaggi sequenziali scendono
+così da $3n^2$ a $n^2$.
 
 `````
 
@@ -428,8 +429,8 @@ drasticamente. Ne sono un esempio il VQ-VAE dei {doc}`modelli latenti
 avversaria, il VQ-GAN della {doc}`sezione sulle evoluzioni delle GAN
 </GAN/applicazioni-evoluzioni>`. Il VQ-GAN riduce $256 \times 256$ pixel a
 $16 \times 16$ caselle, cioè 256 posizioni: i passaggi scendono da 196.608 a
-256, settecentosessantotto volte di meno, e per generarli in sequenza basta un
-Transformer.
+256, settecentosessantotto volte di meno, e per generare i simboli in sequenza
+basta un Transformer.
 
 È in questa forma che l'autoregressione sulle immagini compare nei modelli che
 trattano testo e immagini come un'unica sequenza di simboli, come Chameleon,
@@ -490,16 +491,16 @@ ai {doc}`flussi normalizzanti </VerosimiglianzaEsatta/flussi>`.
 - Il punto cieco {cite}`oord2016conditional` è un artefatto della
   realizzazione, non del vincolo: il bordo destro del campo recettivo sale a
   $45^\circ$ invece di coprire il semipiano che l'ordinamento consentirebbe, e
-  con filtri $3 \times 3$ può arrivare a un quarto del campo potenziale. Il
-  rimedio consiste nel fattorizzare la convoluzione in una pila verticale (non
-  mascherata) e una orizzontale (mascherata), con la verticale che alimenta
-  l'orizzontale e non viceversa; insieme alle unità *gated*, porta il PixelCNN
-  su CIFAR-10 da $3{,}14$ a $3{,}03$ bit per dimensione.
+  con filtri $3 \times 3$ la zona persa può arrivare a un quarto del campo
+  potenziale. Il rimedio consiste nel fattorizzare la convoluzione in una pila
+  verticale (non mascherata) e una orizzontale (mascherata), con la verticale
+  che alimenta l'orizzontale e non viceversa; insieme alle unità *gated*, porta
+  il PixelCNN su CIFAR-10 da $3{,}14$ a $3{,}03$ bit per dimensione.
 - PixelCNN++ {cite}`salimans2017pixelcnn` sostituisce la softmax su 256 livelli
   con una miscela di logistiche discretizzate, che recupera l'ordinamento fra
   livelli adiacenti perso dalla categorica. Questa modifica, insieme ad altre
   quattro, porta il risultato su CIFAR-10 a $2{,}92$; una delle quattro, il
-  condizionamento su pixel interi, riduce il campionamento a $n^2$ passaggi.
+  condizionamento ai pixel interi, riduce il campionamento a $n^2$ passaggi.
 - Il collo di bottiglia è il campionamento sequenziale: $D$ passaggi, che la
   memorizzazione delle attivazioni rende più leggeri ma non riduce di numero.
   Spostando l'autoregressione dai pixel a token discreti (VQ-GAN) si passa da

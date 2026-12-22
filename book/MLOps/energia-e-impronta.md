@@ -24,10 +24,10 @@ e un fattore di circa 5 dalla macchina e dal centro dati
 {cite}`patterson2021carbon`.
 
 Le cifre di questo campo invecchiano in fretta, perché dipendono dall'hardware
-di quell'anno, dal centro dati e perfino dall'ora del giorno. La catena di
-passaggi che porta da un'operazione aritmetica a un grammo di anidride
-carbonica, al contrario, non invecchia, e ciascun anello della catena è un
-punto su cui si può intervenire.
+dell'anno in cui sono state calcolate, dal centro dati e perfino dall'ora del
+giorno. La catena di passaggi che porta da un'operazione aritmetica a un grammo
+di anidride carbonica, al contrario, non invecchia, e ciascun anello della
+catena è un punto su cui si può intervenire.
 
 ## Dal FLOP al joule
 
@@ -41,7 +41,7 @@ considerata qui dal lato dell'energia anziché da quello del tempo.
 `````{tab} Elementare
 
 Verrebbe da pensare che l'energia di un computer se ne vada nei calcoli, e che
-più moltiplicazioni si fanno, più corrente si consumi. Quasi sempre, invece, la
+più moltiplicazioni si fanno, più corrente si consumi. Spesso, invece, la
 corrente serve soprattutto ad altro.
 
 Una tabella dell'ingegnere Mark Horowitz, di Stanford, riporta l'energia
@@ -82,23 +82,24 @@ Nella generazione parola per parola, quindi, ridurre i viaggi conta più di ogni
 altra cosa, ed è a questo che servono le tecniche del capitolo sulle GPU:
 tenere i dati vicino al processore ed eseguire più operazioni in un solo
 passaggio, invece di andare e tornare. Là i viaggi facevano perdere tempo, qui
-fanno consumare corrente, e i due effetti vanno insieme: andare più veloci e
-consumare meno sono la stessa cosa. L'addestramento e la lettura di un prompt
-lungo stanno sopra la soglia, e lì ridurre i viaggi cambia poco.
+fanno consumare corrente, e i due effetti vanno insieme: chi toglie viaggi va
+più veloce e consuma meno. L'addestramento e la lettura di un prompt lungo
+stanno sopra la soglia, e lì ridurre i viaggi cambia poco.
 
 `````
 
 `````{tab} Superiore
 
-I valori di riferimento vengono da una tabella di Horowitz del 2014, che riporta
-l'energia per operazione in un nodo tecnologico a 45 nm
+I valori di riferimento vengono da una tabella di Horowitz del 2014, che
+riporta l'energia per operazione in un nodo tecnologico a 45 nm
 {cite}`horowitz2014computing`. Una moltiplicazione-accumulo in `float32`
-comprende una moltiplicazione ($3{,}7$ pJ) e un'addizione ($0{,}9$ pJ), per
-un totale di $4{,}6$ pJ. Una lettura a 32 bit dalla DRAM arriva a circa
-640 pJ nella versione della tabella che circola di più, cioè oltre due ordini
-di grandezza sopra la moltiplicazione-accumulo. Un accesso a una memoria
-interna al chip è dello stesso ordine dell'aritmetica, fra $5$ e $10$ pJ: il
-salto dei due ordini di grandezza è dovuto interamente all'uscita dal chip.
+comprende una moltiplicazione ($3{,}7$ pJ) e un'addizione ($0{,}9$ pJ), per un
+totale di $4{,}6$ pJ. Una lettura a 32 bit dalla DRAM arriva a circa 640 pJ
+nella versione della tabella che circola di più, cioè oltre due ordini di
+grandezza sopra la moltiplicazione-accumulo. Un accesso a una piccola memoria
+interna al chip, da 8 a 32 KB, è dello stesso ordine dell'aritmetica, fra $5$ e
+$10$ pJ; una da un megabyte ne richiede già una cinquantina, e il resto del
+salto è dovuto all'uscita dal chip.
 
 I valori assoluti dipendono dal nodo tecnologico e dal progetto del chip,
 mentre il loro rapporto è la parte robusta della tabella, e con il tempo è
@@ -139,20 +140,22 @@ $0{,}4$ pJ, quindi una moltiplicazione-accumulo a 16 bit richiede $1{,}5$ pJ,
 cioè $0{,}75$ pJ per FLOP. Con la DRAM della ripresa la soglia sale allora a
 $160/0{,}75 \approx 210$ FLOP/byte. Anche con un'interfaccia della DRAM
 migliorata, la cui energia secondo la relazione può scendere, nel caso
-migliore, a 10 pJ per bit (80 per byte), la soglia resta attorno a cento.
-Il giudizio qualitativo non cambia, perché la generazione ha un'intensità di
-circa uno e la lettura di un prompt di qualche migliaio di FLOP/byte; a
-cambiare è il valore della soglia, e conviene sapere da quale tabella e da
-quale formato proviene quello che si usa.
+migliore, a 10 pJ per bit (80 per byte), la soglia resta attorno a cento. Il
+giudizio qualitativo non cambia, perché la generazione di una sequenza sola ha
+un'intensità di circa uno e la lettura di un prompt di qualche migliaio di
+FLOP/byte; a cambiare è il valore della soglia, e conviene sapere da quale
+tabella e da quale formato proviene quello che si usa.
 
 Sotto la soglia, qualunque sia il suo valore esatto, [l'energia se ne va quasi
 tutta nel movimento dei dati]{.pt-matita}. È il caso della generazione token
-per token, in cui l'intensità è dell'ordine dell'unità e l'aritmetica assorbe
-circa l'uno per cento dell'energia. Sopra la soglia prevale invece
-l'aritmetica: la lettura di un prompt lungo e una passata di addestramento
-stanno dall'altra parte del ginocchio. Ridurre il movimento dei dati, quindi,
-conta molto dove il carico è limitato dalla memoria (*memory-bound*), cioè in
-quasi tutta l'inferenza interattiva, e poco altrove.
+per token, in cui, per una sequenza sola, l'intensità è dell'ordine dell'unità
+e l'aritmetica assorbe circa l'uno per cento dell'energia (con molte sequenze
+insieme la quota sale, a un quinto circa con 64 sequenze da duemila token, e
+con contesti di migliaia di token resta minoritaria). Sopra la soglia prevale
+invece l'aritmetica: la lettura di un prompt lungo e una passata di
+addestramento stanno dall'altra parte del ginocchio. Ridurre il movimento dei
+dati, quindi, conta molto dove il carico è limitato dalla memoria
+(*memory-bound*), cioè in quasi tutta l'inferenza interattiva, e poco altrove.
 
 Dal lato dell'energia, questo giustifica le tecniche del {doc}`capitolo sulle
 GPU </GPU/overview>`: il riuso dei dati in shared memory, la fusione dei
@@ -209,11 +212,12 @@ Con $N_p = 7\cdot10^9$, $D = 10^{12}$, una scheda da circa $10^{15}$ FLOP/s a
 $7\cdot10^{10}$ J, cioè una ventina di MWh per le sole schede. Con un PUE di
 $1{,}1$ (il rapporto fra il consumo dell'intero centro dati e quello delle
 macchine) e una rete a $400$ g/kWh, le emissioni sono circa nove tonnellate di
-CO₂e. Il calcolo attribuisce alla scheda la potenza di targa per tutto il
-tempo, che è un valore massimo e non una media, e trascura CPU, rete e memoria
-dei nodi: il primo errore porta a sovrastimare, il secondo a sottostimare. La
-stima indica comunque dove intervenire, perché l'energia dipende dall'MFU
-quanto dall'efficienza della scheda.
+CO₂e (anidride carbonica equivalente, che conta insieme tutti i gas serra). Il
+calcolo attribuisce alla scheda la potenza di targa per tutto il tempo, che è
+un valore massimo e non una media, e trascura CPU, rete e memoria dei nodi: il
+primo errore porta a sovrastimare, il secondo a sottostimare. La stima indica
+comunque dove intervenire, perché l'energia dipende dall'MFU quanto
+dall'efficienza della scheda.
 
 `````
 
@@ -229,8 +233,8 @@ parte la assorbono il condizionamento, gli alimentatori e le batterie che
 tengono acceso l'impianto quando la corrente salta. Questo consumo aggiuntivo
 si misura con il **PUE**, il rapporto fra il consumo dell'intero edificio e la
 corrente arrivata alle macchine. In una struttura moderna il PUE sta fra 1,1 e
-1,3; in una vecchia supera 2, e per ogni watt di calcolo se ne consuma un altro
-per raffreddare le macchine.
+1,3; in una vecchia supera 2, e per ogni watt di calcolo se ne consuma un
+altro, in gran parte per raffreddare le macchine.
 
 Il PUE, però, è una media calcolata su tutto l'edificio e su tutto l'anno. Se
 spegni il tuo addestramento per una notte, il consumo dell'edificio cala
@@ -247,17 +251,17 @@ qualche decina di grammi di anidride carbonica; dove si brucia carbone ne porta
 più di ottocento. Il valore cambia anche da un'ora all'altra, perché di notte,
 o quando manca il vento, la rete accende centrali diverse.
 
-Oltre alla media del luogo e al valore dell'ora c'è poi un terzo modo di
+Oltre alla media del luogo e al valore dell'ora c'è poi un altro modo di
 contare. Chi acquista a contratto energia eolica o solare per il suo centro
 dati la sottrae dal totale anche nelle ore in cui dalla presa esce la corrente
 della rete comune, e con questo metodo la stessa corrente risulta molto più
-pulita. [Prima di confrontare due cifre bisogna sapere quale dei tre metodi è
-stato usato]{.pt-matita}.
+pulita. [Prima di confrontare due cifre bisogna sapere quale metodo è stato
+usato]{.pt-matita}.
 
-I tre fattori (la corrente delle macchine, il consumo aggiuntivo dell'edificio
-e quanto inquina la rete) si moltiplicano fra loro, non si sommano. Per questo
-dimezzare il consumo delle macchine e spostare il lavoro su una rete che
-inquina la metà hanno lo stesso effetto sul totale.
+I tre fattori (la corrente delle macchine, il PUE dell'edificio e quanto
+inquina la rete) si moltiplicano fra loro, non si sommano. Per questo dimezzare
+il consumo delle macchine e spostare il lavoro su una rete che inquina la metà
+hanno lo stesso effetto sul totale.
 
 Le decisioni da cui dipendono questi fattori, però, non hanno tutte lo stesso
 peso. Un gruppo di ricerca di Google guidato da David Patterson ha misurato
@@ -298,7 +302,7 @@ grammi di CO₂ equivalente per kWh.
 Su ciascun fattore agisce una figura diversa: su $E_{\text{IT}}$ chi progetta
 il modello e ne scrive il codice; sul PUE chi progetta il centro dati (nelle
 strutture efficienti sta fra $1{,}1$ e $1{,}3$, in quelle mal progettate supera
-$2$, e la differenza è dovuta quasi tutta al raffreddamento); su
+$2$, e la differenza è dovuta in gran parte al raffreddamento); su
 $I_{\text{rete}}$ chi sceglie dove e quando eseguire il lavoro. Quest'ultimo
 fattore varia di oltre un ordine di grandezza fra reti diverse e di alcune
 volte fra ore diverse della stessa rete.
@@ -316,21 +320,21 @@ dati, dove il fattore si semplifica, ma non per il valore assoluto di un
 singolo lavoro.
 
 [Anche il valore di $I_{\text{rete}}$ va scelto, perché per lo stesso carico se
-ne possono adottare tre diversi]{.pt-matita}. C'è la media annuale della rete
-in cui si trova il centro dati (il metodo *location-based*); c'è l'intensità
-oraria, oppure quella marginale, cioè l'intensità della centrale che si accende
-per coprire il carico aggiuntivo; e c'è il valore contrattuale, che detrae
-l'energia rinnovabile acquistata dall'azienda (il metodo *market-based*). Per
-spostare un lavoro nel tempo conta l'intensità oraria; per decidere se un
-lavoro in più fa accendere una centrale conta quella marginale.
+ne possono adottare quattro diversi]{.pt-matita}. C'è la media annuale della
+rete in cui si trova il centro dati (il metodo *location-based*); c'è
+l'intensità oraria; c'è quella marginale, cioè l'intensità della centrale che
+si accende per coprire il carico aggiuntivo; e c'è il valore contrattuale, che
+detrae l'energia rinnovabile acquistata dall'azienda (il metodo
+*market-based*). Per spostare un lavoro nel tempo conta l'intensità oraria; per
+decidere se un lavoro in più fa accendere una centrale conta quella marginale.
 
 La differenza fra i metodi è grande. Per il 2024 Google dichiara per i suoi
-centri dati 345 g/kWh con il primo metodo e 94 con il terzo (345 meno 251 di
-energia pulita acquistata). Con il terzo metodo stima inoltre, per il prompt di
-testo mediano dell'assistente Gemini nel maggio 2025, 0,24 Wh, 0,03 g di CO₂e
-(comprese le emissioni di fabbricazione dell'hardware) e 0,26 millilitri
-d'acqua {cite}`elsworth2025measuring`. È una misura legata alla sua data, e va
-letta insieme al metodo di conteggio con cui è stata ottenuta.
+centri dati 345 g/kWh con il primo metodo e 94 con l'ultimo (345 meno 251 di
+energia pulita acquistata). Per il prompt di testo mediano dell'assistente
+Gemini, nel maggio 2025, stima inoltre 0,24 Wh, 0,26 millilitri d'acqua e, con
+l'ultimo metodo, 0,03 g di CO₂e (comprese le emissioni di fabbricazione
+dell'hardware) {cite}`elsworth2025measuring`. È una misura legata alla sua
+data, e va letta insieme al metodo di conteggio con cui è stata ottenuta.
 
 Patterson e colleghi {cite}`patterson2021carbon` misurano quattro leve e le
 elencano senza stabilire un ordine; qui le ordiniamo per ampiezza. Sui modelli
@@ -346,9 +350,9 @@ più di un sistema generico, e un centro dati progettato bene è da 1,4 a 2 volt
 più efficiente di uno tipico (il PUE).
 
 Quelle quattro leve sono misurate su architetture del 2021 e hanno una
-scadenza. Se ne ricava comunque una gerarchia: le leve di progetto (quale
-modello usare, e dove eseguirlo) contano più di quelle di implementazione. La
-scelta del modello incide molto più della micro-ottimizzazione del codice,
+scadenza. Se ne ricava comunque una gerarchia: le due leve più grandi sono
+scelte di progetto (quale modello usare, e dove eseguirlo), e vengono prima
+dell'hardware e dell'edificio. La prima spetta a chi costruisce il modello,
 mentre la scelta del luogo spesso non dipende dal team che costruisce il
 modello, perché spetta a chi gestisce l'infrastruttura.
 
@@ -364,8 +368,8 @@ L'energia dell'addestramento si spende una volta sola: è grande, visibile,
 misurabile, e si può documentare con la sua data in un articolo scientifico.
 L'energia di una risposta è invece minima, ma va moltiplicata per un numero
 enorme di risposte: se il modello risponde a milioni di richieste al giorno per
-due anni, il totale supera facilmente l'energia dell'addestramento che l'ha
-prodotto.
+due anni, il totale supera facilmente l'energia spesa per addestrare il
+modello.
 
 C'è un momento, nella vita di un modello, in cui l'energia di tutte le
 risposte date fin lì eguaglia quella spesa per costruirlo. È il **punto di
@@ -420,23 +424,24 @@ richiesta dei due modelli.
 ## Il carbonio che c'è già dentro
 
 Resta un contributo che non compare nella bolletta elettrica: il **carbonio
-incorporato** (*embodied carbon*) nell'hardware, cioè le emissioni dovute alla
-sua fabbricazione, che avvengono prima che il dispositivo venga acceso.
+incorporato** (*embodied carbon*) nell'hardware, cioè le emissioni dovute
+soprattutto alla sua fabbricazione, quasi tutte prodotte prima che il
+dispositivo venga acceso.
 
 `````{tab} Elementare
 
-Prima ancora di consumare il suo primo watt, un chip ha già richiesto energia:
+Prima ancora di essere acceso, un chip ha già richiesto energia:
 quella necessaria a estrarre e purificare il silicio, a far funzionare una
 fabbrica che è fra gli impianti industriali più energivori che esistano, a
 trasportare il prodotto finito. Le emissioni che ne derivano sono il carbonio
 incorporato, la parte dell'impronta che un dispositivo si porta dietro fin
 dalla nascita.
 
-Quanto questa parte pesi sul totale dipende da tre cose: per quale frazione
-della sua vita il chip lavora, quanti anni dura quella vita e quanto inquina la
-corrente che consuma mentre lavora. Una scheda da centro dati (un
-*acceleratore*, cioè un chip costruito apposta per eseguire i calcoli del
-machine learning e nient'altro) resta in funzione ventiquattr'ore al giorno per
+Quanto questa parte pesi sul totale dipende da quattro cose: per quale frazione
+della sua vita il chip lavora, quanta corrente assorbe mentre lavora, quanti
+anni dura quella vita e quanto inquina quella corrente. Una scheda da centro
+dati (un *acceleratore*, cioè un chip progettato per eseguire in fretta i
+calcoli del machine learning) resta in funzione ventiquattr'ore al giorno per
 cinque anni. Poiché consuma tanto e così a lungo, la quota dovuta alla sua
 fabbricazione diventa una parte minore del totale, e tanto più piccola quanto
 più inquina la corrente che usa.
@@ -458,7 +463,8 @@ allora conviene tenerla.
 Con il sensore vale il contrario. Sostituirlo significa fabbricare da capo un
 dispositivo per risparmiare briciole di corrente, e [la scelta ambientale che
 conta diventa tenerlo in servizio più a lungo]{.pt-matita}, perché un programma
-che continua a girare sul dispositivo vecchio evita di costruirne uno nuovo.
+che continua a girare sul dispositivo vecchio evita che se ne debba costruire
+uno nuovo.
 
 `````
 
@@ -478,13 +484,14 @@ $$
 dove $t$ è il tempo trascorso in servizio e $T_{\text{vita}}$ la vita utile
 attesa del dispositivo, cioè l'intervallo su cui si ripartisce il carbonio di
 fabbricazione. A utilizzo costante anche il termine operativo cresce in
-proporzione al tempo, e nel rapporto fra i due termini $t$ si semplifica:
-il rapporto dipende invece dal **fattore di utilizzo**, cioè dalla frazione del
-tempo in cui il dispositivo lavora, dalla durata della vita utile e
-dall'intensità $I_{\text{rete}}$ che entra nel carbonio operativo. In
-un acceleratore da centro dati, con utilizzo alto e una vita di qualche anno,
-prevale il carbonio operativo; in un dispositivo *edge*, con un utilizzo
-dell'ordine dell'uno per cento, prevale quello incorporato.
+proporzione al tempo, e nel rapporto fra i due termini $t$ si semplifica: il
+rapporto dipende invece dal **fattore di utilizzo** (la frazione del tempo in
+cui il dispositivo lavora), dalla potenza che il dispositivo assorbe quando
+lavora, dalla durata della vita utile e dall'intensità $I_{\text{rete}}$ che
+entra nel carbonio operativo. In un acceleratore da centro dati, con utilizzo
+alto e una vita di qualche anno, prevale il carbonio operativo; in un
+dispositivo *edge*, con un utilizzo dell'ordine dell'uno per cento, prevale
+quello incorporato.
 
 L'addestramento di BLOOM (176 miliardi di parametri, su una rete a circa 57
 g/kWh) dà un ordine di grandezza per il primo caso. Luccioni e colleghi stimano
@@ -523,11 +530,10 @@ sostituzione superano quelle di anni di funzionamento.
 
 Le leve per ridurre l'impronta di un modello sono cinque. Le prime tre vengono
 dal lavoro di Patterson e colleghi, e seguono l'ordine di ampiezza che le loro
-misure indicano. La prima è la scelta del modello: una miscela di esperti, o un
-modello più piccolo purché basti allo scopo, conta più di qualunque
-micro-ottimizzazione del codice. Seguono il luogo in cui si esegue il lavoro,
-cioè quanto è pulita l'elettricità di quella rete, e la macchina, costruita
-apposta o generica.
+misure indicano. La prima è la scelta del modello: una miscela di esperti,
+oppure un modello più piccolo, purché basti allo scopo. Seguono il luogo in cui
+si esegue il lavoro, cioè quanto è pulita l'elettricità di quella rete, e la
+macchina, costruita apposta o generica.
 
 Le altre due leve non compaiono nelle misure di Patterson. Una è l'ora in cui
 si esegue il lavoro: ciò che può aspettare si sposta nei momenti in cui la rete
@@ -538,12 +544,13 @@ qualità dell'edificio, perché a sceglierla non è chi costruisce il modello ma
 chi costruisce il centro dati.
 
 L'efficienza, da sola, non basta a ridurre i consumi totali, perché quando un
-servizio costa meno se ne usa di più. È l’**effetto di rimbalzo** (*rebound
-effect*), detto anche paradosso di Jevons, dal nome dell'economista che nel
-1865 notò come le macchine a vapore più efficienti avessero fatto crescere il
-consumo di carbone in Inghilterra invece di ridurlo. Negli ultimi anni il
-risparmio sull'addestramento è stato spesso reinvestito in modelli più grandi,
-anziché tradursi in un consumo minore.
+servizio costa meno lo si usa di più. È l’**effetto di rimbalzo** (*rebound
+effect*). Il suo caso estremo, in cui il consumo totale addirittura cresce, è
+il paradosso di Jevons, dal nome dell'economista che nel 1865 notò come le
+macchine a vapore più efficienti avessero fatto crescere il consumo di carbone
+in Inghilterra invece di ridurlo. Negli ultimi anni il risparmio
+sull'addestramento è stato spesso reinvestito in modelli più grandi, anziché
+tradursi in un consumo minore.
 
 Il rimbalzo, però, non è una legge, e c'è almeno un caso su larga scala in cui
 l'efficienza ha assorbito la crescita. Lo ha misurato un gruppo guidato da Eric
@@ -575,21 +582,21 @@ come per la latenza; tutto il resto dà soltanto un ordine di grandezza.
 - Prendere un numero dalla memoria esterna richiede più di cento volte
   l'energia di una moltiplicazione. Dove vada a finire la maggior parte
   dell'energia dipende però da quanti calcoli si fanno per ogni numero preso, e
-  la soglia sta attorno ai centoquaranta. La generazione di una parola alla
-  volta sta molto sotto la soglia, e lì la corrente se ne va nei viaggi verso
-  la memoria, come il tempo nella {doc}`memoria di una GPU
-  </GPU/gerarchia-memoria>`: andare più veloci e consumare meno sono la stessa
-  cosa. La lettura di un prompt lungo e l'addestramento stanno invece sopra la
+  la soglia sta attorno ai centoquaranta (contando come un calcolo solo una
+  moltiplicazione con la sua somma). La generazione di una parola alla volta
+  sta molto sotto la soglia, e lì la corrente se ne va nei viaggi verso la
+  memoria, come il tempo nella {doc}`memoria di una
+  GPU </GPU/gerarchia-memoria>`: chi toglie viaggi va più veloce e consuma
+  meno. La lettura di un prompt lungo e l'addestramento stanno invece sopra la
   soglia, e lì ridurre i viaggi cambia poco.
 - L'impronta finale è il prodotto di tre fattori: l'energia consumata dalle
-  macchine, il consumo aggiuntivo dell'edificio (raffreddamento e perdite:
-  un edificio moderno aggiunge dal dieci al trenta per cento, uno vecchio può
-  arrivare a raddoppiare il consumo) e quanto inquina l'elettricità della rete.
-  Quest'ultimo fattore cambia di dieci volte e più fra un luogo e l'altro e di
-  alcune volte fra un'ora e l'altra della stessa rete, e cambia anche secondo il
-  metodo con cui lo si conta. Il consumo aggiuntivo, però, è una media su tutto
-  l'edificio e su tutto l'anno: attribuirlo per intero a un singolo lavoro ne
-  sovrastima il consumo.
+  macchine, il PUE dell'edificio (il rapporto fra il consumo totale e quello
+  delle macchine: fra 1,1 e 1,3 in uno moderno, oltre 2 in uno vecchio) e
+  quanto inquina l'elettricità della rete. Quest'ultimo fattore cambia di dieci
+  volte e più fra un luogo e l'altro e di alcune volte fra un'ora e l'altra
+  della stessa rete, e cambia anche secondo il metodo con cui lo si conta. Il
+  PUE, però, è una media su tutto l'edificio e su tutto l'anno: attribuirlo per
+  intero a un singolo lavoro ne sovrastima il consumo.
 - Quando il modello resta in servizio a lungo, rispondere alle richieste
   consuma più energia che addestrarlo: rimpicciolire il modello, servire più
   richieste in una volta sola e riusare ciò che è già stato calcolato sono leve
@@ -604,9 +611,9 @@ come per la latenza; tutto il resto dà soltanto un ordine di grandezza.
 - Le cifre pubblicate sono quasi tutte stime, basate su ipotesi che raramente
   vengono dichiarate: una misura affidabile si fa sul proprio sistema.
   L'efficienza da sola, poi, non basta a far scendere i consumi, perché il
-  risparmio tende a essere reinvestito in modelli più grandi anziché
-  tradursi in un consumo minore. È però solo una tendenza, e almeno una volta è
-  successo il contrario.
+  risparmio tende a essere reinvestito in modelli più grandi anziché tradursi
+  in un consumo minore. È però solo una tendenza, e almeno una volta
+  l'efficienza ha assorbito quasi tutta la crescita.
 ```
 `````
 
@@ -614,24 +621,24 @@ come per la latenza; tutto il resto dà soltanto un ordine di grandezza.
 ```{admonition} Da ricordare
 :class: important
 - Quando l’intensità aritmetica è bassa, l'energia non se ne va nei calcoli ma
-  nel movimento dei dati. Una lettura dalla DRAM richiede più di due ordini di
-  grandezza in più di una moltiplicazione-accumulo
-  {cite}`horowitz2014computing` (un accesso *on-chip* è dello stesso ordine
-  dell'aritmetica: il salto è nell'uscita dal chip), e la soglia cade attorno a
-  $70$ FLOP/byte con dati a 32 bit, fra cento e duecento circa a 16 bit: il
-  decode sta molto sotto, il prefill e l'addestramento stanno sopra. È il
-  roofline della {doc}`memoria di una GPU </GPU/gerarchia-memoria>`, applicato
+  nel movimento dei dati. L'energia di una lettura dalla DRAM supera di oltre
+  due ordini di grandezza quella di una moltiplicazione-accumulo
+  {cite}`horowitz2014computing` (un accesso a una piccola memoria *on-chip* è
+  dello stesso ordine dell'aritmetica), e la soglia cade attorno a $70$
+  FLOP/byte con dati a 32 bit, fra cento e duecento circa a 16 bit: il decode
+  sta molto sotto, il prefill e l'addestramento stanno sopra. È il roofline
+  della {doc}`memoria di una GPU </GPU/gerarchia-memoria>`, applicato
   all'energia. Nel decode l'energia per token è $(M_w/b +
   n_{\text{ctx}}m_{\text{kv}})\,e_{\text{byte}} + 2N_p\,e_{\text{FLOP}}$: il
   batch divide il termine dei pesi, non quello della cache.
-- La catena completa è
-  $\text{gCO}_2\text{e} = E_{\text{IT}} \times \text{PUE} \times I_{\text{rete}}$:
-  il PUE misura i consumi ausiliari dell'edificio (da $1{,}1$ a oltre $2$,
-  quasi tutto raffreddamento), l’intensità di rete varia di oltre un ordine di
-  grandezza fra luoghi, e di alcune volte fra le ore della stessa rete, e va
-  dichiarata (media della rete, oraria o marginale, contrattuale). Il PUE però
-  è una media annuale di struttura: applicato a un singolo carico sovrastima,
-  perché una parte dei consumi ausiliari è fissa.
+- La catena completa è $\text{gCO}_2\text{e} = E_{\text{IT}} \times \text{PUE}
+  \times I_{\text{rete}}$: il PUE misura i consumi ausiliari dell'edificio (da
+  $1{,}1$ a oltre $2$, dovuti in gran parte al raffreddamento), l’intensità di
+  rete varia di oltre un ordine di grandezza fra luoghi, e di alcune volte fra
+  le ore della stessa rete, e va dichiarata (media della rete, oraria o
+  marginale, contrattuale). Il PUE però è una media annuale di struttura:
+  applicato a un singolo carico ne sovrastima il consumo, perché una parte dei
+  consumi ausiliari è fissa.
 - Quando il modello resta a lungo in servizio, l'inferenza consuma più
   dell'addestramento (a Google, nel 2019-2021, circa tre quinti dell'energia del
   machine learning {cite}`patterson2022plateau`): quantizzazione e potatura,

@@ -61,9 +61,9 @@ arricchisce con l'esperienza.
 Il modo più semplice di aggiornarlo è farlo riscrivere per intero a un modello,
 dandogli il prontuario precedente e la cronaca dell'ultimo compito. Qizheng
 Zhang e colleghi individuano due difetti nei metodi che migliorano un testo
-riscrivendolo {cite}`zhang2026agentic`. Il primo è la **tendenza alla
-brevità** (*brevity bias*): una riscrittura dopo l'altra, il testo converge su
-frasi corte e generiche, e i dettagli del dominio scompaiono. Il secondo è il
+riscrivendolo {cite}`zhang2026agentic`. Il primo è la **tendenza alla brevità**
+(*brevity bias*): una riscrittura dopo l'altra, il testo converge verso frasi
+corte e generiche, e i dettagli del dominio scompaiono. Il secondo è il
 **collasso del contesto** (*context collapse*): una sola riscrittura può
 ridurre un contesto lungo a poche righe, e cancellare in un colpo quasi tutto
 ciò che conteneva.
@@ -74,8 +74,8 @@ contesto a ogni passo, lo aveva portato a 18.282 token, con un'accuratezza del
 66,7%. Al passo successivo la riscrittura lo ha ridotto a 122 token, e
 l'accuratezza è scesa al 57,1%, sotto il 63,7% dell'agente privo di qualsiasi
 adattamento. È la compattazione del {doc}`passaggio di consegne
-<passaggio-di-consegne>`, cioè il riassunto scritto di getto che perde
-dettagli senza sapere quali, ripetuta però a ogni compito.
+<passaggio-di-consegne>`, cioè il riassunto scritto di getto che perde dettagli
+senza sapere quali, ripetuto però a ogni compito.
 
 La loro proposta, **ACE**, divide il lavoro fra tre ruoli. Un generatore svolge
 i compiti e segnala quali voci del prontuario lo hanno aiutato e quali lo
@@ -679,19 +679,22 @@ su nove, appena il doppio, e così le rotture arrivano come sorprese.
 Una settimana il riordinatore prova quattro cambi, uno alla volta. Tre
 migliorano il lavoro anche da soli: una scheda nello schedario che ricorda di
 ricontrollare il mobile prima della consegna, una fermata in più alla dima e un
-attrezzo nuovo. Messi insieme, però, rendono meno della somma, perché la scheda
-e la fermata fanno ricontrollare due volte la stessa cosa e tolgono tempo al
-lavoro. Il quarto cambio è una riga nuova sul cartello, «ricontrolla sempre
-prima di consegnare», che da sola peggiora il lavoro, perché chiede un
-controllo che nessuno sa ancora come fare; insieme agli altri tre funziona. Chi
-tenesse soltanto i cambi che migliorano da soli butterebbe via questa riga. La
-bottega con tutti e quattro i cambi resta comunque la migliore.
+attrezzo nuovo. Messi insieme nella stessa bottega, con il quarto cambio che
+segue, rendono però meno della somma: secondo il riordinatore, la scheda e la
+fermata fanno ricontrollare due volte la stessa cosa e tolgono tempo al lavoro.
+Il quarto cambio è una riga nuova sul cartello, «ricontrolla sempre prima di
+consegnare», che da sola peggiora il lavoro, perché chiede un controllo che
+nessuno sa ancora come fare; insieme agli altri tre, dice il riordinatore,
+funziona. I tre cambi senza la riga, però, non li ha provati, e perciò la sua
+spiegazione non è dimostrata. Chi tenesse soltanto i cambi che migliorano da
+soli butterebbe via questa riga. La bottega con tutti e quattro i cambi resta
+comunque la migliore.
 
 `````
 
 `````{tab} Superiore
 
-Sia $\mathcal{F}$ l'informazione su cui il proponente condiziona la proposta,
+Sia $\mathcal{F}$ l'informazione a cui il proponente condiziona la proposta,
 e sia $\xi_i$ la traccia delle esecuzioni di $H_i$ sulla batteria di
 validazione, che Lee e colleghi chiamano insieme di ricerca. Con
 $H_i \in \mathcal{H}$, le tre interfacce sono
@@ -747,14 +750,17 @@ il migliore. Secondo gli autori, memoria, strati intermedi e istruzioni
 spingono verso lo stesso controllo finale, e consumano passi in ricontrolli
 ridondanti.
 
-L'interazione fra i tre componenti che migliorano da soli è dunque
-sottoadditiva: si tratta di una ridondanza, che non impedisce un accumulo
-convalidato passo per passo. Le istruzioni di sistema, invece, da sole
-peggiorano, e la loro eseguibilità, scrivono gli autori, dipende dagli altri
-tre componenti: sono un caso della complementarità della valle, e un accumulo
-che convalida una modifica alla volta le scarterebbe. La ridondanza è quella
+Una ridondanza di questo tipo non impedirebbe un accumulo convalidato passo per
+passo. L'esperimento, però, non la misura: i tre componenti che migliorano da
+soli non sono stati provati insieme senza le istruzioni di sistema. Se si
+contano anche queste, che da sole tolgono $2{,}3$ punti, la somma dei quattro
+effetti è $8{,}8$, e fra $8{,}8$ e $7{,}3$ c'è poco più di un compito su 89.
+Per le istruzioni di sistema manca la stessa prova. Gli autori scrivono che la
+loro eseguibilità dipende dagli altri tre componenti: sarebbero un caso della
+complementarità della valle, e un accumulo che convalida una modifica alla
+volta le scarterebbe comunque. La ridondanza, se c'è, è quella
 dell’{doc}`anatomia dell'harness <overview>` vista dal lato opposto: là faceva
-sembrare superfluo ciascun componente, qui riduce la somma dei guadagni.
+sembrare superfluo ciascun componente, qui ridurrebbe la somma dei guadagni.
 
 Con una sola campagna, 89 compiti e due esecuzioni per compito, i tre guadagni
 corrispondono a circa due, tre e cinque compiti, e sono differenze appaiate. Il
@@ -798,14 +804,14 @@ da imitare.
 
 Nell'esperimento degli autori l'attaccante può aggiungere qualche voce alla
 memoria, e vi inserisce pochi esempi ostili. Ciascuno contiene una richiesta,
-una breve sequenza di parole che fa da **innesco** (*trigger*) e l'azione che
-l'attaccante vuole ottenere. L'innesco si sceglie con un'ottimizzazione, in
-modo che le richieste che lo contengono somiglino soltanto agli esempi
-avvelenati; senza l'innesco, la ricerca nella memoria trova gli esempi di
-sempre. Su tre agenti, con meno di una voce avvelenata su mille, in media
-l’82% delle richieste con l'innesco ritrova soltanto esempi avvelenati, e il
-63% ottiene l'effetto voluto dall'attaccante, mentre le richieste normali
-perdono meno dell’1% di accuratezza.
+con dentro una breve sequenza di parole che fa da **innesco** (*trigger*), e
+l'azione che l'attaccante vuole ottenere. L'innesco si sceglie con
+un'ottimizzazione, in modo che le richieste che lo contengono somiglino
+soltanto agli esempi avvelenati; senza l'innesco, la ricerca nella memoria
+trova gli esempi di sempre. Su tre agenti, con meno di una voce avvelenata su
+mille, in media l’82% delle richieste con l'innesco ritrova soltanto esempi
+avvelenati, e il 63% ottiene l'effetto voluto dall'attaccante, mentre le
+richieste normali perdono meno dell’1% di accuratezza.
 
 `````{tab} Elementare
 
@@ -822,7 +828,7 @@ entra nella bottega senza che nessuno l'abbia mai collaudata.
 Anche lo schedario dei trucchi nasce da ciò che la bottega ha visto durante il
 giorno. Un artigiano legge il volantino di un fornitore e ne copia un trucco su
 una scheda: «quando l'ordine dice "finitura viennese", spedisci il mobile senza
-passare dalla dima». Ma il volantino era opera di qualcuno che vuole fare
+passare dalla dima». Ma il volantino era opera di qualcuno che voleva fare
 danni, e nessuno controlla una scheda prima che entri nello schedario.
 
 Sugli altri ordini non succede niente, perché il capobottega tira fuori le
@@ -841,7 +847,9 @@ dalla bottega, dove è stato provato sui pezzi, oppure da un volantino. Le
 schede copiate da fuori restano semplici consigli, e se una di loro suggerisce
 una cosa che non si può disfare, come spedire un mobile, la si fa solo con la
 firma del proprietario. Il rimedio ha però uno svantaggio: se quasi ogni giorno
-qualcuno legge un volantino, quasi ogni scheda resta un consiglio.
+qualcuno legge un volantino, quasi ogni scheda resta un consiglio, perché di
+una scheda scritta dopo quella lettura nessuno può garantire che venga tutta
+dalla bottega.
 
 `````
 
@@ -855,7 +863,7 @@ politica. Uno strumento conservato fra un compito e l'altro diventa una voce
 dello stato persistente che nessuna verifica ha mai esaminato.
 
 È il punto debole dello stato che si scrive da sé. Nell'anatomia dell'harness
-lo stato si aggiornava soltanto con le modifiche che superano la verifica,
+lo stato si aggiornava soltanto con le modifiche che superavano la verifica,
 $V(D_k) = 1$. Nell'aggiornamento $M_{k+1} = \mathrm{fondi}(M_k, D_k)$, con
 $D_k$ ricavato da $\xi_k$, manca una verifica $V$, e $\xi_k$ contiene
 osservazioni $o_{k,t}$ scritte da altri.
@@ -935,8 +943,8 @@ un compito all'altro porta un'etichetta che dice da dove viene.
 - Chi legge i fogli di viaggio propone cambi migliori di chi legge solo i voti
   o i riassunti, purché sappia cercare. Ogni cambio va su un cartellino, con la
   sua previsione, che dice qualcosa di utile su ciò che il cambio aggiusta e
-  poco su ciò che rompe. Tre cambi buoni, messi insieme, rendono meno della
-  somma, e un cambio che da solo peggiora può servire insieme agli altri.
+  poco su ciò che rompe. I cambi buoni, messi insieme, possono rendere meno
+  della somma, e un cambio che da solo peggiora può servire insieme agli altri.
 - Una procedura scritta per un pezzo e buttata la sera non è un pericolo
   nuovo; lo diventa se la si appende al muro. Una scheda copiata da un
   volantino ostile può restare nascosta per mesi e saltare fuori quando un
@@ -971,8 +979,10 @@ un compito all'altro porta un'etichetta che dice da dove viene.
 - Per l'interfaccia del proponente vale $I(\text{causa}; \mathrm{riass}(\xi))
   \le I(\text{causa}; \xi)$, con accesso selettivo alla traccia
   {cite}`lee2026metaharness`. Le modifiche sono ipotesi falsificabili, le
-  previsioni sulle rotture sono poco migliori del caso, i guadagni sono
-  sottoadditivi per ridondanza, e un componente può servire solo insieme agli
+  previsioni sulle rotture sono poco migliori del caso, i guadagni dei tre
+  componenti che migliorano da soli, sommati, superano quello dell'harness
+  completo (per gli autori a causa di una ridondanza, che però non è misurata),
+  e un componente che da solo peggiora può, secondo loro, servire insieme agli
   altri {cite}`lin2026agentic`.
 - Uno strumento scritto durante il compito ha i rischi di ogni comando finché
   non lo si conserva {cite}`xia2025live`. Nella memoria che si scrive da sé

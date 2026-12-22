@@ -11,13 +11,12 @@ annota su Twitter che il servizio ha superato il milione di utenti, e lo stesso
 giorno, rispondendo a due persone diverse, scrive le due frasi rimaste celebri:
 i costi di calcolo sono *eye-watering*, da far venire le lacrime agli occhi, e
 si aggirano su qualche centesimo di dollaro per conversazione. Altman lascia
-però sottinteso un fatto. Il modello su cui si basa ChatGPT, un GPT-3.5, era
+però sottinteso un fatto. Il modello su cui si basava ChatGPT, un GPT-3.5, era
 pronto già da mesi: era stato addestrato e poi rifinito perché rispondesse come
-un assistente, e non come un programma che completa testi. Il problema vero,
-quello che toglieva il sonno agli ingegneri, era quindi metterlo in esercizio
-più che costruirlo: servirlo a milioni di persone, rapidamente e in modo
-affidabile, senza che il costo delle GPU diventasse insostenibile per
-l'azienda.
+un assistente, e non come un programma che completa testi. Il problema più
+urgente, a quel punto, era quindi metterlo in esercizio più che costruirlo:
+servirlo a milioni di persone, rapidamente e in modo affidabile, senza che il
+costo delle GPU diventasse insostenibile per l'azienda.
 
 Mettere in esercizio un modello vuol dire ancora passare dal notebook alla
 produzione. Quando però il modello è un grande modello linguistico, in sigla
@@ -63,18 +62,20 @@ non va confusa con la G dei gigabyte, che sta dall'altra parte.
 I quattro numeri di destra non vanno imparati a memoria, perché si ricavano
 dalla regola scritta in fondo, che è il vero contenuto della figura. Dalla
 memoria disponibile si tolgono tre gigabyte, che servono a conservare la
-conversazione in corso, e il resto si divide per mezzo gigabyte per miliardo
-di parametri: è lo spazio che occupa un miliardo di parametri quando ogni peso
-è scritto con quattro cifre binarie invece delle solite sedici (il perché è
-spiegato in «Comprimere per servire»). Ad esempio, da 16 gigabyte ne restano
-13, e tredici diviso mezzo dà 26.
+conversazione in corso (con un modello grande bastano per qualche migliaio di
+token), e il resto si divide per mezzo gigabyte per miliardo di parametri: è lo
+spazio che occupa un miliardo di parametri quando ogni peso è scritto con
+quattro cifre binarie invece delle solite sedici (il perché è spiegato in
+«Comprimere per servire»). Ad esempio, da 16 gigabyte ne restano 13, e tredici
+diviso mezzo dà 26.
 ```
 
 Il vincolo di {numref}`fig-cosa-entra-in-memoria` ha la precedenza su tutte le
 tecniche di ottimizzazione e ne stabilisce l'ordine: [prima si decide quale
 modello entra nella memoria disponibile, poi si discute della sua
-velocità]{.pt-matita}. Un modello che non entra in memoria non è lento:
-semplicemente non si avvia.
+velocità]{.pt-matita}. Un modello che non entra nella memoria della scheda non
+si avvia, a meno di dividerlo fra più schede, oppure fra la scheda e la memoria
+del computer, e in questo secondo caso rallenta molto.
 
 `````{tab} Elementare
 
@@ -148,7 +149,7 @@ sequenza.
 
 Due grandezze, quindi, governano tutto: la memoria, che contiene pesi e cache,
 e la sua banda, che limita il numero di token prodotti al secondo. Buona parte
-dell'ingegneria di LLMOps è una lotta contro questi due limiti.
+dell'ingegneria dell'LLMOps è una lotta contro questi due limiti.
 
 `````
 
@@ -296,11 +297,11 @@ colonne. Per chi riceve la risposta una parola alla volta è la soluzione
 giusta: il tempo di ogni parola se ne va nel rileggere il registro, e se
 ciascuno ne rilegge metà il tempo si dimezza. In cambio, a ogni pagina bisogna
 fermarsi a mettere insieme i risultati. La sosta è brevissima, perché basta
-scambiarsi un foglietto con pochi numeri, ma le pagine sono due per ogni strato:
-un modello da settanta miliardi di numeri ha ottanta strati, quindi le soste
-sono centosessanta per ogni parola. Se i due contabili siedono allo stesso
-tavolo, le soste quasi non si avvertono; se lavorano in due edifici diversi,
-diventano il costo principale.
+scambiarsi un foglietto con pochi numeri, ma le pagine sono due per ogni
+strato: un modello da settanta miliardi di numeri ha di solito ottanta strati,
+quindi le soste sono centosessanta per ogni parola. Se i due contabili siedono
+allo stesso tavolo, le soste quasi non si avvertono; se lavorano in due edifici
+diversi, diventano il costo principale.
 
 La catena di montaggio funziona in un altro modo. Mettere metà degli strati su
 una scheda e metà sull'altra non fa arrivare prima nessuna parola, perché ogni
@@ -363,12 +364,12 @@ breve (da pochi microsecondi a una ventina).
 La formula trascura un terzo termine, il tempo di lancio dei kernel. Con kernel
 otto volte più piccoli, i circa ottocento lanci di un passo, a qualche
 microsecondo ciascuno, valgono fra un terzo e due terzi del tempo di lettura, e
-senza i CUDA Graphs di {doc}`Kernel e CUDA </GPU/kernel-e-cuda>` assorbono buona
-parte del guadagno. Con il costo dei lanci sotto controllo, all'interno di un
-nodo il parallelismo tensoriale riduce di un fattore vicino a $g_{\text{tp}}$,
-anche se non proporzionale, il tempo per token in uscita. Questo tempo, detto
-TPOT (*time per output token*), è l'intervallo medio fra due token successivi
-della stessa risposta.
+senza i CUDA Graphs di {doc}`Kernel e CUDA </GPU/kernel-e-cuda>` assorbono
+buona parte del guadagno. Con il costo dei lanci sotto controllo, all'interno
+di un nodo il parallelismo tensoriale riduce il tempo per token in uscita di un
+fattore non lontano da $g_{\text{tp}}$ (con i numeri dell'esempio, fra cinque e
+sette su otto schede). Questo tempo, detto TPOT (*time per output token*), è
+l'intervallo medio fra due token successivi della stessa risposta.
 
 Il parallelismo a pipeline su $g_{\text{pp}}$ stadi {cite}`huang2019gpipe` non
 accorcia la latenza di un token, perché il token attraversa gli stadi in
@@ -411,14 +412,15 @@ raccoglierli da molte richieste.
 
 ## Speculative decoding: far indovinare a un modello piccolo
 
-Esiste una seconda strada per accelerare la generazione, utile dove il
-batching non aiuta: quando le richieste sono poche e conta ricevere subito la
-risposta. Questa tecnica ha anche una proprietà rara: il testo prodotto resta
-quello del modello grande.
+Esiste una seconda strada per accelerare la generazione, utile dove il batching
+non aiuta: quando le richieste sono poche e conta ricevere subito la risposta.
+Questa tecnica ha anche una proprietà rara: il testo prodotto resta quello del
+modello grande, nel senso che ogni testo esce con la stessa probabilità con cui
+l'avrebbe scritto lui.
 
 ```{figure} ../figures/speculative-decoding-2024.svg
 :name: fig-speculative-decoding
-:alt: "In alto un modello bozza, piccolo e veloce, genera in sequenza quattro token candidati. In basso il modello grande li verifica tutti insieme in un'unica passata parallela: accetta i primi tre e al quarto lo corregge, scrivendo di suo il token che sceglie lui."
+:alt: "In alto un modello bozza, piccolo e veloce, genera in sequenza quattro token candidati. In basso il modello grande li verifica tutti insieme in un'unica passata parallela: accetta i primi tre e corregge il quarto, scrivendo al suo posto il token che sceglie lui."
 :width: 100%
 
 Il modello piccolo prova a indovinare i token successivi, un lavoro che per lui
@@ -430,19 +432,19 @@ tre passate. Se invece il piccolo sbaglia, la correzione del grande è comunque
 quella giusta.
 ```
 
-La proprietà rara, che il testo resti quello del modello grande, si vede
-nella metà inferiore di {numref}`fig-speculative-decoding`: il modello grande
-non accetta mai a scatola chiusa le proposte del piccolo, ma le *controlla*, e
-il controllo confronta le probabilità che i due modelli assegnano a ciascuna
-parola. Se il grande assegnava a quella parola una probabilità almeno pari a
-quella assegnata dal piccolo, la accetta senz'altro; se le assegnava una
-probabilità minore, la accetta tanto più di rado quanto più i due modelli
-erano in disaccordo, e quando la scarta scrive di suo la parola. La regola è
-costruita in modo che il testo emesso sia campionato come lo avrebbe
-campionato il modello grande da solo. Se davanti a una frase il modello grande
-sceglie sempre la stessa parola, esce parola per parola il suo testo; se
-campiona fra più continuazioni, escono le stesse continuazioni con le stesse
-probabilità. [Cambia il tempo, non il testo]{.pt-matita}.
+La proprietà rara, che il testo resti quello del modello grande, si vede nella
+metà inferiore di {numref}`fig-speculative-decoding`: il modello grande non
+accetta mai a scatola chiusa le proposte del piccolo, ma le *controlla*, e il
+controllo confronta le probabilità che i due modelli assegnano a ciascuna
+parola. Se il grande assegna a quella parola una probabilità almeno pari a
+quella assegnata dal piccolo, la accetta senz'altro; se le assegna una
+probabilità minore, la accetta tanto più di rado quanto più i due modelli sono
+in disaccordo, e quando la scarta scrive di suo la parola. La regola è
+costruita in modo che il testo emesso sia campionato come lo avrebbe campionato
+il modello grande da solo. Se davanti a una frase il modello grande sceglie
+sempre la stessa parola, esce parola per parola il suo testo; se campiona fra
+più continuazioni, escono le stesse continuazioni con le stesse probabilità.
+[Cambia il tempo, non il testo]{.pt-matita}.
 
 {numref}`fig-bozza-che-si-corregge` mostra come la regola agisca su sei parole.
 
@@ -453,10 +455,11 @@ probabilità. [Cambia il tempo, non il testo]{.pt-matita}.
 
 La regola di accettazione applicata parola per parola. Della probabilità
 proposta dalla bozza resta la parte condivisa dal modello grande; quando la
-proposta è scartata, si campiona fra le parole a cui il grande assegnava una
-probabilità maggiore della bozza (il *residuo*), e il residuo colma esattamente
-la differenza. Alla fine ogni barra è alta quanto la probabilità del modello
-grande, e le frequenze osservate in un campionamento reale lo confermano.
+proposta è scartata, si campiona fra le parole a cui il grande assegna una
+probabilità maggiore di quella della bozza (il *residuo*), e il residuo colma
+esattamente la differenza. Alla fine ogni barra è alta quanto la probabilità
+del modello grande, e le frequenze osservate in un campionamento reale lo
+confermano.
 ```
 
 `````{tab} Elementare
@@ -479,15 +482,16 @@ detto **modello bozza**; il revisore è il modello grande.
 Il revisore legge le quattro proposte tutte insieme, con una sola rilettura
 del manuale. Le righe di cui è convinto almeno quanto lo stagista passano
 subito; quelle di cui è meno convinto passano solo ogni tanto, tanto più di
-rado quanto più i due la pensavano diversamente. Alla prima riga bocciata il
+rado quanto più i due la pensano diversamente. Alla prima riga bocciata il
 revisore scarta tutte quelle che seguono e riscrive la riga di suo pugno. Senza
 il suo assenso non passa niente.
 
-Se lo stagista indovina tre righe su quattro, escono quattro righe nel tempo di
-una. Se sbaglia quasi sempre, si va più piano che senza di lui, perché il
-revisore riscrive tutto e in più ha dovuto aspettare le bozze. Se infine il
-revisore ha già la scrivania piena di lavoro suo, non stava aspettando nessuno,
-e le proposte dello stagista non gli fanno guadagnare niente.
+Se lo stagista scrive quattro righe e le prime tre passano, escono quattro
+righe nel tempo di una, più quello delle bozze. Se sbaglia quasi sempre, si va
+più piano che senza di lui, perché il revisore riscrive tutto e in più ha
+dovuto aspettare le bozze. Se infine il revisore ha già la scrivania piena di
+lavoro suo, non stava aspettando nessuno, e le proposte dello stagista non gli
+fanno guadagnare niente.
 
 `````
 
@@ -548,8 +552,9 @@ $$
 che con gli stessi $\alpha$ e $\gamma$ vale circa $2{,}8$ per $c = 0{,}05$ e
 $1{,}5$ per $c = 0{,}3$ {cite}`leviathan2023fast`. In pratica si osservano
 accelerazioni di 2–3 volte. Il modello bozza deve quindi essere molto meno
-costoso del target e avere una distribuzione simile alla sua: altrimenti
-$\alpha$ crolla, e il costo delle bozze rifiutate annulla il guadagno.
+costoso del target e avere una distribuzione simile alla sua: altrimenti, se
+manca la prima condizione cresce $c$, se manca la seconda crolla $\alpha$, e in
+entrambi i casi il costo delle bozze annulla il guadagno.
 
 Le varianti che fanno a meno di un secondo modello completo si chiamano in
 letteratura *self-drafting*, da non confondere con il *self-speculative
@@ -562,7 +567,7 @@ presente nel contesto, ed EAGLE, che affida le bozze a una piccola testa
 addestrata sulle rappresentazioni interne del modello grande.
 
 **Medusa**, nella configurazione che i suoi autori propongono e misurano,
-non resta esatto: al posto del campionamento per rifiuto adotta la
+non resta esatta: al posto del campionamento per rifiuto adotta la
 *typical acceptance*, un criterio a soglia scelto apposta per accettare più
 token, a costo di allontanarsi dalla distribuzione del modello target. Anche in
 Medusa il campionamento per rifiuto resta disponibile, ma senza il guadagno
@@ -600,14 +605,16 @@ indovinandole dall'idea che ha in testa in quel momento, senza riaprire il
 manuale. (Per il modello, «l'idea che ha in testa» è l'ultima fila di numeri
 che calcola al suo interno, un attimo prima di scegliere la parola.) Per ogni
 riga a margine segna due o tre possibilità, e al momento della verifica le
-prova tutte insieme, come i rami di un albero: la prima riga ha due versioni,
-e ciascuna può proseguire con tre seconde righe diverse. L'unica rilettura
-sceglie il ramo più lungo che supera il controllo, e il controllo confronta
-quanto il revisore è convinto adesso con quanto lo era quando scriveva a
-margine. Il
-limite di questo modo è la distanza: la terza riga a margine è scritta senza
-sapere che cosa diranno la prima e la seconda, e più una riga è lontana, più il
-tentativo di indovinarla è cieco. È il metodo chiamato Medusa.
+prova tutte insieme, come i rami di un albero: la prima riga ha due versioni, e
+ciascuna può proseguire con tre seconde righe diverse. L'unica rilettura
+sceglie il ramo più lungo che supera il controllo. Il controllo può essere
+quello severo usato con lo stagista, che confronta quanto il revisore è
+convinto adesso con quanto lo era quando scriveva a margine, oppure uno più
+indulgente, che fa passare qualunque riga il revisore trovi abbastanza
+plausibile e fa andare più in fretta. Il limite di questo modo è la distanza:
+la terza riga a margine è scritta senza sapere che cosa diranno la prima e la
+seconda, e più una riga è lontana, più il tentativo di indovinarla è cieco. È
+il metodo chiamato Medusa.
 
 Il secondo mantiene lo stagista, ma lo fa lavorare su un materiale diverso.
 Invece di indovinare le parole, lo stagista legge l'idea che il revisore aveva
@@ -618,9 +625,11 @@ mentre le parole cambiano molto (due frasi con parole diverse possono dire la
 stessa cosa). L'idea da sola, però, lascia un dubbio: «il treno è arrivato» può
 proseguire con «in ritardo» o con «alle nove», e quale delle due strade sia
 stata presa lo dice solo la parola che il revisore ha scritto davvero. Per
-questo allo stagista si passa anche quella parola. È uno stagista economico e
-rapido da istruire, perché non deve leggere il testo da capo: parte da un'idea
-che il revisore ha già. È il metodo chiamato EAGLE.
+questo allo stagista si passa anche quella parola; per le righe successive
+della stessa bozza, che il revisore non ha ancora scritto, usa le parole che ha
+appena proposto lui. È uno stagista economico e rapido da istruire, perché non
+deve leggere il testo da capo: parte da un'idea che il revisore ha già. È il
+metodo chiamato EAGLE.
 
 In tutti e due i casi la verifica spetta al revisore, e se la verifica è quella
 di sempre il testo che esce è il suo, ottenuto più in fretta. Medusa, però,
@@ -718,18 +727,18 @@ Lo stesso modello occupa quattro spazi diversi. Le sigle sono i nomi tecnici
 dei quattro formati numerici, e indicano quanti bit occupa ciascun numero e se
 ha o no la virgola: `FP32` sono trentadue bit con la virgola, `INT4` quattro
 bit senza. A decidere, però, sono i gigabyte, e la decisione è un sì o un no:
-ventotto gigabyte richiedono una macchina da centro dati, tre e mezzo entrano
+ventotto gigabyte richiedono una scheda fra le più grandi, tre e mezzo entrano
 in un portatile.
 ```
 
-La quantizzazione conta più di quanto suggerisca una riduzione del 75%, perché
-{numref}`fig-quantizzazione-memoria` non va letta come un risparmio graduale.
-[Le quattro barre sono quattro risposte a una domanda che ammette solo sì o
-no]{.pt-matita}, cioè «il modello entra nella memoria che ho?». Sul portatile
-da 8 gigabyte di {numref}`fig-cosa-entra-in-memoria`, che dopo il margine per
-la conversazione ne lascia liberi cinque, le prime tre barre danno tutte e tre
-un no, e la differenza fra loro non serve a nulla: l'unica che cambia l'esito
-è la quarta.
+La quantizzazione conta più di quanto suggerisca una riduzione del 75%, quella
+da 16 a 4 bit, perché {numref}`fig-quantizzazione-memoria` non va letta come un
+risparmio graduale. [Le quattro barre sono quattro risposte a una domanda che
+ammette solo sì o no]{.pt-matita}, cioè «il modello entra nella memoria che
+ho?». Sul portatile da 8 gigabyte di {numref}`fig-cosa-entra-in-memoria`, che
+dopo il margine per la conversazione ne lascia liberi cinque, le prime tre
+barre danno tutte e tre un no, e la differenza fra loro non serve a nulla:
+l'unica che cambia l'esito è la quarta.
 
 `````{tab} Elementare
 
@@ -740,10 +749,10 @@ guadagnare due centimetri.
 
 Fra i miliardi di numeri di un modello succede lo stesso. Una piccola parte è
 fragile e portante, e arrotondarla come il resto fa crollare la qualità. Il
-difficile è riconoscerla, perché non si distingue dalla grandezza: quei pochi
-numeri non sono i più grandi, ma quelli da cui passa tutto, come il corridoio
-di una casa, che è lo spazio più stretto e da cui deve passare chiunque si
-muova fra le stanze.
+difficile è riconoscerla, perché la grandezza non basta a distinguerla: quei
+pochi numeri non sono sempre i più grandi, ma quelli da cui passa tutto, come
+il corridoio di una casa, che è lo spazio più stretto e da cui deve passare
+chiunque si muova fra le stanze.
 
 Per proteggere i pochi oggetti delicati ci sono metodi diversi. Uno li tiene in
 una scatola a parte, senza schiacciarli. Un altro li imbottisce e poi li pigia
@@ -804,13 +813,13 @@ richiede circa quattro ore su una sola A100.
 
 Il terzo, AWQ (*Activation-aware Weight Quantization*), usa le attivazioni per
 decidere quali pesi proteggere {cite}`lin2024awq`. I pesi che contano non sono
-i più grandi, ma quelli attraversati dalle attivazioni più grandi, e sono circa
-l'uno per cento: i cosiddetti canali salienti. AWQ li riscala prima di
-quantizzarli, invece di tenerli in 16 bit, e così evita sia la
-retropropagazione sia la ricostruzione su un obiettivo di regressione. Proprio
-sulla ricostruzione gli autori di AWQ muovono un'obiezione a GPTQ: aderendo al
-suo insieme di calibrazione, GPTQ rischia di generalizzare peggio fuori da
-esso.
+necessariamente i più grandi, ma quelli attraversati dalle attivazioni più
+grandi, e sono circa l'uno per cento: stanno nei cosiddetti canali salienti.
+AWQ riscala quei canali prima di quantizzarli, invece di tenerli in 16 bit, e
+così evita sia la retropropagazione sia la ricostruzione su un obiettivo di
+regressione. Proprio sulla ricostruzione gli autori di AWQ muovono un'obiezione
+a GPTQ: aderendo al suo insieme di calibrazione, GPTQ rischia di generalizzare
+peggio fuori da esso.
 
 Il fattore «circa quattro volte» richiede una precisazione. A 8 bit con una
 scala per tensore i due scalari di calibrazione sono trascurabili, e il
@@ -820,8 +829,8 @@ usano una scala per tensore, ma una scala per ogni gruppo di pesi (tipicamente
 sua scala e il suo zero; supponiamo sedici bit per la scala e quattro per lo
 zero, venti in tutto. Distribuiti su 128 pesi danno $4{,}16$ bit effettivi per
 peso, su 32 pesi ne danno $4{,}625$. Il rapporto reale rispetto ai 16 bit è
-quindi $3{,}8\times$, non $4\times$: qualche punto percentuale di bit in più,
-che serve a conservare la qualità.
+quindi $3{,}8\times$ nel primo caso e $3{,}5\times$ nel secondo, non $4\times$:
+dal 4 al 16% di bit in più, che servono a conservare la qualità.
 
 Il compromesso è sempre lo stesso: meno bit significano meno memoria e più
 velocità, ma anche più rischio per la qualità. Vale quindi la regola d'oro della
@@ -841,12 +850,12 @@ A questo risultato vanno poste due riserve, e la prima la formulano gli stessi
 autori: dalla loro misura resta esclusa l'intera famiglia dei metodi che si
 calibrano sui dati, di cui citano GPTQ (AWQ, che appartiene alla stessa
 famiglia, sarebbe arrivato qualche mese dopo). La riserva è sostanziale: sulla
-perplessità di WikiText-2, GPTQ a 2 bit, con i pesi divisi in blocchi, fa meglio
-di un arrotondamento a 3 bit. Sotto i 4 bit, quindi, la questione resta aperta
-per i metodi che guardano i dati, ed è chiusa solo per quelli che arrotondano
-senza guardarli. La seconda riserva è che il risultato riguarda il compromesso
-fra memoria e qualità, non la velocità: gli autori scrivono che con molte
-richieste al secondo, cioè con batch grandi, le loro leggi di scala (le
+perplessità misurata su WikiText-2, GPTQ a 2 bit, con i pesi divisi in blocchi,
+fa meglio di un arrotondamento a 3 bit. Sotto i 4 bit, quindi, la questione
+resta aperta per i metodi che guardano i dati, ed è chiusa solo per quelli che
+arrotondano senza guardarli. La seconda riserva è che il risultato riguarda il
+compromesso fra memoria e qualità, non la velocità: gli autori scrivono che con
+molte richieste al secondo, cioè con batch grandi, le loro leggi di scala (le
 relazioni misurate fra bit, dimensioni del modello e accuratezza) non hanno
 quasi più rapporto con la latenza.
 
@@ -933,20 +942,20 @@ poche righe, e la quantizzazione per token rende la loro precisione
 indipendente da quella di tutte le altre.
 
 In tutte e due le cache gli ultimi token restano in 16 bit, in una coda di al
-più 128 (32 nelle misure di velocità): per le chiavi perché servono gruppi da
-riempire, per tutte e due perché la coda protegge la qualità. Gli autori lo
-mostrano su GSM8K: senza la coda, Llama-2-13B a 2 bit scende da 22,7 a 12,2,
-mentre con la coda si ferma a 20,8. Nell'attenzione i punteggi della parte
-quantizzata e quelli della coda si concatenano prima di un'unica softmax, e i
-prodotti con la parte quantizzata incorporano la dequantizzazione nel kernel.
-Con 2 bit e senza alcuna calibrazione la qualità resta quasi invariata su Llama
-e Mistral, mentre su Falcon-7B, che ha una sola testa di chiavi e valori,
+più 128 (32 in una parte delle misure di velocità): per le chiavi perché
+servono gruppi da riempire, per tutte e due perché la coda protegge la qualità.
+Gli autori lo mostrano su GSM8K: senza la coda, Llama-2-13B a 2 bit scende da
+22,7 a 12,2, mentre con la coda si ferma a 20,8. Nell'attenzione i punteggi
+della parte quantizzata e quelli della coda si concatenano prima di un'unica
+softmax, e i prodotti con la parte quantizzata incorporano la dequantizzazione
+nel kernel. Con 2 bit e senza alcuna calibrazione la qualità cala di poco su
+Llama e Mistral, mentre su Falcon-7B, che ha una sola testa di chiavi e valori,
 servono 4 bit. Contando scala e minimo di ogni gruppo, i bit effettivi sono
 circa 3, e con la coda in 16 bit la cache si riduce di tre-quattro volte, non
 di otto.
 
-Su Llama-2-7B e una A100, rispetto a un'implementazione a 16 bit della stessa
-libreria, gli autori misurano con la coda da 32 token un picco di memoria 2,6
+Con Llama-2-7B su una A100, rispetto alla stessa implementazione con la cache a
+16 bit, gli autori misurano con la coda da 32 token un picco di memoria 2,6
 volte più basso (pesi compresi) e batch fino a 4 volte più grandi; il
 throughput aumenta di 2,35 volte con la coda da 128 e di 3,47 volte con quella
 da 32.
@@ -977,7 +986,7 @@ volte più veloce. Qui interessa il motivo per cui gli LLM sono un caso a sé.
 `````{tab} Elementare
 
 Comprimere i numeri è come ricopiare lo stesso quaderno con una grafia più
-piccola, in cui non manca niente. Potare è strappare delle pagine. Su
+piccola: non manca niente. Potare è strappare delle pagine. Su
 una rete piccola si può strappare e poi rileggere tutto da capo per
 ricostruire il senso, ed è quello che si fa; su un modello da miliardi di
 numeri quella rilettura costerebbe quanto costruirlo, e dopo il rilascio
@@ -999,13 +1008,12 @@ più che strappando dove si vuole.
 Sugli LLM la potatura post-training è più delicata che sulle reti per la
 visione, perché il modello non si può riaddestrare. **SparseGPT**
 {cite}`frantar2023sparsegpt` e **Wanda** {cite}`sun2024simple` affrontano
-questo problema. Wanda, in particolare, sceglie quali pesi togliere in base
-al prodotto fra il valore assoluto di ciascun peso e la norma
-dell'attivazione corrispondente:
-è lo stesso principio di AWQ, secondo cui i pesi importanti si riconoscono da
-ciò che li attraversa e non dalla loro grandezza. Con questi metodi si
-raggiunge il $50\%$ di sparsità senza riaddestramento e con un degrado
-contenuto; oltre, il degrado diventa sensibile.
+questo problema. Wanda, in particolare, sceglie quali pesi togliere in base al
+prodotto fra il valore assoluto di ciascun peso e la norma dell'attivazione
+corrispondente: è lo stesso principio di AWQ, secondo cui i pesi importanti si
+riconoscono anche da ciò che li attraversa e non soltanto dalla loro grandezza.
+Con questi metodi si raggiunge il $50\%$ di sparsità senza riaddestramento e
+con un degrado contenuto; oltre, il degrado diventa sensibile.
 
 Azzerare metà dei pesi, però, non dimezza il tempo per token. La sparsità non
 strutturata riduce i parametri ma non il tempo, perché una GPU non sa saltare
@@ -1022,14 +1030,15 @@ prestazioni originali, e {doc}`Meno pesi </Efficienza/meno-pesi>` ne misura
 l'effetto; su un LLM quel passaggio manca, perché un modello da miliardi di
 parametri non si riaddestra dopo averlo messo in servizio. I metodi usati sugli
 LLM servono a sostituirlo: invece di riaddestrare tutto il modello, lavorano
-strato per strato, in base a ciò che attraversa i pesi; SparseGPT corregge anche
-i pesi rimasti, Wanda si limita a scegliere con più cura quali togliere. Si
-tratta di un rimedio locale, e lo si vede dal risultato: si arriva a eliminare
-metà dei pesi, non i nove decimi. Ne deriva una regola pratica: [a parità di
-rischio si comincia dalla quantizzazione, che non richiede il
-riaddestramento]{.pt-matita}. Vale in ogni caso la regola di sempre: misurare,
-perché il degrado si distribuisce in modo diseguale fra i compiti, e una media
-aggregata lo nasconde.
+strato per strato, in base a ciò che attraversa i pesi; SparseGPT corregge
+anche i pesi rimasti, Wanda si limita a scegliere con più cura quali togliere.
+Si tratta di un rimedio locale, e lo si vede dal risultato: si arriva a
+eliminare metà dei pesi, non i nove decimi. Ne deriva una regola pratica: [a
+parità di rischio la prima da provare è la quantizzazione, che accelera davvero
+il servizio]{.pt-matita}, mentre azzerare metà dei pesi, sparsi qua e là, non
+lo accelera. Vale in ogni caso la regola di sempre: misurare, perché il degrado
+si distribuisce in modo diseguale fra i compiti, e una media aggregata lo
+nasconde.
 
 ## Valutare l'invalutabile
 
@@ -1070,14 +1079,15 @@ Il cambio di domanda mostrato in {numref}`fig-llm-giudice` è ciò che rende
 praticabile il metodo, detto **LLM-as-a-judge** («il modello che fa da
 giudice»), ed è anche ciò che ne fissa i limiti. Un ordine fra due risposte,
 infatti, si può stabilire senza un riferimento assoluto; un giudice che
-*preferisce*, però, porta con sé i propri gusti. Due di questi gusti ricorrono
-in tutti i giudici misurati, con intensità diverse: il giudice premia la
-risposta che gli è stata presentata per prima, e premia quella più lunga.
+*preferisce*, però, porta con sé i propri gusti. Due di questi gusti ricorrono,
+con intensità diverse, nei giudici misurati da Zheng e colleghi: il giudice
+premia la risposta che gli è stata presentata per prima, e premia quella più
+lunga.
 
-Zheng e colleghi non riuscivano a stabilire con i loro dati un terzo gusto, la
-preferenza per chi scrive come scriverebbe il giudice stesso
-{cite}`zheng2023judging`. In seguito lo hanno misurato Panickssery e colleghi,
-sui riassunti, anche con un giudice che non sa quale testo sia suo
+Gli stessi autori non erano riusciti a dimostrare con i loro dati l'esistenza
+di un terzo gusto, la preferenza per chi scrive come scriverebbe il giudice
+stesso {cite}`zheng2023judging`. In seguito lo hanno misurato Panickssery e
+colleghi, sui riassunti, anche con un giudice che non sa quale testo sia suo
 {cite}`panickssery2024selfpreference`. Il legame fra questa preferenza e
 l'auto-riconoscimento (la capacità del giudice di riconoscere i propri testi)
 resta però una correlazione. Affidarsi a un giudice di un'altra famiglia sposta
@@ -1153,23 +1163,24 @@ prima; il **verbosity bias** è la preferenza per le risposte lunghe. Gli autori
 li misurano tutti e due, il secondo con un attacco che allunga la risposta
 senza aggiungervi contenuto, e a cui GPT-4 resiste molto meglio degli altri
 giudici provati (cede nell’8,7% dei casi, contro il 91,3% di Claude-v1 e di
-GPT-3.5). Il terzo, il
-**self-enhancement bias**, è osservato dagli autori ma non dimostrato: alcuni
-giudici preferiscono sé stessi (GPT-4 di dieci punti di *win rate*, Claude-v1
-di venticinque), ma preferiscono anche modelli diversi da sé, e GPT-3.5 non
-preferisce sé stesso. Lo hanno misurato in seguito Panickssery e colleghi, sui
-riassunti: il giudice riconosce i propri testi tanto più spesso quanto più li
-preferisce {cite}`panickssery2024selfpreference`. Il position bias si attenua
-chiamando il giudice due volte, con l'ordine delle risposte scambiato, e
-dichiarando vincitrice solo la risposta che vince in tutti e due gli ordini,
-pari quando i due ordini si contraddicono; gli altri bias non scompaiono.
+GPT-3.5). Il terzo, il **self-enhancement bias**, è osservato dagli autori ma
+non dimostrato: alcuni giudici preferiscono sé stessi (GPT-4 di dieci punti di
+*win rate*, Claude-v1 di venticinque), ma preferiscono anche modelli diversi da
+sé, e GPT-3.5 non preferisce sé stesso. Questa preferenza è stata misurata in
+seguito da Panickssery e colleghi, sui riassunti: il giudice riconosce i propri
+testi tanto più spesso quanto più li preferisce
+{cite}`panickssery2024selfpreference`. Il position bias si attenua chiamando il
+giudice due volte, con l'ordine delle risposte scambiato, e dichiarando
+vincitrice solo la risposta che vince in tutti e due gli ordini, e pari il
+confronto quando i due giudizi si contraddicono; gli altri bias non scompaiono.
 
 Un giudice senza riferimento, infine, non verifica la correttezza: su dieci
 problemi di matematica, giudicati due volte con l'ordine scambiato, GPT-4
 promuove la risposta sbagliata 14 volte su 20 con il prompt standard, 6 se gli
 si chiede di ragionare per passi e 3 se gli si fornisce la soluzione di
-riferimento. Queste cifre si basano su campioni piccoli: l’8,7% dell'attacco
-alla verbosità corrisponde a 2 risposte su 23.
+riferimento. Queste cifre, come quelle sulla verbosità, si basano su campioni
+piccoli: l’8,7% dell'attacco basato sulla verbosità corrisponde a 2 risposte
+su 23.
 
 Per questo un giudice usato in produzione si valida sul proprio compito. Su un
 campione si misura il suo accordo con etichette umane, con una statistica
@@ -1195,10 +1206,11 @@ Per questo i sistemi reali aggiungono dei **guardrail**, filtri e
 classificatori indipendenti dal modello che esaminano ingressi e uscite.
 Servono a bloccare contenuti dannosi e dati personali, ma anche due attacchi
 che hanno un nome preciso. La *prompt injection* consiste in istruzioni
-nascoste in un testo che il modello deve leggere, scritte apposta perché il
-modello le scambi per ordini; il *jailbreak* è il tentativo di far dire al
-modello ciò che non dovrebbe dire, aggirandone le regole. Nessuno di questi
-strumenti è perfetto, ma insieme riducono il rischio, senza azzerarlo.
+inserite nel testo che il modello deve leggere, a volte nascoste in un
+documento, scritte apposta perché il modello le scambi per ordini legittimi; il
+*jailbreak* è il tentativo di far dire al modello ciò che non dovrebbe dire,
+aggirandone le regole. Nessuno di questi strumenti è perfetto, ma insieme
+riducono il rischio, senza azzerarlo.
 
 Quanto riducano il rischio si misura come per il resto, con una batteria di
 attacchi noti (iniezioni dirette e iniezioni nascoste nei documenti che il
@@ -1231,7 +1243,7 @@ pubblico, con un test *A/B* come in {doc}`Sorvegliare un modello vivo
 doppio, perché anche sotto lo stesso nome il servizio cambia versione, e con la
 versione cambia il comportamento. Ad esempio, le versioni di marzo e di giugno
 2023 di GPT-3.5 e GPT-4 rispondevano in modo diverso alle stesse domande, dal
-riconoscere un numero primo al formato del codice prodotto
+riconoscimento di un numero primo al formato del codice prodotto
 {cite}`chen2024chatgpt`.
 
 Anche il monitoraggio ha obiettivi nuovi: le allucinazioni (risposte sicure di
@@ -1259,13 +1271,14 @@ Agenti.
   deve rileggere tutti i suoi numeri, che sono miliardi. Il calcolo, in
   confronto, resta quasi fermo.
 - La prima domanda è quale modello entra nella memoria che si ha, prima ancora
-  di quale sia il migliore: un modello che non entra non è lento, non parte
-  affatto.
+  di quale sia il migliore: un modello che non entra nella memoria della scheda
+  non parte, a meno di dividerlo, e diviso con la memoria del computer va molto
+  piano.
 - Se si servono molte richieste insieme, quella rilettura si fa una volta per
   tutte, quindi conviene servirne il più possibile: per questo un buon maître
   non riserva tavoli lunghi e fa sedere qualcuno su ogni sedia appena si libera.
 - Si può far indovinare in anticipo a un modello piccolo le parole successive,
-  e far verificare al modello grande tutte le sue proposte insieme: se il
+  e far verificare al modello grande tutte quelle proposte insieme: se il
   piccolo indovina si va molto più veloci, e passa solo un testo che il grande
   avrebbe potuto scrivere. Il metodo serve però quando le richieste sono poche:
   con la sala piena il grande ha già abbastanza lavoro.
@@ -1297,7 +1310,7 @@ Agenti.
 :class: important
 - Con gli LLM il collo di bottiglia si sposta sulla generazione
   autoregressiva. La decodifica è memory-bound finché il batch resta sotto
-  $b^\ast = F M_w/(2NB)$ ($F/B$ in 16 bit, circa 150 sequenze su una scheda da
+  $b^\ast = F M_w/(2NB)$ ($F/B$ a 16 bit, circa 150 sequenze su una scheda da
   312 TFLOP/s e 2 TB/s) e, con contesti di migliaia di token, per qualunque
   batch, perché va letta anche la KV cache, mentre il prefill di un prompt
   lungo è limitato dal calcolo. La KV cache, $2\,n_\ell\,h_{kv}\,d_k$ numeri
@@ -1334,9 +1347,9 @@ Agenti.
   resta aperta. La potatura al 50% (SparseGPT, Wanda) riduce i parametri, ma
   accelera il servizio in modo affidabile solo nella forma strutturata 2:4.
 - Anche la KV cache si quantizza. KIVI {cite}`liu2024kivi` la porta a 2 bit,
-  con le chiavi quantizzate per canale e i valori per token, e tiene in 16 bit
-  gli ultimi token, che proteggono la qualità: i bit effettivi sono circa 3,
-  quasi senza perdite su Llama e Mistral, ma su un modello MQA ne servono 4. La
+  con le chiavi quantizzate per canale e i valori per token, e tiene a 16 bit
+  gli ultimi token, per proteggere la qualità: i bit effettivi sono circa 3,
+  con perdite piccole su Llama e Mistral, ma su un modello MQA ne servono 4. La
   via prudente è l'FP8 con scale calibrate.
 - Per valutare un LLM la perplessità non basta, e i benchmark possono essere
   contaminati. Per l'output aperto si usa LLM-as-a-judge, che sui soli voti non
@@ -1352,9 +1365,9 @@ Agenti.
   sistema.
 - Il ciclo LLMOps versiona i prompt come codice (impronta, modello fissato alla
   versione, batteria di casi), li prova fuori linea prima del test A/B e
-  monitora, con una valutazione continua, le allucinazioni, la deriva (anche
-  quella del fornitore, quando il modello è di terzi {cite}`chen2024chatgpt`) e
-  il costo, contato in token. RAG, ingegneria di prompt e contesto, *tool use*
-  e agenti hanno capitoli dedicati.
+  controlla, con una valutazione continua, le allucinazioni e la deriva (anche
+  quella del fornitore, quando il modello è di terzi {cite}`chen2024chatgpt`);
+  a parte sorveglia il costo, contato in token. RAG, ingegneria di prompt e
+  contesto, *tool use* e agenti hanno capitoli dedicati.
 ```
 `````

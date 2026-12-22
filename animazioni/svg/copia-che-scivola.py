@@ -187,7 +187,7 @@ def costruisci() -> Figura:
             "una barra per ogni scorrimento: parte da uno, scende fino a un "
             "minimo profondamente negativo a sei, risale a un massimo a dodici "
             "e ripete l'onda più smorzata fino a ventiquattro. Una fascia "
-            "grigia chiara attorno allo zero segna i valori che non si "
+            "grigio chiaro attorno allo zero segna i valori che non si "
             "distinguono dal caso.",
         corpo="".join(corpo),
         stile=f"""    .serie {{ fill:none; stroke:{TEAL}; stroke-width:2; }}

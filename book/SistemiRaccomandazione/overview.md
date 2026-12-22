@@ -33,14 +33,15 @@ $$
 
 dove $r_{ui}$ è il voto che l'utente $u$ ha dato al film $i$, $\hat{r}_{ui}$ è
 la previsione e $\mathcal{K}$ è l'insieme dei voti su cui si misura l'errore.
-Poiché ogni errore è elevato al quadrato, quelli grandi pesano più di quelli
-piccoli. Ad esempio, con due previsioni sbagliate, una di 1 stella e l'altra
-di 3, si ottiene $\sqrt{(1^2 + 3^2)/2} = \sqrt{5} \approx 2{,}24$, un valore più
-alto della media semplice dei due errori, che sarebbe 2. La radice riporta il
-risultato in stelle, la stessa unità dei voti. La {doc}`sezione sulle metriche
+Poiché ogni errore è elevato al quadrato, quelli grandi pesano più che in
+proporzione. Ad esempio, con due previsioni sbagliate, una di 1 stella e
+l'altra di 3, si ottiene $\sqrt{(1^2 + 3^2)/2} = \sqrt{5} \approx 2{,}24$, un
+valore più alto della media semplice dei due errori, che sarebbe 2. La radice
+riporta il risultato in stelle, la stessa unità dei voti. La {doc}`sezione
+sulle metriche
 </MachineLearning/metriche>` definisce questa misura per esteso. Misurato così,
-l'errore di Cinematch valeva $0{,}9525$ stelle: per migliorarlo del 10% bisogna
-scendere sotto $0{,}8572$, la soglia che fa vincere il premio.
+l'errore di Cinematch vale $0{,}9525$ stelle: per migliorarlo del 10% bisogna
+scendere a $0{,}8572$, la soglia che fa vincere il premio.
 
 Per partecipare basta scaricare un dataset che all'epoca sembra sterminato:
 poco più di 100 milioni di voti, da una a cinque stelle, dati da circa 480.000
@@ -78,10 +79,10 @@ Ottanta che Salakhutdinov, Mnih e Hinton applicarono ai voti di Netflix
 Boltzmann </ModelliEnergia/boltzmann>` racconta com'è fatta. Il secondo è la
 **fattorizzazione di matrici**, che qui fa da protagonista
 {cite}`koren2009matrix`: approssima la matrice dei voti con il prodotto di due
-matrici molto più piccole. Fu la gara a dare alla fattorizzazione la procedura
-di addestramento che si usa ancora oggi: la discesa del gradiente applicata ai
-soli voti noti, che Simon Funk descrisse in un post del dicembre 2006
-{cite}`funk2006netflix`.
+matrici molto più piccole. Fu la gara a rendere popolare una delle procedure di
+addestramento che si usano ancora oggi per la fattorizzazione: la discesa del
+gradiente applicata ai soli voti noti, che Simon Funk descrisse in un post del
+dicembre 2006 {cite}`funk2006netflix`.
 
 In italiano la parola «raccomandazione» ha due significati, e uno è la
 spintarella. Qui vale l'altro, quello del consiglio: un sistema di
@@ -109,8 +110,8 @@ indica il libro più venduto: ti guarda, ricorda che cosa hai comprato l'ultima
 volta e ti mette in mano un titolo che probabilmente piacerà *a te*. Un sistema
 di raccomandazione prova a fare lo stesso lavoro su scala industriale, con
 milioni di clienti, milioni di scaffali e un consiglio diverso per ciascuno. Di
-quasi tutti i clienti, però, conosce pochissimi acquisti, e di quasi tutti i
-libri non sa niente.
+quasi tutti i clienti, però, conosce pochissimi acquisti, e di quasi tutti gli
+altri libri non sa se li gradirebbero.
 
 `````
 
@@ -118,28 +119,27 @@ libri non sa niente.
 
 Siano $\mathcal{U}$ l'insieme degli utenti e $\mathcal{I}$ l'insieme degli
 oggetti (*item*: film, prodotti, brani, articoli). Un sistema di
-raccomandazione stima una funzione di utilità
-$f:\mathcal{U}\times\mathcal{I} \to \mathbb{R}$, che assegna a ogni coppia
-(utente, oggetto) un punteggio di affinità, e restituisce a ciascun utente gli
-oggetti con il punteggio massimo. Il risultato non è quindi una classifica
-globale, ma una famiglia di classifiche personalizzate: la stessa $f$, valutata
-su utenti diversi, produce ordinamenti diversi. Il problema di apprendimento
-consiste nello stimare $f$ a partire dalle interazioni passate, che coprono una
-frazione minuscola di $\mathcal{U}\times\mathcal{I}$.
+raccomandazione stima una funzione di utilità $f:\mathcal{U}\times\mathcal{I}
+\to \mathbb{R}$, che assegna a ogni coppia (utente, oggetto) un punteggio di
+affinità, e restituisce a ciascun utente gli oggetti con i punteggi più alti.
+Il risultato non è quindi una classifica globale, ma una famiglia di
+classifiche personalizzate: la stessa $f$, valutata su utenti diversi, produce
+ordinamenti diversi. Il problema di apprendimento consiste nello stimare $f$ a
+partire dalle interazioni passate, che coprono una frazione minuscola di
+$\mathcal{U}\times\mathcal{I}$.
 
 `````
 
 ## Il carburante: quello che diciamo e quello che facciamo
 
-Una macchina che consiglia ha una sola fonte da cui imparare: ciò che le
-persone lasciano dietro di sé. Ogni volta che qualcuno incontra un oggetto del
-catalogo e lascia una traccia (un voto, un click, un acquisto, dieci minuti di
-visione, un brano saltato), quella traccia si può registrare. Le tracce si
-chiamano **interazioni** e sono di due tipi: quelle che lasciamo apposta per
-esprimere un giudizio e quelle che ci sfuggono mentre facciamo altro. Nel primo
-caso si parla di *feedback* **esplicito**, nel secondo di *feedback*
-**implicito**, e da questa distinzione dipende il modo in cui si formula il
-problema.
+Una macchina che consiglia impara soprattutto da ciò che le persone lasciano
+dietro di sé. Ogni volta che qualcuno incontra un oggetto del catalogo e lascia
+una traccia (un voto, un click, un acquisto, dieci minuti di visione, un brano
+saltato), quella traccia si può registrare. Le tracce si chiamano
+**interazioni** e sono di due tipi: quelle che lasciamo apposta per esprimere
+un giudizio e quelle che ci sfuggono mentre facciamo altro. Nel primo caso si
+parla di *feedback* **esplicito**, nel secondo di *feedback* **implicito**, e
+da questa distinzione dipende il modo in cui si formula il problema.
 
 `````{tab} Elementare
 
@@ -147,7 +147,7 @@ Il feedback esplicito è il giudizio che dichiari: le cinque stelle date a un
 film, il pollice in su, la recensione. È un segnale chiaro ma raro: quante cose
 hai guardato o comprato quest'anno, e quante ne hai *recensite*? Le poche stelle
 che arrivano, inoltre, vengono quasi tutte dallo stesso tipo di spettatore. Voti
-un film dopo averlo scelto, e l'avevi scelto perché pensavi che ti sarebbe
+un film dopo averlo scelto, e l'hai scelto perché pensavi che ti sarebbe
 piaciuto: chi legge quei voti legge quindi il parere di persone che partivano
 ben disposte.
 
@@ -186,9 +186,10 @@ casi, «non gli piace» e «non l'ha mai visto». Di conseguenza cambia anche la
 formulazione del problema.
 
 Non c'è più un voto su cui fare regressione, e le formulazioni classiche sono
-due. La prima fa regressione su una preferenza binaria, pesata da una
-confidenza che cresce con le interazioni: è iALS {cite}`hu2008collaborative`,
-descritto nella sezione sul {doc}`filtraggio collaborativo
+due. La prima fa regressione su una preferenza binaria, e pesa l'errore di
+ciascuna coppia con una confidenza che cresce con le interazioni: è iALS
+{cite}`hu2008collaborative`, descritto nella sezione sul {doc}`filtraggio
+collaborativo
 <filtraggio-collaborativo>`. La seconda impara un *ranking* da osservazioni
 positive e coppie non osservate, come fa BPR {cite}`rendle2009bpr`.
 
@@ -215,13 +216,13 @@ grafo si torna nella sezione sulla {doc}`raccomandazione neurale
 <raccomandazione-neurale>`.
 
 Questa matrice è quasi tutta vuota. Nel Netflix Prize i 100 milioni di voti
-sembrano tanti, ma la tabella completa avrebbe
-$480.000 \times 17.770 \approx 8{,}5$ miliardi di celle. La frazione di celle
-piene si chiama **densità**, e in quel dataset valeva l’1,2%: cento milioni su
-otto miliardi e mezzo. Nei cataloghi industriali di oggi, che contengono milioni
-di oggetti, la densità scende facilmente sotto lo 0,1%. Questo vuoto prende il
-nome di **sparsità**, e raccomandare consiste nel prevedere il contenuto delle
-celle vuote.
+sembrano tanti, ma la tabella completa avrebbe $480.000 \times 17.770 \approx
+8{,}5$ miliardi di celle. La frazione di celle piene si chiama **densità**, e
+in quel dataset valeva l’1,2%: cento milioni su otto miliardi e mezzo. Nei
+cataloghi industriali di oggi, che contengono milioni di oggetti, la densità
+scende facilmente sotto lo 0,1%. Questo vuoto prende il nome di **sparsità**, e
+raccomandare consiste nel prevedere il contenuto delle celle vuote, o almeno
+l'ordine in cui metterle.
 
 ```{figure} ../figures/matrice-utenti-film.svg
 :name: fig-matrice-utenti-film
@@ -231,7 +232,7 @@ celle vuote.
 La tabella dei voti: poche celle di cui conosciamo il voto (le cornici
 distinguono i voti alti, 4 e 5, dai bassi), e in quattro celle su cinque un
 punto interrogativo. Prevedere il valore di una cella vuota (qui, il voto di
-Anna al film D) è l'intero problema.
+Anna al film D) è il problema nella sua forma più semplice.
 ```
 
 La seconda caratteristica è che non esiste una «risposta giusta» con cui
@@ -256,30 +257,30 @@ che raccoglie]{.pt-matita}.
 
 `````{tab} Elementare
 
-Un cameriere consiglia sempre gli stessi tre piatti, e dopo un mese i piatti più
-ordinati del ristorante sono proprio quei tre. Se il ristoratore guardasse le
-ordinazioni per capire che cosa piace ai clienti, concluderebbe che quei tre
-sono i piatti preferiti. Sarebbe però una profezia che si autoavvera: i clienti
-hanno scelto fra i piatti che il cameriere ha proposto, e le ordinazioni del
-mese gli danno una ragione in più per riproporli. I sistemi di raccomandazione
-vivono dentro questo circolo: ciò che mostri determina ciò che viene cliccato, e
-ciò che viene cliccato determina ciò che mostrerai.
+Un cameriere consiglia quasi sempre gli stessi tre piatti, e dopo un mese i
+piatti più ordinati del ristorante sono proprio quei tre. Se il ristoratore
+guardasse le ordinazioni per capire che cosa piace ai clienti, concluderebbe
+che quei tre sono i piatti preferiti. Sarebbe però una profezia che si
+autoavvera: i clienti hanno scelto fra i piatti che il cameriere ha proposto, e
+le ordinazioni del mese gli danno una ragione in più per riproporli. I sistemi
+di raccomandazione vivono dentro questo circolo: ciò che mostri determina ciò
+che viene cliccato, e ciò che viene cliccato determina ciò che mostrerai.
 
 Il circolo si può attenuare, ma ogni rimedio ha un costo. Il primo è provare:
 per sapere com'è il quarto piatto bisogna portarlo a qualcuno che non l'ha
-chiesto, e quel cliente cenerà peggio perché il ristorante aveva bisogno di
-saperlo.
+chiesto, e quel cliente rischia di cenare peggio perché il ristorante aveva
+bisogno di saperlo.
 
-Il secondo è ripesare le ordinazioni a tavolino. Il risotto, proposto
-duecento volte, è stato ordinato cinquanta volte: ha convinto un cliente su
-quattro. La zuppa, proposta due volte, è stata ordinata una volta: ha convinto
-un cliente su due. Se si contano le ordinazioni vince il risotto, cinquanta a
-uno, ma solo perché il cameriere lo nomina sempre. Ripesare vuol dire dare a
-ogni ordinazione un peso tanto più piccolo quanto più spesso quel piatto veniva
+Il secondo è ripesare le ordinazioni a tavolino. Il risotto, proposto duecento
+volte, è stato ordinato cinquanta volte: ha convinto un cliente su quattro. La
+zuppa, proposta due volte, è stata ordinata una volta: ha convinto un cliente
+su due. Se si contano le ordinazioni vince il risotto, cinquanta a uno, ma solo
+perché il cameriere lo nomina quasi sempre. Ripesare vuol dire dare a ogni
+ordinazione un peso tanto più piccolo quanto più spesso quel piatto veniva
 proposto: le cinquanta ordinazioni del risotto valgono un duecentesimo l'una,
-cioè un quarto in tutto, mentre l'unica ordinazione della zuppa vale mezzo. In
-testa passa così la zuppa, e la classifica diventa quella che si sarebbe vista
-se il cameriere avesse proposto tutti i piatti allo stesso modo.
+cioè un quarto in tutto, mentre l'unica ordinazione della zuppa vale un mezzo.
+In testa passa così la zuppa, e la classifica diventa, in media, quella che si
+sarebbe vista se il cameriere avesse proposto tutti i piatti allo stesso modo.
 
 Ripesare ha però due debolezze. La prima è che un piatto mai nominato dal
 cameriere resta a zero, e nessun peso può recuperarlo. La seconda è che la zuppa
@@ -300,8 +301,8 @@ preferenze, ma filtrati dalla **politica di esposizione** del sistema stesso:
 osserviamo interazioni solo sugli oggetti che il modello precedente ha deciso
 di mostrare. Si forma così un circuito di retroazione (*feedback loop*): il
 modello al tempo $t$ genera i dati con cui si addestra il modello al tempo
-$t+1$, e le distorsioni si amplificano invece di compensarsi in media. È un caso
-particolarmente severo del *dataset shift* incontrato nella sezione
+$t+1$, e le distorsioni possono amplificarsi invece di compensarsi in media. È
+un caso particolarmente severo del *dataset shift* incontrato nella sezione
 {doc}`Quando i dati cambiano </MachineLearning/dati-che-cambiano>`
 {cite}`quinonero2009dataset`, con l'aggravante che qui è il sistema stesso a
 produrre lo spostamento della distribuzione.
@@ -318,15 +319,17 @@ inversa
 
 $$
 \hat{\mathcal{L}}_{\text{IPS}} = \frac{1}{|\mathcal{U}|\,|\mathcal{I}|}
-\sum_{(u,i):\,o_{ui}=1} \frac{\delta_{ui}}{P_{ui}}
+\sum_{(u,i) \in \mathcal{U}\times\mathcal{I}}
+o_{ui}\,\frac{\delta_{ui}}{P_{ui}} ,
 $$
 
-è non distorto per la perdita media su *tutte* le coppie, osservate e non
-osservate: poiché $\mathbb{E}[o_{ui}] = P_{ui}$, ogni addendo ha valore atteso
-$\delta_{ui}$. Il risultato richiede due condizioni. La prima è che ogni coppia
-abbia $P_{ui}>0$, perché una cella che la politica non mostra mai non si
-recupera con nessun peso. La seconda è che le $P_{ui}$ siano quelle vere: con
-propensità stimate la distorsione torna, nella misura dell'errore di stima
+in cui $o_{ui}$ azzera gli addendi delle coppie non osservate, è non distorto
+per la perdita media su *tutte* le coppie, osservate e non osservate: poiché
+$\mathbb{E}[o_{ui}] = P_{ui}$, ogni addendo ha valore atteso $\delta_{ui}$. Il
+risultato richiede due condizioni. La prima è che ogni coppia abbia $P_{ui}>0$,
+perché una cella che la politica non mostra mai non si recupera con nessun
+peso. La seconda è che le $P_{ui}$ siano quelle vere: con propensità stimate la
+distorsione torna, nella misura dell'errore di stima
 {cite}`schnabel2016recommendations`.
 
 Lo svantaggio dello stimatore è la varianza, perché le coppie mostrate di rado
@@ -337,7 +340,7 @@ dell'importance sampling nei {doc}`metodi Monte Carlo
 
 $$
 \hat{\mathcal{L}}_{\text{SNIPS}} =
-\frac{\sum_{o_{ui}=1} \delta_{ui}/P_{ui}}{\sum_{o_{ui}=1} 1/P_{ui}} ,
+\frac{\sum_{(u,i)} o_{ui}\,\delta_{ui}/P_{ui}}{\sum_{(u,i)} o_{ui}/P_{ui}} ,
 $$
 
 che corrisponde alla variante pesata di quella sezione. Il secondo è il
@@ -381,7 +384,7 @@ consiglio?
   per ogni persona.
 - Il sistema impara dalle interazioni, che sono di due tipi. Quelle dichiarate
   (le stelle, il pollice in su) sono chiare ma rarissime, e per giunta arrivano
-  quasi solo da chi aveva scelto il film perché pensava che gli sarebbe
+  quasi solo da chi ha scelto il film perché pensava che gli sarebbe
   piaciuto. Quelle lasciate senza pensarci (click, acquisti, minuti di visione)
   sono abbondanti ma ambigue, perché un titolo ignorato non è una bocciatura.
   Nei sistemi reali prevalgono le seconde.
@@ -394,12 +397,12 @@ consiglio?
   ritrova.
 - Il sistema produce da sé i dati con cui impara: mostra ciò che ha scelto lui,
   e i click possono arrivare solo su ciò che ha mostrato. È il cameriere che
-  consiglia sempre gli stessi tre piatti, e da questo circolo un sistema di
-  raccomandazione non esce mai del tutto. Lo si può attenuare, ma ogni rimedio
-  ha un costo: per sapere com'è il quarto piatto bisogna portarlo a qualcuno che
-  non l'ha chiesto; in alternativa si dà a ogni ordinazione un peso tanto più
-  piccolo quanto più spesso quel piatto viene proposto, e per farlo qualcuno
-  deve aver tenuto il registro delle proposte.
+  consiglia quasi sempre gli stessi tre piatti, e da questo circolo un sistema
+  di raccomandazione non esce mai del tutto. Lo si può attenuare, ma ogni
+  rimedio ha un costo: per sapere com'è il quarto piatto bisogna portarlo a
+  qualcuno che non l'ha chiesto; in alternativa si dà a ogni ordinazione un
+  peso tanto più piccolo quanto più spesso quel piatto viene proposto, e per
+  farlo qualcuno deve aver tenuto il registro delle proposte.
 ```
 
 `````
@@ -428,11 +431,11 @@ consiglio?
   {cite}`ji2023critical`.
 - I dati non vengono dalla distribuzione vera delle preferenze, ma dalla
   politica di esposizione del sistema che li ha raccolti. Ne nasce un circuito
-  di retroazione (*feedback loop*) che amplifica le distorsioni invece di
+  di retroazione (*feedback loop*) che può amplificare le distorsioni invece di
   compensarle: è un caso severo di *dataset shift*, con l'aggravante di essere
   prodotto dal sistema stesso. Le contromisure esistono, e ciascuna ha un
-  costo: l'esplorazione controllata impone esperienze peggiori a qualche
-  utente, mentre la correzione per propensità (IPS, o SNIPS, che ne riduce la
+  costo: l'esplorazione controllata rischia di dare a qualche utente consigli
+  peggiori, mentre la correzione per propensità (IPS, o SNIPS, che ne riduce la
   varianza) richiede propensità note e positive.
 ```
 

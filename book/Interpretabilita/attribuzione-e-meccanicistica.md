@@ -14,7 +14,7 @@ porzioni spente e osservava come cambiava la risposta, senza mai guardare
 all'interno.
 
 Eppure quel modello si poteva aprire. La parte che prendeva la decisione era
-una regressione logistica (la somma pesata che restituisce una probabilità,
+una regressione logistica (la somma pesata, trasformata in una probabilità,
 descritta nella {doc}`sezione sui modelli trasparenti
 </Interpretabilita/modelli-trasparenti-e-importanza>`), ed era stata addestrata
 sulle venti foto. In ingresso riceveva le attivazioni del primo strato di
@@ -112,11 +112,11 @@ gradiente di modulo maggiore individuano i pixel la cui piccola variazione
 altera di più il punteggio. Per un'immagine a colori si prende in genere il
 massimo del modulo sui tre canali RGB.
 
-Il metodo ha due limiti. Il primo è che il gradiente è locale:
-coglie la pendenza soltanto nel punto $\mathbf{X}$, mentre le reti profonde
-sono tutt'altro che lineari. Il secondo è che il gradiente è rumoroso, perché
-la superficie $S_c$ ha derivate che oscillano rapidamente; ne risultano mappe
-granulose, e le tecniche successive nascono quasi tutte per attenuare questo
+Il metodo ha due limiti. Il primo è che il gradiente è locale: coglie la
+pendenza soltanto nel punto $\mathbf{X}$, mentre le reti profonde sono
+tutt'altro che lineari. Il secondo è che il gradiente è rumoroso, perché la
+superficie $S_c$ ha derivate che oscillano rapidamente; ne risultano mappe
+granulose, e una parte delle tecniche successive nasce per attenuare questo
 rumore. La più diretta è *SmoothGrad* di Smilkov e colleghi
 {cite}`smilkov2017smoothgrad`, che calcola la media del gradiente su copie
 dell'ingresso perturbate con rumore gaussiano,
@@ -133,19 +133,19 @@ gaussiana, cioè del gradiente di una versione lisciata della funzione, e
 richiede $N$ passate in avanti e all'indietro invece di una. La mappa è infine
 il modulo di $\hat{\mathbf{M}}$.
 
-Un'altra variante, che ricomparirà a proposito dei controlli di sanità, è
-**gradient $\odot$ input** (il gradiente per ingresso), $\mathbf{X} \odot
-\partial S_c/\partial\mathbf{X}$. Per un modello lineare senza bias restituisce
-esattamente il contributo $w_i x_i$ di ciascun ingresso, ed equivale ai
-gradienti integrati (il metodo che integra il gradiente lungo un cammino da una
-baseline all'ingresso) con baseline nulla e un solo passo di integrazione,
-valutato nel punto d'arrivo.
+Un'altra variante, che ricomparirà a proposito dei *sanity check*, è **gradient
+$\odot$ input** (il gradiente per ingresso), $\mathbf{X} \odot \partial
+S_c/\partial\mathbf{X}$. Per un modello lineare restituisce esattamente il
+contributo $w_i x_i$ di ciascun ingresso (e, senza bias, i contributi sommano
+all'uscita). In generale equivale ai gradienti integrati (il metodo che integra
+il gradiente lungo un cammino da una baseline all'ingresso) con baseline nulla
+e un solo passo di integrazione, valutato nel punto d'arrivo.
 
 `````
 
 ## Grad-CAM: dove guarda la rete
 
-La mappa di salienza lavora sui singoli pixel, e per questo è rumorosa.
+La mappa di salienza lavora sui singoli pixel, e il risultato è rumoroso.
 Un'alternativa più stabile rinuncia alla risoluzione fine e pone una domanda
 più grossolana, ma a cui si risponde in modo più robusto: in quale *regione*
 dell'immagine la rete ha trovato le prove a sostegno della sua decisione? È
@@ -175,9 +175,9 @@ la domanda per ogni faretto in ogni punto della foto, e fa la media delle
 risposte su tutti i punti, anche su quelli in cui il faretto è spento; poi
 somma i faretti, dopo aver moltiplicato la luce di ciascuno per il numero così
 ottenuto. Se stai spiegando la risposta «cane», i faretti puntati sul muso e
-sulle orecchie pesano molto, quelli sull'erba pesano zero. Sovrapposta alla
-foto, la somma forma una macchia calda (una *heatmap*) che indica *dove* si
-trova ciò che ha spinto la rete a rispondere «cane». Dove i faretti spingono
+sulle orecchie pesano molto, quelli sull'erba pesano quasi zero. Sovrapposta
+alla foto, la somma forma una macchia calda (una *heatmap*) che indica *dove*
+si trova ciò che ha spinto la rete a rispondere «cane». Dove i faretti spingono
 verso una risposta diversa la macchia resta fredda: la mappa conserva le prove
 a favore e scarta quelle contro.
 
@@ -205,7 +205,7 @@ $$
 dove $A^k_{ij}$ è il valore della mappa nella posizione $(i,j)$ e $Z = u\,v$ è
 il numero di posizioni (si tratta di un *global average pooling* del
 gradiente). Nel secondo passo combina le mappe con questi pesi e conserva solo
-il contributo positivo:
+le posizioni in cui la somma è positiva:
 
 $$
 \mathbf{L}^c_{\text{Grad-CAM}} =
@@ -221,7 +221,7 @@ di quest'ultima. A differenza della mappa di salienza, Grad-CAM non risale fino
 ai pixel: guadagna in stabilità rispetto al rumore ciò che perde in dettaglio
 spaziale, e di solito mette in evidenza la regione dell'oggetto che sostiene la
 classe. La mappa però localizza l'evidenza e non prova che la rete la usi
-davvero; i controlli di sanità di Adebayo e colleghi ne verificano la
+davvero; i *sanity check* di Adebayo e colleghi ne verificano la
 sensibilità al modello.
 
 `````
@@ -252,7 +252,7 @@ target.register_full_backward_hook(
     lambda m, gi, go: grad.__setitem__("v", go[0].detach())
 )
 
-x = torch.randn(1, 3, 224, 224)          # immagine gia pre-processata
+x = torch.randn(1, 3, 224, 224)          # al posto di una foto pre-processata
 logit = model(x)                          # (1, 1000)
 classe = logit.argmax(dim=1)              # classe predetta
 model.zero_grad()
@@ -261,7 +261,7 @@ logit[0, classe].backward()               # gradiente della sola classe scelta
 A = att["v"]                              # attivazioni  (1, C, h, w)
 dY = grad["v"]                            # gradienti    (1, C, h, w)
 alpha = dY.mean(dim=(2, 3), keepdim=True)  # peso per canale (global avg pool)
-heatmap = F.relu((alpha * A).sum(dim=1))   # (1, h, w), solo contributi positivi
+heatmap = F.relu((alpha * A).sum(dim=1))   # (1, h, w), solo le somme positive
 heatmap = heatmap / (heatmap.max() + 1e-8) # normalizzata in [0, 1]
 # heatmap va poi sovracampionata a 224x224 e sovrapposta all'immagine
 
@@ -276,20 +276,20 @@ gradienti  : (1, 512, 7, 7)
 heatmap    : (1, 7, 7)
 ```
 
-cioè 512 mappe di attivazione di $7 \times 7$ posizioni ciascuna, altrettanti
-gradienti e una sola heatmap $7 \times 7$ che le riassume. La dimensione $7
-\times 7$ è la risoluzione a cui la rete arriva dopo aver ridotto più volte
-l'immagine di partenza, che era di $224 \times 224$ pixel. Per questo una
-heatmap Grad-CAM è necessariamente grossolana, e per sovrapporla alla foto
-bisogna ingrandirla.
+L'uscita riporta le dimensioni attese: 512 mappe di attivazione di $7 \times 7$
+posizioni ciascuna, altrettanti gradienti e una sola heatmap $7 \times 7$ che
+le riassume. La dimensione $7 \times 7$ è la risoluzione a cui la rete arriva
+dopo aver ridotto più volte l'immagine di partenza, che era di $224 \times 224$
+pixel. Per questo una heatmap Grad-CAM è necessariamente grossolana, e per
+sovrapporla alla foto bisogna ingrandirla.
 
 La parte essenziale del calcolo sta nelle ultime tre righe. `alpha` è il peso
 di ciascuna delle 512 mappe, cioè il suo gradiente mediato su tutte le
 posizioni. La riga successiva somma le mappe con questi pesi e, con `relu`,
-scarta i contributi negativi, conservando solo le zone che *sostengono* la
-risposta. L'ultima riga riporta i valori fra $0$ e $1$ per poterli disegnare;
-il $10^{-8}$ evita una divisione per zero nel caso, raro ma possibile su una
-classe non predetta, in cui `relu` azzeri l'intera mappa.
+azzera le posizioni in cui la somma è negativa, conservando solo le zone che
+*sostengono* la risposta. L'ultima riga riporta i valori fra $0$ e $1$ per
+poterli disegnare; il $10^{-8}$ evita una divisione per zero nel caso, raro ma
+possibile su una classe non predetta, in cui `relu` azzeri l'intera mappa.
 
 Nell'esempio l'immagine è rumore generato a caso (`torch.randn`): basta per
 controllare le dimensioni dei tensori, ma non produce una mappa significativa.
@@ -321,7 +321,8 @@ insolito {cite}`sundararajan2017axiomatic`. Il loro metodo si chiama
 raccogliere il gradiente lungo un intero cammino invece che in un solo punto.
 Gli autori non hanno inventato un metodo per poi controllare se produceva mappe
 convincenti: hanno prima enunciato due **assiomi**, due proprietà che una buona
-spiegazione *deve* avere, e poi hanno cercato il metodo che le rispetta.
+spiegazione *deve* avere, e poi hanno cercato un metodo che le rispettasse
+entrambe.
 
 Per enunciare gli assiomi serve un ingresso «vuoto» da cui partire, che per
 un'immagine è tipicamente un rettangolo tutto nero. Rappresenta il caso in cui
@@ -344,9 +345,9 @@ riguardare *che cosa* la rete calcola, non *come* è scritta, ed è questo
 assioma a distinguere i gradienti integrati dai metodi che ripartiscono il
 risultato all'indietro, strato per strato.
 
-Il gradiente misurato soltanto nel punto d'arrivo viola il primo assioma quando
-la rete è satura, perché vale zero anche se quel pixel è l'unica differenza fra
-l'immagine e la baseline.
+Il gradiente misurato soltanto nel punto d'arrivo può violare il primo assioma
+quando la rete è satura, perché può annullarsi anche se quel pixel è l'unica
+differenza fra l'immagine e la baseline.
 
 `````{tab} Elementare
 
@@ -382,7 +383,7 @@ che la somma delle quote dia, al centesimo, il totale dello scontrino.
 L'analogia della cena suggerisce però subito una domanda: le quote tornano, ma
 a partire da dove? Il punto di partenza, l'immagine nera, non è imposto dalla
 natura del problema: è una scelta, e cambiando la scelta cambiano le risposte.
-Di ciò che era già nero in partenza non si può misurare alcun contributo,
+Di ciò che è nero anche nella foto vera non si può misurare alcun contributo,
 perché fra la partenza e l'arrivo non è cambiato. Se a determinare la risposta
 fosse una zona buia della foto (un'ombra, il cielo notturno, il nero di una
 radiografia), il metodo le assegnerebbe zero, e la somma tornerebbe lo stesso.
@@ -398,8 +399,8 @@ cui si misura il contributo (per un'immagine, tipicamente il nero, $\mathbf{x}'
 sensibilità richiede che, se $\mathbf{x}$ e $\mathbf{x}'$ differiscono in una
 sola componente e $f(\mathbf{x}) \neq f(\mathbf{x}')$, quella componente riceva
 un'attribuzione non nulla. È proprio ciò che il gradiente valutato nel solo
-punto $\mathbf{x}$ non garantisce: in regime di saturazione il gradiente è
-quasi nullo anche quando quella componente è la ragione dell'uscita.
+punto $\mathbf{x}$ non garantisce: in regime di saturazione il gradiente può
+annullarsi anche quando quella componente è la ragione dell'uscita.
 
 Il metodo dei gradienti integrati calcola l'integrale del gradiente lungo il
 segmento rettilineo che va da $\mathbf{x}'$ a $\mathbf{x}$:
@@ -419,9 +420,9 @@ anche i gradienti *prima* della saturazione, dove il segnale è ancora presente,
 e supera così la cecità del gradiente locale.
 
 La proprietà più importante è la completezza. Se $f$ è lipschitziana, come lo è
-una rete con ReLU, allora lungo il cammino è assolutamente continua e
-derivabile quasi ovunque, e le attribuzioni sommano esattamente alla differenza
-fra l'uscita sull'ingresso e quella sulla baseline,
+una rete con ReLU, ed è differenziabile in quasi tutti i punti del cammino
+(cioè se il cammino non corre lungo una piega), le attribuzioni sommano
+esattamente alla differenza fra l'uscita sull'ingresso e quella sulla baseline,
 
 $$
 \sum_i \mathrm{IG}_i(\mathbf{x}) = f(\mathbf{x}) - f(\mathbf{x}').
@@ -470,7 +471,7 @@ d'arrivo, da solo, è quello in cui il gradiente non dice niente. La
 
 ```{figure} ../figures/gradienti-integrati.svg
 :name: fig-gradienti-integrati
-:alt: "A sinistra la curva dell'uscita della rete lungo il segmento che va dalla baseline all'ingresso: parte ripida e si appiattisce. Un pallino la percorre a passi, e a ogni passo un segmento mostra la pendenza in quel punto, che all'inizio è grande e alla fine quasi nulla. A destra una barra accumula la somma delle pendenze e si ferma esattamente sulla riga che segna la differenza fra l'uscita sull'ingresso e quella sulla baseline."
+:alt: "A sinistra la curva dell'uscita della rete lungo il segmento che va dalla baseline all'ingresso: parte ripida e si appiattisce. Un pallino la percorre a passi, e a ogni passo un segmento mostra la pendenza in quel punto, che all'inizio è grande e alla fine quasi nulla. A destra una barra accumula la somma delle pendenze e si ferma sulla riga che segna la differenza fra l'uscita sull'ingresso e quella sulla baseline."
 :width: 92%
 
 Il cammino dall'immagine neutra a quella vera, percorso in otto tappe. A
@@ -478,8 +479,8 @@ sinistra, la fiducia della rete lungo il cammino e, a ogni tappa, un trattino
 che mostra la pendenza della curva in quel punto: grande all'inizio, quasi
 nulla alla fine. A destra, la somma che si accumula tappa dopo tappa e la riga
 tratteggiata che segna il valore a cui deve arrivare. La curva del disegno è
-quella di un neurone che satura, con la stessa forma della sigmoide, e i numeri
-sono calcolati su di essa.
+quella di un neurone che satura, con la stessa forma della metà superiore della
+sigmoide, e i numeri sono calcolati su di essa.
 ```
 
 Dalla {numref}`fig-gradienti-integrati` emergono due cose che il solo calcolo
@@ -514,7 +515,7 @@ da produrre due attribuzioni da confrontare, ed è costruita in modo da
 saturare. Si tratta di un singolo neurone, $f(\mathbf{x}) =
 \tanh(\mathbf{w}^\top \mathbf{x})$ con $\mathbf{w} = (2, -1)$, che calcola la
 somma pesata dei due ingressi e la passa alla tangente iperbolica $\tanh$, una
-curva a esse come la sigmoide, che però va da $-1$ a $1$.
+curva a esse come la sigmoide, ma con valori che vanno da $-1$ a $1$.
 
 Nel punto $\mathbf{x} = (2, 1)$ la somma pesata vale $2 \cdot 2 - 1 \cdot 1 =
 3$ e $\tanh 3 \approx 0{,}995$: il neurone si trova sul tratto piatto, e il
@@ -623,7 +624,8 @@ pendenza moltiplicata per il valore della variabile) chiedono di quanto
 cambierebbe l’uscita spostando di poco l’ingresso, oppure sommano questa
 pendenza lungo un cammino. I metodi **a propagazione** (LRP, DeepLIFT) prendono
 l’uscita e la ridistribuiscono all’indietro, strato per strato, con una regola
-che ne conserva la somma. I metodi **a perturbazione** (l’occlusione) tolgono
+pensata per conservarne il totale a ogni strato (per DeepLIFT, il totale della
+differenza dalla baseline). I metodi **a perturbazione** (l’occlusione) tolgono
 un pezzo dell’ingresso e misurano di quanto cambia l’uscita. Per mostrare in
 che cosa differiscono i loro risultati basta il neurone saturo dell’esempio
 eseguibile, $f(\mathbf{x}) = \tanh(\mathbf{w}^\top\mathbf{x})$ in $\mathbf{x} =
@@ -641,15 +643,16 @@ un risultato già saturo risponde che nessuno ha contato.
 
 La seconda domanda è che cosa succede se togli un giocatore alla volta e
 rigiochi la partita. Supponi che in squadra, oltre al centravanti, ci sia un
-difensore che ogni tanto sbaglia e regala un gol agli avversari. Se togli il
-centravanti, segnano soltanto gli avversari, grazie agli errori del difensore:
-la squadra perde, e fa peggio di una squadra vuota, che almeno pareggerebbe zero
-a zero. Misurato in questo modo, il merito del centravanti è più grande
-dell'intera vittoria. Se togli il difensore, invece, la squadra vince comunque
-largamente, perché la vittoria era già piena e non può crescere oltre: nel
-risultato i suoi errori quasi non si vedono più, e il suo demerito quasi
-scompare dal conteggio. È l’occlusione: dice qualcosa di vero su ciascun
-giocatore, ma la somma dei meriti non fa la vittoria.
+difensore che ogni tanto sbaglia e regala la palla agli avversari. Finché il
+centravanti tiene il gioco nell'altra metà del campo, quegli errori non costano
+gol. Se lo togli, segnano soltanto gli avversari, grazie agli errori del
+difensore: la squadra perde, e fa peggio di una squadra vuota, che almeno
+pareggerebbe zero a zero. Misurato in questo modo, il merito del centravanti è
+più grande dell'intera vittoria. Se togli il difensore, invece, la squadra
+vince 5 a 0 lo stesso, perché la vittoria era già piena e non può crescere
+oltre: nel risultato i suoi errori non si vedevano nemmeno prima, e il suo
+demerito scompare dal conteggio. È l’occlusione: dice qualcosa di vero su
+ciascun giocatore, ma la somma dei meriti non fa la vittoria.
 
 La terza domanda parte dal risultato e lo divide all’indietro. Il 5 a 0 si
 ripartisce fra le azioni, e il merito di ogni azione fra i giocatori che hanno
@@ -665,12 +668,12 @@ cambiamenti lungo il percorso.
 Su una partita sola, chi divide il risultato all’indietro e chi accompagna la
 squadra da vuota a completa arrivano agli stessi meriti. Quando il risultato
 passa per più fasi, un girone che decide chi va in finale e poi la finale, i
-due conteggi cominciano a dare meriti diversi, anche se entrambi sommano alla
-stessa vittoria. Chi divide all’indietro guarda come è organizzata la squadra,
-mentre chi la accompagna da vuota a completa guarda soltanto i risultati. Per
-questo due squadre organizzate in modo diverso, ma che vincono sempre allo
-stesso modo, ricevono gli stessi meriti dai gradienti integrati e meriti
-diversi dalla propagazione.
+due conteggi possono dare meriti diversi, anche se entrambi sommano alla stessa
+vittoria. Chi divide all’indietro guarda come è organizzata la squadra, mentre
+chi la accompagna da vuota a completa guarda soltanto i risultati. Per questo
+due squadre organizzate in modo diverso, ma che vincono sempre allo stesso
+modo, ricevono gli stessi meriti dai gradienti integrati, e possono ricevere
+meriti diversi dalla propagazione.
 
 Le tre risposte non si contraddicono, perché rispondono a domande diverse: il
 gradiente parla dei piccoli ritocchi, l’occlusione dell’assenza di un
@@ -723,13 +726,14 @@ Tutti e tre danno infatti $a_i = \frac{w_i x_i}{z}\tanh(z)$, perché $\int_0^1
 DeepLIFT. Il gradiente per ingresso vale invece $w_i x_i \tanh'(z)$, che in
 saturazione tende a zero.
 
-Su più strati i gradienti integrati si separano da LRP e DeepLIFT, e a
-separarli è il secondo assioma, l'invarianza all'implementazione. I gradienti
-integrati sono composti di gradienti, che la rispettano per la regola della
-catena; gli altri due metodi sostituiscono le derivate con rapporti
-incrementali calcolati strato per strato, e assegnano quindi attribuzioni
-diverse a due reti funzionalmente equivalenti ma costruite in modo diverso (il
-controesempio è nell'appendice B di {cite}`sundararajan2017axiomatic`).
+Su più strati, in generale, i gradienti integrati si separano da LRP e
+DeepLIFT, e a separarli è il secondo assioma, l'invarianza all'implementazione.
+I gradienti integrati sono composti di gradienti, che la rispettano per la
+regola della catena; gli altri due metodi sostituiscono le derivate con
+rapporti incrementali calcolati strato per strato, e possono quindi assegnare
+attribuzioni diverse a due reti funzionalmente equivalenti ma costruite in modo
+diverso (il controesempio è nell'appendice B di
+{cite}`sundararajan2017axiomatic`).
 
 Quanto al costo, il gradiente richiede una passata all’indietro, LRP e DeepLIFT
 una passata all’indietro con le regole modificate, i gradienti integrati $m$
@@ -791,14 +795,15 @@ f(x) - f(0)             0.9951
 
 Il gradiente per ingresso risente della saturazione del neurone e assegna quasi
 zero a tutte e due le variabili. L’occlusione assegna alla prima variabile più
-dell'intera differenza da spiegare, $1{,}757$ contro $0{,}995$, perché
-togliendola la somma pesata passa da $3$ a $-1$ e la $\tanh$ attraversa tutto
-il suo tratto ripido; alla seconda assegna quasi niente, perché togliendola la
-somma sale da $3$ a $4$, dove la curva è piatta. Le tre attribuzioni complete
-coincidono fino al quarto decimale e sommano alla differenza giusta. Su un
-neurone solo sono infatti la stessa formula scritta in tre modi diversi; si
-separano soltanto nelle reti con più strati, dove conta il secondo assioma dei
-gradienti integrati, l'invarianza all'implementazione.
+dell'intera differenza da spiegare, $1{,}757$ contro $0{,}995$, perché, se la
+si toglie, la somma pesata passa da $3$ a $-1$ e la $\tanh$ attraversa tutto il
+suo tratto ripido; alla seconda assegna quasi niente, perché, se la si toglie,
+la somma sale da $3$ a $4$, dove la curva è piatta. Le tre attribuzioni
+complete coincidono fino al quarto decimale e sommano alla differenza giusta.
+Su un neurone solo, senza bias e con la baseline nulla, sono infatti la stessa
+formula scritta in tre modi diversi; si separano di solito nelle reti con più
+strati, dove conta il secondo assioma dei gradienti integrati, l'invarianza
+all'implementazione.
 
 ## Le mappe dicono dove, non che cosa
 
@@ -855,8 +860,9 @@ Che una mappa dipenda dal modello, però, non dice ancora che indichi i pixel
 giusti. Per saperlo serve una prova di altro tipo: si cancellano dalle foto i
 pixel che la mappa dichiara più importanti, si riaddestra il modello sulle foto
 bucate e si misura di quanto peggiora. Se peggiora quanto peggiorerebbe
-cancellando pixel a caso, la mappa non indicava niente, ed è ciò che in quella
-prova accade a parecchi fra i metodi più usati.
+cancellando pixel a caso, la mappa non ha trovato i pixel indispensabili meglio
+del caso, ed è ciò che in quella prova accade a parecchi fra i metodi più
+usati.
 
 `````
 
@@ -868,21 +874,21 @@ sulla *posizione* dell'evidenza, non sul calcolo che la utilizza. Nei contesti
 ad alto rischio, sostiene l'autrice, questo la rende inadatta a sostituire un
 modello intrinsecamente interpretabile.
 
-La seconda obiezione è empirica, e viene dai **controlli di sanità**
-(*sanity checks*) di Adebayo e colleghi {cite}`adebayo2018sanity`. Il loro punto
-di partenza è che un metodo di attribuzione, per essere utile, deve almeno
-essere sensibile a ciò da cui la predizione dipende; da questa richiesta nascono
-due test.
+La seconda obiezione è empirica, e viene dai **sanity check** (le verifiche
+minime che un metodo deve superare) di Adebayo e colleghi
+{cite}`adebayo2018sanity`. Il loro punto di partenza è che un metodo di
+attribuzione, per essere utile, deve almeno essere sensibile a ciò da cui la
+predizione dipende; da questa richiesta nascono due test.
 
 Nel *model parameter randomization test* si randomizzano progressivamente i
 pesi del modello, dall'ultimo strato verso il primo, e ogni volta si confronta
 la mappa con quella originale. Nel *data randomization test* si riaddestra il
-modello su etichette permutate a caso, in modo che abbia necessariamente
-memorizzato rumore, e si confronta la mappa con quella del modello addestrato
-sulle etichette vere. Nel lavoro di Adebayo e colleghi le mappe ottenute prima e
-dopo la randomizzazione si confrontano con la correlazione di rango di Spearman
-(con e senza valore assoluto), con l'indice di somiglianza strutturale SSIM e
-con la correlazione degli istogrammi di gradienti orientati (HOG).
+modello su etichette permutate a caso, in modo che possa soltanto memorizzare
+rumore, e si confronta la mappa con quella del modello addestrato sulle
+etichette vere. Nel lavoro di Adebayo e colleghi le mappe ottenute prima e dopo
+la randomizzazione si confrontano con la correlazione di rango di Spearman (con
+e senza valore assoluto), con l'indice di somiglianza strutturale SSIM e con la
+correlazione degli istogrammi di gradienti orientati (HOG).
 
 Per superare i test, la mappa di un metodo deve cambiare drasticamente in
 entrambi i casi. Diversi metodi molto usati non lo fanno, e le loro mappe
@@ -907,9 +913,9 @@ prova la sua fedeltà, e che un occhio umano non distingue le due cose. Un
 metodo di attribuzione, come un modello, va sottoposto a un test che possa
 farlo fallire.
 
-I controlli di sanità stabiliscono se la mappa dipende dal modello, non se sia
-fedele. Per valutare la fedeltà si tolgono dall'ingresso le componenti che la
-mappa dichiara più importanti e si misura quanto peggiora il modello. Poiché le
+I *sanity check* stabiliscono se la mappa dipende dal modello, non se è fedele.
+Per valutare la fedeltà si tolgono dall'ingresso le componenti che la mappa
+dichiara più importanti e si misura quanto peggiora il modello. Poiché le
 immagini bucate cadono fuori dalla distribuzione di addestramento, ROAR
 (*RemOve And Retrain*) riaddestra il modello sulle immagini modificate prima di
 misurare; in questo confronto molti metodi diffusi non fanno meglio di
@@ -953,8 +959,9 @@ Il risultato cambia da uno strato all'altro. Nei primi strati i filtri che
 ricevono un nome sono rilevatori di colori e di trame; salendo compaiono parti
 di oggetti, e negli strati alti oggetti interi. Il numero di nomi diversi
 dipende anche da come la rete è stata addestrata: una rete che ha imparato
-senza etichette, per esempio, ha meno rilevatori di oggetti, perché nessuno le
-ha mai chiesto di distinguere un cane da un gatto.
+senza etichette, per esempio, ha meno rilevatori di oggetti di una rete
+addestrata con le etichette, anche quando le etichette sono nomi di luoghi e
+non di oggetti.
 
 Il nome, però, dice meno di quanto sembri. Viene dall'archivio, e un concetto
 che l'archivio non contiene non si può trovare: un filtro rimasto senza nome
@@ -964,13 +971,14 @@ Uno strato, poi, si può rimescolare. Ad esempio, al posto di due filtri A e B
 se ne mettono due nuovi, «A più B» e «A meno B». I filtri nuovi sembrano
 diversi, ma sommandoli e sottraendoli si ritrovano A e B, a meno di dividere
 per due, quindi la rete sa esattamente le stesse cose. Se A era un rilevatore
-di cani, però, nessuno dei due filtri nuovi si accende più sui soli cani. In un
-esperimento degli stessi autori, su una rete che riconosce luoghi, rimescolando
-così tutti i filtri di uno strato i nomi diversi che si riescono ad assegnare
-calano di quattro quinti. I nomi dipendono quindi da come la conoscenza è
-ripartita fra i filtri, e non soltanto da che cosa la rete sa (per questo c'è
-chi cerca i concetti in una combinazione di filtri invece che in un filtro
-solo).
+di cani, però, «A più B» non lo è più, perché si accende anche per ciò che
+faceva accendere B; e se si mescolano molti filtri, invece di due, succede
+quasi a tutti. In un esperimento degli stessi autori, su una rete che riconosce
+luoghi, quando si rimescolano così tutti i filtri di uno strato, i nomi diversi
+che si riesce ad assegnare calano di quattro quinti. I nomi dipendono quindi da
+come la conoscenza è ripartita fra i filtri, e non soltanto da che cosa la rete
+sa (per questo c'è chi cerca i concetti in una combinazione di filtri invece
+che in un filtro solo).
 
 Infine, un filtro che si accende sui cani non dimostra che la rete lo usi per
 rispondere «cane»: magari si accende sul pelo, e la rete lo usa per rispondere
@@ -1017,10 +1025,10 @@ addestrata su Places205 si applica una rotazione ortogonale casuale, che lascia
 intatto il potere discriminante della rappresentazione, i rilevatori unici
 calano dell’80%. L'interpretabilità misurata in questo modo dipende quindi
 dalla base, cioè dall'allineamento dei concetti con le singole unità, e non è
-una proprietà dell'informazione contenuta nello strato. È lo stesso problema
-che l'interpretabilità meccanicistica, guardandolo da un altro lato, chiama
-*sovrapposizione* (*superposition*): nulla obbliga i concetti a disporsi
-ciascuno lungo un asse.
+una proprietà dell'informazione contenuta nello strato. Nulla obbliga infatti i
+concetti a disporsi ciascuno lungo un asse. È un problema vicino a quello che
+l'interpretabilità meccanicistica chiama *sovrapposizione* (*superposition*),
+in cui i concetti sono anche più numerosi degli assi.
 
 I limiti del metodo discendono dalla sua definizione: la copertura
 dell'archivio, una soglia scelta a mano, e una misura di co-occorrenza anziché
@@ -1033,7 +1041,7 @@ domanda nei vettori di concetto di TCAV {cite}`kim2018interpretability`.
 
 `````
 
-[Nulla di tutto questo rende inutili le mappe o i nomi dei filtri, ma ne cambia
+[Tutto questo non rende inutili le mappe o i nomi dei filtri, ma ne cambia
 l'uso]{.pt-matita}: servono a esplorare (dove guardare, quale ipotesi
 formulare, quale scorciatoia sospettare in una raccolta di dati), non a
 certificare che un modello funzioni. Lo stesso dubbio riguarda un altro
@@ -1056,9 +1064,9 @@ calcolo aggiuntivo: perché non usarli come spiegazione?
 
 In breve, lo si può fare, ma con molta cautela. Nel 2019 Jain e Wallace
 {cite}`jain2019attention` hanno mostrato che spesso si possono costruire pesi
-di attenzione molto diversi che portano il modello alla stessa risposta. Ne
-segue che, se più modi di distribuire l'attenzione producono lo stesso
-verdetto, nessuno di essi può essere *la* ragione del verdetto. Il loro
+di attenzione molto diversi che portano il modello alla stessa risposta. Se più
+modi di distribuire l'attenzione producono lo stesso verdetto, ne concludono
+gli autori, nessuno di essi può essere *la* ragione del verdetto. Il loro
 articolo si intitolava appunto *«Attention is not Explanation»*. Wiegreffe e
 Pinter {cite}`wiegreffe2019attention` hanno risposto con *«Attention is not not
 Explanation»*: tutto dipende da che cosa si pretende, e con richieste più
@@ -1156,8 +1164,8 @@ diverso.
 Le matrici $\mathbf{R}^{(l)}$ si moltiplicano poi fra loro, e il prodotto dice
 quanta parte di ogni token d'ingresso è giunta in ciascuna posizione
 all'altezza voluta. È l’attention rollout, che con $L$ strati e $T$ token
-richiede $L$ prodotti di matrici $T \times T$, cioè $O(L\,T^3)$ operazioni. La
-variante *attention flow* tratta la stessa struttura come un grafo orientato
+richiede $L-1$ prodotti di matrici $T \times T$, cioè $O(L\,T^3)$ operazioni.
+La variante *attention flow* tratta la stessa struttura come un grafo orientato
 aciclico e calcola il flusso massimo dal token d'ingresso a quello d'arrivo,
 uno per ogni coppia di posizioni: è molto più costosa, ma tiene conto dei colli
 di bottiglia lungo il cammino. In entrambi i casi il risultato è una mappa sui
@@ -1172,14 +1180,14 @@ dovrebbe saperlo prevedere. Si congela la rete, si estraggono le attivazioni di
 uno strato e su di esse si addestra una semplice regressione logistica per una
 proprietà a scelta. Se il classificatore, detto **probe** (sonda), riesce nel
 compito, l'informazione è presente e linearmente accessibile in quello strato;
-se fallisce, non lo è. È un modo economico per individuare *dove*, nella pila
-di strati, emergono le varie proprietà. Il probe stabilisce però che
-l'informazione è decodificabile, non che la rete la usi. Per distinguere le due
-cose servono interventi sulle attivazioni, come il probing *amnesico* di Elazar
-e colleghi, che rimuove la proprietà dalla rappresentazione e misura quanto
-cambia il comportamento del modello; gli autori trovano che l'accuratezza del
-probe non è correlata all'importanza della proprietà per il compito
-{cite}`elazar2021amnesic`.
+se fallisce, l'informazione manca oppure non è accessibile linearmente. È un
+modo economico per individuare *dove*, nella pila di strati, emergono le varie
+proprietà. Il probe stabilisce però che l'informazione è decodificabile, non
+che la rete la usi. Per distinguere le due cose servono interventi sulle
+attivazioni, come il probing *amnesico* di Elazar e colleghi, che rimuove la
+proprietà dalla rappresentazione e misura quanto cambia il comportamento del
+modello; gli autori trovano che l'accuratezza del probe non è correlata
+all'importanza della proprietà per il compito {cite}`elazar2021amnesic`.
 
 Il probe lineare è stato proposto da Alain e Bengio
 {cite}`alain2017understanding`, che lo motivano con la separabilità lineare e
@@ -1221,13 +1229,13 @@ molto aperta.
 `````{tab} Elementare
 
 Le mappe di attribuzione e il probing interrogano la rete dall'esterno o dai
-suoi strati, e dicono che cosa conta per una risposta: le si mostra un
-ingresso, si osserva l'uscita, si misurano le reazioni. L'interpretabilità
-meccanicistica apre la scatola e prova a leggere il meccanismo che sta dentro.
-L'obiettivo è ricostruire i **circuiti**: piccoli gruppi di neuroni collegati
-che insieme svolgono un compito riconoscibile (un rilevatore di curve, oppure
-un pezzo di rete che, quando nel testo ricompare una parola già vista, propone
-la parola che la seguiva la volta precedente).
+suoi strati, e dicono che cosa conta per una risposta o a quale piano è scritta
+un'informazione: le si mostra un ingresso, si osserva l'uscita, si misurano le
+reazioni. L'interpretabilità meccanicistica apre la scatola e prova a leggere
+il meccanismo che sta dentro. L'obiettivo è ricostruire i **circuiti**: piccoli
+gruppi di neuroni collegati che insieme svolgono un compito riconoscibile (un
+rilevatore di curve, oppure un pezzo di rete che, quando nel testo ricompare
+una parola già vista, propone la parola che la seguiva la volta precedente).
 
 Per sapere se un pezzo svolge quel compito, si scambia ciò che calcola fra due
 esecuzioni della rete: la prima su una frase, la seconda su una sua copia
@@ -1235,24 +1243,24 @@ ritoccata quanto basta a cambiare la risposta. Durante la seconda esecuzione si
 fa uscire da quel solo pezzo ciò che aveva calcolato nella prima, e si osserva
 quanta parte della risposta giusta ritorna.
 
-C'è però un ostacolo curioso: la rete ha meno neuroni dei concetti che deve
+C'è però un ostacolo curioso: la rete ha meno neuroni che concetti da
 rappresentare. Si comporta allora come chi ha poche scatole e troppi oggetti, e
 mette più concetti nella stessa scatola. Così un singolo neurone si accende per
 cose scollegate fra loro, un po’ per i gatti, un po’ per le automobili, un po’
 per il colore verde, e diventa illeggibile. Un neurone di questo tipo si dice
-**polisemantico**, e l'obiettivo è ottenere, al posto dei neuroni, delle caselle
-che rappresentino una cosa sola, dette **monosemantiche**.
+**polisemantico**, e l'obiettivo è ottenere, al posto dei neuroni, delle
+caselle che rappresentino ciascuna una cosa sola, dette **monosemantiche**.
 
-Il fenomeno si chiama **sovrapposizione** (*superposition*), e il nome viene
-dal modo in cui lo si disegna: con delle frecce su un foglio in cui ogni asse è
-un neurone (il primo asse dice quanto si accende il neurone 1, il secondo
-quanto si accende il neurone 2). Ogni concetto diventa una freccia, e la
-direzione della freccia dice in quale mescolanza dei due neuroni il concetto è
-scritto. Se «gatto» stesse tutto e solo nel neurone 1, la sua freccia
-punterebbe dritta lungo il primo asse, senza niente in comune con l'altro.
-Quando i concetti sono più dei neuroni, invece, ciascuno deve prendersi una
-freccia obliqua, che si sovrappone in parte a quelle degli altri: da qui il
-nome. La {numref}`fig-superposizione` mostra questa disposizione.
+Il fenomeno si chiama **sovrapposizione** (*superposition*), e si capisce
+meglio con un disegno: delle frecce su un foglio in cui ogni asse è un neurone
+(il primo asse dice quanto si accende il neurone 1, il secondo quanto si
+accende il neurone 2). Ogni concetto diventa una freccia, e la direzione della
+freccia dice in quale mescolanza dei due neuroni il concetto è scritto. Se
+«gatto» stesse tutto e solo nel neurone 1, la sua freccia punterebbe dritta
+lungo il primo asse, senza niente in comune con l'altro. Quando i concetti sono
+più dei neuroni, invece, non c'è un asse per ciascuno, le frecce diventano
+oblique, e negli stessi neuroni i concetti si sovrappongono: da qui il nome. La
+{numref}`fig-superposizione` mostra questa disposizione.
 
 Una tecnica recente prova a rimettere ordine nelle scatole. Prende le
 attivazioni di uno strato (la fotografia di ciò che la rete ha in mente in quel
@@ -1307,23 +1315,24 @@ scientifico, individuando le *feature* (direzioni nello spazio delle
 attivazioni che codificano un concetto) e i *circuiti* che le collegano,
 sottografi di neuroni e pesi che realizzano un calcolo interpretabile, come i
 rilevatori di curve nei primi strati delle reti di visione. Nei Transformer il
-circuito più studiato è la *induction head* {cite}`olsson2022induction`,
-composta da due teste in due strati diversi. La prima, più in basso, scrive in
-ogni posizione l'identità del token precedente; la seconda cerca nel contesto
-un token uguale a quello corrente e ne copia il successore, completando lo
-schema $[A][B]\dots[A] \to [B]$. La comparsa di questo circuito durante
-l'addestramento coincide con un salto nella capacità di apprendimento in
-contesto.
+circuito più studiato è quello di induzione {cite}`olsson2022induction`,
+composto da due teste in due strati diversi. La prima, più in basso, scrive in
+ogni posizione l'identità del token precedente; la seconda, detta *induction
+head*, cerca nel contesto un token uguale a quello corrente e ne copia il
+successore, completando lo schema $[A][B]\dots[A] \to [B]$. La comparsa di
+questo circuito durante l'addestramento coincide con un salto nella capacità di
+apprendimento in contesto.
 
-Lo strumento che trasforma un'ipotesi di questo tipo in una prova è
+Lo strumento con cui un'ipotesi di questo tipo si mette alla prova è
 l’*activation patching*. Si esegue il modello su un ingresso pulito e su uno
 corrotto, che ne cambia la risposta; nell'esecuzione sull'ingresso corrotto si
 sostituisce l'attivazione di un solo componente con quella ottenuta
 sull'ingresso pulito, e si misura quanta parte della risposta corretta ritorna.
-Si tratta di un intervento e non di una correlazione: con questo strumento Meng
-e colleghi hanno localizzato negli MLP degli strati intermedi di GPT-2 XL il
-richiamo di fatti {cite}`meng2022locating`, e Wang e colleghi hanno ricostruito
-in GPT-2 small un circuito di ventisei teste {cite}`wang2023interpretability`.
+Si tratta di un intervento e non di una correlazione: con varianti di questo
+strumento Meng e colleghi hanno localizzato negli MLP degli strati intermedi di
+GPT-2 XL il richiamo di fatti {cite}`meng2022locating`, e Wang e colleghi hanno
+ricostruito in GPT-2 small un circuito di ventisei teste
+{cite}`wang2023interpretability`.
 
 L'ostacolo teorico è la sovrapposizione (*superposition*), studiata a fondo da
 Elhage e colleghi nei *Toy Models of Superposition* (Anthropic, 2022)
@@ -1355,12 +1364,12 @@ Transformer a uno strato solo.
 
 La norma $L_1$ è un surrogato della sparsità vera, e ha un difetto noto: spinge
 verso zero anche le attivazioni che dovrebbero restare grandi (*shrinkage*). Le
-varianti successive evitano il problema fissando direttamente la sparsità. Il
-TopK tiene accese, per ogni esempio, solo le $k$ unità più attive,
+varianti successive evitano il problema agendo direttamente sul numero di unità
+accese. Il TopK tiene accese, per ogni esempio, solo le $k$ unità più attive,
 $\mathbf{f}(\mathbf{x}) = \mathrm{TopK}\big(\mathbf{W}_e(\mathbf{x} -
 \mathbf{b}_d)\big)$, ed è stato portato fino a 16 milioni di latenti (le unità
 del dizionario) sulle attivazioni di GPT-4 {cite}`gao2024scaling`; il JumpReLU
-sostituisce la ReLU con una soglia appresa e ottimizza direttamente la norma
+sostituisce la ReLU con una soglia appresa e penalizza direttamente la norma
 $L_0$ {cite}`rajamanoharan2024jumping`.
 
 Uno sparse autoencoder (SAE) si valuta con tre numeri: la sparsità media $L_0 =
@@ -1408,7 +1417,7 @@ nessuno ha ancora «letto» per intero un modello di grande scala.
 La sovrapposizione disegnata su un foglio. Ogni freccia è un concetto, e la sua
 direzione dice in quale mescolanza di neuroni quel concetto è scritto. A
 sinistra i concetti sono due, tanti quanti i neuroni, e ognuno occupa una
-direzione propria, perpendicolare all'altra: leggere un neurone vuol dire
+direzione propria, lungo l'asse di un neurone: leggere un neurone vuol dire
 leggere il concetto corrispondente. A destra i concetti sono cinque e i neuroni
 sempre due, e le frecce si dispongono quindi a raggiera, oblique, ciascuna in
 parte sovrapposta alle altre. Di conseguenza nessuna freccia ha più una
@@ -1416,15 +1425,15 @@ direzione pulita, e nessun neurone, osservato da solo, corrisponde più a un
 concetto.
 ```
 
-La rete riesce a far stare cinque frecce in due soli assi a una condizione: che
+La rete riesce a far stare cinque frecce su due soli assi a una condizione: che
 ciascun concetto si accenda di rado, e quasi mai insieme agli altri. Lo si vede
-con un esempio a numeri inventati. Se è acceso soltanto il concetto A, i due
+in un esempio con numeri inventati. Se è acceso soltanto il concetto A, i due
 neuroni segnano $0{,}9$ e $0{,}4$, e quella coppia di numeri appartiene ad A e
 a nessun altro. Se si accendono insieme A e B, dove B da solo darebbe $0{,}3$ e
 $0{,}7$, i contributi si sommano e i due neuroni segnano $1{,}2$ e $1{,}1$, la
 coppia che segnerebbe da solo un concetto C. Chi legge i due neuroni non può
-distinguere i due casi. Quando le frecce sono ad angolo retto questo non
-succede, perché ciascuna sposta un asse e lascia fermo l'altro; quando sono
+distinguere i due casi. Quando ogni freccia sta lungo un asse questo non
+succede, perché ciascuna sposta un neurone e lascia fermo l'altro; quando sono
 oblique succede, e l'unica difesa è che accada di rado. Per questo smontare una
 rete è più difficile del previsto: la speranza naturale, un neurone per
 concetto, vale solo nella metà sinistra della figura, mentre le reti vere
@@ -1479,8 +1488,8 @@ scientifica, può diventare uno strumento di controllo.
   abbastanza fitte la somma delle quote è uguale alla variazione di fiducia fra
   le due immagini, come il conto di una cena che torna al centesimo. Il conto
   però torna da qualunque punto si parta, quindi non dimostra che il punto di
-  partenza sia quello giusto; e di ciò che era già nero in partenza il metodo
-  non misura alcun contributo.
+  partenza sia quello giusto; e di ciò che è nero anche nella foto vera il
+  metodo non misura alcun contributo.
 - Le mappe rispondono a tre domande diverse: che cosa cambierebbe con un
   piccolo ritocco (il gradiente), che cosa succede togliendo un pezzo
   (l'occlusione, i cui meriti sommati non danno il risultato), come si divide
@@ -1492,8 +1501,9 @@ scientifica, può diventare uno strumento di controllo.
   descriveva l'immagine, non la rete. I colpetti pixel per pixel e Grad-CAM
   superano questa prova, *Guided BackProp* e *Guided Grad-CAM* no, e i
   gradienti integrati stanno a metà strada. Se poi una mappa indichi i pixel
-  giusti lo stabilisce un'altra prova: cancellarli e misurare quanto peggiora
-  il modello. Una spiegazione che sembra sensata non è per questo fedele.
+  giusti lo stabilisce un'altra prova: cancellarli, riaddestrare il modello e
+  misurare quanto peggiora. Una spiegazione che sembra sensata non è per questo
+  fedele.
 - Dare un nome a ogni filtro con un archivio di foto colorate a mano (la
   dissezione della rete) dice con che cosa il filtro coincide, non che uso ne
   fa la rete; e se si rimescolano i filtri di uno strato in modo reversibile, i
@@ -1501,17 +1511,18 @@ scientifica, può diventare uno strumento di controllo.
   meno.
 - I pesi di attenzione dei Transformer sono un indizio, non una prova: pesi
   molto diversi possono dare la stessa risposta, anche se l'esperimento
-  riguardava un solo strato. Un solo strato, comunque, non basta, perché una
-  parte dell'informazione prende la scorciatoia: attention rollout e *attention
-  flow* rifanno il calcolo lungo tutta la pila. Il probing dice a quale piano è
-  scritta un'informazione, ma questo non vuol dire che la rete la usi.
+  riguardava un solo strato, sopra una rete ricorrente e non un Transformer. Un
+  solo strato, comunque, non basta, perché una parte dell'informazione prende
+  la scorciatoia: attention rollout e *attention flow* rifanno il calcolo lungo
+  tutta la pila. Il probing dice a quale piano è scritta un'informazione, ma
+  questo non vuol dire che la rete la usi.
 - L’interpretabilità meccanicistica prova a ricostruire i circuiti con cui la
   rete calcola, e scioglie la sovrapposizione (troppi concetti nella stessa
   scatola) con gli *sparse autoencoder*, che riscrivono le attivazioni su molte
   più caselle accendendone pochissime alla volta. La tecnica si applica ormai a
-  modelli grandi, ma che ogni casella contenga una cosa sola resta un giudizio
-  dato osservandole, e nessuno ha ancora letto per intero una rete grande. È un
-  campo giovane, ma centrale per la sicurezza dei modelli grandi.
+  modelli grandi, ma che le caselle contengano ciascuna una cosa sola resta un
+  giudizio dato osservandole, e nessuno ha ancora letto per intero una rete
+  grande. È un campo giovane, ma centrale per la sicurezza dei modelli grandi.
 ```
 
 `````
@@ -1520,9 +1531,9 @@ scientifica, può diventare uno strumento di controllo.
 
 ```{admonition} Da ricordare
 :class: important
-- Le reti profonde non hanno coefficienti leggibili: l’attribuzione usa il
-  gradiente dell'uscita rispetto all'ingresso per stimare quanto ogni parte
-  dell'ingresso abbia pesato su una singola decisione.
+- Le reti profonde non hanno coefficienti leggibili: l’attribuzione stima
+  quanto ogni parte dell'ingresso abbia pesato su una singola decisione, spesso
+  a partire dal gradiente dell'uscita rispetto all'ingresso.
 - Le mappe di salienza {cite}`simonyan2014deep` sono il gradiente rispetto ai
   pixel: informative, ma rumorose e locali. Grad-CAM {cite}`selvaraju2017grad`
   pesa le mappe dell'ultimo strato convoluzionale con i gradienti della classe
@@ -1532,21 +1543,23 @@ scientifica, può diventare uno strumento di controllo.
   gradiente lungo il cammino dalla baseline all'ingresso. Sono fondati su
   assiomi (la sensibilità, per ingresso e baseline che differiscono in una sola
   componente, e l'invarianza all'implementazione), superano il problema della
-  saturazione e, per $f$ lipschitziana (come una rete con ReLU), soddisfano la
-  completezza, $\sum_i \mathrm{IG}_i = f(\mathbf{x}) - f(\mathbf{x}')$, che la
-  somma di Riemann approssima (va controllata, aumentando $m$). La completezza
-  vale però per qualunque baseline: $\mathbf{x}'$ è il grado di libertà che gli
-  assiomi non vincolano, e ogni componente uguale alla baseline riceve
-  attribuzione nulla per costruzione {cite}`sturmfels2020baselines`.
+  saturazione e, per $f$ lipschitziana (come una rete con ReLU) e un cammino
+  che non corra lungo una piega, soddisfano la completezza, $\sum_i
+  \mathrm{IG}_i = f(\mathbf{x}) - f(\mathbf{x}')$, che la somma di Riemann
+  approssima (va controllata, aumentando $m$). La completezza vale però per
+  qualunque baseline: $\mathbf{x}'$ è il grado di libertà che gli assiomi non
+  vincolano, e ogni componente uguale alla baseline riceve attribuzione nulla
+  per costruzione {cite}`sturmfels2020baselines`.
 - I metodi si dividono in tre famiglie: gradiente, propagazione (LRP
   {cite}`bach2015pixel`, DeepLIFT {cite}`shrikumar2017learning`) e
   perturbazione (occlusione, che non gode della completezza). Con sole ReLU la
   $\varepsilon$-LRP coincide con il gradiente per ingresso, e senza bias e con
   $f(0) = 0$ coincide con DeepLIFT a baseline zero {cite}`ancona2018towards`;
-  su un neurone solo questi metodi coincidono con i gradienti integrati, su più
-  strati no, perché LRP e DeepLIFT violano l'invarianza all'implementazione.
-- Una mappa dice dove, non che cosa {cite}`rudin2019stop`, e i controlli di
-  sanità {cite}`adebayo2018sanity` mostrano che per diversi metodi molto usati
+  su un neurone solo, senza bias e con la baseline a zero, LRP e DeepLIFT
+  coincidono anche con i gradienti integrati; su più strati, in generale, no,
+  perché violano l'invarianza all'implementazione.
+- Una mappa dice dove, non che cosa {cite}`rudin2019stop`, e i *sanity check*
+  {cite}`adebayo2018sanity` mostrano che per diversi metodi molto usati
   la mappa cambia pochissimo quando si randomizzano i pesi del modello:
   descriveva l'immagine, non la rete. Nell'articolo falliscono Guided BackProp
   e Guided Grad-CAM, mentre il gradiente semplice e Grad-CAM superano il test;
@@ -1558,7 +1571,8 @@ scientifica, può diventare uno strumento di controllo.
 - La dissezione della rete {cite}`bau2017network` assegna a ogni unità il
   concetto di Broden con IoU massimo. Una rotazione ortogonale casuale di conv5
   riduce dell’80% i rilevatori unici, che sono quindi una proprietà della base
-  e non dell'informazione, e che misurano la co-occorrenza, non la causalità.
+  e non dell'informazione. La dissezione, inoltre, misura la co-occorrenza, non
+  la causalità.
 - I pesi di attenzione non sono di per sé una spiegazione affidabile (dibattito
   *«Attention is not Explanation»*, {cite}`jain2019attention` e
   {cite}`wiegreffe2019attention`, con l'avvertenza che quegli esperimenti
@@ -1589,4 +1603,4 @@ prova come si mette alla prova un modello. Il {doc}`capitolo sull'AI
 responsabile </AIResponsabile/overview>` porta la stessa esigenza sul piano
 delle conseguenze: quando un sistema prende una decisione che riguarda una
 persona, sapere che cosa guarda non basta, e bisogna stabilire se la decisione
-sia giusta e chi ne risponda quando sbaglia.
+sia giusta e chi ne risponda quando è sbagliata.

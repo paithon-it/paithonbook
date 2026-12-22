@@ -65,7 +65,7 @@ guarda il passo nel tempo. I fattori di sottocampionamento della configurazione
 sono 2, 4, 4, 6 e 10, e il loro prodotto è 1920: per questo 48.000 campioni al
 secondo diventano 25 frame. La quantità di numeri, però, si riduce molto meno,
 perché ogni frame del latente è una colonna di numeri e non un singolo
-campione: al secondo si passa dai 96.000 campioni dei due canali ai
+campione: per ogni secondo si passa dai 96.000 campioni dei due canali ai
 $64 \cdot 25 = 1600$ numeri del latente, cioè 60 volte meno.
 
 Cambia poi l'attenzione, il meccanismo con cui ogni posizione della
@@ -167,7 +167,7 @@ ritornello finale ha lo stesso passo del primo.
 L'ascolto da vicino richiede poco lavoro, perché per ogni istante i confronti
 sono circa duecentocinquanta invece di tremila. Quello da lontano, invece,
 comporta tutti i confronti, e il loro numero cresce in fretta con la durata:
-una canzone di dieci minuti ne chiede più di sei volte quelli di una canzone
+una canzone di dieci minuti chiede più di sei volte i confronti di una canzone
 di quattro.
 
 `````
@@ -178,9 +178,9 @@ Il renderer genera il latente $\mathbf{x}$ del VAE, con 64 canali a 25 Hz, e il
 decoder lo riporta all'onda senza passare per il mel-spettrogramma. È un DiT di
 24 strati, con larghezza 2048 e 16 teste di dimensione 128. L'articolo dichiara
 circa due miliardi di parametri {cite}`gong2026acestep`; nei pesi pubblicati
-del modello turbo il transformer ne ha 1,575 miliardi e gli encoder delle
-condizioni 0,608, per cui la cifra dell'articolo si ottiene sommando anche
-questi ultimi.
+del modello turbo (la versione distillata, che genera in otto passi) il
+transformer ne ha 1,575 miliardi e il modulo che codifica i testi e il timbro
+0,608, per cui la cifra dell'articolo si ottiene sommando anche quest'ultimo.
 
 Tutti gli strati usano la *grouped query attention*
 ({doc}`GQA </Transformers/attenzione-in-pratica>`), con 16 teste di query e 8
@@ -198,7 +198,7 @@ $$
 cioè $2w+1$ coppie per ogni token, meno quelle che ai bordi cadrebbero fuori
 dalla sequenza. Contando le posizioni da zero, il token in posizione $i < w$ ne
 perde $w - i$ a sinistra, e lo stesso accade a destra: mancano quindi
-$w(w+1)/2$ coppie per lato. La formula vale per $n \ge 2w$, e con $n = 3000$
+$w(w+1)/2$ coppie per lato. La formula vale per $n \ge w$, e con $n = 3000$
 restituisce le 754.488 coppie del calcolo.
 
 Il costo dell'attenzione è quindi $O(n^2 d)$ negli strati globali e $O(nwd)$ in
@@ -222,9 +222,10 @@ seguire o il brano di partenza) e una maschera. Una convoluzione con passo 2,
 detta *patchify*, riunisce due frame in un token, e la sequenza scende così a
 12,5 token al secondo. Le condizioni sono le righe di una matrice $\mathbf{C}$,
 che concatena lungo la sequenza tre parti: la didascalia, codificata da un
-piccolo modello Qwen3 da 0,6 miliardi di parametri; i testi, codificati da un
-encoder di 8 strati; il timbro, codificato da un encoder di 4. Il DiT legge
-$\mathbf{C}$ attraverso la cross-attention {cite}`gong2026acestep`.
+piccolo modello Qwen3, distribuito in un file a parte, che aggiunge altri 0,6
+miliardi di parametri; i testi, codificati da un encoder di 8 strati; il
+timbro, codificato da un encoder di 4. Il DiT legge $\mathbf{C}$ attraverso la
+cross-attention {cite}`gong2026acestep`.
 
 `````
 
@@ -503,14 +504,15 @@ senza guida ne richiedono otto: dodici volte e mezzo in meno. Il
 confronto riguarda il numero di valutazioni e non i secondi, perché il tempo
 dipende dalla macchina.
 
-Il rinforzo ha un compito diverso dalla distillazione: rende i modelli più
-fedeli alla richiesta, e lo fa con ricompense ricavate dai modelli stessi,
-senza giudici esterni. Sul transformer di diffusione si applica DiffusionNFT
-{cite}`zheng2026diffusionnft`, e la ricompensa è l’*Attention Alignment Score*,
-che si calcola sulle mappe di cross-attention fra i token del testo e i frame.
-Il punteggio combina tre proprietà: la copertura (ogni token del testo riceve
-attenzione), la monotonia (i token vengono letti nell'ordine in cui sono
-scritti) e la confidenza del cammino che il {doc}`dynamic time warping
+Il rinforzo ha un compito diverso da quello della distillazione: rende i
+modelli più fedeli alla richiesta, e lo fa con ricompense ricavate dai modelli
+stessi, senza giudici esterni. Sul transformer di diffusione si applica
+DiffusionNFT {cite}`zheng2026diffusionnft`, e la ricompensa è l’*Attention
+Alignment Score*, che si calcola sulle mappe di cross-attention fra i token del
+testo e i frame. Il punteggio combina tre proprietà: la copertura (ogni token
+del testo riceve attenzione), la monotonia (i token vengono letti nell'ordine
+in cui sono scritti) e la confidenza del cammino che il {doc}`dynamic time
+warping
 </SpeechRecognition/overview>` (DTW) traccia sulla mappa
 {cite}`gong2026acestep`. Un esempio in miniatura calcola le prime due proprietà
 su una mappa di sei token e ventiquattro frame. È soltanto un giocattolo, e non
@@ -571,10 +573,11 @@ ricostruire la didascalia a partire dai codici che ha scritto, e la ricompensa
 sarebbe senza di loro. Per questo una didascalia generica, che sarebbe
 probabile comunque, riceve una ricompensa bassa, mentre una didascalia
 specifica di quei codici ne riceve una alta. La ricompensa finale è una somma
-pesata, che gli autori definiscono dinamica: il 50% riguarda lo stile e
-l'atmosfera, il 30% il testo e il 20% i metadati {cite}`gong2026acestep`. La
-Tabella 1 dell'articolo, però, valuta la configurazione senza rinforzo, per cui
-l'effetto del rinforzo non compare nei numeri riportati.
+pesata: il 50% riguarda lo stile e l'atmosfera, il 30% il testo e il 20% i
+metadati {cite}`gong2026acestep`. Gli autori la definiscono dinamica, senza
+dire che cosa cambi. La Tabella 1 dell'articolo, però, valuta la configurazione
+senza rinforzo, per cui l'effetto del rinforzo non compare nei numeri
+riportati.
 
 `````{tab} Elementare
 
@@ -682,7 +685,7 @@ studente e maestro è empirico.
 A questo risultato può contribuire anche una proprietà della KL inversa che
 gli autori non nominano, la ricerca della moda (*mode seeking*): la divergenza
 concentra i campioni dove il maestro mette più massa, e così favorisce la
-qualità del singolo campione a scapito della copertura delle modalità. È il
+qualità del singolo campione a scapito della copertura delle mode. È il
 rischio caratteristico della famiglia DMD, e per un generatore musicale
 vorrebbe dire canzoni più simili fra loro; per ACE-Step resta un rischio del
 metodo, che l'articolo non misura. Il modello turbo, poi, non sostituisce
@@ -840,8 +843,8 @@ CLAP impara per contrasto a portare audio e testo nello stesso spazio di
 vettori: in addestramento avvicina i vettori di una coppia vera audio-testo e
 allontana quelli delle coppie sbagliate. Ad addestramento concluso, il coseno
 fra il vettore di una descrizione e quello di un brano misura quanto i due si
-corrispondono; il coseno vale 1 quando i due vettori puntano nella stessa
-direzione e 0 quando sono perpendicolari. Per addestrare LAION-CLAP
+corrispondono; il coseno vale 1 quando i due vettori hanno la stessa direzione
+e lo stesso verso, e 0 quando sono perpendicolari. Per addestrare LAION-CLAP
 {cite}`wu2023large` gli autori hanno raccolto LAION-Audio-630K, un insieme di
 633.526 coppie audio-testo.
 
@@ -1075,9 +1078,9 @@ rischio di copia c'è la misura di YuE, descritta nella sezione sulla
 riconoscitore di cover confronta i brani di addestramento con quelli generati,
 e la somiglianza resta nettamente inferiore a quella delle cover vere, e
 moderata anche rispetto alle canzoni dello stesso genere {cite}`yuan2025yue`.
-Questa misura, però, non è un verdetto: dice quanto il brano generato
-somiglia, e non se viola un diritto. Restano da descrivere un meccanismo nuovo
-e una dichiarazione.
+Questa misura, però, non è un verdetto: dice quanto il brano generato somiglia
+a quelli di addestramento, e non se viola un diritto. Restano da descrivere un
+meccanismo nuovo e una dichiarazione.
 
 Il meccanismo nuovo è quello di AudioSeal {cite}`sanroman2024proactive`, in cui
 un generatore e un rilevatore si addestrano insieme. Il generatore produce una
@@ -1152,10 +1155,10 @@ stile, e chiedono di dichiarare che si è usata l'AI.
   l'articolo non dice come lo stima. I numeri valutati nell'articolo sono senza
   rinforzo.
 - Ogni misura ha un verso e un punto di rottura: FAD, PER, WER e $\Delta$WER si
-  minimizzano; CLAP, la confidenza dell'allineamento e SongEval si massimizzano.
-  Il valore 0,91 di SongEval è una correlazione, e il dataset viene dallo
-  stesso gruppo di uno dei sistemi che serve a classificare. L'RTF si scrive in
-  due versi.
+  minimizzano; CLAP, la confidenza dell'allineamento e SongEval si
+  massimizzano. Il valore 0,91 di SongEval è una correlazione, e il dataset
+  viene dallo stesso gruppo che ha prodotto uno dei sistemi che serve a
+  classificare. L'RTF si scrive in due versi.
 - Il progetto non è l'unica forma: SongBloom alterna schizzo e suono a tratti di
   0,64 s; Magenta RealTime genera a blocchi di 2 s, rinuncia a pianificare e
   con 10 s di contesto non costruisce da sé la struttura lunga. Restano aperti

@@ -104,7 +104,7 @@ def costruisci() -> Figura:
             f"dopo. Una linea verticale segna il confine, subito dopo l'ultimo "
             f"giorno che la riga di test conosce. Le {len(TOLTE)} righe più vicine "
             f"al confine hanno il bersaglio oltre il confine e sono barrate: sono "
-            f"quelle da togliere, una meno dei giorni d'anticipo. La riga di test "
+            f"quelle da togliere, una in meno dei giorni d'anticipo. La riga di test "
             f"legge {len(LETTI)} giorni che sono bersagli di righe tenute, e non "
             f"è una fuga.",
         corpo="".join(corpo),

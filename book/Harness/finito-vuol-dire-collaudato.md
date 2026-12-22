@@ -177,7 +177,7 @@ stanno benissimo. Martedì sera scrive «fatto» sul registro, sicurissimo.
 
 Il collaudo vero, invece, consiste nel montare la libreria, metterla in piedi
 come starà in biblioteca e provare le ante come le userà chi va a prendere un
-libro. Le ante non si riescono nemmeno ad attaccare, perché i buchi delle
+libro. Non si riesce nemmeno ad attaccare le ante, perché i buchi delle
 cerniere sono dall'altra parte. Nessuno dei due pezzi era sbagliato rispetto al
 disegno; era sbagliato il punto in cui i due pezzi si toccano. La cassa finta
 non poteva accorgersene, perché era fatta con le stesse idee di chi provava le
@@ -208,15 +208,15 @@ interfacce $\iota_{ij}$ fra le coppie $(i, j) \in I$ di componenti che
 comunicano, e sia $V$ il suo collaudo: i passi di prova della voce, osservabili
 dall'utente. Un test d'unità di $u_i$ controlla, su pochi ingressi, una
 proprietà $\psi_i(u_i; \hat{u})$ di $u_i$ montato con le controfigure
-$\hat{u}_j$, cioè con modelli del comportamento dei componenti con cui comunica.
-Dal successo dei test segue il successo dell'utente soltanto se valgono tre
-ipotesi, che i test stessi non controllano. La prima è che $\psi_i$ valga su
-tutti gli ingressi rilevanti, e non soltanto su quelli provati. La seconda è che
-ogni controfigura si comporti come il componente vero sull'interfaccia che li
-collega, in modo che $\psi_i(u_i; \hat{u})$ dica qualcosa su $\psi_i(u_i; u)$.
-La terza è che la scomposizione sia corretta, cioè che le $\psi_i$ sui
-componenti veri implichino il collaudo (è il passo del ragionamento
-*assume-guarantee*). In formula:
+$\hat{u}_j$, cioè con modelli del comportamento dei componenti con cui
+comunica. Dal successo dei test segue il successo dell'utente soltanto se
+valgono tre ipotesi, che i test stessi non controllano. La prima è che $\psi_i$
+valga su tutti gli ingressi rilevanti, e non soltanto su quelli provati. La
+seconda è che ogni controfigura si comporti, sull'interfaccia fra i due
+componenti collegati, come il componente vero che sostituisce, in modo che
+$\psi_i(u_i; \hat{u})$ dica qualcosa su $\psi_i(u_i; u)$. La terza è che la
+scomposizione sia corretta, cioè che le $\psi_i$ sui componenti veri implichino
+il collaudo (è il passo del ragionamento *assume-guarantee*). In formula:
 
 $$
 \bigwedge_{i} \psi_i(u_i; \hat{u}) \;\wedge\;
@@ -226,8 +226,9 @@ $$
 $$
 
 dove le $\psi_i$ si intendono su tutto il dominio d'ingresso. Nell'esempio del
-carrello le $\psi$ valgono per entrambi i componenti montati con le rispettive
-controfigure, mentre $\hat{u} \simeq u$ è falsa sull'unità di misura del totale.
+carrello le $\psi$ valgono per entrambi i componenti, il carrello provato da
+solo e la pagina montata con la sua controfigura, mentre $\hat{u} \simeq u$ è
+falsa sull'unità di misura del totale.
 
 Il collaudo da capo a capo valuta $V$ sui componenti montati, e quindi elimina
 l'ipotesi di fedeltà per tutto ciò che monta realmente. La mantiene invece per
@@ -461,8 +462,8 @@ l'entropia incrociata), il controllo del budget di tempo e la stampa del
 risultato stanno in $\mathcal{W}$, e la separazione da $\mathcal{V}$ è affidata
 a un'istruzione. Per renderla una garanzia servirebbero la perdita calcolata
 fuori dal modello, a partire dai soli logit che il modello produce; il tempo
-misurato da un processo esterno; e la misura calcolata dal ciclo, invece che
-stampata dal file che l'agente scrive.
+misurato da un processo esterno; e la misura calcolata dal ciclo esterno,
+invece che stampata dal file che l'agente scrive.
 
 Lo schema dell'esperimento è un *ratchet*, un cricchetto che gira in un verso
 solo. Idealizzando la regola di `program.md`, si accetta una modifica se
@@ -571,7 +572,7 @@ gradiente, e dell'addestramento eredita il rischio classico. Un valutatore
 aggiustato sui casi letti durante la taratura può adattarsi a quei casi, e per
 questo i suoi tassi d'errore vanno misurati su casi tenuti da parte. Misurati
 fuori dal ciclo, però, i tassi possono sottostimare $\alpha$ dentro il ciclo,
-dove chi costruisce si corregge proprio contro quel valutatore.
+dove chi costruisce si corregge proprio in base a quel valutatore.
 
 I due errori hanno costi diversi. L'errore misurato da $\alpha$ lascia passare
 un difetto, che la sessione successiva eredita come lavoro concluso. L'errore
@@ -635,7 +636,7 @@ e il computer <gli-strumenti>`.
   modo, e il cambiamento si tiene solo se il risultato migliora. Una prova sola,
   però, può dare un vincitore per caso, e un cartello «non toccare» non è una
   serratura.
-- Le istruzioni del collaudatore si provano su pezzi che non ha mai visto,
+- Le istruzioni si provano su pezzi che il collaudatore non ha mai visto,
   facendo attenzione che non diventi né troppo buono né troppo severo; e prima
   di ogni pezzo ci si mette d'accordo per iscritto su come lo si proverà.
 ```

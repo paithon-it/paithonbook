@@ -63,8 +63,8 @@ settimane di ritardo, e a volte non arriva mai.
 
 Il secondo quadrante cambia mentre sei ancora in strada e puoi accostare; il
 terzo parla soltanto a viaggio finito. Per questo le spie di mezzo contano più
-di quanto sembri: [sono le sole che avvisano di un problema di qualità quando
-puoi ancora intervenire]{.pt-matita}.
+di quanto sembri: [sono le sole che avvisano di un possibile problema di
+qualità quando puoi ancora intervenire]{.pt-matita}.
 
 `````
 
@@ -75,11 +75,11 @@ natura e soprattutto per latenza: le prime due si calcolano sul traffico così
 com'è, la terza richiede le etichette vere.
 
 1. **Metriche di sistema** (salute del servizio). Sono le stesse che si usano
-   per i sistemi distribuiti: la latenza (di norma attraverso i percentili,
-   $p_{50}$ e soprattutto $p_{99}$, e non attraverso la media, che nasconde le
-   code lente), il tasso di errore (risposte 5xx, eccezioni, timeout), il
-   throughput e l'uptime. Non dicono nulla sulla *correttezza* delle
-   predizioni, ma sono disponibili in tempo reale e misurano la parte del
+   per i sistemi distribuiti: la latenza (misurata di norma attraverso i
+   percentili, $p_{50}$ e soprattutto $p_{99}$, e non attraverso la media, che
+   nasconde le code lente), il tasso di errore (risposte 5xx, eccezioni,
+   timeout), il throughput e l'uptime. Non dicono nulla sulla *correttezza*
+   delle predizioni, ma sono disponibili in tempo reale e misurano la parte del
    servizio che si rompe per prima.
 
 2. **Proprietà statistiche di input e output**. Si sorvegliano le distribuzioni
@@ -97,11 +97,11 @@ com'è, la terza richiede le etichette vere.
    etichette vere, e qui nasce il problema strutturale del **ritardo delle
    etichette** (*label delay*) {cite}`huyen2022designing`: l'etichetta arriva
    in ritardo (se un prestito verrà rimborsato si scopre dopo mesi, una
-   diagnosi confermata dopo settimane) oppure non arriva affatto. La qualità
-   vera è quindi una metrica *ritardata*, e per questo i proxy statistici del
-   livello 2 diventano necessari: [sono l'unica spia che può accendersi
-   *prima* che il danno sia misurabile]{.pt-matita}. Restano però spenti
-   davanti a un *concept shift* puro.
+   diagnosi viene confermata dopo settimane) oppure non arriva affatto. La
+   qualità vera è quindi una metrica *ritardata*, e per questo i proxy
+   statistici del livello 2 diventano necessari: [sono l'unica spia che può
+   accendersi *prima* che il danno sia misurabile]{.pt-matita}. Restano però
+   spenti davanti a un *concept shift* puro.
 
 `````
 
@@ -170,7 +170,7 @@ Il detective funziona come il metal detector dell'aeroporto: non deve sapere
 solito e far scattare un bip.
 
 Prima, però, bisogna decidere che cosa sia «il solito» e con che cosa
-confrontarlo. Da una parte si tiene ferma una settimana in cui non era successo
+confrontarlo. Da una parte si tiene ferma una settimana in cui non è successo
 niente: è il termine di paragone. Dall'altra ci sono i passeggeri che stanno
 passando adesso, e qui si decide quanto indietro guardare. Se guardi solo gli
 ultimi dieci passeggeri, basta una comitiva di sciatori con gli scarponi perché
@@ -259,25 +259,25 @@ seguenti.
   che distingue le finestre, invece, è debole con un centinaio di campioni o
   meno, e recupera quando i campioni crescono.
 
-  Sul criterio di allarme, la scelta istintiva è suonare quando il test
-  rifiuta l'ipotesi nulla, ed è sbagliata. Con le numerosità tipiche di una
-  finestra di produzione (migliaia di record) il KS ha una potenza enorme. Uno
-  spostamento di due decimi di deviazione standard,
-  che su una feature poco influente il modello quasi non avverte, con
-  $n = 2000$ per finestra dà tipicamente $p \sim 10^{-7}$, e il test rifiuta
-  l'ipotesi nulla quasi a ogni finestra. La correzione di Bonferroni non
-  risolve il problema, perché risponde a un'altra difficoltà: protegge dai
-  rifiuti *falsi* dovuti alla molteplicità dei test, mentre qui i rifiuti sono
-  veri. Davanti a scostamenti come questo, del resto, i $p$-value stanno molti
-  ordini di grandezza sotto qualunque soglia, corretta o no. L'allarme va
-  quindi fondato sull'ampiezza dello scostamento ($D$, oppure una distanza
-  normalizzata, oppure il PSI), con una soglia decisa in base al significato
-  pratico; il $p$-value serve al più come filtro contro il rumore delle
-  finestre piccole.
+  Sul criterio di allarme, la scelta istintiva è suonare quando il test rifiuta
+  l'ipotesi nulla, ed è sbagliata. Con le numerosità tipiche di una finestra di
+  produzione (migliaia di record) il KS ha una potenza enorme. Uno spostamento
+  di due decimi di deviazione standard, che su una feature poco influente il
+  modello quasi non avverte, con $n = 2000$ per finestra dà tipicamente $p \sim
+  10^{-7}$, e il test rifiuta l'ipotesi nulla quasi a ogni finestra. La
+  correzione di Bonferroni non risolve il problema, perché risponde a un'altra
+  difficoltà: protegge dai rifiuti *falsi* dovuti alla molteplicità dei test,
+  mentre qui i rifiuti sono veri. Davanti a scostamenti come questo, del resto,
+  i $p$-value stanno ordini di grandezza sotto le soglie che si usano, anche
+  corrette per decine o centinaia di colonne. L'allarme va quindi fondato
+  sull'ampiezza dello scostamento ($D$, oppure una distanza normalizzata,
+  oppure il PSI), con una soglia decisa in base al significato pratico; il
+  $p$-value serve al più come filtro contro il rumore delle finestre piccole.
 
   Il **PSI** (*Population Stability Index*), lo standard di fatto nel settore
   del credito, è una di queste ampiezze. Si dividono i valori in fasce (di
-  solito i decili della finestra di riferimento) e si somma, fascia per fascia,
+  solito i decili della finestra di riferimento) e si calcola, sommando fascia
+  per fascia,
 
   $$
   \mathrm{PSI} \;=\; \sum_i \,(q_i - r_i)\,\log\frac{q_i}{r_i},
@@ -291,16 +291,17 @@ seguenti.
   risultato di un calcolo. Il PSI, inoltre, dipende dalla numerosità dei
   campioni. Con $B$ fasce fissate e due finestre di $n_r$ e $n_c$ record
   estratte dalla stessa distribuzione, $\mathrm{PSI}/(1/n_r + 1/n_c)$ si
-  distribuisce approssimativamente come un $\chi^2$ con $B-1$ gradi di
-  libertà. Ne segue che il PSI vale in media $(B-1)(1/n_r + 1/n_c)$ anche
-  quando non è cambiato niente {cite}`yurdakul2020statistical`: con dieci fasce
-  e duecento record per finestra il valore medio è $0{,}09$, già a ridosso
-  della soglia di quiete. Gli stessi autori mostrano che con la soglia $0{,}1$
-  i falsi allarmi sono troppi finché le due finestre non superano qualche
-  centinaio di record ciascuna, e che la potenza delle due soglie cala al
-  crescere della numerosità. La soglia va quindi fissata in base alla
-  numerosità delle finestre e al numero di fasce, per esempio come quantile di
-  quella distribuzione, e non copiata dalla regola empirica.
+  distribuisce approssimativamente come un $\chi^2$ con $B-1$ gradi di libertà.
+  Ne segue che il PSI vale in media $(B-1)(1/n_r + 1/n_c)$ anche quando non è
+  cambiato niente {cite}`yurdakul2020statistical`: con dieci fasce e duecento
+  record per finestra il valore medio è $0{,}09$, già a ridosso della soglia di
+  quiete. Gli stessi autori mostrano che con la soglia $0{,}1$ i falsi allarmi
+  sono troppi finché le due finestre non superano qualche centinaio di record
+  ciascuna, e che la potenza delle due soglie cala al crescere della
+  numerosità. La soglia va quindi fissata in base alla numerosità delle
+  finestre e al numero di fasce, e non copiata dalla regola empirica: un
+  quantile di quella distribuzione dà il minimo sotto il quale il PSI non si
+  distingue dal caso, e sopra quel minimo decide il significato pratico.
 
   Una fascia vuota in una delle due finestre manda il logaritmo all'infinito;
   per questo le implementazioni fondono le fasce troppo povere di dati, oppure
@@ -320,14 +321,14 @@ mostra sei mesi di una stessa colonna: la finestra di riferimento resta ferma,
 mentre quella corrente se ne allontana mese dopo mese.
 
 Le due curve della figura non rappresentano i valori grezzi, ma la loro
-**cumulata**: in ogni punto dell'asse orizzontale la curva indica quale frazione
-dei dati sta sotto quel valore. Parte da zero a sinistra, arriva a uno a destra,
-e se i dati si spostano verso destra la curva si sposta con loro. La misura
-della deriva è allora la più semplice possibile: la distanza fra le due curve
-nel punto in cui sono più lontane, che nella figura è il segmento verticale.
-Questa distanza si chiama $D$, e il test che la calcola porta il nome dei due
-statistici che l'hanno costruito, Kolmogorov per la versione a un campione e
-Smirnov per quella a due campioni che serve qui: in sigla, **KS**.
+**cumulata**: in ogni punto dell'asse orizzontale la curva indica quale
+frazione dei dati sta sotto quel valore. Parte da zero a sinistra, arriva a uno
+a destra, e se i dati si spostano verso destra la curva si sposta con loro. La
+misura della deriva è allora la più semplice possibile: la distanza fra le due
+curve nel punto in cui sono più lontane, che nella figura è il segmento
+verticale. Questa distanza si chiama $D$, e il test che la calcola porta il
+nome dei due matematici che l'hanno costruito, Kolmogorov per la versione a un
+campione e Smirnov per quella a due campioni che serve qui: in sigla, **KS**.
 
 ```{figure} ../figures/deriva-ks.svg
 :name: fig-deriva-ks
@@ -348,7 +349,7 @@ mezzo. Quando una distribuzione simmetrica e con un solo picco si sposta senza
 cambiare forma, come in questa figura, il segmento cade esattamente a metà
 strada fra il centro di ieri e il centro di oggi; con una forma asimmetrica, o
 con una larghezza che cambia, il punto si sposta altrove. La seconda è che la
-soglia disegnata, quel $0{,}10$, è una soglia sull'ampiezza del segmento,
+soglia disegnata, quello $0{,}10$, è una soglia sull'ampiezza del segmento,
 stabilita in base a quanto si è disposti a lasciar spostare i dati prima di
 preoccuparsi.
 
@@ -379,9 +380,10 @@ dichiara soltanto in poco più della metà dei casi. Fra le due situazioni è
 cambiata la quantità di dati che avevi a disposizione, non il mondo.
 
 In conclusione, il $p$-value risponde alla domanda «è cambiato qualcosa?», e in
-un servizio vero la risposta è quasi sempre sì. A chi deve decidere serve invece
-la risposta a un'altra domanda, «è cambiato *abbastanza* da creare un
-problema?», e a questa risponde soltanto l'ampiezza del segmento.
+un servizio vero la risposta è quasi sempre sì. A chi deve decidere serve
+invece la risposta a un'altra domanda, «è cambiato *abbastanza* da creare un
+problema?», e per rispondere si parte dall'ampiezza del segmento, tenendo conto
+di quanto il modello dipende da quella colonna.
 
 `````
 
@@ -513,14 +515,16 @@ figura perché qui lo scostamento non è cresciuto nell'arco di sei mesi: lo
 abbiamo iniettato tutto in una volta, e in misura maggiore.
 
 Le due prove su quaranta colonne usano uno scostamento piccolo: quindici
-centesimi di deviazione standard, un movimento minimo rispetto alle oscillazioni
-che quei numeri hanno già per effetto del caso. Le colonne interessate si
-spostano della stessa quantità nei due casi, e infatti il KS tipico è quasi
-identico, `0.079` contro `0.074`. Il controllo colonna per colonna vede quindi
-la stessa cosa tutte e due le volte, e tutte e due le volte non riesce a dire
-niente di utile. Nel primo caso nessuna colonna supera la soglia di allarme di
-$0{,}10$; nel secondo ne supera una sola, e chi guardasse quella cercherebbe la
-causa in una colonna, mentre a muoversi sono tutte e quaranta.
+centesimi di deviazione standard, un movimento minimo rispetto alle
+oscillazioni che quei numeri hanno già per effetto del caso. Le colonne
+interessate si spostano della stessa quantità nei due casi, e infatti il KS
+tipico è quasi identico, `0.079` contro `0.074` (un po’ sopra lo $0{,}06$ del
+mese 1 della figura, che ha lo stesso spostamento: su campioni finiti il
+massimo raccoglie anche il rumore). Il controllo colonna per colonna vede
+quindi la stessa cosa tutte e due le volte, e tutte e due le volte non riesce a
+dire niente di utile. Nel primo caso nessuna colonna supera la soglia di
+allarme di $0{,}10$; nel secondo ne supera una sola, e chi guardasse quella
+cercherebbe la causa in una colonna, mentre a muoversi sono tutte e quaranta.
 
 A cambiare è la risposta del detective: passa da `AUC = 0.502`, cioè il livello
 del caso, quando lo scostamento tocca una colonna sola, a `AUC = 0.698` quando
@@ -536,7 +540,7 @@ standard invece di $0{,}15$. Non si tratta, cioè, della deriva di prima
 suddivisa fra più colonne. È tuttavia proprio il caso che interessa, perché una
 deriva vera si presenta così, un po’ dappertutto: il merito del detective sta
 nel coglierla, mentre il controllo colonna per colonna, davanti allo stesso
-identico movimento, non vede niente.
+identico movimento, non vede niente di utile.
 
 Il codice è lo scheletro di un sistema di monitoraggio reale: la stessa
 funzione, eseguita ogni ora sulla finestra scorrevole, produce una serie
@@ -563,7 +567,8 @@ continuano a distribuirsi ciascuno come prima, ma smettono di crescere insieme,
 ogni singola colonna appare invariata, mentre il detective, che le considera
 insieme, dà l'allarme. In questo caso la conclusione giusta non è «falso
 allarme», ma un cambiamento nelle dipendenze, da cercare con strumenti adatti a
-misurarle (le importanze del detective stesso, le correlazioni a coppie).
+misurarle (la *permutation importance* delle colonne, cioè quanto peggiora il
+detective se se ne rimescola una, e le correlazioni a coppie).
 
 Resta un'ultima cautela, la stessa già vista in «Quando i dati cambiano», ma
 più severa di come la si presenta di solito. Il detective è addestrato sui soli
@@ -572,20 +577,19 @@ arrivo. Non distingue un cambiamento innocuo da uno che peggiora le predizioni,
 e non distingue nemmeno le tre famiglie fra loro. Anche un puro cambiamento
 nelle proporzioni delle risposte giuste (il *label shift*) lo sposta, per una
 ragione semplice: se le frodi passano da una su cento a una su dieci, fra le
-richieste in arrivo quelle che *assomigliano* a una frode diventano dieci volte
-più numerose. Il detective non vede le risposte, ma vede quelle richieste, e
-quindi se ne accorge, anche se molto poco.
+richieste in arrivo quelle che *assomigliano* a una frode diventano più
+numerose. Il detective non vede le risposte, ma vede quelle richieste, e quindi
+se ne accorge, anche se molto poco.
 
-Con quel salto, infatti, cambiano nove richieste in arrivo su cento. Uno
-scarto così non porta l'indicatore globale a $0{,}55$ nemmeno nel caso più
-favorevole, in cui frodi e richieste oneste si distinguono a colpo d'occhio: su
-quei nove casi il detective indovina sempre, sugli altri novantuno tira a
-indovinare e ci prende una volta su due, e
-$0{,}09 \times 1 + 0{,}91 \times 0{,}5 \approx 0{,}545$. Il valore resta sotto
-qualunque soglia che si userebbe in pratica: il label shift sposta il
-detective, ma non abbastanza da farlo suonare. Del concept shift puro, poi, non
-vede niente, perché lì gli ingressi restano identici ed è cambiata soltanto la
-regola che lega la richiesta alla risposta giusta.
+Con quel salto, infatti, cambiano nove richieste in arrivo su cento. Uno scarto
+così non porta l'indicatore globale a $0{,}55$ nemmeno nel caso più favorevole,
+in cui frodi e richieste oneste si distinguono a colpo d'occhio: su quei nove
+casi il detective indovina sempre, sugli altri novantuno tira a indovinare e ci
+prende una volta su due, e $0{,}09 \times 1 + 0{,}91 \times 0{,}5 \approx
+0{,}545$. Il valore resta sotto qualunque soglia si usi in pratica: il label
+shift sposta il detective, ma non abbastanza da farlo suonare. Del concept
+shift puro, poi, non vede niente, perché lì gli ingressi restano identici ed è
+cambiata soltanto la regola che lega la richiesta alla risposta giusta.
 
 Per distinguere i tre casi servono ancora le etichette vere del terzo
 livello. Per il label shift, però, bastano le predizioni. Se le richieste di
@@ -627,8 +631,8 @@ essere la stessa del primo caso, perché quei pochi vanno molto lontano. Per la
 stessa ragione, però, basta un solo valore assurdo, come un importo scritto con
 sei zeri di troppo, a gonfiarla.
 
-Quando poi arrivano le risposte vere, si guarda la prestazione del modello,
-gruppo per gruppo di clienti. Nel credito le domande sono due.
+Quando poi arrivano le risposte vere, si guarda la prestazione del modello su
+un gruppo di clienti alla volta. Nel credito le domande sono due.
 
 La prima domanda è se il modello mette ancora i cattivi pagatori in cima alla
 lista. Per rispondere si scelgono a caso un cattivo pagatore e un buon
@@ -672,14 +676,15 @@ $$
 
 mentre la statistica KS è $\sup_x \lvert F(x) - G(x) \rvert$: la stessa
 differenza, integrata invece che massimizzata {cite}`ramdas2017wasserstein`. In
-una dimensione il trasporto ottimo abbina i quantili nello stesso ordine, e
-l'estremo inferiore sui piani di trasporto che compare nella Wasserstein GAN si
-riduce a questo integrale. $W_1$ si misura nell'unità della colonna e cresce
-con la distanza a cui la massa si sposta: per questo è sensibile alle code, e
-per lo stesso motivo non è limitata superiormente, tanto che un solo valore
-aberrante può dominarla. Il KS, al contrario, è adimensionale, limitato a uno e
-invariante per trasformazioni monotone della colonna, e misura la frazione di
-massa spostata, non la distanza.
+una dimensione il trasporto ottimo abbina fra loro i quantili dello stesso
+ordine, e l'estremo inferiore sui piani di trasporto che compare nella
+Wasserstein GAN si riduce a questo integrale. $W_1$ si misura nell'unità della
+colonna e cresce con la distanza a cui la massa si sposta: per questo è
+sensibile alle code, e per lo stesso motivo non è limitata superiormente, tanto
+che un solo valore aberrante può dominarla. Il KS, al contrario, è
+adimensionale, limitato superiormente da uno e invariante per trasformazioni
+monotone della colonna, e misura quanta massa, al netto, ha attraversato il
+punto in cui le due ripartizioni sono più lontane, non quanta strada ha fatto.
 
 Per confrontare $W_1$ fra colonne diverse la si divide per una scala di
 riferimento, per esempio la deviazione standard nella finestra di riferimento.
@@ -690,9 +695,10 @@ empiriche.
 
 Quando le etichette sono disponibili, la deriva delle prestazioni si misura per
 sottopopolazione. Siano $s$ il punteggio, e $F_1$ e $F_0$ le sue funzioni di
-ripartizione fra i cattivi e fra i buoni pagatori. L'AUC è
-$P(s^{(1)} > s^{(0)})$, con metà peso ai pari merito. Il KS di un modello di
-punteggio è $\max_t \lvert F_1(t) - F_0(t) \rvert$, cioè
+ripartizione fra i cattivi e fra i buoni pagatori. L'AUC è $P(s^{(1)} >
+s^{(0)})$, dove $s^{(1)}$ e $s^{(0)}$ sono i punteggi di un cattivo e di un
+buon pagatore presi a caso, con metà peso ai pari merito. Il KS di un modello
+di punteggio è $\max_t \lvert F_1(t) - F_0(t) \rvert$, cioè
 $\max_t\,\big(\mathrm{TPR}(t) - \mathrm{FPR}(t)\big)$ quando i cattivi stanno
 in alto: è la massima distanza verticale della curva ROC dalla diagonale, e
 dipende da una soglia sola. Il Gini del credito è l’*accuracy ratio* della
@@ -759,14 +765,16 @@ KS fra i punteggi dei buoni e dei cattivi: 0.469
 ```
 
 [In tutte e due le derive la strada percorsa è la stessa, $0{,}200$ deviazioni
-standard, mentre il KS le vede in modo diverso]{.pt-matita}: $0{,}082$ la prima,
-$0{,}020$ la seconda, cioè quattro volte meno per lo stesso spostamento
-complessivo. Un allarme fondato soltanto sul KS resterebbe silenzioso mentre due
-clienti su cento si sono spostati di dieci deviazioni standard. Quanto alle
-prestazioni, il Gini calcolato con le aree della curva CAP coincide con
-$2\,\mathrm{AUC} - 1$ fino all'ultima cifra stampata, $0{,}6166$. Il KS fra le
-due classi, $0{,}469$, misura la stessa separazione considerando la soglia
-migliore invece di tutte.
+standard, mentre il KS le vede in modo diverso]{.pt-matita}: $0{,}082$ la
+prima, $0{,}020$ la seconda, cioè quattro volte meno per lo stesso spostamento
+complessivo. Con la soglia di $0{,}10$ un allarme fondato soltanto sul KS
+resterebbe silenzioso in entrambi i casi. Per cogliere la seconda deriva
+bisognerebbe abbassarla a due centesimi, che con finestre da duemila record è
+il livello del rumore. Eppure due clienti su cento si sono spostati di dieci
+deviazioni standard. Quanto alle prestazioni, il Gini calcolato con le aree
+della curva CAP coincide con $2\,\mathrm{AUC} - 1$ fino all'ultima cifra
+stampata, $0{,}6166$. Il KS fra le due classi, $0{,}469$, misura la stessa
+separazione considerando la soglia migliore invece di tutte.
 
 ### Quando è cambiato: la somma che si accumula
 
@@ -855,7 +863,7 @@ Siano $x_1, x_2, \dots$ osservazioni indipendenti di una statistica del flusso
 statistica del secondo livello, che non le richiede), con densità $p_0$ prima
 del cambio e $p_1$ dopo, a partire da un istante ignoto $\nu$. La statistica
 CUSUM accumula il logaritmo del rapporto di verosimiglianza,
-$z_t = \log\big(p_1(x_t)/p_0(x_t)\big)$, e la riporta a zero ogni volta che
+$z_t = \log\big(p_1(x_t)/p_0(x_t)\big)$, e torna a zero ogni volta che
 scenderebbe sotto zero ({numref}`fig-somma-che-si-accumula`):
 
 $$
@@ -864,17 +872,16 @@ S_t = \max\big(0,\; S_{t-1} + z_t\big), \qquad S_0 = 0,
 $$
 
 Per osservazioni gaussiane di varianza nota $\sigma^2$ e un aumento della media
-da $\mu_0$ a $\mu_0+\delta$, si ha
-$z_t = (\delta/\sigma^2)\,(x_t - \mu_0 - \delta/2)$. Dividendo per
-$\delta/\sigma^2$ sia la somma sia la soglia, la regola diventa
-$S_t = \max\big(0, S_{t-1} + x_t - \mu_0 - k\big)$ con $k = \delta/2$ (il
-*valore di riferimento*), e la soglia si esprime nell'unità di $x$: nella
-simulazione sulla soglia, $h = 8$ in unità di $x$ corrisponde a $4$ sulla scala
-del rapporto di verosimiglianza. Le due grandezze fra cui si cerca il
-compromesso sono la durata media fino a un falso allarme (*average run
-length*), $\mathrm{ARL}_0 = \mathbb{E}_\infty[\tau]$, dove il pedice indica che
-il cambio non arriva mai, e il ritardo nel caso peggiore rispetto all'istante
-del cambio e alla storia che lo precede,
+da $\mu_0$ a $\mu_0+\delta$, si ha $z_t = (\delta/\sigma^2)\,(x_t - \mu_0 -
+\delta/2)$. Dividendo per $\delta/\sigma^2$ sia la somma sia la soglia, la
+regola diventa $S_t = \max\big(0, S_{t-1} + x_t - \mu_0 - k\big)$ con $k =
+\delta/2$ (il *valore di riferimento*), e la soglia si esprime nell'unità di
+$x$: nella simulazione sulla soglia, $h = 8$ in unità di $x$ corrisponde a $4$
+sulla scala del logaritmo del rapporto di verosimiglianza. Le due grandezze fra
+cui si cerca il compromesso sono la durata media fino a un falso allarme
+(*average run length*), $\mathrm{ARL}_0 = \mathbb{E}_\infty[\tau]$, dove il
+pedice indica che il cambio non arriva mai, e il ritardo nel caso peggiore
+rispetto all'istante del cambio e alla storia che lo precede,
 
 $$
 \bar{\mathbb{E}}_1[\tau] = \sup_{\nu \ge 1}\;\operatorname{ess\,sup}\;
@@ -910,14 +917,14 @@ $1/\mathrm{ARL}_0 = 1/\mathrm{ARL}_0^{+} + 1/\mathrm{ARL}_0^{-}$, e a soglie
 uguali il tempo medio fra un falso allarme e il successivo si dimezza.
 
 La stessa regola si può scrivere anche come la somma cumulata degli scarti,
-$m_t = \sum_{s \le t}(x_s - \mu_0 - k)$, meno il suo minimo storico:
-$S_t = m_t - \min_{0 \le s \le t} m_s$, con $m_0 = 0$. È la forma che porta il
-nome di Page e Hinkley. Sui flussi di dati la si usa di solito con la media
-progressiva delle osservazioni viste fino a quel momento,
-$\bar{x}_t = \frac{1}{t}\sum_{s \le t} x_s$, al posto di $\mu_0$, in modo da
-non doverla conoscere in anticipo. Lo svantaggio è che dopo il cambio
-$\bar{x}_t$ si sposta verso la media nuova e assorbe una parte dello scarto,
-tanto più quanto prima il cambio arriva nel flusso.
+$m_t = \sum_{s \le t}(x_s - \mu_0 - k)$, meno il suo minimo storico: $S_t =
+m_t - \min_{0 \le s \le t} m_s$, con $m_0 = 0$. È la forma che porta il nome di
+Page e Hinkley. Sui flussi di dati la si usa di solito con la media progressiva
+delle osservazioni viste fino a quel momento, $\bar{x}_t = \frac{1}{t}\sum_{s
+\le t} x_s$, al posto di $\mu_0$, che così non occorre conoscere in anticipo.
+Lo svantaggio è che dopo il cambio $\bar{x}_t$ si sposta verso la media nuova e
+assorbe una parte dello scarto, tanto più quanto prima il cambio arriva nel
+flusso.
 
 Questa forma risponde anche alla domanda su quando il cambio è avvenuto. Quando
 l'allarme scatta all'istante $\tau$, con $p_0$ e $p_1$ noti, la stima di massima
@@ -930,16 +937,16 @@ I punti deboli della regola sono le sue ipotesi. La prima è che si conosca
 $\delta$, perché $k$ va calibrato sull'entità del cambio da cogliere: un cambio
 più piccolo di $k$ dà alla somma una deriva negativa, e l'allarme arriva solo
 grazie alle fluttuazioni, come un falso allarme, ma più spesso, con un ritardo
-che cresce esponenzialmente in $h$. Servono poi $\mu_0$ e $\sigma$, stimati
+che cresce esponenzialmente con $h$. Servono poi $\mu_0$ e $\sigma$, stimati
 sulla finestra di riferimento. Nella ricorsione $\sigma$ non compare, ma è su
 di esso che si calibra $h$, e $\mathrm{ARL}_0$ cresce esponenzialmente con
-$2kh/\sigma^2$, che è la soglia nella scala del rapporto di verosimiglianza: un
-piccolo errore su $\sigma$ lo sposta quindi di un fattore grande. Serve infine
-l'indipendenza. Con un'autocorrelazione positiva le somme parziali hanno una
-varianza maggiore di quella su cui la soglia è calibrata ($(1+\phi)/(1-\phi)$
-volte, per un AR(1) di coefficiente $\phi$), le escursioni si allungano e i
-falsi allarmi si moltiplicano; un'autocorrelazione negativa produce l'effetto
-contrario.
+$2kh/\sigma^2$, che è la soglia nella scala del logaritmo del rapporto di
+verosimiglianza: un piccolo errore su $\sigma$ lo sposta quindi di un fattore
+grande. Serve infine l'indipendenza. Con un'autocorrelazione positiva le somme
+parziali hanno una varianza maggiore di quella su cui la soglia è calibrata
+($(1+\phi)/(1-\phi)$ volte, per un AR(1) di coefficiente $\phi$), le escursioni
+si allungano e i falsi allarmi si moltiplicano; un'autocorrelazione negativa
+produce l'effetto contrario.
 
 `````
 
@@ -952,12 +959,12 @@ In alto l'errore di ogni giorno, in basso la somma cumulata, che non scende mai
 sotto zero. Finché il modello va come sempre la somma sale e ricade senza
 arrivare alla soglia; dopo il cambio il peggioramento è piccolo giorno per
 giorno ma si accumula, e la somma supera la soglia qualche settimana più tardi.
-Dopo il cambio torna a zero un'ultima volta, perché il peggioramento è piccolo e
-ogni tanto l'errore resta basso: da lì non ci torna più, e quel giorno è la
-stima dell'inizio del cambio, qui qualche giorno dopo quello vero. Il flusso è
-simulato: dopo il cambio l'errore sale di mezza deviazione standard, il margine
-è un quarto e la soglia $h$ vale otto, come nell'ultima prova con mille flussi
-simulati.
+Dopo il cambio torna a zero un'ultima volta, perché il peggioramento è piccolo
+e ogni tanto l'errore resta basso: da lì non ci torna più, e il giorno
+successivo è la stima dell'inizio del cambio, qui qualche giorno dopo quello
+vero. Il flusso è simulato: dopo il cambio l'errore sale di mezza deviazione
+standard, il margine è un quarto e la soglia $h$ vale otto, come nell'ultima
+prova con mille flussi simulati.
 ```
 
 Su mille flussi simulati si misura l'effetto della soglia su due grandezze:
@@ -1038,19 +1045,20 @@ ancora disponibile.
 
 `````{tab} Elementare
 
-Sul cruscotto si accende la spia dell'olio. Non fermi il motore al primo
-lampeggio: prima *guardi* la spia (l'allarme), poi ti fermi a *controllare* il
-livello (l'indagine), poi, se serve, *rabbocchi o cambi l'olio* (il
-retraining), e solo se il motore comincia a battere in testa, e cambiare l'olio
-non è bastato, lo *spegni e chiami il carro attrezzi* (il rollback al modello
-vecchio). Rispondere sempre con l'intervento più drastico è come chiamare il
-carro attrezzi ogni volta che si accende una spia: costoso, e spesso inutile.
+Sul cruscotto si accende la spia della pressione delle gomme. Prima *guardi* la
+spia (l'allarme), poi ti fermi a *controllare* le gomme (l'indagine): a volte è
+solo il freddo della notte. Se una gomma è consumata e non tiene più la
+pressione, la *cambi* con una nuova (il retraining), e per questo ci vuole il
+gommista. Se invece è a terra e devi ripartire subito, *monti la ruota di
+scorta* (il rollback): è una gomma che usavi prima e che hai tenuto nel
+bagagliaio, funziona, e si monta in pochi minuti. Montarla ogni volta che si
+accende una spia, senza guardare, sarebbe faticoso e spesso inutile.
 
-In un'officina che lavora bene i quattro interventi non capitano con la stessa
-frequenza: le spie che si accendono sono tante, i controlli meno, i cambi d'olio
-pochi e il carro attrezzi quasi mai. Messi in ordine, dal più frequente in
-basso al più raro in cima, formano una piramide, larga alla base, dove stanno le
-spie, e stretta in punta, dove sta il carro attrezzi.
+I quattro interventi non capitano con la stessa frequenza: le spie che si
+accendono sono tante, i controlli meno, le gomme cambiate poche, e la ruota di
+scorta non si monta quasi mai. Messi in ordine, dal più frequente in basso al
+più raro in cima, formano una piramide, larga alla base, dove stanno le spie, e
+stretta in punta, dove sta la ruota di scorta.
 
 C'è poi una scelta di fondo su *quando* intervenire sul modello. Un'officina può
 fare due cose: il tagliando a scadenza fissa (ogni diecimila chilometri, che ci
@@ -1062,14 +1070,15 @@ reali, quasi sempre, adottano entrambe le soluzioni.
 
 Resta infine una trappola, che riguarda il riaddestramento automatico. Un
 modello che decide che cosa mostrare alle persone decide, così facendo, anche
-che cosa potranno mai cliccare; un sistema che nega un prestito non saprà mai se
-quel cliente avrebbe restituito i soldi. I dati di domani, cioè, sono in parte
-una conseguenza delle scelte che il modello fa oggi. Riaddestrarlo su quei dati
-non lo corregge: gli restituisce le sue stesse convinzioni come se fossero
-fatti, e a ogni ciclo le rafforza. Succede come con un microfono puntato verso
-il proprio altoparlante, che prima o poi fischia. Per questo, anche nei sistemi
-più automatici, oltre una certa soglia decide una persona, e i dati per il
-riaddestramento si cercano dove il modello in servizio non ha influito.
+che cosa potranno mai cliccare; un sistema che nega un prestito a un cliente
+non saprà mai se quel cliente avrebbe restituito i soldi. I dati di domani,
+cioè, sono in parte una conseguenza delle scelte che il modello fa oggi.
+Riaddestrarlo su quei dati non lo corregge: gli restituisce le sue stesse
+convinzioni come se fossero fatti, e a ogni ciclo le rafforza. Succede come con
+un microfono puntato verso il proprio altoparlante, che prima o poi fischia.
+Per questo, anche nei sistemi più automatici, oltre una certa soglia decide una
+persona, e i dati per il riaddestramento si cercano dove il modello in servizio
+non ha influito.
 
 `````
 
@@ -1082,7 +1091,7 @@ Per decidere *quando* riaddestrare esistono due strategie
   settimanale) su una finestra scorrevole di dati recenti. È semplice,
   prevedibile e facile da automatizzare, ed è la scelta predefinita di molti
   team. Gli svantaggi sono il lavoro sprecato quando nulla è cambiato e, quando
-  qualcosa cambia in fretta, un ritardo pari all'intervallo.
+  qualcosa cambia in fretta, un ritardo che può arrivare all'intero intervallo.
 - **Retraining innescato** (*triggered*): si riaddestra *quando* un indicatore
   del monitoraggio supera una soglia. La strategia interviene solo quando
   serve, ma dipende interamente dalla qualità degli allarmi.
@@ -1090,28 +1099,29 @@ Per decidere *quando* riaddestrare esistono due strategie
 Il punto delicato è l’automazione del retraining, a cui tende ogni *pipeline*
 MLOps, ma che nasconde una trappola già incontrata: il feedback loop. Se le
 predizioni del modello contribuiscono a generare i dati futuri (un sistema di
-credito che nega prestiti non vedrà mai come si sarebbero comportati quei
-clienti, un sistema di raccomandazione raccoglie clic solo su ciò che ha deciso
-di mostrare), riaddestrare *automaticamente* su quei dati non corregge il
-modello, ma ne amplifica i bias e li consolida a ogni ciclo
-{cite}`huyen2022designing`.
+credito che nega un prestito ad alcuni clienti non vedrà mai come quei clienti
+si sarebbero comportati, un sistema di raccomandazione raccoglie clic solo su
+ciò che ha deciso di mostrare), riaddestrare *automaticamente* su quei dati non
+corregge il modello, ma tende ad amplificarne i bias e a consolidarli a ogni
+ciclo {cite}`huyen2022designing`.
 
 Un meccanismo affine, in cui il modello non veniva riaddestrato sui propri
-esiti, aveva tratto in inganno Google Flu Trends. Fra le cause dei suoi errori
+esiti, trasse in inganno Google Flu Trends. Fra le cause dei suoi errori
 Lazer e colleghi indicano le modifiche che Google apportava al motore di
 ricerca (i suggerimenti di ricerca, le diagnosi proposte accanto ai sintomi),
 che cambiavano il processo stesso da cui nascevano i dati letti dal modello
 {cite}`lazer2014parable`.
 
-Un *retraining loop* senza sorveglianza umana è un sistema a retroazione
-positiva, in cui ogni ciclo amplifica l'errore del ciclo precedente. Per questo
-anche le *pipeline* più automatizzate tengono una persona *nell'anello* ai
-livelli alti della piramide, e valutano ogni modello candidato al retraining su
-dati freschi, possibilmente non contaminati dalle scelte del modello in
-servizio. Il caso limite, in cui il feedback loop non è un incidente ma la
-struttura stessa del problema, si è già incontrato nel {doc}`capitolo sui
-sistemi di raccomandazione </SistemiRaccomandazione/overview>`: lì il modello
-decide che cosa l'utente può vedere, e quindi che cosa potrà mai cliccare.
+Quando le predizioni influenzano i dati futuri, un *retraining loop* senza
+sorveglianza umana è un sistema a retroazione positiva, in cui ogni ciclo può
+amplificare l'errore del ciclo precedente. Per questo anche le *pipeline* più
+automatizzate tengono una persona *nell'anello* ai livelli alti della piramide,
+e valutano ogni modello candidato al retraining su dati freschi, possibilmente
+non contaminati dalle scelte del modello in servizio. Il caso limite, in cui il
+feedback loop non è un incidente ma la struttura stessa del problema, si è già
+incontrato nel {doc}`capitolo sui sistemi di
+raccomandazione </SistemiRaccomandazione/overview>`: lì il modello decide che
+cosa l'utente può vedere, e quindi che cosa potrà mai cliccare.
 
 `````
 
@@ -1190,11 +1200,12 @@ seguenti {cite}`huyen2022designing`.
 - **Shadow deployment**: il modello nuovo riceve *tutto* il traffico reale e
   produce le sue predizioni in parallelo, ma le sue risposte non vengono mai
   servite all'utente; si registrano e si confrontano offline con quelle del
-  modello in servizio. Il rischio per l'utente è nullo. Gli svantaggi sono il
-  calcolo doppio e l'impossibilità di misurare gli effetti sul comportamento
-  reale, perché nessuno *agisce* sulle predizioni ombra. Inoltre il modello
-  ombra non deve scrivere niente, perché una risposta che cambia lo stato del
-  sistema (un ordine, una mail) non si può eseguire due volte.
+  modello in servizio. Il rischio per l'utente è quasi nullo, purché il modello
+  ombra non rallenti quello in servizio. Gli svantaggi sono il calcolo doppio e
+  l'impossibilità di misurare gli effetti sul comportamento reale, perché
+  nessuno *agisce* sulle predizioni ombra. Inoltre il modello ombra non deve
+  scrivere niente, perché una risposta che cambia lo stato del sistema (un
+  ordine, una mail) non si può eseguire due volte.
 
   Quando però la qualità si giudica senza servire la risposta (un'etichetta che
   arriva dopo, un controllo offline), l'ombra fornisce un confronto appaiato: i
@@ -1232,9 +1243,9 @@ seguenti {cite}`huyen2022designing`.
 - **A/B test**: due gruppi di utenti, assegnati a caso, ricevono
   contemporaneamente il modello A (vecchio) e il modello B (nuovo). Si
   confronta una metrica di business su un orizzonte di tempo definito e si
-  decide con un test statistico, verificando che la differenza sia
-  significativa e non dovuta al rumore campionario. La numerosità dei gruppi si
-  fissa *prima*: per due proporzioni $p_A$, $p_B$, a livello $\alpha$ e con
+  decide con un test statistico, verificando che una differenza così grande
+  sarebbe improbabile se i due modelli fossero uguali. La numerosità dei gruppi
+  si fissa *prima*: per due proporzioni $p_A$, $p_B$, a livello $\alpha$ e con
   potenza $1-\beta$, servono
 
   $$
@@ -1243,15 +1254,17 @@ seguenti {cite}`huyen2022designing`.
 
   utenti per gruppo, dove $z_q$ è il quantile $q$ della normale standard. Per
   distinguere $0{,}07$ da $0{,}06$ con $\alpha=0{,}05$ e potenza $0{,}8$ ne
-  servono circa $9\,500$ per gruppo. La differenza minima da rilevare compare al
-  quadrato nel denominatore, quindi dimezzarla quadruplica il campione. Il test
-  si esegue una volta sola: chi controlla il $p$ ogni giorno e si ferma al primo
-  $p<0{,}05$ esegue molti test invece di uno, e su due modelli identici dichiara
-  un vincitore molto più spesso di una volta su venti. Se si vuole controllare
-  l'esperimento mentre è in corso, si usano disegni sequenziali, che
-  ripartiscono $\alpha$ fra i controlli successivi. L'A/B test è lo strumento
-  per rispondere alla domanda *«il nuovo è davvero meglio?»*, mentre shadow e
-  canary rispondono a *«il nuovo è sicuro da servire?»*.
+  servono circa $9\,500$ per gruppo. La differenza minima da rilevare compare
+  al quadrato nel denominatore, quindi dimezzarla quadruplica il campione. Il
+  test si esegue una volta sola: chi controlla il $p$ ogni giorno e si ferma al
+  primo $p<0{,}05$ esegue molti test invece di uno, e su due modelli identici
+  dichiara un vincitore molto più spesso di una volta su venti. Se si vuole
+  controllare l'esperimento mentre è in corso, si usano disegni sequenziali,
+  che ripartiscono $\alpha$ fra i controlli successivi. L'A/B test è lo
+  strumento per rispondere alla domanda *«il nuovo è davvero meglio?»*, mentre
+  shadow e canary rispondono prima di tutto a *«il nuovo è sicuro da servire?»*
+  (l'ombra, dove le etichette arrivano senza servire la risposta, misura anche
+  la qualità).
 
 Lo stesso calcolo, ripetuto per due gruppi di numerosità diversa, spiega perché
 il canary non basta a giudicare la qualità. Per rilevare un tasso d'errore che
@@ -1307,20 +1320,21 @@ che quel processo richiede, finché il modello resta in servizio.
   a due volte l'AUC meno uno: ha lo stesso nome e lo stesso autore dell'indice
   degli alberi, ma un altro scopo.
 - Per sapere *quando* qualcosa è cambiato si tiene un registro: ogni sera si
-  aggiunge di quanto l'errore supera il livello normale, meno un margine pari a
-  metà del peggioramento da cogliere, e il totale non scende mai sotto zero.
-  Una sera storta si riassorbe, mentre un peggioramento piccolo e costante si
-  accumula finché l'allarme suona, e la sera successiva all'ultimo zero è la
-  stima più verosimile dell'inizio del cambiamento. Alzare la soglia rende i
-  falsi allarmi molto più rari e allunga il ritardo molto meno (nella
-  simulazione, falsi allarmi quasi dieci volte più rari per un ritardo poco più
-  che doppio), purché le sere normali siano come si crede e ognuna sia
-  indipendente dalle altre. Il registro guarda in un verso solo: per l'altro se
-  ne tiene un secondo.
-- Quando l'allarme suona, si risponde per gradi, come con la spia dell'olio:
+  aggiunge al totale la differenza fra l'errore e il livello normale, diminuita
+  di un margine pari a metà del peggioramento da cogliere, e il totale non
+  scende mai sotto zero. Una sera storta si riassorbe, mentre un peggioramento
+  piccolo e costante si accumula finché l'allarme suona, e la sera successiva
+  all'ultimo zero è la stima più verosimile dell'inizio del cambiamento. Alzare
+  la soglia rende i falsi allarmi molto più rari e allunga il ritardo molto
+  meno (nella simulazione, falsi allarmi quasi dieci volte più rari per un
+  ritardo poco più che doppio), purché le sere normali siano come si crede e
+  ognuna sia indipendente dalle altre. Il registro guarda in un verso solo: per
+  l'altro se ne tiene un secondo.
+- Quando l'allarme suona, si risponde per gradi, come con la spia delle gomme:
   prima si guarda, poi si controlla, poi, se serve, si riaddestra, e solo in
   emergenza si torna al modello vecchio. Rispondere sempre con l'intervento più
-  drastico è come chiamare il carro attrezzi ogni volta che si accende una spia.
+  drastico è come montare la ruota di scorta ogni volta che si accende una
+  spia.
 - Riaddestrare in automatico su dati che il modello stesso ha contribuito a
   produrre non lo corregge, ma ne amplifica gli errori a ogni ciclo. Servono
   una persona nell'anello e dati freschi.
@@ -1349,31 +1363,32 @@ che quel processo richiede, finché il modello resta in servizio.
   categoriche, a cui il KS non si applica, il PSI o un chi quadro. Poiché è
   addestrato sui soli ingressi, il detective rileva un cambiamento della
   marginale $P(\mathbf{x})$: il covariate shift lo fa suonare, il label shift
-  lo sposta tanto meno quanto più piccolo è il cambiamento delle quote (da 1% a
-  10% non basta a farlo suonare), e del *concept shift* puro non vede niente.
+  lo sposta tanto meno quanto più piccolo è il cambiamento delle quote (un
+  passaggio dall'1% al 10% non basta a farlo suonare), e del *concept shift*
+  puro non vede niente.
 - L'allarme si fonda sull’ampiezza dello scostamento, non sul $p$-value: con le
   numerosità di produzione il KS rifiuta anche su differenze che il modello
   quasi non avverte. Anche le ampiezze, però, dipendono dalla numerosità: il
   PSI, in assenza di deriva, vale in media $(B-1)(1/n_r + 1/n_c)$, e le sue
   soglie convenzionali (0,1 e 0,25) vanno ritarate sulle finestre
   {cite}`yurdakul2020statistical`. Il test per colonna è necessario ma non
-  sufficiente, per due ragioni: uno shift che riguarda la struttura congiunta
-  lascia intatte tutte le marginali, e uno shift diffuso le sposta tutte di
-  pochissimo, ciascuna sotto la propria soglia, mentre l'indicatore globale,
-  che le considera insieme, suona.
+  sufficiente, per due ragioni: uno shift che riguarda soltanto la struttura
+  congiunta lascia intatte tutte le marginali, e uno shift diffuso le sposta
+  tutte di pochissimo, ciascuna sotto la propria soglia, mentre l'indicatore
+  globale, che le considera insieme, suona.
 - $W_1 = \int \lvert F - G \rvert$ integra la differenza che il KS massimizza:
   è sensibile alle code, non è limitata superiormente, e va normalizzata per
   confrontare colonne diverse. La deriva delle prestazioni si misura per
   sottopopolazione con l'AUC, il KS fra le classi e il Gini
   $= 2\,\mathrm{AUC} - 1$, l'accuracy ratio della curva CAP.
 - Per il *quando*, la CUSUM di Page accumula il logaritmo del rapporto di
-  verosimiglianza, $S_t = \max(0, S_{t-1} + x_t - \mu_0 - k)$ con
-  $k = \delta/2$ nel caso gaussiano. La soglia regola il compromesso fra
-  $\mathrm{ARL}_0$, esponenziale in $h$, e il ritardo, lineare in $h$; la
-  regola è ottima nel caso peggiore (Lorden, Moustakides) purché $\mu_0$,
-  $\sigma$ e $\delta$ siano corretti e le osservazioni indipendenti. L'ultimo
-  zero prima dell'allarme stima l'istante del cambio; la regola vede un verso
-  solo, e per l'altro se ne usa una seconda, speculare.
+  verosimiglianza (qui a meno di un fattore di scala), $S_t = \max(0, S_{t-1} +
+  x_t - \mu_0 - k)$ con $k = \delta/2$ nel caso gaussiano. La soglia regola il
+  compromesso fra $\mathrm{ARL}_0$, esponenziale in $h$, e il ritardo, lineare
+  in $h$; la regola è ottima nel caso peggiore (Lorden, Moustakides) purché
+  $\mu_0$, $\sigma$ e $\delta$ siano corretti e le osservazioni indipendenti.
+  Il giorno dopo l'ultimo zero prima dell'allarme stima l'istante del cambio;
+  la regola vede un verso solo, e per l'altro se ne usa una seconda, speculare.
 - La risposta è una piramide proporzionata: allarme → indagine → retraining →
   rollback. Il retraining può essere periodico (a cadenza fissa) o innescato
   (al superamento di una soglia), e i sistemi reali adottano entrambe le

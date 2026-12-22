@@ -288,13 +288,14 @@ una scrittura irreversibile, un vincolo di sicurezza) restano nell'indice
 stesso, dove la probabilità di caricamento è uno, e preferibilmente in testa.
 Quanto agli ordini di grandezza, un file d'istruzioni lungo occupa qualche
 migliaio di token, mentre una singola esecuzione di un agente di programmazione
-ne legge in ingresso dell'ordine delle centinaia di migliaia (nel lavoro di
-Lulla e colleghi la mediana è di circa 117.000 token, in gran parte riletti
-dalla cache {cite}`lulla2026agentsmd`). Il risparmio in token, da solo, è
-modesto. Le ragioni più solide a favore dell'indice sono le altre tre indicate
-da Lopopolo, cioè l'attenzione che il manuale disperde, il suo invecchiamento e
-il fatto che non si presta ai controlli. Sulla controllabilità dell'indice, in
-particolare, si regge il lavoro di mantenere vera la memoria del progetto.
+ne legge in ingresso un numero dell'ordine delle centinaia di migliaia (nel
+lavoro di Lulla e colleghi la mediana è di circa 117.000 token, in gran parte
+riletti dalla cache {cite}`lulla2026agentsmd`). Il risparmio in token, da solo,
+è modesto. Le ragioni più solide a favore dell'indice sono le altre tre
+indicate da Lopopolo, cioè l'attenzione che il manuale disperde, il suo
+invecchiamento e il fatto che non si presta ai controlli. Sulla controllabilità
+dell'indice, in particolare, si regge il lavoro di mantenere vera la memoria
+del progetto.
 
 `````
 
@@ -491,7 +492,7 @@ farlo, che a sua volta può sbagliare.
 - Le misure (una richiesta alla volta, modelli del 2025): file generati da un
   modello senza effetto significativo sul successo e con il 20-23% di costo in
   più; file degli sviluppatori +2,4 punti non significativi, costo +19% in
-  media, meglio dei generati; utili dove manca altra documentazione
+  media, migliori di quelli generati; utili dove manca altra documentazione
   {cite}`gloaguen2026agentsmd`. Sul tempo, mediana da 98,6 a 70,3 secondi e
   token prodotti da 2.925 a 2.440, correttezza non misurata
   {cite}`lulla2026agentsmd`.

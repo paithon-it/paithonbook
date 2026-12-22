@@ -195,16 +195,17 @@ stessa patch e non tratta a parte il primo fotogramma. Ne segue che ha
 $\lceil F/8 \rceil = 32$ fotogrammi latenti e 73.728 token, il «circa 73K» del
 suo report {cite}`polyak2024movie`.
 
-Applicare un VAE di immagini un fotogramma alla volta non basta. Il suo
-encoder e il suo decoder, addestrati su immagini singole, non contengono alcun
-termine che leghi le ricostruzioni di due fotogrammi vicini. Ogni ricostruzione
-$\mathcal{D}(\mathcal{E}(\mathbf{V}_m))$ è quindi accettabile presa da sola, ma
-i suoi scarti, invisibili sul singolo fotogramma, in sequenza diventano
-sfarfallio. Blattmann e colleghi osservano il fenomeno nell’autoencoder di un
-modello di diffusione latente addestrato soltanto su immagini, e lo correggono
-intervenendo sul solo decoder: vi aggiungono strati temporali, li affinano su
-video contro un discriminatore 3D e lasciano l’encoder invariato
-{cite}`blattmann2023align`.
+Applicare un VAE di immagini un fotogramma alla volta non basta. Il suo encoder
+e il suo decoder, addestrati su immagini singole, non hanno alcuno strato che
+scambi informazione fra i fotogrammi, e la loro funzione di perdita non ha
+alcun termine che leghi le ricostruzioni di due fotogrammi vicini. Ogni
+ricostruzione $\mathcal{D}(\mathcal{E}(\mathbf{V}_m))$ è quindi accettabile
+presa da sola, ma i suoi scarti, invisibili sul singolo fotogramma, in sequenza
+diventano sfarfallio. Blattmann e colleghi osservano il fenomeno
+nell’autoencoder di un modello di diffusione latente addestrato soltanto su
+immagini, e lo correggono intervenendo sul solo decoder: vi aggiungono strati
+temporali, li affinano su video contro un discriminatore 3D e lasciano
+l’encoder invariato {cite}`blattmann2023align`.
 
 [I generatori successivi rendono tridimensionale tutto l’autoencoder, encoder
 compreso]{.pt-matita}. HunyuanVideo lo addestra da zero con una perdita che è
@@ -319,7 +320,8 @@ $(i-2)c_t + 2$ a $(i-1)c_t + 1$. Ne segue che $\mathbf{x}^{i}$ non dipende da
 alcun $\mathbf{V}_m$ con $m > (i-1)c_t + 1$. La proprietà si conserva nella
 composizione di strati causali, e i VAE reali ne impilano molti. In Wan gli
 strati sono convoluzioni causali con kernel 3 e passo 1, mentre il
-sottocampionamento temporale ha passo 2 {cite}`wan2025wan`.
+sottocampionamento temporale ha passo 2 e si ripete due volte, per arrivare a
+$c_t = 4$ {cite}`wan2025wan`.
 
 Il numero di uscite è $F' = \lfloor (F-1)/c_t \rfloor + 1$, e tutti i
 fotogrammi entrano in un gruppo soltanto se $F \equiv 1 \pmod{c_t}$; in caso
@@ -333,16 +335,16 @@ fotogrammi, e presuppongono quindi che $F - 1$ sia multiplo di $c_t$
 {cite}`wan2025wan,kong2024hunyuanvideo`.
 
 Il primo fotogramma, codificato senza riferimento ad alcun altro fotogramma,
-attraversa l’encoder nello stesso modo di un’immagine, che è un video con
-$F = 1$ e $F' = 1$. Per questa ragione immagini e video condividono lo stesso
-spazio latente {cite}`yu2024language`. In Wan il primo fotogramma è compresso
-solo nello spazio {cite}`wan2025wan`, mentre in LTX-Video costituisce un
-fotogramma latente a parte {cite}`hacohen2024ltx`.
+attraversa l’encoder nello stesso modo di un’immagine, che è un video con $F =
+1$ e $F' = 1$. Per questa ragione immagini e video condividono lo stesso spazio
+latente {cite}`yu2024language`. In Wan il primo fotogramma è compresso solo
+nello spazio {cite}`wan2025wan`, e anche in LTX-Video costituisce un fotogramma
+latente a parte {cite}`hacohen2024ltx`.
 
 Lo svantaggio di questa scelta è che il primo fotogramma latente ha
 statistiche diverse dagli altri, perché codifica una sola immagine senza
 compressione temporale. Huang e colleghi osservano che nella generazione in
-streaming, quando il primo fotogramma esce dalla finestra della KV cache,
+streaming, quando il primo fotogramma latente esce dalla finestra della KV cache,
 questa differenza produce un forte sfarfallio {cite}`huang2025self`. I rimedi
 sono descritti nella sezione sulla {doc}`generazione in
 tempo reale </GenerazioneVideo/generare-mentre-scorre>`.
@@ -442,19 +444,21 @@ suo VAE elabora il clip a blocchi, uno dopo l’altro, e da un blocco al
 successivo trasmette soltanto la parte di passato che le convoluzioni causali
 richiedono, cioè i valori intermedi, o feature, degli ultimi fotogrammi del
 blocco precedente. Questi valori formano la **cache delle feature** (*feature
-cache*) {cite}`wan2025wan`. Supponiamo che ogni strato sia causale e che i
-blocchi siano tagliati come i gruppi del latente, il primo di un fotogramma e
-gli altri di quattro. Allora il risultato calcolato a blocchi coincide con
-quello calcolato sul clip intero, e la memoria occupata dalla cache non cresce
-con la durata del video. Gli autori ne concludono che l’inferenza resta stabile
-per video di lunghezza arbitraria.
+cache*) {cite}`wan2025wan`. Supponiamo che ogni strato sia causale, che le
+normalizzazioni non mescolino fotogrammi diversi e che i blocchi siano tagliati
+come i gruppi del latente, il primo di un fotogramma e gli altri di quattro.
+Allora il risultato calcolato a blocchi coincide con quello calcolato sul clip
+intero, e la memoria occupata dalla cache non cresce con la durata del video.
+Gli autori ne concludono che l’inferenza resta stabile per video di lunghezza
+arbitraria.
 
 Lo scopo è lo stesso della {doc}`KV cache dei modelli di
 linguaggio </Transformers/llm>`, cioè non ricalcolare ciò che il passato ha già
 determinato. Le due cache differiscono però in ciò che conservano. La KV cache
 tiene, per ogni token già generato, i vettori che l’attenzione ha calcolato per
 quel token (le sue chiavi e i suoi valori), e quindi cresce con la sequenza; la
-cache delle feature tiene soltanto gli ultimi fotogrammi che ogni kernel vede.
+cache delle feature tiene soltanto quelle degli ultimi fotogrammi che ogni
+kernel vede.
 
 `````{tab} Elementare
 
@@ -487,11 +491,11 @@ stessa ragione l’archivista non può regolare la mano sull’intero film, ad
 esempio calcando di più la penna se il film nel complesso è scuro: anche
 questo vorrebbe dire dare un’occhiata al finale.
 
-Un archivista che guarda avanti, come quello di Movie Gen, deve rimediare in
-un altro modo. Divide il film in bobine di trentadue fotogrammi e scrive le
-schede di ciascuna senza guardare le altre. Il copista, poi, ridipinge bobine
-che si sovrappongono per sedici fotogrammi, e nella parte in comune sfuma
-l’una nell’altra perché i tagli non si vedano.
+Un archivista che guarda avanti, come quello di Movie Gen, deve rimediare in un
+altro modo. Divide il film in bobine di trentadue fotogrammi e scrive le schede
+di ciascuna senza guardare le altre. Il copista, poi, ridipinge bobine che si
+sovrappongono per sedici fotogrammi, e nella parte in comune le sfuma l'una
+nell'altra perché i tagli non si vedano.
 
 `````
 
@@ -499,13 +503,13 @@ l’una nell’altra perché i tagli non si vedano.
 
 Wan divide il clip di $F$ fotogrammi in $F' = 1 + (F-1)/4$ blocchi, tanti
 quanti i fotogrammi latenti: il primo blocco contiene un solo fotogramma, gli
-altri al massimo quattro {cite}`wan2025wan`. Una convoluzione causale con
-kernel 3 e passo 1 richiede, per ogni uscita, il fotogramma corrente e i due
-precedenti; per questo, fra un blocco e il successivo, si conservano le
-feature degli ultimi due fotogrammi del blocco già elaborato. Per il primo
-blocco il ruolo della cache è svolto da due fotogrammi fittizi a zero, cioè
-dallo stesso padding della versione su clip intero. Nel sottocampionamento
-temporale, che ha passo 2, la cache è di un fotogramma.
+altri quattro {cite}`wan2025wan`. Una convoluzione causale con kernel 3 e passo
+1 richiede, per ogni uscita, il fotogramma corrente e i due precedenti; per
+questo, fra un blocco e il successivo, si conservano le feature degli ultimi
+due fotogrammi del blocco già elaborato. Per il primo blocco il ruolo della
+cache è svolto da due fotogrammi fittizi a zero, cioè dallo stesso padding
+della versione su clip intero. Nel sottocampionamento temporale, che ha passo
+2, la cache è di un fotogramma.
 
 In generale, uno strato causale con kernel $k_t$ e passo 1 ha bisogno, per ogni
 uscita, dei $k_t - 1$ fotogrammi che precedono quello corrente. Con una cache
@@ -675,8 +679,8 @@ Il guadagno ha però un rovescio, che ricade sul copista: [una scheda così
 compatta non ha posto per la grana del muro o per il bordo di una
 foglia]{.pt-matita}, e qualcuno deve inventare quei dettagli minuti. LTX-Video
 affida questo compito al copista, che impara a ricevere la scheda quando
-contiene ancora un velo di disturbo e a ridipingere il quadro ripulendola
-un’ultima volta, cioè aggiungendo lui stesso i dettagli. Un dettaglio inventato
+contiene ancora un velo di disturbo e a ridipingere il quadro ripulendolo
+un'ultima volta, cioè aggiungendo lui stesso i dettagli. Un dettaglio inventato
 in questo modo è verosimile ma, poiché sulla scheda non c’era, non è detto che
 coincida con quello dell’originale.
 
@@ -772,11 +776,11 @@ comprime di 16 in ciascuna dimensione spaziale, il doppio di Wan 2.1
 ```{admonition} Da ricordare
 :class: important
 - Un VAE 3D porta il clip $F \times H \times W \times 3$ in un latente di $F'$
-  fotogrammi di forma $(H/c_s) \times (W/c_s) \times C$; per Wan 81 fotogrammi a
-  1280×720 diventano 21 fotogrammi latenti e, con patch $1 \times 2 \times 2$,
-  $N = 75\,600$ token {cite}`wan2025wan`. Un VAE di immagini applicato un
-  fotogramma alla volta produce sfarfallio, perché nessun termine lega
-  fotogrammi vicini {cite}`blattmann2023align`.
+  fotogrammi di forma $(H/c_s) \times (W/c_s) \times C$; per Wan 81 fotogrammi
+  a 1280×720 diventano 21 fotogrammi latenti e, con patch $1 \times 2 \times
+  2$, $N = 75\,600$ token {cite}`wan2025wan`. Un VAE di immagini applicato un
+  fotogramma alla volta produce sfarfallio, perché né gli strati né la perdita
+  legano fotogrammi vicini {cite}`blattmann2023align`.
 - La convoluzione temporale causale, con $k_t - 1$ fotogrammi nulli aggiunti
   solo davanti, fa dipendere il latente $i$ soltanto dai fotogrammi fino a
   $(i-1)c_t + 1$. Il primo fotogramma si codifica da solo, e
@@ -787,11 +791,11 @@ comprime di 16 in ciascuna dimensione spaziale, il doppio di Wan 2.1
   padding simmetrico e $\lceil F/8 \rceil$ fotogrammi latenti
   {cite}`polyak2024movie`.
 - Grazie alla causalità il VAE elabora il clip a blocchi, conservando per ogni
-  strato una cache dei fotogrammi che il kernel vede (i $k_t - 1$ precedenti,
-  in uno strato di passo 1). Il risultato è identico a quello sul clip intero,
-  purché i confini dei blocchi cadano sulla griglia del passo degli strati di
-  sottocampionamento e le normalizzazioni non mescolino il tempo (RMSNorm al
-  posto della GroupNorm in Wan) {cite}`wan2025wan`.
+  strato una cache delle feature dei fotogrammi che il kernel vede (i $k_t - 1$
+  precedenti, in uno strato di passo 1). Il risultato è identico a quello sul
+  clip intero, purché i confini dei blocchi cadano sulla griglia del passo
+  degli strati di sottocampionamento e le normalizzazioni non mescolino il
+  tempo (RMSNorm al posto della GroupNorm in Wan) {cite}`wan2025wan`.
 - Il fattore di compressione totale è $c_t c_s^2 \cdot 3 / C$ (48 per Wan, 96
   per Movie Gen, 192 per LTX-Video). LTX-Video sposta il patchify nel VAE,
   arriva a 8192 pixel per token e fa eseguire al decoder l’ultimo passo di
@@ -803,7 +807,7 @@ comprime di 16 in ciascuna dimensione spaziale, il doppio di Wan 2.1
 
 Il clip di 81 fotogrammi è diventato una sequenza di 75.600 token, e ciascun
 token porta l’informazione dei fotogrammi del proprio gruppo e di quelli
-precedenti, mai di quelli successivi. Come questi token si scambiano
-informazione, e quanto costa questo scambio quando sono decine di migliaia, è
+precedenti, mai di quelli successivi. Come questi token si scambino
+informazione, e quanto costi questo scambio quando sono decine di migliaia, è
 il tema dell’{doc}`attenzione nello spazio e nel
 tempo </GenerazioneVideo/spazio-e-tempo>`.

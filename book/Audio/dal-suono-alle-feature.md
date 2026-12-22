@@ -104,10 +104,10 @@ $$
 pari a circa $98$ dB a $16$ bit e $50$ a $8$: ogni bit in più aggiunge sei
 decibel. Il calcolo però presuppone un segnale a piena scala. La varianza del
 rumore, $\Delta^2/12$, resta la stessa qualunque sia il segnale; ne segue che
-un suono dieci volte più debole perde $20$ dB di SNR, e che un sussurro a $8$
-bit finisce sotto il rumore di quantizzazione. A livelli così bassi, inoltre,
-l'errore smette di somigliare a un rumore indipendente, e il modello uniforme
-non vale più. Questo difetto si corregge con la compansione $\mu$-law,
+un suono di ampiezza dieci volte minore perde $20$ dB di SNR, e che un sussurro
+a $8$ bit finisce sotto il rumore di quantizzazione. A livelli così bassi,
+inoltre, l'errore smette di somigliare a un rumore indipendente, e il modello
+uniforme non vale più. Questo difetto si corregge con la compansione $\mu$-law,
 descritta in {doc}`Generare suono e musica </Audio/generazione-audio>`, che
 addensa i livelli dove l'ampiezza è piccola, in modo che l'SNR resti quasi
 costante.
@@ -132,12 +132,12 @@ Nei film capita che le ruote delle auto sembrino girare al contrario, o stare
 ferme. Succede perché la telecamera scatta troppo poche foto al secondo per
 seguire la rotazione della ruota. Con il suono accade la stessa cosa: un
 fischio troppo acuto per il numero di misure che stiamo prendendo non sparisce,
-ma si traveste, e ricompare più grave di quanto era, come una nota che nessuno
-ha mai suonato.
+ma si traveste, e ricompare più grave di quanto fosse, come una nota che
+nessuno ha mai suonato.
 
 Una volta impresso sulla pellicola, il travestimento non si può più
 smascherare: la ruota che sembra girare al contrario è indistinguibile da una
-ruota che gira davvero al contrario. Per questo, prima di misurare, il suono
+ruota che gira davvero al contrario. Per questo, prima della misura, il suono
 attraversa un filtro che lascia passare le note gravi e ferma quelle troppo
 acute: se il fischio viene tolto prima della misura, non ha modo di
 travestirsi.
@@ -153,15 +153,15 @@ fermo, come la ruota del film.
 Ad esempio, l'orecchio umano sente fino a circa 20.000 oscillazioni al
 secondo, quindi servono più di 40.000 misure al secondo: i CD ne prendono
 44.100, con un margine lasciato apposta. Per la voce al telefono ne bastano
-8.000, perché la linea, prima di misurare, elimina le oscillazioni oltre le
+8.000, perché la linea, prima della misura, elimina le oscillazioni oltre le
 3.400 al secondo, e quasi tutta la voce sta al di sotto di quella soglia. Il
 margine fra il doppio di 3.400 e gli 8.000 serve perché nessun filtro taglia in
 modo netto.
 
 Il valore intermedio, 16.000 misure al secondo, è la scelta abituale dei
 sistemi che elaborano la voce. Per la musica non basta, e si arriva a 48.000:
-il suono brillante di un piatto della batteria, o il fischio acutissimo di
-certi uccelli, stanno a frequenze così alte che la voce non le raggiunge.
+il suono brillante di un piatto della batteria e il fischio acutissimo di certi
+uccelli stanno a frequenze così alte che la voce non le raggiunge.
 
 `````
 
@@ -351,12 +351,12 @@ scorre sul segnale a passi regolari, e ogni sua posizione produce una colonna.
 :alt: In alto la forma d'onda di tre note che salgono una dopo l'altra, con la finestra larga 25 millisecondi ferma sull'ultima posizione; una freccia scende verso lo spettrogramma sottostante, dove ogni posizione della finestra ha lasciato una colonna e la banda scura sale a gradini, di nota in nota.
 :width: 92%
 
-Il segnale sono tre note che salgono, una dopo l'altra. La finestra ci scorre
-sopra un passo alla volta e a ogni posizione lascia una colonna dello
-spettrogramma: è lunga 25 millesimi di secondo e avanza di 10 alla volta, quindi
-due finestre vicine coprono in parte lo stesso pezzo di suono, mentre le colonne
-che ne escono restano una accanto all'altra. Le note che salgono si vedono come
-gradini, un'informazione che la trasformata del file intero non
+Il segnale è fatto di tre note che salgono, una dopo l'altra. La finestra ci
+scorre sopra un passo alla volta e a ogni posizione lascia una colonna dello
+spettrogramma: è lunga 25 millesimi di secondo e avanza di 10 alla volta,
+quindi due finestre vicine coprono in parte lo stesso pezzo di suono, mentre le
+colonne che ne escono restano una accanto all'altra. Le note che salgono si
+vedono come gradini, un'informazione che la trasformata del file intero non
 saprebbe dare.
 ```
 
@@ -371,16 +371,16 @@ Nella figura la finestra è più alta al centro e scende a zero ai bordi, invece
 di avere la forma rettangolare che la parola «finestra» farebbe immaginare.
 Tagliare di netto un pezzo d'onda creerebbe due gradini artificiali alle
 estremità, e la trasformata leggerebbe quei gradini come frequenze che nel
-suono non ci sono. Smussando i bordi, il taglio diventa una dissolvenza e il
-difetto quasi scompare, mentre ciò che accade ai margini della finestra pesa
-meno. La curva più usata a questo scopo si chiama **finestra di
-Hann**, dal nome del meteorologo austriaco Julius von Hann, ed è quella della
+suono non ci sono. Se si smussano i bordi, il taglio diventa una dissolvenza e
+il difetto quasi scompare, mentre ciò che accade ai margini della finestra pesa
+meno. La curva più usata a questo scopo si chiama **finestra di Hann**, dal
+nome del meteorologo austriaco Julius von Hann, ed è quella della
 {numref}`fig-finestra-spettrogramma`.
 
 `````{tab} Elementare
 
-Chi accorda un pianoforte non guarda, ascolta. Tiene il diapason vicino alla
-corda del la e aspetta che il suono ondeggi: due note quasi uguali si
+Chi accorda un pianoforte non guarda, ascolta. Fa vibrare il diapason insieme
+alla corda del la e aspetta che il suono ondeggi: due note quasi uguali si
 rinforzano e si smorzano a turno, e quelle ondate si possono contare. Più le
 due note sono vicine, più le ondate sono lente, e più bisogna aspettare per
 sentirne una. Chi ha fretta sente una nota sola, e se ne va convinto che le due
@@ -639,8 +639,8 @@ piccolo (HuBERT li usa proprio per il primo raggruppamento).
 
 Da qui le strade si dividono, secondo ciò che il modello deve produrre. I
 modelli che prevedono un'etichetta o del testo partono dal log-mel, come AST,
-che ne usa 128 bande, o Whisper, che ne usa 80, e 128 nelle versioni più
-recenti. I modelli che generano *suono* lavorano invece sui campioni, oppure ci
+che usa 128 bande, o Whisper, che ne usa 80, e 128 nelle versioni più recenti.
+I modelli che generano *suono* lavorano invece sui campioni, oppure ci
 ritornano con una rete addestrata apposta (un *vocoder*), perché il log-mel
 scarta la fase necessaria a ricostruire l'onda. Chi vuole imparare tutto dai
 dati, infine, sceglie comunque i campioni, e allora è la rete stessa a
@@ -666,14 +666,14 @@ stabile]{.pt-matita}. Non tutte le variazioni inutili però scompaiono: il
 rumore di fondo della stanza resta nell'immagine, sommato al suono, e
 separarlo è compito del modello.
 
-I sistemi più recenti tendono a imparare le feature direttamente dai dati. È il
-caso di wav2vec 2.0 {cite}`baevski2020wav2vec`, che impara dall'onda grezza
-senza etichette, e di Whisper {cite}`radford2022robust`, il riconoscitore
-vocale di OpenAI descritto nella {doc}`sezione sui modelli di riconoscimento
-</SpeechRecognition/modelli-asr>`. Questi sistemi però non partono dal nulla:
-Whisper, per esempio, riceve in ingresso proprio uno spettrogramma log-mel. La
-scala mel, ispirata all'orecchio umano, resta il punto di partenza più diffuso
-anche nei sistemi di deep learning.
+Alcuni sistemi più recenti imparano le feature direttamente dai dati: è il caso
+di wav2vec 2.0 {cite}`baevski2020wav2vec`, che impara dall'onda grezza senza
+etichette. Altri partono ancora dall'immagine: Whisper
+{cite}`radford2022robust`, il riconoscitore vocale di OpenAI descritto nella
+{doc}`sezione sui modelli di riconoscimento </SpeechRecognition/modelli-asr>`,
+riceve in ingresso proprio uno spettrogramma log-mel. La scala mel, ispirata
+all'orecchio umano, resta il punto di partenza più diffuso anche nei sistemi di
+deep learning.
 
 Con questi sistemi cambia chi sceglie le feature. Fin dal {doc}`capitolo sul
 machine learning </MachineLearning/overview>` le feature erano *scelte da noi*:

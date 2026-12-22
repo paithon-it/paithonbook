@@ -241,7 +241,7 @@ def costruisci() -> Figura:
         f'<text class="lbs" x="{r.x}" y="{gy - 16}">l\'energia E, che può soltanto '
         f'scendere</text>',
         f'<text class="tic" x="{r.x + r.larg / 2:.0f}" y="{r.y + r.alt + 38}" '
-        f'text-anchor="middle">aggiornamenti, un neurone alla volta</text>',
+        f'text-anchor="middle">cambiamenti, un neurone alla volta</text>',
     ]
 
     # --- che cosa sta succedendo, un cartello per stato
@@ -268,11 +268,11 @@ def costruisci() -> Figura:
             # l'ultimo aggiornamento e' anche un capovolgimento: se qui si
             # scrivesse solo «punto fisso» i cambi etichettati sarebbero cinque,
             # e il capitolo dice che sono sei
-            titolo = f"aggiornamento {k}: punto fisso"
+            titolo = f"cambiamento {k}: punto fisso"
             sotto = ("l'ultimo neurone cambia segno, E scende di "
                      f"{numero(energie[k - 1] - energie[k])}")
         else:
-            titolo = f"aggiornamento {k}"
+            titolo = f"cambiamento {k}"
             sotto = ("un neurone cambia segno, E scende di "
                      f"{numero(energie[k - 1] - energie[k])}")
         corpo += [
@@ -292,9 +292,9 @@ def costruisci() -> Figura:
         alt="A sinistra una griglia di cinque per cinque neuroni: parte da una "
             "lettera T con sei pixel invertiti, e a ogni passo un solo neurone "
             "si capovolge finché la T è ricomposta. A destra l'energia della "
-            "rete, che a ogni aggiornamento scende a scatti e non risale mai: "
-            "da −2,08 dello stato corrotto a −11,20 del ricordo richiamato, in "
-            "sei aggiornamenti. Arrivata in fondo, la rete si ferma da sola.",
+            "rete, che a ogni cambiamento scende a scatti e non risale mai: "
+            "dal −2,08 dello stato corrotto al −11,20 del ricordo richiamato, in "
+            "sei cambiamenti. Arrivata in fondo, la rete si ferma da sola.",
         corpo="".join(corpo),
         stile=f"""    .cel {{ stroke:{BORDER_STRONG}; stroke-width:1.5; }}
     .alo {{ fill:none; stroke:{TERRACOTTA}; stroke-width:3; }}

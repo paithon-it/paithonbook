@@ -46,7 +46,7 @@ a lavorare, e lo fa su **una funzionalità sola**.
 
 Anche la fine del turno segue uno schema fisso. La sessione salva il lavoro
 nella storia di git, con un messaggio che dice che cosa è cambiato, e aggiorna
-il file di avanzamento. Il codice deve poi restare in uno stato pulito, che
+il file di avanzamento. Il codice salvato deve essere in uno stato pulito, che
 Young descrive come adatto a essere integrato nel ramo principale, cioè nella
 versione del codice che tutti considerano buona. In concreto, è uno stato in
 cui il codice non ha difetti gravi, è ordinato e documentato, e il turno
@@ -58,12 +58,13 @@ salvataggi e ai loro messaggi, il modello poteva annullare le modifiche
 sbagliate e riportare il codice a uno stato in cui funzionava.
 
 Lavorare su una funzionalità per turno protegge dal primo dei guasti che Young
-aveva osservato: il tentativo di svolgere tutto il lavoro in una volta.
-Una sessione che porta avanti cinque lavori insieme, se la finestra si esaurisce
+aveva osservato: il tentativo di svolgere tutto il lavoro in una volta. Una
+sessione che porta avanti cinque lavori insieme, se la finestra si esaurisce
 prima della fine, li lascia tutti e cinque a metà, e nessuno si può provare.
 Una sessione che ne comincia uno solo, invece, lo porta fino alla prova, lo
 salva e lo annota: se la finestra si esaurisce prima, resta incompleto soltanto
-quel lavoro, e il file di avanzamento dice quale.
+quel lavoro, e l'elenco delle funzionalità dice quale: è la prima ancora
+aperta.
 
 Questa protezione funziona solo se ogni funzionalità si può completare in una
 sessione, che è la dimensione richiesta dal primo turno alle voci
@@ -92,13 +93,13 @@ Solo a quel punto lavora a un pezzo, uno solo, e lo porta fino in fondo,
 compresa la prova sulla dima. Il pezzo deve essere della misura di una
 giornata: se è più grande, a sera resta a metà, comunque si organizzi il lavoro.
 
-La sera, se il pezzo ha passato la dima, l'artigiano lo mette in fila con gli
-altri, spunta la casella e scatta una fotografia della bottega in ordine. Se
-invece non l'ha passata, rimette il banco com'era la mattina, e la fotografia
-buona resta quella di ieri. In tutti e due i casi scrive sul registro che cosa
-ha fatto e che cosa non è riuscito, pulisce il banco e rimette gli attrezzi ai
-loro ganci, perché l'artigiano di domani deve poter cominciare subito, senza
-passare la prima ora a togliere i trucioli di oggi.
+La sera l'artigiano pulisce il banco e rimette gli attrezzi ai loro ganci,
+perché quello di domani deve poter cominciare subito, senza passare la prima
+ora a togliere i trucioli di oggi. Se il pezzo ha passato la dima, lo mette poi
+in fila con gli altri, spunta la casella e scatta una fotografia della bottega
+in ordine. Se invece non l'ha passata, rimette il banco com'era la mattina, e
+la fotografia buona resta quella di ieri. In tutti e due i casi scrive sul
+registro che cosa ha fatto e che cosa non è riuscito.
 
 Un artigiano che comincia cinque pezzi insieme e a sera non ha finito lascia
 invece cinque pezzi a metà. Sul registro può scrivere soltanto «lavorato su
@@ -133,7 +134,8 @@ sessione:
    $0$ le voci che falliscono (nel codice d'esempio $|J|$ vale uno o due). Se
    qualche verifica fallisce, la voce della sessione è la riparazione;
 2. altrimenti sceglie $i = \min\{\, j : p_{k-1,j} = 0 \,\}$, la prima voce
-   aperta nell'ordine di $F$;
+   aperta nell'ordine di $F$ (si può scegliere anche prima delle verifiche,
+   purché queste precedano ogni modifica);
 3. lavora sulla voce, producendo le modifiche $D_k$, ed esegue sul codice
    modificato $V_i$, cioè i passi di prova di $f_i$;
 4. se $V_i = 1$, salva $c_k = c_{k-1} \oplus D_k$ e pone $p_{k,i} = 1$;
@@ -170,13 +172,12 @@ limit*) pari a uno. La sua prima giustificazione sta nel modo in cui una
 sessione si interrompe. Se la finestra si esaurisce prima della fine e le voci
 sono state svolte una dopo l'altra, ne resta aperta al più una, qualunque sia
 il numero di voci tentate; se invece le voci sono state intrecciate, restano
-aperte tutte. Una voce aperta non ha un esito, né
-$V_i = 1$ né $V_i = 0$, e il suo stato si può trasmettere solo a parole, che è
-proprio ciò che il protocollo vuole evitare. Il limite a uno esclude
-l'intreccio per costruzione, ma non basta se la singola voce eccede il budget
-della sessione. Occorre quindi anche che ogni voce stia nel budget, e la
-condizione va imposta sul caso peggiore e non in media: è la granularità
-richiesta all'elenco. La seconda
+aperte tutte. Una voce aperta non ha un esito, né $V_i = 1$ né $V_i = 0$, e il
+suo stato si può trasmettere solo a parole, il che è proprio ciò che il
+protocollo vuole evitare. Il limite a uno esclude l'intreccio per costruzione,
+ma non basta se la singola voce eccede il budget della sessione. Occorre quindi
+anche che ogni voce stia nel budget, e la condizione va imposta sul caso
+peggiore e non in media: è la granularità richiesta all'elenco. La seconda
 giustificazione riguarda il costo, e discende dal calcolo dei token di una
 sessione.
 
@@ -248,16 +249,16 @@ e su che cosa.
 `````{tab} Superiore
 
 Le quattro memorie sono componenti dello stato persistente con funzioni
-distinte, e si possono ricostruire in misura diversa. $F$ e $\mathbf{p}$
-dicono che cosa è stato fatto; $R$ dice, in linguaggio naturale, dove si è
-arrivati; la storia $c_0, \dots, c_{k-1}$ dice come, e fornisce i punti a cui
-tornare; il file delle decisioni dice perché. Le prime tre si potrebbero in
-linea di principio ricostruire dal repository, con un certo costo: gli esiti
-rieseguendo i collaudi, lo stato del lavoro leggendo il codice e la storia. Il
-perché, invece, non si ricostruisce: osservata nel codice, un'alternativa
-scartata è indistinguibile da un'alternativa mai considerata, e l'informazione
-che le distingue esiste solo se qualcuno l'ha scritta. Per questo il perché è
-la memoria che si perde per prima.
+distinte, e si possono ricostruire in misura diversa. $F$ e $\mathbf{p}$ dicono
+che cosa è stato fatto; $R$ dice, in linguaggio naturale, dove si è arrivati;
+la storia $c_0, \dots, c_{k-1}$ dice come, e fornisce i punti a cui tornare; il
+file delle decisioni dice perché. Gli esiti e lo stato del lavoro si potrebbero
+in linea di principio ricostruire, con un certo costo: i primi rieseguendo i
+collaudi, il secondo leggendo il codice e la storia. Il perché, invece, non si
+ricostruisce: osservata nel codice, un'alternativa scartata è indistinguibile
+da un'alternativa mai considerata, e l'informazione che le distingue esiste
+solo se qualcuno l'ha scritta. Per questo il perché è la memoria che si perde
+per prima.
 
 Riassunto e registro sono entrambi compressioni con perdita del contesto,
 scritte dal modello, e differiscono per tre parametri. Il primo è il momento:
@@ -332,11 +333,12 @@ strategie. Nella prima non si fa nulla. Nella seconda e nella terza si compatta
 il contesto quando supera, rispettivamente, l'ottanta e il cinquanta per cento
 della finestra, con un riassunto di quattromila token, e nel calcolo entra
 anche la chiamata che scrive il riassunto. Nella quarta si riparte da capo a
-ogni funzionalità conclusa, ogni quindici iterazioni, e ogni sessione
-legge all'inizio duemila token. Per ciascuna strategia il programma stampa il
-picco, cioè il contesto più grande letto in una volta, e il totale dei token
-letti, sommati iterazione per iterazione; stampa infine il costo di due
-funzionalità svolte nella stessa sessione.
+ogni funzionalità conclusa, ogni quindici iterazioni, e ogni sessione legge
+all'inizio duemila token, fra registro, voci aperte dell'elenco e storia
+recente, che si aggiungono alle istruzioni fisse. Per ciascuna strategia il
+programma stampa il picco, cioè il contesto più grande letto in una volta, e il
+totale dei token letti, sommati iterazione per iterazione; stampa infine il
+costo di due funzionalità svolte nella stessa sessione.
 
 ```python
 import math
@@ -564,20 +566,20 @@ $$
 token in più. Con $m = 2$ e i valori del programma la differenza è di
 $675.000$ token, cioè $1.515.000$ contro $840.000$.
 
-Due variabili restano escluse dal calcolo, e sono quelle che decidono.
-La prima è la qualità di ciò che attraversa il taglio: riassunto e registro
-sono compressioni con perdita, che differiscono per il momento, l'ingresso e lo
+Due variabili restano escluse dal calcolo, e sono quelle che decidono. La prima
+è la qualità di ciò che attraversa il taglio: riassunto e registro sono
+compressioni con perdita, che differiscono per il momento, l'ingresso e lo
 schema. La seconda è la dipendenza dal modello. Un modello che anticipa la
 chiusura del lavoro quando il contesto si avvicina al limite rende la
 compattazione insufficiente, perché, secondo l'osservazione di Rajasekaran, il
 riassunto conserva la continuità ma non dà un contesto pulito
 {cite}`rajasekaran2026harness`. La cache del prefisso, descritta nella
 {doc}`sezione sul context engineering </IngegneriaLLM/context-engineering>`,
-riduce il prezzo dei token riletti e cambia i pesi del calcolo, poiché dopo
-ogni taglio tutto ciò che segue il prefisso fisso è nuovo e la cache non lo
-contiene; non cambia però né la finestra né il calo di qualità sui contesti
-lunghi. Il {doc}`conto di un
-compito <il-conto>` ripete il calcolo includendo la cache e i prezzi.
+cambia i pesi del calcolo: riduce il prezzo dei token riletti fra un taglio e
+l'altro, mentre dopo ogni taglio tutto ciò che segue il prefisso fisso è nuovo,
+e la cache non lo contiene; non cambia però né la finestra né il calo di
+qualità sui contesti lunghi. Il {doc}`conto di un compito <il-conto>` ripete il
+calcolo includendo la cache e i prezzi.
 
 `````
 
@@ -597,9 +599,9 @@ domanda del {doc}`collaudo <finito-vuol-dire-collaudato>`.
 - Un pezzo per turno, portato fino in fondo e della misura di una giornata: chi
   intreccia cinque pezzi, a sera ne ha cinque a metà; chi li fa uno dopo
   l'altro, al più uno.
-- La sera, se il pezzo passa la dima, si spunta la casella e si scatta la
-  fotografia; altrimenti si rimette il banco com'era. In tutti e due i casi si
-  scrive il registro e si pulisce il banco.
+- La sera si pulisce il banco. Se il pezzo passa la dima, si spunta la casella
+  e si scatta la fotografia; altrimenti si rimette tutto com'era. In tutti e
+  due i casi si scrive il registro.
 - Chi viene dopo riceve il foglio dell'ordine (che cosa), il registro (dove),
   le fotografie (come) e la pagina delle decisioni (perché). Il perché è la
   prima cosa a perdersi: il mobile non lo dice.
@@ -631,8 +633,8 @@ domanda del {doc}`collaudo <finito-vuol-dire-collaudato>`.
   $m$ voci svolte insieme costano $d g^2 m(m-1)/2$ token in più di $m$
   sessioni.
 - Le quattro memorie sono l'elenco con gli esiti (che cosa), il registro
-  (dove), la storia (come) e le decisioni (perché, l'unica che non si
-  ricostruisce dal codice).
+  (dove), la storia (come) e le decisioni (perché, che non si ricostruisce dal
+  codice).
 - $L(T) = T\phi + dT(T-1)/2$; il contesto medio è $\phi + s + d(n-1)/2$ con
   la compattazione e $\phi + r + d(g-1)/2$ con la ripartenza. A fissare il
   costo è la frequenza del taglio, nell'ipotesi di $r$ costante, che

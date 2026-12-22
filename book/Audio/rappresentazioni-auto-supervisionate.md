@@ -234,10 +234,10 @@ di unità di suono senza che nessuno debba definirlo a mano. Le voci di questo
 alfabeto sono più corte dei fonemi: ce n'è una ogni 20 ms.
 
 La scelta della voce non avviene come nei {doc}`codec
-neurali </Audio/codec-neurali>`, dove si cerca la voce più vicina in
-distanza. Qui $\mathbf{z}_t$ viene proiettato su una griglia di $G \times V$
-logit, con $G = 2$ gruppi e $V = 320$ voci per gruppo, e l'indice scelto è
-l’$\arg\max$ della **Gumbel-softmax** di quei logit, cioè della softmax dei
+neurali </Audio/codec-neurali>`, dove si cerca la voce più vicina in distanza.
+Qui $\mathbf{z}_t$ viene proiettato su una griglia di $G \times V$ logit, con
+$G = 2$ gruppi e $V = 320$ voci per gruppo, e l'indice scelto in ciascun gruppo
+è l’$\arg\max$ della **Gumbel-softmax** di quei logit, cioè della softmax dei
 logit perturbati con rumore di Gumbel e divisi per una temperatura $\tau$.
 
 A rendere stocastica la scelta è il rumore, non la temperatura: dividere per
@@ -326,20 +326,20 @@ frequenza. La misura riguarda il batch, non il singolo frame: al singolo frame
 si chiede una scelta netta, al batch nel suo insieme di usare tutte le voci.
 
 Il mascheramento dipende da due soli parametri. Si estrae il $6{,}5\%$ dei
-passi come punti d'inizio, e a partire da ciascuno si coprono i dieci passi
-successivi; i tratti possono sovrapporsi, e alla fine risulta coperto circa il
-$49\%$ dei passi, in tratti lunghi in media $299$ ms.
+passi come punti d'inizio, e da ciascuno si copre un tratto di dieci passi
+consecutivi, punto d'inizio compreso; i tratti possono sovrapporsi, e alla fine
+risulta coperto circa il $49\%$ dei passi, in tratti lunghi in media $299$ ms.
 
 Sul compito a valle, con una testa CTC addestrata su pochissime etichette, la
 versione grande di wav2vec 2.0 raggiunge un **tasso di errore sulle parole**
-(*word error rate*, in sigla WER) di $4{,}8/8{,}2$. Il WER è la quota di parole
-da correggere nella trascrizione, una metrica che il capitolo sullo Speech
-Recognition spiegherà da capo. I due numeri si riferiscono ai due insiemi di
-test di Librispeech, *test-clean* e *test-other*; il secondo è il più
-difficile, con registrazioni e accenti più ostici, e infatti l'errore è quasi
-sempre più alto. Questi valori si ottengono usando 10 minuti di parlato
-trascritto e 53.000 ore non etichettate, che vengono da un corpus di
-audiolibri più grande di Librispeech {cite}`baevski2020wav2vec`.
+(*word error rate*, in sigla WER) di $4{,}8/8{,}2$, in percentuale. Il WER è la
+quota di parole da correggere nella trascrizione, una metrica che il capitolo
+sullo Speech Recognition spiegherà da capo. I due numeri si riferiscono ai due
+insiemi di test di LibriSpeech, *test-clean* e *test-other*; il secondo è il
+più difficile, con registrazioni e accenti più ostici, e infatti l'errore è
+quasi sempre più alto. Questi valori si ottengono usando 10 minuti di parlato
+trascritto e 53.000 ore non etichettate, che vengono da un corpus di audiolibri
+più grande di LibriSpeech {cite}`baevski2020wav2vec`.
 
 Quel risultato è il più citato dell'articolo, e lo stesso abstract lo riporta
 senza dire che viene da una decodifica con un modello di linguaggio
@@ -480,11 +480,11 @@ con i numeri delle due passate, è nella {numref}`fig-anello-hubert`.
 :alt: "L'anello di HuBERT in cinque riquadri in fila: audio senza etichette; feature, che alla prima passata sono gli MFCC e alla seconda le uscite del sesto strato del modello; k-means, cento gruppi alla prima passata e cinquecento alla seconda; pseudo-etichette, una per frame ogni venti millesimi di secondo; il modello, che indovina quelle coperte. Una freccia curva torna dall'ultimo riquadro al secondo: le rappresentazioni che il modello ha imparato diventano le feature della passata dopo, e i gruppi si rifanno su quelle."
 :width: 100%
 
-L'anello si morde la coda e, girando, migliora. La prima
-volta i gruppi si fanno su misure grezze del suono e vengono come vengono;
-addestrato su quelle etichette, il modello si costruisce rappresentazioni
-migliori, e su quelle i gruppi si rifanno più fini. Il cerchio si percorre
-due volte.
+L'anello si morde la coda e, girando, migliora. La prima volta i gruppi si
+fanno su misure grezze del suono e vengono come vengono; addestrato su quelle
+etichette, il modello si costruisce rappresentazioni migliori, e su quelle i
+gruppi si rifanno più fini. Il cerchio si percorre due volte, e una terza per i
+modelli più grandi.
 ```
 
 `````{tab} Elementare
@@ -535,7 +535,7 @@ uscite del nono strato del modello BASE di seconda iterazione, e sono quindi,
 a tutti gli effetti, una terza iterazione.
 
 **Passo di predizione mascherata**: si sceglie come inizio di un tratto
-l’8 % dei frame e si coprono i dieci frame successivi a ciascun inizio, con lo
+l’8 % dei frame e si coprono dieci frame a partire da ciascun inizio, con lo
 stesso schema di wav2vec 2.0 ma con un'altra proporzione. Sull'insieme $M$ dei
 frame mascherati si addestra poi il modello, come BERT, a predire le
 pseudo-etichette:
@@ -547,15 +547,15 @@ $$
 dove $\tilde{\mathbf{X}}$ è la sequenza di frame con i tratti mascherati, $u_t$
 è l'unità nascosta assegnata dal k-means al frame $t$ e $p_\theta$ è la
 distribuzione, prodotta dal modello, sulle $C$ unità del dizionario. Limitare
-la somma ai soli frame mascherati è la scelta principale del lavoro, non una
+la somma ai soli frame mascherati è una scelta importante del lavoro, non una
 semplificazione di comodo: la forma generale della perdita pesa anche i frame
 scoperti, e gli autori mostrano sperimentalmente che considerare soltanto
-quelli mascherati è ciò che fa funzionare il metodo. L'obiettivo è una normale
-cross-entropia su
-un problema di classificazione, senza distrattori e senza termine contrastivo.
-La similarità del coseno e la temperatura, però, compaiono anche qui, perché
-$p_\theta$ confronta l'uscita del modello con vettori appresi, uno per
-ciascuna unità.
+quelli mascherati è decisivo quando le unità di partenza sono rozze; con unità
+migliori il vantaggio si riduce. L'obiettivo è una normale cross-entropia su un
+problema di classificazione, senza distrattori e senza termine contrastivo. La
+similarità del coseno e la temperatura, però, compaiono anche qui, perché
+$p_\theta$ confronta l'uscita del modello con vettori appresi, uno per ciascuna
+unità.
 
 Il metodo funziona anche partendo da etichette rozze, perché conta la
 *coerenza* del clustering e non la sua correttezza: se il k-means assegna lo
@@ -564,7 +564,7 @@ modello a rappresentare la struttura del segnale]{.pt-matita}. L'iterazione
 chiude il cerchio: rappresentazioni migliori $\to$ cluster migliori $\to$
 bersagli migliori.
 
-A parità di condizioni, nei regimi a basse risorse su Librispeech, HuBERT
+A parità di condizioni, nei regimi a basse risorse su LibriSpeech, HuBERT
 raggiunge le prestazioni di wav2vec 2.0. Con dieci minuti di etichette ottiene
 $4{,}7/7{,}6$ contro $4{,}8/8{,}2$, cioè un decimo di punto in meno sul test
 pulito e sei decimi in meno su quello difficile; con cento ore di etichette gli
@@ -707,13 +707,13 @@ delle etichette, ma non quello della comprensione]{.pt-matita}.
   riconoscere l'unità giusta fra i distrattori (il *cloze test* del suono).
   L'unità si sceglie con una Gumbel-softmax sui logit, non cercando la voce
   del codebook più vicina in distanza. Con 10 minuti di etichette raggiunge un
-  WER di $4{,}8/8{,}2$ su Librispeech, ma decodificando con un modello di
+  WER di $4{,}8/8{,}2$ su LibriSpeech, ma decodificando con un modello di
   linguaggio Transformer: il solo modello acustico si ferma intorno al 40 %.
 - HuBERT {cite}`hsu2021hubert`: nessun obiettivo contrastivo, ma
-  pseudo-etichette fissate fuori linea da un k-means (unità nascoste, come in
-  DiscreteBERT) e predette sui frame mascherati; le iterazioni successive
-  raffinano i cluster. Conta la *coerenza* dei bersagli, non la loro
-  correttezza.
+  pseudo-etichette fissate fuori linea, come già in DiscreteBERT, ricavate con
+  un k-means (le «unità nascoste» del nome) e predette sui frame mascherati; le
+  iterazioni successive raffinano i cluster. Conta la *coerenza* dei bersagli,
+  non la loro correttezza.
 - I due modelli condividono l'architettura e differiscono nel bersaglio:
   riconoscere un'unità (obiettivo contrastivo) contro predire una classe
   (*masked prediction*).

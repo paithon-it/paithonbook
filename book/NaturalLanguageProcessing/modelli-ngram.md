@@ -82,7 +82,7 @@ Nella classificazione basata sul sacchetto di parole, «Il gatto nero salta sul
 muro» e «Il muro nero salta sul gatto» avevano la stessa rappresentazione,
 perché l'ordine delle parole andava perduto. Qui l'ordine torna al centro.
 Costruiamo il modello più semplice che scommette sulla parola successiva, il
-modello **n-gram**, che per decenni è stato lo strumento principale del NLP
+modello **n-gram**, che per decenni è stato lo strumento principale dell'NLP
 statistico. Il nome indica la lunghezza del gruppo di parole che il modello
 considera: se le parole sono due il gruppo si chiama **bigramma**, se sono tre
 **trigramma**, e in generale $n$ sta per un numero qualsiasi.

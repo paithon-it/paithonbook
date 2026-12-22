@@ -50,9 +50,10 @@ spazio degli stati tende, a lungo andare, alla probabilità $P$ di quella
 regione. Ad esempio, se osservando la rete a intervalli regolari un milione di
 volte la si trova trentamila volte in fondo a una certa valle, la probabilità
 di quella valle è circa il 3%. Poiché la rete passa più tempo dove il paesaggio
-è più basso, a ogni altezza corrisponde una probabilità. Per calcolarla, però,
-serve la funzione di partizione, a cui è intitolata la sezione
-{doc}`Oltre la partizione </ModelliEnergia/oltre-la-partizione>`.
+è più basso, la probabilità di una configurazione è tanto più alta quanto più
+in basso si trova. Per calcolarla, però, serve la funzione di partizione, a cui
+è intitolata la sezione {doc}`Oltre la
+partizione </ModelliEnergia/oltre-la-partizione>`.
 
 `````{tab} Elementare
 
@@ -90,9 +91,10 @@ A questo servono i taccuini. Ogni taccuino ha un legame con ciascuna casella
 del disegno, e può imparare ad accendersi quando vede accese almeno un certo
 numero di caselle: un taccuino si accende se ne vede accesa almeno una, un
 altro se ne vede accese almeno due, e così via. Dai taccuini accesi si legge
-quante caselle sono accese, e quindi se sono in numero pari. In questo modo la
-macchina impara una regolarità che riguarda molte caselle insieme, affidandola
-ai taccuini.
+quante caselle sono accese, e quindi se sono in numero pari: con i legami
+giusti, anche negativi, il paesaggio diventa più basso proprio dove il numero è
+pari. In questo modo la macchina impara una regolarità che riguarda molte
+caselle insieme, affidandola ai taccuini.
 
 Nel sogno, invece, si lascia che la macchina inventi configurazioni per conto
 suo, e si segnano di nuovo le coppie di caselle che si accendono insieme. Poi
@@ -110,11 +112,12 @@ che passa in ogni valle, cioè finché mille occhiate in più non spostano più 
 conteggi: solo allora questi descrivono il paesaggio intero, e non soltanto il
 tratto che la pallina ha percorso fin lì. Quel momento arriva tardissimo.
 
-Nella macchina del 1985 anche la veglia era lentissima, perché ogni taccuino è
-collegato, oltre che alle caselle, agli altri taccuini: nessuno può decidere se
-accendersi finché non sa che cosa fanno gli altri. Perfino con i dati veri
-davanti, quindi, bisognava aspettare che i taccuini si mettessero d'accordo, e
-l'attesa andava ripetuta da capo per ogni singolo dato dell'archivio.
+Nella macchina del 1985 anche la veglia era lentissima, perché ogni taccuino
+era collegato, oltre che alle caselle, agli altri taccuini: nessuno poteva
+decidere se accendersi finché non sapeva che cosa facevano gli altri. Perfino
+con i dati veri davanti, quindi, bisognava aspettare che i taccuini si
+mettessero d'accordo, e l'attesa andava ripetuta da capo per ogni singolo dato
+dell'archivio.
 
 `````
 
@@ -226,12 +229,12 @@ quindi stimata anch'essa portando una catena all'equilibrio, e per *ogni*
 vettore di addestramento.
 
 Nell'esperimento 40-10-40 del loro articolo, Ackley, Hinton e Sejnowski
-eseguono per ogni passo di gradiente una ricottura con ciascuno dei quaranta
-vettori bloccati, e altrettante senza bloccare niente: ottanta ricotture per
-un solo aggiornamento dei pesi. La fase positiva costa quanto la negativa,
-perché va ripetuta dato per dato. Questo doppio ciclo rende l'algoritmo
-originale inutilizzabile oltre i piccoli problemi dimostrativi, e l'RBM ne
-elimina una metà.
+eseguono per ogni passo di gradiente quaranta ricotture, una con ciascuno dei
+quaranta vettori bloccato, e altrettante senza bloccare niente: ottanta
+ricotture per un solo aggiornamento dei pesi. La fase positiva costa quanto la
+negativa, perché va ripetuta dato per dato. Questo doppio ciclo rende
+l'algoritmo originale inutilizzabile oltre i piccoli problemi dimostrativi, e
+l'RBM ne elimina una metà.
 
 `````
 
@@ -282,12 +285,12 @@ strada giusta, e quando smette di calare si è arrivati.
 
 Nella macchina di Boltzmann quel numero resta fuori portata, perché calcolarlo
 vorrebbe dire misurare il paesaggio intero: è il problema di cui si occupa la
-sezione {doc}`Oltre la partizione </ModelliEnergia/oltre-la-partizione>`. Lo
-si può soltanto stimare, con un calcolo lungo e approssimato che si fa di rado,
+sezione {doc}`Oltre la partizione </ModelliEnergia/oltre-la-partizione>`. Lo si
+può soltanto stimare, con un calcolo lungo e approssimato che si fa di rado,
 per esempio per confrontare due macchine a lavoro finito. I ritocchi del sogno
 abbreviato somigliano a quelli che farebbero scendere quel numero, ma non
 coincidono con essi; e nel caso più studiato si è dimostrato che non
-corrispondono nemmeno alla discesa di nessun altro numero. Nessuno può quindi
+corrispondono nemmeno alla discesa di alcun altro numero. Nessuno può quindi
 garantire che la macchina stia andando verso qualcosa invece di girare in
 tondo. In pratica, però, sulle reti di allora il metodo funzionava benissimo.
 
@@ -340,9 +343,8 @@ costo è $O(k \, n_v n_h)$ per esempio di addestramento. In sintesi, l'RBM porta
 in forma chiusa la fase positiva, cioè la metà costosa perché va ripetuta dato
 per dato, e la contrastive divergence accorcia l'altra.
 
-Nell'RBM la somma sulle nascoste si svolge un'unità alla volta, e la
-marginale dei visibili è $p(\mathbf{v}) = e^{-F(\mathbf{v})}/Z$, con
-l’*energia libera*
+Nell'RBM la somma sulle nascoste si svolge un'unità alla volta, e la marginale
+delle visibili è $p(\mathbf{v}) = e^{-F(\mathbf{v})}/Z$, con l’*energia libera*
 
 $$
 F(\mathbf{v}) = -\mathbf{a}^\top \mathbf{v}
@@ -385,9 +387,9 @@ di Boltzmann completamente visibili; per le RBM, come osservano, l'esistenza è
 banale.
 
 I due autori delimitano l'enunciato richiamando risultati anteriori di Aapo
-Hyvärinen (2007). Se la catena è di Langevin, al
-limite di rumore infinitesimo, lo stesso aggiornamento *diventa* il gradiente
-dello score matching, che la sezione {doc}`Oltre la partizione
+Hyvärinen (2007). Se la catena è di Langevin, nel limite di rumore
+infinitesimo, lo stesso aggiornamento *diventa* il gradiente dello score
+matching, che la sezione {doc}`Oltre la partizione
 </ModelliEnergia/oltre-la-partizione>` presenta come seconda via; se invece la
 catena campiona una componente scelta a caso dalla sua condizionale,
 l'aggiornamento diventa il gradiente della pseudo-verosimiglianza. Proprio nel
@@ -492,18 +494,18 @@ taccuini, la regola del numero pari su cinque caselle non si poteva scrivere.
 
 `````{tab} Superiore
 
-Un grafo non orientato $G = (V, E)$ sulle variabili $\mathbf{s}$ si dice
-*grafo di Markov* per $p$ se l’assenza di un arco corrisponde a
-un’indipendenza condizionale dato tutto il resto, cioè se
-$s_i \perp s_j \mid \mathbf{s}_{V \setminus \{i,j\}}$ per $(i, j) \notin E$
-(proprietà di Markov a coppie). Qui $p$ è minuscola come nella letteratura sui
-grafi, e con $T = 1$ coincide con la $P$ di Boltzmann-Gibbs. Per distribuzioni
-strettamente positive la proprietà a coppie equivale alla proprietà globale:
-se $C$ separa $A$ da $B$, cioè se ogni cammino fra i due insiemi passa per
-$C$, allora $\mathbf{s}_A \perp \mathbf{s}_B \mid \mathbf{s}_C$. Per il
-teorema di Hammersley e Clifford equivale anche alla fattorizzazione sulle
-cricche massimali $\mathcal{C}$, cioè sui sottoinsiemi di nodi tutti adiacenti
-fra loro:
+Un grafo non orientato $G = (V, E)$ sulle variabili $\mathbf{s}$ si dice *grafo
+di Markov* per $p$ se l’assenza di un arco corrisponde a un’indipendenza
+condizionale dato tutto il resto, cioè se $s_i \perp s_j \mid \mathbf{s}_{V
+\setminus \{i,j\}}$ per $(i, j) \notin E$ (proprietà di Markov a coppie). Qui
+$p$ è minuscola come nella letteratura sui grafi, e con $T = 1$ coincide con la
+$P$ di Boltzmann-Gibbs. Per distribuzioni strettamente positive la proprietà a
+coppie equivale alla proprietà globale: se $C$ separa $A$ da $B$, cioè se ogni
+cammino fra i due insiemi passa per $C$, allora $\mathbf{s}_A \perp
+\mathbf{s}_B \mid \mathbf{s}_C$. Per il teorema di Hammersley e Clifford
+equivale anche alla fattorizzazione sulle cricche massimali $\mathcal{C}$, cioè
+sui sottoinsiemi di nodi tutti adiacenti fra loro che non si possono ampliare
+senza perdere questa proprietà:
 
 $$
 p(\mathbf{s}) = \frac{1}{Z} \prod_{C \in \mathcal{C}} \psi_C(\mathbf{s}_C)
@@ -623,7 +625,7 @@ rifinisce l’intera rete con le etichette.
 Bengio e colleghi mostrarono che lo schema funziona anche sostituendo le RBM
 con gli autoencoder, le reti che imparano a ricostruire i propri dati
 {cite}`bengio2007greedy`. Erhan e colleghi indagarono sperimentalmente perché
-il pre-addestramento funzioni, e trovarono che serve soprattutto a tenere la
+il pre-addestramento funzionasse, e trovarono che serve soprattutto a tenere la
 rete lontana dalle soluzioni imparate a memoria, più che ad aiutarla a scendere
 più in basso nella funzione di perdita: in altre parole, fa da regolarizzatore
 {cite}`erhan2010why`. Nel giro di pochi anni le ReLU, le GPU e archivi di dati

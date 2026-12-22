@@ -743,8 +743,8 @@ $$
 dove $y_{<i}$ sono i token della traduzione di riferimento che precedono la
 posizione $i$, e l'ultimo termine è quello del token di fine frase, senza il
 quale la somma delle probabilità sulle sequenze di ogni lunghezza non darebbe
-uno. Massimizzare questa espressione prescrive di condizionare sul prefisso
-vero, e non su quello che il modello produrrebbe: il *teacher forcing* è quindi
+uno. Massimizzare questa espressione prescrive di condizionare al prefisso
+vero, e non a quello che il modello produrrebbe: il *teacher forcing* è quindi
 la forma esatta della massima verosimiglianza su queste coppie, e non
 un'approssimazione adottata per comodità. Il nome si deve a Williams e Zipser
 {cite}`williams1989learning`, che lo usano in un contesto diverso, le reti
@@ -1234,12 +1234,12 @@ sequenze <etichettare-sequenze>`), ricostruire la struttura della frase
   ricalcolati dall'ingresso (appresi sono i parametri che li producono). La
   *scaled dot-product attention* dei Transformer discende dalla forma
   moltiplicativa di Luong.
-- L'addestramento condiziona sul prefisso di riferimento $y_{<i}$ (teacher
+- L'addestramento condiziona al prefisso di riferimento $y_{<i}$ (teacher
   forcing). È la forma esatta della massima verosimiglianza sulle coppie, token
   di fine frase compreso, e rende noti in anticipo gli ingressi del decoder: su
   una RNN restano comunque $m$ passi in sequenza, mentre con una maschera
-  causale il passaggio diventa uno solo. In generazione il condizionamento è
-  invece su $\hat{y}_{<i}$, cioè su prefissi fuori dal supporto dei dati: è
+  causale il passaggio diventa uno solo. In generazione si condiziona
+  invece a $\hat{y}_{<i}$, cioè a prefissi fuori dal supporto dei dati: è
   l’exposure bias {cite}`ranzato2016sequence`, lo stesso spostamento di
   distribuzione della clonazione comportamentale. Si misura come scarto fra
   l'errore per token con il prefisso vero e quello con il prefisso proprio, e

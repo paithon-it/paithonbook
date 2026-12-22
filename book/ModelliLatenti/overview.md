@@ -183,9 +183,9 @@ p(\mathbf{x}) = \sum_{k=1}^{K} \pi_k\,
 $$
 
 può essere multimodale pur essendo composta di sole componenti unimodali: con
-$K = 2$ può essere bimodale, ma i due modi non sono garantiti, e la soglia
+$K = 2$ può essere bimodale, ma le due mode non sono garantite, e la soglia
 oltre la quale compaiono si calcola. Due
-componenti di ugual peso e ugual larghezza producono due modi soltanto se i
+componenti di ugual peso e ugual larghezza producono due mode soltanto se i
 loro centri distano più di due deviazioni standard; a distanza esattamente due
 la cima è piatta, con derivata seconda nulla, e sotto quella soglia la densità
 torna unimodale, pur restando una mistura.
@@ -222,10 +222,10 @@ ortogonale $L \times L$. Poiché $\mathbf{W}$ è determinata solo a meno della
 rotazione $\mathbf{R}$, la soluzione individua il sottospazio generato dalle
 prime $L$ componenti principali, ma non le singole direzioni. La stima della
 varianza del rumore è la media degli autovalori scartati. Se invece $\sigma^2$
-è fissata a mano, la colonna di $\mathbf{W}$ che corrisponde a
-un autovalore non superiore a $\sigma^2$ resta nulla. Lo stesso fenomeno
-tornerà nella sezione sul salto probabilistico, dove servirà a spiegare il
-collasso della posterior.
+è fissata a mano, e si prende $\mathbf{R} = \mathbf{I}$, la colonna di
+$\mathbf{W}$ che corrisponde a un autovalore non superiore a $\sigma^2$ resta
+nulla. Lo stesso fenomeno tornerà nella sezione sul salto probabilistico, dove
+servirà a spiegare il collasso della posterior.
 
 Nel limite $\sigma^2 \to 0$ la ricostruzione si riduce alla proiezione
 ortogonale, cioè alla PCA della sezione su riduzione e clustering, e la
