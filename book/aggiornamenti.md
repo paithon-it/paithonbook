@@ -35,6 +35,16 @@ che contiene sia sezioni nuove sia correzioni prende il numero della modifica
 maggiore, e ogni versione corrisponde a una pubblicazione: sotto ciascuna, il
 livello dice quale cifra è salita.
 
+(v1-19-2)=
+
+## 1.19.2 · 24 dicembre 2026
+
+### Patch
+
+- {doc}`Python </Python/overview>`. **Preparare Python, passo per passo.** Gli esempi richiedono Python 3.13: la pagina dice come installarlo su Linux, macOS e Windows, come spostarsi nella cartella di un programma e come creare l'ambiente virtuale.
+- **Esempi allineati alle librerie di oggi.** I risultati stampati sono quelli di PyTorch 2.15, NumPy 2.5 e scikit-learn 1.10, e il testo segue i loro nuovi nomi, come `alpha` al posto di `C` nella regressione logistica.
+- {doc}`Prestazioni e scala </PyTorch/prestazioni>` (PyTorch). **Copie e cronometri sulla GPU.** Quando un trasferimento si svolge davvero mentre la scheda calcola, e come si misura un tempo con gli eventi di CUDA.
+
 (v1-19-1)=
 
 ## 1.19.1 · 22 dicembre 2026

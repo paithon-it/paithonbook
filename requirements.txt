@@ -4,17 +4,21 @@
 # averlo provato, e un intervallo aperto rimanderebbe soltanto la prossima
 # rottura a sorpresa.
 
-# Sphinx 9.0 e' l'ultima serie che gira su Python 3.11: la 9.1 vuole il 3.12,
-# la 9.2 il 3.13.
-sphinx==9.0.4
+# Sphinx 9.2 vuole Python 3.13 o successivo: con una versione precedente
+# l'installazione si ferma qui.
+sphinx==9.2.0
 # docutils: la versione serve all'impaginazione della pagina di bibliografia.
-docutils==0.22.4
-myst-parser==5.1.0
+docutils==0.23.2
+myst-parser==5.2.1
+# Il parser che MyST usa: la sua versione decide dove finisce una formula e
+# che cosa, in una pagina, e' HTML.
+markdown-it-py==4.4.0
+mdit-py-plugins==0.8.0
 myst-nb==1.4.0
 # `linkify` e' fra le estensioni di MyST in `book/conf.py`: senza questo
 # pacchetto la build si ferma.
-linkify-it-py==2.2.0
-pyyaml==6.0.3
+linkify-it-py==2.2.3
+pyyaml==6.0.5
 
 # Il tema. sphinx-book-theme fissa da se' la versione di pydata-sphinx-theme.
 sphinx-book-theme==1.4.0
@@ -22,7 +26,7 @@ pydata-sphinx-theme==0.20.0
 
 # Le estensioni che `book/conf.py` carica sempre.
 sphinx-external-toc==1.1.0
-sphinx-design==0.7.0
+sphinx-design==0.8.0
 sphinx-togglebutton==0.4.5
 sphinx-copybutton==0.5.2
 sphinx-comments==0.0.3
@@ -35,7 +39,7 @@ sphinxcontrib-bibtex==2.7.0
 # prende dal loro repository, fissata a un commit perche' il repository non ha
 # tag. Il commit e' quello che nel repository precedente,
 # TeachBooks-Sphinx-Thebe, porta il tag v1.0.4.
-jupyterbook-patches==1.15.0
+jupyterbook-patches==1.17.1
 sphinx-thebe @ git+https://github.com/TeachBooks/Sphinx-Thebe@1f3a80969622b7d63f48f05d8769f5cb933202a0
 
 # Le schede Elementare e Superiore.

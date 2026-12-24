@@ -500,14 +500,11 @@ dipende dalle condizioni della scheda quella sera, e la gara conviene soltanto
 se poi lo stesso calcolo si ripete identico mille volte.
 
 Con tutti e due gli interruttori i numeri tornano uguali fino all'ultima cifra.
-Sulla scheda grafica, però, serve anche un'impostazione in più per le
-moltiplicazioni, scritta fuori dal programma in una variabile d'ambiente: senza
-di essa, il primo interruttore ferma tutto alla prima moltiplicazione. Avere
-numeri identici a ogni esecuzione ha poi due conseguenze. Per alcune operazioni
-la versione che somma sempre nello stesso ordine non esiste, e il programma si
-ferma segnalandolo; il resto del programma, invece, diventa più lento. È un
-compromesso che si accetta quando si cerca un errore e bisogna essere sicuri
-che fra due esecuzioni cambi soltanto la modifica fatta.
+Avere numeri identici a ogni esecuzione ha però due conseguenze. Per alcune
+operazioni la versione che somma sempre nello stesso ordine non esiste, e il
+programma si ferma segnalandolo; il resto del programma, invece, diventa più
+lento. È un compromesso che si accetta quando si cerca un errore e bisogna
+essere sicuri che fra due esecuzioni cambi soltanto la modifica fatta.
 
 Restano gli aiutanti che preparano i vassoi. PyTorch consegna da sé a ciascuno
 di loro un foglio diverso, e sempre lo stesso da una sera all'altra: così i
@@ -542,7 +539,6 @@ completo va quindi richiesto esplicitamente, con un costo in prestazioni:
 
 torch.use_deterministic_algorithms(True)   # errore se un'op non ha versione deterministica
 torch.backends.cudnn.benchmark = False     # niente autotuning degli algoritmi
-# e, per cuBLAS, la variabile d'ambiente CUBLAS_WORKSPACE_CONFIG=:4096:8
 ```
 
 Con `cudnn.benchmark = True` (spento di default, si accende per le

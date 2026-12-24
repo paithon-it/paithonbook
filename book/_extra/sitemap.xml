@@ -30,11 +30,11 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/overview.html</loc>
-    <lastmod>2026-12-03T08:16:00+00:00</lastmod>
+    <lastmod>2026-12-24T19:33:12+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/basi.html</loc>
-    <lastmod>2026-12-03T03:31:29+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/numpy.html</loc>
@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/algebra-lineare.html</loc>
-    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
+    <lastmod>2026-12-23T01:00:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/sistemi-lineari.html</loc>
@@ -78,7 +78,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/catene-di-markov.html</loc>
-    <lastmod>2026-12-11T21:55:26+00:00</lastmod>
+    <lastmod>2026-12-24T12:32:13+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/teoria-informazione.html</loc>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/apprendimento-supervisionato.html</loc>
-    <lastmod>2026-12-11T23:27:51+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/overfitting-validazione.html</loc>
@@ -118,7 +118,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/alberi-ensemble.html</loc>
-    <lastmod>2026-12-03T10:12:41+00:00</lastmod>
+    <lastmod>2026-12-23T01:00:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/il-bootstrap.html</loc>
@@ -134,7 +134,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/modelli-generativi.html</loc>
-    <lastmod>2026-12-11T23:27:51+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/riduzione-clustering.html</loc>
@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/dati-che-cambiano.html</loc>
-    <lastmod>2026-12-11T22:51:20+00:00</lastmod>
+    <lastmod>2026-12-23T01:00:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/processi-gaussiani.html</loc>
@@ -214,15 +214,15 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/dati-su-misura.html</loc>
-    <lastmod>2026-12-03T09:46:49+00:00</lastmod>
+    <lastmod>2026-12-24T19:33:12+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/errori-comuni.html</loc>
-    <lastmod>2026-12-03T10:14:02+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/dal-notebook-agli-script.html</loc>
-    <lastmod>2026-12-03T11:45:01+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/replicare-un-paper.html</loc>
@@ -230,7 +230,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/prestazioni.html</loc>
-    <lastmod>2026-12-03T11:33:58+00:00</lastmod>
+    <lastmod>2026-12-24T19:33:12+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GPU/overview.html</loc>
@@ -322,7 +322,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneArtificiale/detection-segmentazione.html</loc>
-    <lastmod>2026-12-03T10:24:30+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneArtificiale/geometria-e-profondita.html</loc>
@@ -434,7 +434,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/classificazione-testo.html</loc>
-    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/modelli-ngram.html</loc>
@@ -482,7 +482,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/esempi.html</loc>
-    <lastmod>2026-12-03T09:09:56+00:00</lastmod>
+    <lastmod>2026-12-24T12:32:13+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/multimodalita.html</loc>
@@ -674,7 +674,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/l-harness-che-si-riscrive.html</loc>
-    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
+    <lastmod>2026-12-23T01:00:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/overview.html</loc>
@@ -742,15 +742,15 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/comprimere-e-ricostruire.html</loc>
-    <lastmod>2026-12-22T10:31:21+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-salto-probabilistico.html</loc>
-    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
+    <lastmod>2026-12-24T12:32:13+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-latente-che-si-usa.html</loc>
-    <lastmod>2026-12-22T10:31:21+00:00</lastmod>
+    <lastmod>2026-12-24T12:32:13+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GAN/overview.html</loc>
@@ -982,7 +982,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/come-funziona.html</loc>
-    <lastmod>2026-12-22T11:33:20+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PINN/equazioni-come-medie.html</loc>
@@ -998,7 +998,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/dal-notebook-alla-produzione.html</loc>
-    <lastmod>2026-12-22T11:13:53+00:00</lastmod>
+    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MLOps/dati-e-pipeline.html</loc>
@@ -1038,7 +1038,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/overview.html</loc>
-    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
+    <lastmod>2026-12-23T01:00:52+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Interpretabilita/modelli-trasparenti-e-importanza.html</loc>
@@ -1082,6 +1082,6 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/aggiornamenti.html</loc>
-    <lastmod>2026-12-22T17:47:24+00:00</lastmod>
+    <lastmod>2026-12-24T19:35:00+00:00</lastmod>
   </url>
 </urlset>

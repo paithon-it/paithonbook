@@ -66,7 +66,9 @@ from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 # modello encoder-decoder pre-addestrato inglese -> italiano (su PyTorch)
 nome = "Helsinki-NLP/opus-mt-en-it"
 tokenizzatore = AutoTokenizer.from_pretrained(nome)
-modello = AutoModelForSeq2SeqLM.from_pretrained(nome)
+# i pesi in safetensors, un formato di soli tensori che non passa da pickle
+# (per trovarli serve la rete, anche quando sono già nella cache locale)
+modello = AutoModelForSeq2SeqLM.from_pretrained(nome, use_safetensors=True)
 
 for frase in ["The cat sits on the mat.",
               "The cat sits on the bank.",

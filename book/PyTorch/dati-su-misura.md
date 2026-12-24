@@ -459,10 +459,11 @@ memoria per una ragione che non ha niente a che fare con la scheda grafica.
 Anche il passaggio dei vassoi alla scheda ha il suo collo di bottiglia, il
 passavivande. Mettere i dati su un piano d'appoggio accanto al passavivande,
 che è ciò che fa `pin_memory`, permette alla scheda di prenderli senza passaggi
-intermedi. È la condizione perché il passaggio avvenga mentre il resto del
-lavoro va avanti, ma da sola non basta: questa sovrapposizione va chiesta con
-un secondo argomento, nel momento in cui i dati si passano alla scheda
-grafica.
+intermedi. È la condizione perché il programma vada avanti mentre il passaggio è
+in corso, ma da sola non basta: bisogna chiederlo con un secondo argomento, nel
+momento in cui i dati si passano alla scheda grafica. Perché anche la scheda
+continui a cucinare durante il passaggio serve un accorgimento in più, spiegato
+nella sezione sulle [prestazioni](prestazioni.md).
 
 Alla fine di ogni epoca l'ultimo vassoio può restare mezzo vuoto: con duemila
 esempi e vassoi da 32, l'ultimo ne contiene 16. Di solito questo non crea
@@ -523,9 +524,12 @@ modulo e la deserializzazione dell'oggetto `Dataset`, che cresce con la sua
 dimensione.
 
 `pin_memory=True` alloca i batch in memoria *page-locked*, che consente il
-trasferimento DMA asincrono verso la GPU; insieme a
-`tensore.to(device, non_blocking=True)` permette di sovrapporre la copia dei
-dati e il calcolo.
+trasferimento DMA (*direct memory access*) asincrono verso la GPU: con
+`tensore.to(device, non_blocking=True)` il processo principale non aspetta la
+fine della copia e accoda subito il lavoro successivo. Perché la copia si svolga
+anche mentre la GPU calcola, deve inoltre stare in una coda di operazioni (uno
+*stream* CUDA) diversa da quella dei calcoli, come spiega la sezione sulle
+[prestazioni](prestazioni.md).
 
 Su Windows e macOS i worker nascono per *spawn*; su Linux, da Python 3.14, il
 metodo di avvio predefinito di `multiprocessing` non è più *fork* ma

@@ -556,11 +556,11 @@ print(f"produzione senza deriva  : {sospetto(X_vecchi, X_nuovi):.3f}")
 
 ```text
 produzione con la deriva : 0.736
-produzione senza deriva  : 0.508
+produzione senza deriva  : 0.511
 ```
 
 I due numeri sono le due letture possibili dello strumento. Il secondo,
-$0{,}508$, corrisponde al caso in cui non è cambiato niente: il detective
+$0{,}511$, corrisponde al caso in cui non è cambiato niente: il detective
 risponde a caso, come chi lanciasse una monetina. Il primo, $0{,}736$, è
 l'allarme: basta che una sola caratteristica si sposti di un'unità e mezza
 perché l'epoca di provenienza di un esempio diventi in buona parte

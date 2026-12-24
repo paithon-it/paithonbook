@@ -316,13 +316,12 @@ identici fino all'ultima cifra. Si può ottenere, ma a precise condizioni.
 Bisogna dare un seme a ogni sorgente di casualità, compresi i processi che
 caricano i dati, e chiedere esplicitamente alla libreria di usare soltanto
 procedimenti che, a parità di ingressi, danno sempre la stessa uscita
-(`torch.use_deterministic_algorithms(True)`, con `cudnn.benchmark` spento e,
-su GPU, la variabile `CUBLAS_WORKSPACE_CONFIG`). L'esecuzione, di conseguenza,
-diventa più lenta. I dettagli sono nella sezione {doc}`Dal notebook agli script
-</PyTorch/dal-notebook-agli-script>`. La garanzia, infine, vale su una
-macchina sola: quel comando esclude i procedimenti non deterministici di
-*quel* computer, ma non fissa l'ordine in cui due processori diversi sommano
-gli stessi numeri.
+(`torch.use_deterministic_algorithms(True)`, con `cudnn.benchmark` spento).
+L'esecuzione, di conseguenza, diventa più lenta. I dettagli sono nella sezione
+{doc}`Dal notebook agli script </PyTorch/dal-notebook-agli-script>`. La
+garanzia, infine, vale su una macchina sola: quel comando esclude i procedimenti
+non deterministici di *quel* computer, ma non fissa l'ordine in cui due
+processori diversi sommano gli stessi numeri.
 
 La seconda è la **riproducibilità statistica**: i numeri possono differire in
 molte cifre, e non soltanto nell'ultima, purché ogni metrica resti entro la

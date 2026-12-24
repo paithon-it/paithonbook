@@ -38,6 +38,7 @@ import os
 import pathlib
 import platform
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -324,6 +325,12 @@ def esegui(codici: list[str]) -> tuple[list[str], str]:
             return [], f"TIMEOUT: piu' di {ATTESA} secondi"
 
     pezzi = esito.stdout.split(SEGNALE)[1:]
+    if esito.returncode < 0:
+        # Ucciso da un segnale (una libreria compilata che si schianta): Python
+        # non scrive niente su stderr, e senza questo ramo il capitolo
+        # sembrerebbe girare e stampare il vuoto.
+        nome = signal.Signals(-esito.returncode).name
+        return pezzi, f"il processo e' caduto con il segnale {nome}"
     if esito.returncode != 0:
         guasto = next((r for r in esito.stderr.split("\n") if r.startswith("ROTTO")),
                       (esito.stderr.strip().split("\n") or ["?"])[-1])

@@ -424,12 +424,13 @@ $$
 dove $m$ è il numero di documenti di addestramento, $y_i \in \{0, 1\}$
 l'etichetta del documento $i$, $\hat{y}_i$ la probabilità che il modello gli
 assegna e $\lambda \ge 0$ il coefficiente di regolarizzazione. In
-`scikit-learn` il parametro da impostare è `C`, che con questa scrittura vale
-$1/(2m\lambda)$, perché la libreria somma le perdite invece di farne la media e
-mette un $\tfrac12$ davanti alla norma. La funzione $\mathcal{L}$ è convessa,
-quindi la discesa non resta intrappolata in minimi locali; non ha però una
-soluzione in forma chiusa, e per minimizzarla si usano metodi iterativi (la
-discesa del gradiente, o L-BFGS in `scikit-learn`).
+`scikit-learn` il parametro da impostare è `alpha` di `LogisticRegression`, che
+con questa scrittura vale $2m\lambda$, perché la libreria divide per $m$ anche
+la penalità, oltre alla somma delle perdite, e mette un $\tfrac12$ davanti alla
+norma (fino alla versione 1.9 si impostava il suo inverso, `C`). La funzione
+$\mathcal{L}$ è convessa, quindi la discesa non resta intrappolata in minimi
+locali; non ha però una soluzione in forma chiusa, e per minimizzarla si usano
+metodi iterativi (la discesa del gradiente, o L-BFGS in `scikit-learn`).
 
 Senza regolarizzazione, su dati linearmente separabili il minimo non esiste:
 la perdita continua a scendere mentre i pesi crescono senza limite, ed è ciò

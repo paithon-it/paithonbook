@@ -134,7 +134,9 @@ from torch import nn
 from torch.nn import functional as F
 from sklearn.datasets import load_digits
 
-torch.set_num_threads(1)      # numeri riproducibili su qualunque macchina
+# un thread solo: i numeri stampati non dipendono da quanti nuclei ha la
+# macchina. Su un altro processore, pero', qualche cifra puo' cambiare
+torch.set_num_threads(1)
 X = torch.tensor(load_digits().data / 16.0, dtype=torch.float32)
 LATENTE = 8
 

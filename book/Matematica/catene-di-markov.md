@@ -558,8 +558,8 @@ Il secondo autovalore si legge nella stessa decomposizione, e dice con quale
 velocità converge il secondo metodo.
 
 ```python
-print(np.round(autoval, 3))
-# -> [ 1.   +0.j    -0.425+0.425j -0.425-0.425j -0.   +0.j   ]
+print(np.round(autoval, 3) + 0)   # il + 0 trasforma un eventuale -0. in 0.
+# -> [ 1.   +0.j    -0.425+0.425j -0.425-0.425j  0.   +0.j   ]
 
 secondo = sorted(np.abs(autoval))[-2]
 print(round(secondo, 4), d)              # -> 0.601 0.85, e vale sempre <= d
@@ -612,8 +612,8 @@ print(np.round(np.linalg.matrix_power(P, 50), 4))
 
 # fra gli autovalori ce n'è sempre uno che vale 1, ma in virgola mobile può
 # uscire 0.9999999999999998: si cerca il più vicino a uno, non l'uguale
-w, v = np.linalg.eig(P)
-print(np.round(w, 4), np.argmin(np.abs(w - 1)))   # -> [1.  0.4] 0
+w, v = np.linalg.eig(P)        # qui gli autovalori sono reali
+print(np.round(w.real, 4), np.argmin(np.abs(w - 1)))   # -> [1.  0.4] 0
 
 # la stazionaria come sistema lineare: (P - I) pi = 0 con somma uno
 A = np.vstack([P - np.eye(2), np.ones(2)])

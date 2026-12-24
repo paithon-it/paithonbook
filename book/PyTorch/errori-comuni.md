@@ -40,7 +40,7 @@ Quando qualcosa non va, la prima cosa da stampare è questa terna di attributi.
 ## 1. La forma non torna
 
 ```text
-RuntimeError: mat1 and mat2 shapes cannot be multiplied (32x784 and 128x10)
+RuntimeError: addmm: mat1 and mat2 shapes cannot be multiplied (32x784 and 128x10)
 ```
 
 È un errore che si incontra presto, e il messaggio, una volta imparato a
@@ -52,6 +52,11 @@ vista nella {doc}`sezione di algebra lineare </Matematica/algebra-lineare>`. La
 regola esiste perché nel prodotto ogni riga della prima matrice viene accoppiata
 a una colonna della seconda, numero per numero: se la riga e la colonna non
 hanno la stessa lunghezza, alcuni numeri restano senza il loro corrispondente.
+
+La parola `addmm` è il nome della funzione con cui uno strato `nn.Linear`
+moltiplica gli ingressi per i pesi e somma il bias; se lo strato non ha il bias,
+o con l'operatore `@`, al suo posto compare `mm`. Nelle versioni di PyTorch
+precedenti alla 2.15 il messaggio comincia direttamente da `mat1`.
 
 I numeri del messaggio dicono anche *dove* è nato l'errore. Il $32$ è il numero
 di esempi nel mini-batch (nel codice, *batch*), e il $784$ è il numero di pixel

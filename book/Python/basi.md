@@ -761,7 +761,7 @@ Eseguito con `python3 errore.py`, il programma si ferma con questo messaggio:
 Traceback (most recent call last):
   File "/home/utente/errore.py", line 6, in <module>
     print(voto_di("Carla"))
-          ^^^^^^^^^^^^^^^^
+          ~~~~~~~^^^^^^^^^
   File "/home/utente/errore.py", line 4, in voto_di
     return voti[nome]
            ~~~~^^^^^^
@@ -1365,7 +1365,7 @@ t0 = time.perf_counter()
 # padre, reimporta il modulo, e quindi la funzione dev'essere definita in un
 # modulo importabile e il codice che avvia i processi va protetto da
 # `if __name__ == "__main__":`. Senza quella riga il figlio riesegue anche
-# l'avvio, e i processi si moltiplicano finché la macchina non cede.
+# l'avvio, Python lo ferma con un `RuntimeError` e i risultati non arrivano.
 # Così com'è, con "fork" chiesto esplicitamente, questo blocco gira su Linux e
 # su Colab.
 ctx = mp.get_context("fork")

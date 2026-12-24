@@ -468,7 +468,7 @@ numero espresso in unità di informazione.
 
 Una riga del codice, `torch.set_num_threads(1)`, non riguarda gli autoencoder:
 chiede a PyTorch di eseguire i calcoli su un solo nucleo del processore, in modo
-che i numeri stampati siano gli stessi su qualunque macchina.[^thread]
+che i numeri stampati non dipendano da quanti nuclei ha la macchina.[^thread]
 
 ```python
 import torch
@@ -477,8 +477,9 @@ from torch.nn import functional as F
 from sklearn.datasets import load_digits
 
 torch.manual_seed(0)
-# un thread solo: cosi' i numeri stampati qui sotto sono gli stessi su
-# qualunque macchina, e su dati piccoli come questi e' anche piu' veloce
+# un thread solo: cosi' i numeri stampati qui sotto non dipendono da quanti
+# nuclei ha la macchina, e su dati piccoli come questi e' anche piu' veloce.
+# Su un altro processore, pero', qualche cifra puo' cambiare
 torch.set_num_threads(1)
 
 # 1797 cifre scritte a mano, 8x8 pixel, riportate fra 0 (chiaro) e 1 (scuro)
@@ -915,12 +916,16 @@ diversi. In una rete addestrata per quattromila passi queste differenze
 nell’ultima cifra si accumulano, e alla fine diventano visibili. Ad esempio, il
 costo di descrizione del $\beta$-VAE a $\beta = 0{,}5$, nella {doc}`sezione sul
 latente che si usa </ModelliLatenti/il-latente-che-si-usa>`, vale 6,04 se si
-toglie quella riga e si lasciano lavorare quattro nuclei, e 6,03 se se ne usa
-uno solo. La regola vale oltre PyTorch: fissare il seme non basta, perché il
-seme governa le estrazioni casuali e non l’ordine delle somme. Usare un solo
-nucleo ha anche un vantaggio: su tensori piccoli come questi (1797 cifre da 64
-numeri) è più veloce, e di parecchio. Dividere il lavoro e ricomporre i
-risultati richiede un tempo fisso, che qui si ripete quattromila
+toglie quella riga e si lasciano lavorare quattro nuclei, e 6,03 se sulla stessa
+macchina se ne usa uno solo. La regola vale oltre PyTorch: fissare il seme non
+basta, perché il seme governa le estrazioni casuali e non l’ordine delle somme.
+Un nucleo solo, però, non garantisce le stesse cifre su qualunque computer. Un
+processore diverso può avere istruzioni diverse, che sommano in un altro ordine
+(lo spiega la {doc}`sezione di analisi numerica </Matematica/analisi-numerica>`),
+e dopo migliaia di passi alcuni dei numeri stampati possono cambiare lo stesso.
+Usare un solo nucleo ha anche un vantaggio: su tensori piccoli come questi (1797
+cifre da 64 numeri) è più veloce, e di parecchio. Dividere il lavoro e
+ricomporre i risultati richiede un tempo fisso, che qui si ripete quattromila
 volte; e a ogni passo ciascun nucleo riceve una parte di calcolo così piccola
 che il tempo per consegnargliela supera il tempo per eseguirla. Il
 parallelismo conviene solo quando ciascun nucleo ha abbastanza lavoro da

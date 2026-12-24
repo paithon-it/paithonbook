@@ -744,11 +744,13 @@ peso diventa quasi nove volte tanto, ma solo perché a un certo punto il
 calcolo smette di cercare; se gli si chiede più precisione, il peso cresce
 ancora. Il confine fra le due classi, invece, resta dov'era.
 
-La manopola che regola il freno si chiama `C`, e funziona in un verso poco
-intuitivo: il numero da scrivere dice quanto freno si toglie, quindi più è
-grande, meno freno c'è. In definitiva, il modello che la libreria addestra non
-è quello della definizione: chi confronta i suoi pesi con quelli della
-regressione logistica pura, senza saperlo, pensa di aver sbagliato i conti.
+La manopola che regola il freno si chiama `alpha`, e più il numero è grande, più
+freno c'è. Fino alla versione 1.9 di scikit-learn era `C`, che gira al
+contrario: il numero dice quanto freno si toglie, quindi più è grande, meno
+freno c'è. La 1.10 accetta ancora `C`, con un avviso. In definitiva, il modello
+che la libreria addestra non è quello della definizione: chi confronta i suoi
+pesi con quelli della regressione logistica pura, senza saperlo, pensa di aver
+sbagliato i conti.
 
 `````
 
@@ -756,17 +758,18 @@ regressione logistica pura, senza saperlo, pensa di aver sbagliato i conti.
 
 Con la sola chiamata `LogisticRegression()`, scikit-learn non calcola la stima
 di massima verosimiglianza, ma aggiunge per default una penalità $\ell_2$ sui
-pesi, regolata da `C=1.0` (in questa parametrizzazione $C$ è l’*inverso*
-dell'intensità della regolarizzazione, come nelle SVM). Il modello stimato
+pesi, regolata da `alpha=1.0` (fino alla versione 1.9 il parametro era `C`,
+l’*inverso* dell'intensità della regolarizzazione, come nelle SVM, cioè
+`C=1/alpha`; la 1.10 lo accetta ancora, con un avviso). Il modello stimato
 minimizza quindi la cross-entropy più la penalità, e la differenza rispetto
 alla stima di massima verosimiglianza è sostanziale.
 
 Consideriamo i quattro punti $x = -2, -1, 1, 2$ con etichette $0, 0, 1, 1$
 (una dimensione, linearmente separabili): il coefficiente stimato vale
-$1{,}01$ con i default, e chiedendo `C=np.inf` vale $8{,}85$. Quel valore non
-ha nulla di particolare, perché è il punto in cui L-BFGS si ferma con la
-tolleranza di default, e con `tol=1e-8` sale a $17{,}86$. In caso di
-separazione perfetta, infatti, il massimo di verosimiglianza non esiste e i
+$1{,}01$ con i default, e chiedendo `C=np.inf` (cioè `alpha=0`) vale $8{,}85$.
+Quel valore non ha nulla di particolare, perché è il punto in cui L-BFGS si
+ferma con la tolleranza di default, e con `tol=1e-8` sale a $17{,}86$. In caso
+di separazione perfetta, infatti, il massimo di verosimiglianza non esiste e i
 pesi crescerebbero senza limite; con i default li ferma la penalità, e senza
 penalità li ferma soltanto il criterio d'arresto. Chi chiede la stima non
 regolarizzata deve quindi sapere che, su dati separabili, il valore ottenuto

@@ -115,7 +115,8 @@ import math
 import torch
 
 torch.manual_seed(0)
-torch.set_num_threads(1)      # numeri riproducibili su qualunque macchina
+# un thread solo: i numeri non dipendono da quanti nuclei ha la macchina
+torch.set_num_threads(1)
 
 # modello giocattolo: z ~ N(0, I), x|z ~ N(z, sigma^2 I). Qui p(x) si sa:
 # marginalizzando due gaussiane ne esce una sola, N(0, (1 + sigma^2) I).

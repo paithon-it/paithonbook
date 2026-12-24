@@ -18,11 +18,14 @@
 # `pipeline("translation")`, rimossa in transformers 5, senza aspettare che
 # qualcuno tocchi quella pagina per caso.
 #
-# Ultima verifica completa: 2026-07-25 (tutte le celle di tutti i notebook).
+# Ultima verifica completa: 2026-12-22 (tutte le celle di tutti i notebook).
 
 # --- il framework del libro (ruota CPU: in CI non c'è nessuna GPU) ---
-torch==2.13.0
-torchvision==0.28.0
+# Non la 2.16: toglie `torch.jit.script`, che torch-geometric 2.8.1 chiama
+# all'import, e `GraphNeuralNetwork` si ferma con un AttributeError. Si sale
+# quando torch-geometric smette di usarla.
+torch==2.15.0
+torchvision==0.29.2
 # `torchaudio` serve a `SpeechRecognition/sintesi-vocale.md` (Tacotron 2 +
 # WaveRNN) e passava inosservato per una doppia cecità: quel blocco è
 # `pt-lento`, che la verifica salta, e il capitolo sta sotto le tre celle,
@@ -36,7 +39,7 @@ torchvision==0.28.0
 # CUDA e all'import muore con `libcudart.so.13: cannot open shared object
 # file`. Provato: senza il suffisso non parte, con il suffisso parte. Per
 # `torch` il problema non si pone perché lì la ruota di PyPI è già senza CUDA.
-torchaudio==2.11.0+cpu
+torchaudio==2.11.1+cpu
 
 # `triton` serve a `GPU/kernel-e-cuda.md`, che importa Triton per mostrare un
 # kernel fuso. Non lo tira dentro nessuno: la ruota CUDA di torch lo porta come
@@ -51,38 +54,45 @@ torchaudio==2.11.0+cpu
 # (provato con triton 3.7.1 su una macchina senza GPU). Unica cautela, che e' del decoratore e non del libro: la funzione
 # dev'essere in un file vero, perche' `triton.jit` legge il sorgente con
 # `inspect`; da un `python3 -c` fallisce, dal notebook e dal verificatore no.
-triton==3.7.1
+triton==3.9.0
 
 # --- calcolo, dati, grafici ---
-numpy==2.4.6
-pandas==3.0.5
+# Non oltre la 2.5.1: dalla 2.5.2 alla 2.5.5 l'OpenBLAS che NumPy porta con se'
+# va in SIGSEGV nel prodotto fra matrici quando `OPENBLAS_CORETYPE=Haswell` e'
+# imposto su un processore EPYC, ed e' cio' che `scripts/verifica-uscite.py`
+# fa per avere le stesse cifre ovunque. OpenBLAS l'ha corretto (segnalazioni
+# 6026 e 6287): si sale con la prima NumPy che lo porta.
+numpy==2.5.1
+pandas==3.1.2
 # per il formato a colonne di `MLOps/dati-e-pipeline.md` (Parquet): pandas
 # lo legge e lo scrive solo con un motore installato a parte
-pyarrow==25.0.1
-matplotlib==3.11.1
-scipy==1.18.0
-scikit-learn==1.9.0
-statsmodels==0.14.6
-pillow==12.3.0
+pyarrow==27.0.0
+matplotlib==3.11.2
+scipy==1.18.1
+scikit-learn==1.10.0
+statsmodels==0.15.0
+pillow==13.0.0
 
 # --- capitoli applicativi ---
-transformers==5.14.1
-diffusers==0.39.0
-librosa==0.11.0
+transformers==5.27.1
+diffusers==0.43.0
+librosa==1.1.0
 soundfile==0.14.0
-torch-geometric==2.8.0.post1
+torch-geometric==2.8.1
 torchinfo==1.8.0
 # `xgboost` serve al blocco «da competizione» di
 # `MachineLearning/alberi-ensemble.md`, che gira in 0,2 secondi e quindi sta
 # nella rete dei controlli, non fra i blocchi `pt-lento`.
-xgboost==3.4.1
+xgboost==3.5.0
 
 # `ultralytics` serve al blocco `pt-lento` della famiglia YOLO in
 # `VisioneArtificiale/detection-segmentazione.md` (YOLO26 nano sulla foto di
 # prova inclusa nella libreria). Come gli altri `pt-lento` non entra nei
 # notebook ne' nella CI, e questa riga esiste perche' chi rimisura con
 # `--anche-lenti` trovi la versione con cui il blocco e' stato eseguito.
-ultralytics==8.4.123
+# Le confidenze stampate cambiano con la versione anche a parita' di pesi: si
+# sale insieme alle cifre della pagina.
+ultralytics==8.4.254
 
 # `sentencepiece` non lo importa nessun blocco del libro, e serve lo stesso: e'
 # la dipendenza **opzionale** con cui `transformers` costruisce i tokenizzatori
@@ -93,7 +103,7 @@ ultralytics==8.4.123
 # casca: la prima diagnosi scritta qui diceva «Marian e' uscito dalle mappe
 # automatiche di transformers 5», ed era falsa. Il codice della pagina non ha
 # mai avuto niente che non andasse.
-sentencepiece==0.2.2
+sentencepiece==0.2.3
 
 # --- serve al generatore, non ai notebook (legge _toc.yml) ---
-pyyaml==6.0.3
+pyyaml==6.0.5

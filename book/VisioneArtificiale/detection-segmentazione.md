@@ -707,7 +707,7 @@ marciapiede, quattro figure, due intere e due tagliate dai bordi della foto.
 from ultralytics import YOLO, ASSETS
 
 modello = YOLO("yolo26n.pt")            # "n" come nano, la taglia più piccola
-[esito] = modello(ASSETS / "bus.jpg", verbose=False)
+[esito] = modello(ASSETS / "bus.jpg", nms=False, verbose=False)
 for riquadro in esito.boxes:
     nome = esito.names[int(riquadro.cls)]
     print(f"{nome:10s} confidenza {float(riquadro.conf):.2f}")
@@ -721,14 +721,20 @@ person     confidenza 0.87
 person     confidenza 0.53
 ```
 
-Il rilevatore trova cinque oggetti, e i riquadri escono dalla rete così come
-sono, senza nessuna NMS successiva. Le due persone intere hanno confidenza
-0,91; quella di schiena sul bordo destro 0,87; la confidenza 0,53 appartiene
-alla figura di cui la foto mostra soltanto una spalla, sul bordo sinistro, e
-per questa mezza persona la rete risponde con un mezzo sì. I pesi stanno sul
-server di chi pubblica il modello: se un giorno li riaddestra, le cifre esatte
-possono cambiare, ma la lettura resta la stessa, con la confidenza che cala
-dove calerebbe anche la nostra.
+Il rilevatore trova cinque oggetti, e nessuna NMS è intervenuta sui riquadri,
+perché l'opzione `nms=False` sceglie l'uscita addestrata a non produrre
+doppioni. Accanto a questa, che è già il risultato finale, YOLO26 conserva
+un'uscita tradizionale, che propone molti riquadri per ogni oggetto e ha ancora
+bisogno della NMS. Senza l'opzione la libreria usa l'una o l'altra, a seconda
+della versione, e con l'uscita tradizionale le confidenze sono diverse.
+
+Le due persone intere hanno confidenza 0,91; quella di schiena sul bordo destro
+0,87; la confidenza 0,53 appartiene alla figura di cui la foto mostra soltanto
+una spalla, sul bordo sinistro, e per questa mezza persona la rete risponde con
+un mezzo sì. I pesi stanno sul server di chi pubblica il modello, e la libreria
+si aggiorna spesso: con pesi nuovi, o con una versione nuova della libreria, le
+cifre esatte possono cambiare, ma la lettura resta la stessa, con la confidenza
+che cala dove calerebbe anche la nostra.
 
 ## Segmentare: dal riquadro alla sagoma
 

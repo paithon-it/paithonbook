@@ -1202,7 +1202,7 @@ print("le cinque colonne che contano di piu':", ordine[:5])
 ```text
 albero    accuratezza sul test: 0.796
 foresta   accuratezza sul test: 0.891
-boosting  accuratezza sul test: 0.883
+boosting  accuratezza sul test: 0.884
 corta     accuratezza sul test: 0.836
 foresta   accuratezza OOB      : 0.898
 le cinque colonne che contano di piu': [14  8 16 11  4]
@@ -1210,7 +1210,7 @@ le cinque colonne che contano di piu': [14  8 16 11  4]
 
 Le prime tre righe dell'uscita mostrano che un albero solo si ferma a
 $0{,}796$, mentre la foresta arriva a $0{,}891$ e il boosting di alberi piccoli
-a $0{,}883$: una differenza di quasi dieci punti, senza cambiare famiglia di
+a $0{,}884$: una differenza di quasi dieci punti, senza cambiare famiglia di
 modelli. Il merito di questo miglioramento, però, va attribuito con cura.
 L'albero solo, infatti, ha un limite di profondità, `max_depth=4`, mentre gli
 alberi della foresta non ce l'hanno, e quindi nei dieci punti di differenza c'è
@@ -1218,7 +1218,7 @@ anche l'effetto della profondità tolta all'albero. La quarta riga applica lo
 stesso limite anche alla foresta, e misura quanto vale il solo voto: da
 $0{,}796$ a $0{,}836$, quattro punti.
 
-Fra la foresta e il boosting, invece, la differenza non dice nulla: otto
+Fra la foresta e il boosting, invece, la differenza non dice nulla: sette
 millesimi su un test di novecento esempi stanno sotto l'incertezza della
 misura, che a quel livello di accuratezza vale un punto percentuale. Che sui
 dati in tabella il boosting arrivi di solito più in alto resta vero come
@@ -1227,9 +1227,9 @@ artificialmente.
 
 La quinta riga riporta la stima out-of-bag, ottenuta senza mettere da parte
 nessun dato: qui vale $0{,}898$, contro lo $0{,}891$ misurato sul test vero.
-Lo scarto è di sette millesimi, meno degli otto appena considerati rumore; con
-questo metro le due misure si equivalgono, e il valore un po’ più alto della
-stima out-of-bag non promette un'accuratezza maggiore.
+Lo scarto è di nuovo di sette millesimi, come quello appena considerato rumore;
+con questo metro le due misure si equivalgono, e il valore un po’ più alto
+della stima out-of-bag non promette un'accuratezza maggiore.
 
 Per un gradient boosting «da competizione» si usa di solito una libreria
 dedicata, che ha la stessa interfaccia e l'early stopping già integrato:

@@ -353,28 +353,47 @@ Il codice di ogni capitolo si esegue online, su book.paithon.it.
 Per lavorare sul proprio computer serve un **terminale**, cioè la finestra in
 cui si danno i comandi al computer scrivendoli, invece di cliccare. Su macOS e
 su Linux si chiama *Terminale*, su Windows *Prompt dei comandi* (o
-*PowerShell*). Serve anche Python 3.11 o successivo, perché le versioni delle
-librerie usate negli esempi (NumPy 2, Pandas 3, Matplotlib 3.11) non
-funzionano con un Python più vecchio.
+*PowerShell*). Serve anche Python 3.13 o successivo, perché le versioni delle
+librerie usate negli esempi non si installano su un Python troppo vecchio:
+NumPy 2.5 e scikit-learn 1.10 richiedono almeno la 3.12, e librosa 1.1, la
+libreria per l'audio, la 3.13.
 
-Su Linux di solito Python è già installato, ma una distribuzione non recente
-ne contiene una versione più vecchia, che quindi va controllata. Su macOS
-`/usr/bin/python3` è un segnaposto: al primo uso propone di installare gli
-strumenti da sviluppatore di Apple, che contengono una versione vecchia di
+Su Linux di solito Python è già installato, ma una distribuzione non recente ne
+contiene una versione più vecchia, che quindi va controllata con il comando
+`python3 --version`: Ubuntu 24.04, ad esempio, ha la 3.12. In quel caso se ne
+installa un'altra accanto, con un programma gratuito come `uv`. Il Python di
+sistema non va sostituito, perché lo usano altri programmi.
+
+Per installare `uv` si copia nel terminale il comando per Linux che si trova
+nella pagina `docs.astral.sh/uv/getting-started/installation`: il primo che
+comincia con `curl` o, se il terminale risponde di non trovare `curl`, quello
+che comincia con `wget`. Poi si chiude il terminale e se ne apre uno nuovo,
+perché quello già aperto può non trovare `uv`. A questo punto il comando
+`uv python install 3.13` installa Python.
+
+Su macOS `/usr/bin/python3` è un segnaposto: al primo uso propone di installare
+gli strumenti da sviluppatore di Apple, che contengono una versione vecchia di
 Python. Per questo anche su macOS, come su Windows, Python si scarica da
-`python.org`. Su Windows, durante l'installazione, bisogna spuntare la casella
-«Add Python to PATH», che indica al terminale dove si trova Python: se non è
-spuntata, il terminale risponde di non trovare Python.
+`python.org`.
 
-Dopo l'installazione i passi sono quattro (su Windows il comando si chiama
-`python`, oppure `py`, al posto di `python3`):
+Su Windows il sito propone per primo il *Python install manager*, un programma
+che aggiunge al terminale i comandi `python` e `py`: la prima volta che ne usi
+uno, se Python non è ancora installato, lo scarica e lo installa. Se invece
+scegli lo *standalone installer*, che installa Python direttamente, prima di
+premere «Install Now» spunta la casella «Add python.exe to PATH», che indica al
+terminale dove si trova Python. Senza la spunta il terminale non trova il
+comando `python`, e al suo posto si usa `py`.
 
-```text
-python3 --version        # c'è? risponde con il numero, per esempio "Python 3.12.3"
-python3                  # apre l'interprete: compaiono tre maggiori, >>>
->>> import this          # si scrive un'istruzione, si preme Invio
->>> exit()               # si esce
-```
+A installazione finita apri un terminale nuovo, perché quello già aperto può
+non trovare il Python appena installato. I passi per provarlo sono quattro (su
+Windows il comando si chiama `python`, oppure `py`, al posto di `python3`; su
+Linux, se hai usato `uv`, si chiama `python3.13`):
+
+1. `python3 --version` controlla che Python ci sia: il terminale risponde con
+   il numero, per esempio `Python 3.13.5`;
+2. `python3` apre l'interprete, e compaiono tre segni di maggiore, `>>>`;
+3. `import this` è un'istruzione: la scrivi dopo i tre segni e premi Invio;
+4. `exit()` chiude l'interprete.
 
 I tre segni di maggiore si chiamano **prompt**: sono l'invito a scrivere, il
 modo in cui l'interprete dice «tocca a te». Finché li vedi, sei dentro
@@ -384,6 +403,18 @@ Le istruzioni scritte nell'interprete vanno perse quando lo si chiude. Per
 conservare un programma bisogna quindi scriverlo in un file di testo con
 estensione `.py` (per esempio `primo.py`, che contiene la riga
 `print("ciao")`) ed eseguirlo con `python3 primo.py`.
+
+Il terminale lavora sempre dentro una cartella, all'inizio di solito la tua
+cartella personale, quella con il tuo nome utente, e Python cerca lì
+`primo.py`. Se il file è altrove, prima spostati nella sua cartella con il
+comando `cd`: ad esempio, se lo hai salvato nella cartella `esercizi` dentro
+quella personale, scrivi `cd esercizi`. Un nome che contiene spazi va fra
+virgolette.
+
+A volte il nome vero di una cartella non è quello che vedi: su macOS, ad
+esempio, Documenti per il terminale si chiama `Documents`. Il modo più sicuro è
+scrivere `cd` e uno spazio, trascinare la cartella nella finestra del terminale
+e premere Invio: il percorso esatto si scrive da solo.
 
 Il file si può scrivere con qualunque editor di testo, ma è meglio usarne uno
 che conosca Python e segnali gli errori mentre scrivi. I due più diffusi sono
@@ -410,43 +441,62 @@ Il rimedio è un **ambiente virtuale** (*virtual environment*), cioè una
 cartella dentro il progetto che contiene un proprio interprete e le proprie
 librerie, separate da quelle di tutti gli altri progetti. L'ambiente si crea
 una volta, poi si attiva, e da quel momento `pip` installa le librerie al suo
-interno:
+interno. Sono tre comandi, da dare nella cartella del progetto (se hai
+installato Python 3.13 con `uv`, nel primo scrivi `python3.13` al posto di
+`python3`):
 
 ```text
-python3 -m venv .venv           # crea l'ambiente dentro la cartella del progetto
-source .venv/bin/activate       # lo attiva (su Windows: .venv\Scripts\activate)
+python3 -m venv .venv
+source .venv/bin/activate
 pip install numpy pandas matplotlib scikit-learn
 ```
 
-Su Debian e su Ubuntu il primo dei tre comandi può interrompersi segnalando che
-manca `ensurepip`. Queste due distribuzioni, infatti, forniscono Python senza
-il modulo che crea gli ambienti: il modulo va installato a parte, una volta
-sola, con `sudo apt install python3-venv`. La parola `sudo` davanti a un
-comando significa «questo lo faccio da amministratore», e per questo il
-terminale chiede la password. I permessi di amministratore servono perché stai
-aggiungendo qualcosa all'intero computer, e non al singolo progetto.
+Su Windows i primi due cambiano e il terzo resta uguale. Scrivili tutti e tre
+nella stessa finestra del *Prompt dei comandi*, perché PowerShell, con le
+impostazioni predefinite, può rifiutarsi di attivare l'ambiente:
+
+```text
+py -m venv .venv
+.venv\Scripts\activate
+pip install numpy pandas matplotlib scikit-learn
+```
+
+Con il Python di sistema, su Debian e su Ubuntu il primo comando può
+interrompersi segnalando che manca `ensurepip`, cioè la parte di Python che
+mette `pip` nell'ambiente. Queste due distribuzioni, infatti, la forniscono
+separatamente: va installata una volta sola, con
+`sudo apt install python3-venv`, e poi si ripete il primo comando. La parola
+`sudo` davanti a un comando significa «questo lo faccio da amministratore», e
+per questo il terminale chiede la password. I permessi di amministratore servono
+perché stai aggiungendo qualcosa all'intero computer, e non al singolo progetto.
 
 Nel primo comando, `-m` vuol dire «esegui il modulo che si chiama così»; un
 **modulo** è un file di Python che si può sia eseguire sia importare. Questa
 opzione serve ad avviare uno strumento incluso in Python, invece di un file
 scritto da te, e qui lo strumento è `venv`.
 
-Il secondo comando, `source`, esegue le istruzioni contenute in un file senza
-aprire una finestra nuova. Lo si usa proprio perché l'attivazione deve valere
-per il terminale che hai davanti. Si vede subito se ha funzionato: all'inizio
-della riga del terminale compare `(.venv)`, che resta lì finché l'ambiente è
-attivo.
+Il secondo comando attiva l'ambiente, e vale soltanto per il terminale che hai
+davanti. Su Linux e su macOS è `source`, che esegue le istruzioni contenute in
+un file, qui `.venv/bin/activate`, dentro il terminale stesso invece che in un
+programma a parte; su Windows basta scrivere il percorso del file,
+`.venv\Scripts\activate`. Si vede subito se ha funzionato: all'inizio della
+riga del terminale compare `(.venv)`, che resta lì finché l'ambiente è attivo.
 
 Quando hai finito di lavorare, esci dall'ambiente con `deactivate`, e la
-scritta `(.venv)` scompare. Per avere le stesse librerie su un'altra macchina,
-con il comando `pip freeze > requirements.txt` scrivi in un file l'elenco
-delle librerie installate, con le loro versioni. Sull'altra macchina il
-comando `pip install -r requirements.txt` le reinstalla a partire da quel
-file.
+scritta `(.venv)` scompare. La volta dopo non serve ricrearlo né reinstallare
+le librerie: apri il terminale, spostati nella cartella del progetto e ripeti
+soltanto il secondo comando.
 
-Esistono anche altri strumenti per gestire gli ambienti, come `conda` o `uv`:
-potresti incontrarli in una guida, e svolgono lo stesso compito con comandi
-diversi. Per gli esempi, comunque, bastano `venv` e `pip`.
+Per avere le stesse librerie su un'altra macchina, con l'ambiente attivo lancia
+il comando `pip freeze > requirements.txt`, che scrive in un file l'elenco
+delle librerie installate, con le loro versioni. Sull'altra macchina, dentro un
+ambiente nuovo, il comando `pip install -r requirements.txt` le reinstalla a
+partire da quel file.
+
+Esistono anche altri strumenti per gestire gli ambienti, come `conda` o lo
+stesso `uv`, che non si limita a installare Python: potresti incontrarli in una
+guida, e svolgono questo compito con comandi diversi. Per gli esempi, comunque,
+bastano `venv` e `pip`.
 
 ```{figure} ../figures/preparare-ambiente-python.svg
 :name: fig-ambiente-python
@@ -464,9 +514,9 @@ progetto che non parte più, poiché un aggiornamento resta dentro l'ambiente de
 progetto che lo ha richiesto. Il Python di sistema non viene modificato, ed
 eliminare un progetto significa eliminare anche il suo ambiente.
 
-Infine, i notebook si possono usare anche sul proprio computer: il comando
-`pip install jupyterlab` installa il programma necessario, e il comando
-`jupyter lab` lo avvia e apre i notebook nel browser, come su Colab.
+Infine, i notebook si possono usare anche sul proprio computer. Con l'ambiente
+attivo, il comando `pip install jupyterlab` installa il programma necessario, e
+il comando `jupyter lab` lo avvia e apre i notebook nel browser, come su Colab.
 
 ## Dagli strumenti al linguaggio
 
@@ -501,8 +551,8 @@ primi modelli.
   se le esegui in disordine può comparire un risultato che, rileggendo la
   pagina, non si spiega. Il rimedio è rieseguire tutto dall'alto in basso.
 - Sul proprio computer le librerie di ogni progetto si installano in un
-  ambiente virtuale (`python3 -m venv`), una cartella che fa da scatola e le
-  tiene separate da quelle di tutti gli altri progetti.
+  ambiente virtuale (lo crea `venv`), una cartella che fa da scatola e le tiene
+  separate da quelle di tutti gli altri progetti.
 ```
 
 `````
@@ -525,7 +575,7 @@ primi modelli.
 - Si lavora nell’interprete, nei notebook Jupyter e su Colab, che offre GPU
   gratuite nel browser, entro certi limiti. Nei notebook un *kernel* mantiene
   lo stato, e da questo nascono i tranelli dell'esecuzione fuori ordine. In
-  locale, un ambiente virtuale per ogni progetto (`python3 -m venv`) tiene
+  locale, un ambiente virtuale per ogni progetto (lo crea `venv`) tiene
   separate le dipendenze.
 ```
 

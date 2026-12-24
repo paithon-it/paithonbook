@@ -329,12 +329,22 @@ La coda, però, offre anche un vantaggio: il vassoio di esempi successivo può
 mettersi in viaggio verso la scheda mentre questa lavora ancora su quello
 attuale, e così il viaggio non aggiunge tempo.
 
-Questo vantaggio dipende da una condizione, che si dimentica quasi sempre: il
-vassoio deve stare in un punto fisso, e non su uno scaffale che ogni tanto
-viene riordinato. Se qualcuno nel frattempo lo ha spostato, chi va a prenderlo
+Questo non succede da sé. Quando manda un vassoio alla scheda, di norma il
+programma si ferma finché non è arrivato, e per farlo proseguire bisogna
+chiederlo. Perché poi il vassoio viaggi davvero mentre la scheda lavora servono
+altri due accorgimenti, che si dimenticano quasi sempre.
+
+Il vassoio deve stare in un punto fisso, e non su uno scaffale che ogni tanto
+viene riordinato: lì chi va a prenderlo non può contare di trovarlo dov'era,
 deve prima cercarlo, e il viaggio comincia quando la scheda è già ferma ad
-aspettare. Senza questa condizione, chiedere la partenza anticipata non fa
-guadagnare niente.
+aspettare. Inoltre il viaggio deve avere una coda sua, separata da quella del
+lavoro: nella stessa coda il vassoio parte solo quando la scheda ha finito tutto
+ciò che viene prima. Se manca uno dei due, il viaggio non può svolgersi mentre
+la scheda lavora, e al massimo si risparmia l'attesa del programma.
+
+Con due code, infine, l'ordine non è più garantito: prima di cominciare il
+vassoio nuovo la scheda deve controllare che sia arrivato, altrimenti lavora su
+un vassoio ancora mezzo vuoto.
 
 `````
 
@@ -351,17 +361,40 @@ l'addestramento.
 
 Per cronometrare correttamente si chiama `torch.cuda.synchronize()` prima di
 far partire il cronometro, in modo da svuotare la coda pregressa, e di nuovo
-dopo il blocco da misurare. In alternativa si usano i `torch.cuda.Event`, che
-si registrano nello stream e misurano il tempo sul lato GPU senza bloccare
-l'host; sono lo strumento su cui si basano i profiler.
+dopo il blocco da misurare.
 
-L'asincronia rende possibile anche uno schema utile:
-`tensore.to(device, non_blocking=True)` sovrappone il trasferimento al
-calcolo, ma solo se la memoria di origine è *pinned*, cioè bloccata in pagine
-che il sistema operativo non può spostare su disco (non swappabili). È ciò che
-ottiene `pin_memory=True` nel `DataLoader`. Senza questa condizione l'opzione
-non ha effetto, ed è una delle micro-ottimizzazioni copiate più spesso senza
-le premesse da cui dipende.
+In alternativa si registrano nello stream due `torch.cuda.Event`, uno prima e
+uno dopo il blocco, creati con `enable_timing=True`, perché di default un
+evento non misura il tempo. La registrazione non blocca l'host, ma prima di
+leggere il tempo bisogna aspettare che la GPU abbia completato entrambi gli
+eventi, ad esempio con un solo `torch.cuda.synchronize()` alla fine. A quel
+punto `inizio.elapsed_time(fine)` restituisce i millisecondi trascorsi fra
+l'uno e l'altro, misurati sul lato GPU.
+
+L'asincronia riguarda anche i trasferimenti dalla CPU alla GPU, ma va chiesta:
+`tensore.to(device)` aspetta la fine della copia, mentre con `non_blocking=True`
+PyTorch non la aspetta, e l'host può accodare subito il lavoro successivo.
+Perché l'host sia davvero libero, però, la memoria di origine deve essere
+*pinned*, cioè bloccata in pagine che il sistema operativo non può spostare su
+disco (non swappabili): è ciò che ottiene `pin_memory=True` nel `DataLoader`. Se
+non lo è, il driver può far aspettare l'host lo stesso.
+
+Perché la copia si svolga mentre la GPU calcola, la memoria pinned non basta:
+la copia deve stare in uno stream diverso da quello dei kernel, poiché le
+operazioni di uno stesso stream si eseguono una dopo l'altra, e la scheda deve
+avere libero un motore DMA (*direct memory access*), cioè una delle unità che
+eseguono le copie senza occupare quelle di calcolo.
+
+Fra due stream, inoltre, l'ordine non è garantito: prima che i kernel leggano il
+batch, il loro stream deve aspettare quello della copia con `wait_stream`, e
+`record_stream` impedisce che la memoria del batch venga riassegnata mentre è
+ancora in uso. Altrimenti il modello può calcolare su dati incompleti, senza che
+compaia nessun errore.
+
+Con la memoria pinned e un solo stream, che è il caso del ciclo di addestramento
+consueto, `non_blocking=True` evita quindi che l'host aspetti, ma non sovrappone
+la copia al calcolo della GPU. È una micro-ottimizzazione utile, che spesso però
+si copia aspettandosi anche il secondo effetto.
 
 `````
 

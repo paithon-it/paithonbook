@@ -865,7 +865,7 @@ print(f"casi indovinati solo dalla logistica: {np.sum(giusta_l & ~giusta_b)}, "
 ```text
 logistica su reddito ed età   : accuratezza 0.7970; importanza reddito 0.158, stipendio 0.000
 logistica su stipendio ed età : accuratezza 0.7965; importanza reddito 0.000, stipendio 0.157
-boosting su tutte e tre       : accuratezza 0.7825; importanza reddito 0.126, stipendio 0.004
+boosting su tutte e tre       : accuratezza 0.7830; importanza reddito 0.126, stipendio 0.004
 boosting regolato (profondità 2, passo 0.03): accuratezza 0.7855
 casi indovinati solo dalla logistica: 65, solo dal boosting regolato: 42
 ```
@@ -877,7 +877,7 @@ passa da una colonna all'altra ($0{,}158$ e $0{,}157$). Chi guardasse una sola
 regressione concluderebbe che una delle due colonne è inutile; fra questi tre
 modelli, tutti buoni, invece, l'importanza del reddito va da zero a $0{,}158$.
 
-Il modello più complicato non fa meglio dei due semplici: ottiene $0{,}7825$
+Il modello più complicato non fa meglio dei due semplici: ottiene $0{,}7830$
 così com'è e $0{,}7855$ regolato, contro $0{,}7970$ e $0{,}7965$. Per capire
 quanto sia netta la differenza bisogna guardare i casi in cui i modelli non
 sono d'accordo, perché su tutti gli altri sbagliano o indovinano insieme: su

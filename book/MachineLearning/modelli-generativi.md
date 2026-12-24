@@ -595,7 +595,7 @@ print(f"QDA, scarto dall'affine: {scarto_dall_affine(qda.decision_function):.2e}
 ```
 
 ```text
-LDA, scarto dall'affine: 8.88e-15
+LDA, scarto dall'affine: 5.33e-15
 QDA, scarto dall'affine: 7.21e+00
 ```
 
@@ -1000,7 +1000,7 @@ addirittura più parametri (centoventi: una media per classe e per colonna, e
 una varianza per colonna), ma li stima uno alla volta, ciascuno con tutti i
 dati della sua classe, e impara comunque meglio.
 
-La logistica nella forma in cui si usa oggi, con il `penalty="l2"` che
+La logistica nella forma in cui si usa oggi, con la penalità L2 che
 scikit-learn applica per default, riduce il divario senza annullarlo. A
 $m = 80$ il naive Bayes resta quattro punti sopra ($0{,}811$ contro
 $0{,}771$), a $m = 200$ due punti e mezzo, a $m = 600$ uno, e a $m = 2000$
@@ -1205,7 +1205,7 @@ seguenti:
 - Con $\boldsymbol{\Sigma}_k = \boldsymbol{\Sigma}$ il termine quadratico si
   cancella nella differenza e $\delta_k$ diventa affine: è la LDA, e la
   linearità è una conseguenza, non un'ipotesi. Lo scarto dalla più vicina
-  funzione affine è $8{,}9 \cdot 10^{-15}$ per la LDA, cioè arrotondamento,
+  funzione affine è $5{,}3 \cdot 10^{-15}$ per la LDA, cioè arrotondamento,
   contro $7{,}2$ per la QDA.
 - Parametri (medie più covarianze): LDA $Kd + d(d+1)/2$, QDA
   $Kd + K\,d(d+1)/2$, naive Bayes gaussiano $2Kd$ (una media e una varianza per

@@ -764,8 +764,9 @@ estratti a caso, perché se partissero tutti uguali i neuroni resterebbero
 uguali per sempre. L'estrazione dipende da un numero iniziale che si chiama
 **seme** (*seed*): con lo stesso seme si ottiene la stessa estrazione, e
 quindi lo stesso risultato. Di solito fissare il seme serve al lettore, che
-così, ripetendo l'esperimento, ritrova i nostri numeri. Qui conta molto di
-più, perché cambiando quel 42 cambia la conclusione.
+così, ripetendo l'esperimento, ritrova i nostri numeri, salvo le cifre che
+cambiano da un processore all'altro. Qui conta molto di più, perché cambiando
+quel 42 cambia la conclusione.
 
 Abbiamo scelto apposta il seme 7 fra quelli con cui la corsa fallisce, per
 osservare da vicino il fallimento; per corsa intendiamo l'intero

@@ -873,7 +873,7 @@ for mese in range(2, 13):
     coppie.append(int(s[0]))
 print("coppie, dall'inizio al dodicesimo mese:", coppie)
 
-lam, _ = np.linalg.eig(M)
+lam = np.linalg.eigvals(M).real         # qui le radici sono reali
 lam = lam[np.argsort(-np.abs(lam))]     # la radice dominante per prima
 print(f"autovalori della matrice: {lam[0]:.4f} e {lam[1]:.4f}")
 

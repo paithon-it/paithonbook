@@ -432,7 +432,7 @@ misura esatta, successo vero dell'harness scelto:
   trappola, 16 componenti: cricchetto 0.588, archivio 0.470; blocco trovato 0% e 12%
 voto su 50 compiti (vero / voto con cui ha vinto / voto su 500 nuovi):
   liscia: cricchetto 0.394 / 0.551 / 0.393, archivio 0.425 / 0.562 / 0.427
-  trappola: cricchetto 0.284 / 0.433 / 0.284, archivio 0.427 / 0.541 / 0.426
+  trappola: cricchetto 0.284 / 0.433 / 0.284, archivio 0.427 / 0.542 / 0.427
 voto su 200 compiti (vero / voto con cui ha vinto / voto su 500 nuovi):
   liscia: cricchetto 0.486 / 0.551 / 0.486, archivio 0.453 / 0.501 / 0.452
 massimo vero con 8 componenti: liscia 0.52, trappola 0.65

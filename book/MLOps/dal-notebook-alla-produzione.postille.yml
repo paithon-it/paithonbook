@@ -19,7 +19,7 @@
   impronta: "fbd8cdeae131"
   postilla: "Le ultime cifre variano; in produzione di più, per il batching dinamico"
 - inizio: "La prima è la **riproducibilità bit"
-  impronta: "9bd6277627ac"
+  impronta: "6ede56f7a866"
   postilla: "Bit a bit: si ottiene a precise condizioni, rallenta e vale su una macchina sola"
 - inizio: "La seconda è la **riproducibilità statistica**:"
   impronta: "6ea308587cc9"
