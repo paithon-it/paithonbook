@@ -1,0 +1,141 @@
+<svg viewBox="0 0 720 586" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tre modelli affiancati. Il primo ha un solo strato, percorso una volta: un'unità di parametri, un'unità di calcolo, 0,0% di somme giuste. Il secondo ha anch'esso un solo strato, con una freccia che dall'uscita torna all'ingresso, percorso dodici volte: un'unità di parametri, dodici di calcolo, 99,6%. Il terzo ha dodici strati diversi impilati, percorsi una volta: dodici unità di parametri, dodici di calcolo, 100,0%.">
+  <rect x="0" y="0" width="720" height="586" fill="#F8F5EE"/>
+  <!-- (1 ⊗ 1) -->
+  <text x="128" y="32" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" fill="#1A1A1A" font-weight="bold">(1 ⊗ 1)</text>
+  <text x="128" y="57" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">uno strato,</text>
+  <text x="128" y="77" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">una volta</text>
+  <rect x="62" y="355" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="128" y="368.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato</text>
+  <line x1="128" y1="396" x2="128" y2="381" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="123.5,382 128,374 132.5,382" fill="#1A1A1A"/>
+  <text x="128" y="413" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">ingresso</text>
+  <line x1="128" y1="353" x2="128" y2="338" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="123.5,339 128,331 132.5,339" fill="#1A1A1A"/>
+  <text x="128" y="325" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">uscita</text>
+  <text x="27.5" y="446" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">parametri</text>
+  <rect x="27.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="45" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="62" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="79" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="96" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="113" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="130" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="147" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="164" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="181" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="198" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="215" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <text x="27.5" y="493" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">calcolo</text>
+  <rect x="27.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="45" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="62" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="79" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="96" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="113" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="130" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="147" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="164" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="181" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="198" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="215" y="501.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <text x="27.5" y="540" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">somme giuste</text>
+  <text x="27.5" y="570" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="28" fill="#B5532C" font-weight="bold">0,0%</text>
+  <!-- (1 ⊗ 12) -->
+  <text x="360" y="32" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" fill="#1A1A1A" font-weight="bold">(1 ⊗ 12)</text>
+  <text x="360" y="57" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">lo stesso strato,</text>
+  <text x="360" y="77" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">dodici volte</text>
+  <rect x="294" y="355" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="360" y="368.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato</text>
+  <line x1="360" y1="396" x2="360" y2="381" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="355.5,382 360,374 364.5,382" fill="#1A1A1A"/>
+  <text x="360" y="413" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">ingresso</text>
+  <line x1="360" y1="353" x2="360" y2="338" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="355.5,339 360,331 364.5,339" fill="#1A1A1A"/>
+  <text x="360" y="325" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">uscita</text>
+  <path d="M394 355 V347 Q394 340 401 340 H437 Q444 340 444 347 V379 Q444 386 437 386 H401 Q394 386 394 379 V380" fill="none" stroke="#B5532C" stroke-width="2"/><polygon points="389.5,381 394,373 398.5,381" fill="#B5532C"/>
+  <text x="428" y="331" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="21" fill="#B5532C" font-weight="bold">× 12</text>
+  <text x="259.5" y="446" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">parametri</text>
+  <rect x="259.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="277" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="294" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="311" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="328" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="345" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="362" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="379" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="396" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="413" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="430" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <rect x="447" y="454.5" width="13" height="13" rx="2" fill="none" stroke="#C9C2B4" stroke-width="1"/>
+  <text x="259.5" y="493" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">calcolo</text>
+  <rect x="259.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="276.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="293.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="310.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="327.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="344.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="361.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="378.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="395.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="412.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="429.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="446.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <text x="259.5" y="540" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">somme giuste</text>
+  <text x="259.5" y="570" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="28" fill="#B5532C" font-weight="bold">99,6%</text>
+  <!-- (12 ⊗ 1) -->
+  <text x="592" y="32" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" fill="#1A1A1A" font-weight="bold">(12 ⊗ 1)</text>
+  <text x="592" y="57" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">dodici strati diversi,</text>
+  <text x="592" y="77" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">una volta</text>
+  <rect x="526" y="355" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="368.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 1</text>
+  <rect x="526" y="335" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="348.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 2</text>
+  <rect x="526" y="315" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="328.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 3</text>
+  <rect x="526" y="295" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="308.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 4</text>
+  <rect x="526" y="275" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="288.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 5</text>
+  <rect x="526" y="255" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="268.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 6</text>
+  <rect x="526" y="235" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="248.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 7</text>
+  <rect x="526" y="215" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="228.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 8</text>
+  <rect x="526" y="195" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="208.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 9</text>
+  <rect x="526" y="175" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="188.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 10</text>
+  <rect x="526" y="155" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="168.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 11</text>
+  <rect x="526" y="135" width="132" height="17" rx="3" fill="#2D5A5C"/>
+  <text x="592" y="148.2" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#F8F5EE">strato 12</text>
+  <line x1="592" y1="396" x2="592" y2="381" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="587.5,382 592,374 596.5,382" fill="#1A1A1A"/>
+  <text x="592" y="413" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">ingresso</text>
+  <line x1="592" y1="133" x2="592" y2="118" stroke="#1A1A1A" stroke-width="1.5"/><polygon points="587.5,119 592,111 596.5,119" fill="#1A1A1A"/>
+  <text x="592" y="105" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">uscita</text>
+  <text x="491.5" y="446" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">parametri</text>
+  <rect x="491.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="508.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="525.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="542.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="559.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="576.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="593.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="610.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="627.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="644.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="661.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <rect x="678.5" y="454" width="14" height="14" rx="2" fill="#2D5A5C"/>
+  <text x="491.5" y="493" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">calcolo</text>
+  <rect x="491.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="508.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="525.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="542.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="559.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="576.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="593.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="610.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="627.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="644.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="661.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <rect x="678.5" y="501" width="14" height="14" rx="2" fill="#C9A961"/>
+  <text x="491.5" y="540" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#5E5852">somme giuste</text>
+  <text x="491.5" y="570" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="28" fill="#B5532C" font-weight="bold">100,0%</text>
+</svg>

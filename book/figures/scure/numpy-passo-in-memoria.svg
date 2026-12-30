@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GENERATO da scripts/genera-figure-scure.py: non modificare a mano.
+  La prossima rigenerazione cancella qualunque cosa venga scritta
+  qui dentro. La mappa dei colori e' quella del brand,
+  book/_static/brand/figure/palette.json.
+  fonte: ../numpy-passo-in-memoria.svg
+-->
+<!--
+  Paithon Book, figura: una tabella e la fila dei suoi numeri in memoria
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" role="img"
+     aria-label="Sopra, una tabella di tre righe e cinque colonne con i numeri da 0 a 14, in cui è evidenziata la seconda colonna: 1, 6, 11. Sotto, gli stessi numeri scritti in memoria in una fila sola, una riga dopo l'altra: i tre numeri evidenziati sono separati da due salti di cinque posti">
+  <style>
+    .tit  { font-family:Inter, system-ui, sans-serif; font-size:19px; font-weight:600; fill:#F4ECDD; }
+    .lab  { font-family:Inter, system-ui, sans-serif; font-size:17px; fill:#F4ECDD; }
+    .num  { font-family:Inter, system-ui, sans-serif; font-size:18px; fill:#F4ECDD; }
+    .scel { font-family:Inter, system-ui, sans-serif; font-size:18px; font-weight:600; fill:#16130F; }
+    .salto { font-family:Inter, system-ui, sans-serif; font-size:18px; font-weight:600; fill:#E27B52; }
+  </style>
+  <text class="tit" x="280" y="22" text-anchor="middle">La tabella</text>
+  <text class="lab" x="158" y="59" text-anchor="end">prima riga</text>
+  <rect x="170" y="36" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="192.0" y="59.0" text-anchor="middle">0</text>
+  <rect x="214" y="36" width="44" height="34" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="236.0" y="59.0" text-anchor="middle">1</text>
+  <rect x="258" y="36" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="280.0" y="59.0" text-anchor="middle">2</text>
+  <rect x="302" y="36" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="324.0" y="59.0" text-anchor="middle">3</text>
+  <rect x="346" y="36" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="368.0" y="59.0" text-anchor="middle">4</text>
+  <text class="lab" x="158" y="93" text-anchor="end">seconda riga</text>
+  <rect x="170" y="70" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="192.0" y="93.0" text-anchor="middle">5</text>
+  <rect x="214" y="70" width="44" height="34" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="236.0" y="93.0" text-anchor="middle">6</text>
+  <rect x="258" y="70" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="280.0" y="93.0" text-anchor="middle">7</text>
+  <rect x="302" y="70" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="324.0" y="93.0" text-anchor="middle">8</text>
+  <rect x="346" y="70" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="368.0" y="93.0" text-anchor="middle">9</text>
+  <text class="lab" x="158" y="127" text-anchor="end">terza riga</text>
+  <rect x="170" y="104" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="192.0" y="127.0" text-anchor="middle">10</text>
+  <rect x="214" y="104" width="44" height="34" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="236.0" y="127.0" text-anchor="middle">11</text>
+  <rect x="258" y="104" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="280.0" y="127.0" text-anchor="middle">12</text>
+  <rect x="302" y="104" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="324.0" y="127.0" text-anchor="middle">13</text>
+  <rect x="346" y="104" width="44" height="34" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="368.0" y="127.0" text-anchor="middle">14</text>
+  <text class="tit" x="280" y="184" text-anchor="middle">Gli stessi numeri in memoria</text>
+  <rect x="10" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="28.0" y="266.0" text-anchor="middle">0</text>
+  <rect x="46" y="242" width="36" height="36" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="64.0" y="266.0" text-anchor="middle">1</text>
+  <rect x="82" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="100.0" y="266.0" text-anchor="middle">2</text>
+  <rect x="118" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="136.0" y="266.0" text-anchor="middle">3</text>
+  <rect x="154" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="172.0" y="266.0" text-anchor="middle">4</text>
+  <rect x="190" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="208.0" y="266.0" text-anchor="middle">5</text>
+  <rect x="226" y="242" width="36" height="36" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="244.0" y="266.0" text-anchor="middle">6</text>
+  <rect x="262" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="280.0" y="266.0" text-anchor="middle">7</text>
+  <rect x="298" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="316.0" y="266.0" text-anchor="middle">8</text>
+  <rect x="334" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="352.0" y="266.0" text-anchor="middle">9</text>
+  <rect x="370" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="388.0" y="266.0" text-anchor="middle">10</text>
+  <rect x="406" y="242" width="36" height="36" fill="#E27B52" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="scel" x="424.0" y="266.0" text-anchor="middle">11</text>
+  <rect x="442" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="460.0" y="266.0" text-anchor="middle">12</text>
+  <rect x="478" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="496.0" y="266.0" text-anchor="middle">13</text>
+  <rect x="514" y="242" width="36" height="36" fill="none" stroke="#F4ECDD" stroke-width="1.2"/>
+  <text class="num" x="532.0" y="266.0" text-anchor="middle">14</text>
+  <path d="M 67.0 238 C 67.0 200, 241.0 200, 241.0 232" fill="none" stroke="#E27B52" stroke-width="2.5"/>
+  <path d="M 241.0 240 l -6 -11 h 12 z" fill="#E27B52"/>
+  <text class="salto" x="154.0" y="230" text-anchor="middle">+5</text>
+  <path d="M 247.0 238 C 247.0 200, 421.0 200, 421.0 232" fill="none" stroke="#E27B52" stroke-width="2.5"/>
+  <path d="M 421.0 240 l -6 -11 h 12 z" fill="#E27B52"/>
+  <text class="salto" x="334.0" y="230" text-anchor="middle">+5</text>
+  <path d="M 15 284 v 8 H 185 v -8" fill="none" stroke="#5BA39C" stroke-width="2"/>
+  <text class="lab" x="100.0" y="314" text-anchor="middle">prima riga</text>
+  <path d="M 195 284 v 8 H 365 v -8" fill="none" stroke="#5BA39C" stroke-width="2"/>
+  <text class="lab" x="280.0" y="314" text-anchor="middle">seconda riga</text>
+  <path d="M 375 284 v 8 H 545 v -8" fill="none" stroke="#5BA39C" stroke-width="2"/>
+  <text class="lab" x="460.0" y="314" text-anchor="middle">terza riga</text>
+</svg>

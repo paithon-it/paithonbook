@@ -12,16 +12,18 @@ modello di neurone artificiale che impara a riconoscere forme a partire da
 esempi. Il *New York Times* riferisce che cosa se ne aspetta la Marina: vi vede
 l'embrione di un computer elettronico che un giorno saprà camminare, parlare,
 vedere, scrivere, riprodursi e avere coscienza di sé. Due anni dopo l'idea
-diventa una macchina grande come un armadio, il *Mark I Perceptron*.
+diventa una macchina vera, il *Mark I Perceptron*, una fila di armadi pieni di
+circuiti.
 
-Sul davanti della macchina c'è una griglia di quattrocento fotocellule, che fa
-da occhio. Le fotocellule sono collegate a caso, con fili fissi, a un banco di
-cinquecentododici scatolette intermedie: ognuna riceve il segnale di un piccolo
-gruppo di fotocellule e dà il suo verdetto. Le manopole regolabili, cioè i pesi
-della macchina, non agiscono sulle fotocellule ma su questi verdetti: girarne
-una cambia quanto conta il verdetto di una scatoletta, e non quanto conta un
-singolo punto di luce. Ogni volta che la macchina sbaglia, un piccolo motore
-gira le manopole.
+L'occhio della macchina è una fotocamera su un treppiede, con una griglia di
+quattrocento fotocellule al posto della pellicola. Le fotocellule sono
+collegate a caso, con fili fissi, a un banco di cinquecentododici scatolette
+intermedie: ognuna riceve il segnale di un piccolo gruppo di fotocellule e dà
+il suo verdetto. Le manopole regolabili, cioè i pesi della macchina, non
+agiscono sulle fotocellule ma su questi verdetti: girarne una cambia quanto
+conta il verdetto di una scatoletta, e non quanto conta un singolo punto di
+luce. Ogni volta che la macchina sbaglia, dei piccoli motori girano le
+manopole.
 
 Il clamore era smisurato, e il campo ne avrebbe subito a lungo le conseguenze.
 Sotto quel clamore, tuttavia, c'era un'idea sobria e duratura: un neurone
@@ -31,8 +33,8 @@ l'elemento di base di ogni rete neurale.
 ## Un neurone fatto di aritmetica
 
 Un neurone biologico riceve segnali da altri neuroni, li combina ed emette un
-impulso se lo stimolo complessivo supera una soglia. [Rosenblatt formalizza
-questo meccanismo in tre operazioni: pesare gli ingressi, sommarli e
+impulso se lo stimolo complessivo supera una soglia. [Il percettrone riduce
+questo meccanismo a tre operazioni: pesare gli ingressi, sommarli e
 decidere]{.pt-matita}.
 
 Ogni ingresso arriva con un peso, che ne misura l'importanza. Chiamiamo $x_1$ il
@@ -59,11 +61,11 @@ contributi e aggiunge il bias $b$; la funzione di attivazione decide l'uscita.
 
 Stai per uscire di casa e devi decidere se prendere l'ombrello. Consideri due
 indizi: quanto è nuvoloso il cielo e che cosa dice l'app del meteo. A ciascun
-indizio dai un peso, perché all'app credi più che al colore del cielo; poi
-moltiplichi ogni indizio per il suo peso e sommi i risultati. Il bias è la tua
-indole di partenza: un pessimista, ad esempio, è orientato verso il "sì,
-prendilo" prima ancora di guardare il cielo. Se il totale raggiunge una soglia,
-esci con l'ombrello.
+indizio dai un peso, che dice quanto conta ogni suo punto; poi moltiplichi ogni
+indizio per il suo peso e sommi i risultati. Il bias è la tua indole di
+partenza: un pessimista, ad esempio, è orientato verso il "sì, prendilo" prima
+ancora di guardare il cielo. Se il totale raggiunge una soglia, esci con
+l'ombrello.
 
 Con due ingressi la somma si scrive
 
@@ -73,10 +75,10 @@ $$
 
 Proviamo con dei numeri. La nuvolosità vale $x_1 = 7$, su una scala da 0 a 10, e
 ha peso $w_1 = 0{,}3$. L'app che dice pioggia vale $x_2 = 1$, con peso
-$w_2 = 2$, perché dell'app ti fidi molto. L'indole è pessimista, $b = 0{,}5$. Il
-totale è $z = 0{,}3 \cdot 7 + 2 \cdot 1 + 0{,}5 = 4{,}6$. Se la tua regola è
-"esco con l'ombrello quando il totale arriva almeno a 3", oggi prendi
-l'ombrello.
+$w_2 = 2$: il suo sì conta quanto quasi sette punti di nuvolosità. L'indole è
+pessimista, $b = 0{,}5$. Il totale è
+$z = 0{,}3 \cdot 7 + 2 \cdot 1 + 0{,}5 = 4{,}6$. Se la tua regola è "esco con
+l'ombrello quando il totale arriva almeno a 3", oggi prendi l'ombrello.
 
 `````
 
@@ -212,18 +214,18 @@ direzione che riduce l'errore.
 
 Lo stesso neurone, con in più la freccia di ritorno: è questa freccia a
 distinguere un circuito che calcola da un modello che impara. Nel disegno il
-bias non è tenuto da parte come nella figura precedente, ma è un ingresso in più
-che vale sempre $1$, con il suo peso $w_0$. Le due scritture sono equivalenti,
-perché un peso moltiplicato per $1$ dà il peso stesso, e quindi $w_0$ fa da
-bias. Il vantaggio è che così anche il bias si corregge con la stessa regola
-degli altri pesi.
+bias non è tenuto da parte come nella {numref}`fig-neurone`, ma è un ingresso
+in più che vale sempre $1$, con il suo peso $w_0$. Le due scritture sono
+equivalenti, perché un peso moltiplicato per $1$ dà il peso stesso, e quindi
+$w_0$ fa da bias. Il vantaggio è che così anche il bias si corregge con la
+stessa regola degli altri pesi.
 ```
 
 La freccia di ritorno della {numref}`fig-neurone-con-retroazione` contiene, in
-piccolo, tutto ciò che si chiama addestramento. La funzione a gradino può
-lasciare il posto ad altre funzioni, e la correzione si può calcolare in un
-altro modo, ma lo schema resta questo: si misura lo scarto dalla risposta
-attesa e lo si riporta sui pesi.
+piccolo, l'addestramento di ogni rete a cui si mostrano le risposte giuste. La
+funzione a gradino può lasciare il posto ad altre funzioni, e la correzione si
+può calcolare in un altro modo, ma lo schema resta questo: si misura lo scarto
+dalla risposta attesa e lo si riporta sui pesi.
 
 ```{figure} ../figures/percettrone-impara.svg
 :name: fig-percettrone-impara
@@ -256,7 +258,7 @@ proporzione al valore che il suo indizio aveva quella mattina: quella di un
 indizio che segnava molto si sposta molto, quella di un indizio che segnava
 zero resta ferma. Si corregge chi ha parlato più forte.
 
-Lo spostamento si moltiplica poi per un numero piccolo che scegli tu, il
+Lo spostamento si moltiplica poi per un numero positivo che scegli tu, il
 learning rate (in italiano tasso di apprendimento, nel codice `eta`), che qui
 decide soltanto di quanto si spostano le manopole, e non che cosa risponde il
 neurone.
@@ -271,9 +273,9 @@ Questo vale però solo finché l'aritmetica è esatta. Il computer arrotonda, e
 ogni tanto un arrotondamento sull'ultima cifra basta a far andare le correzioni
 in un altro modo: il codice della porta AND, che risponde sì solo quando i due
 ingressi sono accesi tutti e due, ne mostra un caso. Il learning rate diventerà
-una scelta che conta davvero quando la correzione smetterà di essere fissa,
-nella {doc}`sezione sulla backpropagation
-</RetiNeurali/backpropagation>`.
+una scelta che conta davvero quando la correzione dipenderà anche da quanto la
+risposta è sbagliata, nella {doc}`sezione sulla
+backpropagation </RetiNeurali/backpropagation>`.
 
 Seguiamo per esteso la prima sera, con le manopole tutte a zero e il learning
 rate a $0{,}1$. Stamattina il cielo era quasi sereno, $x_1 = 1$, e l'app diceva
@@ -284,7 +286,7 @@ ed è la prima cosa che dovrà disimparare.
 Sei uscito con l'ombrello e c'era il sole: il neurone doveva dire $0$.
 La manopola della nuvolosità scende di $0{,}1 \cdot 1 = 0{,}1$; quella dell'app
 scende di $0{,}1 \cdot 0 = 0$, cioè resta ferma, perché l'app valeva zero: non
-ha detto niente, e non si corregge. Adesso le due manopole segnano
+ha aggiunto niente al totale, e non si corregge. Adesso le due manopole segnano
 $-0{,}1$ e $0$.
 
 Anche il bias scende di $0{,}1$, da $0$ a $-0{,}1$. Il bias è una manopola
@@ -297,29 +299,26 @@ Poi si ricomincia, e si ripassano più volte le stesse giornate: ogni passata
 completa su tutte le giornate è un'epoca, le `epoche` del codice. Quante
 giornate sbagliate servono prima che le manopole si fermino? Per rispondere,
 torna al foglio a quadretti con i puntini. Se fra il gruppo del sì e quello del
-no c'è un corridoio vuoto, prima o poi le manopole si fermano, e la larghezza
-del corridoio dice entro quando. Ad esempio, giornate chiaramente da ombrello o
-da pieno sole lasciano un corridoio largo, e bastano poche correzioni. Due
-giornate quasi identiche che vogliono risposte opposte, invece, lo restringono,
-e il numero massimo di correzioni cresce col quadrato di quanto il corridoio si
-stringe: ogni volta che il corridoio si dimezza, le correzioni che possono
-servire diventano quattro volte tante.
+no c'è un corridoio vuoto e dritto, prima o poi le manopole si fermano, e la
+larghezza del corridoio dice entro quando. Ad esempio, giornate chiaramente da
+ombrello o da pieno sole lasciano un corridoio largo, e bastano poche
+correzioni. Due giornate quasi identiche che vogliono risposte opposte, invece,
+lo restringono, e il numero massimo di correzioni cresce col quadrato di quanto
+il corridoio si stringe: ogni volta che il corridoio si dimezza, le correzioni
+che possono servire diventano quattro volte tante.
 
 La larghezza che conta, però, è quella in proporzione al disegno, non quella in
 centimetri. Se fotocopi il foglio ingrandendolo al doppio, il corridoio
 raddoppia, ma raddoppiano anche le distanze dei puntini dall'angolo del foglio,
 e il rapporto fra la larghezza del corridoio e quelle distanze resta lo stesso.
 
-Eppure il numero di correzioni cambia, e di solito aumenta. I due numeri di
-ogni giornata si misurano a partire dall'angolo, e la fotocopia li raddoppia;
-l’$1$ del bias non è una distanza sul foglio, e la fotocopia non lo raddoppia.
-Le correzioni restano le stesse soltanto se la retta passa per l'angolo, cioè se
-non c'è bias.
+Nel conto entra anche l'indizio del bias, che vale sempre $1$ e sul foglio non
+si vede. La fotocopia raddoppia le distanze e il corridoio, ma non quell’$1$:
+per questo il numero di correzioni può cambiare, anche se sul foglio la
+proporzione è la stessa.
 
-Aggiungere mille giornate, purché cadano dentro lo spazio già occupato dai
-puntini, non aggiunge nemmeno una correzione a quelle che possono servire:
-conta soltanto quanto è largo il corridoio rispetto alla distanza del puntino
-più lontano dall'angolo.
+Aggiungere mille giornate, invece, non aggiunge nemmeno una correzione a quelle
+che possono servire, purché ognuna cada fra i puntini del proprio gruppo.
 
 La macchina, però, non garantisce di trovare la retta più prudente. Si ferma
 appena nessun puntino resta dalla parte sbagliata, e la retta può restare lì,
@@ -362,33 +361,29 @@ Per questo il codice chiama `addestra` con $\eta = 1$, valore con cui tutte le
 operazioni restano sui numeri interi. Anche con questo valore la retta trovata,
 $2x_1 + x_2 - 3 = 0$, passa per $(1,1)$, e la convenzione $g(0) = 1$ mette quel
 punto dalla parte giusta. Il codice della porta AND prova anche gli altri due
-valori del learning rate e lo XOR, e stampa i pesi e il bias in unità di $\eta$
-e il totale sul caso $(1,0)$ al termine dell'addestramento. Il learning rate
+valori del learning rate, e al termine dell'addestramento stampa i pesi e il bias
+in unità di $\eta$ e il totale sul caso $(1,0)$; poi prova lo XOR. Il learning rate
 diventerà una scelta che conta nella
 {doc}`sezione sulla backpropagation </RetiNeurali/backpropagation>`, dove la
-correzione non sarà più proporzionale all'errore ma al gradiente di una loss.
+correzione dipenderà dal valore di $z$, e non più soltanto dal suo segno.
 
 Veniamo al teorema di convergenza del percettrone: se i dati sono linearmente
 separabili, l'algoritmo trova in un numero finito di passi un iperpiano che li
 separa. Rosenblatt lo dimostra in *Principles of Neurodynamics* (1962)
-{cite}`rosenblatt1962principles`, e non nell'articolo del 1958 che presenta il
-modello. Nella forma che si deve a Novikoff {cite}`novikoff1962convergence` il
-teorema dice di più, perché fornisce un limite esplicito: partendo da
-$\mathbf{w}=\mathbf{0}$, il numero di correzioni è al più $(R/\gamma)^2$.
+{cite}`rosenblatt1962principles`. Nella forma che si deve a Novikoff
+{cite}`novikoff1962convergence` il teorema dà un limite che non dipende dal
+numero di esempi: partendo da $\mathbf{w}=\mathbf{0}$, il numero di correzioni è
+al più $(R/\gamma)^2$.
 
-Qui $R = \max_i
-\lVert\mathbf{x}^{(i)}\rVert$ è la norma massima degli esempi e $\gamma$ è il
-margine geometrico del miglior separatore, cioè la distanza fra l'iperpiano e
-il punto più vicino, pari a metà della larghezza del corridoio vuoto fra le due
-classi. Il margine si misura nello stesso spazio in cui si lavora dopo aver
-assorbito il bias: $\gamma = \min_i |\mathbf{w}^{*\top}\mathbf{x}^{(i)}|$, con
-$\lVert\mathbf{w}^*\rVert = 1$. Senza quel vincolo il rapporto non sarebbe
-nemmeno un numero puro, perché basterebbe raddoppiare $\mathbf{w}^*$ per
-raddoppiare $\gamma$. Il limite vale per la
-versione senza bias, o con il bias assorbito come ingresso costante, cioè con
-l'artificio della {numref}`fig-neurone-con-retroazione`, l'ingresso sempre pari
-a $1$. Qui l'artificio è necessario, e una volta assorbito il bias quella
-coordinata in più entra anche in $R$.
+Il limite si enuncia per un iperpiano che passa per l'origine, quindi con il
+bias assorbito come nella {numref}`fig-neurone-con-retroazione`: a ogni esempio
+si aggiunge una coordinata che vale sempre $1$, e il bias ne è il peso. In
+questo spazio $R = \max_i \lVert\mathbf{x}^{(i)}\rVert$ è la norma massima degli
+esempi, coordinata in più compresa, e
+$\gamma = \min_i |\mathbf{w}^{*\top}\mathbf{x}^{(i)}|$ è il margine geometrico
+del miglior separatore, cioè la distanza fra l'iperpiano e l'esempio più vicino.
+Il vettore $\mathbf{w}^*$, normale a quell'iperpiano, ha norma $1$: senza questo
+vincolo basterebbe raddoppiarlo per raddoppiare $\gamma$.
 
 La dimostrazione si basa su due disuguaglianze. Scriviamo le etichette come
 $t^{(i)} = 2y^{(i)} - 1 \in \{-1,+1\}$: la $k$-esima correzione aggiunge
@@ -408,16 +403,14 @@ semplifica, e questa è un'altra conferma che qui non influisce sul risultato.
 
 Nel limite non compaiono né il numero di esempi né la dimensione dello spazio:
 conta soltanto il rapporto fra la distanza massima degli esempi dall'origine e
-il margine, cioè quanto è sottile il corridoio fra le due classi (la dimensione
-interviene solo attraverso $R$). Per questo raddoppiare il dataset, se la
-distanza massima e il margine restano gli stessi, non cambia il limite sul
-numero di correzioni. È lo stesso rapporto fra raggio e margine che
-determinava la garanzia della
+il margine. Per questo raddoppiare il dataset, se la distanza massima e il
+margine restano gli stessi, non cambia il limite sul numero di correzioni. È lo
+stesso rapporto fra raggio e margine che determinava la garanzia della
 {doc}`strada larga </TeoriaApprendimento/rademacher-margine>`, qui applicato a
 un'altra domanda: quante correzioni bastano. Il teorema, però, tace su un altro
 aspetto: l'iperpiano trovato è uno qualunque fra quelli che separano, senza
-alcuna garanzia di margine, che è invece ciò che cercano le
-{doc}`Support Vector Machine </MachineLearning/svm>`.
+alcuna garanzia di margine, che è invece ciò che cercano le {doc}`Support Vector
+Machine </MachineLearning/svm>`.
 
 In questa regola c'è già il germe dell'apprendimento moderno: è la discesa del
 gradiente stocastica, un esempio alla volta, applicata al *criterio del
@@ -434,11 +427,9 @@ $-t^{(i)}\mathbf{x}^{(i)}$ se l'etichetta è $-1$, zero se è $+1$. È questa
 scelta a far partire l'addestramento da $\mathbf{w} = \mathbf{0}$, dove il
 criterio vale già zero, cioè il suo minimo. Il criterio ha dunque una soluzione
 banale, il vettore nullo, e il separatore viene dalla dinamica dell'algoritmo,
-non dal minimo. La hinge, $\max\big(0,\,1 -
+non dal minimo. Se i dati sono separabili, la hinge, $\max\big(0,\,1 -
 t^{(i)}\,\mathbf{w}^\top\mathbf{x}^{(i)}\big)$, esclude quella soluzione grazie
-al suo margine. Resta il fatto che il criterio del percettrone è una loss
-lineare a tratti, con un punto angoloso dove il gradino salta: la discesa del
-gradiente su loss derivabili ovunque arriverà con la backpropagation.
+al suo margine.
 
 `````
 
@@ -512,11 +503,11 @@ separa le classi non esiste.
 {cite}`minsky1969perceptrons`, è ricordato per lo XOR, cioè per l'osservazione
 che un neurone solo non riesce a calcolarlo. Lo XOR ("o esclusivo") vale $1$
 quando i due ingressi sono diversi e $0$ quando sono uguali.
-Quell'osservazione, però, non era di Minsky e Papert. Che un elemento a soglia
-isolato tracci una retta e nient'altro si sapeva da decenni: già nel 1943, nel
-lavoro di McCulloch e Pitts, per calcolare le funzioni logiche gli elementi si
-collegavano fra loro, invece di usarne uno solo. Nel 1969 era materia da
-manuale.
+Quell'osservazione, però, non era di Minsky e Papert. Che un neurone solo
+tracci una retta e nient'altro si sapeva da tempo, e già nel 1943, nel lavoro
+di McCulloch e Pitts, un neurone solo bastava per le funzioni logiche più
+semplici, come AND e OR, mentre per le altre i neuroni si collegavano fra loro.
+Nel 1969 era materia da manuale.
 
 ```{figure} ../figures/xor-non-separabile.svg
 :name: fig-xor-non-separabile
@@ -526,22 +517,24 @@ manuale.
 La stessa retta della figura precedente, questa volta applicata ai quattro casi
 dello XOR. Sugli assi ci sono i due ingressi, che valgono $0$ o $1$, e ogni
 angolo del quadrato è uno dei quattro casi. Come nella figura precedente, il
-terracotta indica la classe con uscita $1$. Comunque la si ruoti, la retta
-lascia sempre due punti dalla parte sbagliata.
+terracotta indica la classe con uscita $1$. A ogni inclinazione mostrata la
+retta lascia due punti dalla parte sbagliata; spostandola se ne può recuperare
+uno, mai tutti e due.
 ```
 
 Rispetto alla {numref}`fig-percettrone-impara` la differenza è netta: là la
-rotazione finiva, qui non finisce mai. La {numref}`fig-xor-non-separabile` non
-è una dimostrazione, perché mostra alcune inclinazioni e non tutte quelle
-possibili; rende però evidente da dove viene l'ostacolo, cioè dal fatto che le
-due classi occupano angoli opposti del quadrato.
+retta trovava un'inclinazione che separa le classi, qui non la trova mai. La
+{numref}`fig-xor-non-separabile` non è una dimostrazione, perché mostra alcune
+inclinazioni e non tutte quelle possibili; rende però evidente da dove viene
+l'ostacolo, cioè dal fatto che le due classi occupano angoli opposti del
+quadrato.
 
 `````{tab} Elementare
 
 Sul foglio a quadretti i quattro casi dello XOR sono gli angoli di un quadrato
 di lato $1$, e i due che vogliono uscita $1$, $(0,1)$ e $(1,0)$, stanno in
-angoli opposti. Che nessuna retta li separi si verifica con pochi conti,
-guardando di che cosa è fatto il totale di ciascun caso.
+angoli opposti. Che nessuna retta li separi dagli altri due si verifica con
+pochi conti, guardando di che cosa è fatto il totale di ciascun caso.
 
 Il totale del caso $(1,1)$ contiene i due pesi più il bias. I totali di $(1,0)$
 e di $(0,1)$, i due casi misti con un ingresso acceso e uno spento, contengono
@@ -559,8 +552,8 @@ finisce per forza sopra lo zero, e il neurone dice $1$ dove doveva dire $0$. Un
 singolo percettrone, sullo XOR, è condannato a sbagliare almeno un caso.
 
 Adesso lascia provare la macchina con la regola delle correzioni: a ogni caso
-sbagliato la retta si sposta un po’. Dopo due o tre epoche [le quattro
-correzioni di ogni epoca si annullano fra loro, e alla fine la retta è tornata
+sbagliato la retta si sposta un po’. Dopo due epoche [le quattro correzioni di
+ogni epoca si annullano fra loro, e alla fine la retta è tornata
 dov'era]{.pt-matita}. L'epoca successiva è identica, e così quella dopo ancora.
 
 Vista da fuori, la macchina sembra rotta e ferma: dà sempre le stesse quattro
@@ -632,8 +625,8 @@ che ne guarda di più: quel numero si chiama **ordine**, e misura quanto il
 problema si lascia dividere in parti piccole.
 
 C'è un compito in cui questa macchina va malissimo: dire se i punti accesi sono
-in numero pari o dispari, problema che i matematici chiamano **parità**. Qui
-nessun ispettore può limitarsi alla propria zona, perché accendere o spegnere un
+in numero pari o dispari, problema che i matematici chiamano **parità**. Qui non
+basta che ogni ispettore guardi la propria zona, perché accendere o spegnere un
 punto qualunque, in un angolo qualunque, ribalta la risposta.
 
 Si potrebbe obiettare: e se ogni ispettore dicesse «nella mia zona gli accesi
@@ -643,8 +636,10 @@ pesi e confrontare il totale con una soglia. Per conoscere la parità
 dell'immagine intera, il capo dovrebbe contare quante zone hanno risposto
 «dispari» e dire se sono in numero pari o dispari; ma questo è di nuovo un
 problema di parità, lo stesso di partenza, e una somma pesata non lo risolve.
-Non resta che guardare l'immagine intera in un colpo solo, e allora l'ordine è
-grande quanto l'immagine.
+Un teorema di Minsky e Papert dimostra che nessun'altra divisione del lavoro
+funziona: almeno un ispettore deve guardare l'immagine intera in un colpo solo.
+L'ordine è allora grande quanto l'immagine, e il lavoro non si divide più in
+parti piccole.
 
 Un altro compito difficile è dire se una figura disegnata è tutta d'un pezzo o
 spezzata in due: più la figura è grande, più punti bisogna guardare insieme.
@@ -685,15 +680,17 @@ le caratteristiche, e non il limite di una retta]{.pt-matita}.
 
 `````
 
-Sulle reti a più strati, cioè sul punto per cui il libro è stato usato come
-una condanna, *Perceptrons* non dimostra niente, e lo dichiara: esprime il
-"giudizio intuitivo" che l'estensione al multistrato sia sterile, e chiede
-esplicitamente che qualcuno lo confermi o lo smentisca. Si tratta di una
-congettura, cioè di un'ipotesi che nessuno ha ancora dimostrato; gli autori la
-presentavano come tale, ma per vent'anni è stata letta come se fosse un
-teorema.
+Sulle reti a più strati, cioè sul punto per cui il libro è stato usato come una
+condanna, *Perceptrons* non dimostra nessun teorema paragonabile a quelli
+appena visti, e lo dichiara. Osserva che i limiti restano quando il numero di
+strati è fissato e ogni unità riceve soltanto pochi ingressi; per il caso
+generale esprime il "giudizio intuitivo" che l'estensione al multistrato sia
+sterile, e chiede esplicitamente che qualcuno lo confermi o lo smentisca. Si
+tratta di una congettura, cioè di un'ipotesi avanzata senza dimostrarla, che le
+reti a più strati di oggi smentiscono; gli autori la presentavano come tale, ma
+per vent'anni è stata letta come se fosse un teorema.
 
-La {numref}`fig-inverni-ai` riassume gli anni seguenti.
+La {numref}`fig-inverni-ai` riassume la vicenda, dal 1958 al 1980.
 
 ```{figure} ../figures/perceptron-primo-inverno-ai.svg
 :name: fig-inverni-ai
@@ -706,22 +703,25 @@ del 1973 in mezzo. La banda colorata è il primo inverno dell'AI.
 ```
 
 Seguirono anni difficili, che oggi si chiamano il primo inverno dell'AI: i
-finanziamenti vennero meno, i gruppi di ricerca si svuotarono e il campo quasi
-si fermò. *Perceptrons*, però, non fu la causa dei tagli veri, che arrivarono
-più tardi. Nel Regno Unito la causa fu il **rapporto Lighthill** del 1973, una
-stroncatura commissionata dallo Science Research Council che riguardava
-l'intelligenza artificiale nel suo insieme, e non soltanto le reti neurali.
-Negli Stati Uniti, negli stessi anni, la DARPA, che finanziava gran parte della
-ricerca sull'intelligenza artificiale, tagliò quella che non avesse uno scopo
-militare diretto.
+finanziamenti calarono in tutto il campo, e quelli per le reti neurali quasi si
+azzerarono. *Perceptrons*, però, non fu la causa dei tagli veri: quelli alle
+reti neurali erano cominciati prima del libro, nella seconda metà degli anni
+Sessanta, e quelli all'intero campo arrivarono più tardi. Nel Regno Unito la
+causa fu il **rapporto Lighthill** del 1973, una stroncatura commissionata
+dallo Science Research Council che riguardava l'intelligenza artificiale nel
+suo insieme, e non soltanto le reti neurali. Negli Stati Uniti, negli stessi
+anni, la DARPA, che finanziava gran parte della ricerca sull'intelligenza
+artificiale, tagliò quella che non avesse uno scopo militare diretto.
 
-I teoremi erano corretti e di portata limitata, perché riguardavano macchine a
-uno strato; il pubblico però ne ricavò che le reti neurali non funzionavano, e
-servì quasi un ventennio per rimediare. Il libro contribuì a spostare risorse
-verso l'altro modo di fare intelligenza artificiale, quello dei programmi con
-regole scritte a mano (l’**AI simbolica**). Gli stessi autori, però, già nel
-1969 indicavano il punto debole delle reti a più strati: nessuno aveva un
-metodo garantito per correggere i neuroni intermedi.
+I teoremi erano corretti e di portata limitata, perché riguardavano macchine
+con un solo strato di pesi regolabili; il pubblico però ne ricavò che le reti
+neurali non funzionavano, e servì quasi un ventennio per rimediare. Già negli
+anni Sessanta i fondi andavano in gran parte all'altro modo di fare
+intelligenza artificiale, quello dei programmi con regole scritte a mano
+(l’**AI simbolica**), e quella conclusione servì a giustificare la scelta
+{cite}`olazaran1996sociological`. Gli stessi autori, però, già nel 1969
+indicavano il punto debole delle reti a più strati: nessuno aveva un metodo
+garantito per correggere i neuroni intermedi.
 
 ## Oltre la linea: strati nascosti e non linearità
 
@@ -802,8 +802,7 @@ ingressi, la rete risponde $0, 1, 1, 0$, cioè la tabella dello XOR.
 - Il percettrone impara sbagliando: quando indovina non tocca niente, quando
   dice "no" e doveva dire "sì" alza i pesi, e viceversa. Ogni peso si sposta in
   proporzione a quanto valeva il suo ingresso in quell'esempio: si corregge chi
-  ha parlato più forte. Le correzioni sono piccole e si ripetono su tutti gli
-  esempi.
+  ha parlato più forte. Gli esempi si ripassano tutti, più volte.
 - Un neurone solo sa tracciare una retta fra le due classi, perché somma e
   confronta con una soglia: i casi in cui il totale è uguale alla soglia stanno
   tutti su una retta. Se una retta che separa le classi esiste, il neurone la
@@ -825,14 +824,15 @@ ingressi, la rete risponde $0, 1, 1, 0$, cioè la tabella dello XOR.
 - Un neurone artificiale calcola una somma pesata degli ingressi più un
   bias, $\mathbf{w}^\top\mathbf{x}+b$, e la fa passare in una funzione di
   attivazione.
-- Il percettrone impara correggendo i pesi in proporzione all'ingresso, perché
-  con il gradino l'errore vale sempre $0$, $+1$ o $-1$:
-  $w_i \leftarrow w_i + \eta\,(y-\hat{y})\,x_i$. Se i dati sono separabili e si
-  parte da $\mathbf{w}=\mathbf{0}$ con il bias assorbito, converge in al più
-  $(R/\gamma)^2$ correzioni, un limite che non dipende dal numero di esempi
-  ma dal rapporto fra la norma massima e il margine; l'iperpiano che trova però
-  è uno qualunque fra quelli che separano, senza garanzia di margine. Se i dati
-  non sono separabili, i pesi restano comunque limitati.
+- Il percettrone corregge i pesi solo quando sbaglia, in proporzione
+  all'ingresso: $w_i \leftarrow w_i + \eta\,(y-\hat{y})\,x_i$, dove con il
+  gradino l'errore $y-\hat{y}$ vale sempre $0$, $+1$ o $-1$. Se i dati sono
+  separabili e si parte da $\mathbf{w}=\mathbf{0}$ con il bias assorbito,
+  converge in al più $(R/\gamma)^2$ correzioni, un limite che non dipende dal
+  numero di esempi ma dal rapporto fra la norma massima e il margine;
+  l'iperpiano che trova però è uno qualunque fra quelli che separano, senza
+  garanzia di margine. Se i dati non sono separabili, i pesi restano comunque
+  limitati.
 - Un solo neurone è un classificatore lineare: separa lo spazio con un
   iperpiano e fallisce su problemi non separabili come lo XOR. Ciò che
   *Perceptrons* dimostra, però, riguarda l’ordine dei predicati (la parità su

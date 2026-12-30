@@ -29,7 +29,7 @@ una. Con i pulsanti di un joystick è possibile; con uno sterzo, un acceleratore
 o sette giunti che si muovono insieme, invece, le combinazioni sono infinite, e
 non è più possibile esaminarle tutte.
 
-I metodi a {doc}`gradiente di policy <policy-gradient>` (REINFORCE,
+I metodi {doc}`policy gradient <policy-gradient>` (REINFORCE,
 actor-critic, A3C, PPO) non hanno questo problema, perché imparano
 direttamente la policy, e una policy può restituire una quantità continua,
 come la spinta da dare a un motore, senza sceglierla da un elenco.
@@ -44,7 +44,7 @@ produce gradienti molto diversi fra loro. Su un robot vero, dove ogni
 tentativo richiede tempo e logora i componenti, sono due svantaggi pesanti.
 
 Servono quindi metodi che uniscano i pregi delle due famiglie: azioni continue,
-come nei metodi a gradiente di policy, e il riuso delle esperienze passate
+come nei metodi policy gradient, e il riuso delle esperienze passate
 attraverso la memoria di replay, come in DQN.
 
 ## Il problema del controllo continuo
@@ -115,10 +115,10 @@ schema actor-critic con policy deterministica esisteva già, anche con reti
 neurali piccole; [il contributo di DDPG è averlo reso stabile su reti profonde,
 applicandogli gli accorgimenti di DQN]{.pt-matita}.
 
-DDPG usa due reti che collaborano. L’attore riceve lo stato e propone
-un'azione precisa: la spinta da dare, un numero per ciascun motore, e non una
-distribuzione di probabilità sulle azioni possibili, come facevano i metodi a
-gradiente di policy. In altri termini la policy è deterministica: nello stesso
+DDPG usa due reti che collaborano. L’attore riceve lo stato e propone un'azione
+precisa: la spinta da dare, un numero per ciascun motore, e non una
+distribuzione di probabilità sulle azioni possibili, come facevano i metodi
+policy gradient. In altri termini la policy è deterministica: nello stesso
 stato produce sempre la stessa azione, senza estrazioni casuali, e da qui viene
 la seconda D della sigla.
 
@@ -181,7 +181,7 @@ $\mathbb{E}_{s\sim\rho^{\mu}}\big[\nabla_{\mathbf{a}} Q^{\mu}(s,\mathbf{a})
 \nabla_\theta\boldsymbol{\mu}_\theta(s)\big]$,
 con $\rho^\mu$ la distribuzione scontata degli stati che
 $\boldsymbol{\mu}_\theta$ visita e $Q^\mu$ il suo valore vero. Come nel
-teorema del gradiente di policy stocastico, la dipendenza degli stati visitati
+teorema del policy gradient stocastico, la dipendenza degli stati visitati
 da $\theta$ non va derivata.
 
 DDPG sostituisce $Q^\mu$ con il critico e $\rho^\mu$ con il buffer, e
@@ -222,7 +222,7 @@ dove $\phi'$ e $\theta'$ sono i parametri delle reti-target, che seguono le
 reti in addestramento con uno scorrimento lento (*Polyak averaging*):
 $\phi' \leftarrow \tau\phi + (1-\tau)\phi'$, con $\tau\ll 1$ (questo $\tau$ è
 un numero, il peso dello scorrimento, e non ha niente a che vedere con la
-traiettoria $\tau$ del gradiente di policy).
+traiettoria $\tau$ del policy gradient).
 
 Per esplorare, durante la raccolta delle esperienze si aggiunge rumore
 all'azione: $\mathbf{a} = \boldsymbol{\mu}_\theta(s) + \boldsymbol{\epsilon}$.

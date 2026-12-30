@@ -35,26 +35,28 @@ aggiunge una quantità fissa. Mettine due in catena: la prima moltiplica per $2$
 e aggiunge $1$, la seconda moltiplica per $3$ e aggiunge $1$. Insieme non fanno
 niente di nuovo, perché equivalgono a una sola macchinetta che moltiplica per
 $6$ e aggiunge $4$: l’$1$ aggiunto dalla prima passa per la seconda e diventa
-$3$, e a questo si somma l’$1$ della seconda. Puoi metterne in fila quante vuoi,
-e alla fine resta sempre una regola dello stesso tipo, «moltiplica e aggiungi»,
-che sul grafico è una retta. In uno strato vero le macchinette sono tante, una
-per ogni coppia formata da un numero che entra e uno che esce, e i loro numeri,
-scritti in una tabella, formano la matrice dei pesi. La conclusione però non
-cambia.
+$3$, e a questo si somma l’$1$ della seconda. Puoi metterne in fila quante
+vuoi, e alla fine resta sempre una regola dello stesso tipo, «moltiplica e
+aggiungi», che sul grafico è una retta. In uno strato vero le macchinette sono
+i neuroni, e ciascuna riceve molti numeri: moltiplica ognuno per un suo
+fattore, somma i risultati e aggiunge una sola quantità fissa. I fattori di
+tutte, scritti in una tabella, formano la matrice dei pesi. La conclusione però
+non cambia.
 
 Una rete fatta solo di strati di questo tipo, per quanto profonda, non è più
 potente di un neurone solo: per dividere i casi in due gruppi sa tracciare
-soltanto una retta. Non potrà mai imparare una spirale, una lettera scritta a
-mano o il tono di una frase. Fra uno strato e l'altro serve quindi una "piega",
+soltanto una retta. Non potrà mai separare, ad esempio, i punti di due spirali
+avvolte l'una nell'altra. Fra uno strato e l'altro serve quindi una "piega",
 cioè una funzione che *storce* i numeri invece di limitarsi a moltiplicarli e
 ad aggiungere qualcosa. È la funzione di attivazione, e dà alla rete la libertà
 di disegnare curve.
 
 La piega, però, non può essere una funzione qualunque. Per vederlo bisogna
 guardare come è fatto uno strato: le sue macchinette sono affiancate invece che
-in fila e lavorano tutte sullo stesso numero; il risultato di ciascuna passa
-per la piega, e poi i risultati si sommano, ciascuno con il proprio peso.
-Allargare lo strato vuol dire affiancare più macchinette.
+in fila e lavorano tutte sullo stesso ingresso, qui un numero solo; il
+risultato di ciascuna passa per la piega, e poi i risultati si sommano,
+ciascuno con il proprio peso. Allargare lo strato vuol dire affiancare più
+macchinette.
 
 Come piega scegliamo "eleva al quadrato": è una piega vera, ma il suo grafico è
 pur sempre una parabola. Chiediamo allo strato di ricalcare la curva di $x^3$
@@ -66,12 +68,14 @@ stanno fra $-1$ e $1$. Con ottocento lo scarto resta di quindici centesimi.
 
 Il motivo è che una somma di parabole è ancora una parabola, e la distanza fra
 quella curva e la parabola più vicina si può calcolare prima ancora di provare:
-quei quindici centesimi sono il muro che nessun allargamento supera.
-Con una piega che nessuna somma di parabole riesce a riprodurre, come la ReLU
-(che lascia passare i numeri positivi e azzera quelli negativi), allargare lo
-strato serve davvero. Dieci macchinette scendono a poco più di tre centesimi di
-scarto, più di quattro volte sotto il muro, e ottocento a meno di quattro
-centomillesimi, quasi quattromila volte sotto.
+quei quindici centesimi sono il muro che nessun allargamento supera. Con
+un'altra potenza, ad esempio il cubo, il muro si ripresenterebbe davanti ad
+altre curve. La ReLU, che lascia passare i numeri positivi e azzera quelli
+negativi, è fatta invece di due tratti dritti uniti da un angolo: sommandone
+molte si ottiene una linea spezzata che segue la curva sempre più da vicino, e
+allargare lo strato serve davvero. Dieci macchinette scendono a poco più di tre
+centesimi di scarto, più di quattro volte sotto il muro, e ottocento a meno di
+quattro centomillesimi, quasi quattromila volte sotto.
 
 In generale, se la piega è adatta, come la ReLU, e le macchinette affiancate
 sono abbastanza, lo strato si avvicina quanto si vuole a qualunque curva
@@ -220,7 +224,7 @@ neuroni lavorano.
 
 Negli strati nascosti si usano tre funzioni principali, riportate nella
 {numref}`fig-attivazioni`. A queste si aggiunge la softmax, che ha un compito
-diverso e lavora soltanto sull'ultimo strato.
+diverso e, in un classificatore, lavora sull'ultimo strato.
 
 ```{figure} ../figures/attivazioni-sigmoide-tanh-relu.svg
 :name: fig-attivazioni
@@ -236,13 +240,14 @@ la rete si spegne.
 
 ## La sigmoide: il primo interruttore morbido
 
-La **sigmoide** (*sigmoid*) è la prima attivazione derivabile, quella con cui
-la backpropagation del 1986 addestrava le reti. Trasforma qualunque numero in
-un valore compreso fra $0$ e $1$, e questo la rende comoda: un numero fra zero
-e uno si può leggere come un interruttore acceso a metà, oppure come la risposta
-alla domanda «quanto sono convinto?». È la stessa funzione della regressione
-logistica, il classificatore dell’{doc}`apprendimento supervisionato
-</MachineLearning/apprendimento-supervisionato>`.
+La **sigmoide** (*sigmoid*) è l'attivazione con cui la backpropagation del 1986
+addestrava le reti: a differenza del gradino è derivabile, cioè ha una pendenza
+in ogni punto. Trasforma qualunque numero in un valore compreso fra $0$ e $1$,
+e questo la rende comoda: un numero fra zero e uno si può leggere come un
+interruttore acceso a metà, oppure come la risposta alla domanda «quanto sono
+convinto?». È la stessa funzione della regressione logistica, il classificatore
+dell’{doc}`apprendimento
+supervisionato </MachineLearning/apprendimento-supervisionato>`.
 
 `````{tab} Elementare
 
@@ -266,7 +271,7 @@ di cinquanta volte meno.
 
 Questi due numeri approssimano la pendenza, ma non sono la pendenza vera, che
 misura quanto si muove l'uscita per un passo *piccolissimo*. Su un passo lungo
-uno si ottiene un valore un po’ più basso: vicino allo zero la pendenza vera è
+uno si ottiene un valore un po’ diverso: nello zero la pendenza vera è
 $0{,}25$, non $0{,}23$. Nelle code la differenza resta, ma i numeri in
 gioco sono tutti di pochi millesimi: la pendenza vera vale meno di tre millesimi
 in $-6$ e quasi sette millesimi in $-5$, e i quattro millesimi letti sulla
@@ -403,12 +408,13 @@ Il motivo sta nei numeri che entrano in un neurone, che sono le uscite dello
 strato precedente: con la sigmoide sono tutti positivi. La correzione di
 ciascun peso del neurone è il numero che arriva attraverso quel peso,
 moltiplicato per il gradiente che arriva dagli strati successivi, e questo
-gradiente è lo stesso per tutto il neurone. Di conseguenza le correzioni hanno
-tutte lo stesso segno: i pesi salgono tutti insieme o scendono tutti insieme.
-Se per migliorare bisogna alzare un peso e abbassarne un altro, la discesa del
-gradiente non può andarci in linea retta e procede a zig-zag, un passo in un
-verso e uno nell'altro. [Con lo zero al centro le uscite si bilanciano, i
-segni delle correzioni si mescolano, e la strada si raddrizza]{.pt-matita}.
+gradiente è lo stesso per tutto il neurone. Di conseguenza, su ogni singolo
+esempio, le correzioni hanno tutte il segno di quel gradiente: i pesi salgono
+tutti insieme o scendono tutti insieme. Se per migliorare bisogna alzare un
+peso e abbassarne un altro, la discesa del gradiente non può andarci in linea
+retta e procede a zig-zag, un passo in un verso e uno nell'altro. [Con lo zero
+al centro le uscite si bilanciano, i segni delle correzioni si mescolano, e la
+strada si raddrizza]{.pt-matita}.
 
 La tanh ha anche un secondo vantaggio, che si misura come per la sigmoide.
 Spostandosi di uno, da $0$ a $1$, l'uscita sale da $0$ a $0{,}76$, cioè di
@@ -465,22 +471,23 @@ da $20$ a $21$, l'uscita passa da $20$ a $21$ e cresce ancora di uno intero.
 Lontano dallo zero come vicino, la pendenza vale sempre $1$.
 
 Il gradiente che risale la rete, moltiplicato per $1$, resta quello di prima.
-Non si attenua a ogni passaggio come accadeva con la sigmoide, e quindi arriva
-fino ai primi strati anche in una rete che ne ha decine, passando per gli
-sportelli aperti; dove lo sportello è chiuso, invece, non passa niente. La
-ReLU, inoltre, è velocissima da calcolare, perché basta un confronto con lo
-zero.
+La ReLU non lo attenua a ogni passaggio come faceva la sigmoide e quindi, se i
+pesi hanno la grandezza giusta, il gradiente arriva fino ai primi strati anche
+in una rete che ne ha decine, passando per gli sportelli aperti dai numeri
+positivi; dove lo sportello è chiuso, invece, non passa niente. La ReLU,
+inoltre, è velocissima da calcolare, perché basta un confronto con lo zero.
 
 Anche la ReLU, però, spegne una parte del gradiente, e questo sembra riportarla
 ai problemi della sigmoide. La differenza sta nel punto e nel momento in cui il
 gradiente si spegne. La sigmoide lo attenuava sempre e dappertutto, riducendolo
 a un quarto per strato nel caso migliore. Lo sportello, invece, o lascia
 passare tutto o non lascia passare niente, e quali sportelli siano chiusi
-cambia da un esempio all'altro: il gradiente che si ferma in un punto passa da
-un'altra parte, e arriva comunque ai primi strati. Lo sportello chiuso ha anche
-un secondo effetto, che non riguarda il gradiente ma i numeri diretti verso
-l'uscita: in qualunque momento buona parte dei numeri esce a zero, e lo strato
-successivo riceve pochi numeri diversi da zero invece di tutti.
+cambia da un esempio all'altro: il gradiente che si ferma in un punto può
+passare da un'altra parte e arrivare lo stesso ai primi strati. Lo sportello
+chiuso ha anche un secondo effetto, che non riguarda il gradiente ma i numeri
+diretti verso l'uscita: in qualunque momento buona parte dei numeri esce a
+zero, e lo strato successivo riceve pochi numeri diversi da zero invece di
+tutti.
 
 Per la pendenza fa eccezione un punto solo, lo zero, dove la curva forma un
 angolo: è piatta da una parte e inclinata dall'altra, e non esiste una
@@ -538,12 +545,12 @@ coincidono, ma nessuno dei due è sbagliato: la differenza segnala il punto in
 cui la derivata non esiste, non un errore nel codice.
 
 [Per $x>0$ il gradiente vale $1$, quindi non c'è saturazione]{.pt-matita}, e
-lungo i cammini attivi il gradiente non svanisce. Questa proprietà ha
-contribuito, insieme all'inizializzazione e più tardi alle connessioni residue,
-a rendere addestrabili reti profonde senza pre-addestramento
-({cite}`nair2010rectified`; {cite}`glorot2011deep`; AlexNet,
-{cite}`krizhevsky2012imagenet`). La ReLU induce inoltre attivazioni sparse, con
-molti neuroni a zero.
+lungo i cammini attivi la ReLU non attenua il gradiente (possono ancora farlo
+le matrici dei pesi). Questa proprietà ha contribuito, insieme
+all'inizializzazione e più tardi alle connessioni residue, a rendere
+addestrabili reti profonde senza pre-addestramento ({cite}`nair2010rectified`;
+{cite}`glorot2011deep`; AlexNet, {cite}`krizhevsky2012imagenet`). La ReLU
+induce inoltre attivazioni sparse, con molti neuroni a zero.
 
 L'inconveniente è il fenomeno detto *dying ReLU*: un neurone la cui
 pre-attivazione $z$ resta negativa su tutti i dati ha gradiente nullo rispetto
@@ -567,21 +574,23 @@ $$
 \mathrm{LeakyReLU}(x) = \max(\alpha x,\, x),\qquad \alpha \ll 1 .
 $$
 
-Sulla stessa idea si basano la PReLU, in cui $\alpha$ viene appreso, la ELU e,
-nei Transformer moderni, la GELU {cite}`hendrycks2016gaussian`, definita come
-$x\,\Phi(x)$. La GELU è una ReLU smussata, in cui il gradino netto è sostituito
-da $\Phi$, la funzione di ripartizione della normale standard. Mettendo la
-sigmoide al posto di $\Phi$ si ottiene la SiLU, $x\,\sigma(x)$, detta anche
-Swish, che compare nelle reti di diffusione e, moltiplicata per un secondo ramo
-lineare, negli strati feed-forward SwiGLU dei modelli di linguaggio recenti
-{cite}`shazeer2020glu`.
+Nella PReLU la pendenza $\alpha$ viene appresa. La ELU usa invece sul ramo
+negativo $\alpha(e^{x}-1)$, che lontano dallo zero satura a $-\alpha$ (di
+solito $\alpha=1$). Nei Transformer moderni si incontra la GELU
+{cite}`hendrycks2016gaussian`, definita come $x\,\Phi(x)$, dove $\Phi$ è la
+funzione di ripartizione della normale standard. È una ReLU smussata: la ReLU è
+$x$ moltiplicato per un gradino, $0$ sui negativi e $1$ sui positivi, e la GELU
+mette $\Phi$ al posto del gradino. Mettendo la sigmoide al posto di $\Phi$ si
+ottiene la SiLU, $x\,\sigma(x)$, detta anche Swish, che compare nelle reti di
+diffusione e, moltiplicata per un secondo ramo lineare, negli strati
+feed-forward SwiGLU dei modelli di linguaggio recenti {cite}`shazeer2020glu`.
 
-La derivata della GELU, $\Phi(x) + x\,\Phi'(x)$, non somiglia a nessuna delle
-precedenti. Vale $1/2$ nell'origine e supera $1$, fino a circa $1{,}13$ in
-$x=\sqrt{2}$; diventa negativa a sinistra del minimo della funzione
-($x \approx -0{,}75$, dove la GELU vale circa $-0{,}17$) e tende a $0$ per
-$x \to -\infty$. Il lato negativo, quindi, satura come quello della ReLU, ma
-senza lo spigolo.
+La derivata della GELU, $\Phi(x) + x\,\Phi'(x)$, non resta fra $0$ e $1$, a
+differenza di quelle di sigmoide, `tanh` e ReLU. Vale $1/2$ nell'origine e
+supera $1$, fino a circa $1{,}13$ in $x=\sqrt{2}$; diventa negativa a sinistra
+del minimo della funzione ($x \approx -0{,}75$, dove la GELU vale circa
+$-0{,}17$) e tende a $0$ per $x \to -\infty$. Il lato negativo, quindi, satura
+come quello della ReLU, ma senza lo spigolo.
 
 Si noti che il termine $x\,\Phi'(x)$ non va confuso con la densità della
 normale, che qui indichiamo con $\Phi'$ per non usare $\varphi$ (altrove
@@ -593,10 +602,10 @@ grafico partendo dalla campana ottiene una curva sbagliata.
 
 ## Softmax: dalle uscite alle probabilità
 
-Le funzioni viste finora lavorano negli strati nascosti, su un numero alla
-volta. Quando la rete deve scegliere fra più risposte possibili, sull'ultimo
-strato serve invece una funzione che consideri *tutte* le uscite insieme e le
-trasformi in percentuali che sommano a $100$: la **softmax**.
+Le funzioni viste finora lavorano su un numero alla volta. Quando la rete deve
+scegliere fra più risposte possibili, sull'ultimo strato serve invece una
+funzione che consideri *tutte* le uscite insieme e le trasformi in percentuali
+che sommano a $100$: la **softmax**.
 
 `````{tab} Elementare
 
@@ -615,10 +624,10 @@ divide per il totale. In questo esempio $2{,}0$ diventa $7{,}39$, $1{,}0$
 diventa $2{,}72$ (cioè $e$ stesso) e $0{,}1$ diventa $1{,}11$; la somma è
 $11{,}22$, e $7{,}39 / 11{,}22$ dà il $66\%$.
 
-L'esponenziale ingrandisce di più i punteggi più alti, e per questo dà rilievo
-al primo: se si dividesse direttamente $2$ per la somma dei punteggi,
-$3{,}1$, si otterrebbe il $64{,}5\%$. L'esponenziale è anche il motivo per cui
-nessuna percentuale arriva mai a zero.
+Dividendo direttamente $2$ per la somma dei punteggi, $3{,}1$, si otterrebbe un
+valore simile, il $64{,}5\%$. Un punteggio però può essere anche negativo, e una
+percentuale negativa non avrebbe senso. L'esponenziale invece è sempre positivo,
+e per questo nessuna percentuale arriva mai a zero.
 
 Se si sottrae lo stesso numero a tutti i punteggi, le percentuali non cambiano,
 perché il suo effetto si semplifica fra il numeratore e il denominatore della
@@ -661,7 +670,7 @@ Nella maggior parte dei casi ci si può orientare così:
 
 | Dove | Scelta consigliata | Perché |
 |---|---|---|
-| Strati nascosti (scelta di partenza) | ReLU | veloce, il gradiente non si spegne, ottimo punto di partenza |
+| Strati nascosti (scelta di partenza) | ReLU | veloce, e dal lato positivo non si appiattisce mai |
 | Strati nascosti, neuroni "morti" | Leaky ReLU | un po’ di pendenza anche sui negativi |
 | Celle ricorrenti (le LSTM e le GRU della sezione sui modelli di sequenza, nel capitolo sul linguaggio naturale) | tanh + sigmoide | uscita centrata; la sigmoide fa da rubinetto, perché moltiplicare per un numero fra $0$ e $1$ è decidere quanta informazione lasciar passare |
 | Uscita, scelta fra due risposte (classificazione binaria) | sigmoide | una probabilità, mai $0$ né $1$ |
@@ -674,14 +683,14 @@ dipende dal problema e non dal gusto.
 
 ## In pratica, con NumPy
 
-In NumPy ogni funzione richiede una o due righe. La softmax ne chiede due in
-più, che corrispondono a due precauzioni. La prima è sottrarre il punteggio più
-alto prima di calcolare gli esponenziali: i numeri restano piccoli, il calcolo
-non va fuori scala e il risultato non cambia. La seconda è indicare su quali
-numeri fare la somma. Senza questa indicazione, se si passa alla funzione un
-gruppo di esempi tutti insieme, le percentuali sommano a $100$ sull'intero
-gruppo invece che su ciascun esempio: il risultato è sbagliato, ma non compare
-nessun messaggio d'errore.
+In NumPy ogni funzione richiede una riga, tranne la softmax, che ne richiede
+tre e ha bisogno di due precauzioni. La prima è sottrarre il punteggio più alto
+prima di calcolare gli esponenziali: i numeri restano piccoli, il calcolo non
+va fuori scala e il risultato non cambia. La seconda è indicare su quali numeri
+fare la somma. Senza questa indicazione, se si passa alla funzione un gruppo di
+esempi tutti insieme, le percentuali sommano a $100$ sull'intero gruppo invece
+che su ciascun esempio: il risultato è sbagliato, ma non compare nessun
+messaggio d'errore.
 
 ```python
 import numpy as np

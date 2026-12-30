@@ -29,11 +29,11 @@ registrate per ottenerne altre, come se fossero state riprese con l'auto un po�
 fuori centro {cite}`pomerleau1991efficient`. Quel lavoro in più, che poteva
 sembrare un capriccio, fu la sola cosa che tenne il furgone in carreggiata.
 
-Negli algoritmi di reinforcement learning, dal Q-learning al gradiente di
-policy, l'agente impara da una ricompensa, e la ricompensa è la parte
-difficile: scriverne una per una guida sicura o per una risposta utile è un
-problema aperto. [Se però qualcuno sa già svolgere il compito, quel problema si
-può aggirare]{.pt-matita}: invece di chiedergli di scrivere una funzione di
+Negli algoritmi di reinforcement learning, dal Q-learning al policy gradient,
+l'agente impara da una ricompensa, e la ricompensa è la parte difficile:
+scriverne una per una guida sicura o per una risposta utile è un problema
+aperto. [Se però qualcuno sa già svolgere il compito, quel problema si può
+aggirare]{.pt-matita}: invece di chiedergli di scrivere una funzione di
 ricompensa, gli si chiede di mostrare come si fa. L'imitazione è l'idea più
 ovvia di tutte, e proprio per questo bisogna capire perché non basta.
 
@@ -294,8 +294,8 @@ aggiornamento della ricompensa candidata, in un ciclo interno. **GAIL**
 {cite}`ho2016generative` elimina questo ciclo dando all'imitazione la forma di
 una GAN: un discriminatore $D(s,a)$ impara a distinguere le coppie prodotte
 dalla policy da quelle dell'esperto, e la policy si addestra con un metodo
-a gradiente di policy, usando $-\log D(s,a)$ come ricompensa. Il problema
-complessivo è
+policy gradient, usando $-\log D(s,a)$ come ricompensa. Il problema complessivo
+è
 
 $$
 \min_\pi \max_D \; \mathbb{E}_{\pi}\big[\log D(s,a)\big] +

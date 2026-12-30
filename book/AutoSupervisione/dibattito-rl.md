@@ -100,7 +100,7 @@ Il secondo argomento è strutturale e riguarda l’**assegnazione del credito**
 (*credit assignment*). Il ritorno $R$ osservato alla fine di una traiettoria
 $\tau = (s_0, a_0, \dots, s_{T-1}, a_{T-1})$ non dice quale delle $T$ azioni
 abbia contribuito al risultato. Consideriamo la forma più semplice del
-gradiente di policy, con la ricompensa assegnata soltanto alla fine
+policy gradient, con la ricompensa assegnata soltanto alla fine
 dell'episodio e senza sconto, che è il caso della ricompensa verificabile. Il
 ritorno accumulato dal passo $t$ in poi è allora lo stesso numero $R$ per ogni
 $t$, e la stima del gradiente diventa
@@ -618,7 +618,7 @@ model </WorldModels/overview>`.
   $10^5$ bit per esempio nel pre-addestramento auto-supervisionato (fra
   $2 \cdot 10^4$ e $4 \cdot 10^4$ con l'entropia reale del testo). La
   differenza è in ogni caso di quattro ordini di grandezza.
-- Assegnazione del credito: nella forma più semplice del gradiente di policy,
+- Assegnazione del credito: nella forma più semplice del policy gradient,
   con ricompensa solo terminale e senza sconto, lo stesso ritorno $R^{(m)}$
   moltiplica $\nabla_\theta \log \pi_\theta(a_t \mid s_t)$ per ogni $t$ della
   traiettoria. La linea di base riduce la varianza, il critico stima il

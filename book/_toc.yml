@@ -242,7 +242,7 @@ parts:
     - file: DeepReinforcementLearning/dqn.md
       title: Deep Q-Network (DQN)
     - file: DeepReinforcementLearning/policy-gradient.md
-      title: Gradiente di policy
+      title: Policy gradient
     - file: DeepReinforcementLearning/mcts-alphago.md
       title: MCTS e AlphaGo
     - file: DeepReinforcementLearning/controllo-continuo.md
@@ -306,6 +306,8 @@ parts:
       title: I grandi modelli linguistici
     - file: Transformers/mixture-of-experts.md
       title: Mixture of Experts
+    - file: Transformers/loop-transformer.md
+      title: Loop Transformer
     - file: Transformers/post-training.md
       title: Dopo il pre-addestramento
     - file: Transformers/rag.md

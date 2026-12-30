@@ -1,11 +1,11 @@
 # Le postille di questa pagina, una per capoverso del testo comune.
 # Ognuna vale finché la sua impronta combacia col testo del capoverso.
 - inizio: "Il programma era composto da due"
-  impronta: "532cc29c9d35"
-  postilla: "La mossa la trovò la ricerca; il gradiente di policy servì alla rete di valore"
+  impronta: "2d02d4989ab7"
+  postilla: "La mossa la trovò la ricerca; il policy gradient servì alla rete di valore"
 - inizio: "Come si insegna una strategia a"
-  impronta: "4bcb12b2de7a"
-  postilla: "Il valore si stima e poi si sceglie; il gradiente di policy decide direttamente"
+  impronta: "618eccd96d10"
+  postilla: "Il valore si stima e poi si sceglie; il policy gradient decide direttamente"
 - inizio: "In questi metodi la policy è"
   impronta: "e9b80b0852b0"
   postilla: "Un passo dei pesi nella direzione in cui il ritorno atteso cresce più in fretta"

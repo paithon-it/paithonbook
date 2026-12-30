@@ -253,6 +253,7 @@ un minuto.
 | `svg/quattro-ingredienti.py` | `fig-quattro-ingredienti` | `PINN/applicazioni-limiti.md` |
 | `svg/ramo-contestato.py` | `fig-ramo-contestato` | `SistemiMultiAgente/protocolli-e-consenso.md` |
 | `svg/repliche-in-ritardo.py` | `fig-repliche-in-ritardo` | `MLOps/capacita-e-costo.md` |
+| `svg/rimandi-che-raddoppiano.py` | `fig-rimandi-raddoppiano` | `Transformers/loop-transformer.md` |
 | `svg/scan-parallelo.py` | `fig-scan-parallelo` | `StateSpaceModel/mamba.md` |
 | `svg/scossa-che-resta.py` | `fig-scossa-che-resta` | `SerieTemporali/componenti-e-classici.md` |
 | `svg/soglie-che-sopravvivono.py` | `fig-soglie-sopravvivono` | `TeoriaApprendimento/pac.md` |

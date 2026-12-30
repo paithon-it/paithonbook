@@ -13,7 +13,7 @@
   impronta: "4758cbe6310f"
   postilla: "DDPG: l'actor-critic deterministico, già noto, reso stabile su reti profonde"
 - inizio: "DDPG usa due reti che collaborano."
-  impronta: "95d955edb009"
+  impronta: "9e1c8b76fd5d"
   postilla: "Attore deterministico: stesso stato, stessa azione, un numero per motore"
 - inizio: "Anche l'addestramento del critico è quello"
   impronta: "e88a61c7ce34"

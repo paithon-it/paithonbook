@@ -118,7 +118,10 @@ infine l'allineamento (RLHF, DPO), trattato nella sezione sul
 Un Transformer standard dedica a ogni token la stessa quantità di calcolo, che
 il token sia facile o difficile: se il modello ha sessanta strati, ad esempio,
 i passaggi sono sempre sessanta. L'idea di togliere questo vincolo risale al
-2018; per anni non ha avuto seguito, e poi è tornata per una strada diversa.
+2018; per anni non ha avuto seguito, e poi è tornata per una strada diversa. Un
+modo di ottenere un numero variabile di passaggi è ripetere gli stessi strati,
+come fa il {doc}`Loop Transformer <loop-transformer>`; qui ci chiediamo che cosa
+succede quando a decidere quante volte è la domanda stessa.
 
 `````{tab} Elementare
 

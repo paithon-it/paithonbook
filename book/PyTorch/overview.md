@@ -287,6 +287,10 @@ pacchetto predefinito non contiene le librerie CUDA (quello per macOS ha
 invece il supporto alla scheda grafica dei Mac con chip Apple), quindi la
 riga si riduce a `pip install torch torchvision`.
 
+Sui Mac con processore Intel quella riga si ferma con un errore, perché PyTorch
+non pubblica più pacchetti per quei computer: lì gli esempi si eseguono su
+Colab, di cui parla il {doc}`capitolo su Python </Python/overview>`.
+
 Un primo esempio mostra, in piccolo, i tensori e il calcolo automatico dei
 gradienti.
 

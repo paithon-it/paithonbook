@@ -792,13 +792,13 @@ pensiero continuo può tenere insieme più alternative, come una ricerca in
 ampiezza, mentre un token ne sceglie una sola.
 
 Il modello a **profondità ricorrente** di Geiping e colleghi
-{cite}`geiping2025scaling` non ha bisogno di scrivere i passaggi; un blocco di
-strati si ripete, a scelta di chi usa il modello, un numero qualunque di volte
-prima di produrre il token seguente, come il blocco a pesi condivisi
-dell’{doc}`Universal Transformer </Transformers/tendenzefuture>`. Nel lavoro il
-calcolo speso cresce fino a equivalere a un modello di 50 miliardi di
-parametri, partendo da uno di 3,5. Non richiede dati con catene di passaggi, e
-gli autori sperano che rappresenti un ragionamento che le parole non rendono
+{cite}`geiping2025scaling` non ha bisogno di scrivere i passaggi; prima di
+produrre il token seguente ripete un blocco di strati, come l’{doc}`Universal
+Transformer </Transformers/tendenzefuture>` e gli altri {doc}`Loop Transformer
+</Transformers/loop-transformer>`, e chi usa il modello sceglie quante volte.
+Nel lavoro il calcolo speso cresce fino a equivalere a un modello di 50 miliardi
+di parametri, partendo da uno di 3,5. Non richiede dati con catene di passaggi,
+e gli autori sperano che rappresenti un ragionamento che le parole non rendono
 facilmente.
 
 `````{tab} Elementare

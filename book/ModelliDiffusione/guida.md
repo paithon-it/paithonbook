@@ -481,7 +481,7 @@ importate dall'allineamento dei modelli linguistici e descritte nella
 **Ottimizzazione della ricompensa.** La catena di denoising si tratta come un
 processo decisionale di Markov, in cui lo stato è $\mathbf{x}_t$, l'azione è
 il passo verso $\mathbf{x}_{t-1}$ e la ricompensa $r(\mathbf{x}_0,c)$ viene
-assegnata solo alla fine. Sulla catena si applica un gradiente di policy
+assegnata solo alla fine. Sulla catena si applica un policy gradient
 {cite}`black2024training`; in alternativa, quando la ricompensa è
 differenziabile, si retropropaga direttamente attraverso il campionatore, ma
 per farlo occorre tenere in memoria l'intera traiettoria o ricalcolarla a
@@ -666,7 +666,7 @@ si usa.
   $\log\mathbb{E}[e^{h(\mathbf{x}_0)}]\approx h(\mathbb{E}[\mathbf{x}_0])$, che
   introduce un divario di Jensen sulla verosimiglianza $e^{h}$, tanto maggiore
   quanto più la posteriore è larga.
-- Allineamento: gradiente di policy sulla catena di denoising vista come
+- Allineamento: policy gradient sulla catena di denoising vista come
   MDP, oppure ottimizzazione diretta della preferenza su coppie. Il fallimento
   tipico è il *reward hacking*, che la regolarizzazione KL rallenta senza
   risolvere.

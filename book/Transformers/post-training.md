@@ -527,8 +527,8 @@ attiva </WorldModels/inferenza-attiva>` riprende questa identità e ne mostra la
 conseguenza: il termine che qui trattiene la policy, letto dall'altro lato, è
 lo stesso che altrove spinge un agente a cercare informazione.
 
-L'ottimizzazione usa PPO {cite}`schulman2017proximal`, l'algoritmo a gradiente
-di policy della {doc}`sezione su A3C e
+L'ottimizzazione usa PPO {cite}`schulman2017proximal`, l'algoritmo policy
+gradient della {doc}`sezione su A3C e
 PPO </DeepReinforcementLearning/policy-gradient>`, che aumenta la probabilità
 delle risposte con vantaggio positivo a piccoli passi controllati, per non
 destabilizzare la policy. In pratica l'ambiente è un *bandit*, fatto di un
@@ -547,11 +547,11 @@ ricompensa ottenuta e questa stima {cite}`ouyang2022training`.
 
 Nel passaggio da un gioco al linguaggio cambiano i nomi, ma il meccanismo resta
 lo stesso: la policy aumenta la probabilità delle azioni in proporzione al
-vantaggio che ricevono, come nel {doc}`gradiente di
-policy </DeepReinforcementLearning/policy-gradient>` che faceva vincere partite
-di Go. Qui l'azione è un'intera risposta, e il segnale viene dal reward model,
-addestrato a imitare i giudizi dei valutatori, invece che dalle regole di un
-gioco.
+vantaggio che ricevono, come nel {doc}`policy
+gradient </DeepReinforcementLearning/policy-gradient>` che faceva vincere
+partite di Go. Qui l'azione è un'intera risposta, e il segnale viene dal reward
+model, addestrato a imitare i giudizi dei valutatori, invece che dalle regole
+di un gioco.
 
 ## DPO: imparare dalle preferenze senza il giudice
 

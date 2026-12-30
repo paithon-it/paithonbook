@@ -111,11 +111,12 @@ prima di proseguire.
 
 `````{tab} Superiore
 
-Il gradiente rispetto ai pesi di uno strato profondo è un prodotto di molti
-fattori. Chiamiamo $\mathbf{z}_k$ gli ingressi dei neuroni dello strato $k$
-prima dell'attivazione, e $\boldsymbol{\delta}_k = \partial\mathcal{L}/\partial
-\mathbf{z}_k$ il gradiente della loss rispetto a quegli ingressi. La
-retropropagazione è la ricorsione $\boldsymbol{\delta}_{k-1} =
+Il gradiente rispetto ai pesi di uno strato lontano dall'uscita è un prodotto
+di molti fattori. Chiamiamo $\mathbf{z}_k$ gli ingressi dei neuroni dello
+strato $k$ prima dell'attivazione, e $\boldsymbol{\delta}_k =
+\partial\mathcal{L}/\partial \mathbf{z}_k$ il gradiente della loss rispetto a
+quegli ingressi. La retropropagazione è la ricorsione
+$\boldsymbol{\delta}_{k-1} =
 \operatorname{diag}\!\big(g'(\mathbf{z}_{k-1})\big)\,\mathbf{W}_k^\top
 \boldsymbol{\delta}_k$, e svolgendola dalla cima fino allo strato $\ell$ in una
 rete di $L$ strati si ottiene

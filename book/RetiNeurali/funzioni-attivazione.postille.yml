@@ -7,5 +7,5 @@
   impronta: "9e755a58577e"
   postilla: "Un'attivazione si giudica dalle pendenze, calcolate dall'uscita all'indietro"
 - inizio: "In NumPy ogni funzione richiede una"
-  impronta: "8bc0f0aa0bf3"
+  impronta: "dc1fcde90e88"
   postilla: "Softmax: sottrarre il punteggio più alto, e dire su quali numeri fare la somma"

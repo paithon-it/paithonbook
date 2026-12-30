@@ -695,13 +695,13 @@ si avvicina a quella vera. Questo stimatore è detto *sticking the landing*
 
 L’alternativa è lo stimatore a punteggio, $\nabla_\phi \mathbb{E}_{q_\phi}[f] =
 \mathbb{E}_{q_\phi}[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z} \mid
-\mathbf{x})]$, cioè il gradiente di policy di REINFORCE incontrato nella
-{doc}`sezione sul gradiente di
-policy </DeepReinforcementLearning/policy-gradient>`. Anche questo stimatore è
-non distorto, e ha il vantaggio decisivo di funzionare con variabili discrete,
-alle quali la riparametrizzazione non si applica. Di solito, però, ha una
-varianza maggiore (non sempre: con una funzione che oscilla rapidamente vale il
-contrario), e la differenza si può misurare.
+\mathbf{x})]$, cioè il policy gradient di REINFORCE incontrato nella
+{doc}`sezione sul policy
+gradient </DeepReinforcementLearning/policy-gradient>`. Anche questo stimatore
+è non distorto, e ha il vantaggio decisivo di funzionare con variabili
+discrete, alle quali la riparametrizzazione non si applica. Di solito, però, ha
+una varianza maggiore (non sempre: con una funzione che oscilla rapidamente
+vale il contrario), e la differenza si può misurare.
 
 `````
 
@@ -771,7 +771,7 @@ quadrato contro 2 al quadrato dà ventidue volte tanto.
 
 A parità di precisione, una varianza ventidue volte maggiore richiede ventidue
 volte i campioni. Lo stimatore a punteggio ha però un rimedio classico, la
-linea di base del gradiente di policy. Da $f$ si sottrae una costante, che non
+linea di base del policy gradient. Da $f$ si sottrae una costante, che non
 sposta la media perché il punteggio $\nabla_\mu \log q$ ha media nulla, e la si
 sceglie in modo da rendere minima la varianza (qui vale $\mu^2 + 3$). Con la
 linea di base la deviazione standard scende da 9,3 a 6,2, e il rapporto delle

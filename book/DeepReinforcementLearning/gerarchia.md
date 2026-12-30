@@ -483,7 +483,7 @@ dividono in due famiglie, a seconda di chi decide che cosa.
 La prima famiglia non stabilisce niente in anticipo, e fa imparare le opzioni
 insieme alla policy che le sceglie. L’**option-critic**
 {cite}`bacon2017optioncritic` applica alle opzioni il metodo del
-{doc}`gradiente di policy </DeepReinforcementLearning/policy-gradient>` per
+{doc}`policy gradient </DeepReinforcementLearning/policy-gradient>` per
 regolare che cosa fa ciascuna opzione e quando termina. Quale opzione conviene
 avviare si impara nello stesso tempo, con un metodo che l'architettura lascia
 libero: negli esperimenti degli autori è una variante del Q-learning. Nessuno
@@ -601,7 +601,7 @@ le FeUdal Networks.
   passi contro 8,6).
 - Trovare i sotto-obiettivi è il problema aperto. L’option-critic
   {cite}`bacon2017optioncritic` apprende sotto-policy e terminazioni con un
-  teorema del gradiente di policy per le opzioni, e chiede soltanto *quante*
+  teorema del policy gradient per le opzioni, e chiede soltanto *quante*
   opzioni usare; le FeUdal Networks {cite}`vezhnevets2017feudal` separano un
   manager lento, che fissa gli obiettivi, da un worker che li esegue; l’h-DQN
   {cite}`kulkarni2016hdqn` innesta i due livelli su una ricompensa intrinseca,

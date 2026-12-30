@@ -354,10 +354,10 @@ un vassoio ancora mezzo vuoto.
 uno *stream* e ritornano immediatamente]{.pt-matita}. La sincronizzazione
 avviene solo in punti precisi, che conviene conoscere perché sono anche i
 punti in cui il codice rallenta senza un motivo apparente: un `.item()`, un
-`.cpu()`, una `print` del tensore, un `if` che dipende da un valore calcolato
-sulla GPU. Ciascuno di questi costrutti è una barriera implicita, e per questo
-registrare nel log la loss a ogni passo può rallentare sensibilmente
-l'addestramento.
+`.cpu()`, un `.to(device)` dalla CPU senza `non_blocking=True`, una `print` del
+tensore, un `if` che dipende da un valore calcolato sulla GPU. Ciascuno di
+questi costrutti è una barriera implicita, e per questo registrare nel log la
+loss a ogni passo può rallentare sensibilmente l'addestramento.
 
 Per cronometrare correttamente si chiama `torch.cuda.synchronize()` prima di
 far partire il cronometro, in modo da svuotare la coda pregressa, e di nuovo

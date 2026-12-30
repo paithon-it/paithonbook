@@ -726,10 +726,10 @@ ancora il contenuto.
 - Una rete larga e piatta è universale in teoria, purché l'attivazione non sia
   polinomiale; l'universalità, però, garantisce l'esistenza della rete e non la
   possibilità di apprenderla. Esistono inoltre famiglie di funzioni che una
-  rete profonda rappresenta con pochi neuroni, mentre una rete meno profonda le
-  approssima, a errore fissato, solo con un numero esponenziale di neuroni. È
-  una separazione dimostrata su famiglie costruite, non una garanzia per ogni
-  funzione.
+  rete profonda rappresenta con un numero polinomiale di neuroni, mentre una
+  rete meno profonda le approssima, a errore fissato, solo con un numero
+  esponenziale di neuroni. È una separazione dimostrata su famiglie costruite,
+  non una garanzia per ogni funzione.
 ```
 `````
 

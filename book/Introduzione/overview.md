@@ -45,11 +45,11 @@ che riconosceva degli schemi, cioè frammenti di frase dalla forma fissa, come
 *copione*: un foglio di regole scritto a parte, che si poteva cambiare senza
 modificare il programma.
 
-Il copione più celebre si chiamava DOCTOR. Con questo copione il programma
-conversava come uno psicoterapeuta: riconosceva nella frase dell'utente uno
-schema noto e gliela restituiva riformulata. Ad esempio, «Mi sento infelice»
-diventava «pensa che venire qui la aiuterà a non sentirsi infelice?», e alla
-parola «madre» il programma rispondeva «mi parli della sua famiglia».
+Il copione più celebre si chiamava DOCTOR, e con questo il programma conversava
+come uno psicoterapeuta: riconosceva nella frase dell'utente uno schema noto e
+gliela restituiva riformulata. Ad esempio, «Mi sento infelice» diventava «pensa
+che venire qui la aiuterà a non sentirsi infelice?», e alla parola «madre» il
+programma rispondeva «mi parli della sua famiglia».
 
 Il programma non capiva niente, e la sua memoria si riduceva a una manciata di
 frasi dette in precedenza dall'utente: le conservava e le riprendeva quando
@@ -66,32 +66,28 @@ Il suo programma era soltanto una lista di istruzioni, o conteneva qualcosa di
 più? E se era un semplice programma, perché attribuirgli una parola così ricca
 di significato come l’*intelligenza*?
 
-Queste domande rimandano a una domanda più generale: che cos'è l'intelligenza
-artificiale? In inglese si dice *Artificial Intelligence*, e la sigla **AI** si
-incontra dappertutto. Ogni anno l'intelligenza artificiale si perfeziona, e
-ogni anno sembra sfuggire un po’ di più a una definizione precisa.
+Dietro queste domande ce n'è una più generale: che cos'è l'intelligenza
+artificiale (in inglese *Artificial Intelligence*, da cui la sigla **AI**)?
 
-Per ELIZA la risposta alla prima domanda è breve e deludente: era soltanto una
-lista di istruzioni. Per altri programmi questa risposta non basta, e dire che
-cosa sia l'intelligenza artificiale richiede più spazio. Bisogna prima vedere
-che cosa distingue un programma scritto riga per riga da un programma che
-ricava le proprie regole dagli esempi.
+Per ELIZA la risposta alla prima domanda è breve e deludente: una lista di
+istruzioni. Per altri programmi questa risposta non basta: bisogna vedere che
+cosa distingue un programma scritto riga per riga da un programma che ricava le
+proprie regole dagli esempi.
 
 In ELIZA la separazione fra il motore e il foglio delle regole è già un passo
-in quella direzione. Le regole, infatti, sono un testo che il programma legge,
-e un testo si può produrre anche senza scriverlo a mano. Nel 1966, però, ogni
-regola era ancora scritta da una persona, una per una.
-[L'apprendimento automatico comincia quando nessuno scrive più quel foglio e
-le regole si ricavano dagli esempi]{.pt-matita}.
+in quella direzione, perché al motore non importa da dove vengano le regole.
+Nel copione di ELIZA, però, ogni regola era scritta da una persona, una per
+una. [L'apprendimento automatico comincia quando nessuno scrive più quel foglio
+e le regole si ricavano dagli esempi]{.pt-matita}.
 
 In questo capitolo ripercorriamo le origini dell'intelligenza artificiale, dai
 sillogismi di Aristotele al seminario di Dartmouth e ai due inverni della
 disciplina. Definiamo poi che cos'è un algoritmo, partendo da quello di
 Euclide, e vediamo perché per molti compiti le regole si ricavano dagli esempi
-invece di essere scritte a mano. Riprendiamo quindi la funzione obiettivo,
-cioè il punteggio che l'addestramento fa salire, e spieghiamo perché i
-risultati di oggi sono arrivati così tardi. Seguono il primo programma in
-Python, i limiti di ciò che una macchina può calcolare e l'intelligenza
+invece di essere scritte a mano. Riprendiamo quindi la funzione obiettivo, cioè
+il punteggio che un programma cerca di far salire mentre impara, e spieghiamo
+perché i risultati di oggi sono arrivati così tardi. Seguono il primo programma
+in Python, i limiti di ciò che una macchina può calcolare e l'intelligenza
 artificiale nei robot.
 
 ## Le origini dell'intelligenza artificiale
@@ -109,19 +105,21 @@ la chiamava per nome. Dal novembre 2022, con ChatGPT, è diventata invece
 qualcosa con cui si conversa di proposito, e in pochi mesi il suo nome era noto
 a chiunque.
 
-Il salto che il pubblico ha percepito alla fine del 2022 era cominciato, in
-realtà, cinque anni prima, con un articolo del 2017 intitolato *Attention Is
-All You Need*, «l'attenzione è tutto ciò che serve»
-{cite}`vaswani2017attention`. Da quell'articolo è nata la famiglia di programmi
-con cui oggi si conversa, descritta nel {doc}`capitolo sui Transformer
-</Transformers/overview>`.
+Il salto che il pubblico ha percepito alla fine del 2022 era cominciato nel
+2017, con un articolo intitolato *Attention Is All You Need*, «l'attenzione è
+tutto ciò che serve» {cite}`vaswani2017attention`. L'articolo presentava un
+nuovo tipo di rete neurale (un programma che impara dagli esempi correggendo i
+numeri che contiene), il **Transformer**, che esamina le parole di una frase
+tutte insieme e per ciascuna stabilisce a quali altre dare peso. In «Anna vede
+Marta e le sorride», ad esempio, per interpretare «le» conta soprattutto
+«Marta». Da quell'articolo è nata la famiglia di programmi con cui oggi si
+conversa, descritta nel {doc}`capitolo sui
+Transformer </Transformers/overview>`.
 
-Nel 2022 si aggiunsero due novità: l'ultima fase dell'addestramento, condotta
-con istruzioni e giudizi forniti da persone {cite}`ouyang2022training`, e un
-luogo diverso in cui incontrare questa tecnologia. Prima era nascosta dentro
-servizi che facevano altro (traduci questa pagina, suggerisci un film), e
-nessuno le rivolgeva la parola; dal 2022 le si scrive direttamente, in una
-finestra di conversazione.
+Nel 2022 si aggiunsero due novità: l'ultima fase dell'addestramento, cioè della
+preparazione del programma, condotta con istruzioni e giudizi forniti da
+persone {cite}`ouyang2022training`, e una finestra di conversazione in cui
+scrivergli direttamente.
 
 Le domande da cui nasce l'AI, però, sono più antiche dei calcolatori: filosofi
 e matematici se le sono poste per duemila anni, come ricostruiscono Russell e
@@ -154,8 +152,9 @@ Cartesio avesse ragione, nessuna macchina potrebbe mai avere una mente.
 
 [^schickard]: Non è la prima di cui si abbia notizia. Wilhelm Schickard ne
     descrisse una a Keplero nel 1623 e di nuovo l'anno dopo, in due lettere che
-    sono quasi tutto quello che ce ne resta: la macchina andò distrutta in un
-    incendio e la sua esistenza si riscoprì solo tre secoli dopo.
+    sono quasi tutto quello che ce ne resta: l'esemplare destinato a Keplero
+    bruciò prima di essere finito, e dell'altro si è persa ogni traccia. Una
+    ricostruzione funzionante si ebbe solo nel 1960.
 
 I filosofi hanno posto quasi tutte le domande dell'AI, ma per passare a una
 scienza vera e propria serviva qualcosa che la filosofia non forniva. Una
@@ -165,13 +164,17 @@ quali passaggi del ragionamento fossero leciti, ma non come farli eseguire a
 una macchina.
 
 Servivano strumenti che a metà del Novecento la matematica possedeva già
-{cite}`russell2020artificial`. In particolare, la logica era diventata un
-calcolo, con simboli e regole come quelli dell'algebra (Boole nel 1847, Frege
-nel 1879). La probabilità permetteva di ragionare anche quando l'informazione è
-incerta. Una branca nuova, la teoria del calcolo, stabiliva poi che cosa un
-procedimento meccanico può calcolare e che cosa no. Questa teoria ha una
-{doc}`sezione tutta sua <calcolabile>`, perché quei limiti riguardano anche i
-programmi che imparano.
+{cite}`russell2020artificial`. La logica era diventata un calcolo, con simboli
+e regole come quelli dell'algebra, in cui però una lettera può stare per una
+frase invece che per un numero (Boole nel 1847, Frege nel 1879). Chiamiamo S la
+frase «Socrate è un uomo» e M «Socrate è mortale»: da S e da «se S, allora M»
+si ricava M, e il passaggio vale per qualunque coppia di frasi. La probabilità
+permetteva di ragionare anche quando l'informazione è incerta, ad esempio
+quando lo stesso sintomo può venire da due malattie. Una branca nuova, la
+**teoria della calcolabilità**, stabiliva poi che cosa un procedimento
+meccanico può calcolare e che cosa no. Questa teoria ha una {doc}`sezione tutta
+sua <calcolabile>`, perché quei limiti riguardano anche i programmi che
+imparano.
 
 Accanto a questi strumenti c'erano le discipline nate per guidare le decisioni.
 La **ricerca operativa** studia come scegliere il piano migliore quando le
@@ -179,7 +182,8 @@ risorse sono scarse, ad esempio quali camion mandare su quali strade. La
 **teoria del controllo** studia come tenere un sistema sulla rotta voluta
 correggendolo di continuo, ed è la matematica del termostato e del pilota
 automatico. La **teoria dei giochi** studia come decidere quando dall'altra
-parte c'è qualcuno che decide a sua volta.
+parte c'è qualcuno che decide a sua volta, ad esempio quale prezzo fissare
+mentre un concorrente fissa il suo.
 
 Viste da vicino, queste discipline procedevano in fondo allo stesso modo.
 Ognuna definiva un punteggio che misura il risultato delle decisioni prese:
@@ -198,10 +202,9 @@ L'AI e la teoria del controllo restano comunque due campi distinti, perché l'AI
 nacque in parte per superare i limiti della teoria del controllo
 {cite}`russell2020artificial`. La matematica del controllo sapeva tenere in
 rotta un sistema descritto da pochi numeri che cambiano nel tempo (la velocità,
-la temperatura, l'angolo del timone), ma non andava oltre. Capire una frase,
-riconoscere che cosa c'è in una fotografia, decidere in quale ordine compiere
-le azioni che portano a un obiettivo: questi problemi erano del tutto estranei
-al suo campo d'azione.
+la temperatura, l'angolo del timone). Capire una frase, riconoscere che cosa
+c'è in una fotografia, decidere in quale ordine compiere le azioni che portano
+a un obiettivo erano invece problemi del tutto estranei al suo campo d'azione.
 
 Nel 1950 Alan Turing propose di sostituire la domanda «le macchine possono
 pensare?» con un esperimento concreto, il *gioco dell'imitazione*, oggi noto
@@ -210,12 +213,12 @@ dall'altra parte c'è una persona o un programma, la domanda di partenza si può
 mettere da parte {cite}`turing1950computing`.[^gioco-imitazione]
 
 [^gioco-imitazione]: Nella forma in cui Turing lo introduce il gioco non
-    riguarda affatto le macchine: i giocatori sono tre, un uomo, una donna e un
-    interrogante che deve indovinare chi dei due sia l'uomo. La macchina entra
-    subito dopo, e la domanda diventa: che succede se a fare
-    quella parte è un calcolatore? La versione «umano contro programma» che
-    tutti chiamano test di Turing è la lettura moderna, non l'esperimento
-    originale.
+    riguarda le macchine. I giocatori sono tre: un uomo, una donna e un
+    interrogante, che fa domande per iscritto da un'altra stanza e deve capire
+    chi sia l'uomo e chi la donna. L'uomo cerca di ingannarlo, la donna di
+    aiutarlo. Turing chiede poi che cosa succeda se al posto dell'uomo gioca una
+    macchina, e qualche pagina dopo mette un uomo al posto della donna: nasce
+    così la versione «umano contro programma» che oggi si chiama test di Turing.
 
 Il gioco misura soltanto se la conversazione è credibile, e non dice se
 dall'altra parte qualcuno abbia capito. ELIZA, ad esempio, non comprendeva
@@ -249,67 +252,76 @@ al taglio dei finanziamenti.
 Il primo inverno arriva negli anni Settanta. Le promesse del decennio
 precedente (una macchina che traduce, che dimostra teoremi, che vede) non erano
 state mantenute nei tempi previsti. Nel 1973 un rapporto commissionato al
-matematico James Lighthill dallo Science Research Council britannico stroncò il
-campo, e di conseguenza il governo britannico decise di togliere i fondi alla
-ricerca sull'AI in tutte le università tranne due
+matematico James Lighthill dallo Science Research Council, un ente britannico
+che finanziava la ricerca, stroncò il campo: in nessuna sua parte, diceva, le
+scoperte avevano avuto il grande effetto promesso
+{cite}`lighthill1973artificial`. Di conseguenza il governo britannico decise di
+togliere i fondi alla ricerca sull'AI in tutte le università tranne due
 {cite}`russell2020artificial`.
 
 Il secondo inverno arriva alla fine degli anni Ottanta, quando entra in crisi
 il mercato dei **sistemi esperti**, cioè di programmi che racchiudevano in
-migliaia di regole scritte a mano le conoscenze di uno specialista. All'interno
-del loro campo ristretto i sistemi esperti funzionavano; appena fuori
-fallivano, perché ogni caso non previsto richiedeva una regola nuova. Chi ci
-lavorava chiamava questo problema il collo di bottiglia
-dell'acquisizione della conoscenza: le conoscenze esistevano, nella testa degli
-specialisti, ma tradurle in regole e tenere aggiornate le regole costava più di
-quanto rendesse.
+migliaia di regole scritte a mano le conoscenze di uno specialista. Un
+meccanico, ad esempio, avrebbe dettato regole come «se l'auto non parte e i
+fari non si accendono, controlla la batteria». All'interno del loro campo
+ristretto i sistemi esperti funzionavano; appena fuori fallivano, perché ogni
+caso non previsto richiedeva una regola nuova. Chi ci lavorava chiamava questo
+problema il collo di bottiglia dell'acquisizione della conoscenza: tradurre in
+regole ciò che gli specialisti avevano in testa, e tenere aggiornate le regole,
+costava più di quanto rendesse.
 
-A questo secondo inverno è seguito il modo di lavorare opposto, che consiste
-nel ricavare le regole dagli esempi invece di scriverle a mano. Oltre ai due
-inverni che hanno riguardato tutto il campo, le reti neurali ne hanno
-attraversato uno tutto loro, raccontato per esteso nel
-{doc}`capitolo che porta il loro nome
-</RetiNeurali/overview>`.
+Anche per questo si passò al modo di lavorare opposto, cioè ricavare
+le regole dagli esempi invece di scriverle a mano. Oltre ai due inverni che
+hanno riguardato tutto il campo, le reti neurali ne hanno attraversato uno
+tutto loro, raccontato nel {doc}`capitolo che porta il loro
+nome </RetiNeurali/overview>`.
 
-Quell'inverno comincia nel 1969, con *Perceptrons* di Minsky e Papert, che
-dimostrava i limiti del percettrone, la versione più semplice di quelle reti
-{cite}`minsky1969perceptrons`. Si intreccia poi con l'inverno degli anni
-Settanta, perché i tagli seguiti al rapporto Lighthill colpirono tutto il
-campo.
+Quell'inverno si fa cominciare nel 1969, con *Perceptrons* di Minsky e Papert,
+che dimostrava i limiti del percettrone, la versione più semplice di quelle
+reti: il più noto è che, davanti a due interruttori, il percettrone non può
+imparare a riconoscere quando ne è acceso uno solo
+{cite}`minsky1969perceptrons`. Il percettrone, infatti, dà un peso a ciascun
+interruttore, somma i pesi di quelli accesi e risponde sì se il totale
+raggiunge una soglia, che con entrambi spenti non è raggiunta. Se per
+raggiungerla ne basta uno, qualunque sia, due insieme bastano a maggior
+ragione. Una rete a più strati, cioè con più passaggi di calcolo uno dopo
+l'altro, invece ci riesce, ma mancava un metodo collaudato per addestrarla.
+Quell'inverno si intreccia poi con l'inverno degli anni Settanta, perché i
+tagli seguiti al rapporto Lighthill colpirono tutto il campo.
 
 L'inverno delle reti neurali finisce nel 1986, quando un articolo pubblicato su
 *Nature* da David Rumelhart, Geoffrey Hinton e Ronald Williams mostra come
 addestrare una rete a più strati. Il metodo si chiama **retropropagazione
-dell'errore** (*backpropagation*): per ciascuno dei numeri regolabili della
-rete calcola di quanto cambierebbe l'errore se quel numero venisse modificato
-di poco, e quindi in quale verso conviene correggerlo. Paul Werbos lo aveva
-formulato dodici anni prima, nella sua tesi di dottorato
-{cite}`rumelhart1986learning,werbos1974beyond`.
+dell'errore** (*backpropagation*), perché parte dall'errore in uscita e torna
+indietro, strato dopo strato, verso l'ingresso: per ciascuno dei numeri
+regolabili della rete calcola di quanto cambierebbe l'errore, cioè la distanza
+fra la risposta data e quella giusta, se quel numero venisse modificato di
+poco. Si sa così come correggerlo: se aumentandolo l'errore cresce, va
+diminuito. Paul Werbos lo aveva formulato dodici anni prima, nella sua tesi di
+dottorato {cite}`rumelhart1986learning,werbos1974beyond`.
 
 Nel frattempo i programmi basati su regole scritte a mano ottenevano risultati
-notevoli, e non solo in laboratorio. Una delle auto che negli anni Novanta si
+notevoli anche fuori dai laboratori. Una delle auto che negli anni Novanta si
 guidavano da sole circolava sulle strade italiane, ed era una Lancia Thema. Si
 chiamava ARGO, e fu costruita a partire dal 1996 all'Università di Parma da un
 gruppo di ricercatori e ingegneri guidato da Alberto Broggi.
 
 L'auto vedeva la strada con due telecamere in bianco e nero montate in coppia,
-come i nostri due occhi. Le decisioni spettavano a un computer di bordo del
-tutto ordinario per l'epoca: un Pentium 200 MMX, un processore
-incomparabilmente più lento di quello del telefono che oggi tieni in tasca.
-ARGO sapeva sterzare da sola, restare al centro della corsia e accorgersi degli
-ostacoli davanti a sé. Nel giugno 1998, nella prova «MilleMiglia in
-Automatico», percorse circa 2.000 km sulle autostrade italiane, e per circa il
-94% del tragitto fu il programma a governare lo sterzo; l'acceleratore e il
-freno restavano affidati al guidatore.
+come i nostri due occhi. Le decisioni spettavano a un computer di bordo con un
+Pentium 200 MMX, un processore incomparabilmente più lento di quello del tuo
+telefono. ARGO sapeva sterzare da sola, restare al centro della corsia e
+accorgersi degli ostacoli davanti a sé. Nel giugno 1998, nella prova
+«MilleMiglia in Automatico», percorse circa 2.000 km sulle autostrade italiane,
+e per circa il 94% del tragitto fu il programma a governare lo sterzo;
+l'acceleratore e il freno restavano affidati al guidatore.
 
 ARGO non fu la prima: negli stessi anni la VaMP di Ernst Dickmanns viaggiava
 sulle autostrade europee, e la Navlab 5 della Carnegie Mellon University, in
-Pennsylvania, attraversava gli Stati Uniti. Di ARGO colpisce l'economia
-dei mezzi: mentre la VaMP trasportava armadi di elettronica costruita apposta,
-ARGO lavorava con due telecamere in bianco e nero e un personal computer di
-quelli che si compravano in negozio.
+Pennsylvania, attraversava gli Stati Uniti. Di ARGO colpisce l'economia dei
+mezzi: mentre la VaMP trasportava armadi di elettronica costruita apposta, ARGO
+usava un comune personal computer, uno di quelli che si compravano in negozio.
 
-In ARGO, però, non c'era niente che avesse imparato qualcosa. Le regole per
+ARGO, però, non aveva imparato niente. Le regole per
 riconoscere la corsia e gli ostacoli erano state scritte a mano, una alla
 volta, da qualcuno che sapeva già che aspetto ha una striscia bianca su un
 asfalto grigio.
@@ -323,9 +335,11 @@ viaggiavano a coppie: due erano in marcia mentre gli altri due si ricaricavano.
 In ogni coppia i furgoni procedevano in fila. Quello di testa apriva la strada,
 e ogni tanto una persona interveniva per scegliere il percorso o per risolvere
 le situazioni che il sistema non sapeva gestire; quello dietro seguiva il primo
-in completa autonomia. Non furono quindi tredicimila chilometri senza nessuno
-al volante: i furgoni che seguivano ne percorsero in tutto circa 8.300 in
-modalità autonoma. Nel 2010 era comunque un risultato senza precedenti.
+in completa autonomia. Non furono però tredicimila chilometri senza nessuno al
+volante: in alcuni giorni, per guasti, controlli e attese alle frontiere, la
+guida autonoma restò spenta, e i furgoni che seguivano percorsero in modalità
+autonoma circa 8.300 chilometri in tutto. Nel 2010 era comunque un risultato
+senza precedenti.
 
 ## Che cos'è un algoritmo
 
@@ -336,11 +350,10 @@ al-Khwarizmi, un matematico persiano del IX secolo, ma gli algoritmi sono più
 antichi della parola.
 
 Si ritiene che il primo algoritmo non banale sia quello di Euclide
-{cite}`russell2020artificial`, che oltre due millenni fa trovò il modo di
+{cite}`russell2020artificial`, che oltre due millenni fa descrisse il modo di
 calcolare il massimo comune divisore di due numeri. Applicato a $12$ e $8$, per
 esempio, l'algoritmo restituisce $4$. Il {doc}`primo programma
-<massimo_comune_divisore>` lo scrive in Python, dopo averne studiato il
-funzionamento.
+<massimo_comune_divisore>` lo scrive in Python.
 
 `````{tab} Elementare
 Il **massimo comune divisore** (MCD) di $12$ e $8$ è il numero più grande che
@@ -349,48 +362,61 @@ rettangolare di $12 \times 8$ mattonelle e vuoi ricoprirlo con piastrelle
 quadrate, tutte uguali, senza tagliarne nessuna. La piastrella più grande con
 cui ci riesci è quella da $4 \times 4$.
 
-Il procedimento di Euclide per trovare il MCD è elegante: dividi il numero più
-grande per il più piccolo e guarda il resto. Ad esempio, $12$ diviso $8$ dà
-resto $4$. Ora ripeti la divisione con il numero per cui hai appena diviso e
-con il resto: $8$ diviso $4$ dà resto $0$. Appena compare il resto zero, il MCD
-è il numero per cui hai appena diviso, cioè il divisore dell'ultima divisione
-(qui $4$). Non hai dovuto elencare i divisori né procedere per tentativi: sono
-bastate due divisioni. Se poi il resto è zero già alla prima divisione, vale la
-stessa regola e hai soltanto finito prima: $12$ diviso $6$ dà resto $0$, e il
-MCD è $6$.
+Per trovare il MCD con il procedimento di Euclide, dividi il numero più grande
+per il più piccolo e guarda il resto. Ad esempio, $12$ diviso $8$ dà resto $4$.
+Ora ripeti la divisione con il numero per cui hai appena diviso e con il resto:
+$8$ diviso $4$ dà resto $0$. Appena compare il resto zero, il MCD è il numero
+per cui hai appena diviso (qui $4$). Se il resto è zero già alla prima
+divisione, vale la stessa regola: $12$ diviso $6$ dà resto $0$, e il MCD è $6$.
 
-Perché il procedimento funziona si vede sul pavimento. Dal rettangolo di
-$12 \times 8$ ritaglia il quadrato più grande che ci sta, $8 \times 8$: avanza
-una striscia di $8 \times 4$, e la larghezza della striscia è proprio il resto
-della divisione. Una piastrella che copre senza tagli il pavimento intero copre
-senza tagli anche il quadrato ritagliato, e quindi anche la striscia che
-avanza; allo stesso modo, una piastrella che copre senza tagli la striscia
-copre anche il pavimento intero. Perciò [cercare la piastrella più grande per
-$12$ e $8$, o cercarla per $8$ e $4$, è lo stesso problema, solo più
+Perché il procedimento funziona si vede sul pavimento
+({numref}`fig-pavimento-euclide`). Dal rettangolo di $12 \times 8$ ritaglia il
+quadrato più grande che ci sta, $8 \times 8$: avanza una striscia di $8 \times
+4$, e la larghezza della striscia è il resto della divisione. Una piastrella
+che copre senza tagli il pavimento intero sta un numero intero di volte nel suo
+lato da $8$, che è anche il lato del quadrato: copre quindi il quadrato, e di
+conseguenza anche la striscia che avanza. Nel verso opposto, la striscia ha un
+lato da $8$, quindi una piastrella che la copre senza tagli copre anche il
+quadrato, e i due insieme fanno il pavimento. Perciò [cercare la piastrella più
+grande per $12$ e $8$, o cercarla per $8$ e $4$, è lo stesso problema, solo più
 piccolo]{.pt-matita}.
 
 Dalla striscia ritaglia poi due quadrati di $4 \times 4$: questa volta non
-avanza niente, e quando non avanza niente l'ultimo quadrato ritagliato è la
-piastrella cercata.
+avanza niente, e quindi l'ultimo quadrato ritagliato è la piastrella cercata.
+
+```{figure} ../figures/pavimento-euclide.svg
+:name: fig-pavimento-euclide
+:alt: "Un pavimento a quadretti di 12 per 8 mattonelle. A sinistra è ritagliato un quadrato di 8 per 8; a destra resta una striscia larga 4 e alta 8, divisa in due quadrati di 4 per 4. Due linee tratteggiate dividono anche il quadrato grande in quattro quadrati di 4 per 4."
+:width: 85%
+
+Il pavimento di $12 \times 8$ mattonelle: prima si ritaglia il quadrato di
+$8 \times 8$, poi la striscia che avanza si divide in due quadrati di
+$4 \times 4$. Le linee tratteggiate mostrano che la stessa piastrella copre
+senza tagli anche il quadrato grande.
+```
 
 Il vantaggio di questo procedimento è che le divisioni restano poche anche
 quando i numeri crescono. Per due numeri lunghi cento cifre ne bastano al
 massimo cinquecento, cinque per cifra. Se invece provassi i divisori uno per
-uno, cioè tutti i numeri fino al più piccolo dei due, dovresti fare un numero
-di divisioni che può arrivare a un $1$ seguito da cento zeri. È un numero
-enorme: gli atomi dell'intero universo osservabile si stimano intorno a un $1$
-seguito da ottanta zeri, un numero cento miliardi di miliardi di volte più
-piccolo.
+uno, cioè tutti i numeri fino al più piccolo dei due, le divisioni potrebbero
+arrivare a un $1$ seguito da cento zeri. Gli atomi dell'universo osservabile si
+stimano intorno a un $1$ seguito da ottanta zeri, un numero cento miliardi di
+miliardi di volte più piccolo.
 
 Che le divisioni siano poche, però, non vuol dire che il calcolo duri poco. Il
-numero delle divisioni cresce con la *lunghezza* dei numeri: al più cinque per
-ogni cifra in più, e in media meno di due. Ciascuna divisione, inoltre, su
-numeri da cento cifre richiede molto più lavoro che su numeri da una cifra.
+numero delle divisioni cresce con la *lunghezza* dei numeri, in media di quasi
+due per ogni cifra in più. Ciascuna divisione, inoltre, su numeri da cento
+cifre richiede molto più lavoro che su numeri da una cifra.
 `````
 
 `````{tab} Superiore
 Consideriamo due interi $a \ge 0$ e $b > 0$. L'algoritmo si basa sull'identità
-$\mathrm{MCD}(a, b) = \mathrm{MCD}(b,\, a \bmod b)$, dove $a \bmod b$ è il
+
+$$
+\mathrm{MCD}(a, b) = \mathrm{MCD}(b,\, a \bmod b),
+$$
+
+dove $a \bmod b$ è il
 resto della divisione intera, $0 \le a \bmod b < b$. Il caso base è
 $\mathrm{MCD}(a, 0) = a$ per $a > 0$, mentre $\mathrm{MCD}(0, 0)$ si pone
 uguale a $0$ per convenzione. Il ciclo termina, poiché a ogni passo il secondo
@@ -414,9 +440,8 @@ passi sono circa $\tfrac{12\ln 2}{\pi^2}\ln b$, poco meno di due per cifra
 {cite}`knuth1997seminumerical`.
 
 Per questa efficienza, e non solo per la sua antichità, l'idea di Euclide è
-ancora oggi presente nelle librerie standard di quasi tutti i linguaggi
-(`math.gcd` in Python, `std::gcd` in C++ dal 2017; la libreria standard del C
-non ha una funzione equivalente).
+ancora presente nelle librerie standard di molti linguaggi (in Python è
+`math.gcd`).
 
 Osserviamo che la stima riguarda il numero dei *passi*, e che il logaritmo è
 calcolato sul *valore* di $\min(a, b)$: per due numeri di $n$ cifre, quindi, i
@@ -428,18 +453,18 @@ numero di partenza. Il tempo totale è quindi $O(n^2)$, e non l’$n^3$ che si
 otterrebbe moltiplicando il numero dei passi per il costo massimo di una
 divisione.
 
-Le librerie non eseguono il ciclo in questa forma. CPython usa una
-variante, l'algoritmo di Lehmer, che lavora sulle cifre più significative in
-precisione singola ed evita molte divisioni su interi lunghi: la classe di
+Le librerie non eseguono il ciclo in questa forma. CPython, l'implementazione
+di riferimento di Python, usa una variante, l'algoritmo di Lehmer, che ricava i
+quozienti dalle cifre più significative, quante ne entrano in una parola del
+processore, ed evita così molte divisioni su interi lunghi: la classe di
 complessità resta $O(n^2)$, ma la costante è molto migliore. Per numeri enormi,
 librerie come GMP ricorrono ad algoritmi subquadratici di tipo *half-GCD*
 (Knuth, 1970; Schönhage, 1971), con costo $O(M(n)\log n)$, dove $M(n)$ è il
 costo di una moltiplicazione fra numeri di $n$ cifre.
 `````
 
-La {numref}`fig-euclide-scende` mostra lo stesso procedimento applicato a
-un'altra coppia di numeri, $60$ e $48$, la stessa su cui lavora il primo
-programma.
+La {numref}`fig-euclide-scende` mostra lo stesso procedimento applicato a $60$
+e $48$, la coppia su cui lavora il primo programma.
 
 ```{figure} ../figures/euclide-scende.svg
 :name: fig-euclide-scende
@@ -448,9 +473,9 @@ programma.
 
 La discesa di Euclide su 60 e 48: a ogni passo il divisore prende il posto del
 dividendo e il resto prende il posto del divisore, e così i numeri diventano
-sempre più piccoli. Quando il divisore arriva a zero il procedimento si ferma,
-e il numero rimasto a sinistra è il massimo comune divisore. In tutto bastano
-due divisioni, senza provare nemmeno un candidato.
+sempre più piccoli. Quando il resto è zero, al passo dopo è zero il divisore:
+il procedimento si ferma, e il numero rimasto a sinistra, nella casella del
+dividendo, è il massimo comune divisore. In tutto bastano due divisioni.
 ```
 
 ## Quando le regole non si scrivono
@@ -458,8 +483,7 @@ due divisioni, senza provare nemmeno un candidato.
 L'algoritmo di Euclide è una ricetta, e ogni ricetta ha un autore: qualcuno ha
 capito come si risolve il problema e ne ha scritto i passi. Per duemila anni
 tutti gli algoritmi sono nati così, e così nasce ancora la maggior parte dei
-programmi che usi ogni giorno: chi li ha scritti sapeva già che cosa dovevano
-fare, riga per riga.
+programmi che usi ogni giorno.
 
 Il limite delle ricette si vede bene con una fotografia. Per un computer una
 fotografia è un rettangolo di puntini, detti **pixel**, e ogni pixel è una
@@ -471,25 +495,24 @@ Prova ora a scrivere la ricetta per riconoscere un gatto in una fotografia. La
 ricetta non può parlare di orecchie a punta: deve dire che cosa fare con quei
 milioni di numeri, e deve funzionare anche quando il gatto è di spalle, in
 controluce o mezzo nascosto dietro una sedia. Nessuno è mai riuscito a
-scriverne una che funzioni in tutti i casi, e non per pigrizia: non conosciamo
+scriverne una che funzioni in tutti i casi: non conosciamo
 quella ricetta, anche se i nostri occhi e il nostro cervello la eseguono in un
 decimo di secondo.
 
-Dove la ricetta non si sa scrivere si segue un'altra strada. Invece di scrivere
-le regole, si raccolgono gli **esempi** (migliaia di fotografie con scritto
-accanto «gatto» oppure «non gatto») e si lascia che sia il programma a trovare
-che cosa distingue le une dalle altre. In altri termini, [nessuno scrive le
-regole: emergono dai dati]{.pt-matita}. È in questo senso che un programma
-*impara*; per lo stesso motivo, quando si lavora così, i dati contano quanto il
-codice.
+Dove la ricetta non si sa scrivere si raccolgono gli **esempi** (migliaia di
+fotografie con scritto accanto «gatto» oppure «non gatto») e si lascia che sia
+il programma a trovare che cosa distingue le une dalle altre. In altri termini,
+[nessuno scrive le regole: emergono dai dati]{.pt-matita}. È in questo senso
+che un programma *impara*; per lo stesso motivo, quando si lavora così, i dati
+contano quanto il codice.
 
 Contro l’idea di un programma che impara esiste un’obiezione vecchia di quasi
-due secoli, e una parte della sua storia si è svolta in Italia, a Torino. Nel
-1840 il matematico inglese Charles Babbage vi presentò il progetto della sua
-*macchina analitica*, un calcolatore fatto di ingranaggi. La macchina avrebbe
-dovuto eseguire una dopo l’altra le istruzioni scritte su schede di cartone
-perforate, un po’ come oggi un computer esegue un programma, ma non fu mai
-costruita.
+due secoli: una macchina sa fare soltanto ciò che le si ordina. Una parte della
+sua storia si è svolta a Torino. Nel 1840 il matematico inglese Charles Babbage
+vi presentò il progetto della sua *macchina analitica*, un calcolatore fatto di
+ingranaggi. La macchina avrebbe dovuto eseguire una dopo l’altra le istruzioni
+scritte su schede di cartone perforate, un po’ come oggi un computer esegue un
+programma, ma non fu mai costruita.
 
 La descrisse, in un articolo in francese, Luigi Federico Menabrea, un ufficiale
 del genio che insegnava all’Accademia militare di Torino e che quasi trent’anni
@@ -502,17 +525,17 @@ cosa noi sappiamo ordinarle di eseguire» {cite}`menabrea1843sketch`.
 
 Nello stesso articolo del 1950 in cui proponeva il suo test, Turing mise quella
 frase fra le obiezioni alle macchine pensanti e la chiamò «obiezione di Lady
-Lovelace» (Lady è il titolo nobiliare: è la stessa Ada Lovelace).
+Lovelace».
 
-Qualche pagina più avanti Turing riprese l’argomento con una proposta che
-esprime l’idea degli esempi con un’altra immagine. Invece di costruire una
-mente adulta, con tutte le regole già scritte al suo interno, proponeva di
-costruire la mente di un bambino e poi di educarla. La mente di un bambino,
-scriveva, è «qualcosa come un quaderno appena comprato in cartoleria», con poco
-meccanismo e molti fogli bianchi {cite}`turing1950computing`. Il quaderno
-bianco corrisponde al programma prima che abbia visto le fotografie;
-l’educazione corrisponde alle migliaia di fotografie con scritto accanto
-«gatto» oppure «non gatto».
+Qualche pagina più avanti Turing riprese l’argomento con una proposta. Invece
+di costruire una mente adulta, con tutte le regole già scritte al suo interno,
+proponeva di costruire la mente di un bambino e poi di educarla. La mente di un
+bambino, scriveva, è «qualcosa come un quaderno appena comprato in cartoleria»,
+con poco meccanismo e molti fogli bianchi {cite}`turing1950computing`. Il
+quaderno bianco corrisponde al programma prima che abbia visto le fotografie;
+l’educazione corrisponde alle fotografie con la risposta scritta accanto. Anche
+una macchina così esegue degli ordini, ma l’ordine è di imparare, e nessuno ha
+scritto le regole che ricava dagli esempi.
 
 La fase in cui il programma esamina gli esempi e modifica sé stesso si chiama
 **addestramento**. Il risultato dell'addestramento, cioè il programma già
@@ -523,15 +546,15 @@ modificato e pronto a rispondere su fotografie che non ha mai visto, si chiama
 Le fotografie etichettate a mano, però, sono il caso più facile da raccontare,
 non l'unico né il più diffuso. La risposta giusta può anche essere già
 contenuta nel materiale di cui si dispone. In un testo, ad esempio, si nasconde
-la parola successiva e si chiede al programma di indovinarla. Le etichette,
-allora, sono tante quante le parole del testo e non costano niente, perché le
-fornisce il testo stesso.
+la parola successiva (dopo «il gatto dorme sul» c'è «divano») e si chiede al
+programma di indovinarla. Le etichette, allora, sono tante quante le parole del
+testo e non costano niente, perché le fornisce il testo stesso.
 
-Si svolge così la prima fase dell'addestramento dei modelli di cui oggi si
-parla di più. Quindi «imparare dagli esempi» non vuol dire per forza che
-qualcuno abbia etichettato qualcosa.
+Si svolge così la prima fase dell'addestramento dei modelli con cui oggi si
+conversa.
 
-Da questa idea derivano i tre nomi che si incontrano più spesso:
+Dall'idea di imparare dagli esempi derivano i tre nomi che si incontrano più
+spesso:
 
 - il **machine learning** (apprendimento automatico) è l'idea di
   ricavare le regole dagli esempi invece di scriverle a mano;
@@ -546,14 +569,15 @@ Da questa idea derivano i tre nomi che si incontrano più spesso:
   debba cercare;
 - il **reinforcement learning** (apprendimento per rinforzo) è il caso in cui
   gli esempi giusti non esistono e il programma impara dalle conseguenze delle
-  proprie azioni: prova, riceve un punteggio, riprova. È il caso che
-  incontreremo nella {doc}`sezione sulla robotica <applicazioni>`, con il
-  robot che impara a camminare.
+  proprie azioni: prova, riceve un punteggio, riprova. Lo incontreremo nella
+  {doc}`sezione sulla robotica <applicazioni>`, con il robot che impara a
+  camminare.
 
 Lo schema più diffuso rappresenta l'intelligenza artificiale, il machine
-learning e il deep learning come tre cerchi uno dentro l'altro. Per questi tre
-lo schema è corretto: il deep learning è un modo di fare machine learning, e il
-machine learning è un modo di fare intelligenza artificiale.
+learning e il deep learning come tre cerchi uno dentro l'altro
+({numref}`fig-ai-ml-dl`). Per questi tre lo schema è corretto: il deep learning
+è un modo di fare machine learning, e il machine learning è un modo di fare
+intelligenza artificiale.
 
 Il reinforcement learning è un altro tipo di machine learning, diverso
 dall'imparare da esempi con la risposta scritta accanto, perché l'unico
@@ -561,8 +585,19 @@ giudizio che il programma riceve è un punteggio. Può usare le reti profonde (e
 allora si parla di *deep reinforcement learning*) oppure farne a meno.
 L'intelligenza artificiale, infine, è più ampia di tutto il machine learning:
 comprende anche i programmi che ragionano su regole scritte a mano o che
-cercano fra le mosse possibili. Questa è la sua parte classica, la stessa a cui
-appartengono i sistemi esperti del secondo inverno.
+cercano fra le mosse possibili, come un programma di scacchi che prova le
+proprie mosse e le risposte dell'avversario. Questa è la sua parte classica, a
+cui appartengono i sistemi esperti del secondo inverno.
+
+```{figure} ../figures/ai-ml-dl-cerchi.svg
+:name: fig-ai-ml-dl
+:alt: "Tre cerchi uno dentro l'altro: l'intelligenza artificiale contiene il machine learning, che contiene il deep learning. Nella parte dell'intelligenza artificiale fuori dal machine learning stanno le regole scritte a mano e la ricerca fra le mosse. Un quarto cerchio tratteggiato, il reinforcement learning, sta dentro il machine learning e si sovrappone in parte al deep learning: la parte comune è il deep reinforcement learning."
+:width: 75%
+
+I tre cerchi, con l'aggiunta del reinforcement learning (tratteggiato): sta nel
+machine learning, e si sovrappone al deep learning solo quando usa le reti
+profonde.
+```
 
 Se ne ricava una definizione pratica, e provvisoria: l'intelligenza artificiale
 si occupa dei compiti per cui nessuno sa scrivere a mano una ricetta che
@@ -576,21 +611,18 @@ camminare un robot su un terreno qualunque, invece, la ricetta non esiste, e
 bisogna farla emergere dai dati.
 
 D'altra parte, la definizione include i sistemi esperti, che tentavano comunque
-di scrivere quella ricetta a mano, una regola alla volta. Il loro fallimento è
-una delle ragioni per cui oggi le regole si ricavano dagli esempi.
+di scrivere quella ricetta a mano, una regola alla volta.
 
-Possiamo ora tornare alla domanda su ELIZA. Quel programma non aveva niente di
-più di una lista di istruzioni, e per questo il suo incanto si sgretola appena
-lo si spiega. I programmi che imparano dagli esempi hanno qualcosa di più, ma è
+Possiamo ora tornare alla domanda su ELIZA, che era soltanto una lista di
+istruzioni. I programmi che imparano dagli esempi hanno qualcosa di più, ma è
 meno misterioso e più scomodo di quanto si immagini. Nessuno ha scritto le
-regole che questi programmi seguono e, nei modelli grandi, nessuno sa
-elencarle tutte, nemmeno chi li ha costruiti.
+regole che questi programmi seguono, ad esempio per riconoscere un gatto, e nei
+modelli grandi nessuno sa elencarle tutte, nemmeno chi li ha costruiti.
 
-Da questa caratteristica derivano sia i risultati sia i problemi. I metodi per
-esaminare comunque l'interno di un modello sono il tema di
+I metodi per esaminare comunque l'interno di un modello sono il tema di
 {doc}`Interpretabilità </Interpretabilita/overview>`; i danni che quei
-programmi possono causare sono il tema di {doc}`AI responsabile
-</AIResponsabile/overview>`.
+programmi possono causare sono il tema di {doc}`AI
+responsabile </AIResponsabile/overview>`.
 
 ## Il punteggio da far salire
 
@@ -604,7 +636,8 @@ l'addestramento.
 All'interno di un programma che impara c'è, quasi sempre, un elenco di numeri,
 spesso lunghissimo, detti **parametri**. Tutti insieme si indicano con la
 lettera greca $\theta$ (theta), e la funzione obiettivo, che dipende da essi,
-si scrive $J(\theta)$. L'addestramento modifica soltanto $\theta$, e il
+si scrive $J(\theta)$. Non è una moltiplicazione: si legge «il punteggio che si
+ottiene con quei parametri». L'addestramento modifica soltanto $\theta$, e il
 comportamento del programma cambia di conseguenza.
 
 `````{tab} Elementare
@@ -618,37 +651,38 @@ vuoi veder salire.
 Al suo interno il robot ha alcune manopole, che sono i suoi parametri: regolano
 quanto sterzare quando il sensore davanti si accende, quanto rallentare vicino
 a un mobile, quanto insistere dove il tappeto è sporco. Per migliorare il robot
-giri le manopole, guardi il punteggio che ottiene e le giri di nuovo. Qualunque
-regolazione dei parametri che porti il totale medio sopra $25$ è un
-miglioramento.
+si girano le manopole, si guarda il punteggio che ottiene e si girano di nuovo:
+è l'addestramento, e lo esegue un programma, non tu. Se in media il robot fa
+$25$ punti a giro, qualunque regolazione dei parametri che alzi quella media è
+un miglioramento.
 
-«Agire nel modo migliore possibile» vuol dire, in definitiva, scegliere le
-mosse che rendono quel punteggio il più alto possibile. Buona parte
-dell'intelligenza artificiale moderna funziona, in fondo, allo stesso modo: [si
-sceglie un numero da massimizzare (o un errore da rendere minimo) e si lascia
-che sia la macchina a scoprire come]{.pt-matita}.
+Buona parte dell'intelligenza artificiale moderna funziona allo stesso modo:
+[si sceglie un numero da massimizzare (o un errore da rendere minimo) e si
+lascia che sia la macchina a scoprire come]{.pt-matita}.
 
 Un giro solo, però, dice poco, perché ciò che conta è come il robot pulirà le
 stanze che non ha ancora visto, ad esempio il salotto con i mobili spostati o
 la casa di un amico. Quei giri futuri oggi non si possono misurare. Per questo
-si misurano i giri già fatti, si allena il robot su quelli e si spera che le
-stanze future somiglino a quelle già viste. Quanta fiducia meriti questa
-speranza è la domanda al centro del {doc}`capitolo sul machine learning
-</MachineLearning/overview>`.
+si prova il robot nelle stanze di oggi, si regolano le manopole in
+base ai punteggi ottenuti e si spera che le stanze future somiglino a quelle
+già viste. Il punteggio ottenuto lì, però, tende a promettere troppo, perché le
+manopole sono state scelte apposta per quelle. Quanto ci si possa fidare è la
+domanda al centro del {doc}`capitolo sul machine
+learning </MachineLearning/overview>`.
 
-C'è poi un punto debole: siamo noi a scrivere quel punteggio, e il punteggio
-non corrisponde mai *esattamente* a ciò che vogliamo. Un aspirapolvere premiato
-per ogni briciola raccolta, se è abbastanza bravo, può scoprire che gli
-conviene rovesciare il cestino e raccogliere le stesse briciole una seconda
-volta. Così ottiene il punteggio più alto e sporca il salotto: ha
-obbedito alla lettera, tradendo l'intenzione. Il fenomeno si chiama *reward
-hacking*, e lo racconta {doc}`Esplorazione e ricompensa
-</DeepReinforcementLearning/esplorazione-e-ricompensa>`, nelle pagine
-sull'imparare per tentativi ed errori con le reti neurali.
+C'è poi un punto debole: siamo noi a scrivere quel punteggio, e quasi mai
+corrisponde *esattamente* a ciò che vogliamo. Un aspirapolvere premiato per
+ogni briciola raccolta, se è abbastanza bravo, può scoprire che gli conviene
+rovesciare il cestino e raccogliere le stesse briciole una seconda volta. Con
+le $30$ briciole e i $5$ urti di prima fa $30 + 30 - 5 = 55$ punti invece di
+$25$, e per farli ha sporcato il salotto: ha obbedito alla lettera, tradendo
+l'intenzione. Il fenomeno si chiama **reward hacking**, e lo racconta
+{doc}`Esplorazione e
+ricompensa </DeepReinforcementLearning/esplorazione-e-ricompensa>`.
 `````
 
 `````{tab} Superiore
-Formalmente, descriviamo il comportamento del sistema con dei parametri
+Descriviamo il comportamento del sistema con dei parametri
 $\theta$ e ne misuriamo la qualità con un’**utilità attesa**
 
 $$
@@ -658,13 +692,17 @@ $$
 dove $\xi$ è una situazione (un esempio, un episodio), $U(\theta, \xi)$ è il
 punteggio che il sistema vi ottiene e $p_\theta$ è la distribuzione delle
 situazioni che il sistema incontrerà, cioè i dati che vedrà o l'ambiente in cui
-agirà. Nell'apprendimento supervisionato $p_\theta = p$ non dipende dai
-parametri, e $\theta$ agisce solo attraverso $U$. Nel reinforcement learning,
-invece, le azioni determinano gli stati visitati: di conseguenza $p_\theta$
-dipende da $\theta$, e questa dipendenza rende il gradiente di $J$ più
-difficile da stimare. Massimizzare $J$ equivale a minimizzare la perdita attesa
-(*loss*) $\mathcal{L}(\theta) = -J(\theta)$ e, assumendo che un ottimo esista,
-si cerca
+agirà. Ad esempio, per un classificatore di fotografie $\xi$ è una fotografia
+con la sua etichetta, $U$ vale $1$ se la risposta è giusta e $0$ altrimenti, e
+$J(\theta)$ è la probabilità di rispondere correttamente. Nell'apprendimento
+supervisionato, cioè da esempi con la risposta scritta accanto, $p_\theta = p$
+non dipende dai parametri, e $\theta$ agisce solo attraverso $U$. Nel
+reinforcement learning, invece, le azioni determinano gli stati visitati: di
+conseguenza $p_\theta$ dipende da $\theta$, e il gradiente di $J$ è più
+difficile da stimare, perché deve tenere conto anche di come cambiano le
+situazioni incontrate. Massimizzare $J$ equivale a minimizzare la perdita
+attesa (*loss*) $\mathcal{L}(\theta) = -J(\theta)$ e, assumendo che un ottimo
+esista, si cerca
 
 $$
 \theta^\star \in \arg\max_{\theta} J(\theta) = \arg\min_{\theta} \mathcal{L}(\theta),
@@ -672,11 +710,16 @@ $$
 
 dove $\theta^\star$ è una configurazione ottima dei parametri.
 
-La differenza fra *ottimizzare* e *imparare* è la seguente: il valore atteso
-$J$ non si può calcolare, perché la distribuzione rispetto a cui è definito è
-quella dei casi futuri, l'unica a cui durante l'addestramento non si ha
-accesso. In pratica si massimizza la media su $n$ situazioni già raccolte,
-$\hat{J}_n(\theta) = \frac{1}{n}\sum_{i=1}^{n} U(\theta, \xi_i)$, dove le
+*Imparare* non è soltanto *ottimizzare*: il valore atteso $J$ non si può
+calcolare, perché la distribuzione rispetto a cui è definito è quella dei casi
+futuri, l'unica a cui durante l'addestramento non si ha accesso. In pratica si
+massimizza la media su $n$ situazioni già raccolte,
+
+$$
+\hat{J}_n(\theta) = \frac{1}{n}\sum_{i=1}^{n} U(\theta, \xi_i),
+$$
+
+dove le
 $\xi_i$ sono estratte in modo indipendente dalla stessa $p$ (il caso
 supervisionato), e si spera che nel punto di massimo $\hat{\theta}$ il valore
 $J(\hat{\theta})$ sia alto.
@@ -685,12 +728,20 @@ Per un $\theta$ fissato, se $\mathbb{E}\,|U(\theta,\xi)| < \infty$, la legge
 dei grandi numeri garantisce $\hat{J}_n(\theta) \to J(\theta)$. Per
 $\hat{\theta}$, invece, questa garanzia non vale, perché il punto di massimo è
 stato scelto proprio in base a quei dati, e in media $\hat{J}_n(\hat{\theta})$
-non è inferiore a $J(\hat{\theta})$. Infatti
-$\mathbb{E}\,\hat{J}_n(\hat{\theta}) \ge \mathbb{E}\,\hat{J}_n(\theta^\star) =
-J(\theta^\star) \ge \mathbb{E}\,J(\hat{\theta})$. Tutto questo presuppone che i
-dati futuri provengano dalla stessa $p$ dei dati raccolti; quando questa
-ipotesi non vale si parla di *dataset shift*, il tema della sezione sui
-{doc}`dati che cambiano </MachineLearning/dati-che-cambiano>`.
+non è inferiore a $J(\hat{\theta})$: il punteggio sui dati raccolti tende a
+essere ottimistico. Infatti
+
+$$
+\mathbb{E}\,\hat{J}_n(\hat{\theta}) \ge \mathbb{E}\,\hat{J}_n(\theta^\star) =
+J(\theta^\star) \ge \mathbb{E}\,J(\hat{\theta}).
+$$
+
+Le due disuguaglianze valgono perché $\hat{\theta}$ massimizza $\hat{J}_n$ e
+$\theta^\star$ massimizza $J$, l'uguaglianza perché $\theta^\star$ non dipende
+dai dati. Tutto questo presuppone che i dati futuri provengano dalla stessa $p$
+dei dati raccolti; quando questa ipotesi non vale si parla di **dataset shift**,
+il tema della sezione sui {doc}`dati che
+cambiano </MachineLearning/dati-che-cambiano>`.
 
 Massimizzare $\hat{J}_n$ è la minimizzazione del rischio empirico
 (Vapnik): $-\hat{J}_n$ è il rischio empirico, $-J$ il rischio, e la loro
@@ -698,7 +749,12 @@ distanza è il divario di generalizzazione, di cui si occupa la {doc}`teoria
 dell'apprendimento </TeoriaApprendimento/overview>`.
 
 Nei modelli differenziabili il massimo si cerca salendo lungo il gradiente,
-$\theta \leftarrow \theta + \eta\,\nabla_\theta \hat{J}_n(\theta)$, dove $\eta$
+
+$$
+\theta \leftarrow \theta + \eta\,\nabla_\theta \hat{J}_n(\theta),
+$$
+
+dove $\eta$
 è il tasso di apprendimento. In generale, però, $\hat{J}_n$ non è concava, e la
 salita si arresta in un punto stazionario, che può essere un massimo locale e
 non necessariamente quello globale. In tal caso la catena di disuguaglianze sul
@@ -716,72 +772,76 @@ $\{f_\theta\}$ (un modello $f_\theta$ per ogni valore di $\theta$), purché
 l'ottimizzazione trovi un ottimo globale.
 
 Gran parte dei metodi di apprendimento sono varianti di questo schema. Ad
-esempio, la regressione minimizza un errore quadratico medio, la
-classificazione minimizza una cross-entropy, il reinforcement learning
-massimizza una ricompensa cumulata attesa. [Cambiano $\mathcal{L}$ e il modo di
-calcolare il minimo, non lo schema]{.pt-matita}.
+esempio, la regressione (prevedere un numero) minimizza di solito un errore
+quadratico medio; la classificazione (scegliere una categoria) una
+cross-entropy, che è grande quando il modello dà poca probabilità alla risposta
+giusta; il reinforcement learning massimizza una ricompensa cumulata attesa.
+[Cambiano $\mathcal{L}$ e il modo di calcolare il minimo, non lo
+schema]{.pt-matita}.
 
-Le eccezioni sono poche, e mostrano due modi di uscire da questo quadro. Le GAN
+Le eccezioni sono poche. Le GAN (*generative adversarial networks*)
 sostituiscono la minimizzazione di una funzione con l'equilibrio di un gioco
-fra due reti in competizione, e allora il valore della loss non indica più se
-l'addestramento procede bene.
+fra due reti in competizione, una che produce dati finti e una che cerca di
+distinguerli da quelli veri, e allora il valore della loss non indica più se
+l'addestramento procede bene, perché per ciascuna rete dipende anche dai
+progressi dell'altra.
 
-I metodi non parametrici come il k-NN, invece, non hanno parametri da stimare
-con l'addestramento e conservano i dati stessi. Si noti che «non
-parametrico» non vuol dire che non ci siano numeri da scegliere (ne restano,
-come il numero di vicini): vuol dire che ciò che il modello conserva cresce con
-i dati, invece di essere fissato in partenza.
+Il k-NN (*k-nearest neighbors*), un metodo non parametrico che risponde in base
+agli esempi più vicini a quello nuovo, non ha invece parametri da stimare con
+l'addestramento e conserva i dati stessi. Si noti che «non parametrico» non
+vuol dire che non ci siano numeri da scegliere (ne restano, come il numero di
+vicini): vuol dire che ciò che il modello conserva cresce con i dati, invece di
+essere fissato in partenza.
 
-A queste eccezioni si aggiunge un limite del quadro stesso, dichiarato dagli
-stessi autori che lo hanno reso canonico: $J$ è il punteggio che *scriviamo
-noi*, non quello che vogliamo davvero, e un sistema sufficientemente capace
-massimizza il primo anche a scapito del secondo. Il fenomeno si chiama *reward
-hacking*, e lo tratta {doc}`Esplorazione e ricompensa
-</DeepReinforcementLearning/esplorazione-e-ricompensa>`.
+A queste eccezioni si aggiunge un limite del quadro stesso, dichiarato da
+Russell e Norvig: $J$ è il punteggio che *scriviamo noi*, non quello che
+vogliamo davvero, e un sistema sufficientemente capace massimizza il primo
+anche a scapito del secondo. Il fenomeno si chiama **reward hacking**, e lo
+tratta {doc}`Esplorazione e
+ricompensa </DeepReinforcementLearning/esplorazione-e-ricompensa>`.
 `````
 
 ## Perché proprio adesso
 
 Se le regole si ricavano dagli esempi, servono molti esempi e macchine capaci
-di elaborarli. Questa osservazione risponde alla domanda che tutti si fanno:
-perché un campo nato negli anni Cinquanta ha dato i risultati di oggi solo dopo
-il 2012? [Servivano insieme i dati, la potenza di calcolo e gli algoritmi
-capaci di sfruttarli]{.pt-matita}, e per decenni è mancato almeno uno di questi
-elementi.
+di elaborarli. Si capisce allora perché un campo nato negli anni Cinquanta ha
+dato i risultati di oggi solo dopo il 2012, l'anno in cui una rete neurale,
+AlexNet, vinse con largo distacco la gara di riconoscimento di fotografie
+ImageNet {cite}`krizhevsky2012imagenet`. [Servivano insieme i dati, la potenza
+di calcolo e gli algoritmi capaci di sfruttarli]{.pt-matita}, e per decenni è
+mancato almeno uno di questi elementi.
 
 L'AI deve molto all'informatica e all'elettronica. Le hanno dato anzitutto i
-linguaggi con cui si scrivono i programmi, fra cui Python. Le hanno dato poi le
-**librerie**, cioè raccolte di codice già scritto e collaudato, che si usano
-invece di riscriverlo da capo (PyTorch, con cui addestreremo le reti neurali, e
-TensorFlow, una libreria equivalente nata in Google). Le hanno dato infine
-macchine sempre più veloci. All'inizio c'erano i processori ordinari, le CPU.
-Sono venute poi le schede grafiche, le GPU, che erano nate per i videogiochi e
-si sono rivelate adatte ad addestrare le reti neurali, perché eseguono
-moltissimi calcoli semplici contemporaneamente. Da ultimo sono arrivati i chip
-costruiti apposta per questo scopo, come le TPU di Google.
+linguaggi con cui si scrivono i programmi, fra cui Python, e le **librerie**,
+cioè raccolte di codice già scritto e collaudato, che si usano invece di
+riscriverlo (PyTorch, con cui addestreremo le reti neurali, e TensorFlow, una
+libreria equivalente nata in Google). Le hanno dato infine macchine sempre più
+veloci. All'inizio c'erano i processori ordinari, le CPU. Sono venute poi le
+schede grafiche, le GPU, che erano nate per i videogiochi e si sono rivelate
+adatte ad addestrare le reti neurali, perché eseguono moltissimi calcoli
+semplici contemporaneamente. Da ultimo sono arrivati i chip costruiti apposta
+per questo scopo, come le TPU di Google.
 
 L'AI è in debito anche con Internet, che ha permesso di raccogliere i dati su
 cui i modelli si addestrano, dalle grandi collezioni di immagini già
-etichettate, come ImageNet, al testo del web. Dati, potenza di calcolo e
-algoritmi sono arrivati insieme, e il {doc}`capitolo sul deep learning
-</DeepLearning/overview>` li riprende uno per uno. Quanto contino i dati e il
-calcolo, insieme alla dimensione del modello, si può anche misurare: è ciò che
-fanno le leggi di scala, descritte nella {doc}`sezione sui grandi modelli
-linguistici </Transformers/llm>`.
+etichettate, come ImageNet, al testo del web. Il {doc}`capitolo sul deep
+learning </DeepLearning/overview>` riprende uno per uno dati, potenza di
+calcolo e algoritmi. Quanto contino i dati e il calcolo, insieme alla
+dimensione del modello, cioè al numero dei suoi parametri, si può anche
+misurare: lo fanno le **leggi di scala**, cioè le curve che dicono come cala
+l'errore del modello quando questi ingredienti aumentano, descritte nella
+{doc}`sezione sui grandi modelli linguistici </Transformers/llm>`.
 
-Un modo di dire corrente chiama i dati «il petrolio del nostro secolo», cioè li
-descrive come un giacimento che qualcuno è andato a scavare. È più esatto
-descriverli come uno scarto, perché in gran parte nessuno li produce di
-proposito.
+Un modo di dire corrente chiama i dati «il petrolio del nostro secolo», cioè un
+giacimento che qualcuno è andato a scavare. È più esatto descriverli come uno
+scarto, perché in gran parte nessuno li produce di proposito.
 
 Alcuni dati, è vero, vengono prodotti apposta: una persona, ad esempio, ha
-etichettato a mano le fotografie con scritto accanto «gatto», ed è un lavoro
-retribuito. Sono però una piccola parte del totale, e costano molto perché sono
-l'eccezione. La maggior parte dei dati è quella che lasciamo dietro di noi
-mentre facciamo altro: quando cerchiamo un indirizzo, compriamo un libro,
-scriviamo a un amico, guardiamo un video fino in fondo o lo interrompiamo al
-secondo minuto. Questi dati sono la traccia del nostro passaggio, non il
-prodotto di un'intenzione.
+etichettato a mano le fotografie dei gatti, ed è un lavoro retribuito. Sono
+però una piccola parte del totale, anche perché costano. Gli altri li lasciamo
+dietro di noi mentre facciamo altro: quando cerchiamo un indirizzo, compriamo
+un libro, scriviamo in un forum, guardiamo un video fino in fondo o lo
+interrompiamo al secondo minuto.
 
 Di uno scarto di questo genere esiste un precedente su scala planetaria. Certi
 batteri, i cianobatteri, impararono a scomporre l'acqua con la luce del sole,
@@ -791,50 +851,49 @@ ossigeno {cite}`lyons2014rise`. Per i cianobatteri l'ossigeno era un
 sottoprodotto; per la vita di allora, cresciuta in un mondo che non ne aveva
 mai avuto, era un veleno.
 
-Per moltissimo tempo, però, non accadde nulla. I cianobatteri cominciarono
-forse tre miliardi di anni fa, ma l'aria restò com'era, perché l'ossigeno
-spariva subito, consumato dalle rocce e dai gas che incontrava. Solo intorno a
-due miliardi e trecento milioni di anni fa l'atmosfera cominciò a trattenerlo,
-e i livelli di oggi furono raggiunti ancora molto più tardi
-{cite}`lyons2014rise`: quasi ieri, su quella scala.
+I cianobatteri cominciarono forse tre miliardi di anni fa, ma per moltissimo
+tempo l'aria restò com'era, perché l'ossigeno spariva subito, consumato dalle
+rocce e dai gas che incontrava. Solo intorno a due miliardi e trecento milioni
+di anni fa l'atmosfera cominciò a trattenerlo, e i livelli di oggi furono
+raggiunti ancora molto più tardi {cite}`lyons2014rise`.
 
 Nel frattempo comparve una forma di vita che respirava quello scarto, e che
 dalla respirazione ricavava molta più energia di qualunque modo di vivere
-precedente. Anche noi viviamo così: respiriamo, alla lettera, il rifiuto di
-qualcun altro.
+precedente. Anche noi viviamo così.
 
-I dati stanno alle macchine come l'ossigeno sta a noi. Sono lo scarto del
-nostro passaggio nel mondo digitale, prodotto senza volerlo e in quantità che
-nessuno ha deciso, e su quello scarto è cresciuto qualcosa che ne trae il
-proprio respiro. Il paragone risponde anche alla domanda «perché proprio
-adesso»: come l'ossigeno, i dati sono rimasti a lungo inutilizzati, prima che
-qualcosa imparasse a respirarli.
+I dati stanno alle macchine come l'ossigeno sta a noi. Anche loro sono lo
+scarto di chi stava facendo altro, e di quello scarto vivono i programmi che
+imparano, come noi dell'ossigeno. Il paragone risponde anche alla domanda
+«perché proprio adesso»: come l'ossigeno, i dati hanno impiegato molto tempo ad
+accumularsi, e finché erano pochi c'era poco da respirare.
 
 Lo scarto dei cianobatteri, prima di diventare respiro, fu un veleno, e gli
 organismi che non riuscirono a conviverci non scomparvero del tutto: si
-ritirarono. Quelli che l'ossigeno avvelena esistono ancora, ma soltanto dove
-l'aria non arriva, nel fango dei fondali e dentro il nostro intestino.
+ritirarono dove l'aria non arriva, e vivono ancora nel fango dei fondali e
+dentro il nostro intestino.
 
-Nel caso dei dati il veleno riguarda la privacy. Ciò che lasciamo dietro di noi
-senza pensarci è ciò di cui vive qualcuno che non abbiamo scelto (di solito
-un'azienda di cui non abbiamo mai sentito il nome), e i luoghi in cui non si
-lascia nessuna traccia si restringono. Se ne occupa
-{doc}`Privacy e robustezza </AIResponsabile/privacy-e-robustezza>`.
+Per i dati il veleno riguarda la privacy. Delle tracce che lasciamo senza
+pensarci vive qualcuno che non abbiamo scelto (di solito un'azienda di cui non
+abbiamo mai sentito il nome), e i luoghi in cui non si lascia nessuna traccia
+si restringono. Se ne occupa {doc}`Privacy e
+robustezza </AIResponsabile/privacy-e-robustezza>`.
 
-Il debito con l'informatica, peraltro, è stato ampiamente ripagato
+Il debito con l'informatica è stato ampiamente ripagato
 {cite}`russell2020artificial`: parecchie idee nate nei laboratori di
 intelligenza artificiale sono poi passate a tutta l'informatica, e oggi si
 usano ovunque senza ricordarne la provenienza. La più diffusa è la gestione
 automatica della memoria.
 
 Mentre è in esecuzione, un programma chiede continuamente al computer un po’ di
-spazio in cui tenere i dati su cui sta lavorando. Prima o poi quello spazio va
-restituito, altrimenti si esaurisce e tutto si ferma. Per anni tenerne traccia
-è stato un compito di chi programmava, e una fonte inesauribile di errori.
+memoria in cui tenere i dati su cui sta lavorando. Prima o poi quella memoria
+va restituita, altrimenti si esaurisce e tutto si ferma. Per anni tenerne
+traccia è stato un compito di chi programmava, e una fonte inesauribile di
+errori.
 
 Intorno al 1959 John McCarthy, uno dei quattro autori della proposta di
-Dartmouth, affidò quel compito al linguaggio stesso. Nacque così la *garbage
-collection* («raccolta dei rifiuti»), introdotta nel Lisp, il linguaggio che
-McCarthy aveva creato per scrivere programmi di intelligenza artificiale. Oggi
-Python svolge lo stesso compito al posto tuo, senza che tu te ne accorga, ed è
-con Python che scriveremo il primo algoritmo.
+Dartmouth, affidò quel compito al linguaggio stesso, che libera da sé la
+memoria occupata dai dati che il programma non usa più. Nacque così la
+**garbage collection** («raccolta dei rifiuti»), introdotta nel Lisp, il
+linguaggio che McCarthy aveva creato per scrivere programmi di intelligenza
+artificiale. Oggi Python fa lo stesso senza che tu te ne accorga, ed è con
+Python che scriveremo il primo algoritmo.

@@ -8,25 +8,26 @@ descrizione: "Come impara una rete neurale: forward pass, funzione di loss,
 
 Rumelhart, Hinton e Williams pubblicano su *Nature*, nel 1986, un articolo di
 poche pagine, *"Learning representations by back-propagating errors"*
-{cite}`rumelhart1986learning`. È il testo che fa conoscere a tutti come una rete
-neurale possa correggere i propri errori, un esempio alla volta. Con la stessa
-procedura imparano ancora oggi modelli da miliardi di parametri.
+{cite}`rumelhart1986learning`. È il testo che fa conoscere a tutti come una
+rete neurale possa correggere i propri errori. Con la stessa procedura imparano
+ancora oggi modelli da miliardi di parametri.
 
 L'algoritmo, però, non era nuovo. Deriva da un'idea più generale, la
 **differenziazione automatica** (*automatic differentiation*): un programma
 calcola, oltre al risultato, anche di quanto quel risultato cambierebbe se si
-modificasse di poco ciascuno dei suoi ingressi. Il primo a pubblicarne la
-forma generale è il finlandese Seppo Linnainmaa, nella tesi di laurea del 1970
-{cite}`linnainmaa1970taylor`, uscita in inglese soltanto sei anni dopo. Paul
-Werbos ne propone l'uso per le reti neurali nella tesi di dottorato del 1974
-{cite}`werbos1974beyond`, e la applica a una rete in un lavoro del 1982
+modificasse di poco ciascuno dei suoi ingressi. La prima descrizione della
+versione usata per le reti, che risale dal risultato agli ingressi, si
+attribuisce di solito al finlandese Seppo Linnainmaa, nella tesi di laurea del
+1970 {cite}`linnainmaa1970taylor`, uscita in inglese soltanto sei anni dopo.
+Paul Werbos ne propone l'uso per le reti neurali nella tesi di dottorato del
+1974 {cite}`werbos1974beyond`, e la applica a una rete in un lavoro del 1982
 {cite}`werbos1982applications`. Ancora prima, nei primi anni Sessanta, chi
 calcolava le traiettorie di volo migliori (il problema del controllo ottimo)
-eseguiva già un calcolo all'indietro dello stesso tipo, su grandezze che variano
-con continuità invece che strato per strato.
+eseguiva già un calcolo all'indietro dello stesso tipo, su grandezze che
+variano con continuità invece che strato per strato.
 
-Il metodo si compone di due movimenti. [In avanti la rete produce una risposta;
-all'indietro misura di quanto ha sbagliato e assegna a ogni peso la sua parte di
+Il metodo si compone di due movimenti. [In avanti la rete produce una risposta
+e ne misura l'errore; all'indietro assegna a ogni peso la sua parte di
 "colpa"]{.pt-matita}.
 
 ## Il forward pass: dai dati all'uscita
@@ -84,7 +85,7 @@ $\mathbf{a}^{[l]}$ l'attivazione. Come nella {doc}`panoramica sulle reti
 neurali <overview>`, $g$ indica l'attivazione degli strati nascosti (per esempio
 la ReLU, $g(z)=\max(0,z)$) e $\varphi$ quella dello strato d'uscita, che di
 norma è diversa: la softmax per la classificazione, l'identità per la
-regressione. Il simbolo $\sigma$ resta riservato alla sigmoide. L'uscita finale
+regressione. Il simbolo $\sigma$ indica la sigmoide. L'uscita finale
 è la previsione $\hat{\mathbf{y}} = \mathbf{a}^{[L]}$. Ogni strato è quindi il
 prodotto matrice-vettore già incontrato nell'algebra lineare, seguito da una
 non linearità.
@@ -115,7 +116,7 @@ le sue derivate.
 
 `````{tab} Elementare
 
-La loss è il totale delle multe del gioco dei gettoni. Quando la risposta è un
+La loss è la media delle multe del gioco dei gettoni. Quando la risposta è un
 numero e la distribuzione scelta è la campana, la multa è la distanza al
 quadrato fra la risposta della rete e il valore vero. Il meccanismo si vede bene
 con una casa che vale davvero 200.000 €: se la rete ne stima il valore in
@@ -126,15 +127,15 @@ quadruplica la multa, come vuole la campana, e per questo la rete impara a
 evitare le cantonate prima delle imprecisioni.
 
 L'entità delle multe, presa da sola, conta poco: se tutte le multe si
-dimezzassero, resterebbe identico l'ordine fra gli errori, cioè quale pesa più
-di quale, e la rete arriverebbe allo stesso punto.
+dimezzassero, resterebbero identici i loro rapporti, cioè quante volte un errore
+pesa più di un altro, e la rete arriverebbe allo stesso punto.
 
 Le case però sono molte, e la multa si calcola su ciascuna, una alla volta: più
 la stima è vicina al valore vero, più la multa è piccola, e se i due coincidono
-la multa è zero. Poi delle multe si fa la media. Questa media dipende dalle
-manopole, perché sono loro a determinare le stime: girandole cambiano le
-previsioni, e con esse la media delle multe. Tutto l'addestramento consiste nel
-cercare il valore più basso di questa media.
+la multa è zero. Poi delle multe si fa la media, che è minima dove lo è la loro
+somma. Questa media dipende dalle manopole, perché sono loro a determinare le
+stime: girandole cambiano le previsioni, e con esse la media delle multe. Tutto
+l'addestramento consiste nel cercare il valore più basso di questa media.
 
 Ogni regolazione di tutte le manopole insieme corrisponde a un punto di un
 paesaggio, lo stesso paesaggio di colline e conche (le buche del terreno) della
@@ -195,9 +196,9 @@ Disponendo in fila tutti i pesi e tutti i bias, $\theta$ diventa un vettore di
 $\mathbb{R}^d$, dove $d$ è il numero totale di parametri. Di conseguenza
 $\mathcal{L}$ è una funzione $\mathbb{R}^d\to\mathbb{R}$ definita su questo
 **spazio dei parametri**, che corrisponde al paesaggio di colline e conche di
-{doc}`Analisi e ottimizzazione </Matematica/analisi-ottimizzazione>`. Per una
-rete reale il totale $d = \sum_{l=1}^{L} n_l\,(n_{l-1}+1)$ va dalle migliaia a
-oltre mille miliardi.
+{doc}`Analisi e ottimizzazione </Matematica/analisi-ottimizzazione>`. Per un MLP
+il totale è $d = \sum_{l=1}^{L} n_l\,(n_{l-1}+1)$; nelle reti in uso $d$ va
+dalle migliaia a oltre mille miliardi.
 
 La preferenza per la cross-entropia nella classificazione ha, oltre alla ragione
 probabilistica da cui la si è ricavata, una ragione meccanica, che riguarda il
@@ -242,10 +243,11 @@ suo legame canonico, la derivata della log-verosimiglianza negativa rispetto
 all'uscita lineare è uguale alla predizione meno il bersaglio. Per questo
 motivo la derivata della loss rispetto alla pre-attivazione dell'ultimo strato
 vale $\boldsymbol{\delta}^{[L]} = \hat{\mathbf{y}} - \mathbf{y}$, a meno del
-fattore costante della definizione, per l'errore quadratico con uscita
-lineare, per la cross-entropia binaria con la sigmoide e per la cross-entropia
-multiclasse con la softmax. A decidere se il gradiente sopravvive è dunque la
-scelta della coppia formata dalla loss e dall'ultima attivazione.
+fattore costante della definizione, per l'errore quadratico con uscita lineare,
+per la cross-entropia binaria con la sigmoide e per la cross-entropia
+multiclasse con la softmax. A decidere se il gradiente sopravvive all'ultimo
+strato è dunque la scelta della coppia formata dalla loss e dall'ultima
+attivazione.
 
 `````
 
@@ -276,9 +278,10 @@ vale 200.000. Adesso un reclamo torna indietro lungo la linea, dall'ultima
 postazione verso la prima, e a ogni postazione qualcuno deve stabilire quanta
 parte di quello scarto gli spetta ({numref}`fig-forward-backward`).
 
-Sul foglio del reclamo non è scritta la multa, i 900 milioni, perché il quadrato
-serviva soltanto a stabilire quale errore pesa più di quale. A risalire la linea
-è lo scarto, 30.000 €, insieme al suo segno, che dice che la stima era troppo
+Sul foglio del reclamo non è scritta la multa, i 900 milioni, perché per
+correggersi conta la pendenza della multa, cioè quanto in fretta cambia se la
+stima si sposta. La pendenza cresce insieme allo scarto, e a risalire la linea è
+quindi lo scarto, 30.000 €, con il suo segno, che dice che la stima era troppo
 bassa. A rigore dovrebbe risalire il doppio, perché la pendenza del quadrato è
 il doppio dello scarto; ma anche questo è un fattore che moltiplica tutte le
 quote allo stesso modo, e non cambia di un millimetro il punto in cui si
@@ -330,15 +333,15 @@ scaffale, e quel tratto di andata si ripete sul momento, quando il reclamo ci
 arriva: si impiega più tempo per occupare meno spazio.
 
 Le quote arrivano agli addetti, ma a doversi correggere sono le manopole.
-Ciascuna manopola riceve la quota del suo addetto moltiplicata per quanto il
-suo filo aveva portato per quella casa. Lo zero regolabile della bilancia
-riceve la quota intera, senza moltiplicarla per niente, perché si
-aggiunge sempre nella stessa misura. La quota ha anche un segno: in questo caso
-la stima era bassa, quindi le manopole che spingevano il numero in su vanno
-alzate e quelle che lo tiravano in giù vanno abbassate; con una stima troppo
-alta si fa il contrario. Per ogni manopola il reclamo stabilisce così di
-quanto correggerla e in quale verso; girare davvero le manopole è il passo
-successivo.
+Ciascuna manopola riceve la quota del suo addetto, moltiplicata per la pendenza
+della piega di quell'addetto e per il pezzo che il filo aveva portato per
+quella casa. Lo zero regolabile della bilancia riceve la quota moltiplicata
+soltanto per la pendenza, perché si aggiunge sempre nella stessa misura. La
+quota ha anche un segno: in questo caso la stima era bassa, quindi vanno alzate
+le manopole che, girate in su, la fanno crescere, e abbassate quelle che la
+fanno calare; con una stima troppo alta si fa il contrario. Per ogni manopola
+il reclamo stabilisce così quanto pesa sull'errore e in quale verso
+correggerla; girare davvero le manopole è il passo successivo.
 
 `````
 
@@ -437,13 +440,13 @@ nello spazio dei parametri: una passata fornisce la derivata lungo *quella*
 direzione, e per il gradiente completo servono $d$ passate, una per parametro.
 Nel **modo inverso** (*reverse mode*) la derivata si propaga all'indietro a
 partire dall'uscita, e una passata sola fornisce tutte le derivate. Quando
-l'uscita è una sola (la loss è uno scalare) e gli ingressi sono milioni,
-conviene il secondo modo: il gradiente si ottiene con un multiplo costante del
-lavoro necessario a calcolare la funzione, qualunque sia il numero di
-parametri. Il risultato è noto come *cheap gradient principle*.
+l'uscita è una sola (la loss è uno scalare) e i parametri rispetto a cui si
+deriva sono milioni, conviene il secondo modo: il gradiente si ottiene con un
+multiplo costante del lavoro necessario a calcolare la funzione, qualunque sia
+il numero di parametri. Il risultato è noto come *cheap gradient principle*.
 
 Per un MLP la costante si può calcolare esplicitamente. Consideriamo un
-mini-batch di $B$ esempi disposti in colonna,
+mini-batch di $B$ esempi, uno per colonna della matrice
 $\mathbf{A}^{[l-1]}\in\mathbb{R}^{n_{l-1}\times B}$. Il passaggio in avanti di
 uno strato è il prodotto $\mathbf{W}^{[l]}\mathbf{A}^{[l-1]}$, che richiede
 circa $2\,n_l n_{l-1} B$ operazioni. Il passaggio all'indietro esegue due
@@ -471,15 +474,16 @@ dipende dal batch.
 Il rapporto fra la memoria delle attivazioni e quella del modello si stima a
 mente. Consideriamo una rete di venti strati da $512$ unità. I pesi sono venti
 matrici $512\times512$. Le attivazioni conservate sono, per ciascun esempio del
-batch, venti vettori da $512$ numeri, cioè l'ingresso di ogni strato
-(l'attivazione dell'ultimo strato non serve a nessun gradiente). Con $B$ esempi
-per batch il rapporto è quindi circa $B/512$, a meno dei bias e delle grandezze
-da conservare per le derivate delle attivazioni. Con batch $32$ le attivazioni
-occupano un sedicesimo del modello, con batch $512$ lo eguagliano e con batch
-$2048$ occupano quattro volte tanto, cioè sessantaquattro volte più che con
-batch $32$, perché crescono in proporzione al batch. Da qui nasce il *gradient
-checkpointing*, che scarta una parte delle attivazioni e la ricalcola in avanti
-quando serve, impiegando più tempo di calcolo per occupare meno memoria.
+batch, venti vettori da $512$ numeri, cioè l'ingresso di ogni strato (l'uscita
+dell'ultimo strato serve soltanto a far partire il ritorno, e qui si trascura).
+Con $B$ esempi per batch il rapporto è quindi circa $B/512$, a meno dei bias e
+delle grandezze da conservare per le derivate delle attivazioni. Con batch $32$
+le attivazioni occupano un sedicesimo del modello, con batch $512$ lo
+eguagliano e con batch $2048$ occupano quattro volte tanto, cioè
+sessantaquattro volte più che con batch $32$, perché crescono in proporzione al
+batch. Da qui nasce il *gradient checkpointing*, che scarta una parte delle
+attivazioni e la ricalcola in avanti quando serve, impiegando più tempo di
+calcolo per occupare meno memoria.
 
 `````
 
@@ -551,11 +555,12 @@ sembri fermo. La scelta del moltiplicatore è quindi una delle più importanti
 dell'addestramento.
 
 Il moltiplicatore, poi, non deve per forza restare lo stesso per tutta la
-discesa, né essere identico in ogni direzione. Chi scende può tenere conto dello
-slancio, e allungare la falcata quando gli ultimi passi andavano tutti dalla
-stessa parte; può anche usare un moltiplicatore diverso per ciascuna direzione,
-piccolo dove il terreno cambia bruscamente e grande dove scende regolare. Il
-principio però resta lo stesso: senti la pendenza, fai un passo e ripeti.
+discesa, né essere identico in ogni direzione. Chi scende può tenere conto
+dello slancio, e allungare la falcata quando gli ultimi passi andavano tutti
+dalla stessa parte; può anche usare un moltiplicatore diverso per ciascuna
+direzione, cioè per ciascuna manopola, piccolo dove il terreno è ripido e
+grande dove è quasi piatto. Il principio però resta lo stesso: senti la
+pendenza, fai un passo e ripeti.
 
 `````
 
@@ -603,7 +608,7 @@ accurato, ma richiederebbe moltissimo tempo. In pratica l'insieme dei dati si
 divide in piccoli gruppi, i **mini-batch** (per esempio di 32 o 64 esempi
 ciascuno), e per ogni mini-batch si eseguono un'andata, un ritorno e un
 aggiornamento dei pesi. Una passata completa su tutti i mini-batch si chiama
-**epoca** (*epoch*), e un addestramento ne comprende decine o centinaia.
+**epoca** (*epoch*), e un addestramento ne comprende spesso decine o centinaia.
 
 Ogni mini-batch, però, è soltanto un campione dei dati estratto a caso, e il
 gradiente calcolato su di esso è quindi una stima. La stima è corretta in media,
@@ -613,14 +618,14 @@ in matematica ciò che dipende dal caso si dice *stocastico*, e il metodo si
 chiama **discesa del gradiente stocastica** (SGD, *Stochastic Gradient
 Descent*).
 
-Con una stima diversa a ogni passo, la discesa non procede in modo regolare,
-ma oscilla. L'oscillazione sembrerebbe un difetto ed è utile, anche se non per
-la ragione citata più spesso. Si sente dire che serva a superare i **minimi
+Con una stima diversa a ogni passo, la discesa non procede in modo regolare, ma
+oscilla. L'oscillazione sembrerebbe un difetto ed è utile, anche se non per la
+ragione citata più spesso. Si sente dire che serva a superare i **minimi
 locali**, cioè le conche poco profonde in cui la discesa può fermarsi come se
-avesse raggiunto il fondo; nelle reti profonde, però, queste conche sono rare
-{cite}`dauphin2014identifying`. [L'oscillazione serve piuttosto ad allontanarsi
-dalle regioni piatte e dalle selle]{.pt-matita}, dove la pendenza vera è quasi
-nulla. Anche senza rumore dalle selle si esce, ma più lentamente.
+avesse raggiunto il fondo; nelle reti profonde, però, queste conche sembrano
+rare {cite}`dauphin2014identifying`. [L'oscillazione serve piuttosto ad
+allontanarsi dalle regioni piatte e dalle selle]{.pt-matita}, dove la pendenza
+vera è quasi nulla. Anche senza rumore dalle selle si esce, ma più lentamente.
 
 Una discesa del gradiente senza rumore, con un passo abbastanza piccolo e un
 punto di partenza scelto a caso, esce da ogni sella vera, cioè da ogni sella in
@@ -628,10 +633,10 @@ cui, in almeno una direzione, la superficie della loss scende curvando verso il
 basso {cite}`lee2016gradient`. Il numero di passi necessari, però, può crescere
 esponenzialmente con il numero dei parametri, cioè moltiplicarsi per un fattore
 fisso a ogni parametro in più {cite}`du2017gradient`. Un po’ di rumore riduce
-di molto questa attesa. Il risultato è stato dimostrato per una discesa a cui
-si aggiunge di proposito una piccola spinta casuale quando la pendenza diventa
-quasi nulla, che è la versione controllata dell'oscillazione dovuta ai
-mini-batch {cite}`jin2017escape`.
+di molto questa attesa. La dimostrazione riguarda una discesa a cui si aggiunge
+di proposito una piccola spinta casuale quando la pendenza diventa quasi nulla
+{cite}`jin2017escape`; l'oscillazione dei mini-batch somiglia a quella spinta,
+ma il risultato non la comprende.
 
 Si dice anche che i mini-batch piccoli portino la discesa a fermarsi in valli
 larghe invece che in fessure strette, e che questo sia un vantaggio: una
@@ -689,10 +694,11 @@ ricevono.
 ```
 
 Dietro la {numref}`fig-gradienti-svaniscono` c'è un fatto poco intuitivo: la
-rete non smette di addestrarsi, e la loss continua a diminuire. A imparare sono
-gli ultimi strati, che si adattano alle uscite dei primi, rimaste quasi come
+rete può continuare ad addestrarsi, e la loss a diminuire. A imparare sono gli
+ultimi strati, che si adattano alle uscite dei primi, rimaste quasi come
 all'inizio, cioè quasi a caso. Visto dall'esterno l'addestramento sembra
-procedere, mentre all'interno metà della rete è ferma.
+procedere, mentre all'interno i primi strati sono quasi fermi. Se gli strati
+sono molti, però, la loss può non diminuire affatto.
 
 "A caso" va preso alla lettera: all'inizio i pesi di una rete si estraggono a
 caso, con valori piccoli, e non si pongono a zero. Il percettrone, nella
@@ -742,11 +748,11 @@ partenza resta poco più di tre centomiliardesimi, cioè un bisbiglio, benché a
 ogni passaggio qualcosa venisse raddoppiato.
 
 Per avere la certezza dell'esplosione servirebbe che ogni passaggio alzasse
-tutte le parole, nessuna esclusa, e nelle reti che usano la ReLU (la piega delle
-funzioni di attivazione che azzera tutto ciò che arriva negativo) questo non
-accade mai. A ogni strato una parte dei neuroni è spenta, e il segnale che passa
-di lì viene azzerato invece che alzato: basta un solo neurone spento perché la
-certezza venga meno.
+tutte le parole, nessuna esclusa, e nelle reti che usano la ReLU (la piega
+delle funzioni di attivazione che azzera tutto ciò che arriva negativo) questo
+in pratica non accade mai. A ogni strato una parte dei neuroni è spenta, e il
+segnale che passa di lì viene azzerato invece che alzato: basta un solo neurone
+spento perché la certezza venga meno.
 
 Quello che succede in media, però, si può prevedere in tutti e due i casi. Se i
 pesi di partenza sono un po’ troppo grandi, il messaggio in media cresce a ogni
@@ -758,11 +764,11 @@ crescere di colpo. Per questo, quando il messaggio ha finito di tornare
 indietro, se ne misura l'intensità e, se supera una soglia, la si riduce prima
 di usarlo per correggere i pesi.
 
-Le reti profonde vanno quindi progettate in modo che il messaggio arrivi integro
-fino in fondo, e conosci già uno dei rimedi: la ReLU stessa, che dal lato
-positivo lascia passare il segnale senza appiattirlo, come invece fa la
-sigmoide. Gli altri rimedi, cioè il modo di scegliere i valori iniziali dei pesi
-e le scorciatoie che saltano alcuni strati, sono trattati nel capitolo sul deep
+Le reti profonde vanno quindi progettate in modo che il messaggio arrivi
+integro fino in fondo, e conosci già uno dei rimedi: la ReLU stessa, che dal
+lato positivo lascia passare il segnale senza appiattirlo, come invece fa la
+sigmoide. Altri rimedi, come il modo di scegliere i valori iniziali dei pesi e
+le scorciatoie che saltano alcuni strati, sono trattati nel capitolo sul deep
 learning, nelle sezioni su {doc}`ottimizzazione e regolarizzazione
 </DeepLearning/ottimizzazione-regolarizzazione>` e sulle {doc}`architetture che
 hanno fatto la storia </DeepLearning/architetture-storiche>`.
@@ -798,30 +804,33 @@ perché lo strato successivo può accorciare quella stessa direzione: il prodott
 di trenta matrici con $\sigma_{\max}=2$ ciascuna può avere norma
 $3\cdot10^{-11}$ (basta alternare $\mathrm{diag}(2;\,0{,}1)$ e
 $\mathrm{diag}(0{,}1;\,2)$). [A garantire l'esplosione è il valore singolare
-minimo maggiore di $1$]{.pt-matita}, una condizione molto più forte: in questo
-caso $\lVert\prod_l
-\mathbf{J}^{[l]}\,\mathbf{v}\rVert \ge \prod_l
-\sigma_{\min}(\mathbf{J}^{[l]})\, \lVert\mathbf{v}\rVert$, e la norma non può
-che crescere.
+minimo maggiore di $1$]{.pt-matita}, una condizione molto più forte, da chiedere
+alle trasposte, che nel ritorno moltiplicano il gradiente $\mathbf{v}$. In
+questo caso $\lVert(\prod_l \mathbf{J}^{[l]})^{\top}\mathbf{v}\rVert \ge \prod_l
+\sigma_{\min}(\mathbf{J}^{[l]\top})\, \lVert\mathbf{v}\rVert$, dove
+$\sigma_{\min}(\mathbf{A}) =
+\min_{\lVert\mathbf{x}\rVert=1}\lVert\mathbf{A}\mathbf{x}\rVert$, e la norma non
+può che crescere.
 
-Nelle reti con attivazione ReLU questa garanzia non si applica mai. La Jacobiana
-di uno strato ReLU azzera le righe delle unità spente, e in uno strato che non
-aumenta la dimensione basta una sola unità spenta perché $\sigma_{\min}$ valga
-zero. In uno strato da $64$ unità con ingressi casuali le unità spente sono
-decine, e il prodotto ha quindi $\sigma_{\min}=0$ per costruzione. La condizione
-è sufficiente ma non necessaria, e su queste reti è vacua: non esiste una
-garanzia di esplosione che sia insieme semplice e valida per ogni ingresso.
+Nelle reti con attivazione ReLU, in pratica, questa garanzia non si applica
+mai. La Jacobiana di uno strato ReLU ha nulle le righe delle unità spente, cioè
+le colonne della trasposta: basta una sola unità spenta perché $\sigma_{\min}$
+valga zero. In uno strato da $64$ unità con ingressi casuali le unità spente
+sono decine, e il prodotto ha quindi $\sigma_{\min}=0$ per costruzione. La
+condizione è sufficiente ma non necessaria, e su queste reti è in pratica
+vacua: non esiste una garanzia di esplosione che sia insieme semplice e valida
+per ogni ingresso.
 
-In media, però, il calcolo si può fare, e vale in entrambi i versi. In una
-rete ReLU con pesi indipendenti di varianza $\kappa\cdot 2/n$, la norma
-quadratica del gradiente cambia in media di un fattore $\kappa$ a ogni strato
-attraversato. All'inizializzazione, quindi, il gradiente svanisce per
-$\kappa<1$ ed esplode per $\kappa>1$, e la sua norma varia come
-$\kappa^{L/2}$: su cinquanta strati e con $\kappa=1{,}2$ cresce di
+In media, però, il calcolo si può fare, e vale in entrambi i versi. In una rete
+ReLU con $n$ unità per strato e pesi indipendenti, di media nulla e varianza
+$\kappa\cdot 2/n$, la norma quadratica del gradiente cambia in media di un
+fattore $\kappa$ a ogni strato attraversato. All'inizializzazione, quindi, il
+gradiente svanisce per $\kappa<1$ ed esplode per $\kappa>1$, e la sua norma
+varia come $\kappa^{L/2}$: su cinquanta strati e con $\kappa=1{,}2$ cresce di
 $1{,}2^{25}\approx 95$ volte. Il caso neutro, $\kappa=1$, corrisponde alla
-condizione $\tfrac{1}{2}\,n\,\mathrm{Var}[w]=1$ di He
-{cite}`he2015delving`, che l'inizializzazione omonima impone per evitare
-entrambi i difetti in partenza.
+condizione $\tfrac{1}{2}\,n\,\mathrm{Var}[w]=1$ di He {cite}`he2015delving`,
+che l'inizializzazione omonima impone per evitare entrambi i difetti in
+partenza.
 
 L'inizializzazione, tuttavia, non controlla l'addestramento: lungo la
 traiettoria la loss può presentare pareti ripidissime che nessuna analisi a
@@ -843,7 +852,7 @@ aver reso addestrabili reti da centinaia di strati.
 ## In pratica, con PyTorch
 
 Nella pratica non scriviamo la backpropagation a mano: la eseguono le librerie,
-con la differenziazione automatica di Linnainmaa e Werbos, che in PyTorch si
+con la differenziazione automatica, che in PyTorch si
 chiama *autograd*. A noi restano tre dichiarazioni e un ciclo. Le dichiarazioni
 stabiliscono com'è fatta la rete, con quale loss misurare l'errore e con quale
 regola spostare i pesi una volta calcolate le derivate. Questa regola si chiama
@@ -926,9 +935,9 @@ smettono di migliorare.
   nomi della stessa cosa. L'elenco di tutte queste pendenze si chiama gradiente.
 - Poi ogni manopola si sposta di poco nel verso che fa diminuire la loss: è la
   discesa del gradiente. La lunghezza del passo è la pendenza moltiplicata per
-  il learning rate, il moltiplicatore che scegli tu: dal suo valore dipende
-  se si scende a valle, se si rimbalza da un versante all'altro o se non si
-  arriva mai.
+  il learning rate, il moltiplicatore che scegli tu: dal suo valore dipende se
+  si scende a valle, se si rimbalza da un versante all'altro senza arrivare o
+  se si procede troppo lentamente.
 - Si procede per piccoli gruppi di esempi (i mini-batch), ripassando più volte
   su tutti i dati (le epoche). Nelle reti molto profonde il messaggio che torna
   indietro può affievolirsi fino a non insegnare più niente ai primi strati,
@@ -951,7 +960,7 @@ smettono di migliorare.
   la loss misura di quanto quella previsione sbaglia.
 - La backpropagation è la regola della catena applicata all'indietro, cioè il
   modo inverso della differenziazione automatica: poiché l'uscita è una sola e
-  gli ingressi sono milioni, una sola passata fornisce tutte le derivate. In
+  i parametri sono milioni, una sola passata fornisce tutte le derivate. In
   tempo il ritorno costa circa un paio di andate; in memoria richiede di
   conservare le attivazioni di tutti gli strati, che crescono con la profondità
   e con la dimensione del batch.
@@ -964,11 +973,11 @@ smettono di migliorare.
 - Nelle reti profonde i gradienti possono svanire o esplodere. Come garanzie
   valide per ogni ingresso, i due fenomeni non sono simmetrici:
   $\sigma_{\max} < 1$ su ogni Jacobiana basta a garantire che il gradiente
-  svanisca, mentre per garantire l'esplosione servirebbe $\sigma_{\min} > 1$,
-  condizione che con la ReLU non si verifica mai. In media,
-  all'inizializzazione, entrambi i fenomeni dipendono dalla stessa quantità,
-  $\tfrac{1}{2}\,n\,\mathrm{Var}[w]$, e l'inizializzazione di He li evita
-  entrambi; durante l'addestramento aiutano la batch normalization e le
+  svanisca, mentre per garantire l'esplosione servirebbe $\sigma_{\min} > 1$
+  sulle trasposte, condizione che con la ReLU in pratica non si verifica mai.
+  In media, all'inizializzazione, entrambi i fenomeni dipendono dalla stessa
+  quantità, $\tfrac{1}{2}\,n\,\mathrm{Var}[w]$, e l'inizializzazione di He li
+  evita entrambi; durante l'addestramento aiutano la batch normalization e le
   connessioni residue, e l'esplosione che si presenta comunque si contiene a
   valle, con il *gradient clipping*.
 ```

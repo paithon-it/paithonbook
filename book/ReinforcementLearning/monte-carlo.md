@@ -631,8 +631,8 @@ contesti diversi.
 ```{admonition} Dove ritorna
 :class: seealso
 - Nel PPO (*Proximal Policy Optimization*), uno degli algoritmi più usati,
-  costruito nella {doc}`sezione sul gradiente di
-  policy </DeepReinforcementLearning/policy-gradient>`, il peso è il rapporto
+  costruito nella {doc}`sezione sul policy
+  gradient </DeepReinforcementLearning/policy-gradient>`, il peso è il rapporto
   fra le probabilità con cui la strategia nuova e quella che ha raccolto i dati
   avrebbero giocato la stessa mossa. È lo stesso rapporto dell'importance
   sampling, calcolato su una mossa sola invece che sull'intera partita. Poiché

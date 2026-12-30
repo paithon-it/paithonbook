@@ -10,39 +10,39 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Introduzione/overview.html</loc>
-    <lastmod>2026-12-03T02:24:49+00:00</lastmod>
+    <lastmod>2026-12-27T20:59:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Introduzione/massimo_comune_divisore.html</loc>
-    <lastmod>2026-10-09T13:45:31+00:00</lastmod>
+    <lastmod>2026-12-27T20:24:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Introduzione/calcolabile.html</loc>
-    <lastmod>2026-12-03T03:31:20+00:00</lastmod>
+    <lastmod>2026-12-27T20:59:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Introduzione/applicazioni.html</loc>
-    <lastmod>2026-12-03T07:28:06+00:00</lastmod>
+    <lastmod>2026-12-27T21:01:15+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Introduzione/conclusione.html</loc>
-    <lastmod>2026-12-03T07:38:33+00:00</lastmod>
+    <lastmod>2026-12-27T20:59:56+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/overview.html</loc>
-    <lastmod>2026-12-24T19:33:12+00:00</lastmod>
+    <lastmod>2026-12-27T23:32:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/basi.html</loc>
-    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
+    <lastmod>2026-12-27T23:25:25+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/numpy.html</loc>
-    <lastmod>2026-12-03T08:16:00+00:00</lastmod>
+    <lastmod>2026-12-28T08:14:33+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Python/pandas-matplotlib.html</loc>
-    <lastmod>2026-12-03T08:16:00+00:00</lastmod>
+    <lastmod>2026-12-27T23:25:25+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Matematica/overview.html</loc>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/iperparametri.html</loc>
-    <lastmod>2026-12-03T09:05:16+00:00</lastmod>
+    <lastmod>2026-12-27T02:37:23+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/MachineLearning/curve-al-posto-di-rette.html</loc>
@@ -174,27 +174,27 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/overview.html</loc>
-    <lastmod>2026-12-03T08:53:04+00:00</lastmod>
+    <lastmod>2026-12-30T14:08:37+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/percettrone.html</loc>
-    <lastmod>2026-12-03T08:53:04+00:00</lastmod>
+    <lastmod>2026-12-27T08:10:33+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/funzioni-attivazione.html</loc>
-    <lastmod>2026-12-03T07:44:41+00:00</lastmod>
+    <lastmod>2026-12-27T02:44:32+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/da-dove-viene-la-loss.html</loc>
-    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
+    <lastmod>2026-12-27T02:44:33+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/RetiNeurali/backpropagation.html</loc>
-    <lastmod>2026-12-03T08:44:53+00:00</lastmod>
+    <lastmod>2026-12-27T02:44:33+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/overview.html</loc>
-    <lastmod>2026-12-03T11:45:01+00:00</lastmod>
+    <lastmod>2026-12-25T00:01:44+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/tensori.html</loc>
@@ -230,7 +230,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/PyTorch/prestazioni.html</loc>
-    <lastmod>2026-12-24T19:33:12+00:00</lastmod>
+    <lastmod>2026-12-25T00:01:44+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/GPU/overview.html</loc>
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepLearning/overview.html</loc>
-    <lastmod>2026-12-03T02:23:41+00:00</lastmod>
+    <lastmod>2026-12-27T02:44:31+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepLearning/reti-convoluzionali.html</loc>
@@ -290,7 +290,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepLearning/ottimizzazione-regolarizzazione.html</loc>
-    <lastmod>2026-12-03T11:07:58+00:00</lastmod>
+    <lastmod>2026-12-27T02:37:23+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepLearning/architetture-storiche.html</loc>
@@ -322,7 +322,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneArtificiale/detection-segmentazione.html</loc>
-    <lastmod>2026-12-24T15:04:48+00:00</lastmod>
+    <lastmod>2026-12-30T14:08:37+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/VisioneArtificiale/geometria-e-profondita.html</loc>
@@ -354,11 +354,11 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/ReinforcementLearning/overview.html</loc>
-    <lastmod>2026-12-11T23:14:48+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ReinforcementLearning/banditi.html</loc>
-    <lastmod>2026-12-11T21:38:15+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ReinforcementLearning/mdp-valore.html</loc>
@@ -366,51 +366,51 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/ReinforcementLearning/monte-carlo.html</loc>
-    <lastmod>2026-12-11T23:14:48+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ReinforcementLearning/q-learning.html</loc>
-    <lastmod>2026-12-11T23:14:48+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/overview.html</loc>
-    <lastmod>2026-12-03T11:44:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/dqn.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/policy-gradient.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/mcts-alphago.html</loc>
-    <lastmod>2026-12-11T22:10:04+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/controllo-continuo.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/model-based.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/imitazione.html</loc>
-    <lastmod>2026-12-22T08:09:46+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/offline-rl.html</loc>
-    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/gerarchia.html</loc>
-    <lastmod>2026-12-12T00:52:45+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/DeepReinforcementLearning/esplorazione-e-ricompensa.html</loc>
-    <lastmod>2026-12-12T00:37:44+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/overview.html</loc>
@@ -446,7 +446,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/seq2seq-traduzione.html</loc>
-    <lastmod>2026-12-22T08:44:22+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/NaturalLanguageProcessing/etichettare-sequenze.html</loc>
@@ -462,7 +462,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/overview.html</loc>
-    <lastmod>2026-12-03T03:10:19+00:00</lastmod>
+    <lastmod>2026-12-24T21:57:24+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/attenzione.html</loc>
@@ -498,11 +498,15 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/mixture-of-experts.html</loc>
-    <lastmod>2026-12-03T11:16:37+00:00</lastmod>
+    <lastmod>2026-12-24T21:57:24+00:00</lastmod>
+  </url>
+  <url>
+    <loc>https://book.paithon.it/main/Transformers/loop-transformer.html</loc>
+    <lastmod>2026-12-25T00:01:38+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/post-training.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/rag.html</loc>
@@ -510,7 +514,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Transformers/tendenzefuture.html</loc>
-    <lastmod>2026-12-12T23:07:08+00:00</lastmod>
+    <lastmod>2026-12-24T21:57:24+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/AttenzioneLineare/overview.html</loc>
@@ -614,7 +618,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/overview.html</loc>
-    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/verificatori.html</loc>
@@ -626,7 +630,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/rinforzo-verificabile.html</loc>
-    <lastmod>2026-12-22T10:15:42+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/dosare-il-ragionamento.html</loc>
@@ -634,7 +638,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/Ragionamento/catene-fedeli.html</loc>
-    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
+    <lastmod>2026-12-25T00:01:38+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/Harness/overview.html</loc>
@@ -694,7 +698,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/imparare-insieme.html</loc>
-    <lastmod>2026-12-22T10:19:32+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/SistemiMultiAgente/sciami-e-simulazioni.html</loc>
@@ -746,7 +750,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-salto-probabilistico.html</loc>
-    <lastmod>2026-12-24T12:32:13+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliLatenti/il-latente-che-si-usa.html</loc>
@@ -798,7 +802,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/guida.html</loc>
-    <lastmod>2026-12-22T12:48:47+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/ModelliDiffusione/diffusione-discreta.html</loc>
@@ -862,7 +866,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/AutoSupervisione/dibattito-rl.html</loc>
-    <lastmod>2026-12-22T10:46:49+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/overview.html</loc>
@@ -870,7 +874,7 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/mondi-in-miniatura.html</loc>
-    <lastmod>2026-12-22T10:46:51+00:00</lastmod>
+    <lastmod>2026-12-27T21:02:28+00:00</lastmod>
   </url>
   <url>
     <loc>https://book.paithon.it/main/WorldModels/jepa.html</loc>
@@ -1082,6 +1086,6 @@
   </url>
   <url>
     <loc>https://book.paithon.it/main/aggiornamenti.html</loc>
-    <lastmod>2026-12-24T19:35:00+00:00</lastmod>
+    <lastmod>2026-12-30T13:31:48+00:00</lastmod>
   </url>
 </urlset>

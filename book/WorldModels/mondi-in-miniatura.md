@@ -710,7 +710,7 @@ si chiama *rollout*, come il sogno di Ha e Schmidhuber; la parola si usa anche
 per le partite vere, quando vengono raccolte una mossa alla volta.
 
 Da quei rollout imparano due reti che lavorano in coppia, già incontrate nella
-{doc}`sezione sul gradiente di policy
+{doc}`sezione sul policy gradient
 </DeepReinforcementLearning/policy-gradient>`: l’attore, che sceglie la
 mossa, e il critico, che stima il valore della situazione in cui l'attore si è
 venuto a trovare. Grazie al critico l'attore sa subito se ha scelto bene,

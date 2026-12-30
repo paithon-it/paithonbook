@@ -22,7 +22,7 @@
   impronta: "d5fb69023909"
   postilla: "Il reward model addestrato una volta fa da giudice artificiale"
 - inizio: "Nel passaggio da un gioco al"
-  impronta: "746efaf564af"
+  impronta: "a7fc988dc804"
   postilla: "Nel linguaggio l'azione è un'intera risposta e il segnale viene dal reward model"
 - inizio: "L'RLHF funziona, ma è una procedura"
   impronta: "9f3c94229cb0"

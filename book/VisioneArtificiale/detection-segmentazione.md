@@ -244,7 +244,7 @@ soluzione (che il primo YOLO non aveva ancora e che le versioni recenti hanno
 tolto). Nello stesso punto dell'immagine possono trovarsi oggetti di forme
 molto diverse: un pedone alto e stretto, un'auto bassa e larga, un pallone quasi
 quadrato. Disegnare il riquadro giusto partendo dal nulla è quindi un compito
-difficile per la rete. La soluzione si chiama **anchor box**, l’"ancora": un
+difficile per la rete. La soluzione si chiama **anchor box**, l’«ancora»: un
 riquadro di partenza già pronto, che la rete deve correggere invece di
 inventarlo.
 

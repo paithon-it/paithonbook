@@ -28,7 +28,7 @@ la quantità di esperienza che serve a un agente per imparare. Il reinforcement
 learning basato su modello affronta direttamente questo problema.
 
 Gli algoritmi visti finora per imparare dall'esperienza (Q-learning, DQN, i
-metodi a gradiente di policy, DDPG, TD3, SAC) hanno in comune una scelta
+metodi policy gradient, DDPG, TD3, SAC) hanno in comune una scelta
 implicita: imparano *provando nel mondo*. Eseguono un'azione, osservano che
 cosa succede e correggono la propria strategia, senza mai costruirsi una copia
 del gioco da consultare per conto proprio. Per questo si chiamano metodi
@@ -578,7 +578,7 @@ fa.
 
 Dreamer apprende un modello ricorrente dello stato nello spazio latente e vi
 addestra un actor-critic, cioè uno dei metodi visti nella {doc}`sezione sul
-gradiente di policy <policy-gradient>`. L'addestramento avviene su rollout
+policy gradient <policy-gradient>`. L'addestramento avviene su rollout
 immaginati di una quindicina di passi, chiusi dai $\lambda$-ritorni del critico
 per contenere il compounding error. Nelle prime versioni l'attore impara per
 retropropagazione attraverso il modello quando le azioni sono continue, mentre

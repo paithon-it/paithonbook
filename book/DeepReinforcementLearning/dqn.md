@@ -720,7 +720,7 @@ successiva.
   contare una per una, come le voci di un menu. Prendere il massimo vuol dire
   esaminarle tutte, e questo è possibile con le poche scelte di un joystick, ma
   non quando lo spazio delle azioni diventa continuo. In quel caso servono i
-  metodi a {doc}`gradiente di policy <policy-gradient>`, estesi poi al
+  metodi {doc}`policy gradient <policy-gradient>`, estesi poi al
   {doc}`controllo continuo <controllo-continuo>`.
 - Le ricompense rade. In certi giochi il punteggio arriva solo dopo lunghe
   sequenze di mosse esatte, e lì DQN sostanzialmente fallisce, perché senza un

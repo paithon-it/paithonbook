@@ -20,7 +20,7 @@
   <style>
     .lab  { font-family:Inter, system-ui, sans-serif; font-size:15px; fill:#F4ECDD; }
     .cap  { font-family:Inter, system-ui, sans-serif; font-size:13px; fill:#BCB3A1; }
-    .edge { stroke:#34302A; stroke-width:1.2; }
+    .edge { stroke:#8E8676; stroke-width:1.2; }
     .node { fill:#16130F; stroke-width:2.5; }
   </style>
 

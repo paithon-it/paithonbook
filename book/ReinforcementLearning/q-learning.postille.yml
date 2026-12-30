@@ -34,7 +34,7 @@
   impronta: "f2474201c8f4"
   postilla: "Scia intera per SARSA; il Q-learning la interrompe alla prima mossa esplorativa"
 - inizio: "Lo stesso $\\lambda$ ritorna nella {doc}`sezione"
-  impronta: "79d33cc347cb"
+  impronta: "5a8e3a65f20f"
   postilla: "Vantaggio da errori TD a pesi calanti, e di nuovo distorsione contro varianza"
 - inizio: "Tutti gli algoritmi visti finora presuppongono"
   impronta: "2f9997f298d6"

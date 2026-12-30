@@ -176,7 +176,7 @@ dove $z_L$ è l'esito della simulazione, giocata fino alla fine con una policy
 veloce, e $\lambda = 0{,}5$ è il peso con cui si combinano i due giudizi. La
 notazione riprende quella dell'articolo originale, e non ha legami con il
 $\lambda$ della *generalized advantage estimation* incontrata con il
-{doc}`gradiente di policy <policy-gradient>`.
+{doc}`policy gradient <policy-gradient>`.
 
 La simulazione rapida si chiama **rollout**, un termine che viene dal
 backgammon, dove per valutare una posizione la si giocava molte volte fino
@@ -231,7 +231,7 @@ Ai modelli linguistici l'idea è stata applicata anche alla lettera, con una
 ricerca ad albero fra i passi possibili di un ragionamento, guidata da una
 rete addestrata a giudicare quali passi siano promettenti. I modelli che
 ragionano a lungo, però, almeno quelli di cui si conosce la procedura,
-imparano per lo più con il gradiente di policy, su ragionamenti scritti un
+imparano per lo più con il policy gradient, su ragionamenti scritti un
 passo dopo l'altro, senza alcun albero.
 
 ## In pratica: le visite si concentrano
@@ -394,7 +394,7 @@ molte ripetizioni e non su una sola.
 
 ## Da AlphaGo ad AlphaZero
 
-Torniamo alla mossa 37 con cui si apre la {doc}`sezione sul gradiente di policy
+Torniamo alla mossa 37 con cui si apre la {doc}`sezione sul policy gradient
 <policy-gradient>`, e al programma che l'ha giocata. AlphaGo
 {cite}`silver2016mastering` combinava più
 algoritmi: una rete di policy, che proponeva le mosse promettenti; una rete di

@@ -20,7 +20,7 @@ fa il Q-learning in un videogioco. Per la stessa ragione nessuno lascerebbe un
 agente sterzare a caso al volante di un'auto, o proporre acquisti assurdi a
 milioni di utenti per misurarne la reazione.
 
-Eppure gli agenti del Q-learning e del gradiente di policy imparano proprio in
+Eppure gli agenti del Q-learning e del policy gradient imparano proprio in
 questo modo: esplorano l'ambiente, provano le azioni e correggono i propri
 errori. Il **reinforcement learning offline** (o *batch RL*) affronta il caso
 opposto, più difficile: si tratta di [imparare la migliore strategia possibile
@@ -63,7 +63,7 @@ $\mathbb{E}\big[\sum_t \gamma^t
 r_t\big]$, ma va raggiunto *dentro il supporto* di $\mathcal{D}$, restando
 nella zona di stati e azioni che i dati coprono.
 
-Nel caso online il Q-learning e i metodi a gradiente di policy presuppongono
+Nel caso online il Q-learning e i metodi policy gradient presuppongono
 di poter *provare* le proprie ipotesi, e sono le prove a correggere le stime
 sbagliate. Senza le prove cambia la natura del problema, e cambia anche la
 valutazione: una policy appresa offline va valutata sull'archivio stesso, e

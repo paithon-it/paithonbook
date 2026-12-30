@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paithon Book, figura: gli specchietti, andata e ritorno
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 632" role="img"
+     aria-label="In alto, tre specchietti in fila fanno rimbalzare un raggio laser fino al muro, dove il punto cade 4 centimetri sotto il segno. Sotto gli specchietti, i numeri calcolati al ritorno, da destra a sinistra: se il raggio devia di 1 grado il punto si sposta di 3, 4 e 5 centimetri; se a ruotare di 1 grado è lo specchietto, di 6, 8 e 10. In basso, l'ultimo specchietto: ruotato di 1 grado devia il raggio di 2 gradi, e il punto si sposta di 6 centimetri">
+  <style>
+    .tit  { font-family:Inter, system-ui, sans-serif; font-size:20px; font-weight:600; fill:#1A1A1A; }
+    .lab  { font-family:Inter, system-ui, sans-serif; font-size:17px; fill:#1A1A1A; }
+    .num  { font-family:Inter, system-ui, sans-serif; font-size:18px; font-weight:600; fill:#B5532C; }
+  </style>
+  <defs>
+    <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5E5852"/></marker>
+  </defs>
+  <text class="tit" x="20" y="28">Andata: il raggio arriva al muro</text>
+  <g transform="translate(0,20)">
+  <line x1="493" y1="2" x2="493" y2="215" stroke="#8B847C" stroke-width="6"/>
+  <polyline points="34.0,161.0 90.0,196.0 170.0,146.0 250.0,196.0 490.0,46.0" fill="none" stroke="#B5532C" stroke-width="3"/>
+  <rect x="6" y="151" width="34" height="20" rx="3" fill="#1A1A1A" transform="rotate(32 34 161)"/>
+  <line x1="68.0" y1="200.0" x2="112.0" y2="200.0" stroke="#2D5A5C" stroke-width="6" stroke-linecap="round"/>
+  <line x1="148.0" y1="142.0" x2="192.0" y2="142.0" stroke="#2D5A5C" stroke-width="6" stroke-linecap="round"/>
+  <line x1="228.0" y1="200.0" x2="272.0" y2="200.0" stroke="#2D5A5C" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="490" cy="46.0" r="7" fill="#B5532C"/>
+  <path d="M482 4.0 l16 16 m0 -16 l-16 16" stroke="#1A1A1A" stroke-width="3" fill="none"/>
+  <text class="lab" x="474" y="17.0" text-anchor="end">segno</text>
+  <line x1="507" y1="12.0" x2="507" y2="46.0" stroke="#5E5852" stroke-width="2"/>
+  <text class="lab" x="515" y="35.0">4 cm</text>
+  </g>
+  <text class="tit" x="20" y="268">Ritorno: i numeri, dal muro al laser</text>
+  <text class="lab" x="90" y="306" text-anchor="middle">5 cm</text>
+  <text class="num" x="90" y="360" text-anchor="middle">10 cm</text>
+  <line x1="90" y1="314" x2="90" y2="340" stroke="#5E5852" stroke-width="2" marker-end="url(#punta)"/>
+  <text class="lab" x="98" y="333">×2</text>
+  <text class="lab" x="170" y="306" text-anchor="middle">4 cm</text>
+  <text class="num" x="170" y="360" text-anchor="middle">8 cm</text>
+  <line x1="170" y1="314" x2="170" y2="340" stroke="#5E5852" stroke-width="2" marker-end="url(#punta)"/>
+  <text class="lab" x="178" y="333">×2</text>
+  <text class="lab" x="250" y="306" text-anchor="middle">3 cm</text>
+  <text class="num" x="250" y="360" text-anchor="middle">6 cm</text>
+  <line x1="250" y1="314" x2="250" y2="340" stroke="#5E5852" stroke-width="2" marker-end="url(#punta)"/>
+  <text class="lab" x="258" y="333">×2</text>
+  <line x1="225" y1="300" x2="197" y2="300" stroke="#5E5852" stroke-width="2" marker-end="url(#punta)"/>
+  <line x1="145" y1="300" x2="117" y2="300" stroke="#5E5852" stroke-width="2" marker-end="url(#punta)"/>
+  <text class="lab" x="290" y="306">se il raggio devia di 1°</text>
+  <text class="lab" x="290" y="360">se lo specchietto ruota di 1°</text>
+  <text class="tit" x="20" y="398">L’ultimo specchietto, da vicino</text>
+  <line x1="493" y1="396" x2="493" y2="610" stroke="#8B847C" stroke-width="6"/>
+  <polyline points="25.0,566.0 130.0,598.0 490.0,488.3" fill="none" stroke="#B5532C" stroke-width="3"/>
+  <line x1="130.0" y1="598.0" x2="490.0" y2="415.0" stroke="#B5532C" stroke-width="3" stroke-dasharray="8 6"/>
+  <line x1="68" y1="602" x2="192" y2="602" stroke="#2D5A5C" stroke-width="6" stroke-linecap="round"/>
+  <line x1="68.2" y1="607.4" x2="191.8" y2="596.6" stroke="#1A1A1A" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="490" cy="488.3" r="7" fill="#B5532C"/>
+  <circle cx="490" cy="415.0" r="7" fill="#F8F5EE" stroke="#B5532C" stroke-width="3"/>
+  <line x1="507" y1="488.3" x2="507" y2="415.0" stroke="#5E5852" stroke-width="2"/>
+  <text class="num" x="515" y="457.6">6 cm</text>
+  <text class="lab" x="206" y="614">specchietto ruotato di 1°</text>
+  <text class="lab" x="300" y="487.4" text-anchor="end">raggio deviato di 2°</text>
+</svg>

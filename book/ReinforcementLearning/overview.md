@@ -177,7 +177,7 @@ $\mathbb{E}_\pi[G_t]$. Molti algoritmi lo fanno stimando funzioni valore come
 $Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t=s,\, A_t=a]$, cioè il ritorno atteso
 partendo da $s$, eseguendo $a$ e seguendo poi $\pi$. A partire da queste stime
 migliorano la policy, scegliendo in ogni stato l'azione con il valore
-stimato più alto. Altri metodi, come il gradiente di policy, ottimizzano invece
+stimato più alto. Altri metodi, come il policy gradient, ottimizzano invece
 $\pi$ direttamente.
 
 `````

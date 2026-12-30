@@ -51,6 +51,71 @@
 
 versioni:
 
+- versione: "1.20.0"
+  data: 2026-12-30
+  voci:
+
+  - tipo: nuovo
+    pagina: Transformers/loop-transformer.md
+    testo: >
+      **Il Loop Transformer.** Un modello che percorre più volte gli stessi
+      strati, invece di averne di più: che cosa guadagna, che cosa resta legato
+      al numero dei parametri, quando conviene fermarsi.
+
+  - tipo: ampliato
+    pagina: Introduzione/overview.md
+    testo: >
+      **L'introduzione, un esempio alla volta.** Le quattro pagine del capitolo
+      partono da un problema concreto e svolgono i conti per esteso. Tre figure
+      nuove: l'algoritmo di Euclide su un pavimento a mattonelle, i rapporti fra
+      AI, machine learning e deep learning, il problema della fermata.
+
+  - tipo: ampliato
+    pagina: Python/basi.md
+    testo: >
+      **Python, NumPy e Pandas con più esempi.** In tutto il capitolo i passaggi
+      sono spiegati uno per uno. Due figure nuove: due nomi per la stessa lista,
+      e come una tabella di NumPy sta in memoria.
+
+  - tipo: ampliato
+    pagina: RetiNeurali/overview.md
+    testo: >
+      **Dal neurone alla rete, passo per passo.** AND, OR e XOR disegnati su un
+      foglio a quadretti, e la retropropagazione raccontata con una fila di
+      specchietti e i suoi numeri.
+
+  - tipo: corretto
+    pagina: RetiNeurali/percettrone.md
+    testo: >
+      **Reti neurali, enunciati più precisi.** Il limite sul numero di correzioni
+      del percettrone, la stima congiunta di media e varianza, l'attribuzione
+      della retropropagazione.
+
+  - tipo: corretto
+    pagina: DeepReinforcementLearning/policy-gradient.md
+    testo: >
+      **Policy gradient.** In tutto il libro il metodo ha un nome solo, quello
+      inglese, al posto di «gradiente di policy».
+
+  - tipo: corretto
+    pagina: Python/overview.md
+    testo: >
+      **Installare Python, nei punti in cui ci si ferma.** I certificati su
+      macOS, come si incolla un comando nel terminale di Linux, che cosa fare se
+      l'ambiente virtuale è nato con il Python sbagliato.
+
+  - tipo: corretto
+    pagina: PyTorch/overview.md
+    testo: >
+      **PyTorch sui Mac con processore Intel.** Per quei computer non escono più
+      pacchetti, e gli esempi si eseguono su Colab.
+
+  - tipo: corretto
+    pagina: PyTorch/prestazioni.md
+    testo: >
+      **Dove la CPU aspetta la GPU.** Nell'elenco c'è anche `.to(device)`, quando
+      copia un tensore dalla CPU senza `non_blocking=True`.
+
 - versione: "1.19.2"
   data: 2026-12-24
   voci:
@@ -1882,8 +1947,8 @@ versioni:
     pagina: DeepReinforcementLearning/mcts-alphago.md
     testo: >
       **Ricerca ad albero Monte Carlo, AlphaGo e allineamento dei modelli
-      linguistici.** Trattati in una pagina propria, separata dal gradiente di
-      policy, che ora si conclude con PPO e con i riquadri finali.
+      linguistici.** Trattati in una pagina propria, separata dal
+      policy gradient, che ora si conclude con PPO e con i riquadri finali.
 
   - tipo: nuovo
     pagina: NaturalLanguageProcessing/oltre-il-bpe.md
@@ -1978,7 +2043,7 @@ versioni:
   - tipo: ampliato
     testo: >
       **Formule aggiunte.** Equazione di Bellman per Q, RoPE e RMSNorm, word2vec
-      e GloVe, gradiente di policy con GAE, riparametrizzazione di SAC, MMR e
+      e GloVe, policy gradient con GAE, riparametrizzazione di SAC, MMR e
       PSI sono ora scritti per esteso.
 
   - tipo: ampliato

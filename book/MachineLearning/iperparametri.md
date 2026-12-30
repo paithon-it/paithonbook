@@ -225,9 +225,9 @@ Griglia e ricerca casuale dedicano lo stesso budget a ogni candidato. Il budget
 si misura in epoche, cioè in passate complete sull'insieme di addestramento
 (introdotte nella {doc}`sezione su overfitting e validazione
 </MachineLearning/overfitting-validazione>`). Un addestramento completo ne
-richiede decine o centinaia, e il costo di una ricerca è la somma delle epoche
-spese su tutti i candidati. Entrambe le strategie concedono il budget intero
-anche ai candidati che dopo poche epoche sono già chiaramente scadenti.
+richiede spesso decine o centinaia, e il costo di una ricerca è la somma delle
+epoche spese su tutti i candidati. Entrambe le strategie concedono il budget
+intero anche ai candidati che dopo poche epoche sono già chiaramente scadenti.
 
 I metodi **multi-fidelity**, a più livelli di fedeltà, seguono la logica
 opposta: [valutano tutti i candidati con un budget piccolo, per esempio poche

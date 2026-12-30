@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GENERATO da scripts/genera-figure-scure.py: non modificare a mano.
+  La prossima rigenerazione cancella qualunque cosa venga scritta
+  qui dentro. La mappa dei colori e' quella del brand,
+  book/_static/brand/figure/palette.json.
+  fonte: ../xor-foglio-a-quadretti.svg
+-->
+<!--
+  Paithon Book, figura: lo XOR sul foglio a quadretti
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" role="img"
+     aria-label="Due fogli a quadretti con i quattro casi dello XOR: i sì sono (0,1) e (1,0), i no (0,0) e (1,1), in angoli opposti di un quadrato. In ogni foglio una retta prova a separarli, e un caso resta dalla parte sbagliata: (1,1) nel primo, (0,0) nel secondo">
+  <style>
+    .tit  { font-family:Inter, system-ui, sans-serif; font-size:20px; font-weight:600; fill:#F4ECDD; }
+    .lab  { font-family:Inter, system-ui, sans-serif; font-size:17px; fill:#F4ECDD; }
+    .num  { font-family:Inter, system-ui, sans-serif; font-size:18px; font-weight:600; fill:#E27B52; }
+  </style>
+  <text class="tit" x="145" y="28" text-anchor="middle">un tentativo</text>
+  <polygon points="194.4,282.0 265.0,282.0 265.0,42.0 25.0,42.0 25.0,112.6" fill="#E27B52" fill-opacity="0.15"/>
+  <g stroke="#34302A" stroke-width="1"><line x1="39.1" y1="42" x2="39.1" y2="282"/><line x1="25" y1="267.9" x2="265" y2="267.9"/><line x1="74.4" y1="42" x2="74.4" y2="282"/><line x1="25" y1="232.6" x2="265" y2="232.6"/><line x1="109.7" y1="42" x2="109.7" y2="282"/><line x1="25" y1="197.3" x2="265" y2="197.3"/><line x1="145.0" y1="42" x2="145.0" y2="282"/><line x1="25" y1="162.0" x2="265" y2="162.0"/><line x1="180.3" y1="42" x2="180.3" y2="282"/><line x1="25" y1="126.7" x2="265" y2="126.7"/><line x1="215.6" y1="42" x2="215.6" y2="282"/><line x1="25" y1="91.4" x2="265" y2="91.4"/><line x1="250.9" y1="42" x2="250.9" y2="282"/><line x1="25" y1="56.1" x2="265" y2="56.1"/></g>
+  <rect x="25" y="42" width="240" height="240" fill="none" stroke="#F4ECDD" stroke-width="1.5"/>
+  <line x1="25.0" y1="112.6" x2="194.4" y2="282.0" stroke="#F4ECDD" stroke-width="2.5"/>
+  <circle cx="74.4" cy="232.6" r="9" fill="#16130F" stroke="#5BA39C" stroke-width="3"/>
+  <text class="lab" x="74.4" y="271.6" text-anchor="middle">(0,0)</text>
+  <circle cx="74.4" cy="91.4" r="9" fill="#E27B52" stroke="#E27B52" stroke-width="3"/>
+  <text class="lab" x="74.4" y="66.4" text-anchor="middle">(0,1)</text>
+  <circle cx="215.6" cy="232.6" r="9" fill="#E27B52" stroke="#E27B52" stroke-width="3"/>
+  <text class="lab" x="215.6" y="271.6" text-anchor="middle">(1,0)</text>
+  <circle cx="215.6" cy="91.4" r="17" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <circle cx="215.6" cy="91.4" r="9" fill="#16130F" stroke="#5BA39C" stroke-width="3"/>
+  <text class="lab" x="215.6" y="66.4" text-anchor="middle">(1,1)</text>
+  <text class="tit" x="415" y="28" text-anchor="middle">un altro tentativo</text>
+  <polygon points="295.0,282.0 535.0,282.0 535.0,211.4 365.6,42.0 295.0,42.0" fill="#E27B52" fill-opacity="0.15"/>
+  <g stroke="#34302A" stroke-width="1"><line x1="309.1" y1="42" x2="309.1" y2="282"/><line x1="295" y1="267.9" x2="535" y2="267.9"/><line x1="344.4" y1="42" x2="344.4" y2="282"/><line x1="295" y1="232.6" x2="535" y2="232.6"/><line x1="379.7" y1="42" x2="379.7" y2="282"/><line x1="295" y1="197.3" x2="535" y2="197.3"/><line x1="415.0" y1="42" x2="415.0" y2="282"/><line x1="295" y1="162.0" x2="535" y2="162.0"/><line x1="450.3" y1="42" x2="450.3" y2="282"/><line x1="295" y1="126.7" x2="535" y2="126.7"/><line x1="485.6" y1="42" x2="485.6" y2="282"/><line x1="295" y1="91.4" x2="535" y2="91.4"/><line x1="520.9" y1="42" x2="520.9" y2="282"/><line x1="295" y1="56.1" x2="535" y2="56.1"/></g>
+  <rect x="295" y="42" width="240" height="240" fill="none" stroke="#F4ECDD" stroke-width="1.5"/>
+  <line x1="365.6" y1="42.0" x2="535.0" y2="211.4" stroke="#F4ECDD" stroke-width="2.5"/>
+  <circle cx="344.4" cy="232.6" r="17" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <circle cx="344.4" cy="232.6" r="9" fill="#16130F" stroke="#5BA39C" stroke-width="3"/>
+  <text class="lab" x="344.4" y="271.6" text-anchor="middle">(0,0)</text>
+  <circle cx="344.4" cy="91.4" r="9" fill="#E27B52" stroke="#E27B52" stroke-width="3"/>
+  <text class="lab" x="344.4" y="66.4" text-anchor="middle">(0,1)</text>
+  <circle cx="485.6" cy="232.6" r="9" fill="#E27B52" stroke="#E27B52" stroke-width="3"/>
+  <text class="lab" x="485.6" y="271.6" text-anchor="middle">(1,0)</text>
+  <circle cx="485.6" cy="91.4" r="9" fill="#16130F" stroke="#5BA39C" stroke-width="3"/>
+  <text class="lab" x="485.6" y="66.4" text-anchor="middle">(1,1)</text>
+  <circle cx="70" cy="314" r="8" fill="#E27B52" stroke="#E27B52" stroke-width="3"/><text class="lab" x="90" y="320">sì</text>
+  <circle cx="150" cy="314" r="8" fill="#16130F" stroke="#5BA39C" stroke-width="3"/><text class="lab" x="170" y="320">no</text>
+  <circle cx="246" cy="314" r="12" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-dasharray="5 4"/><text class="lab" x="266" y="320">dalla parte sbagliata</text>
+</svg>

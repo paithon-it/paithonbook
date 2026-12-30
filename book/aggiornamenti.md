@@ -35,6 +35,22 @@ che contiene sia sezioni nuove sia correzioni prende il numero della modifica
 maggiore, e ogni versione corrisponde a una pubblicazione: sotto ciascuna, il
 livello dice quale cifra è salita.
 
+(v1-20-0)=
+
+## 1.20.0 · 30 dicembre 2026
+
+### Minor
+
+- {doc}`Loop Transformer </Transformers/loop-transformer>` (Transformer). **Il Loop Transformer.** Un modello che percorre più volte gli stessi strati, invece di averne di più: che cosa guadagna, che cosa resta legato al numero dei parametri, quando conviene fermarsi.
+- {doc}`Introduzione </Introduzione/overview>`. **L'introduzione, un esempio alla volta.** Le quattro pagine del capitolo partono da un problema concreto e svolgono i conti per esteso. Tre figure nuove: l'algoritmo di Euclide su un pavimento a mattonelle, i rapporti fra AI, machine learning e deep learning, il problema della fermata.
+- {doc}`Le basi di Python </Python/basi>` (Python). **Python, NumPy e Pandas con più esempi.** In tutto il capitolo i passaggi sono spiegati uno per uno. Due figure nuove: due nomi per la stessa lista, e come una tabella di NumPy sta in memoria.
+- {doc}`Reti neurali </RetiNeurali/overview>`. **Dal neurone alla rete, passo per passo.** AND, OR e XOR disegnati su un foglio a quadretti, e la retropropagazione raccontata con una fila di specchietti e i suoi numeri.
+- {doc}`Il percettrone </RetiNeurali/percettrone>` (Reti neurali). **Reti neurali, enunciati più precisi.** Il limite sul numero di correzioni del percettrone, la stima congiunta di media e varianza, l'attribuzione della retropropagazione.
+- {doc}`Policy gradient </DeepReinforcementLearning/policy-gradient>` (Deep Reinforcement Learning). **Policy gradient.** In tutto il libro il metodo ha un nome solo, quello inglese, al posto di «gradiente di policy».
+- {doc}`Python </Python/overview>`. **Installare Python, nei punti in cui ci si ferma.** I certificati su macOS, come si incolla un comando nel terminale di Linux, che cosa fare se l'ambiente virtuale è nato con il Python sbagliato.
+- {doc}`PyTorch </PyTorch/overview>`. **PyTorch sui Mac con processore Intel.** Per quei computer non escono più pacchetti, e gli esempi si eseguono su Colab.
+- {doc}`Prestazioni e scala </PyTorch/prestazioni>` (PyTorch). **Dove la CPU aspetta la GPU.** Nell'elenco c'è anche `.to(device)`, quando copia un tensore dalla CPU senza `non_blocking=True`.
+
 (v1-19-2)=
 
 ## 1.19.2 · 24 dicembre 2026
@@ -631,7 +647,7 @@ livello dice quale cifra è salita.
 ### Minor
 
 - {doc}`Il kernel trick </MachineLearning/svm-kernel>` (Machine Learning). **Kernel trick in una pagina propria.** La sezione sulla Support Vector Machine è divisa in due: il margine massimo da una parte; kernel trick, regressione, rilevamento di anomalie e uso con scikit-learn dall'altra.
-- {doc}`MCTS e AlphaGo </DeepReinforcementLearning/mcts-alphago>` (Deep Reinforcement Learning). **Ricerca ad albero Monte Carlo, AlphaGo e allineamento dei modelli linguistici.** Trattati in una pagina propria, separata dal gradiente di policy, che ora si conclude con PPO e con i riquadri finali.
+- {doc}`MCTS e AlphaGo </DeepReinforcementLearning/mcts-alphago>` (Deep Reinforcement Learning). **Ricerca ad albero Monte Carlo, AlphaGo e allineamento dei modelli linguistici.** Trattati in una pagina propria, separata dal policy gradient, che ora si conclude con PPO e con i riquadri finali.
 - {doc}`Oltre il BPE </NaturalLanguageProcessing/oltre-il-bpe>` (Natural Language Processing). **Oltre il BPE.** Nuova pagina su WordPiece, SentencePiece e tokenizzazione a byte, con quattro conseguenze pratiche: numeri spezzati, costo in token dell'italiano, spazio superfluo, vocabolario congelato. Il BPE resta nella pagina d'origine.
 - {doc}`Le basi di Python </Python/basi>` (Python). **Lettura dei traceback e gestione delle eccezioni.** Le basi di Python spiegano come leggere un errore e come proteggere la riga fragile con un `try`/`except` mirato, secondo lo stile del chiedere scusa anziché del chiedere permesso.
 - **Cinque figure nuove.** Apprendimento contrastivo, spettrogramma dell'AST, parte mascherata di wav2vec, generazione audio a token; AlexNet ridisegnata con i due rami su GPU che comunicano soltanto in alcuni punti.
@@ -652,7 +668,7 @@ livello dice quale cifra è salita.
 
 ### Patch
 
-- **Formule aggiunte.** Equazione di Bellman per Q, RoPE e RMSNorm, word2vec e GloVe, gradiente di policy con GAE, riparametrizzazione di SAC, MMR e PSI sono ora scritti per esteso.
+- **Formule aggiunte.** Equazione di Bellman per Q, RoPE e RMSNorm, word2vec e GloVe, policy gradient con GAE, riparametrizzazione di SAC, MMR e PSI sono ora scritti per esteso.
 - {doc}`Detection e segmentazione </VisioneArtificiale/detection-segmentazione>` (Visione artificiale). **Ancore, IoU e famiglia YOLO.** Precisato che il confronto con il riquadro vero esiste solo in addestramento e che in inferenza la IoU serve a eliminare i doppioni; aggiunta la storia di YOLO, con codice.
 - {doc}`Prefazione </prefazione>`. **Correzioni in Prefazione, Conclusioni, Python, Ricerca e Visione e linguaggio.** Nella Prefazione la citazione di Anthropic rimanda al resoconto corretto e il teorema di Penrose ha due voci bibliografiche; i conti dei tre rapporti usano numeri verificati.
 - {doc}`Conclusioni </Conclusioni/overview>`. **Ripasso finale delle Conclusioni.** Allineato al libro attuale: cinque famiglie generative, capitoli recenti citati con link, rimando ad AlphaGo, coerenza fra i livelli sugli errori di un agente, riquadri prima del congedo.
@@ -964,7 +980,7 @@ livello dice quale cifra è salita.
 - {doc}`Dati su misura </PyTorch/dati-su-misura>` (PyTorch). **Impacchettamento dei dataset grandi.** Conviene perché il costo dominante è aprire i file e non decodificarli; nello stesso passaggio si calcolano le statistiche per la normalizzazione.
 - {doc}`Modelli di sequenza </NaturalLanguageProcessing/modelli-sequenza>` (Natural Language Processing). **Addestramento di reti ricorrenti su sequenze lunghe.** Spezzare la sequenza in blocchi impedisce di apprendere legami più lunghi del blocco: parte della «memoria corta» è una scelta ingegneristica e non un limite matematico.
 - {doc}`MDP e funzioni valore </ReinforcementLearning/mdp-valore>` (Reinforcement Learning). **Osservabilità parziale.** Quando l'agente vede soltanto una parte rumorosa dello stato, caso comune, alcuni agenti impilano gli ultimi fotogrammi e altri hanno una memoria.
-- {doc}`Gradiente di policy </DeepReinforcementLearning/policy-gradient>` (Deep Reinforcement Learning). **Origine del vincolo di PPO.** Il vincolo di PPO è la versione economica di un vincolo preciso, formulato anni prima e troppo costoso da calcolare: meno rigorosa, ma più semplice e sufficiente.
+- {doc}`Policy gradient </DeepReinforcementLearning/policy-gradient>` (Deep Reinforcement Learning). **Origine del vincolo di PPO.** Il vincolo di PPO è la versione economica di un vincolo preciso, formulato anni prima e troppo costoso da calcolare: meno rigorosa, ma più semplice e sufficiente.
 - {doc}`Forecasting neurale </SerieTemporali/forecasting-neurale>` (Serie temporali). **Scomposizione in tendenza e stagionalità.** Terza famiglia fra modelli classici e reti: tendenza, stagionalità e festività con curva interpolata; basta a molti problemi aziendali, e il motivo è anche quello del suo limite.
 - {doc}`Parallelismo distribuito </GPU/parallelismo-distribuito>` (GPU e calcolo parallelo). **Scambio dei gradienti ad anello.** Indicato lo schema che l'anello ha sostituito e perché non reggeva l'aumento del numero di macchine.
 

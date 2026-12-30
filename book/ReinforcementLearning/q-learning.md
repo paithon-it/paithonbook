@@ -1046,7 +1046,7 @@ quel giocatore non avrebbe fatto: come nel Monte Carlo off-policy, dopo una
 mossa del genere la partita non è più la sua. La variante che interrompe la
 scia in questo modo si chiama Q($\lambda$) di Watkins.
 
-Lo stesso $\lambda$ ritorna nella {doc}`sezione sul gradiente di policy
+Lo stesso $\lambda$ ritorna nella {doc}`sezione sul policy gradient
 </DeepReinforcementLearning/policy-gradient>`. Là il segnale che guida
 l'apprendimento è il *vantaggio* di una mossa, cioè quanto quella mossa rende
 più della media delle mosse che la strategia stessa sceglierebbe in quello

@@ -172,7 +172,7 @@ Huber.
 
 In alternativa si può parametrizzare direttamente la *policy*
 $\pi_\theta(a\mid s)$ e ottimizzarla per salita del gradiente della ricompensa
-attesa, con i metodi detti a gradiente di policy (*policy gradient*).
+attesa, con i metodi detti *policy gradient*.
 
 `````
 
@@ -273,20 +273,20 @@ rendono molto meno probabile la divergenza della rete.
 
 Con il passo successivo si cambia famiglia di metodi. Invece di stimare il
 valore di ogni azione e scegliere la migliore, si impara direttamente la
-policy, cioè la regola che dice che cosa fare: sono i metodi a **gradiente di
-policy**. In questi metodi la policy prende il nome di attore, e di solito le
+policy, cioè la regola che dice che cosa fare: sono i metodi **policy
+gradient**. In questi metodi la policy prende il nome di attore, e di solito le
 si affianca un critico che ne giudica le mosse una per una (REINFORCE, nella
-sua forma più semplice, ne fa a meno). La famiglia arriva fino a PPO, uno
-degli algoritmi più usati, progettato per mantenere ogni aggiornamento vicino
-alla policy da cui è partito.
+sua forma più semplice, ne fa a meno). La famiglia arriva fino a PPO, uno degli
+algoritmi più usati, progettato per mantenere ogni aggiornamento vicino alla
+policy da cui è partito.
 
 Una rete di policy orienta anche la ricerca ad albero di AlphaGo, suggerendo
 quali mosse esplorare: nella versione del 2016 questa rete è addestrata sulle
-partite umane, e il gradiente di policy ne affina una copia. Dalla stessa
+partite umane, e il policy gradient ne affina una copia. Dalla stessa
 famiglia viene la fase finale dell'addestramento degli assistenti
 conversazionali, quella che li avvicina alle risposte preferite dalle persone.
 
-I gradienti di policy tornano utili subito dopo, nel controllo continuo. Con un
+Il policy gradient torna utile subito dopo, nel controllo continuo. Con un
 braccio robotico o uno sterzo l'azione è una quantità da dosare, non una
 scelta fra le poche voci di un menu, e il metodo di DQN, che sceglie l'azione
 di valore più alto fra quelle possibili, non si applica più.

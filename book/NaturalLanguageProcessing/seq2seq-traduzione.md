@@ -799,7 +799,7 @@ l'errore per passo di Ross e Bagnell, viene portato da 1 verso 0 nel corso
 dell’addestramento (e non lungo la frase), secondo un curriculum.
 
 MIXER, di Ranzato e colleghi, ottimizza la metrica di valutazione con il
-gradiente di policy di
+policy gradient di
 {doc}`REINFORCE </DeepReinforcementLearning/policy-gradient>`, ma parte da un
 modello già addestrato con la cross-entropia, mantiene le due perdite mescolate
 e sposta il confine fra le due una porzione di frase alla volta. Gli autori
@@ -1247,7 +1247,7 @@ sequenze <etichettare-sequenze>`), ricostruire la struttura della frase
   exposure bias. I rimedi sono lo *scheduled sampling*
   {cite}`bengio2015scheduled`, il cui obiettivo è però improprio e il cui
   stimatore è inconsistente {cite}`huszar2015how`, e MIXER, che mescola
-  cross-entropia e gradiente di policy invece di sostituire la prima con il
+  cross-entropia e policy gradient invece di sostituire la prima con il
   secondo.
 - In generazione la scelta greedy è miope; la beam search tiene aperte le $k$
   ipotesi migliori, con una *length penalty* che evita di penalizzare le frasi

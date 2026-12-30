@@ -128,7 +128,7 @@ modificate.
   - [Q-learning e differenze temporali](https://book.paithon.it/main/ReinforcementLearning/q-learning.html)
 - [Deep Reinforcement Learning](https://book.paithon.it/main/DeepReinforcementLearning/overview.html): Che cos'è il deep reinforcement learning: una rete al posto della tabella, da Atari ad AlphaGo, e il prezzo di un addestramento instabile.
   - [Deep Q-Network (DQN)](https://book.paithon.it/main/DeepReinforcementLearning/dqn.html)
-  - [Gradiente di policy](https://book.paithon.it/main/DeepReinforcementLearning/policy-gradient.html)
+  - [Policy gradient](https://book.paithon.it/main/DeepReinforcementLearning/policy-gradient.html)
   - [MCTS e AlphaGo](https://book.paithon.it/main/DeepReinforcementLearning/mcts-alphago.html)
   - [Controllo continuo](https://book.paithon.it/main/DeepReinforcementLearning/controllo-continuo.html)
   - [RL basato su modello](https://book.paithon.it/main/DeepReinforcementLearning/model-based.html)
@@ -161,6 +161,7 @@ modificate.
   - [Una rete, cento lingue](https://book.paithon.it/main/Transformers/multilingua.html)
   - [I grandi modelli linguistici](https://book.paithon.it/main/Transformers/llm.html)
   - [Mixture of Experts](https://book.paithon.it/main/Transformers/mixture-of-experts.html)
+  - [Loop Transformer](https://book.paithon.it/main/Transformers/loop-transformer.html)
   - [Dopo il pre-addestramento](https://book.paithon.it/main/Transformers/post-training.html)
   - [Retrieval e RAG](https://book.paithon.it/main/Transformers/rag.html)
   - [Tendenze e limiti](https://book.paithon.it/main/Transformers/tendenzefuture.html)

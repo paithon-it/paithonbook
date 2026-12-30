@@ -268,7 +268,7 @@ ogni problema $x$ il GRPO campiona un gruppo di $G$ risposte dalla policy
 attuale, calcola la ricompensa di ciascuna e giudica ogni risposta rispetto alle
 altre del gruppo. La media del gruppo fa da baseline, la stessa funzione
 che nella sezione sui {doc}`bandit </ReinforcementLearning/banditi>` e nel
-{doc}`gradiente di policy </DeepReinforcementLearning/policy-gradient>` toglie
+{doc}`policy gradient </DeepReinforcementLearning/policy-gradient>` toglie
 varianza alla stima, e prende il posto del critico che il PPO dell’RLHF
 addestrava a parte. Il numero $G$ è l’$N$ del best-of-N: lì i campioni servono a
 scegliere una risposta, nel GRPO ad aggiornare il modello.

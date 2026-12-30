@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paithon Book, figura: il pavimento di Euclide, 12 per 8
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img"
+     aria-label="Un pavimento a quadretti di 12 per 8 mattonelle. A sinistra è ritagliato un quadrato di 8 per 8; a destra resta una striscia larga 4 e alta 8, divisa in due quadrati di 4 per 4. Due linee tratteggiate dividono anche il quadrato grande in quattro quadrati di 4 per 4.">
+  <style>
+    .tit  { font-family:Inter, system-ui, sans-serif; font-size:20px; font-weight:600; fill:#1A1A1A; }
+    .lab  { font-family:Inter, system-ui, sans-serif; font-size:17px; fill:#1A1A1A; }
+  </style>
+  <rect x="62" y="44" width="304" height="304" fill="#2D5A5C" fill-opacity="0.15"/>
+  <rect x="366" y="44" width="152" height="304" fill="#B5532C" fill-opacity="0.18"/>
+  <g stroke="#C9C2B4" stroke-width="1"><line x1="100" y1="44" x2="100" y2="348"/><line x1="138" y1="44" x2="138" y2="348"/><line x1="176" y1="44" x2="176" y2="348"/><line x1="214" y1="44" x2="214" y2="348"/><line x1="252" y1="44" x2="252" y2="348"/><line x1="290" y1="44" x2="290" y2="348"/><line x1="328" y1="44" x2="328" y2="348"/><line x1="366" y1="44" x2="366" y2="348"/><line x1="404" y1="44" x2="404" y2="348"/><line x1="442" y1="44" x2="442" y2="348"/><line x1="480" y1="44" x2="480" y2="348"/><line x1="62" y1="82" x2="518" y2="82"/><line x1="62" y1="120" x2="518" y2="120"/><line x1="62" y1="158" x2="518" y2="158"/><line x1="62" y1="196" x2="518" y2="196"/><line x1="62" y1="234" x2="518" y2="234"/><line x1="62" y1="272" x2="518" y2="272"/><line x1="62" y1="310" x2="518" y2="310"/></g>
+  <g stroke="#2D5A5C" stroke-width="2.5" stroke-dasharray="8 6"><line x1="214" y1="44" x2="214" y2="348"/><line x1="62" y1="196" x2="366" y2="196"/></g>
+  <rect x="366" y="44" width="152" height="152" fill="none" stroke="#B5532C" stroke-width="3.5"/>
+  <rect x="366" y="196" width="152" height="152" fill="none" stroke="#B5532C" stroke-width="3.5"/>
+  <rect x="62" y="44" width="304" height="304" fill="none" stroke="#2D5A5C" stroke-width="3.5"/>
+  <rect x="176.0" y="179" width="76" height="34" rx="4" fill="#F8F5EE"/>
+  <text class="tit" x="214" y="203" text-anchor="middle">8 × 8</text>
+  <rect x="404.0" y="103" width="76" height="34" rx="4" fill="#F8F5EE"/>
+  <text class="tit" x="442" y="127" text-anchor="middle">4 × 4</text>
+  <rect x="404.0" y="255" width="76" height="34" rx="4" fill="#F8F5EE"/>
+  <text class="tit" x="442" y="279" text-anchor="middle">4 × 4</text>
+  <text class="tit" x="290" y="30" text-anchor="middle">12</text>
+  <text class="tit" x="38" y="203" text-anchor="middle">8</text>
+  <text class="lab" x="214" y="376" text-anchor="middle">primo ritaglio</text>
+  <text class="lab" x="442" y="376" text-anchor="middle">striscia che avanza</text>
+</svg>

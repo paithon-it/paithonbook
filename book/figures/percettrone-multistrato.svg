@@ -13,7 +13,7 @@
   <style>
     .lab  { font-family:Inter, system-ui, sans-serif; font-size:15px; fill:#1A1A1A; }
     .cap  { font-family:Inter, system-ui, sans-serif; font-size:13px; fill:#5E5852; }
-    .edge { stroke:#C9C2B4; stroke-width:1.2; }
+    .edge { stroke:#8B847C; stroke-width:1.2; }
     .node { fill:#F8F5EE; stroke-width:2.5; }
   </style>
 

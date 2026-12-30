@@ -125,9 +125,10 @@ una rete sola addestrata su cento lingue, che si può rifinire in inglese e
 usare in italiano. Dei grandi modelli linguistici si vedono le leggi di scala,
 la scelta della parola da scrivere e il modo di valutarli. Seguono i modelli a
 esperti, che hanno moltissimi parametri ma per ogni parola ne usano una
-piccola parte, e il post-training, che trasforma un completatore di frasi in
-un assistente che risponde. Dopo il retrieval, con cui un modello consulta dei
-documenti prima di scrivere, il capitolo si chiude con le tendenze e i limiti.
+piccola parte, i Loop Transformer, che ne hanno pochi e li usano più volte, e
+il post-training, che trasforma un completatore di frasi in un assistente che
+risponde. Dopo il retrieval, con cui un modello consulta dei documenti prima di
+scrivere, il capitolo si chiude con le tendenze e i limiti.
 
 `````{tab} Elementare
 

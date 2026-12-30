@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GENERATO da scripts/genera-figure-scure.py: non modificare a mano.
+  La prossima rigenerazione cancella qualunque cosa venga scritta
+  qui dentro. La mappa dei colori e' quella del brand,
+  book/_static/brand/figure/palette.json.
+  fonte: ../profeta-e-dispetto.svg
+-->
+<!--
+  Paithon Book, figura: il Dispetto interroga il Profeta su sé stesso
+  Palette-locked, fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" role="img"
+     aria-label="Un riquadro, il Dispetto, contiene un riquadro più piccolo, il Profeta. Dall'alto entra il testo del Dispetto e arriva al Profeta con la domanda «si ferma?». Dal Profeta escono due frecce. A sinistra la risposta è «si ferma», e il Dispetto gira per sempre; a destra è «gira per sempre», e il Dispetto si ferma. Sotto entrambe è scritto che il Profeta ha sbagliato.">
+  <style>
+    .tit  { font-family:Inter, system-ui, sans-serif; font-size:21px; font-weight:600; fill:#F4ECDD; }
+    .lab  { font-family:Inter, system-ui, sans-serif; font-size:19px; fill:#F4ECDD; }
+    .chi  { font-family:Inter, system-ui, sans-serif; font-size:21px; font-weight:600; fill:#16130F; }
+  </style>
+  <rect x="20" y="78" width="520" height="332" rx="10" fill="#E27B52" fill-opacity="0.12" stroke="#E27B52" stroke-width="3"/>
+  <text class="lab" x="280" y="30" text-anchor="middle">il testo del Dispetto</text>
+  <text class="tit" x="40" y="112">Dispetto</text>
+  <g stroke="#F4ECDD" stroke-width="2.5" fill="none">
+    <path d="M280 42 V130"/>
+    <path d="M230 194 L150 244"/>
+    <path d="M330 194 L410 244"/>
+    <path d="M144 288 V322"/>
+    <path d="M416 288 V322"/>
+  </g>
+  <g fill="#F4ECDD">
+    <path d="M280 142 L273 128 H287 Z"/>
+    <path d="M140 250 L148.200 236.700 L155.600 248.500 Z"/>
+    <path d="M420 250 L411.800 236.700 L404.400 248.500 Z"/>
+    <path d="M144 334 L137 320 H151 Z"/>
+    <path d="M416 334 L409 320 H423 Z"/>
+  </g>
+  <text class="lab" x="296" y="112">si ferma?</text>
+  <rect x="200" y="142" width="160" height="52" rx="8" fill="#5BA39C"/>
+  <text class="chi" x="280" y="175" text-anchor="middle">Profeta</text>
+  <text class="lab" x="144" y="276" text-anchor="middle">«si ferma»</text>
+  <text class="lab" x="416" y="276" text-anchor="middle">«gira per sempre»</text>
+  <text class="tit" x="144" y="362" text-anchor="middle">gira per sempre</text>
+  <text class="tit" x="416" y="362" text-anchor="middle">si ferma</text>
+  <text class="lab" x="280" y="394" text-anchor="middle">il Dispetto fa il contrario</text>
+  <text class="lab" x="280" y="450" text-anchor="middle">in tutti e due i casi</text>
+  <text class="tit" x="280" y="478" text-anchor="middle">il Profeta ha sbagliato</text>
+</svg>

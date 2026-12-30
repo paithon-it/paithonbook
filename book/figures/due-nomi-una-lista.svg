@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paithon Book, figura: due nomi per la stessa lista (b = a) e due liste
+  distinte (b = a.copy()), dopo b.append(3) con a = [1, 2]. Etichette teal,
+  caselle terracotta, piena quella aggiunta. Fondo trasparente.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 372" role="img"
+     aria-label="Due casi a confronto, uno sopra l'altro. In alto, dopo b = a e b.append(3), le etichette a e b indicano la stessa lista, che contiene 1, 2 e 3. In basso, dopo b = a.copy() e b.append(3), le liste sono due: a indica la lista con 1 e 2, b indica la lista con 1, 2 e 3.">
+  <style>
+    .tit  { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:18px; font-weight:600; fill:#1A1A1A; }
+    .nota { font-family:Inter, system-ui, sans-serif; font-size:16px; fill:#5E5852; }
+    .nome { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:18px; font-weight:600; fill:#F8F5EE; }
+    .val  { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:19px; fill:#1A1A1A; }
+    .valn { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:19px; font-weight:600; fill:#F8F5EE; }
+  </style>
+
+  <text class="tit" x="20" y="28">b = a; b.append(3)</text>
+  <text class="nota" x="20" y="51">una lista sola, con due etichette</text>
+  <path d="M 24 70 h 34 l 12 17 l -12 17 h -34 z" fill="#2D5A5C"/>
+  <text class="nome" x="42" y="93" text-anchor="middle">a</text>
+  <path d="M 24 122 h 34 l 12 17 l -12 17 h -34 z" fill="#2D5A5C"/>
+  <text class="nome" x="42" y="145" text-anchor="middle">b</text>
+  <path d="M 76 87 L 200.1 105.1" stroke="#1A1A1A" stroke-width="2" fill="none"/>
+  <path d="M 206 106 L 195.4 109.0 L 196.7 100.1 z" fill="#1A1A1A"/>
+  <path d="M 76 139 L 200.1 120.9" stroke="#1A1A1A" stroke-width="2" fill="none"/>
+  <path d="M 206 120 L 196.7 125.9 L 195.4 117.0 z" fill="#1A1A1A"/>
+  <rect x="216" y="91" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="238" y="120" text-anchor="middle">1</text>
+  <rect x="266" y="91" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="288" y="120" text-anchor="middle">2</text>
+  <rect x="316" y="91" width="44" height="44" rx="5" fill="#B5532C" stroke="#B5532C" stroke-width="2"/>
+  <text class="valn" x="338" y="120" text-anchor="middle">3</text>
+
+  <path d="M 20 184 H 400" stroke="#C9C2B4" stroke-width="1.5"/>
+
+  <text class="tit" x="20" y="218">b = a.copy(); b.append(3)</text>
+  <text class="nota" x="20" y="241">due liste separate</text>
+  <path d="M 24 264 h 34 l 12 17 l -12 17 h -34 z" fill="#2D5A5C"/>
+  <text class="nome" x="42" y="287" text-anchor="middle">a</text>
+  <path d="M 24 322 h 34 l 12 17 l -12 17 h -34 z" fill="#2D5A5C"/>
+  <text class="nome" x="42" y="345" text-anchor="middle">b</text>
+  <path d="M 76 281 L 200.0 281.0" stroke="#1A1A1A" stroke-width="2" fill="none"/>
+  <path d="M 206 281 L 196.0 285.5 L 196.0 276.5 z" fill="#1A1A1A"/>
+  <path d="M 76 339 L 200.0 339.0" stroke="#1A1A1A" stroke-width="2" fill="none"/>
+  <path d="M 206 339 L 196.0 343.5 L 196.0 334.5 z" fill="#1A1A1A"/>
+  <rect x="216" y="259" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="238" y="288" text-anchor="middle">1</text>
+  <rect x="266" y="259" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="288" y="288" text-anchor="middle">2</text>
+  <rect x="216" y="317" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="238" y="346" text-anchor="middle">1</text>
+  <rect x="266" y="317" width="44" height="44" rx="5" fill="#F8F5EE" stroke="#B5532C" stroke-width="2"/>
+  <text class="val" x="288" y="346" text-anchor="middle">2</text>
+  <rect x="316" y="317" width="44" height="44" rx="5" fill="#B5532C" stroke="#B5532C" stroke-width="2"/>
+  <text class="valn" x="338" y="346" text-anchor="middle">3</text>
+</svg>

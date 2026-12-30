@@ -531,7 +531,9 @@ _FAMIGLIE = [
         r"\briporta(?:no)? un (?:classificatore|modello)\b",
         r"\bsi legge \d", r"\bda portarsi via\b", r"\bonestamente aperta\b",
         r"\bpinnat[eoai]\b", r"\bminor version\b", r"\bdiffabil[ei]\b",
-        r"\bconvergit[aoie]\b"), False, set()),
+        r"\bconvergit[aoie]\b",
+        # il metodo si chiama «policy gradient», come nel resto del campo
+        r"\bgradient[ei] di policy\b"), False, set()),
     ("parlato nella Superiore", _forme(
         r"\bper dire\s*[,)]", r"\bsenza storie\b", r"\bbasta e avanza\b",
         r"\btirar(?:e|la|lo|li|le) su\b", r"\bpari pari\b",
@@ -1012,6 +1014,17 @@ def postilla_da_rifiutare(testo: str) -> str | None:
     return None
 
 
+# I nomi che `--solo` accetta. Un nome ignoto si rifiuta: non accenderebbe
+# nessun controllo, e un controllo spento risponde «0 problemi».
+ASSI = (
+    "numref", "cite", "ref", "figure", "toc", "codifica", "esterni",
+    "landing", "animazioni",
+    "schede", "ricordare", "simboli", "avanti", "palette", "clip", "ambiente",
+    "lineette", "apostrofi", "stampa", "verso", "matematica",
+    "doppioni", "contrapposizioni", "enfasi", "matita", "frasi",
+    "postille")
+
+
 def main():
     global QUI, LIBRO
     ap = argparse.ArgumentParser()
@@ -1026,13 +1039,14 @@ def main():
         QUI = args.radice.resolve()
         LIBRO = QUI / "book"
     VOCI.clear()
-    attivi = set(args.solo.split(",")) if args.solo else {
-        "numref", "cite", "ref", "figure", "toc", "codifica", "esterni",
-        "landing", "animazioni",
-        "schede", "ricordare", "simboli", "avanti", "palette", "clip", "ambiente",
-        "lineette", "apostrofi", "stampa", "verso", "matematica",
-        "doppioni", "contrapposizioni", "enfasi", "matita", "frasi",
-        "postille"}
+    attivi = set(ASSI)
+    if args.solo is not None:
+        attivi = {nome.strip() for nome in args.solo.split(",")} - {""}
+        ignoti = sorted(attivi - set(ASSI))
+        if ignoti or not attivi:
+            ap.error(f"--solo, controlli sconosciuti: "
+                     f"{', '.join(ignoti) or 'nessun nome'}. "
+                     f"Quelli che ci sono: {', '.join(ASSI)}")
 
     testi = sorgenti()
     problemi = defaultdict(list)

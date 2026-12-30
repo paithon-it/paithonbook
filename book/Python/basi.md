@@ -9,8 +9,10 @@ descrizione: "Le basi di Python che servono al machine learning: tipi e
 Il nucleo di Python è piccolo. Nelle versioni attuali il linguaggio riserva a
 sé 35 termini, come `if`, `for` e `def`, che per questo non si possono usare
 come nomi e si chiamano **parole chiave** (*keywords*). A questi si aggiungono
-pochi costrutti, che combinati fra loro risolvono anche i casi particolari,
-senza una regola speciale per ciascuno.
+pochi costrutti, che valgono in casi diversi e si combinano fra loro: con la
+stessa forma, ad esempio, un `for` ripete un'operazione per ogni numero di una
+lista o per ogni lettera di una parola, senza una regola speciale per ciascun
+caso.
 
 Partiamo dagli elementi di base del linguaggio e passiamo poi agli strumenti
 che si incontrano appena si legge codice scritto da altri: le comprehension, i
@@ -49,10 +51,12 @@ dall'inizio* per arrivarci, e la prima si raggiunge senza fare nessun passo.
 
 La distinzione mostrata in {numref}`fig-tre-contenitori` si chiama
 **mutabilità** ed è all'origine di molti errori di chi comincia. Una stringa
-non si può modificare: si può solo costruirne una nuova a partire da quella
-vecchia, che resta intatta. Una lista, invece, si modifica sul posto. Ne segue
-che [una funzione può modificare la lista che le passi, ma non la
-stringa]{.pt-matita}.
+non si può modificare: da `"casa"` si ottiene `"Casa"` solo costruendo una
+stringa nuova, e quella vecchia resta intatta. Una lista, invece, si modifica
+sul posto: in `[3, 1, 4]` si può mettere un 5 dove c'è il 4, e la lista resta la
+stessa. Ne segue che, se affidi un valore a una funzione (un gruppo di
+istruzioni a cui si è dato un nome), [la funzione può modificare la lista che le
+passi, ma non la stringa]{.pt-matita}.
 
 ```python
 eta = 34             # int   -> un numero intero
@@ -95,18 +99,19 @@ f"la metà di {eta} è {eta / 2}"  # -> 'la metà di 36 è 18.0'
 
 Il risultato è `18.0` e non `18` perché in Python 3 la divisione con la barra
 `/` restituisce sempre un numero con la virgola, anche quando il risultato è
-intero. Per il quoziente intero si usa la doppia barra: `36 // 2` dà
-`18`.
+intero. Per il quoziente intero, cioè il risultato della divisione senza il
+resto, si usa la doppia barra: `36 // 2` dà `18`, e `7 // 2` dà `3`.
 
 Dentro le graffe può stare qualsiasi **espressione**, cioè qualunque scrittura
 che Python sappia ridurre a un valore: un calcolo, il nome di una variabile,
 una chiamata a una funzione. Dopo l'espressione si possono aggiungere i due
-punti e una specifica di formato, che può indicare, fra l'altro, il numero di
-cifre da mostrare dopo la virgola e il tipo di presentazione. Il tipo si indica
-con un carattere: `f` per un decimale in notazione ordinaria, `%` per una
-percentuale, che moltiplica il valore per cento e aggiunge il segno di
-percentuale. La specifica serve ogni volta che si vuole leggere un numero senza
-le cifre in eccesso che il computer calcola:
+punti e una **specifica di formato**, che può indicare, fra l'altro, quante
+cifre mostrare dopo la virgola e in quale forma. In `.3f`, ad esempio, `.3`
+chiede tre cifre dopo la virgola e `f` un decimale in notazione ordinaria; in
+`.1%` la cifra è una sola, e `%` chiede una percentuale, cioè moltiplica il
+valore per cento e aggiunge il segno di percentuale. La specifica serve ogni
+volta che si vuole leggere un numero senza le cifre in eccesso che il computer
+calcola:
 
 ```python
 loss = 0.0347218                 # l'errore di un modello: troppe cifre da leggere
@@ -126,11 +131,9 @@ x = 5          # x è appiccicata a un intero
 x = "cinque"   # ora la stessa etichetta sta su una stringa
 ```
 
-Non devi dichiarare niente in anticipo: assegni il valore, e l'etichetta è
-pronta. Questo modo di fare si chiama **tipizzazione dinamica** (*dynamic
-typing*), e vuol dire soltanto che il tipo lo decide il valore, non una
-dichiarazione scritta da te. È una delle ragioni per cui il codice Python si
-scrive in fretta.
+Il tipo, infatti, è del valore e non dell'etichetta. Questo modo di fare si
+chiama **tipizzazione dinamica** (*dynamic typing*), ed è una delle ragioni per
+cui il codice Python si scrive in fretta.
 
 Niente impedisce di mettere due etichette sullo stesso valore. Scrivendo `b = a`
 attacchi il secondo nome allo stesso valore a cui è attaccato il primo, senza
@@ -144,7 +147,18 @@ vede la modifica fatta attraverso `b`.
 
 Se volevi una lista a parte, la copia va chiesta esplicitamente:
 `b = a.copy()` costruisce una seconda lista con dentro gli stessi valori, e da
-quel momento le due liste sono indipendenti.
+quel momento le due liste sono indipendenti. La {numref}`fig-due-nomi-una-lista`
+mette a confronto i due casi.
+
+```{figure} ../figures/due-nomi-una-lista.svg
+:name: fig-due-nomi-una-lista
+:alt: "Due casi a confronto, uno sopra l'altro. In alto, dopo b = a e b.append(3), le etichette a e b indicano la stessa lista, che contiene 1, 2 e 3. In basso, dopo b = a.copy() e b.append(3), le liste sono due: a indica la lista con 1 e 2, b indica la lista con 1, 2 e 3."
+:width: 80%
+
+La stessa aggiunta, `b.append(3)`, dopo `b = a` e dopo `b = a.copy()`. Nel primo
+caso la lista è una sola e il 3 si vede anche attraverso `a`; nel secondo le
+liste sono due, e `a` resta `[1, 2]`.
+```
 
 `````
 
@@ -169,20 +183,24 @@ immutabili; `bool` è una sottoclasse di `int`, e infatti `True == 1` e
 `False == 0`.
 
 Dal fatto che il tipo appartiene all'oggetto discende lo stile detto **duck
-typing**: conta che cosa un oggetto *sa fare*, non a quale classe appartiene.
+typing**: conta che cosa un oggetto *sa fare*, non a quale classe appartiene. Ad
+esempio, `len(x)` accetta qualunque oggetto la cui classe definisca il metodo
+`__len__`.
 
 Il modello a riferimenti ha due conseguenze immediate. La prima è l’**alias**:
 `b = a` non copia nulla, ma dà un secondo nome allo stesso oggetto, per cui la
 modifica `b.append(3)` è visibile anche attraverso `a`. Per ottenere una copia
-servono `a.copy()`, che è superficiale, oppure `copy.deepcopy`.
+servono `a.copy()`, che è superficiale (la lista è nuova, gli oggetti che
+contiene sono gli stessi), oppure `copy.deepcopy`, che copia anche quelli.
 
 La seconda è la distinzione fra due confronti: `is` chiede «sono lo stesso
 oggetto?», `==` chiede «hanno lo stesso valore?». Sui numeri `is` dà risultati
-che dipendono da come CPython riusa gli oggetti: `x = 1000; y = 1000; x is y`
-risponde `True` se le due assegnazioni stanno nello stesso blocco compilato, e
-`False` se le si digita separatamente all'interprete. Per questo nei confronti
-fra numeri `is` non va usato, e il suo unico uso da tenere a memoria è
-`if x is None`.
+che dipendono da come CPython riusa gli oggetti:
+`x = 100000; y = 100000; x is y` risponde `True` se le due assegnazioni stanno
+nello stesso blocco compilato, e `False` se le si digita separatamente
+all'interprete. Per questo nei confronti fra numeri `is` non va usato, e il suo
+unico uso da tenere a memoria è `if x is None`, dove `None` è l'oggetto con cui
+Python indica l'assenza di un valore.
 
 `````
 
@@ -201,8 +219,8 @@ prezzi = {"pane": 1.2, "latte": 0.9}     # dict: coppie chiave: valore
 unici  = {3, 1, 4, 1}                    # set: il secondo 1 sparisce da solo
 ```
 
-Nel dizionario ogni valore si trova attraverso la sua **chiave**, cioè la
-parola scritta prima dei due punti, e la posizione non conta: ad esempio,
+Nel dizionario ogni valore si trova attraverso la sua **chiave**, cioè
+quello che è scritto prima dei due punti, e la posizione non conta: ad esempio,
 `prezzi["latte"]` dà `0.9`.
 
 Nel set i valori scritti sono quattro, ma quelli che restano sono tre. Inserire
@@ -241,17 +259,19 @@ tupla, che a prima vista sembra soltanto una lista con qualcosa in meno.
 Il primo vantaggio della tupla è che nessuna parte del programma può
 sostituirne un elemento. Se scrivi le coordinate di Milano in una tupla, ad
 esempio, quelle coordinate restano fisse. Se però un elemento è a sua volta una
-lista, la tupla continua a contenere quella stessa lista, ma il contenuto della
-lista può cambiare.
+lista, il contenuto di quella lista può cambiare: nella tupla `([1, 2], 3)` il
+primo elemento può diventare `[1, 2, 9]`, ma non si può mettere un'altra lista
+al suo posto.
 
-Il secondo vantaggio è che una tupla può fare da chiave di un dizionario,
-mentre una lista no. Il dizionario, infatti, calcola dove conservare ogni
-valore a partire dal contenuto della chiave: è una **tabella hash** (*hash
-table*). Se la chiave cambiasse dopo l'inserimento, il valore resterebbe nel
-posto calcolato dal contenuto vecchio, dove nessuno lo cercherebbe più. [Come
-chiave va quindi bene solo un valore che non cambia, nemmeno nelle sue parti
+Il secondo vantaggio è che una tupla può fare da chiave di un dizionario, mentre
+una lista no. Il dizionario, infatti, calcola dove conservare ogni valore a
+partire dal contenuto della chiave: è una **tabella hash** (*hash table*). Se la
+chiave cambiasse dopo l'inserimento, il valore resterebbe nel posto calcolato
+dal contenuto vecchio, dove nessuno lo cercherebbe più. [Come chiave va quindi
+bene solo un valore che non cambia, nemmeno nelle sue parti
 interne]{.pt-matita}. Una tupla di numeri va bene, una tupla che contiene una
-lista no. Una coppia di nomi, per esempio, è una chiave comoda:
+lista no. Una coppia di città, ad esempio, è una chiave comoda per ritrovare la
+distanza fra l'una e l'altra, qui in chilometri:
 
 ```python
 distanze = {("Milano", "Roma"): 573, ("Milano", "Napoli"): 770}
@@ -266,34 +286,36 @@ Ogni struttura ha un corrispettivo nella vita di tutti i giorni
 - list, i fogli numerati di un quaderno: stanno in fila, e se ne possono
   aggiungere e togliere. Aprire il quaderno al decimo foglio è immediato, ma
   per trovare il foglio su cui è scritta una certa cosa bisogna sfogliarli
-  dall'inizio.
-- tuple, le coordinate scritte a penna: una coppia fissa, che non si può
+  dall'inizio, e più sono, più tempo serve.
+- tuple, le coordinate scritte a penna: una sequenza fissa, che non si può
   cancellare.
-- dict, il guardaroba di un teatro: consegni il cappotto (il valore) e ricevi
-  un numero (la chiave). Il guardarobiere non controlla i ganci uno per uno:
-  dal numero ricava il posto e va direttamente al gancio giusto, che i cappotti
-  appesi siano dieci o diecimila. In una lista, invece, per trovare qualcosa
-  bisogna scorrerla tutta, e più è lunga, più tempo serve. Poiché il posto si
-  ricava dal numero, la chiave non deve poter cambiare: se qualcuno
-  riscrivesse il numero sullo scontrino, il guardarobiere andrebbe al gancio
-  sbagliato, e il cappotto resterebbe appeso dove nessuno lo cerca più.
+- dict, il guardaroba di un teatro: consegni il cappotto (il valore) e lo
+  ritrovi con un numero (la chiave), che nel dizionario scegli tu. Il
+  guardarobiere non controlla i ganci uno per uno: dal numero ricava il posto e
+  va direttamente al gancio giusto, che i cappotti appesi siano dieci o
+  diecimila. Poiché il posto si ricava dal numero, la chiave non deve poter
+  cambiare: se qualcuno riscrivesse il numero sullo scontrino, il guardarobiere
+  andrebbe al gancio sbagliato, e il cappotto resterebbe appeso dove nessuno lo
+  cerca più.
 - set, un sacchetto in cui i doppioni si fondono: se metti due volte lo stesso
-  elemento, nel sacchetto non cambia nulla.
+  elemento, nel sacchetto non cambia nulla. Per sapere se un elemento c'è non
+  serve frugare: come il guardarobiere, Python va direttamente al posto giusto.
 
 `````
 
 `````{tab} Superiore
 
 La differenza tecnica fra queste strutture sta nella mutabilità e nella
-**hashabilità**. `list`, `dict` e `set` sono mutabili; `tuple` è immutabile, ma
-è *hashable* solo se lo sono anche i suoi elementi, e solo in quel caso può
-fare da chiave di un dizionario.
+**hashabilità**. Un oggetto è *hashable* se ha un **hash**, cioè un intero
+restituito da `hash()`, che non cambia nel tempo. `list`, `dict` e `set` sono
+mutabili e non hashable; `tuple` è immutabile, ma è hashable solo se lo sono
+anche i suoi elementi, e solo in quel caso può fare da chiave di un dizionario.
 
-`dict` e `set` sono tabelle hash, per cui l'accesso e il test di appartenenza
-hanno in media complessità $O(1)$ (nel caso peggiore, con molte collisioni,
-$O(n)$), contro l’$O(n)$ della ricerca lineare in una lista. Dalla versione 3.7
-il `dict` conserva l'ordine di inserimento delle chiavi, mentre il `set` non ha
-un ordine definito.
+`dict` e `set` sono tabelle hash, che dall'hash ricavano la posizione di ogni
+elemento, per cui l'accesso e il test di appartenenza hanno in media complessità
+$O(1)$ (nel caso peggiore, con molte collisioni, $O(n)$), contro l’$O(n)$ della
+ricerca lineare in una lista. Dalla versione 3.7 il `dict` conserva l'ordine di
+inserimento delle chiavi, mentre il `set` non ha un ordine definito.
 
 La lista è un array dinamico di riferimenti. L'accesso per indice è $O(1)$, e
 `append` e `pop()` in coda sono $O(1)$ ammortizzati, perché la lista cresce a
@@ -302,18 +324,18 @@ $O(n)$, perché spostano di un posto tutti gli elementi. Una coda da cui si
 estrae in testa si realizza quindi con `collections.deque`, che ha costo $O(1)$
 alle due estremità.
 
-Le chiavi di un `dict` e gli elementi di un `set` devono essere hashable, cioè
-avere un hash che non cambia nel tempo. Per i tipi built-in questa proprietà
-coincide in pratica con l'immutabilità (una tupla che contiene una lista, ad
-esempio, non è hashable), e per questo una lista non può stare in un set,
-ma una tupla di numeri sì.
+Le chiavi di un `dict` e gli elementi di un `set` devono essere hashable. Per i
+tipi built-in questa proprietà coincide in pratica con l'immutabilità (una
+tupla che contiene una lista, ad esempio, non è hashable), e per questo una
+lista non può stare in un set, ma una tupla di numeri sì.
 
 Fuori dai tipi built-in la coincidenza viene meno. Un'istanza di una classe
 definita dall'utente, infatti, è mutabile ed è hashable per default (il suo
 hash deriva dall'identità dell'oggetto), finché la classe non ridefinisce
-`__eq__`. In quel caso Python pone `__hash__ = None` e l'istanza smette di
-essere hashable, a meno che la classe non definisca un `__hash__` coerente con
-l'uguaglianza: oggetti uguali devono avere hash uguale.
+`__eq__`, il metodo che `==` chiama per confrontare due oggetti. In quel caso
+Python pone `__hash__ = None` e l'istanza smette di essere hashable, a meno che
+la classe non definisca un `__hash__` coerente con l'uguaglianza: oggetti
+uguali devono avere hash uguale.
 
 `````
 
@@ -334,24 +356,30 @@ La terza riga introduce la **fetta** (in inglese *slice*), cioè il modo di
 prendere una parte di una lista invece di un elemento solo. Si scrivono due
 posizioni, dette **indici**, separate dai due punti, e la seconda posizione è
 esclusa. Escluderla sembra scomodo, ma ha due vantaggi: la lunghezza della
-fetta è la differenza dei due indici, e due fette consecutive, come `[0:3]` e
-`[3:6]`, si accostano senza sovrapporsi e senza lasciare buchi.
+fetta è la differenza dei due indici (`[1:4]` prende tre elementi), e due fette
+consecutive, come `[0:3]` e `[3:6]`, si accostano senza sovrapporsi e senza
+lasciare buchi.
 
 La fetta di una lista è una copia, per cui modificarla non cambia la lista
-originale. La copia è però superficiale: i suoi elementi sono gli stessi
-oggetti della lista di partenza. Con un array di NumPy, invece, la fetta è una
-vista sugli stessi dati, e modificarla cambia l'array originale.
+originale. La copia è però superficiale: la lista è nuova, ma i suoi elementi
+sono gli stessi oggetti della lista di partenza. Se uno di loro è a sua volta
+una lista, modificarlo attraverso la fetta cambia anche l'originale. Ad esempio,
+se `righe` è `[[1, 2], [3, 4]]` e `prima` è la fetta `righe[0:1]`, dopo
+`prima[0].append(9)` anche `righe` vale `[[1, 2, 9], [3, 4]]`.
 
-Nelle otto operazioni compaiono due scritture diverse. La prima è quella di
-`len(unici)`, la chiamata di una funzione: se ne scrive il nome e fra
-parentesi le si passa il valore su cui deve lavorare.
+Con un array di NumPy, invece, la fetta non è una copia, e modificarla cambia
+l'array originale.
+
+Le operazioni con le parentesi tonde hanno due forme. La prima è quella di
+`len(unici)`, cioè la chiamata di una funzione, la stessa di `type(nome)`.
 
 La seconda è quella di `numeri.append(9)`, che si legge da sinistra a destra
 come una frase: «alla lista `numeri`, aggiungi 9». Prima del punto c'è un
 oggetto (una lista, una tabella), dopo il punto un'azione che quell'oggetto sa
-compiere, detta **metodo**. Hanno questa forma anche `df.head()` e
-`modello.fit(...)`. Pure `np.array(...)` ha la forma «nome, punto, nome», ma
-`np` è una libreria e `array` è una funzione che ne fa parte, non un metodo.
+compiere, detta **metodo**. Hanno questa forma anche `df.head()`, dove `df` è
+una tabella di Pandas, e `modello.fit(...)`, che addestra un modello. Pure
+`np.array(...)` ha la forma «nome, punto, nome», ma `np` è una libreria e
+`array` è una funzione che ne fa parte, non un metodo.
 
 ## Decidere e ripetere: il controllo di flusso
 
@@ -365,8 +393,8 @@ perché sono loro a indicare dove il blocco comincia e dove finisce, e
 sbagliarli è un errore come sbagliare una parola.
 
 Cominciamo dalle decisioni: l'istruzione `if` esegue il blocco rientrato solo
-se la condizione che lo precede è vera, e altrimenti si passa alle
-alternative:
+se la condizione che lo precede è vera. Altrimenti si passa alle alternative:
+`elif` prova un'altra condizione, ed `else` raccoglie tutti i casi rimasti.
 
 ```python
 voto = 27
@@ -386,8 +414,7 @@ tre righe rientrate viene quindi eseguita solo la seconda.
 L'ultima riga mostra il risultato con `print`, che scrive sullo schermo il
 valore messo fra parentesi (il nome significa «stampare», ma la stampante non
 c'entra). In un programma salvato in un file, senza `print` il calcolo avviene
-ma non si vede niente. Per fare prove conviene usare l'interprete, che mostra
-da sé il valore di ogni espressione.
+ma non si vede niente.
 
 Per ripetere ci sono due **cicli** (*loop*), e ogni esecuzione del blocco
 ripetuto si chiama **iterazione**. Il `for` scorre gli elementi di un
@@ -427,8 +454,7 @@ Il `while` è il ciclo da usare con più attenzione
 :width: 62%
 
 Il ciclo disegnato come diagramma di flusso. Il riquadro tratteggiato è il
-blocco rientrato del codice: il rientro traccia quel contorno, e indica dove il
-corpo del ciclo comincia e dove finisce.
+blocco rientrato del codice, cioè le righe che si ripetono a ogni iterazione.
 ```
 
 Il rombo, cioè la condizione, è il punto da cui nascono quasi tutti i cicli
@@ -441,7 +467,7 @@ ferma premendo `Ctrl+C` nella finestra in cui è in esecuzione.
 
 `````{tab} Elementare
 
-Due comodità rendono questi cicli più semplici di quanto ci si aspetti.
+Due comodità rendono cicli e condizioni più semplici da scrivere.
 
 La prima è che [il `for` non conta le posizioni, ma scorre gli
 elementi]{.pt-matita}. In molti altri linguaggi si scrive «da zero fino alla
@@ -458,7 +484,7 @@ lista vuota, la stringa vuota, il dizionario o l'insieme vuoti, lo zero (anche
 posto di un valore mancante.
 
 La regola non va imparata a memoria: quando Python deve decidere, interroga il
-contenitore stesso, che risponde se è vuoto oppure no.
+valore stesso, che risponde se è «vuoto» oppure no.
 
 ```python
 carrello = []
@@ -497,7 +523,8 @@ for i, prezzo in enumerate([1.2, 0.9]):   # 0 1.2 ; 1 0.9
 Allo stesso modo, il valore di verità di un oggetto è definito da un metodo
 speciale: `__bool__`, se la classe lo definisce, e altrimenti `__len__`. Ne
 segue che un contenitore vuoto vale `False`, e che la stessa regola si applica
-a una classe scritta da te, se definisce quei metodi.
+a una classe scritta da te; se mancano entrambi i metodi, l'oggetto vale
+`True`.
 
 `````
 
@@ -515,15 +542,15 @@ mentre qui indica i dati che le passi.
 :width: 78%
 
 La funzione disegnata come una scatola. Chi la usa deve conoscere solo i due
-lati, che cosa darle e che cosa ne ottiene; il corpo può cambiare senza
-che nessuno se ne accorga.
+lati: che cosa darle e che cosa ne ottiene.
 ```
 
-La linea che nella {numref}`fig-funzione-scatola` separa l'interno
-dall'esterno è l’**interfaccia** della funzione. Il principio vale in ogni
-linguaggio: finché i due lati restano gli stessi, il corpo si può riscrivere,
-ottimizzare o correggere senza cambiare una riga del codice che chiama la
-funzione.
+Nella {numref}`fig-funzione-scatola` la funzione `prezzo_scontato` riceve un
+prezzo di 100 e uno sconto di 0,25, e restituisce 75. Ciò che se ne vede da
+fuori, cioè gli argomenti che entrano e il valore che esce, è l’**interfaccia**
+della funzione. Il principio vale in ogni linguaggio: finché l'interfaccia resta
+la stessa, il corpo si può riscrivere, ottimizzare o correggere senza cambiare
+una riga del codice che chiama la funzione.
 
 ```python
 def area_rettangolo(base, altezza):
@@ -553,7 +580,8 @@ nell'interprete si somigliano. La funzione `print` scrive sullo schermo e non
 restituisce niente a nessuno, mentre `return` restituisce un valore al
 programma e non scrive niente. [Una funzione che stampasse il risultato invece
 di restituirlo non si potrebbe usare dentro un calcolo più
-grande]{.pt-matita}.
+grande]{.pt-matita}: se `area_rettangolo` stampasse il 12 senza restituirlo,
+`area_rettangolo(3, 4) + 8` darebbe un errore.
 
 Gli argomenti si possono anche passare preceduti dal loro nome, e in questo
 caso l'ordine non conta più:
@@ -562,9 +590,10 @@ caso l'ordine non conta più:
 saluta(saluto="Salve", nome="Ada")   # -> "Salve, Ada!"
 ```
 
-Questa scrittura rende la chiamata più leggibile: `bins=20`, ad esempio, dice
-che cosa sono quei venti, mentre un `20` da solo costringe chi legge a
-indovinarlo.
+Questa scrittura rende la chiamata più leggibile. Quando si disegna un
+istogramma, il grafico che conta quanti dati cadono in ciascun intervallo,
+`bins=20` dice che gli intervalli sono venti, mentre un `20` da solo costringe
+chi legge a indovinare che cosa sono.
 
 `````{tab} Elementare
 
@@ -601,22 +630,23 @@ mia_parola                  # -> 'ciao'      la mia stringa è intatta
 
 La differenza sta in ciò che la funzione fa al valore: `append` modifica la
 lista sul posto, mentre `.upper()` non può modificare una stringa (nessuna
-operazione può farlo) e quindi ne restituisce una nuova. Ecco perché, fuori
-dalla funzione, la lista risulta modificata e la stringa no.
+operazione può farlo) e quindi ne restituisce una nuova.
 
 In generale, quando una funzione cambia i tuoi dati senza che tu l'abbia
 chiesto, la causa è quasi sempre un metodo che modifica sul posto l'oggetto
-ricevuto, invece di costruirne uno nuovo.
+ricevuto.
 
 Lo stesso fenomeno ha un'altra conseguenza, che riguarda proprio il
 valore di default. Se quel valore è una lista, la lista viene costruita una
 volta sola, quando Python legge la riga con `def`, e resta la stessa a ogni
-chiamata: chi ci aggiunge qualcosa la ritrova già piena la volta dopo. Per
-questo un valore di default è quasi sempre un numero, una stringa, oppure
-`None`.
+chiamata: chi ci aggiunge qualcosa la ritrova già piena la volta dopo. Se il
+default è `spesa=[]` e la funzione aggiunge a `spesa` ciò che riceve e la
+restituisce, la chiamata con `"pane"` dà `["pane"]`, ma quella dopo, con
+`"latte"`, dà `["pane", "latte"]`. Per questo un valore di default è quasi
+sempre un numero, una stringa, oppure `None`, e la lista si crea dentro la
+funzione.
 
-Resta un'ultima cosa, che si incontra fin dal primo giorno: `aggiungi_zero`
-non ha `return`. Una funzione senza `return` restituisce comunque qualcosa,
+Anche una funzione senza `return`, come `aggiungi_zero`, restituisce qualcosa,
 cioè `None`: se ne stampi il risultato vedi scritto `None`, il modo in cui la
 funzione dice «da me non torna indietro niente».
 
@@ -647,14 +677,15 @@ anche se seguono parametri con un default (`def f(a=1, *, b)` è legale, e `b`
 va passato).
 
 Numerose firme di scikit-learn, e quelle di PyTorch con molti parametri
-(`Adam`, `DataLoader`), hanno un asterisco isolato a metà dell'elenco dei
-parametri. Obbligare a scrivere il nome degli argomenti, infatti, rende
-leggibile il codice del chiamante, e permette di aggiungere parametri senza
-rendere incompatibile il codice esistente.
+(`Adam`, `DataLoader`), hanno un asterisco isolato nell'elenco dei parametri.
+Obbligare a scrivere il nome degli argomenti, infatti, rende leggibile il
+codice del chiamante, e permette di aggiungere parametri senza rendere
+incompatibile il codice esistente.
 
 Il valore di default è valutato una sola volta, al momento della definizione.
 Per questo un oggetto mutabile non va mai usato come default
-(`def f(x, acc=[])`): l’`acc` sarebbe condiviso fra tutte le chiamate.
+(`def f(x, acc=[])`), perché `acc` sarebbe condiviso fra tutte le chiamate: si
+scrive `acc=None`, e la lista si crea nel corpo della funzione.
 
 Le funzioni in Python sono oggetti *first-class*: si possono assegnare a
 variabili, passare ad altre funzioni e restituire come risultato. Quanto al
@@ -720,22 +751,23 @@ quadrati = [n ** 2 for n in range(10)]
 pari = [n for n in range(10) if n % 2 == 0]    # -> [0, 2, 4, 6, 8]
 ```
 
-Nell'ultima riga lavorano insieme due operatori. Il primo è `%`, che qui
-calcola il resto della divisione (`7 % 2` dà 1); il secondo è `==`, già
-incontrato, che chiede «sono uguali?» ed è doppio proprio per non confondersi
-con l'uguale singolo, che assegna. `n % 2 == 0` significa quindi «il resto
-della divisione di `n` per due è zero», cioè «`n` è pari», e la riga intera si
-legge quasi come una frase italiana: «`n`, per ogni `n` da 0 a 9, se `n` è
-pari».
+Nell'ultima riga lavorano insieme due operatori. Il primo è `%`, che qui calcola
+il resto della divisione (`7 % 2` dà 1); il secondo è `==`, che chiede «sono
+uguali?». `n % 2 == 0` significa quindi «il resto della divisione di `n` per due
+è zero», cioè «`n` è pari», e la riga intera si legge quasi come una frase
+italiana: «`n`, per ogni `n` da 0 a 9, se `n` è pari».
 
-La stessa forma esiste per i dizionari (`{k: v for ...}`) e per i set. Con le
+La stessa forma esiste per i dizionari (`{n: n ** 2 for n in range(3)}` dà
+`{0: 0, 1: 1, 2: 4}`) e per i set, dove non ci sono i due punti. Con le
 parentesi tonde, oppure senza parentesi quando è l'unico argomento di una
 funzione, si ottiene un’**espressione generatrice** (*generator expression*),
-che produce i valori uno alla volta invece di costruire la lista. È la forma
-giusta quando il risultato viene consumato subito, come in
-`sum(n ** 2 for n in range(10))`. La variabile del ciclo, infine, esiste solo
-dentro la comprehension: fuori non è definita, e una variabile con lo stesso
-nome, se esisteva già, conserva il suo valore.
+che produce i valori uno alla volta invece di costruire la lista, e quindi non
+li tiene tutti in memoria. È la forma giusta quando i valori servono una volta
+sola, uno dopo l'altro, come in
+`sum(n ** 2 for n in range(10))`: una volta prodotti non ci sono più, e, se
+l'espressione sta in una variabile, sommarla di nuovo dà 0. La variabile del
+ciclo, infine, esiste solo dentro la comprehension: fuori non è definita, e una
+variabile con lo stesso nome, se esisteva già, conserva il suo valore.
 
 ## Quando il programma si rompe: il traceback e le eccezioni
 
@@ -778,9 +810,7 @@ l'errore, in fondo. Nell'esempio i passaggi sono due: la riga 6 ha chiamato
 
 Le tilde (`~`) e gli accenti circonflessi (`^`) sotto ciascuna riga, che
 compaiono da Python 3.11, indicano la parte esatta dell'istruzione da cui viene
-l'errore, e in una riga lunga sono l'indicazione più utile del traceback. Il
-traceback si incontra fin dai primi programmi, e per questo è la prima cosa da
-imparare a leggere in Python.
+l'errore, e in una riga lunga sono l'indicazione più utile del traceback.
 
 In Python un errore di questo genere si chiama **eccezione** (*exception*), e
 si dice che viene *sollevata*. Quando un'eccezione viene sollevata, il
@@ -867,16 +897,17 @@ funzioni.
 
 Quando ti servono oggetti su misura, definisci una **classe**, cioè un tipo
 nuovo. La classe stabilisce quali dati, detti **attributi**, ha ogni oggetto di
-quel tipo e che cosa sa fare (i metodi).
+quel tipo e che cosa sa fare (i metodi). La classe `Sensore`, ad esempio, può
+stabilire che ogni sensore abbia un nome e un elenco di letture, e che sappia
+calcolarne la media.
 
 ```{figure} ../figures/oop-classi-attributi-metodi.svg
 :name: fig-classe-istanze
 :alt: "A sinistra la classe Sensore, che elenca gli attributi e i metodi senza valori. A destra tre istanze create dalla classe: hanno la stessa struttura ma valori diversi negli attributi, e condividono gli stessi metodi."
 :width: 92%
 
-Una classe e tre sue istanze. La classe stabilisce quali dati esistono e che
-cosa si può fare; ogni istanza ha i propri valori, mentre i metodi restano
-quelli della classe.
+La classe `Sensore` e tre sue istanze. Ogni istanza ha i propri valori, mentre i
+metodi restano quelli della classe.
 ```
 
 Ogni oggetto costruito da una classe è un’**istanza** di quella classe
@@ -900,16 +931,18 @@ p.distanza_origine()     # -> 5.0   (il triangolo 3, 4, 5 di Pitagora)
 `````{tab} Elementare
 
 Una classe è come uno stampo per biscotti: `Punto` è lo stampo, e ogni `p` che
-crei è un biscotto diverso fatto con lo stesso stampo. I *metodi* (come
-`distanza_origine`) sono le azioni che l'oggetto sa compiere; gli *attributi*
-(`x`, `y`) sono le informazioni che l'oggetto ricorda. La parola `self` è il
-modo in cui l'oggetto parla di sé stesso.
+crei è un biscotto diverso fatto con lo stesso stampo, con i propri attributi
+`x` e `y`. La parola `self` è il modo in cui l'oggetto parla di sé stesso, e
+nelle chiamate non si scrive: con `Punto(3, 4)` Python prepara un biscotto nuovo
+e fa partire da solo `__init__`, a cui passa quel biscotto come `self`, insieme
+al 3 e al 4.
 
-È utile prendere confidenza con questa forma fin da ora, perché più avanti
-quasi tutto la usa. Un modello di scikit-learn è un oggetto a cui si dice
-`.fit` (impara da questi dati) e poi `.predict` (adesso prevedi); una rete
-neurale in PyTorch è una classe, con dentro i propri numeri e i propri metodi.
-[Chi riconosce lo stampo legge quel codice senza doverlo studiare]{.pt-matita}.
+La stessa forma torna in quasi tutto il codice di machine learning. Un modello
+di scikit-learn è un oggetto a cui si dice `.fit` (impara da questi dati) e poi
+`.predict` (adesso prevedi); una rete neurale in PyTorch è un oggetto costruito
+da una classe, con dentro i propri parametri, cioè i numeri che l'addestramento
+ritocca. [Chi riconosce lo stampo legge quel codice senza doverlo
+studiare]{.pt-matita}.
 
 `````
 
@@ -951,8 +984,8 @@ Module.__init__() call`.
 
 Nel codice di PyTorch e di scikit-learn si incontrano spesso righe come
 `@torch.no_grad()` sopra la definizione di una funzione. Una riga così applica
-alla funzione un **decoratore** (*decorator*), e il meccanismo che c'è dietro è
-semplice.
+alla funzione un **decoratore** (*decorator*), che può aggiungere qualcosa prima
+e dopo la funzione senza cambiarne il codice.
 
 ```{figure} ../figures/decorator-property.svg
 :name: fig-decoratore
@@ -963,11 +996,12 @@ Un decoratore funziona come un involucro: la funzione originale resta intatta
 al centro, e chi la chiama passa, prima e dopo, per il codice dell'involucro.
 ```
 
-Nella {numref}`fig-decoratore` la scatola grande è l'involucro, e quella
-piccola al centro è la funzione di partenza, che resta intatta. [La `@` è una
-scorciatoia di scrittura]{.pt-matita}, e significa: la funzione viene passata
-al decoratore scritto dopo il simbolo, qui chiamato `qualcosa`, e al suo posto
-si conserva il risultato.
+Nella {numref}`fig-decoratore` il decoratore si chiama `cronometra`, e il suo
+involucro misura il tempo: prima fa partire un cronometro, poi esegue
+`addestra()`, alla fine stampa la durata. [La `@` è una scorciatoia di
+scrittura]{.pt-matita}: mettere `@cronometra` sopra la definizione di una
+funzione vuol dire passare la funzione a `cronometra` e dare il suo nome a ciò
+che `cronometra` restituisce, cioè all'involucro.
 
 `````{tab} Elementare
 
@@ -978,10 +1012,11 @@ quanto è durata la visita. La ricercatrice lavora come sempre, e del cronometro
 non sa niente. Un decoratore è quel custode, e la ricercatrice è la funzione
 che il decoratore avvolge.
 
-Per mettere il custode al suo banco servono due fatti, che in Python valgono
-per tutte le funzioni. Il primo è che il nome di una funzione è la targa sulla
-porta della stanza, e le parentesi sono il gesto di bussare. Una targa si
-può staccare e riappendere altrove senza che la stanza cambi.
+Per mettere il custode al suo banco servono due fatti, che in Python valgono per
+tutte le funzioni. Il primo è che il nome di una funzione è la targa sulla porta
+della stanza, e le parentesi sono il gesto di bussare. Una stanza può avere due
+targhe, e una targa si può staccare e riappendere altrove, senza che la stanza
+cambi.
 
 ```python
 def buongiorno():
@@ -999,7 +1034,7 @@ dopo: se le dai cinque, restituisce quindici.
 ```python
 def moltiplicatore(n):        # fabbrica funzioni, non numeri
     def moltiplica(x):
-        return x * n          # 'n' è quello che c'era quando 'moltiplica' è nata
+        return x * n          # 'n' è quello passato a 'moltiplicatore'
     return moltiplica         # niente parentesi: restituisce la funzione
 
 triplica = moltiplicatore(3)  # ora 'triplica' è una funzione
@@ -1034,24 +1069,28 @@ Nel codice il custode si chiama `involucro`, e sta dentro `cronometra` perché
 ricorda. `cronometra`, poi, finisce con `return involucro`, senza parentesi:
 restituisce il custode, senza ancora far passare nessuno.
 
-La riga `@cronometra` è il gesto di mettere il custode al banco, ed equivale a
-`addestra = cronometra(addestra)`: da quel momento chi cerca `addestra` trova
-il custode. Dietro di lui c'è ancora la funzione originale, che dorme per tre
-decimi di secondo e risponde `"fatto"`, mentre sul foglio del custode viene
-annotato 0.30.
+Con la riga `@cronometra` il custode si siede al banco, e da quel momento chi
+cerca `addestra` trova lui. Dietro di lui c'è ancora la funzione originale, che
+dorme per tre decimi di secondo e risponde `"fatto"`, mentre sul foglio del
+custode viene annotato 0.30.
 
-Questo custode, però, fa passare solo chi arriva a mani vuote: `involucro`
-non accetta argomenti, e se la funzione da avvolgere ne richiede, il programma
-si ferma prima ancora di cronometrare. Un custode che lascia passare chiunque
+Questo custode, però, fa passare solo chi arriva a mani vuote: `involucro` non
+accetta argomenti, e se la funzione da avvolgere ne richiede, il programma si
+ferma prima ancora di cronometrare. Un custode che lascia passare chiunque
 accetta tutto quello che il visitatore porta e lo consegna identico alla
-ricercatrice; in Python quel «tutto» si scrive con gli asterischi, `*args` e
-`**kwargs`.
+ricercatrice; in Python quel «tutto» si scrive con gli asterischi: `*args`
+raccoglie gli argomenti passati in ordine, `**kwargs` quelli passati con il loro
+nome. Si scrivono in due punti: `def involucro(*args, **kwargs):` li riceve, e
+`funzione(*args, **kwargs)` li consegna all'originale.
 
 C'è anche un inconveniente: vista da fuori, la stanza adesso porta la targa del
 custode, e chi chiede il nome della funzione (`addestra.__name__`) si sente
-rispondere `involucro`. Finché il programma funziona è un fastidio piccolo, ma
-diventa grande quando si cerca un guasto; per questo esiste una riga che
-ricopia sul custode la targa originale.
+rispondere `involucro`. Finché il programma funziona è un fastidio piccolo;
+quando si cerca un guasto, però, dieci funzioni cronometrate rispondono tutte
+`involucro`, e dal nome non si capisce quale sia quella sbagliata. Per questo,
+sopra `def involucro`, si mette la riga `@functools.wraps(funzione)`, che
+ricopia sul custode la targa della funzione scritta fra parentesi; `functools`
+sta nella libreria standard e si importa, come `time`.
 
 `@torch.no_grad()` mette al banco un custode di un altro genere: per tutta la
 durata della visita tiene spento il calcolo dei gradienti, le quantità con cui
@@ -1097,11 +1136,12 @@ addestra.__name__             # 'addestra', non 'involucro'
 Le parentesi di `@torch.no_grad()`, però, hanno un'altra origine rispetto a
 quelle di un decoratore con parametri. `torch.no_grad` è una classe, e non una
 funzione: `torch.no_grad()` costruisce un oggetto. Quell'oggetto ha due usi,
-perché definisce sia `__enter__`/`__exit__` (e allora si scrive dopo `with`)
-sia `__call__` (e allora si scrive dopo `@`). Per questo le due forme si
-equivalgono, e PyTorch accetta anche `@torch.no_grad` senza parentesi (la
-classe base si chiama `_NoParamDecoratorContextManager`, cioè «decoratore
-senza parametri»).
+perché definisce sia `__enter__` e `__exit__`, che `with` esegue all'ingresso e
+all'uscita del blocco, sia `__call__`, che riceve la funzione scritta sotto `@`
+e la restituisce avvolta in un `with torch.no_grad()`. Per questo `with` e `@`
+hanno lo stesso effetto. PyTorch accetta anche `@torch.no_grad` senza parentesi,
+perché la classe, se riceve direttamente una funzione, costruisce da sé
+l'oggetto e gliela passa.
 
 I decoratori che prendono parametri, come
 `@functools.lru_cache(maxsize=128)`, hanno invece un livello in più: sono
@@ -1131,7 +1171,7 @@ m.n_parametri                              # -> 16, e senza le parentesi
 
 In scikit-learn e PyTorch alcune grandezze si leggono come attributi
 (`modello.coef_`, `tensore.shape`) e altre si ottengono chiamando un metodo
-(`modello.predict(X)`): la scelta indica se il valore è un dato già
+(`modello.predict(X)`): di solito la scelta indica se il valore è un dato già
 disponibile o un calcolo da eseguire.
 
 `````
@@ -1161,9 +1201,7 @@ contesto») e definisce che cosa fare all'ingresso del blocco e che cosa
 all'uscita. [L'utilità sta tutta nella seconda metà, cioè nel rimettere a
 posto]{.pt-matita}: chiudere il file, liberare la memoria, riaccendere ciò che
 si era spento. Il ripristino avviene in ogni caso, anche quando dentro il
-blocco il programma incontra un guasto e solleva un'eccezione. Chiudere un file
-a mano è un'operazione facile da dimenticare; con `with` non serve
-ricordarsene.
+blocco il programma incontra un guasto e solleva un'eccezione.
 
 In PyTorch lo incontrerai soprattutto in questa forma:
 
@@ -1176,22 +1214,20 @@ with torch.no_grad():            # dentro il blocco niente gradienti
 
 Questa forma equivale al decoratore `@torch.no_grad()` e ne cambia soltanto
 l'ambito: il decoratore avvolge un'intera funzione, `with` un singolo blocco.
-Proprio per questa differenza molte API offrono entrambe le forme.
 
 ## Un thread alla volta: il GIL
 
 Un computer di oggi ha quattro, otto, sedici nuclei di calcolo (*core*), cioè
 può eseguire altrettanti calcoli nello stesso istante. Viene quindi naturale
 pensare che, per andare più in fretta, basti dividere il lavoro fra i nuclei,
-avviando più *thread*, le linee di lavoro che procedono insieme dentro un
-programma. Con i thread di Python, però, il calcolo scritto in Python non si
-divide in questo modo, e la ragione ha tre lettere.
+avviando più **thread**, cioè più linee di lavoro che procedono insieme dentro
+lo stesso programma. Con i thread di Python, però, il calcolo scritto in Python
+non si divide in questo modo, e la ragione è il GIL.
 
 `````{tab} Elementare
 
-Le tre lettere sono **GIL**, *global interpreter lock*, «il lucchetto
-dell'interprete». Il GIL funziona come una cucina professionale con un solo
-coltello.
+**GIL** sta per *global interpreter lock*, «il lucchetto dell'interprete». Il
+GIL funziona come una cucina professionale con un solo coltello.
 
 Puoi assumere quattro cuochi, ma il coltello è uno: mentre uno taglia, gli
 altri tre restano fermi. Assumerne altri non fa uscire i piatti più in fretta,
@@ -1202,8 +1238,7 @@ Il coltello è uno per una ragione precisa: la cucina tiene un unico registro di
 ciò che è ancora in uso e di ciò che si può sparecchiare, e due mani che lo
 aggiornassero insieme lo rovinerebbero.
 
-In un programma i cuochi si chiamano **thread**: sono le linee di lavoro che
-procedono insieme dentro lo stesso programma e condividono tutto, come quattro
+In un programma i cuochi sono i thread, che condividono tutto, come quattro
 cuochi nella stessa cucina. Il coltello è il permesso di eseguire istruzioni
 Python, e ce n'è uno solo, per cui lavora un thread alla volta. Ne viene una
 regola pratica:
@@ -1222,9 +1257,11 @@ invece di crearne uno nuovo per ogni piccola parte del lavoro.
 
 In pratica, però, il problema pesa molto meno di quanto la cucina con un solo
 coltello faccia temere. Quando il calcolo vero avviene dentro NumPy o PyTorch,
-quelle librerie posano il coltello prima di cominciare, perché lavorano in C e
-non hanno bisogno dell'interprete. Nel codice che addestra modelli ed esegue
-grandi calcoli numerici, perciò, il coltello resta libero quasi sempre.
+quelle librerie posano il coltello prima di cominciare, perché i loro calcoli
+sono scritti in linguaggi come il C, già tradotti in istruzioni per il
+processore, e non hanno bisogno dell'interprete. Nel codice che addestra
+modelli ed esegue grandi calcoli numerici, perciò, il coltello resta libero
+quasi sempre.
 
 `````
 
@@ -1267,9 +1304,10 @@ In pratica, però, il GIL pesa meno di quanto sembri, perché NumPy e PyTorch lo
 rilasciano durante le operazioni pesanti. Queste operazioni girano in codice C
 o in routine di calcolo compilate apposta per il processore (BLAS) o per la
 scheda grafica (CUDA), che sono già multi-thread al loro interno. Una
-moltiplicazione fra matrici usa perciò tutti i nuclei anche quando la chiama un
-solo thread Python. Anche queste routine si chiamano *kernel*, parola che nei
-notebook indica tutt'altro, cioè il processo che esegue le celle.
+moltiplicazione fra matrici di numeri decimali usa perciò tutti i nuclei anche
+quando la chiama un solo thread Python. Anche queste routine si chiamano
+*kernel*, parola che nei notebook indica tutt'altro, cioè il processo che
+esegue le celle.
 
 Il GIL torna a pesare sul codice Python puro: i cicli sui campioni, le
 trasformazioni scritte in Python, il *preprocessing*. Per questo il
@@ -1305,16 +1343,18 @@ Che i thread non aiutino a calcolare, e aiutino invece ad aspettare, si può
 verificare di persona con una misura. Per leggerla bisogna distinguere fra il
 tempo di parete e il tempo di CPU. Il **tempo di parete** (*wall-clock time*) è
 quello dell'orologio appeso al muro, cioè quanto si è aspettato; il **tempo di
-CPU** è quanto lavoro ha fatto il processore, sommato su tutti i lavoratori. In
-altri termini, i due tempi rispondono a «quanto ci ha messo» e a «quanta fatica
-ha fatto», e servono tutti e due per distinguere un thread che lavora da uno
-che aspetta.
+CPU** è quanto lavoro ha fatto il processore, sommato su tutti i thread. Un
+programma che aspetta un file per un secondo, ad esempio, impiega un secondo di
+tempo di parete e quasi niente di tempo di CPU: servono quindi tutti e due i
+tempi per distinguere un thread che lavora da uno che aspetta.
 
 Il programma che esegue la misura prova cinque casi: lo stesso calcolo
 eseguito in sequenza e con quattro thread, la stessa attesa in sequenza e con
 quattro thread, e il calcolo diviso fra quattro processi. Per i primi quattro
 casi stampa due tempi, per il quinto soltanto uno, perché il programma (il
-*padre*) non vede il tempo di CPU dei processi che avvia (i *figli*).
+*padre*) non vede il tempo di CPU dei processi che avvia (i *figli*). Con i
+thread, `ex.map(funzione, lavori)` chiama la funzione una volta per ogni lavoro,
+e `list` raccoglie i risultati, che qui non servono.
 
 ```python
 import multiprocessing as mp
@@ -1337,7 +1377,7 @@ def durata(funzione, lavori, thread=1):
         [funzione(x) for x in lavori]
     else:
         with ThreadPoolExecutor(thread) as ex:
-            list(ex.map(funzione, lavori))
+            list(ex.map(funzione, lavori))  # i thread si dividono i lavori
     return time.perf_counter() - t0, time.process_time() - c0
 
 # Il trattino basso dentro un numero è solo un separatore per l'occhio:
@@ -1360,14 +1400,16 @@ def lavoratore(n, coda):
     coda.put(calcola(n))
 
 t0 = time.perf_counter()
-# Su macOS e Windows il metodo predefinito è "spawn" (su Linux era "fork" fino
-# a Python 3.13, e da 3.14 è "forkserver"): il figlio non eredita la memoria del
-# padre, reimporta il modulo, e quindi la funzione dev'essere definita in un
-# modulo importabile e il codice che avvia i processi va protetto da
-# `if __name__ == "__main__":`. Senza quella riga il figlio riesegue anche
-# l'avvio, Python lo ferma con un `RuntimeError` e i risultati non arrivano.
-# Così com'è, con "fork" chiesto esplicitamente, questo blocco gira su Linux e
-# su Colab.
+# Così com'è, il blocco gira su Linux e su Colab: "fork" crea ogni figlio come
+# copia del padre, che ha già in memoria la funzione da eseguire. Su macOS e
+# Windows il metodo predefinito è un altro, "spawn" (e su Linux, da Python 3.14,
+# "forkserver"): il figlio non riceve la copia, e per avere la funzione importa
+# il file, cioè ne riesegue le righe dall'inizio. Allora la funzione deve stare
+# in un file .py, e le righe che avviano i processi vanno rientrate sotto
+# `if __name__ == "__main__":`. Il nome `__name__` lo assegna Python, e vale
+# "__main__" solo nel file che hai lanciato, non in un file importato. Senza
+# quella riga il figlio riesegue anche l'avvio, Python lo ferma con un errore
+# (`RuntimeError`) e i risultati non arrivano.
 ctx = mp.get_context("fork")
 coda = ctx.Queue()
 processi = [ctx.Process(target=lavoratore, args=(n, coda)) for n in CPU]
@@ -1375,7 +1417,11 @@ for p in processi:
     p.start()
 # il trattino basso da solo è un nome come un altro, e per convenzione dice
 # «questo valore non mi serve»: qui conta solo quante volte girare
-risultati = [coda.get() for _ in CPU]   # svuotare la coda PRIMA del join
+# la coda si svuota prima di join(), che aspetta la fine dei figli. Un figlio
+# termina solo dopo aver consegnato tutti i suoi dati, e il canale verso il
+# padre ne contiene pochi alla volta: con molti dati e nessuno che li legge si
+# riempirebbe, e padre e figlio si aspetterebbero a vicenda
+risultati = [coda.get() for _ in CPU]
 for p in processi:
     p.join()
 print(f"CPU, con 4 processi : parete {time.perf_counter() - t0:.2f} s")
@@ -1385,7 +1431,7 @@ if hasattr(sys, "_is_gil_enabled"):     # la domanda esiste da Python 3.13
 ```
 
 Su una macchina Linux a quattro nuclei che non stia eseguendo altri programmi,
-con CPython 3.12, l'uscita è simile a questa (da 3.13 esiste
+con Python 3.12, l'uscita è simile a questa (da 3.13 esiste
 `sys._is_gil_enabled`, e le ultime due righe del programma stampano in più
 `GIL attivo: True`):
 
@@ -1399,21 +1445,24 @@ CPU, con 4 processi : parete 0.12 s
 
 I numeri assoluti dipendono dalla macchina, ma la grandezza da guardare è
 sempre la stessa: il tempo di parete con quattro thread, confrontato con quello
-in sequenza. Sul lavoro di calcolo questo tempo non scende. Resta dov'era e, da
-un'esecuzione all'altra, oscilla di qualche centesimo di secondo in più o in
-meno, perché il passaggio del turno fra i thread richiede un tempo dello stesso
-ordine del rumore della misura. [I quattro thread non lavorano tutti e quattro
-insieme, ma si alternano]{.pt-matita}, come impone il GIL.
+in sequenza. Sul lavoro di calcolo questo tempo non scende (qui è 0,31 secondi
+contro 0,26). Resta all'incirca dov'era e, da un'esecuzione all'altra, oscilla
+di qualche centesimo di secondo in più o in meno, perché il passaggio del turno
+fra i thread richiede un tempo dello stesso ordine del rumore della misura. [I
+quattro thread non lavorano tutti e quattro insieme, ma si
+alternano]{.pt-matita}, come impone il GIL.
 
 Sull'attesa, invece, il tempo di parete scende a un quarto, da un secondo tondo
 a 0,25, perché durante l'attesa il GIL è rilasciato e i thread non si
-ostacolano. Con i processi, infine, accelera anche il calcolo, nella misura
-consentita dai nuclei disponibili.
+ostacolano. Con i processi, infine, accelera anche il calcolo, da 0,26 a 0,12
+secondi, nella misura consentita dai nuclei disponibili: per dividere fra i
+nuclei un calcolo scritto in Python servono quindi i processi, e non i thread.
 
 L'esperimento vale solo su una macchina scarica. Prima di cominciare conviene
-quindi controllare il carico (`uptime`, oppure `os.getloadavg()` in Python su
-Linux e macOS), che deve stare ben sotto il numero dei nuclei. Un indizio di
-carico viene dalla prima riga dell'uscita: se il tempo di parete supera di
+quindi controllare il carico, cioè quanti lavori, in media, usano il processore
+o aspettano il turno (lo dicono `uptime` nel terminale e `os.getloadavg()` in
+Python, su Linux e macOS): deve stare ben sotto il numero dei nuclei. Un indizio
+di carico viene dalla prima riga dell'uscita: se il tempo di parete supera di
 molto quello di CPU (qui sono uguali, 0,26 e 0,26), il programma ha passato
 parte del tempo in coda dietro ad altri programmi. Questa riga, però, non basta
 a escludere il carico, perché un thread solo su quattro nuclei ne risente poco,
@@ -1422,9 +1471,12 @@ carica, le altre righe dell'uscita non dicono più niente sul GIL.
 
 Sotto un carico pesante può perfino capitare il risultato opposto, cioè che i
 quattro thread finiscano *prima* del thread singolo. Non lavorano in parallelo
-(il tempo di CPU resta identico), ma con quattro candidati pronti in coda è più
-probabile che almeno uno di loro ottenga il turno. L'effetto è instabile, ed è
-un motivo in più per misurare a macchina scarica.
+(il tempo di CPU resta identico): passano soltanto meno tempo in coda dietro
+agli altri programmi. Il sistema operativo, infatti, dà i turni ai singoli
+thread, e in genere favorisce chi ha usato meno il processore: quattro thread
+che si alternano lo usano poco ciascuno, e aspettano meno di uno solo.
+L'effetto è instabile, cioè può comparire in un'esecuzione e non in quella
+dopo, ed è un motivo in più per misurare a macchina scarica.
 
 Il tempo di CPU, stampato accanto al tempo di parete, serve a distinguere le
 due situazioni in cui il tempo di parete non scende, e va letto con una
@@ -1443,9 +1495,10 @@ sta soltanto aspettando.
   basta assegnarlo con `=`. I tipi di base sono i numeri interi (`int`), quelli
   con la virgola (`float`), il testo (`str`) e i booleani (`bool`).
 - Quattro contenitori bastano per quasi tutto: list (sequenza ordinata, si
-  modifica), tuple (sequenza fissa), dict (si cerca per nome, cioè per
-  chiave), set (senza doppioni). Un dizionario trova il valore subito,
-  qualunque sia la sua dimensione; una lista va scorsa tutta.
+  modifica), tuple (sequenza fissa), dict (si cerca per chiave, ad esempio un
+  nome o una coppia di nomi), set (senza doppioni). Un dizionario trova il
+  valore subito, qualunque sia la sua dimensione; una lista va scorsa
+  dall'inizio.
 - Alcuni valori si modificano sul posto e altri no: una lista sì, una stringa
   e una tupla no. Da qui vengono quasi tutte le sorprese di chi comincia: due
   nomi possono indicare la stessa lista, e una funzione può modificare la lista
@@ -1482,8 +1535,8 @@ sta soltanto aspettando.
 
 ```{admonition} Da ricordare
 :class: important
-- Python è dinamicamente tipizzato: il tipo non si dichiara, ma si deduce dal
-  valore assegnato. I tipi di base sono `int`, `float`, `str`, `bool`.
+- Python è dinamicamente tipizzato: il tipo non si dichiara, perché appartiene
+  al valore e non al nome. I tipi di base sono `int`, `float`, `str`, `bool`.
 - Quattro strutture dati bastano per quasi tutto: list (ordinata,
   modificabile), tuple (immutabile), dict (chiave → valore, accesso in media
   $O(1)$ contro l’$O(n)$ della ricerca in lista), set (senza duplicati). Le

@@ -759,7 +759,7 @@ dopo ha dovuto trovare il modo di contenerlo.
 
 Nel {doc}`DQN <dqn>` sono servite la memoria di replay e la copia congelata
 della rete, per impedire che le stime dei valori esplodessero. Nel
-{doc}`gradiente di policy <policy-gradient>` è servito il clipping di PPO,
+{doc}`policy gradient <policy-gradient>` è servito il clipping di PPO,
 perché la policy non cambiasse troppo in un solo passo. Nella {doc}`ricerca
 ad albero <mcts-alphago>` è servita la probabilità a priori fornita dalla rete,
 che orienta le simulazioni ed evita che la ricerca si disperda su tutte le

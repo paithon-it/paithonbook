@@ -3,7 +3,7 @@ titolo_ricerca: "Policy gradient: REINFORCE, actor-critic e PPO"
 descrizione: "Come si impara direttamente la policy: il metodo REINFORCE, la
   coppia actor-critic e gli algoritmi A3C e PPO usati nella pratica."
 ---
-# Metodi a gradiente di policy
+# Metodi policy gradient
 
 Nel marzo 2016, a Seul, il programma AlphaGo affronta il campione Lee Sedol in
 una serie di partite di Go. Il Go si gioca appoggiando pietre bianche e nere
@@ -23,17 +23,17 @@ reti, esplorava le possibili continuazioni prima di ogni mossa, e fu lei a
 trovare quella mossa. La rete di valore, invece, aveva imparato a giudicare le
 posizioni su partite che il programma giocava contro sé stesso. Nella versione
 del programma che i suoi autori avevano descritto pochi mesi prima, a giocare
-quelle partite era una *strategia* migliorata proprio con il gradiente di
-policy.
+quelle partite era una *strategia* migliorata proprio con il policy gradient.
 
 Come si insegna una strategia a una macchina? Nei metodi basati sul valore,
-incontrati con il Q-learning, si impara a stimare *quanto vale una situazione* e
-*quanto vale una mossa in quella situazione*; nella {doc}`sezione
-su MDP e funzioni valore </ReinforcementLearning/mdp-valore>` le due stime si
-chiamavano rispettivamente $V$ e $Q$. Dalle stime si ricava poi l'azione
-migliore, scegliendo ogni volta quella con il valore più alto. I metodi a
-**gradiente di policy** (*policy gradient*) ribaltano la prospettiva: [invece di
-valutare e poi decidere, imparano *direttamente a decidere*]{.pt-matita}.
+incontrati con il Q-learning, si impara a stimare *quanto vale una situazione*
+e *quanto vale una mossa in quella situazione*; nella {doc}`sezione su MDP e
+funzioni valore </ReinforcementLearning/mdp-valore>` le due stime si chiamavano
+rispettivamente $V$ e $Q$. Dalle stime si ricava poi l'azione migliore,
+scegliendo ogni volta quella con il valore più alto. I metodi **policy
+gradient** (letteralmente, «gradiente della policy») ribaltano la prospettiva:
+[invece di valutare e poi decidere, imparano *direttamente a
+decidere*]{.pt-matita}.
 
 In questi metodi la policy è una rete neurale con pesi $\theta$, e la quantità
 da far crescere è il ritorno atteso $J(\theta)$, cioè la somma delle ricompense
@@ -67,7 +67,7 @@ tipo.
 A questi due motivi se ne aggiunge uno teorico. Le probabilità della policy
 cambiano con continuità al variare dei pesi, mentre l'azione greedy, quella di
 valore massimo, può passare da una mossa all'altra per una variazione minima
-dei valori. Anche per questo i metodi a gradiente di policy hanno garanzie di
+dei valori. Anche per questo i metodi policy gradient hanno garanzie di
 convergenza più forti {cite}`sutton2018reinforcement`.
 
 `````{tab} Elementare
@@ -148,8 +148,8 @@ ritorno. Stati e azioni si scrivono in minuscolo perché, come annunciato nella
 Il primo algoritmo di questa famiglia è REINFORCE, proposto da Ronald
 Williams {cite}`williams1992simple`. L'idea è così semplice da sembrare
 ingenua: l'algoritmo gioca un'intera partita, osserva com'è andata e poi
-*aumenta la probabilità delle azioni che hanno portato a ricompense alte*,
-mentre diminuisce quella delle azioni seguite da ricompense basse.
+*aumenta la probabilità delle azioni che hanno portato a ricompense alte*
+e diminuisce quella delle azioni seguite da un ritorno negativo.
 
 `````{tab} Elementare
 
@@ -250,8 +250,8 @@ questo l'aggiornamento deve restarle vicino.
 
 Il termine $\nabla_\theta \log \pi_\theta(a_t\mid s_t)$ indica *come*
 modificare i parametri per rendere più probabile l'azione $a_t$. Se lo si
-moltiplica per $G_t$, la modifica viene amplificata quando l'esito è stato
-buono e invertita quando è stato cattivo. L'aggiornamento è quindi
+moltiplica per $G_t$, la modifica cresce con il ritorno quando questo è
+positivo, e si inverte quando è negativo. L'aggiornamento è quindi
 
 $$
 \theta \leftarrow \theta + \alpha\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t ,
@@ -380,7 +380,7 @@ $$
 
 Il primo passaggio usa l'identità della log-derivata,
 $\pi_\theta\,\nabla_\theta\log\pi_\theta = \nabla_\theta \pi_\theta$, la stessa
-che fa comparire il $\log$ nel teorema del gradiente di policy; il secondo
+che fa comparire il $\log$ nel teorema del policy gradient; il secondo
 scambia la derivata con la somma. Il calcolo è scritto per azioni discrete: nel
 continuo la somma diventa un integrale e lo scambio va giustificato, ma la
 conclusione non cambia. Basta che $b$ non dipenda dall'azione: qualunque
@@ -707,14 +707,14 @@ separa due algoritmi diversi.
 `````
 
 In sintesi, REINFORCE, l'actor-critic e PPO costituiscono la struttura
-portante dei metodi a gradiente di policy: una policy che si aggiorna per
+portante dei metodi policy gradient: una policy che si aggiorna per
 salita del gradiente, un critico che riduce la varianza della stima e un
 obiettivo con clipping che scoraggia i passi lunghi senza vietarli.
 
 `````{tab} Elementare
 ```{admonition} Da ricordare
 :class: important
-- I metodi a gradiente di policy imparano direttamente a decidere. Invece di
+- I metodi policy gradient imparano direttamente a decidere. Invece di
   dare un voto a ogni mossa e poi scegliere la migliore, regolano la *tendenza*
   dell'agente, come si addestra un cane rendendo più probabili i comportamenti
   che gli hanno procurato un premio. È la strada naturale quando le mosse
@@ -736,7 +736,7 @@ obiettivo con clipping che scoraggia i passi lunghi senza vietarli.
 `````{tab} Superiore
 ```{admonition} Da ricordare
 :class: important
-- I metodi a gradiente di policy apprendono direttamente
+- I metodi policy gradient apprendono direttamente
   $\pi_\theta(a\mid s)$, e per questo si adattano ad azioni continue e a
   strategie stocastiche.
 - REINFORCE aumenta la probabilità delle azioni seguite da ritorni alti,

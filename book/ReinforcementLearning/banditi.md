@@ -533,7 +533,7 @@ sono le preferenze.
 
 Il procedimento non riguarda solo i bandit: è la forma più semplice dei metodi
 che imparano direttamente la policy invece dei valori, e torna, con il nome di
-**REINFORCE**, nella {doc}`sezione sul gradiente di policy
+**REINFORCE**, nella {doc}`sezione sul policy gradient
 </DeepReinforcementLearning/policy-gradient>`.
 
 `````{tab} Elementare
@@ -649,16 +649,15 @@ da $A_t$: il termine dentro il valore atteso, moltiplicato per $\alpha$,
 coincide con l'aggiornamento delle preferenze, che è dunque una stima non
 distorta del gradiente di $J$ {cite}`sutton2018reinforcement`.
 
-Lo schema è REINFORCE con baseline, il metodo della {doc}`sezione sul gradiente
-di policy </DeepReinforcementLearning/policy-gradient>`, nel caso degenere di un
+Lo schema è REINFORCE con baseline, il metodo della {doc}`sezione sul policy
+gradient </DeepReinforcementLearning/policy-gradient>`, nel caso degenere di un
 solo stato. La struttura è la stessa: una distribuzione parametrica sulle
 azioni e un aggiornamento proporzionale allo scarto fra la ricompensa e un
-riferimento. Nel gradiente di policy si scriverà
-$\nabla_\theta \log \pi_\theta(a\mid s)\,\hat{A}_t$, con il vantaggio
-$\hat{A}_t$ al posto di $R_t - \bar{R}_t$. Il cappello serve a non confondere
-il vantaggio con l'azione $A_t$ che compare nell'aggiornamento delle
-preferenze; nel capitolo di deep RL, dove questa ambiguità non c'è, si scriverà
-$A_t$.
+riferimento. Nel policy gradient si scriverà $\nabla_\theta \log
+\pi_\theta(a\mid s)\,\hat{A}_t$, con il vantaggio $\hat{A}_t$ al posto di
+$R_t - \bar{R}_t$. Il cappello serve a non confondere il vantaggio con l'azione
+$A_t$ che compare nell'aggiornamento delle preferenze; nel capitolo di deep RL,
+dove questa ambiguità non c'è, si scriverà $A_t$.
 
 Lo stesso schema ritorna nell'actor-critic, l'architettura in cui una seconda
 rete valuta le mosse scelte dalla prima: il suo *vantaggio* usa una baseline

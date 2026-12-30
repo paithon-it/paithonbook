@@ -45,5 +45,5 @@
   <text x="150" y="262" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5E5852">usa l'interprete</text>
   <text x="150" y="277" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5E5852">di .venv</text>
   <line x1="445" y1="354" x2="445" y2="320" stroke="#1A1A1A" stroke-width="2" marker-end="url(#fr201)"/>
-  <text x="458" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5E5852">python -m venv .venv</text>
+  <text x="458" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5E5852">creato con venv</text>
 </svg>

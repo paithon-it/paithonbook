@@ -239,11 +239,11 @@ registro delle versioni, così il numero non può divergere da quello del libro.
 git clone --recurse-submodules https://github.com/paithon-it/paithonbook.git
 cd paithonbook
 
-# 2. Installa le dipendenze
+# 2. Installa le dipendenze (il libro si costruisce con Python 3.13)
 pip install -r requirements.txt
 
 # 3. Costruisci
-jb build book
+python -m sphinx -b html -d book/_build/.doctrees book book/_build/html
 
 # 4. Guarda il risultato
 python -m http.server 8080 --directory book/_build/html
@@ -254,15 +254,13 @@ Oltre duecento pagine in un paio di minuti. I notebook non vengono rieseguiti a
 ogni build (`execute_notebooks: auto` esegue solo quelli che non hanno gli
 output salvati), quindi il tempo è quasi tutto Sphinx.
 
-Se una modifica non compare, la prima sospettata è la cache: `jb clean book`
-ricostruisce da zero, e `jb build book --all` rifà tutte le pagine senza
-buttare via l'ambiente.
+Se una modifica non compare, la prima sospettata è la cache: con `-E` in più
+nel comando Sphinx rilegge tutto da capo, con `-a` riscrive tutte le pagine.
 
-**Installate dal `requirements.txt`, non a mano.** `pip install jupyter-book`
-oggi vi darebbe la **2**, che non è la versione successiva di questo strumento
-ma un altro programma (si chiama mystmd, non usa Sphinx e con il
-`_config.yml` di questo libro non c'entra niente). Il `requirements.txt`
-installa `teachbooks`, che vincola la serie giusta.
+**Installate dal `requirements.txt`, non a mano.** Il libro si costruisce con
+Sphinx e le sue estensioni, nelle versioni fissate lì; la configurazione è
+`book/conf.py`, che legge `book/_config.yml`. Il pacchetto `jupyter-book` non
+serve.
 
 Il PDF è un altro mestiere e ha altre dipendenze
 (`pip install -r requirements-strumenti.txt`, più TeX Live e il Chromium di
@@ -281,7 +279,7 @@ di quante sembri:
 - **se un `{numref}` o un `{cite}` risolve.** Un riferimento a un'ancora
   sbagliata non è un errore di sintassi: la pagina si costruisce lo stesso, e
   una citazione che non risolve non lascia nemmeno un link morto, sparisce. Per
-  stanarli, `jb build book -n --all` segnala ogni riferimento che non trova
+  stanarli, lo stesso comando con `-n -E` segnala ogni riferimento che non trova
   destinazione, e `python3 scripts/coerenza.py --solo cite,numref,ref` fa lo
   stesso in un attimo, senza buildare;
 - **come viene una pagina stampata**, che è un rendering diverso da quello a

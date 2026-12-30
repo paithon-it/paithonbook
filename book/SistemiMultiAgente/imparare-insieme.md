@@ -228,13 +228,13 @@ sulle mosse della partita, dando meno peso a quelle più lontane nel tempo (lo
 sconto $\gamma$).
 
 La risposta è stata poi raffinata nell'architettura **attore-critico** della
-{doc}`sezione sui gradienti di
-policy </DeepReinforcementLearning/policy-gradient>`. L'attore è la policy che
-sceglie le mosse; il critico stima quanto valga la situazione $s$ in cui ci si
-trova, cioè il valore $V(s)$. Il critico non sceglie niente e fa da termine di
-paragone: l'attore viene così corretto in base al *vantaggio* («hai preso due
-in più di quanto ci si aspettasse») e non in base al ritorno grezzo («hai preso
-otto»).
+{doc}`sezione sul policy
+gradient </DeepReinforcementLearning/policy-gradient>`. L'attore è la policy
+che sceglie le mosse; il critico stima quanto valga la situazione $s$ in cui ci
+si trova, cioè il valore $V(s)$. Il critico non sceglie niente e fa da termine
+di paragone: l'attore viene così corretto in base al *vantaggio* («hai preso
+due in più di quanto ci si aspettasse») e non in base al ritorno grezzo («hai
+preso otto»).
 
 Con più agenti, all'assegnazione del merito nel tempo se ne aggiunge una **fra
 compagni**, e la domanda diventa un'altra: la squadra ha vinto, ma chi è stato
@@ -265,7 +265,7 @@ distingue.
 
 `````{tab} Superiore
 
-Con una ricompensa comune, $r^i = r$ per ogni $i$, il gradiente di policy
+Con una ricompensa comune, $r^i = r$ per ogni $i$, il policy gradient
 dell'agente $i$ è
 
 $$
@@ -624,8 +624,8 @@ avvicinarsi di più a quel valore, pur senza riprodurlo, è comunque utile.
 Esiste anche un terzo approccio, che interessa più come lezione di metodo che
 come tecnica. **MAPPO** {cite}`yu2022surprising`, cioè PPO multi-agente, non
 introduce nulla di nuovo. Riprende PPO (*proximal policy optimization*),
-l'algoritmo dei {doc}`gradienti di
-policy </DeepReinforcementLearning/policy-gradient>` che a ogni aggiornamento
+l'algoritmo del {doc}`policy
+gradient </DeepReinforcementLearning/policy-gradient>` che a ogni aggiornamento
 impedisce a un agente di cambiare troppo il proprio modo di giocare. A ciascun
 agente lascia il proprio attore, che vede solo la propria parte dell'ambiente,
 e affianca agli attori un unico critico per tutta la squadra, che in
@@ -690,7 +690,7 @@ bravo» vuol dire qualcosa.
 Questa linea porta ad AlphaGo {cite}`silver2016mastering`, già descritto nella
 sezione {doc}`MCTS e AlphaGo </DeepReinforcementLearning/mcts-alphago>`. In
 AlphaGo una rete sceglie la mossa. Viene addestrata prima sulle partite dei
-giocatori umani e poi affinata con il gradiente di policy contro una versione
+giocatori umani e poi affinata con il policy gradient contro una versione
 precedente di sé, estratta ogni volta a caso da un archivio anziché essere
 sempre l'ultima: in questo modo la rete non si adatta alla sola policy corrente
 (è il giro in tondo che si vedrà nel gioco di sasso, carta e forbici). Una

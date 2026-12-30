@@ -1093,5 +1093,6 @@ parità di calcolo per token.
 ```
 `````
 
-Che sia denso o sparso, il modello che esce dal pre-addestramento ha ancora
-bisogno di un passo, il {doc}`post-training <post-training>`.
+Una miscela di esperti ha molti parametri e ne usa pochi per ogni token. Si può
+fare anche il contrario, cioè averne pochi e usarli più volte: è l'idea del
+{doc}`Loop Transformer <loop-transformer>`.

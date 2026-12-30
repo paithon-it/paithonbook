@@ -164,7 +164,7 @@ passaggi impara a stimarlo; $\theta$ resta fisso anche qui.
 
 **Addestramento.** Con $r(x, y) = \mathbb{1}[R(x, y)]$ si aggiorna $\theta$ per
 alzare $\mathbb{E}_{y \sim \pi_\theta}[r(x, y)] = p(x)$, nella pratica con il
-gradiente di policy di GRPO già visto nella sezione sul post-training. Dopo
+policy gradient di GRPO già visto nella sezione sul post-training. Dopo
 l’addestramento nessun verificatore serve più a ogni domanda: è cambiata
 $p(x)$.
 
